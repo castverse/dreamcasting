@@ -522,7 +522,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 const XSUM={};
 async function xSum(d,force){const k=`${d.rid}:${d.a.candidate_id}:${d.b.candidate_id}`;if(!force&&k in XSUM)return xSumPaint(d,XSUM[k]);XSUM[k]=null;try{XSUM[k]=await rpc('x_poll_summary',{rid:d.rid,ca:d.a.candidate_id,cb:d.b.candidate_id})}catch(e){}xSumPaint(d,XSUM[k])}
 function xSumPaint(d,s){const el=$('#xsum');if(!el||DUEL!==d)return;if(!s||!(s.a+s.b)){el.innerHTML=s&&s.pending?'X 투표 결과를 기다리는 중':'';return}const t=s.a+s.b,pa=Math.round(s.a/t*100);el.innerHTML=`X 민심 <b>${pa}%</b> 대 <b>${100-pa}%</b> <small>(${fmt(t)}표, 게시물 ${s.polls}개)</small>`}
-(function(){const f=vsResHTML;vsResHTML=function(){const h=f.apply(this,arguments);if(!(DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id))return h;setTimeout(()=>xSum(DUEL),0);return h+`<div class="xask"><button class="hb" data-act="xask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X에 물어보기</button><span id="xsum"></span></div>`}})();
+(function(){const f=vsResHTML;vsResHTML=function(){const h=f.apply(this,arguments);if(!(DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id))return h;setTimeout(()=>xSum(DUEL),0);return h+`<div class="xask"><span id="xsum"></span></div>`}})();
 /* 고르기 전에도 보이게: VS 제목 줄 오른쪽에 X 버튼 */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const hd=document.querySelector('#duel .vsf-hd');if(hd&&DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id&&!hd.querySelector('.xhd'))hd.insertAdjacentHTML('beforeend','<button class="xhd" data-act="xask" aria-label="이 대결을 X에 물어보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X 공유</button>')}catch(e){}return r}})();
 
@@ -583,3 +583,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
    await rpc('fanart_post',{tid,fpath:path,cap:$('#faCap').value,is_ai:$('#faAi').checked,agree:true});
    $('#faUp').classList.remove('on');toast('팬 포스터를 올렸어요');track('fanart_post',{t:tid});if($('#faBox')&&SEL===tid)faLoad(tid,'new')}
   catch(err){if(path)sb.storage.from('fanart').remove([path]).catch(()=>{});toast(err.message||'올리지 못했어요');b.disabled=false;b.textContent='올리기'}}});
+
+/* VS 결과가 나오면 3.5초 뒤 다음 대결로 자동으로 넘어감. 결과 화면에서 무엇이든 누르면 멈춤(공유, 예측하기 등) */
+const VSF_AUTO=3500;
+(function(){const f=vsfCast;vsfCast=async function(d,k){const r=f.apply(this,arguments);if(d&&!d.auto){d.at=performance.now();d.auto=setTimeout(()=>{const x=document.querySelector('#xsheet.on');if(DUEL===d&&!d.stay&&!x){DUEL=null;newDuel(false).then(()=>renderDuel())}},VSF_AUTO)}return r}})();
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,g=document.querySelector('#duel [data-act="vsfGo"]');if(g&&d&&d.vsf&&d.res&&!d.res.bad&&d.auto&&!d.stay){g.classList.add('auto');g.style.setProperty('--el',-(performance.now()-d.at)+'ms');g.style.setProperty('--dur',VSF_AUTO+'ms')}}catch(e){}return r}})();
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf||!d.res||!d.auto||d.stay)return;if(!e.target.closest('#duel,#xsheet')||e.target.closest('[data-act="vsfGo"]'))return;d.stay=true;clearTimeout(d.auto);const g=document.querySelector('#duel [data-act="vsfGo"]');if(g)g.classList.remove('auto')},true);

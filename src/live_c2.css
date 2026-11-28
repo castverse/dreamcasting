@@ -506,3 +506,12 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .vsf-bar .hb.auto::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0A0A0A;opacity:.35;transform-origin:left;animation:vsfAuto var(--dur,3500ms) linear var(--el,0ms) forwards}
 @keyframes vsfAuto{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .xask:has(#xsum:empty){display:none}
+/* 초대제 */
+.inv-row{margin-bottom:10px}.inv-row label{display:block;font-size:13px;font-weight:800;margin-bottom:4px}.inv-row input{width:100%;letter-spacing:.12em}
+.inv-row small{display:block;font-size:12px;color:#999;margin-top:4px}.inv-row small.ok{color:#D4FF3A}.inv-row small.no{color:#ff8a7a}
+.inv-note{font-size:12px;color:#bbb;margin-top:-4px}
+.inv-box{margin:18px 0;padding:14px;border:1px solid #262626;border-radius:16px;background:#111}.inv-box h3{margin:0 0 4px;font-size:16px}
+.inv-codes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.inv-codes .ic{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;background:#1a1a1a}
+.inv-codes .ic b{font-family:ui-monospace,monospace;letter-spacing:.06em;font-size:13px}.inv-codes .ic.used{opacity:.45}.inv-codes .ic span{font-size:11px;color:#999}
+.inv-codes .hb.sm{height:30px;padding:0 10px;font-size:12px;flex:none;display:flex;align-items:center}

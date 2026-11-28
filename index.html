@@ -2352,6 +2352,15 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .vsf-bar .hb.auto::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:#0A0A0A;opacity:.35;transform-origin:left;animation:vsfAuto var(--dur,3500ms) linear var(--el,0ms) forwards}
 @keyframes vsfAuto{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .xask:has(#xsum:empty){display:none}
+/* 초대제 */
+.inv-row{margin-bottom:10px}.inv-row label{display:block;font-size:13px;font-weight:800;margin-bottom:4px}.inv-row input{width:100%;letter-spacing:.12em}
+.inv-row small{display:block;font-size:12px;color:#999;margin-top:4px}.inv-row small.ok{color:#D4FF3A}.inv-row small.no{color:#ff8a7a}
+.inv-note{font-size:12px;color:#bbb;margin-top:-4px}
+.inv-box{margin:18px 0;padding:14px;border:1px solid #262626;border-radius:16px;background:#111}.inv-box h3{margin:0 0 4px;font-size:16px}
+.inv-codes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.inv-codes .ic{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;background:#1a1a1a}
+.inv-codes .ic b{font-family:ui-monospace,monospace;letter-spacing:.06em;font-size:13px}.inv-codes .ic.used{opacity:.45}.inv-codes .ic span{font-size:11px;color:#999}
+.inv-codes .hb.sm{height:30px;padding:0 10px;font-size:12px;flex:none;display:flex;align-items:center}
 
 </style>
 </head>
@@ -5085,6 +5094,34 @@ const VSF_AUTO=3500;
 (function(){const f=vsfCast;vsfCast=async function(d,k){const r=f.apply(this,arguments);if(d&&!d.auto){d.at=performance.now();d.auto=setTimeout(()=>{const x=document.querySelector('#xsheet.on');if(DUEL===d&&!d.stay&&!x){DUEL=null;newDuel(false).then(()=>renderDuel())}},VSF_AUTO)}return r}})();
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,g=document.querySelector('#duel [data-act="vsfGo"]');if(g&&d&&d.vsf&&d.res&&!d.res.bad&&d.auto&&!d.stay){g.classList.add('auto');g.style.setProperty('--el',-(performance.now()-d.at)+'ms');g.style.setProperty('--dur',VSF_AUTO+'ms')}}catch(e){}return r}})();
 document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf||!d.res||!d.auto||d.stay)return;if(!e.target.closest('#duel,#xsheet')||e.target.closest('[data-act="vsfGo"]'))return;d.stay=true;clearTimeout(d.auto);const g=document.querySelector('#duel [data-act="vsfGo"]');if(g)g.classList.remove('auto')},true);
+
+/* ================= 초대제(11/28): 초대 코드를 리딤한 사람만 계정(닉네임)을 만들 수 있음 =================
+   ?invite=코드 로 들어오면 저장해 두고, 닉네임 창에서 자동으로 채움. 추천 관계는 서버 invite_use에 기록 */
+const INV={st:null,code:''};
+(function(){try{const q=new URLSearchParams(location.search),c=q.get('invite');if(c){localStorage.setItem('dcInvite',c.toUpperCase().trim());q.delete('invite');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}INV.code=localStorage.getItem('dcInvite')||''}catch(e){}})();
+async function invSt(force){if(INV.st&&!force)return INV.st;try{INV.st=await rpc('invite_status',{})}catch(e){INV.st={only:false}}return INV.st}
+function invNeed(){const s=INV.st;return !!(s&&s.only&&USER&&!PROF&&!s.redeemed)}
+async function invPaint(){const m=$('#nickModal');if(!m||!m.classList.contains('on'))return;await invSt(true);let row=$('#invRow');
+ if(!invNeed()){if(row)row.remove();return}
+ if(!row){row=document.createElement('div');row.id='invRow';row.className='inv-row';row.innerHTML=`<label for="invIn">초대 코드</label><input id="invIn" maxlength="12" autocomplete="off" placeholder="친구에게 받은 8자리 코드" style="text-transform:uppercase"><small id="invBy">드림캐스팅 광장은 지금 초대로만 가입할 수 있어요.</small>`;const n=$('#nickIn');n.parentNode.insertBefore(row,n)}
+ const i=$('#invIn');if(INV.code&&!i.value)i.value=INV.code;invCheck()}
+let INVT=0;async function invCheck(){clearTimeout(INVT);INVT=setTimeout(async()=>{const i=$('#invIn'),b=$('#invBy');if(!i||!b)return;const c=i.value.trim();if(c.length<8){b.textContent='드림캐스팅 광장은 지금 초대로만 가입할 수 있어요.';b.className='';return}
+ try{const r=await rpc('invite_check',{c});b.textContent=r&&r.ok?`${r.by} 님의 초대 코드예요`:'쓸 수 없는 코드예요. 다시 확인해 주세요';b.className=r&&r.ok?'ok':'no'}catch(e){}},300)}
+document.addEventListener('input',e=>{if(e.target.id==='invIn')invCheck()});
+new MutationObserver(()=>{const m=$('#nickModal');if(m&&m.classList.contains('on')&&!m.dataset.invp){m.dataset.invp=1;invPaint()}else if(m&&!m.classList.contains('on'))delete m.dataset.invp}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="nick"]');if(!b||!$('#invRow')||!invNeed()||b.dataset.invok)return;
+ e.preventDefault();e.stopImmediatePropagation();const c=($('#invIn').value||'').trim();if(!c){toast('초대 코드를 입력해 주세요');$('#invIn').focus();return}
+ try{await rpc('invite_redeem',{c});INV.st.redeemed=true;try{localStorage.removeItem('dcInvite')}catch(x){}track&&track('invite_redeem',{});b.dataset.invok=1;b.click();delete b.dataset.invok}catch(err){toast(errMsg?errMsg(err):err.message)}},true);
+// 로그인 안내에도 초대제 표시
+(async function(){const s=await invSt();if(!s||!s.only)return;const ls=$('#loginSheet p');if(ls&&!$('#invNote')){ls.insertAdjacentHTML('afterend','<p class="inv-note" id="invNote">처음이라면 친구에게 받은 초대 코드가 있어야 가입할 수 있어요.</p>')}})();
+// 내 페이지: 초대 코드와 내가 초대한 친구
+(function(){const f=showPage;showPage=function(){const r=f.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE&&PROF&&USER&&PAGE.nick===PROF.nickname)invMine()}catch(e){}return r}})();
+async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}const pg=$('#page .pg')||$('#page');if(!pg||$('#invBox'))return;
+ const url=c=>location.origin+location.pathname+'?invite='+c;
+ pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">코드 하나로 한 명이 가입할 수 있어요. 누가 누구를 초대했는지는 광장 기록으로 남아요.</p>
+ <div class="inv-codes">${(d.codes||[]).map(x=>`<div class="ic${x.used?' used':''}"><b>${esc(x.code)}</b>${x.used?'<span>사용됨</span>':`<button class="hb sm" data-act="inv-share" data-c="${esc(x.code)}">보내기</button>`}</div>`).join('')}</div>
+ ${(d.friends||[]).length?`<p class="sub" style="margin-top:10px">내가 초대한 친구 ${d.friends.length}명: ${d.friends.map(f=>esc(f.nick)).join(', ')}</p>`:''}</section>`);
+ document.querySelectorAll('[data-act="inv-share"]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c,u=url(c),tx=`드림캐스팅 광장 초대장이에요. 내 드림 캐스팅을 만들어 봐요. 초대 코드 ${c}`;try{if(navigator.share)await navigator.share({title:'드림캐스팅 광장 초대',text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('초대 링크를 복사했어요')}track&&track('invite_share',{})}catch(e){}})}
 
 }
 </script>

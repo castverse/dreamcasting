@@ -41,6 +41,17 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <h1>판 승인 대기열</h1>
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
 <div id="list"><div class="msg">불러오는 중</div></div>
+<h1 style="margin-top:26px">초대제</h1>
+<div class="sub">초대 코드를 리딤한 사람만 새 계정을 만들 수 있어요. 운영 코드는 여러 명이 쓸 수 있게 만들 수 있어요.</div>
+<div class="card"><div id="invSt" class="i">불러오는 중</div>
+ <div class="row2" style="margin-top:8px"><label>개수<input id="invN" type="number" value="5" min="1" max="200"></label><label>코드당 사용 횟수<input id="invU" type="number" value="1" min="1"></label><label>유효 기간(일, 비우면 무기한)<input id="invD" type="number" min="1"></label></div>
+ <label>메모<input id="invMemo" placeholder="예: 베타 1차, 커뮤니티 A"></label>
+ <div class="act wrap"><button class="ok" data-invmake>운영 코드 만들기</button><button data-invtoggle>초대제 켜기/끄기</button></div>
+ <div id="invOps" class="i" style="margin-top:8px"></div></div>
+<details class="card"><summary>추천 관계 기록</summary><div id="invTree" class="i"></div></details>
+<h1 style="margin-top:26px">팬 포스터 검토</h1>
+<div class="sub">신고되었거나 숨겨진 포스터, 최근 3일 포스터예요. 신고 3건이면 자동으로 숨겨져요.</div>
+<div id="faAdm"><div class="msg">불러오는 중</div></div>
 <h1 style="margin-top:26px">화제 소설</h1>
 <div class="sub">도서관 인기 대출, 대출 급상승 소설에 영상화 관련 기사를 더해 점수를 매겨요. 50점 이상이면 후보로 올라오고 판권 사건 예측 초안이 같이 만들어져요. 배역은 실제 등장인물 이름만 넣어 주세요.</div>
 <div id="bkList"><div class="msg">불러오는 중</div></div>
@@ -153,7 +164,22 @@ document.addEventListener('click',async e=>{
   const sk=e.target.closest('[data-bkskip]');
   if(sk){if(!confirm('이 책을 후보에서 뺄까요?'))return;const {error}=await sb.rpc('book_skip',{isbn:sk.dataset.bkskip});if(error){alert(error.message);return}bkLoad()}
 });
-sb.auth.getSession().then(({data:{session}})=>{if(session){evLoad();bkLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+
+async function invLoad(){const {data,error}=await sb.rpc('invite_admin');if(error){$('#invSt').textContent=error.message;return}
+ $('#invSt').innerHTML=`지금 초대제 <b>${data.only?'켜짐':'꺼짐'}</b>`;$('#invSt').dataset.on=data.only?1:0;
+ $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> ${o.uses}/${o.max}회 사용${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+'까지':''}</div>`).join('')||'운영 코드가 없어요';
+ $('#invTree').innerHTML=(data.tree||[]).map(t=>`<div>${esc(t.who)} ← ${esc(t.by)} (${esc(t.code)}, ${kst(t.at)})</div>`).join('')||'아직 초대로 가입한 사람이 없어요'}
+async function faAdmLoad(){const {data,error}=await sb.rpc('fanart_admin');if(error){$('#faAdm').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
+ const u=p=>SB_URL+'/storage/v1/object/public/fanart/'+String(p).split('/').map(encodeURIComponent).join('/');
+ $('#faAdm').innerHTML=(data||[]).length?data.map(a=>`<div class="card"><div class="bk"><img src="${esc(u(a.path))}" alt="" style="width:90px;height:auto;border-radius:6px"><div><div><span class="st ${a.status==='live'?'open':''}">${a.status==='live'?'공개':a.status==='hidden'?'숨김':a.status}</span><b>${esc(a.title)}</b></div><div class="i">${esc(a.nick||'')}, ♥ ${a.likes}, 신고 ${a.reports}${a.ai?', AI':''}</div>${a.cap?`<div class="i">${esc(a.cap)}</div>`:''}${(a.why||[]).length?`<div class="i">신고 이유: ${a.why.map(esc).join(' / ')}</div>`:''}</div></div>
+ <div class="act wrap"><button data-fa="live" data-id="${a.id}">공개</button><button data-fa="hidden" data-id="${a.id}">숨김</button><button data-fa="removed" data-id="${a.id}">삭제</button></div></div>`).join(''):'<div class="msg">검토할 포스터가 없어요.</div>'}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-invmake]')){const d=$('#invD').value;const {data,error}=await sb.rpc('invite_make',{n:+$('#invN').value||1,uses:+$('#invU').value||1,memo:$('#invMemo').value,days:d?+d:null});if(error){alert(error.message);return}
+  try{await navigator.clipboard.writeText(data.join('\n'))}catch(x){}alert('코드를 만들었어요(클립보드에 복사):\n'+data.join('\n'));invLoad();return}
+ if(e.target.closest('[data-invtoggle]')){const on=$('#invSt').dataset.on==='1';if(!confirm(on?'초대제를 끄면 누구나 가입할 수 있어요. 끌까요?':'초대제를 켤까요?'))return;const {error}=await sb.rpc('invite_set',{on_:!on});if(error){alert(error.message);return}invLoad();return}
+ const f=e.target.closest('[data-fa]');if(f){if(f.dataset.fa==='removed'&&!confirm('이 포스터를 삭제할까요?'))return;const {error}=await sb.rpc('fanart_admin_set',{aid:+f.dataset.id,st:f.dataset.fa});if(error){alert(error.message);return}faAdmLoad()}
+});
+sb.auth.getSession().then(({data:{session}})=>{if(session){evLoad();bkLoad();invLoad();faAdmLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 </script>
 </body></html>

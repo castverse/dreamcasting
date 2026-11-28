@@ -3,7 +3,7 @@
    후보 카드를 부채꼴(아크)로 펼쳐 가운데 카드가 살짝 올라옴. 옆으로 넘겨 고르고, 가운데 카드를 탭하면 "한 표 확정?",
    한 번 더 탭하면 CAST 도장과 함께 나머지 카드가 흩어지고 표가 들어감. 맨 아래에 토론 공감 1위 한 줄 */
 var HC={sel:0,confirm:false,voted:false,key:'',ri:0,timer:null},HCQ={};
-function hcCands(r){return (r.cands||[]).slice(0,10)}
+function hcCands(r){const a=r.cands||[],k=a.filter(c=>c.keep);return [...a.filter(c=>!c.keep).slice(0,10-k.length),...k]}
 /* 큰 사진 자리는 TMDB 원본 해상도로(작은 썸네일은 그대로 둬 데이터를 아낌) */
 function hiRes(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/original/'):u}
 function hcImg(n){const a=AMF[n];return hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:(IMG['p:'+n]||''))}
@@ -19,7 +19,7 @@ function hcRailItems(t,r){const it=[],n=(t.news||[])[0],q=HCQ[t.id];
 function hcRail(t,r){const it=hcRailItems(t,r),x=it[HC.ri%it.length];return `<a class="hc-rail" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span class="dot"></span><span class="tg">${x.tg}</span><span class="tx">${esc(x.tx)}</span><span class="ar">›</span></a>`}
 function hcTf(i,n){let off=i-HC.sel;if(off>n/2)off-=n;if(off<-n/2)off+=n;const on=i===HC.sel;
  return {on,off,tf:on?(HC.voted?'translateY(4px) scale(1.06)':'translateY(-10px) scale(1)'):`rotate(${off*9}deg) translateY(${Math.abs(off)*3}px) scale(.9)`,z:20-Math.abs(off)}}
-function hcHint(r,cs){const c=cs[HC.sel];if(HC.voted)return `${esc(dispName(c.name))}에게 한 표를 던졌어요`;if(r.mine)return '이 배역은 이미 투표했어요. 다음 배역으로 넘어가요';return ''}
+function hcHint(r,cs){const c=cs[HC.sel];if(HC.voted)return c.keep?'원작 그대로, 대체 불가에 한 표를 던졌어요':`${esc(dispName(c.name))}에게 한 표를 던졌어요`;if(r.mine)return '이 배역은 이미 투표했어요. 다음 배역으로 넘어가요';return ''}
 function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTxt(c.name):'';if(ag)parts.push(ag);if(r.mine&&tot)parts.push(`득표 ${Math.round((c.votes||0)/tot*100)}%`);
  const rc=c.blurb&&c.blurb.recent?`최근작 《${c.blurb.recent.t}》`:'';if(rc)parts.push(rc);return parts.join(', ')}
 async function hcLoadQuote(tid){if(tid in HCQ)return;HCQ[tid]=null;try{const {data}=await sb.from('v_thread').select('body,up').eq('topic_id',tid).order('up',{ascending:false}).limit(1);const q=data&&data[0];if(q&&q.up>0){HCQ[tid]=q;const t=curTopic();if(t&&t.id===tid){const d=$('#hcDock');if(d)d.innerHTML=hcQuote(t)}}}catch(e){}}
@@ -27,7 +27,7 @@ function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc
 function renderDeckC(box,t,r){const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
  if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=Math.max(0,cs.findIndex(c=>c.id===picked))}
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
- const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}" data-hc="${i}" aria-label="${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span><span class="nm"><b>${dispHTML(c.name)}</b><small>${esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
+ const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dispName(c.name).replace(/\s*\(.*\)$/,''),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
 <div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${t.season>1?`, 시즌 ${t.season}`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(String(r.ch).replace(/\s*\(.*\)$/,''))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
 <div class="hc-arc${HC.voted?' picked':''}" id="hcArc">${cards}${HC.voted?'<div class="cast">CAST!</div>':''}</div>
@@ -112,7 +112,7 @@ async function renderDoneC(box,t){track('result_view',{t:t.id});
 <div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))).join(', ')}</span></div>
 ${ty?`<div class="mp-type"><span class="tg">${esc(ty.tag)}</span><p>${esc(ty.say)}</p>${ty.badges.length?`<div class="bd">${ty.badges.map(b=>`<i>${esc(b)}</i>`).join('')}</div>`:''}</div>`:''}
 <div class="mp-roles">${t.roles.map(r=>{const s=S.find(x=>x.r===r);if(!s)return `<div class="mr skip"><span class="ch">${esc(String(r.ch).replace(/\s*\(.*\)$/,''))}</span><span class="pk">건너뜀</span></div>`;
- const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(String(r.ch).replace(/\s*\(.*\)$/,''))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dispName(s.top.name).replace(/\s*\(.*\)$/,''))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
+ const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(String(r.ch).replace(/\s*\(.*\)$/,''))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dispName(s.top.name).replace(/\s*\(.*\)$/,''))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
 ${ll.length?`<div class="mp-links"><b>원작과의 연결고리</b>${ll.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
 <div class="mp-n">${S.some(s=>s.tot)?`배역별 총 ${S.map(s=>s.tot).join(', ')}표 기준`:''}</div>
 <div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>결과와 토론방</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}
@@ -126,7 +126,7 @@ const HC_RELHD='<b class="hd"><span>🔗 이어서 고르기</span><small>내 �
 function hcRelItem(di,x,why,ch){const d=DECK[di],v=verLabel(d.cat),u=d.vposter||d.poster;return `<a class="rl" href="#" data-act="dk-goto" data-i="${di}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="tx"><b>《${esc(d.title)}》${v?' '+esc(v):''} ${esc(String(ch).replace(/\s*\(.*\)$/,''))} 역</b><small>${why}</small></span><i>›</i></a>`}
 function hcRelLocal(t,S){const out=[],used=new Set([t.id]),pd=pend();
  const open=(d,r)=>!r.mine&&!pd.some(p=>p.rid===r.id);
- for(const s of S){if(out.length>=2)break;const nm=s.mine.name;
+ for(const s of S){if(out.length>=2)break;if(s.mine.keep)continue;const nm=s.mine.name;
   for(let i=0;i<DECK.length&&out.length<2;i++){const d=DECK[i];if(used.has(d.id))continue;const r=(d.roles||[]).find(r=>open(d,r)&&(r.cands||[]).some(c=>c.name===nm));
    if(r){used.add(d.id);out.push(hcRelItem(i,d,`내 픽 <em>${esc(dispName(nm).replace(/\s*\(.*\)$/,''))}</em>, 여기서도 후보예요`,r.ch))}}}
  const i2=DECK.findIndex(d=>!used.has(d.id)&&new Date(d.closes_at)-Date.now()<864e5&&new Date(d.closes_at)>Date.now()&&(d.roles||[]).every(r=>open(d,r)));

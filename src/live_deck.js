@@ -1,3 +1,5 @@
+/* 대체 불가(원작 그대로)는 후보 id가 음수(-배역id). 일반 후보는 기존 투표 */
+function castPick(rid,cid){return cid<0?rpc('cast_keep',{rid}):rpc('cast_vote_src',{rid,cid,src:'wheel'})}
 
 /* ================= 카드 덱(첫 화면): 화제성과 내 취향 순으로 한 장에 질문 하나 ================= */
 /* ---- 화면 행동 기록(데이터 플라이휠 입력) ---- */
@@ -29,7 +31,7 @@ function renderDeck(){const box=$('#deck');if(!box||!DECKV)return;const t=curTop
  if(!t){deckEnd(box);return}
  if(DR>=t.roles.length){renderDone(t);return}
  const r=t.roles[DR],p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);
- const cands=r.cands.slice(0,10),more=r.cands.length-cands.length;
+ const cands=(()=>{const k=r.cands.filter(c=>c.keep);return [...r.cands.filter(c=>!c.keep).slice(0,10-k.length),...k]})(),more=r.cands.length-cands.length;
  const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0);
  const news=(t.news||[])[0];
  box.innerHTML=`<div class="dk dk2">${storyRings()}
@@ -52,7 +54,7 @@ function renderDone(t){const box=$('#deck');track('result_view',{t:t.id});
  box.innerHTML=`<div class="dk">${storyRings()}<div class="dk-top"><span class="dk-count">작품 ${DI+1} / ${DECK.length}</span></div>
  <article class="dk-card done" style="${t.poster?`--bg:url('${esc(t.poster)}')`:''}"><header class="dk-head"><div><small>내 캐스팅 완성</small><h2>${esc(t.title)}</h2></div></header>
  <div class="dk-res" id="dkRes">${t.roles.map(r=>{const mine=r.cands.find(c=>c.id===r.mine),tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),top=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0))[0];
-  return `<div class="rr"><span class="slot">${esc(SLOT[r.slot]||'')}</span><b>${esc(r.ch)}</b><span>${mine?`내 픽 <strong>${esc(mine.name)}</strong>${tot?` ${Math.round((mine.votes||0)/tot*100)}%`:''}`:'건너뜀, 투표하면 결과 공개'}</span>${mine&&top&&tot?`<small>1위 ${esc(top.name)} ${Math.round((top.votes||0)/tot*100)}%</small>`:''}</div>`}).join('')}</div>
+  return `<div class="rr"><span class="slot">${esc(SLOT[r.slot]||'')}</span><b>${esc(r.ch)}</b><span>${mine?`내 픽 <strong>${esc(mine.keep?'대체 불가(원작 '+mine.name+')':mine.name)}</strong>${tot?` ${Math.round((mine.votes||0)/tot*100)}%`:''}`:'건너뜀, 투표하면 결과 공개'}</span>${mine&&top&&tot?`<small>1위 ${esc(top.name)} ${Math.round((top.votes||0)/tot*100)}%</small>`:''}</div>`}).join('')}</div>
  <div id="dkCombo" class="dk-combo">${t.seen?'내 조합 순위를 불러오는 중이에요':'한 배역 이상 투표하면 결과와 토론방이 열려요'}</div></article>
  <div class="dk-rel" id="dkRel"></div><div class="dk-acts"><a class="dk-btn mid" href="#${esc(t.id)}/talk">결과와 토론방</a><button class="dk-btn next" data-act="dk-nexttopic">다음 작품</button></div></div>`;
  relNext(t);
@@ -64,14 +66,14 @@ function nextTopic(){cardLeave();DI++;const t=curTopic();DR=t?firstOpenRole(t):0
 async function deckPick(rid,cid){const t=curTopic(),r=curRole();if(!t||!r||r.id!==rid)return;track('cand_tap',{t:t.id,r:rid,c:cid});
  if(r.mine){toast('이 배역은 이미 투표했어요');nextRole();return}
  if(!USER||!PROF){if(pend().filter(p=>p.rid!==rid).length<3){await guestPick(t,r,cid);return}const a=pend().filter(p=>p.rid!==rid);a.push({tid:t.id,rid,cid,at:Date.now()});setPend(a);track('login_prompt',{t:t.id,r:rid,c:cid});openLoginSheet(true);renderDeck();return}
- try{await rpc('cast_vote_src',{rid,cid,src:'wheel'});castStamp();r.mine=cid;t.seen=true;try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}track('vote_done',{t:t.id,r:rid,c:cid});showUndo(rid,`${r.ch} 역 한 표 반영`);
+ try{await castPick(rid,cid);castStamp();r.mine=cid;t.seen=true;try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}track('vote_done',{t:t.id,r:rid,c:cid});showUndo(rid,`${r.ch} 역 한 표 반영`);
   const card=$('#dkCard');if(card){card.classList.add('fly-r');await new Promise(o=>setTimeout(o,220))}
   // 결과 공개를 위해 덱을 새로 받아 득표를 채움
   const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&fresh.find(x=>x.id===t.id);if(ft){Object.assign(t,{seen:ft.seen,roles:ft.roles})}
   nextRole()}catch(e){toast(errMsg(e))}}
 
 async function flushPending(){if(!USER||!PROF)return;const a=pend();if(!a.length)return;setPend([]);let ok=0;
- for(const p of a){try{await rpc('cast_vote_src',{rid:p.rid,cid:p.cid,src:'wheel'});ok++;track('vote_done',{t:p.tid,r:p.rid,c:p.cid,m:{after_login:true}})}catch(e){}}
+ for(const p of a){try{await castPick(p.rid,p.cid);ok++;track('vote_done',{t:p.tid,r:p.rid,c:p.cid,m:{after_login:true}})}catch(e){}}
  if(ok){toast(`로그인 전에 고른 ${ok}표를 반영했어요`);track('login_done',{m:{flushed:ok}})}await loadDeck();const t=curTopic();if(t)DR=Math.min(DR+0,t.roles.length)}
 
 function openLoginSheet(g){const m=$('#loginSheet');if(!m)return;const n=pend().length,h=$('#lsH'),pp=m.querySelector('p');if(h&&pp){if(g&&n){h.textContent=`${n}표를 골랐어요! 로그인하면 바로 저장돼요`;pp.textContent='결과 발표 때 내 픽이 1위면 적중 포인트'}else{h.textContent='로그인하면 이 표가 바로 반영돼요';pp.textContent='고른 후보는 저장해 뒀어요'}}m.classList.add('on');setTimeout(()=>{const b=m.querySelector('[data-act=login]');if(b)b.focus()},50)}

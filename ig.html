@@ -34,7 +34,7 @@ const SB_URL='https://dnzcvbidppzaogtmwamc.supabase.co',ANON='eyJhbGciOiJIUzI1Ni
 const sb=window.supabase.createClient(SB_URL,ANON);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={us2k:'한국판',k2us:'할리우드판',k2cn:'중국판',k2jp:'일본판',wn:'웹소설 실사화',ip2live:'실사화',bio:'실화 캐스팅'};
+const CAT={us2k:'한국판',k2us:'할리우드판',k2cn:'중국판',k2jp:'일본판',wn:'소설 실사화',ip2live:'실사화',bio:'실화 캐스팅'};
 let W=1080,H=1350;const LIME='#D4FF3A',F="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 let DATA=[],CUR=null;
 const clean=s=>String(s||'').replace(/\s*\(.*\)$/,'');

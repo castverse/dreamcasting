@@ -533,3 +533,53 @@ const PMVS={};
   el.innerHTML=`<button class="hb" data-act="pmjump" data-id="${+id}"><span class="pm-kind">민심 대결</span>이 대결, 일주일 뒤 누가 이길까? 예측하기</button>`},0);
  return h+'<div class="pmhint" id="pmhint"></div>'}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;VSMODE='pm';track&&track('pm_jump',{m:{id:PM.want}});renderDuel();try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
+
+/* ================= 팬 포스터(11/28): 내 팀 캐스팅을 끝낸 유저가 직접 만든 포스터를 올리고 공감, 공유 =================
+   우리는 이미지를 만들지 않음. 올릴 때 동의 체크, AI 표시, 신고 3건이면 자동 숨김(운영자 검토). 위치 정보 등 사진 메타데이터는 다시 그려서 지움 */
+const FA={tid:null,srt:'hot',list:[]};
+const faUrl=p=>SB_URL+'/storage/v1/object/public/fanart/'+String(p).split('/').map(encodeURIComponent).join('/');
+async function faLoad(tid,srt){const box=$('#faBox');if(!box)return;FA.tid=tid;if(srt)FA.srt=srt;
+ box.innerHTML='<p class="fa-empty">불러오는 중</p>';
+ try{FA.list=await rpc('fanart_feed',{tid,srt:FA.srt,lim:40,off:0})||[]}catch(e){FA.list=[]}
+ if(FA.tid!==tid)return;
+ box.innerHTML=`<div class="fa-hd"><div><b>팬 포스터</b><small>이 작품의 모든 배역을 고른 팬이 직접 만든 포스터예요</small></div><button class="hb main sm" data-act="fa-up" data-tid="${esc(tid)}">올리기</button></div>
+ <div class="fa-sort"><button data-act="fa-srt" data-s="hot" class="${FA.srt==='hot'?'on':''}">공감순</button><button data-act="fa-srt" data-s="new" class="${FA.srt==='new'?'on':''}">최신순</button></div>
+ ${FA.list.length?`<div class="fa-grid">${FA.list.map((a,i)=>`<button class="fa-it" data-act="fa-open" data-i="${i}" aria-label="${esc(a.nick)}님의 팬 포스터"><img src="${esc(faUrl(a.path))}" alt="" loading="lazy">${a.ai?'<span class="fa-ai">AI</span>':''}<span class="fa-lk${a.liked?' on':''}">♥ ${a.likes}</span></button>`).join('')}</div>`:'<p class="fa-empty">아직 올라온 팬 포스터가 없어요. 첫 포스터의 주인공이 되어 보세요.</p>'}`}
+function faView(i){const a=FA.list[i];if(!a)return;let v=$('#faView');if(!v){v=document.createElement('div');v.id='faView';v.className='fa-view';document.body.appendChild(v)}
+ const picks=(a.picks||[]).map(p=>`<span><em>${esc(String(p.ch).replace(/\s*\(.*\)$/,''))}</em> ${esc(dispName(p.name).replace(/\s*\(.*\)$/,''))}${p.keep?' <i class="kp2">대체 불가</i>':''}</span>`).join('');
+ v.innerHTML=`<div class="fa-in" role="dialog" aria-label="팬 포스터"><button class="x" data-act="fa-x" aria-label="닫기">✕</button>
+  <img src="${esc(faUrl(a.path))}" alt="${esc(a.cap||'팬 포스터')}">
+  <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
+  <div class="fa-acts"><button class="hb${a.liked?' main':''}" data-act="fa-like" data-i="${i}"${a.mine?' disabled':''}>♥ 공감 ${a.likes}</button><button class="hb" data-act="fa-share" data-i="${i}">공유</button>${a.mine?`<button class="hb" data-act="fa-del" data-i="${i}">지우기</button>`:`<button class="hb" data-act="fa-rep" data-i="${i}">신고</button>`}</div></div>`;
+ v.classList.add('on')}
+function faSheet(tid){if(needLogin())return;let m=$('#faUp');if(!m){m=document.createElement('div');m.id='faUp';m.className='fa-view';document.body.appendChild(m)}
+ const t=(typeof TOPICS!=='undefined'&&TOPICS.find(x=>x.id===tid))||{title:''};
+ m.innerHTML=`<div class="fa-in up" role="dialog" aria-label="팬 포스터 올리기"><button class="x" data-act="fa-upx" aria-label="닫기">✕</button>
+  <b class="fa-t">${esc(t.title)} 팬 포스터 올리기</b>
+  <label class="fa-file"><input type="file" id="faFile" accept="image/jpeg,image/png,image/webp"><span id="faPrev">이미지 고르기<small>JPG, PNG, WEBP, 최대 6MB</small></span></label>
+  <input id="faCap" maxlength="100" placeholder="한마디 (선택, 100자)">
+  <label class="fa-chk"><input type="checkbox" id="faAi"> 생성형 AI로 만든 이미지예요</label>
+  <label class="fa-chk"><input type="checkbox" id="faOk"> 실존 인물을 성적이거나 모욕적으로 표현하지 않았고, 다른 사람이 만든 이미지를 허락 없이 올리지 않았어요. 문제가 있는 포스터는 신고나 운영자 판단으로 내려갈 수 있어요.</label>
+  <button class="hb main" data-act="fa-send" data-tid="${esc(tid)}">올리기</button></div>`;
+ m.classList.add('on');
+ $('#faFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$('#faPrev').innerHTML=`<img src="${u}" alt="">`})}
+// 긴 변 1600px, JPEG로 다시 그림(용량 줄이고 촬영 위치 같은 메타데이터 제거)
+function faPrep(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('이미지를 읽지 못했어요')),'image/jpeg',.88)};im.onerror=()=>no(new Error('이미지를 읽지 못했어요'));im.src=URL.createObjectURL(f)})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="fa-"]');if(!b)return;const a=b.dataset.act;
+ if(a==='fa-up'){e.preventDefault();faSheet(b.dataset.tid);return}
+ if(a==='fa-see'){e.preventDefault();const tid=b.dataset.tid;location.hash='#'+tid;setTimeout(()=>{try{setTTab('fan');$('#tTabs').scrollIntoView({block:'start'})}catch(x){}},700);return}
+ if(a==='fa-srt'){faLoad(FA.tid,b.dataset.s);return}
+ if(a==='fa-open'){faView(+b.dataset.i);return}
+ if(a==='fa-x'){$('#faView').classList.remove('on');return}
+ if(a==='fa-upx'){$('#faUp').classList.remove('on');return}
+ const it=FA.list[+b.dataset.i];
+ if(a==='fa-like'){if(needLogin())return;try{const r=await rpc('fanart_like',{aid:it.id});it.likes=r.likes;it.liked=r.liked;faView(+b.dataset.i);faLoad(FA.tid)}catch(err){toast(err.message||'잠시 후 다시 시도해 주세요')}return}
+ if(a==='fa-share'){const url=location.origin+location.pathname+'#'+it.tid,tx=`${it.title} 팬 포스터, 내 캐스팅은? 드림캐스팅 광장`;try{if(navigator.share){await navigator.share({title:tx,text:tx,url})}else{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}track('fanart_share',{t:it.tid,m:{id:it.id}})}catch(err){}return}
+ if(a==='fa-rep'){if(needLogin())return;const why=prompt('신고 이유를 적어 주세요 (예: 성적 표현, 모욕, 남의 작품 도용)');if(why==null)return;try{await rpc('fanart_report',{aid:it.id,why});toast('신고를 접수했어요. 운영자가 확인할게요')}catch(err){toast(err.message||'잠시 후 다시 시도해 주세요')}return}
+ if(a==='fa-del'){if(!confirm('이 포스터를 지울까요?'))return;try{const p=await rpc('fanart_remove',{aid:it.id});await sb.storage.from('fanart').remove([p]).catch(()=>{});$('#faView').classList.remove('on');faLoad(FA.tid)}catch(err){toast(err.message||'잠시 후 다시 시도해 주세요')}return}
+ if(a==='fa-send'){const f=$('#faFile').files[0];if(!f){toast('이미지를 골라 주세요');return}if(f.size>15*1048576){toast('이미지가 너무 커요');return}if(!$('#faOk').checked){toast('안내에 동의해 주세요');return}
+  b.disabled=true;b.textContent='올리는 중';const tid=b.dataset.tid;let path=null;
+  try{const blob=await faPrep(f);path=`${USER.id}/${tid}-${Date.now()}.jpg`;const up=await sb.storage.from('fanart').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
+   await rpc('fanart_post',{tid,fpath:path,cap:$('#faCap').value,is_ai:$('#faAi').checked,agree:true});
+   $('#faUp').classList.remove('on');toast('팬 포스터를 올렸어요');track('fanart_post',{t:tid});if($('#faBox')&&SEL===tid)faLoad(tid,'new')}
+  catch(err){if(path)sb.storage.from('fanart').remove([path]).catch(()=>{});toast(err.message||'올리지 못했어요');b.disabled=false;b.textContent='올리기'}}});

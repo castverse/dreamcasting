@@ -473,3 +473,31 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .hc-arc .card.keep:not(.on){box-shadow:0 0 0 1.5px rgba(230,199,122,.7)}
 .hc-arc .card .kp{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;letter-spacing:.16em;color:#0A0A0A;background:#e6c77a;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .kp2{font-style:normal;font-size:11px;font-weight:800;color:#e6c77a;margin-left:4px;white-space:nowrap}
+/* 팬 포스터(11/28) */
+.fa-cta{margin:14px 0;padding:14px;border:1px solid #2a2a2a;border-radius:16px;background:linear-gradient(135deg,#17200a,#111)}
+.fa-cta b{display:block;font-size:15px}.fa-cta p{margin:4px 0 10px;font-size:13px;color:#aaa}
+.fa-cta-b{display:flex;gap:8px}.fa-cta-b .hb{flex:1;height:auto;min-height:42px;font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center}
+.fabox{padding:6px 0 30px}
+.fa-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.fa-hd b{display:block;font-size:17px}.fa-hd small{color:#999;font-size:12px}
+.fa-hd .hb{flex:none;height:36px;padding:0 14px;display:flex;align-items:center}
+.fa-sort{display:flex;gap:6px;margin:12px 0}.fa-sort button{font:inherit;font-size:13px;color:#aaa;background:#161616;border:1px solid #262626;border-radius:999px;padding:6px 12px}.fa-sort button.on{color:#0A0A0A;background:#D4FF3A;border-color:#D4FF3A;font-weight:800}
+.fa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fa-it{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;background:#161616;aspect-ratio:2/3;cursor:pointer}
+.fa-it img{width:100%;height:100%;object-fit:cover;display:block}
+.fa-ai{position:absolute;top:6px;left:6px;font-size:10px;font-weight:900;color:#0A0A0A;background:#fff;border-radius:5px;padding:2px 5px}
+.fa-ai.in{position:static;margin-left:6px}
+.fa-lk{position:absolute;right:6px;bottom:6px;font-size:12px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);border-radius:999px;padding:3px 8px}.fa-lk.on{color:#ff7a8a}
+.fa-empty{color:#888;font-size:14px;padding:30px 0;text-align:center}
+.fa-view{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:16px}
+.fa-view.on{display:flex}
+.fa-in{position:relative;width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#111;border:1px solid #262626;border-radius:18px;padding:14px}
+.fa-in>img{width:100%;border-radius:12px;display:block}
+.fa-in .x{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px}
+.fa-meta{margin-top:10px}.fa-meta p{margin:6px 0;font-size:14px}
+.fa-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fa-picks span{font-size:12px;background:#1b1b1b;border-radius:8px;padding:4px 8px;white-space:nowrap}.fa-picks em{font-style:normal;color:#999}
+.fa-acts{display:flex;gap:8px;margin-top:12px}.fa-acts .hb{flex:1;height:auto;min-height:42px;display:flex;align-items:center;justify-content:center}
+.fa-in.up{display:flex;flex-direction:column;gap:10px}.fa-t{font-size:16px;padding-right:36px}
+.fa-file input{display:none}.fa-file span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:160px;border:1.5px dashed #333;border-radius:14px;color:#ccc;font-size:14px;cursor:pointer;overflow:hidden}
+.fa-file small{color:#777;font-size:12px}.fa-file img{max-width:100%;max-height:300px;display:block}
+.fa-in.up input#faCap{font:inherit;color:#eee;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:10px}
+.fa-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#bbb;line-height:1.45}.fa-chk input{margin-top:3px;flex:none}

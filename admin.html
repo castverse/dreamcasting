@@ -34,11 +34,16 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .st.open{background:#D4FF3A;color:#0A0A0A}.st.draft{background:#e6c77a;color:#0A0A0A}
 .hit{margin-top:8px;padding:8px 10px;border:1px solid #D4FF3A;border-radius:10px;font-size:13px}
 .act.wrap{flex-wrap:wrap}.act.wrap button{flex:1 1 auto}
+#bkList .bk{display:flex;gap:10px}#bkList .bk img{width:54px;height:78px;object-fit:cover;border-radius:6px;background:#222;flex:none}
+.bkroles .rr{display:flex;gap:6px;margin-top:6px}.bkroles .rr input{flex:1;margin:0}.bkroles select{font:inherit;color:#eee;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:0 6px}
 #evIdeas div{padding:6px 0;border-bottom:1px solid #1f1f1f}
 </style></head><body><div class="w">
 <h1>판 승인 대기열</h1>
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
 <div id="list"><div class="msg">불러오는 중</div></div>
+<h1 style="margin-top:26px">화제 소설</h1>
+<div class="sub">도서관 인기 대출, 대출 급상승 소설에 영상화 관련 기사를 더해 점수를 매겨요. 50점 이상이면 후보로 올라오고 판권 사건 예측 초안이 같이 만들어져요. 배역은 실제 등장인물 이름만 넣어 주세요.</div>
+<div id="bkList"><div class="msg">불러오는 중</div></div>
 <h1 style="margin-top:26px">사건 예측</h1>
 <div class="sub">뉴스로 결과가 나는 예, 아니오 예측이에요. 기사 제목에 키워드가 잡히면 근거 후보로 보여요. 확정은 직접 해 주세요. 정산일까지 확정된 근거가 없으면 아니오로 정산돼요.</div>
 <div class="card" id="evForm">
@@ -119,7 +124,36 @@ document.addEventListener('click',async e=>{
   if(ask&&!confirm(ask))return;
   const {error}=await sb.rpc('pm_ev_set',{mid:id,act});if(error){alert(error.message);return}evLoad();
 });
-sb.auth.getSession().then(({data:{session}})=>{if(session)evLoad();else $('#evList').innerHTML=''});
+
+const BKS={new:'관찰',cand:'후보',topic:'판 초안 있음'};
+async function bkLoad(){
+  const {data,error}=await sb.rpc('book_admin_list');
+  if(error){$('#bkList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
+  $('#bkList').innerHTML=(data||[]).length?data.map(b=>`<div class="card" id="bk_${esc(b.isbn13)}"><div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div style="min-width:0">
+    <div><span class="st ${b.status==='cand'?'open':''}">${BKS[b.status]||b.status} ${Math.round(b.score)}점</span><b>${esc(b.core)}</b></div>
+    <div class="i">${esc(b.authors||'')}${b.publisher?', '+esc(b.publisher):''}${b.pub_year?', '+esc(b.pub_year):''}</div>
+    <div class="i">${b.loan_rank?`문학 대출 ${b.loan_rank}위`:''}${b.hot?`${b.loan_rank?', ':''}대출 급상승`:''}${b.news_n!=null?`, 관련 기사 ${b.news_n}건(영상화 신호 ${b.adapt_n||0})`:''}</div></div></div>
+    ${(b.news||[]).map(n=>`<div class="i" style="margin-top:4px;padding-left:10px;border-left:2px solid #333"><a href="${esc(goU(n.u))}" target="_blank" rel="noopener">${esc(n.t)}</a></div>`).join('')}
+    ${b.ev_id?`<div class="i" style="margin-top:6px">판권 사건 예측: ${ST[b.ev_status]||b.ev_status||''} (아래 사건 예측 목록)</div>`:''}
+    ${b.status==='topic'?`<div class="i" style="margin-top:6px">판 초안이 위 승인 대기열에 있어요.</div>`:`<details style="margin-top:8px"><summary>판 만들기</summary>
+      <div class="bkroles" data-isbn="${esc(b.isbn13)}">${[0,1,2,3].map(i=>`<div class="rr"><input placeholder="배역 ${i+1} 이름${i<2?'':' (선택)'}"><select><option value="2">남</option><option value="1"${i%2?' selected':''}>여</option></select><select><option value="1"${i<2?' selected':''}>주연</option><option value="0"${i<2?'':' selected'}>조연</option></select></div>`).join('')}
+      <div class="row2" style="margin-top:8px"><select class="dst" style="flex:none;height:40px"><option>드라마</option><option>영화</option></select><button class="ok" data-bkmake="${esc(b.isbn13)}">판 초안 만들기</button></div></div></details>`}
+    <div class="act"><button data-bkskip="${esc(b.isbn13)}">제외</button></div></div>`).join(''):'<div class="msg">아직 감지된 소설이 없어요.</div>';
+}
+document.addEventListener('click',async e=>{
+  const mk=e.target.closest('[data-bkmake]');
+  if(mk){const box=mk.closest('.bkroles'),isbn=box.dataset.isbn;
+    const roles=[...box.querySelectorAll('.rr')].map(r=>{const [inp,g,l]=r.querySelectorAll('input,select');return {ch:inp.value.trim(),gender:+g.value,lead:l.value==='1'}}).filter(r=>r.ch);
+    if(roles.length<2){alert('배역을 2개 이상 넣어 주세요');return}
+    mk.disabled=true;mk.textContent='만드는 중';
+    const {data:tid,error}=await sb.rpc('book_make',{isbn,dst:box.querySelector('.dst').value,roles});
+    if(error){alert(error.message);mk.disabled=false;mk.textContent='판 초안 만들기';return}
+    try{await sb.functions.invoke('recommend',{body:{tid,limit:1}})}catch(x){}
+    bkLoad();load();return}
+  const sk=e.target.closest('[data-bkskip]');
+  if(sk){if(!confirm('이 책을 후보에서 뺄까요?'))return;const {error}=await sb.rpc('book_skip',{isbn:sk.dataset.bkskip});if(error){alert(error.message);return}bkLoad()}
+});
+sb.auth.getSession().then(({data:{session}})=>{if(session){evLoad();bkLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 </script>
 </body></html>

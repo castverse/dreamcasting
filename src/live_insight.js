@@ -199,7 +199,7 @@ async function loadWeek(){const box=$('#weekbox');if(!box)return;box.innerHTML='
   <div class="wkx-days">${w.days.map(x=>{const d=new Date(x.d+'T00:00:00');return `<div class="wd" title="${d.getMonth()+1}/${d.getDate()} ${x.n}표"><div class="wb"><div class="wf" style="height:${Math.max(4,Math.round(x.n/mx*100))}%"></div></div><div class="wl">${dn[d.getDay()]}${x.n?` ${x.n}`:''}</div></div>`}).join('')}</div></div>
  <div class="wkx-tiles"><div><b>${w.works}</b><small>작품</small></div><div><b>${w.actors}</b><small>고른 배우</small><em>새 얼굴 ${w.new_actors}</em></div><div><b>+${fmt(w.pts)}</b><small>얻은 포인트</small>${dl(w.pts,w.pts_prev,'P')}</div><div><b>${w.hits}</b><small>적중 판</small><em>${w.hitp?`+${w.hitp}P`:`결과 ${w.results}건`}</em></div></div>
  ${w.fav?`<a class="wkx-fav" href="#a/${encodeURIComponent(w.fav.name)}"><span class="av"${fu?` style="background-image:url('${esc(fu)}')"`:''}></span><div><small>이번 주 최애</small><b>${dispHTML(w.fav.name)}</b><p>${favTxt}</p></div></a>`:`<p class="sub">${favTxt}</p>`}
- ${w.closing?`<a class="wkx-next" href="#">⏳ 내가 투표한 판 중 <b>${w.closing}개</b>가 7일 안에 결과 발표돼요<i>→</i></a>`:''}`}
+ ${w.closing?`<a class="wkx-next" href="#cast">⏳ 내가 투표한 판 중 <b>${w.closing}개</b>가 7일 안에 결과 발표돼요<i>→</i></a>`:''}`}
 /* ===== 주간 결산 스토리: 9:16 카드를 탭해서 넘기고 마지막 장에서 공유 ===== */
 async function openWeekStory(){if(!USER){openLoginSheet&&openLoginSheet();return}let w=null;try{w=await rpc('my_week',{})}catch(e){}if(!w){toast('결산을 불러오지 못했어요');return}
  if(w.fav)try{await loadNames([w.fav.name])}catch(e){}

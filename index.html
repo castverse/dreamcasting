@@ -2362,6 +2362,93 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .inv-codes .ic b{font-family:ui-monospace,monospace;letter-spacing:.06em;font-size:13px}.inv-codes .ic.used{opacity:.45}.inv-codes .ic span{font-size:11px;color:#999}
 .inv-codes .hb.sm{height:30px;padding:0 10px;font-size:12px;flex:none;display:flex;align-items:center}
 
+/* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
+.tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
+.tabbar svg{width:22px;height:22px}
+.tabbar a span{overflow:hidden;text-overflow:clip;max-width:100%}
+
+/* 화면별 표시 */
+.hub,.achub,.wseg{display:none}
+body[data-view=hub] .hub,body[data-view=actors] .achub{display:block}
+body[data-view=deck] .wseg,body[data-view=explore] .wseg{display:flex}
+body[data-view=hub] .desk,body[data-view=actors] .desk,body[data-view=hub] #tabs,body[data-view=hub] #shelf,body[data-view=actors] #tabs,body[data-view=actors] #shelf{display:none!important}
+body[data-view=pm] #tabs,body[data-view=pm] #shelf{display:none!important}
+body[data-view=pm] #topicView>#duel{display:block}
+body[data-view=pm] #topicView>*:not(#duel),body[data-view=pm] .side,body[data-view=pm] #home{display:none!important}
+body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:6px auto 0}
+
+/* 작품 탭 전환 막대 */
+.wseg{gap:6px;margin:8px 0 10px;padding:4px;background:var(--panel);border-radius:14px}
+.wseg a{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 6px;border-radius:10px;text-decoration:none;color:var(--mute)}
+.wseg a b{font-size:15px}.wseg a small{font-size:11px}
+.wseg a.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* 광장 허브 */
+.hub{margin:8px 0 0}
+.hb-hero{padding:18px 16px;border-radius:18px;background:#141414;color:#f2f2f0;border:1px solid #2a2a2a;margin-bottom:14px}
+.hb-k{font:800 11px Inter,sans-serif;letter-spacing:.14em;opacity:.7}
+.hb-hero h1{font-size:26px;margin:4px 0 12px}.hb-hero h1 b{color:var(--hi);font-weight:400}
+.hb-stat{display:flex;gap:8px}
+.hb-stat span{flex:1;display:flex;flex-direction:column;padding:8px 10px;border-radius:12px;background:#262626;font-size:12px;color:#cfcfcf}
+.hb-stat b{font-size:20px;color:var(--hi)}
+.hb-sec{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.hb-sec header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hb-sec h3{font-size:20px}.hb-sec header p{font-size:12px;color:var(--mute);margin-top:2px}
+.hb-more{flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:999px;background:var(--panel)}
+.hb-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4}
+.hb-e{color:var(--mute);font-size:13px;padding:6px 0}
+.hb-posters{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px;scroll-snap-type:x mandatory}
+.hb-posters::-webkit-scrollbar{display:none}
+.hb-pt{flex:0 0 108px;scroll-snap-align:start;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.hb-pt .ph{display:grid;place-items:center;width:108px;aspect-ratio:2/3;border-radius:10px;background:var(--panel) center/cover;font:400 30px 'Black Han Sans',sans-serif;color:var(--mute)}
+.hb-pt b{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hb-pt small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-line{display:block;margin-top:10px;font-size:13px;color:var(--ink);text-decoration:none}
+.hb-line em{font-style:normal;font-weight:800;color:var(--up);margin-right:6px}
+.hb-duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.hb-duel>span{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14px}
+.hb-duel .face{width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:24px}
+.hb-duel .face img{width:100%;height:100%;object-fit:cover}
+.hb-duel i{font:400 22px 'Black Han Sans',sans-serif;font-style:normal;color:var(--up)}
+.hb-duel small{grid-column:1/-1;text-align:center;color:var(--mute);font-size:12px}
+.hb-pm{display:block;text-decoration:none;color:var(--ink);padding:10px 0;border-top:1px solid var(--line)}
+.hb-pm:first-of-type{border-top:0;padding-top:0}
+.hb-pm .q{display:block;font-size:14px;font-weight:700;line-height:1.35}
+.hb-pm .bar{display:block;height:6px;border-radius:3px;background:var(--dn);margin:8px 0 6px;overflow:hidden}
+.hb-pm .bar i{display:block;height:100%;background:var(--up)}
+.hb-pm .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px}.hb-pm .meta small{color:var(--mute)}
+.hb-faces{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
+.hb-faces::-webkit-scrollbar{display:none}
+.hb-faces a,.ac-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center}
+.hb-faces a{flex:0 0 76px}
+.hb-faces .face,.ac-c .face{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}
+.hb-faces .face img,.ac-c .face img{width:100%;height:100%;object-fit:cover}
+.hb-faces b,.ac-c b{font-size:13px;line-height:1.25;word-break:keep-all}
+.hb-faces small,.ac-c small{font-size:11px;color:var(--mute)}
+.rkn{position:absolute;top:-2px;left:4px;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:var(--bg);font:800 11px/20px Inter,sans-serif;z-index:1}
+.hb-lead{list-style:none;margin:0;padding:0}
+.hb-lead li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.hb-lead li:first-child{border-top:0}
+.hb-lead a{flex:1;color:var(--ink);font-weight:700;text-decoration:none}.hb-lead small{color:var(--mute)}
+.hb-mel{font-size:13px;color:var(--mute)}
+.hb-cta{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.hb-feed{margin:0;padding:0 0 0 18px;font-size:13px;display:grid;gap:6px}
+
+/* 배우 탭 */
+.achub{margin:8px 0 0}
+.ac-hd h2{font-size:28px}.ac-hd p{font-size:13px;color:var(--mute);margin-top:4px}
+.ac-q{display:flex;gap:6px;margin:14px 0}
+.ac-q input{flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ac-sec{margin-top:14px}.ac-sec h3{font-size:20px}.ac-s{font-size:12px;color:var(--mute)}
+.ac-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px;margin-top:12px}
+
+/* 촉 탭 머리말 */
+#duel>.chok-hd{margin:4px 0 12px!important;padding:6px 2px 0!important;border:0!important;background:none!important;height:auto!important;overflow:visible!important}.chok-hd h2{font-size:30px}.chok-hd p{font-size:13px;color:var(--mute);margin-top:4px}
+
+/* 커플 대결 사진: 얼굴 전체가 보이게(사진 전체를 흐린 배경 위에) */
+.vsf .ph2c .ph.bgc{filter:blur(16px) brightness(.55)!important;transform:scale(1.2);background-size:cover;background-position:center}
+.vsf .ph2c .ph.phc{background-size:contain!important;background-repeat:no-repeat;background-position:center center!important}
+
 </style>
 </head>
 <body>
@@ -3585,7 +3672,7 @@ async function loadWeek(){const box=$('#weekbox');if(!box)return;box.innerHTML='
   <div class="wkx-days">${w.days.map(x=>{const d=new Date(x.d+'T00:00:00');return `<div class="wd" title="${d.getMonth()+1}/${d.getDate()} ${x.n}표"><div class="wb"><div class="wf" style="height:${Math.max(4,Math.round(x.n/mx*100))}%"></div></div><div class="wl">${dn[d.getDay()]}${x.n?` ${x.n}`:''}</div></div>`}).join('')}</div></div>
  <div class="wkx-tiles"><div><b>${w.works}</b><small>작품</small></div><div><b>${w.actors}</b><small>고른 배우</small><em>새 얼굴 ${w.new_actors}</em></div><div><b>+${fmt(w.pts)}</b><small>얻은 포인트</small>${dl(w.pts,w.pts_prev,'P')}</div><div><b>${w.hits}</b><small>적중 판</small><em>${w.hitp?`+${w.hitp}P`:`결과 ${w.results}건`}</em></div></div>
  ${w.fav?`<a class="wkx-fav" href="#a/${encodeURIComponent(w.fav.name)}"><span class="av"${fu?` style="background-image:url('${esc(fu)}')"`:''}></span><div><small>이번 주 최애</small><b>${dispHTML(w.fav.name)}</b><p>${favTxt}</p></div></a>`:`<p class="sub">${favTxt}</p>`}
- ${w.closing?`<a class="wkx-next" href="#">⏳ 내가 투표한 판 중 <b>${w.closing}개</b>가 7일 안에 결과 발표돼요<i>→</i></a>`:''}`}
+ ${w.closing?`<a class="wkx-next" href="#cast">⏳ 내가 투표한 판 중 <b>${w.closing}개</b>가 7일 안에 결과 발표돼요<i>→</i></a>`:''}`}
 /* ===== 주간 결산 스토리: 9:16 카드를 탭해서 넘기고 마지막 장에서 공유 ===== */
 async function openWeekStory(){if(!USER){openLoginSheet&&openLoginSheet();return}let w=null;try{w=await rpc('my_week',{})}catch(e){}if(!w){toast('결산을 불러오지 못했어요');return}
  if(w.fav)try{await loadNames([w.fav.name])}catch(e){}
@@ -4241,6 +4328,8 @@ function vsfAl(n,W,H){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=
  const s=(H*.215)/(k*ih),bw=iw*s,ex=W/2,ey=H*.41,x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;
  return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-size:${Math.round(bw)}px auto;background-position:${Math.round(x)}px ${Math.round(y)}px;transform-origin:${Math.round(ex+pad)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
 function vsfPh(n,W,H){const al=vsfAl(n,W,H),a0=AMF[n];if(al)return `<span class="ph bgc" style="background-image:url('https://image.tmdb.org/t/p/w185${esc(a0.p)}')"></span><span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
+/* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
+function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
 function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-(DUEL&&DUEL.res?420:340),760)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
@@ -4639,7 +4728,7 @@ vsRenderSpecial=function(box){const d=DUEL,R=d.res,[L,Rt]=vsSides(),ver=verLabel
  const cls=s=>R?(R.bad?'lose':R.pick===s.key?'win':'lose'):h?(h===s.key?'hi':'dim'):'idle';
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=s=>R&&R.tot?Math.round((R.pick===s.key?R.same:R.tot-R.same)/R.tot*100):null;
- const body=s=>d.kind==='chem'?`<span class="ph2c"><span class="t">${vsfPh(s.m.name,W,H/2)}</span><span class="b">${vsfPh(s.f.name,W,H/2)}</span></span><span class="hl"></span><span class="nm"><b>${esc(dispName(s.m.name).replace(/\s*\(.*\)$/,''))}</b><em>× ${esc(dispName(s.f.name).replace(/\s*\(.*\)$/,''))}</em></span>`
+ const body=s=>d.kind==='chem'?`<span class="ph2c"><span class="t">${vsfPhC(s.m.name)}</span><span class="b">${vsfPhC(s.f.name)}</span></span><span class="hl"></span><span class="nm"><b>${esc(dispName(s.m.name).replace(/\s*\(.*\)$/,''))}</b><em>× ${esc(dispName(s.f.name).replace(/\s*\(.*\)$/,''))}</em></span>`
   :d.kind==='legacy'?`${vsfPh(s.n,W,H)}<span class="hl"></span><span class="tg2">${esc(s.y||'')}${s.wk?' '+esc(c2Short(s.wk)):''}</span><span class="nm">${vsfNm(s.n)}</span>`
   :`${vsfPh(s.n,W,H)}<span class="hl"></span><span class="tg2">${s.key==='orig'?'원작':'새 얼굴'}</span><span class="nm">${vsfNm(s.n)}</span>`;
  const half=(s,pos)=>`<button class="${pos} ${cls(s)}" data-act="c2sp" data-v="${s.key}">${body(s)}${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}${h===s.key&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.pick===s.key?'<span class="cast2">PICK!</span>':''}</button>`;
@@ -4766,10 +4855,10 @@ function pmChart(m){const h=(m.hist||[]).slice();const now=Date.now()/1000,cur=(
  const pt=h.map(([t,p])=>[((t-t0)/(t1-t0))*W,H-4-(+p)*(H-8)]),path=pt.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
  return `<svg class="pm-ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="mid"/><path d="${path}" class="ln"/><circle cx="${pt[pt.length-1][0]}" cy="${pt[pt.length-1][1]}" r="3.5" class="dot"/></svg>`}
 function pmFace(m,k,W,H){const c=m[k];if(m.kind==='ev'||m.kind==='pvb'){const up=k==='a';return `<span class="ph pm-yn ${up?'y':'n'}"><svg viewBox="0 0 24 24" aria-hidden="true">${m.kind==='pvb'?(up?'<path d="M12 19V5M6 11l6-6 6 6"/>':'<path d="M12 5v14M6 13l6 6 6-6"/>'):(up?'<path d="M5 12.5l4.5 4.5L19 7"/>':'<path d="M6 6l12 12M18 6L6 18"/>')}</svg></span>`}if(m.kind==='nf_kr'||m.kind==='box'){return c.img?`<span class="ph pm-po" style="background-image:url('${esc(c.img)}')"></span>`:`<span class="ph pm-tx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>`}return vsfPh(c.name,W,H)}
-async function pmRender(box){box.innerHTML=vsTabsHTML()+'<div class="pm pm-load"><p>민심 대결을 불러오는 중</p></div>';await pmLoad();if(VSMODE!=='pm')return;
+async function pmRender(box){box.innerHTML=vsTabsHTML()+'<div class="pm pm-load"><p>예측을 불러오는 중</p></div>';await pmLoad();if(VSMODE!=='pm')return;
  const m=PM.done||PM.list[PM.i],W=box.clientWidth||360,H=Math.max(240,Math.min(innerHeight-600,520)),pts=PROF?PROF.points||0:null;
  const st=PM.mine&&PM.mine.done?`<span class="pm-hit">적중 ${PM.mine.hit}/${PM.mine.done}</span>`:'';
- if(!m){box.innerHTML=vsTabsHTML()+`<div class="pm pm-empty"><b>열린 민심 대결을 모두 예측했어요</b><span>결과가 나오면 정산 결과가 포인트로 들어와요</span>${st}</div>`;return}
+ if(!m){box.innerHTML=vsTabsHTML()+`<div class="pm pm-empty"><b>열린 예측을 모두 마쳤어요</b><span>결과가 나오면 정산 결과가 포인트로 들어와요</span>${st}</div>`;return}
  if(m.kind==='pv'&&!(IMG['p:'+m.a.name]&&IMG['p:'+m.b.name])){try{await loadNames([m.a.name,m.b.name])}catch(e){}}
  const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,pa=tot?Math.round(sa/tot*100):50,done=PM.done===m,sel=done?m.my:PM.side;
  const nmf=k=>esc(dispName(m[k].name).replace(/\s*\(.*\)$/,'')),rk=m.kind==='nf_kr'&&m.now?k=>`<span class="pm-rk">이번 주 ${m.now[k==='a'?0:1]}위</span>`:()=>'';
@@ -4833,7 +4922,7 @@ const PERK_ROWS=[
 renderPerks=function(){const box=$('#perks');if(!box)return;const g=PROF?grade(fm(PROF)):-1,F=PROF?fm(PROF):0,nx=GRADES[g+1];
  const head=`<tr><th></th>${GRADES.map((x,i)=>`<th class="${i===g?'cur':''}${i<=g?' on':''}"><b>${x[1].replace(' ','<br>')}</b><small>${x[0]?'명성 '+fmt(x[0]):'시작'}</small></th>`).join('')}</tr>`;
  const body=PERK_ROWS.map(([l,v])=>`<tr><th>${esc(l)}</th>${v.map((c,i)=>`<td class="${i===g?'cur':''}${i<=g?' on':''}">${c===1?'<i class="ok">✓</i>':c===0?'<i class="no">-</i>':`<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
- box.innerHTML=`${PROF?`<p class="pk-me">지금 <b>${GRADES[Math.max(g,0)][1]}</b>, 명성 ${fmt(F)}${nx?`. ${nx[1]}까지 ${fmt(nx[0]-F)} 남았어요`:''}</p>`:''}<div class="pk-wrap"><table class="pk-t"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="dl">명성은 투표, 댓글, 후보 추가처럼 광장에 기여할 때 쌓여요. 민심 픽에서 딴 포인트는 명성에 들어가지 않아요.</p>`};
+ box.innerHTML=`${PROF?`<p class="pk-me">지금 <b>${GRADES[Math.max(g,0)][1]}</b>, 명성 ${fmt(F)}${nx?`. ${nx[1]}까지 ${fmt(nx[0]-F)} 남았어요`:''}</p>`:''}<div class="pk-wrap"><table class="pk-t"><thead>${head}</thead><tbody>${body}</tbody></table></div><p class="dl">명성은 투표, 댓글, 후보 추가처럼 광장에 기여할 때 쌓여요. 촉에서 딴 포인트는 명성에 들어가지 않아요.</p>`};
 
 /* ================= 탭별 인터랙티브 튜토리얼 (11/25) =================
    탭에 처음 들어오면 한 번 자동으로, 오른쪽 위 ? 버튼으로 언제든 다시. 탭 단계는 그 자리를 눌러야 넘어감 */
@@ -4843,17 +4932,24 @@ const TOUR={
   {s:'.hc-hd',h:'지금 고르는 배역',b:'원작에서 누가 연기했는지와 함께, 이번 리메이크에서 이 배역을 누가 맡으면 좋을지 고르는 자리예요.'},
   {s:'#hcArc .card.on',h:'여기를 탭해 보세요',b:'마음에 드는 배우 카드를 누르면 내 픽이 돼요. 옆으로 밀면 다른 후보가 나와요.',tap:1},
   {s:'.hc-bar',h:'다음은 어디로?',b:'다음 배역은 같은 작품의 다른 배역, 후보 추가는 원하는 배우 올리기, 다음 작품은 다른 작품으로 넘어가기예요.'},
-  {s:'#tabbar',h:'다른 탭도 둘러보세요',b:'작품, VS 한판, 랭킹, 내 페이지가 있어요. 탭마다 처음 들어가면 짧게 안내해 드려요.'}],
+  {s:'#tabbar',h:'다른 탭도 둘러보세요',b:'광장, 작품, 배우, VS 한판, 촉, 랭킹, 나 탭이 있어요. 탭마다 처음 들어가면 짧게 안내해 드려요.'}],
  explore:[
   {s:'#gs',h:'이건 뭐예요?',b:'작품이나 배우 이름으로 바로 찾는 검색창이에요.'},
   {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판 리메이크처럼 종류별로 걸러 볼 수 있어요.',tap:1},
   {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 결과와 토론방, 심화 분석이 모여 있어요.'},
   {s:'#propBox',h:'원하는 작품이 없다면',b:'캐스팅 덕후 등급부터 새 작품 판을 직접 제안할 수 있어요.'}],
  vs:[
-  {s:'.vstabs',h:'이건 뭐예요?',b:'내 픽은 내 취향대로 둘 중 하나를 고르는 대결, 민심 픽은 광장이 누구를 더 고를지 포인트를 걸고 맞히는 예측이에요.'},
+  {s:'.vsf-hd,.vsf',h:'이건 뭐예요?',b:'VS 한판은 내 취향대로 둘 중 하나를 고르는 대결이에요. 광장이 누구를 더 고를지 맞히는 예측은 촉 탭에 있어요.'},
   {s:'.vsf',h:'여기를 탭해 보세요',b:'더 어울린다고 생각하는 쪽 사진을 누르면 바로 득표 결과가 나와요.',tap:1},
   {s:'.vstk',h:'연속 보너스',b:'하루에 5판, 10판, 20판을 하면 안목 포인트를 10, 20, 50 받아요.'},
-  {s:'.vstabs [data-act="vsmode"]:last-child,.vstabs button:last-child',h:'민심 픽도 눌러 보세요',b:'맞히면 건 포인트보다 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.',tap:1}],
+  {s:'#tabbar a[href="#pm"]',h:'촉도 눌러 보세요',b:'광장이 누구를 더 고를지 맞히면 건 포인트보다 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
+ pm:[
+  {s:'.chok-hd',h:'이건 뭐예요?',b:'광장 투표 결과, 넷플릭스 순위, 판권 소식처럼 곧 정해질 결과를 먼저 맞히는 곳이에요.'},
+  {s:'.pm-mkt',h:'예측 확률',b:'예측한 사람들이 건 포인트 비율이에요. 득표율이 아니에요.'},
+  {s:'.pm-stake',h:'얼마나 확신해요?',b:'포인트를 골라 걸고, 맞히면 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
+ hub:[
+  {s:'.hb-hero',h:'광장이에요',b:'다른 탭의 지금 하이라이트를 모아 보여 드려요. 카드마다 오른쪽 위 버튼으로 해당 탭에 바로 가요.'},
+  {s:'#tabbar',h:'탭 안내',b:'작품은 캐스팅 투표, 배우는 팬 페이지, VS 한판은 1:1 대결, 촉은 결과 맞히기, 랭킹은 순위예요.'}],
  rank:[
   {s:'.rknav',h:'이건 뭐예요?',b:'배우 화력, 메타 지수, 안목 랭킹, 크로스 미디어 수요를 골라 볼 수 있어요.'},
   {s:'.rknav [data-k="perks"]',h:'여기를 탭해 보세요',b:'등급이 오를수록 어떤 권한이 생기는지 표로 보여 드려요.',tap:1},
@@ -5035,9 +5131,9 @@ function xSumPaint(d,s){const el=$('#xsum');if(!el||DUEL!==d)return;if(!s||!(s.a
 const PMVS={};
 (function(){const f=vsResHTML;vsResHTML=function(){const h=f.apply(this,arguments);const d=DUEL;if(!(d&&d.vsf&&d.pk))return h;
  setTimeout(async()=>{if(!(d.pk in PMVS)){PMVS[d.pk]=null;try{PMVS[d.pk]=await rpc('pm_vs_open',{pk:d.pk})}catch(e){}}const id=PMVS[d.pk],el=$('#pmhint');if(!el||DUEL!==d||!id)return;
-  el.innerHTML=`<button class="hb" data-act="pmjump" data-id="${+id}"><span class="pm-kind">민심 대결</span>이 대결, 일주일 뒤 누가 이길까? 예측하기</button>`},0);
+  el.innerHTML=`<button class="hb" data-act="pmjump" data-id="${+id}"><span class="pm-kind">촉</span>이 대결, 일주일 뒤 누가 이길까? 예측하기</button>`},0);
  return h+'<div class="pmhint" id="pmhint"></div>'}})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;VSMODE='pm';track&&track('pm_jump',{m:{id:PM.want}});renderDuel();try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;track&&track('pm_jump',{m:{id:PM.want}});location.hash='pm';try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
 
 /* ================= 팬 포스터(11/28): 내 팀 캐스팅을 끝낸 유저가 직접 만든 포스터를 올리고 공감, 공유 =================
    우리는 이미지를 만들지 않음. 올릴 때 동의 체크, AI 표시, 신고 3건이면 자동 숨김(운영자 검토). 위치 정보 등 사진 메타데이터는 다시 그려서 지움 */
@@ -5125,6 +5221,78 @@ async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}
 /* VS 한판 투표는 로그인한 사람만(서버 vs_log_add도 같은 기준). 둘러보기(건너뛰기, 다음 대결)는 누구나 */
 document.addEventListener('click',e=>{if(USER&&PROF)return;const b=e.target.closest('#duel [data-act="vsf"],#duel [data-act="vsfBad"],#duel [data-act="vsPick"],#duel [data-act="vsBad"],#duel [data-act="duel"]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
+
+/* ===== 탭 개편(11/28): 광장(허브), 작품(투표 카드와 작품 찾기), 배우(팬 페이지), VS 한판(내 픽), 촉(예측), 랭킹, 나 =====
+   광장은 다른 탭의 지금 하이라이트를 모아 보여 주고 각 탭으로 이어 줌. 투표 카드는 작품 탭의 '캐스팅 투표'로 옮김 */
+const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ chok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
+ film:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>'};
+let WMODE='cast';try{WMODE=localStorage.getItem('wMode')||'cast'}catch(e){}
+navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
+ const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
+ return [['#','광장',IC.home,v==='hub'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],['#rank','랭킹',IC.trophy,v==='rank'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+(function(){const f=navSpecial;navSpecial=function(h){
+ if(!h||h==='home'){VIEWX='hub';showDeck(false);showHome(false);renderTabbar();scrollTo({top:0});hubRender();track('hub_view');return}
+ if(h==='cast'){f('home');setW('cast');return}
+ if(h==='actors'){VIEWX=null;showDeck(false);showHome(false);VIEWX='actors';renderTabbar();scrollTo({top:0});acRender();track('actors_view');return}
+ if(h==='pm'){VIEWX=null;showDeck(false);showHome(false);VSMODE='pm';PM.done=null;PM.side=null;VIEWX='pm';renderTabbar();renderDuel();scrollTo({top:0});track('pm_view');return}
+ if(h==='vs'){VSMODE='mine'}
+ f(h);if(h==='explore'||h==='search')setW('explore')}})();
+function setW(m){WMODE=m;try{localStorage.setItem('wMode',m)}catch(e){}renderTabbar();const s=$('#wseg');if(s)s.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.m===m))}
+/* 작품 탭 위의 전환 막대: 캐스팅 투표(카드) / 작품 찾기(목록, 검색) */
+(function(){const d=$('#deck');if(!d)return;const s=document.createElement('nav');s.id='wseg';s.className='wseg';s.setAttribute('aria-label','작품 탭 보기');
+ s.innerHTML=`<a href="#cast" data-m="cast" class="${WMODE==='cast'?'on':''}"><b>캐스팅 투표</b><small>카드로 한 배역씩</small></a><a href="#explore" data-m="explore" class="${WMODE==='explore'?'on':''}"><b>작품 찾기</b><small>전체 판과 검색</small></a>`;
+ d.parentNode.insertBefore(s,d);const h=document.createElement('section');h.id='hub';h.className='hub';h.setAttribute('aria-label','광장 하이라이트');s.parentNode.insertBefore(h,s);
+ const a=document.createElement('section');a.id='acHub';a.className='achub';a.setAttribute('aria-label','배우 팬 페이지');s.parentNode.insertBefore(a,s)})();
+/* VS 한판 탭에는 내 픽만. 촉 탭 머리말 */
+vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>광장의 선택과 화제의 결과를 먼저 맞히면 포인트를 받아요</p></div>`:''};
+
+/* ---------- 광장(허브) ---------- */
+const HUB={at:0,pm:null,vs:null,fb:null,busy:false};
+const hubOpen=t=>!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=Date.now());
+const hubPoster=t=>(t.work&&t.work.poster)||t.poster||'';
+async function hubLoad(){if(HUB.busy||Date.now()-HUB.at<60000)return false;HUB.busy=true;
+ try{const [pm,fb,vs]=await Promise.all([rpc('pm_feed',{lim:4}).catch(()=>[]),rpc('fan_board',{lim:6}).catch(()=>[]),rpc('vs_pair',{s:SID||'',prefer:null,avoid:[]}).catch(()=>null)]);
+  HUB.pm=pm||[];HUB.fb=fb||[];HUB.vs=vs&&vs.a&&vs.b?vs:null;
+  if(!FEED.length||!LEAD.length)await loadSide().catch(()=>{});
+  await loadNames([...HUB.fb.map(x=>x.name),...(HUB.vs?[HUB.vs.a.name,HUB.vs.b.name]:[])]).catch(()=>{});HUB.at=Date.now()}finally{HUB.busy=false}return true}
+function hubSec(cls,title,sub,href,more,body){return `<section class="hb-sec ${cls}"><header><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div><a class="hb-more" href="${href}">${more}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></header>${body}</section>`}
+function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
+ const open=TOPICS.filter(hubOpen),fresh=open.slice().sort((a,b)=>new Date(b.opens_at||b.created_at||0)-new Date(a.opens_at||a.created_at||0)).slice(0,8);
+ const soon=open.filter(t=>t.closes_at).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at))[0];
+ const days=t=>{const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`};
+ const hi=PROF?`<b>${esc(PROF.nickname)}</b>님, 오늘의 광장이에요`:'오늘의 광장이에요';
+ const hero=`<div class="hb-hero"><p class="hb-k">DREAM CASTING</p><h1>${hi}</h1><div class="hb-stat"><span><b class="num">${open.length}</b>열린 판</span>${soon?`<span><b class="num">${days(soon.closes_at)}</b>가장 먼저 마감</span>`:''}${PROF?`<span><b class="num">${fmt(PROF.points)}</b>내 포인트</span>`:''}</div></div>`;
+ const works=hubSec('hb-works','새로 열린 캐스팅','작품 탭에서 배역마다 한 표씩','#cast','투표하러 가기',
+  `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t);return `<a href="#${esc(t.id)}" class="hb-pt"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
+ const v=HUB.vs,vs=hubSec('hb-vs','VS 한판','둘 중 한 명, 내 취향대로','#vs','대결하러 가기',v?`<a class="hb-duel" href="#vs" data-act="hubvs"><span>${vsFace(v.a.name)}<b>${dispHTML(v.a.name)}</b></span><i>VS</i><span>${vsFace(v.b.name)}<b>${dispHTML(v.b.name)}</b></span><small>${esc(v.title||'')}${v.ch?` ${esc(String(v.ch).replace(/\s*\(.*\)$/,''))} 역`:''}</small></a>`:`<p class="hb-e">${HUB.at?'지금 열린 대결이 없어요':'대결을 불러오는 중'}</p>`);
+ const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
+  return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
+ const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 예측이 없어요':'예측을 불러오는 중'}</p>`);
+ const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우의 팬 페이지','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
+ const rk=hubSec('hb-rk','안목 랭킹','광장을 가장 잘 읽는 사람들','#rank','랭킹 전체',`<ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
+ const me=PROF?hubSec('hb-me','나','내 캐스팅 팀과 기록',`#u/${encodeURIComponent(PROF.nickname)}`,'내 페이지','<p class="hb-mel">내가 고른 팀, 업적, 초대 코드를 내 페이지에서 볼 수 있어요</p>')
+  :hubSec('hb-me','나','초대 코드로 들어온 사람만 투표할 수 있어요','#me','로그인',`<button class="hb-cta" data-act="google">구글로 시작하기</button>`);
+ const news=FEED.length?hubSec('hb-news','광장 소식','','#rank','소식 더 보기',`<ul class="hb-feed">${FEED.slice(0,4).map(f=>`<li>${workLinks(esc(f.body))}</li>`).join('')}</ul>`):'';
+ box.innerHTML=hero+works+vs+pm+ac+rk+me+news;
+ hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs"],[data-act="hubpm"]');if(!b)return;
+ if(b.dataset.act==='hubvs'&&HUB.vs){DUEL=Object.assign({vsf:true,hi:null,res:null,t0:performance.now()},HUB.vs);VSF_ROLE=HUB.vs.rid;VSF_RUN=1;HUB.vs=null;HUB.at=0;track&&track('hub_go',{m:{to:'vs'}})}
+ if(b.dataset.act==='hubpm'){PM.want=+b.dataset.id;PM.list=null;track&&track('hub_go',{m:{to:'pm'}})}});
+document.addEventListener('click',e=>{const b=e.target.closest('#hub .hb-more,#hub .hb-pt,#hub .hb-line,#hub .hb-faces a');if(b)track&&track('hub_go',{m:{to:b.getAttribute('href')}})});
+
+/* ---------- 배우 탭: 팬 페이지 찾기와 화력 순위 ---------- */
+const AC={fb:null,q:'',res:null,busy:false};
+async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;try{AC.fb=await rpc('fan_board',{lim:24})||[];await loadNames(AC.fb.map(x=>x.name)).catch(()=>{})}catch(e){AC.fb=[]}AC.busy=false;if(curView()==='actors')acRender()}
+function acCard(r,i){const nm=dispName(r.name).replace(/\s*\(.*\)$/,'');return `<a class="ac-c" href="#a/${encodeURIComponent(r.name)}${r.id?'~'+(+r.id):''}">${i!=null?`<span class="rkn">${i+1}</span>`:''}${vsFace(r.name)}<b>${esc(nm)}</b>${r.fans!=null?`<small>팬 ${fmt(r.fans)}, 물망 ${fmt(r.races)}</small>`:''}</a>`}
+function acRender(){const box=$('#acHub');if(!box)return;
+ box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>좋아하는 배우의 팬 페이지에서 캐스팅 기록, 출연작, 팬 소식을 모아 봐요</p></div>
+ <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 팬 페이지 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
+ ${AC.res?`<section class="ac-sec"><h3>찾은 배우</h3><div class="ac-grid">${AC.res.length?AC.res.map(r=>acCard(r)).join(''):'<p class="hb-e">이름이 맞는 배우가 없어요</p>'}</div></section>`:''}
+ <section class="ac-sec"><h3>배우 화력 순위</h3><p class="ac-s">팬 수와 받은 표로 매겨요</p><div class="ac-grid">${AC.fb?AC.fb.map((r,i)=>acCard(r,i)).join('')||'<p class="hb-e">후보가 올라오면 화력이 집계돼요</p>':'<p class="hb-e">불러오는 중</p>'}</div></section>`;
+ acLoad()}
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-act="acq"]');if(!f)return;e.preventDefault();const q=($('#acQ').value||'').trim();AC.q=q;if(!q){AC.res=null;acRender();return}
+ try{AC.res=(await rpc('people_search',{q})||[]).slice(0,12);await loadNames(AC.res.map(x=>x.name)).catch(()=>{})}catch(err){AC.res=[]}track&&track('actor_search',{m:{q}});acRender()});
 
 }
 </script>

@@ -2560,6 +2560,13 @@ body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width
 .gs-actor{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:13px}.gs-actor span{margin-left:auto;font-weight:800;color:var(--hi)}
 .gs-x{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font-size:12px;cursor:pointer}
 
+/* 광장 안 랭킹 */
+.hb-rkc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hb-rkc a{display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700}
+.rk-back{display:none}
+body[data-view=rank] .rk-back{display:inline-flex;align-items:center;gap:2px;grid-column:1/-1;color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;margin:4px 0 6px}
+.rk-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+
 </style>
 </head>
 <body>
@@ -5044,7 +5051,7 @@ const TOUR={
   {s:'.hc-hd',h:'지금 고르는 배역',b:'원작에서 누가 연기했는지와 함께, 이번 리메이크에서 이 배역을 누가 맡으면 좋을지 고르는 자리예요.'},
   {s:'#hcArc .card.on',h:'여기를 탭해 보세요',b:'마음에 드는 배우 카드를 누르면 내 픽이 돼요. 옆으로 밀면 다른 후보가 나와요.',tap:1},
   {s:'.hc-bar',h:'다음은 어디로?',b:'다음 배역은 같은 작품의 다른 배역, 후보 추가는 원하는 배우 올리기, 다음 작품은 다른 작품으로 넘어가기예요.'},
-  {s:'#tabbar',h:'다른 탭도 둘러보세요',b:'광장, 작품, 배우, VS 한판, 촉, 랭킹, 나 탭이 있어요. 탭마다 처음 들어가면 짧게 안내해 드려요.'}],
+  {s:'#tabbar',h:'다른 탭도 둘러보세요',b:'광장, 작품, 배우, VS 한판, 촉, 나 탭이 있어요. 랭킹은 광장 안에 있어요. 탭마다 처음 들어가면 짧게 안내해 드려요.'}],
  explore:[
   {s:'#gs',h:'이건 뭐예요?',b:'작품이나 배우 이름으로 바로 찾는 검색창이에요.'},
   {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판 리메이크처럼 종류별로 걸러 볼 수 있어요.',tap:1},
@@ -5061,7 +5068,7 @@ const TOUR={
   {s:'.pm-stake',h:'얼마나 확신해요?',b:'포인트를 골라 걸고, 맞히면 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
  hub:[
   {s:'.hb-hero',h:'광장이에요',b:'다른 탭의 지금 하이라이트를 모아 보여 드려요. 카드마다 오른쪽 위 버튼으로 해당 탭에 바로 가요.'},
-  {s:'#tabbar',h:'탭 안내',b:'작품은 캐스팅 투표, 배우는 팬 페이지, VS 한판은 1:1 대결, 촉은 결과 맞히기, 랭킹은 순위예요.'}],
+  {s:'#tabbar',h:'탭 안내',b:'작품은 캐스팅 투표, 배우는 팬 페이지, VS 한판은 1:1 대결, 촉은 결과 맞히기예요. 랭킹은 광장 아래쪽에 있어요.'}],
  rank:[
   {s:'.rknav',h:'이건 뭐예요?',b:'배우 화력, 메타 지수, 안목 랭킹, 크로스 미디어 수요를 골라 볼 수 있어요.'},
   {s:'.rknav [data-k="perks"]',h:'여기를 탭해 보세요',b:'등급이 오를수록 어떤 권한이 생기는지 표로 보여 드려요.',tap:1},
@@ -5342,7 +5349,7 @@ const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 let WMODE='cast';try{WMODE=localStorage.getItem('wMode')||'cast'}catch(e){}
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
  const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','광장',IC.home,v==='hub'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],['#rank','랭킹',IC.trophy,v==='rank'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','광장',IC.home,v==='hub'||v==='rank'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=navSpecial;navSpecial=function(h){
  if(!h||h==='home'){VIEWX='hub';showDeck(false);showHome(false);renderTabbar();scrollTo({top:0});hubRender();track('hub_view');return}
  if(h==='cast'){f('home');setW('cast');return}
@@ -5381,7 +5388,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
  const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 예측이 없어요':'예측을 불러오는 중'}</p>`);
  const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우의 팬 페이지','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
- const rk=hubSec('hb-rk','안목 랭킹','광장을 가장 잘 읽는 사람들','#rank','랭킹 전체',`<ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
+ const rk=hubSec('hb-rk','랭킹','광장의 순위를 한곳에','#rank','랭킹 전체',`<div class="hb-rkc">${RK_SUBS.filter(x=>x[0]!=='news').map(([k,l,ic])=>`<a href="#rank" data-act="hubrk" data-k="${k}"><span aria-hidden="true">${ic}</span>${l}</a>`).join('')}</div><ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>안목 명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
  box.innerHTML=hero+works+vs+pm+ac+rk;hubTick();
  hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs"],[data-act="hubpm"]');if(!b)return;
@@ -5470,6 +5477,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gsgo"
  if(a!=='wk-open'){WS.r=null;WS.seq++;const box=$('#gsRes');if(box)box.innerHTML='';$('#gq').value=''}if(a==='gsclose')e.preventDefault()});
 /* 작품 정보 시트가 공개 전 초안 판을 "광장에서 투표 중"으로 보여 주지 않게 */
 (function(){const f=renderWork;renderWork=function(){if(WK&&Array.isArray(WK.topics))WK.topics=WK.topics.filter(t=>{const x=TOPICS.find(y=>y.id===t.id);return x&&hubOpen(x)});return f.apply(this,arguments)}})();
+
+/* 랭킹은 광장의 하위 화면: 위에 광장으로 돌아가는 줄 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk"]');if(!b)return;try{setRk(b.dataset.k)}catch(x){}track&&track('hub_go',{m:{to:'rank:'+b.dataset.k}})});
+(function(){const side=document.querySelector('.side');if(!side)return;const a=document.createElement('a');a.className='rk-back';a.href='#';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>광장';side.insertBefore(a,side.firstChild)})();
 
 /* ===== 배우 화력 시세판(11/28): 주식 앱처럼 순위 등락, 14일 흐름, 오르내린 이유(광장 신호와 외부 뉴스) =====
    등락 색은 한국 증시 관례대로 오름 빨강, 내림 파랑. 결집 신호는 누가 했는지 밝히지 않고 움직임만 보여 줌 */

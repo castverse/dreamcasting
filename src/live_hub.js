@@ -6,7 +6,7 @@ const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 let WMODE='cast';try{WMODE=localStorage.getItem('wMode')||'cast'}catch(e){}
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
  const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','광장',IC.home,v==='hub'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],['#rank','랭킹',IC.trophy,v==='rank'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','광장',IC.home,v==='hub'||v==='rank'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=navSpecial;navSpecial=function(h){
  if(!h||h==='home'){VIEWX='hub';showDeck(false);showHome(false);renderTabbar();scrollTo({top:0});hubRender();track('hub_view');return}
  if(h==='cast'){f('home');setW('cast');return}
@@ -45,7 +45,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
  const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 예측이 없어요':'예측을 불러오는 중'}</p>`);
  const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우의 팬 페이지','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
- const rk=hubSec('hb-rk','안목 랭킹','광장을 가장 잘 읽는 사람들','#rank','랭킹 전체',`<ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
+ const rk=hubSec('hb-rk','랭킹','광장의 순위를 한곳에','#rank','랭킹 전체',`<div class="hb-rkc">${RK_SUBS.filter(x=>x[0]!=='news').map(([k,l,ic])=>`<a href="#rank" data-act="hubrk" data-k="${k}"><span aria-hidden="true">${ic}</span>${l}</a>`).join('')}</div><ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>안목 명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
  box.innerHTML=hero+works+vs+pm+ac+rk;hubTick();
  hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs"],[data-act="hubpm"]');if(!b)return;
@@ -134,3 +134,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gsgo"
  if(a!=='wk-open'){WS.r=null;WS.seq++;const box=$('#gsRes');if(box)box.innerHTML='';$('#gq').value=''}if(a==='gsclose')e.preventDefault()});
 /* 작품 정보 시트가 공개 전 초안 판을 "광장에서 투표 중"으로 보여 주지 않게 */
 (function(){const f=renderWork;renderWork=function(){if(WK&&Array.isArray(WK.topics))WK.topics=WK.topics.filter(t=>{const x=TOPICS.find(y=>y.id===t.id);return x&&hubOpen(x)});return f.apply(this,arguments)}})();
+
+/* 랭킹은 광장의 하위 화면: 위에 광장으로 돌아가는 줄 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk"]');if(!b)return;try{setRk(b.dataset.k)}catch(x){}track&&track('hub_go',{m:{to:'rank:'+b.dataset.k}})});
+(function(){const side=document.querySelector('.side');if(!side)return;const a=document.createElement('a');a.className='rk-back';a.href='#';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>광장';side.insertBefore(a,side.firstChild)})();

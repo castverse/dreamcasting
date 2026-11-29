@@ -84,3 +84,6 @@ body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width
 /* 커플 대결 사진: 얼굴 전체가 보이게(사진 전체를 흐린 배경 위에) */
 .vsf .ph2c .ph.bgc{filter:blur(16px) brightness(.55)!important;transform:scale(1.2);background-size:cover;background-position:center}
 .vsf .ph2c .ph.phc{background-size:contain!important;background-repeat:no-repeat;background-position:center center!important}
+
+/* 작품 화면 대표 이미지: 잘라 채우지 않고 가로 전체를 보여 줌(인물이 잘리지 않게). 제목은 이미지 아래쪽 어두운 띠에 */
+#topicView .th.hero{min-height:0!important;padding:calc(50% + 6px) 16px 14px!important;background:linear-gradient(180deg,rgba(11,10,16,0) 0,rgba(11,10,16,0) 40%,rgba(11,10,16,.75) 52%,var(--bg) 62%),var(--hb,linear-gradient(135deg,#4A2E5E,#1E2B4A)) center top/100% auto no-repeat,var(--bg)!important}

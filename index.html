@@ -2419,7 +2419,7 @@ body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width
 .hb-pm .meta{display:flex;justify-content:space-between;gap:8px;font-size:12px}.hb-pm .meta small{color:var(--mute)}
 .hb-faces{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
 .hb-faces::-webkit-scrollbar{display:none}
-.hb-faces a,.ac-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center}
+.hb-faces a,.ac-c,.ac-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center}
 .hb-faces a{flex:0 0 76px}
 .hb-faces .face,.ac-c .face{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}
 .hb-faces .face img,.ac-c .face img{width:100%;height:100%;object-fit:cover}
@@ -2451,6 +2451,15 @@ body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width
 
 /* 작품 화면 대표 이미지: 잘라 채우지 않고 가로 전체를 보여 줌(인물이 잘리지 않게). 제목은 이미지 아래쪽 어두운 띠에 */
 #topicView .th.hero{min-height:0!important;padding:calc(50% + 6px) 16px 14px!important;background:linear-gradient(180deg,rgba(11,10,16,0) 0,rgba(11,10,16,0) 40%,rgba(11,10,16,.75) 52%,var(--bg) 62%),var(--hb,linear-gradient(135deg,#4A2E5E,#1E2B4A)) center top/100% auto no-repeat,var(--bg)!important}
+
+/* 배우 카드의 투표, 추천 수 */
+.ac-p{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink)}
+.ac-l{display:flex;gap:4px;margin-top:4px}
+.ac-l a{font-size:11px;padding:3px 7px;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;white-space:nowrap}
+.ac-l a b{font-weight:800}.ac-l a:last-child{background:color-mix(in srgb,var(--hi) 22%,var(--panel))}
+.ac-l a.z{opacity:.45}
+.ac-hd p b{color:var(--ink)}
+.hc-fan{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
 </style>
 </head>
@@ -2968,6 +2977,7 @@ const BADGES=[
  ['🔮','캐스팅 예언가','내 픽이 실제 캐스팅으로 5번',s=>s.hits,5],
  ['🔍','원석 감별사','내가 직접 후보를 추천',s=>s.proposals,1],
  ['🌱','떡잎부터 알아봤다','내가 추천한 배우가 실제로 캐스팅',s=>s.proposal_hits,1],
+ ['🥇','원석을 알아본 눈','내가 추천한 후보가 광장 1위로 마감',s=>s.proposal_wins||0,1],
  ['🎬','드림캐스팅 감독','내 캐스팅 시트 3장 완성',s=>s.sheets,3],
  ['💖','광장의 인기인','시트, 댓글, 응원글로 공감 50개',s=>s.sheet_likes+s.comment_likes+s.fan_likes,50],
  ['💬','과몰입 토론러','토론방에 의견 20개',s=>s.comments,20],
@@ -5284,18 +5294,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs
  if(b.dataset.act==='hubpm'){PM.want=+b.dataset.id;PM.list=null;track&&track('hub_go',{m:{to:'pm'}})}});
 document.addEventListener('click',e=>{const b=e.target.closest('#hub .hb-more,#hub .hb-pt,#hub .hb-line,#hub .hb-faces a');if(b)track&&track('hub_go',{m:{to:b.getAttribute('href')}})});
 
-/* ---------- 배우 탭: 팬 페이지 찾기와 화력 순위 ---------- */
-const AC={fb:null,q:'',res:null,busy:false};
-async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;try{AC.fb=await rpc('fan_board',{lim:24})||[];await loadNames(AC.fb.map(x=>x.name)).catch(()=>{})}catch(e){AC.fb=[]}AC.busy=false;if(curView()==='actors')acRender()}
-function acCard(r,i){const nm=dispName(r.name).replace(/\s*\(.*\)$/,'');return `<a class="ac-c" href="#a/${encodeURIComponent(r.name)}${r.id?'~'+(+r.id):''}">${i!=null?`<span class="rkn">${i+1}</span>`:''}${vsFace(r.name)}<b>${esc(nm)}</b>${r.fans!=null?`<small>팬 ${fmt(r.fans)}, 물망 ${fmt(r.races)}</small>`:''}</a>`}
+/* ---------- 배우 탭: 내 팬 배우, 찾기, 화력 순위. 배우마다 "투표할 배역(이미 후보), 추천할 배역(아직 후보 아님)" 수를 보여 주고 바로 그 목록으로 ---------- */
+const AC={fb:null,q:'',res:null,mine:null,loop:{},busy:false};
+async function acLoop(list){const ids=(list||[]).map(x=>+x.id).filter(x=>x&&!(x in AC.loop));if(!ids.length)return;try{Object.assign(AC.loop,await rpc('actor_loop',{pids:ids})||{})}catch(e){}}
+async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;
+ try{const [fb,mine]=await Promise.all([rpc('fan_board',{lim:24}).catch(()=>[]),USER&&PROF?rpc('my_fan_actors',{}).catch(()=>[]):Promise.resolve([])]);AC.fb=fb||[];AC.mine=mine||[];
+  await Promise.all([acLoop([...AC.fb,...AC.mine]),loadNames([...AC.fb,...AC.mine].map(x=>x.name)).catch(()=>{})])}catch(e){AC.fb=AC.fb||[]}
+ AC.busy=false;if(curView()==='actors')acRender()}
+function acHref(r){return `#a/${encodeURIComponent(r.name)}${r.id?'~'+(+r.id):''}`}
+function acCard(r,i){const nm=dispName(r.name).replace(/\s*\(.*\)$/,''),L=AC.loop[r.id],h=acHref(r);
+ return `<div class="ac-c"><a class="ac-p" href="${h}">${i!=null?`<span class="rkn">${i+1}</span>`:''}${vsFace(r.name)}<b>${esc(nm)}</b>${r.fans!=null?`<small>팬 ${fmt(r.fans)}</small>`:''}</a>${L?`<span class="ac-l"><a href="${h}" data-act="acjump" data-to="races" class="${L.vote?'':'z'}">투표 <b>${L.vote}</b></a><a href="${h}" data-act="acjump" data-to="dream" class="${L.rec?'':'z'}">추천 <b>${L.rec}</b></a></span>`:''}</div>`}
 function acRender(){const box=$('#acHub');if(!box)return;
- box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>좋아하는 배우의 팬 페이지에서 캐스팅 기록, 출연작, 팬 소식을 모아 봐요</p></div>
+ box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>배우마다 <b>투표</b>는 이미 후보에 오른 배역, <b>추천</b>은 아직 후보가 아니라 새로 올릴 수 있는 배역 수예요. 숫자를 누르면 그 목록으로 가요</p></div>
  <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 팬 페이지 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
  ${AC.res?`<section class="ac-sec"><h3>찾은 배우</h3><div class="ac-grid">${AC.res.length?AC.res.map(r=>acCard(r)).join(''):'<p class="hb-e">이름이 맞는 배우가 없어요</p>'}</div></section>`:''}
+ ${AC.mine&&AC.mine.length?`<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">팬 채널에 들어간 배우예요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">배우 팬 페이지에서 팬 채널에 들어가면 여기에 모여요</p></section>':'')}
  <section class="ac-sec"><h3>배우 화력 순위</h3><p class="ac-s">팬 수와 받은 표로 매겨요</p><div class="ac-grid">${AC.fb?AC.fb.map((r,i)=>acCard(r,i)).join('')||'<p class="hb-e">후보가 올라오면 화력이 집계돼요</p>':'<p class="hb-e">불러오는 중</p>'}</div></section>`;
  acLoad()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-act="acq"]');if(!f)return;e.preventDefault();const q=($('#acQ').value||'').trim();AC.q=q;if(!q){AC.res=null;acRender();return}
- try{AC.res=(await rpc('people_search',{q})||[]).slice(0,12);await loadNames(AC.res.map(x=>x.name)).catch(()=>{})}catch(err){AC.res=[]}track&&track('actor_search',{m:{q}});acRender()});
+ try{AC.res=(await rpc('people_search',{q})||[]).slice(0,12);await Promise.all([acLoop(AC.res),loadNames(AC.res.map(x=>x.name)).catch(()=>{})])}catch(err){AC.res=[]}track&&track('actor_search',{m:{q}});acRender()});
+/* 숫자를 누르면 배우 페이지의 해당 목록(지금 물망에 오른 작품 / 이 배역은 어때요?)으로 바로 내려감 */
+let AC_JUMP=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acjump"]');if(!b)return;AC_JUMP=b.dataset.to;track&&track('actor_jump',{m:{to:AC_JUMP}})});
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);if(AC_JUMP){const to=AC_JUMP;AC_JUMP=null;setTimeout(()=>{const el=to==='dream'?$('#dream'):(document.querySelector('#page .races')||{}).parentElement;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(to==='dream')toast('지금 새로 추천할 수 있는 배역이 없어요')},120)}return r}})();
+/* 카드 투표: 지금 보고 있는 후보의 팬 페이지로 가는 길 */
+(function(){const f=hcHint;hcHint=function(r,cs){const b=f(r,cs),c=cs&&cs[HC.sel];const l=c&&!c.keep&&c.name?`<a class="hc-fan" href="#a/${encodeURIComponent(c.name)}${c.person_id?'~'+(+c.person_id):''}">${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))} 팬 페이지 보기</a>`:'';return b?`${b}<br>${l}`:l}})();
 
 }
 </script>

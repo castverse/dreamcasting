@@ -36,3 +36,35 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sn-r .mk{font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--panel);color:var(--mute);flex:none}
 .sn-r.hit .mk{background:var(--hi);color:#111}
 .sn-t .b{min-height:40px}
+
+/* 나 탭 두 정체성 */
+.me-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;padding:4px;background:var(--panel);border-radius:14px}
+.me-sw button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:6px 4px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;cursor:pointer}
+.me-sw button b{font-size:13.5px}.me-sw button small{font-size:10.5px}
+.me-sw button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pg.user[data-metab=dir] [data-mt]:not([data-mt=dir]),.pg.user[data-metab=mgr] [data-mt]:not([data-mt=mgr]),.pg.user[data-metab=rec] [data-mt]:not([data-mt=rec]){display:none!important}
+#meDir,#meMgr{display:none}
+.pg.user[data-metab=dir] #meDir,.pg.user[data-metab=mgr] #meMgr{display:block}
+.me-c{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.me-c header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin-bottom:10px}
+.me-c h3{white-space:nowrap}
+.me-c h3{font-size:18px}.me-c header small,.me-c header a{font-size:12px;color:var(--mute)}
+.me-dna{display:flex;flex-wrap:wrap;gap:6px}
+.me-dna span{display:inline-flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:999px;background:var(--panel)}
+.me-dna span.gA{background:var(--hi);color:#111}.me-dna b{font-size:14px}.me-dna small{font-size:11px;opacity:.75}
+.me-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 4px}.me-bar span{display:block;height:100%;background:var(--ink)}
+.me-bl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:0}
+.me-l{font-size:13px;line-height:1.5;margin:10px 0 0}
+.me-e{font-size:13px;color:var(--mute);margin:0 0 8px}
+.me-hit{list-style:none;margin:0;padding:0}
+.me-hit li a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px}
+.me-hit li:first-child a{border-top:0}.me-hit em{font-style:normal;font-weight:800}.me-hit span{color:var(--mute)}
+.me-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.me-sum div{padding:10px 6px;border-radius:12px;background:var(--panel);text-align:center}.me-sum b{display:block;font-size:20px}.me-sum span{font-size:11.5px;color:var(--mute)}
+.me-ros{list-style:none;margin:0;padding:0}
+.me-ros li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.me-ros .nm{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;color:var(--ink)}
+.me-ros .nm>span{display:flex;flex-direction:column;min-width:0}.me-ros .nm small{font-size:11.5px;color:var(--mute)}
+.me-ros .face{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
+.me-ros .face img{width:100%;height:100%;object-fit:cover}
+.me-ros .b{flex:none;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}

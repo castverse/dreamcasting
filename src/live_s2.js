@@ -49,3 +49,44 @@ async function snRender(n){const box=$('#snView');if(!box)return;box.innerHTML='
   <ul>${(t.roles||[]).map(r=>snRole(r,shown,open)).join('')}</ul>${open&&(t.roles||[]).some(r=>!r.mine)?`<button class="b sm buy" data-act="s1go" data-tid="${esc(t.id)}" data-rid="${+((t.roles||[]).find(r=>!r.mine)||{}).id||''}" data-from="season">이 판 고르기</button>`:''}</article>`}).join('')||'<p class="hb-e">이 시즌에는 판이 없어요</p>'}
  ${shown&&(s.board||[]).length?`<section class="hb-sec"><header><div><h3>시즌 ${no} 안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${s.board.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
  ${no>1?`<a class="hb-line" href="#season/${no-1}">지난 시즌 ${no-1} 결과 보기</a>`:''}`}
+
+/* ===== 2단계: 나 탭 두 정체성(캐스팅 감독, 매니지먼트 대표)과 기록 =====
+   내 페이지 위에 세 칸 전환. 감독: 캐스팅 DNA, 적중 기록, 내 취향, 내 팀. 대표: 내 배우 로스터와 수주. 기록: 업적, 메뉴, 초대 */
+let MEID=null,MEID_AT=0;
+async function meIdLoad(force){if(MEID&&!force&&Date.now()-MEID_AT<30000)return MEID;try{MEID=await rpc('me_identity');MEID_AT=Date.now();
+ const ns=((MEID&&MEID.manager&&MEID.manager.actors)||[]).map(a=>a.name);if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return MEID}
+function meTab(){try{return localStorage.getItem('meTab')||'dir'}catch(e){return 'dir'}}
+function meDirHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const d=x.director||{},v=+d.votes||0,tags=d.tags||[],pc=n=>v?Math.round(n/v*100):0;
+ const pick=g=>tags.filter(t=>t.g===g).slice(0,g==='A'?2:1);const top=[...pick('A'),...pick('B'),...pick('C')];
+ const lead=+d.lead||0,sub=+d.sub||0,ls=lead+sub,cats=(d.cats||[]).slice(0,2),eye=d.eye||{};
+ const dna=v<5?`<p class="me-e">표를 5개 이상 던지면 캐스팅 DNA가 선명해져요. 지금 ${v}개</p>`:`<div class="me-dna">${top.map(t=>`<span class="g${esc(t.g)}"><b>${esc(t.l)}</b><small>${pc(t.n)}%</small></span>`).join('')}</div>
+  <div class="me-bar"><span style="width:${ls?Math.round(lead/ls*100):50}%"></span></div><p class="me-bl"><span>주연 ${lead}</span><span>조연 ${sub}</span></p>
+  <p class="me-l">${cats.length?`자주 고르는 판: ${cats.map(c=>esc(verLabel(c.cat)||c.cat)).join(', ')}. `:''}${d.keeps?`원작 그대로를 ${+d.keeps}번 골랐어요.`:'원작 배우보다 새 얼굴을 고르는 편이에요.'}</p>`;
+ const ss=(d.seasons||[]).filter(s=>+s.picked>0||s.hits!=null).slice(0,4);
+ return `<section class="me-c"><header><h3>캐스팅 DNA</h3><small>내가 고른 ${v}개 배역 기준</small></header>${dna}</section>
+ <section class="me-c"><header><h3>적중 기록</h3><a href="#season">이번 시즌</a></header>
+ <ul class="me-hit">${ss.map(s=>`<li><a href="#season/${+s.no}"><b>시즌 ${+s.no}</b><span>${+s.picked}/${+s.roles} 골랐어요</span><em>${s.hits==null?'발표 전':`${+s.hits}개 적중`}</em></a></li>`).join('')||'<li class="me-e">이번 시즌 판을 고르면 금요일에 적중이 기록돼요</li>'}
+ <li><a href="#pm"><b>촉 안목</b><span>${eye.n?`${+eye.n}개 중 ${+eye.hits}개 적중`:'정산된 촉이 아직 없어요'}</span><em>${eye.n?`${+eye.rate}%${eye.rank?`, ${+eye.rank}위`:''}`:''}</em></a></li></ul></section>`}
+function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const as=(x.manager&&x.manager.actors)||[];
+ const tot=as.reduce((a,b)=>a+(+b.races||0),0),lead=as.reduce((a,b)=>a+(+b.leading||0),0);
+ return `<section class="me-c"><header><h3>내 배우 로스터</h3><small>가상 매니지먼트예요. 실제 소속사와 관계없어요</small></header>
+ ${as.length?`<div class="me-sum"><div><b>${as.length}</b><span>내 배우</span></div><div><b>${tot}</b><span>후보로 오른 배역</span></div><div><b>${lead}</b><span>지금 1위</span></div></div>
+ <ul class="me-ros">${as.map(a=>{const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),b=a.best;return `<li><a class="nm" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span><b>${esc(nm)}</b><small>${a.rank?`화력 ${+a.rank}위`:'화력 순위 밖'}, 후보 ${+a.races}곳${+a.leading?`, 1위 ${+a.leading}곳`:''}</small></span></a>
+  ${b?`<button class="b sm" data-act="s1go" data-tid="${esc(b.tid)}" data-rid="${+b.rid}" data-from="roster">《${esc(b.title)}》 ${esc(String(b.ch||'').replace(/\s*\(.*\)$/,''))} 역</button>`:'<small class="me-e">지금 후보로 오른 판이 없어요</small>'}</li>`}).join('')}</ul>`
+ :`<p class="me-e">팔로우한 배우가 없어요. 배우 탭에서 내 배우를 모아 보세요</p><a class="b" href="#actors">배우 둘러보기</a>`}</section>`}
+(function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(!d||!d.me)return;const pg=document.querySelector('.pg.user');if(!pg||pg.querySelector('#meId'))return;
+ const top=pg.querySelector('.c2me');if(!top)return;
+ /* 기존 블록 분류: 내 취향과 내 팀은 감독, 나머지는 기록 */
+ meClassify(pg);new MutationObserver(()=>meClassify(pg)).observe(pg,{childList:true});
+ const box=document.createElement('div');box.id='meId';
+ box.innerHTML=`<nav class="me-sw" role="tablist" aria-label="나의 두 얼굴"><button role="tab" data-act="metab" data-t="dir"><b>캐스팅 감독</b><small>안목과 적중</small></button><button role="tab" data-act="metab" data-t="mgr"><b>매니지먼트 대표</b><small>내 배우와 수주</small></button><button role="tab" data-act="metab" data-t="rec"><b>기록</b><small>업적과 메뉴</small></button></nav>
+ <div id="meDir" data-mt="dir"></div><div id="meMgr" data-mt="mgr"></div>`;
+ top.after(box);meApply();meIdLoad(true).then(x=>{const a=$('#meDir'),b=$('#meMgr');if(a)a.innerHTML=meDirHTML(x);if(b)b.innerHTML=meMgrHTML(x)});
+ const a=$('#meDir'),b=$('#meMgr');if(a)a.innerHTML=meDirHTML(MEID);if(b)b.innerHTML=meMgrHTML(MEID)}catch(e){console.error(e)}}})();
+function meClassify(pg){const top=pg.querySelector('.c2me');let cur='rec';for(const el of [...pg.children]){if(el===top||el.id==='meId'||el.classList.contains('b'))continue;
+ if(el.classList.contains('c2sh'))cur=/내 취향|내 캐스팅 팀/.test(el.textContent)?'dir':'rec';
+ if(el.classList.contains('dindex')||el.classList.contains('diary')||el.id==='invBox'||el.classList.contains('c2merel')){el.dataset.mt='rec';continue}
+ if(!el.dataset.mt)el.dataset.mt=(el.id==='c2taste'||el.id==='c2fl')?'dir':cur}}
+function meApply(){const pg=document.querySelector('.pg.user');if(!pg)return;const t=meTab();pg.dataset.metab=t;
+ document.querySelectorAll('#meId .me-sw button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="metab"]');if(!b)return;e.preventDefault();try{localStorage.setItem('meTab',b.dataset.t)}catch(x){}meApply();track('me_tab',{m:{t:b.dataset.t}})});

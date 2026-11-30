@@ -5,7 +5,7 @@ idx=(root/'index.html').read_text()
 head=idx[:idx.index('<style>')]
 base=(root/'src/live_base.css')
 if not base.exists(): base.write_text(idx[idx.index('<style>')+7:idx.index('/* 확장: 큰 배우 사진')] if '/* 확장: 큰 배우 사진' in idx else '')
-css='\n'.join((root/f'src/{n}').read_text() for n in ['live_base.css','live_ext.css','live_v2.css','live_deck.css','live_nav.css','live_app.css','live_c2.css','live_hub.css','live_s1.css','live_s2.css','live_s3.css'])
+css='\n'.join((root/f'src/{n}').read_text() for n in ['live_base.css','live_ext.css','live_v2.css','live_deck.css','live_nav.css','live_app.css','live_c2.css','live_hub.css','live_s1.css','live_s2.css','live_s3.css','live_s4.css'])
 # 모바일 디자인을 모든 화면의 기본으로: 480px 이상을 겨냥한 모바일 규칙(max-width)은 항상 적용, 데스크탑 전용 규칙(min-width)은 뺌
 import re
 def mobile_only(c):

@@ -33,4 +33,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   try{await rpc('link_add',{tid:b.dataset.tid,u,note:$('#lkNote').value,is_ai:$('#lkAi').checked});toast('글을 붙였어요');track('fan_link_add',{t:b.dataset.tid});await lkLoad(b.dataset.tid)}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}return}
  const l=LK.list[+b.dataset.i];if(!l)return;
  if(a==='lk-rep'){if(needLogin())return;const why=prompt('신고 이유를 적어 주세요 (예: 실제 캐스팅처럼 속임, 성적 표현, 모욕)');if(why==null)return;try{await rpc('link_report',{lid:l.id,why});toast('신고를 접수했어요')}catch(x){toast(errMsg?errMsg(x):x.message)}return}
- if(a==='lk-del'){if(!confirmSoft(b,'이 링크를 내릴까요?'))return;try{await rpc('link_remove',{lid:l.id});toast('링크를 내렸어요');await lkLoad(LK.tid)}catch(x){toast(errMsg?errMsg(x):x.message)}}});
+ if(a==='lk-del'){if(!confirmSoft(b,'이 링크를 내릴까요?','한 번 더 누르면 내려요'))return;try{await rpc('link_remove',{lid:l.id});toast('링크를 내렸어요');await lkLoad(LK.tid)}catch(x){toast(errMsg?errMsg(x):x.message)}}});

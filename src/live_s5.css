@@ -1,0 +1,22 @@
+/* 판타지 캐스팅 리그 */
+.fl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.fl-sum div{padding:10px 6px;border-radius:12px;background:var(--panel);text-align:center}
+.fl-sum b{display:block;font-size:20px}.fl-sum span{font-size:11.5px;color:var(--mute)}
+.fl-title{margin:0 0 8px;font-size:14px}.fl-title b{color:var(--hi)}.fl-title small{color:var(--mute);font-size:12px;margin-left:4px}
+.fl-ros,.fl-mk{list-style:none;margin:0;padding:0}
+.fl-ros li,.fl-mk li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.fl-ros li:first-child,.fl-mk li:first-child{border-top:0}
+.fl-ros .nm,.fl-mk .nm{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-decoration:none;color:var(--ink)}
+.fl-ros .nm>span:last-child,.fl-mk .nm>span:last-child{display:flex;flex-direction:column;min-width:0}
+.fl-ros small,.fl-mk small{font-size:11.5px;color:var(--mute)}
+.fl-ros .face,.fl-mk .face{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel);font-weight:800;color:var(--mute)}
+.fl-ros .face img,.fl-mk .face img{width:100%;height:100%;object-fit:cover}
+.fl-ros li.empty>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.fl-ros .b,.fl-mk .b{flex:none;min-height:34px}
+.fl-cost{flex:none;font-style:normal;font-weight:800;font-size:15px;color:var(--hi);width:28px;text-align:right}
+.fl-go{display:flex;justify-content:center;width:100%;margin-top:10px}
+.fl-q{width:100%;height:42px;padding:0 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box}
+#flSheet .s1sh-in{max-height:86vh;overflow-y:auto}
+.fl-board{list-style:none;margin:0;padding:0}.fl-board li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:13.5px}
+.fl-board li.me{background:var(--panel)}.fl-board a{flex:1;color:var(--ink);text-decoration:none}.fl-board small{color:var(--mute);font-size:12px}.fl-board .num{width:18px;color:var(--mute)}
+.fl-note{font-size:11.5px;color:var(--mute);margin:10px 0 0}

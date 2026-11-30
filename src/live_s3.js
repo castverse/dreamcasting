@@ -46,7 +46,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
    try{if(navigator.share)await navigator.share({text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('리그 링크를 복사했어요')}}catch(x){}track('league_share',{});return}
   await s3Lg();s3Paint()}catch(x){toast(errMsg?errMsg(x):x.message)}});
 /* 두 번 눌러 확인(브라우저 확인 창 대신) */
-function confirmSoft(b,msg){if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure=1;const t=b.textContent;b.textContent='한 번 더 누르면 나가요';toast(msg);setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=t}},4000);return false}
+function confirmSoft(b,msg,lb){if(b.dataset.sure){delete b.dataset.sure;return true}b.dataset.sure=1;const t=b.textContent;b.textContent=lb||'한 번 더 누르면 나가요';toast(msg);setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=t}},4000);return false}
 /* ?league=코드 로 들어오면 로그인 뒤 자동 참가 */
 (function(){try{const q=new URLSearchParams(location.search),c=q.get('league');if(c){localStorage.setItem('dcLeague',c.toUpperCase().trim());q.delete('league');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}})();
 setInterval(async()=>{let c;try{c=localStorage.getItem('dcLeague')}catch(e){}if(!c||!USER||!PROF)return;try{localStorage.removeItem('dcLeague')}catch(e){}

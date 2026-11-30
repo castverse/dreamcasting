@@ -193,6 +193,18 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     if (w) { o.usedWild.add(w.id); picks.push({ pool: w, pick: "wild", why: `${KIND_KO[w.kind] || "셀럽"} 와일드카드${w.acted ? ", 연기 경험도 있어요" : ", 연기는 첫 도전"}. ${pick(KIND_LINE[w.kind] || ["의외의 한 수, 이런 캐스팅이 판을 바꿔요."], hash(w.name))}` }); }
   }
   for (const x of scored.slice(3)) { if (picks.length >= 6) break; if (!picks.some((p) => p.pool.name === x.p.name)) picks.push({ pool: x.p, pick: "classic", why: x.why }); }
+  // 후보가 5명보다 적으면(비슷한 나이대 배역이 많아 앞 배역이 후보를 다 가져간 경우) 나이 범위를 넓혀 채우고, 그래도 모자라면 같은 판 다른 배역 후보도 허용(11/30)
+  if (picks.length < 5) {
+    const more = (relax: boolean) => POOL.filter((p) => p.kind === "actor" && p.region === region && p.tmdb_id && okName(p.name) && !exclude.has(p.name)
+      && (!orig?.tmdb_id || p.tmdb_id !== orig.tmdb_id) && (!gender || p.gender === gender) && !picks.some((x) => x.pool.name === p.name) && (relax || !o.usedTopic.has(p.name)))
+      .map((p) => { const a = ageNow(p.birth); return { p, gap: a == null ? 12 : Math.abs(a - target) }; })
+      .filter((x) => x.gap <= 15).sort((a, b) => a.gap - b.gap || b.p.pop - a.p.pop);
+    for (const relax of [false, true]) for (const x of more(relax)) {
+      if (picks.length >= 5) break;
+      if (x.p.tmdb_id && work.tmdb_id && (await creds(x.p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue;
+      picks.push({ pool: x.p, pick: "classic", why: `${iga(ch)} 될 만한 나이와 결을 가진 배우 중에서 고른 후보예요.` });
+    }
+  }
   return picks.slice(0, 6);
 }
 

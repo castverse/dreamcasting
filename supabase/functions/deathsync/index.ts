@@ -1,0 +1,43 @@
+// 후보 풀 사망일 동기화: 위키데이터에서 사망일(P570)을 찾아 cast_pool.died, people.died 에 기록
+// 찾는 방법 두 가지: 위키데이터 ID(qid)가 있으면 그대로, 없으면 TMDB 인물 ID(P4985)로 연결
+// 사망 원인은 받지도 저장하지도 않음. 작고한 배우는 후보에서 제외하는 용도로만 씀
+// POST { tmdb_from?: number } : tmdb ID 배치는 한 번에 최대 3000명(시간 제한), 이어서 하려면 다음 offset을 넘김
+const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
+const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
+const UA = { "User-Agent": "dreamcasting/1.0 (https://pdavid97.github.io/dreamcasting/)", Accept: "application/sparql-results+json" };
+async function sparql(q: string) {
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch("https://query.wikidata.org/sparql?query=" + encodeURIComponent(q), { headers: UA });
+    if (r.ok) return (await r.json()).results.bindings as Record<string, { value: string }>[];
+    await new Promise((s) => setTimeout(s, 1500 * (i + 1)));
+  }
+  return null;
+}
+Deno.serve(async (req) => {
+  const b = await req.json().catch(() => ({})) as { tmdb_from?: number };
+  const all: { id: number; qid: string | null; tmdb_id: number | null }[] = [];
+  for (let off = 0; ; off += 1000) {
+    const r = await (await rest(`cast_pool?select=id,qid,tmdb_id&order=id&offset=${off}&limit=1000`)).json();
+    if (!Array.isArray(r) || !r.length) break; all.push(...r); if (r.length < 1000) break;
+  }
+  const died = new Map<number, string>(); let fails = 0;
+  const byQ = all.filter((x) => x.qid && /^Q\d+$/.test(x.qid));
+  for (let i = 0; i < byQ.length; i += 300) {
+    const part = byQ.slice(i, i + 300), m = new Map(part.map((x) => [x.qid!, x.id]));
+    const rows = await sparql(`SELECT ?p ?d WHERE { VALUES ?p { ${part.map((x) => "wd:" + x.qid).join(" ")} } ?p wdt:P570 ?d . }`);
+    if (!rows) { fails++; continue; }
+    for (const r of rows) { const q = r.p.value.split("/").pop()!, id = m.get(q); if (id) died.set(id, r.d.value.slice(0, 10)); }
+  }
+  const byT = all.filter((x) => !x.qid && x.tmdb_id).slice(b.tmdb_from || 0, (b.tmdb_from || 0) + 3000);
+  for (let i = 0; i < byT.length; i += 300) {
+    const part = byT.slice(i, i + 300), m = new Map(part.map((x) => [String(x.tmdb_id), x.id]));
+    const rows = await sparql(`SELECT ?t ?d WHERE { VALUES ?t { ${part.map((x) => `"${x.tmdb_id}"`).join(" ")} } ?p wdt:P4985 ?t ; wdt:P570 ?d . }`);
+    if (!rows) { fails++; continue; }
+    for (const r of rows) { const id = m.get(r.t.value); if (id) died.set(id, r.d.value.slice(0, 10)); }
+  }
+  for (const [id, d] of died) await rest(`cast_pool?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ died: d, died_at: new Date().toISOString() }) });
+  await fetch(`${SB}/rest/v1/rpc/pool_died_sync`, { method: "POST", headers: H, body: "{}" });
+  const restN = all.filter((x) => !x.qid && x.tmdb_id).length;
+  return new Response(JSON.stringify({ pool: all.length, byQid: byQ.length, byTmdb: byT.length, died: died.size, fails, next: (b.tmdb_from || 0) + 3000 < restN ? (b.tmdb_from || 0) + 3000 : null }), { headers: { "Content-Type": "application/json" } });
+});

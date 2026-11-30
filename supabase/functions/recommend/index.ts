@@ -1,4 +1,4 @@
-// 배역별 후보 6명 자동 선발 Edge Function
+// 배역별 후보 6명 자동 선발 Edge Function(배우만. 작고한 배우, 막힌 인물, 셀럽 와일드카드 제외)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -49,19 +49,21 @@ const KIND_LINE: Record<string, string[]> = {
   influencer: ["화면 장악력은 방송으로 이미 증명. 연기 변신 한 번 볼까요?", "예능에서 보여준 캐릭터, 드라마에서 다시 보고 싶다면 이 사람."],
 };
 
-type Pool = { pob?: string | null; src?: string; id: number; tmdb_id: number | null; name: string; kind: string; region: string; gender: number; birth: string | null; pop: number; acted: boolean; known: { t: string; y: string | null; ch: string | null }[] | null };
+type Pool = { died?: string | null; blocked?: boolean; pob?: string | null; src?: string; id: number; tmdb_id: number | null; name: string; kind: string; region: string; gender: number; birth: string | null; pop: number; acted: boolean; known: { t: string; y: string | null; ch: string | null }[] | null };
 let POOL: Pool[] = [];
 async function loadPool() {
   const all: Pool[] = [];
   for (let off = 0; ; off += 1000) {
-    const r = await (await rest(`cast_pool?select=id,tmdb_id,name,kind,region,gender,birth,pop,acted,known,pob,src&order=id&offset=${off}&limit=1000`)).json();
+    const r = await (await rest(`cast_pool?select=id,tmdb_id,name,kind,region,gender,birth,pop,acted,known,pob,src,died,blocked&order=id&offset=${off}&limit=1000`)).json();
     if (!Array.isArray(r) || !r.length) break; all.push(...r); if (r.length < 1000) break;
   }
   const EN = /USA|U\.S\.|United States|California|New York|Texas|Florida|Illinois|Georgia|Ohio|Pennsylvania|Washington|Massachusetts|New Jersey|Michigan|UK|England|London|Scotland|Wales|Ireland|Canada|Ontario|Quebec|British Columbia|Australia|New Zealand/i;
-  POOL = all.filter((p) => p.region !== "intl" || p.src === "wikidata_us" || EN.test(p.pob || ""));
+  // 11/29 David 결정(보수적): 작고한 배우, 부정적 이슈로 막은 인물은 후보 풀에서 아예 뺌
+  POOL = all.filter((p) => !p.died && !p.blocked).filter((p) => p.region !== "intl" || p.src === "wikidata_us" || EN.test(p.pob || ""));
   ACTORS = new Set(all.filter((p) => p.kind === "actor").map((p) => p.name));
 }
 let ACTORS = new Set<string>();
+const WILD = false;
 const ageNow = (b: string | null) => (b ? new Date().getFullYear() - +b.slice(0, 4) : null);
 type Cred = { id: number; media_type: string; title?: string; name?: string; character?: string; genre_ids?: number[]; vote_count?: number; release_date?: string; first_air_date?: string };
 const CREDS = new Map<number, Cred[]>();
@@ -180,7 +182,8 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     }
     if (best) picks.push({ pool: best.p, pick: "chem", why: pick([`상대역 후보 ${gwawa(o.partnerTop.name)} ${T(ct(best.c))}에서 이미 호흡을 맞췄어요. 케미는 검증된 카드.`, `${T(ct(best.c))} 이후 ${gwawa(o.partnerTop.name)} 다시 만나는 그림. 재회 서사까지 덤이에요.`], hash(best.p.name)) });
   }
-  {
+  // 셀럽 와일드카드(배우가 아닌 가수, 유튜버, 인플루언서)는 11/29 보수 정책으로 중단. 다시 켜려면 WILD=true
+  if (WILD) {
     const pool = POOL.filter((p) => p.kind !== "actor" && !ACTORS.has(p.name) && !(p.acted && (p.kind === "stage" || p.kind === "influencer")) && (region === "kr" ? /^[가-힣]{1,5}$/.test(p.name) : okName(p.name)) && ok(p) && !o.usedWild.has(p.id) && use(p.name) === 0).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= 8; });
     pool.sort((a, b) => b.pop - a.pop);
     const top = pool.slice(0, 12);

@@ -44,3 +44,35 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   try{FLGB=await rpc('fl_board',{lim:10})}catch(x){}await loadNames((FLG.picks||[]).map(x=>x.name)).catch(()=>{});flPaint()}
  catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 addEventListener('hashchange',()=>{const el=$('#flSheet');if(el)el.classList.remove('on')});
+
+/* ===== 감독 등급과 시즌 퀘스트 =====
+   감독 점수 = 시즌 적중 x10 + 고른 배역 + 촉 적중 x5. 퀘스트는 매주 월요일에 새로 생기고, 다 하면 포인트(현금 가치 없음) */
+const DIR_TITLES=[[0,'견습 감독'],[50,'조감독'],[150,'캐스팅 감독'],[400,'명감독'],[1000,'거장']];
+function dirScore(x){const d=(x&&x.director)||{},hits=(d.seasons||[]).reduce((a,s)=>a+(+s.hits||0),0),eye=(d.eye&&+d.eye.hits)||0;return hits*10+(+d.votes||0)+eye*5}
+function dirTitle(p){let i=0;DIR_TITLES.forEach((t,j)=>{if(p>=t[0])i=j});const nx=DIR_TITLES[i+1];return {t:DIR_TITLES[i][1],next:nx&&nx[1],need:nx?nx[0]-p:0,pct:nx?Math.round((p-DIR_TITLES[i][0])/(nx[0]-DIR_TITLES[i][0])*100):100}}
+let QST=null;
+async function qLoad(){try{QST=await rpc('quest_list')}catch(e){}return QST}
+function qDone(q,k){return (q.done||[]).includes(`quest:${q.no}:${k}`)}
+function qHTML(q){if(!q)return '';const its=q.items||[],ok=its.filter(i=>qDone(q,i.k)).length;
+ return `<section class="me-c" id="qBox"><header><h3>이번 주 퀘스트</h3><small>시즌 ${+q.no}, 다음 주 월요일에 새로 생겨요</small></header>
+ <ul class="q-list">${its.map(i=>{const done=qDone(q,i.k),full=+i.cur>=+i.goal,pct=Math.min(100,Math.round(+i.cur/Math.max(1,+i.goal)*100));
+  return `<li class="${done?'done':''}"><span class="q-t"><b>${esc(i.title)}</b><small>${+i.cur}/${+i.goal}, 보상 ${+i.reward}P</small><span class="q-bar"><i style="width:${pct}%"></i></span></span>
+  ${done?'<em>받음</em>':full?`<button class="b sm buy" data-act="qclaim" data-k="${esc(i.k)}">받기</button>`:`<button class="b sm" data-act="qgo" data-go="${esc(i.go)}">하러 가기</button>`}</li>`}).join('')}</ul>
+ <p class="me-e">${ok}/${its.length} 완료. 포인트는 광장 안에서만 쓰는 점수예요</p></section>`}
+function dirHead(x){const p=dirScore(x),t=dirTitle(p);
+ return `<section class="me-c" id="dirHead"><header><h3>감독 등급</h3><small>시즌 적중 x10, 고른 배역 x1, 촉 적중 x5</small></header>
+ <p class="fl-title"><b>${esc(t.t)}</b> <small>감독 점수 ${fmt(p)}${t.next?`, ${esc(t.next)}까지 ${fmt(t.need)}점`:''}</small></p><div class="sn-prog"><span><i style="width:${t.pct}%"></i></span></div></section>`}
+function qPaint(){const d=$('#meDir');if(!d)return;const put=(id,h,first)=>{const o=$('#'+id);if(o)o.outerHTML=h||'';else if(h)first?d.insertAdjacentHTML('afterbegin',h):d.insertAdjacentHTML('afterbegin',h)};
+ put('qBox',qHTML(QST));put('dirHead',MEID?dirHead(MEID):'')}
+(function(){const f=meDirHTML;meDirHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{qPaint();qLoad().then(qPaint)},0);return h}})();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="qclaim"],[data-act="qgo"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}meApply();scrollTo({top:0,behavior:'smooth'})}else location.hash=g;return}
+ b.disabled=true;try{const r=await rpc('quest_claim',{k:b.dataset.k});toast(`${+r.got}P를 받았어요`);if(PROF)PROF.points=r.points;track('quest_claim',{m:{k:b.dataset.k}});await qLoad();qPaint();hubQPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
+/* 광장: 시즌 카드 아래 한 줄 */
+function hubQPaint(){if(curView()!=='hub'||!QST)return;const sn=$('#hbSeason');if(!sn)return;const its=QST.items||[],ok=its.filter(i=>qDone(QST,i.k)).length,ready=its.filter(i=>!qDone(QST,i.k)&&+i.cur>=+i.goal).length;
+ const o=$('#hbQuest');const me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me';const h=`<a class="hb-q" id="hbQuest" href="${me}" data-act="qhub"><b>이번 주 퀘스트 ${ok}/${its.length}</b><small>${ready?`받을 보상 ${ready}개`:'시즌 판, 1:1 대결, 촉, 판타지 리그'}</small></a>`;
+ if(o)o.outerHTML=h;else sn.insertAdjacentHTML('afterend',h)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="qhub"]')){try{localStorage.setItem('meTab','dir')}catch(x){}}},true);
+(function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(!USER||!PROF)return;setTimeout(()=>{hubQPaint();qLoad().then(hubQPaint)},400)}})();
+/* 시즌 카드가 늦게 그려지거나 로그인이 늦게 끝나도 퀘스트 줄이 붙게 */
+setInterval(()=>{if(curView()!=='hub'||!USER||!PROF||$('#hbQuest')||!$('#hbSeason'))return;if(QST)hubQPaint();else qLoad().then(hubQPaint)},1500);

@@ -20,3 +20,12 @@
 .fl-board{list-style:none;margin:0;padding:0}.fl-board li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:13.5px}
 .fl-board li.me{background:var(--panel)}.fl-board a{flex:1;color:var(--ink);text-decoration:none}.fl-board small{color:var(--mute);font-size:12px}.fl-board .num{width:18px;color:var(--mute)}
 .fl-note{font-size:11.5px;color:var(--mute);margin:10px 0 0}
+/* 감독 등급, 시즌 퀘스트 */
+.q-list{list-style:none;margin:0;padding:0}
+.q-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.q-list li:first-child{border-top:0}
+.q-t{flex:1;min-width:0}.q-t b{display:block;font-size:14px}.q-t small{font-size:12px;color:var(--mute)}
+.q-bar{display:block;height:5px;border-radius:3px;background:var(--panel);margin-top:6px;overflow:hidden}.q-bar i{display:block;height:100%;background:var(--hi)}
+.q-list li.done .q-t b{color:var(--mute)}.q-list em{font-style:normal;font-size:12px;color:var(--mute);flex:none}
+.q-list .b{flex:none;min-height:34px}
+.hb-q{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;margin:-6px 0 14px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.hb-q b{font-size:14px}.hb-q small{font-size:12px;color:var(--mute)}

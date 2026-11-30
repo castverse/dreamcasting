@@ -24,7 +24,7 @@ let DECK_PRE=null,S1_BUSY=false;
 const s1Open=t=>t&&!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=Date.now())&&(!t.closes_at||new Date(t.closes_at)>Date.now());
 const s1Deckable=r=>r&&!isSync(r)&&!isOpt(r)&&r.slot&&(r.stage==='dream'||r.stage==='rumor');
 async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
- try{if(!DECK.length)await loadDeck().catch(()=>{});
+ try{const empty=!DECK.length;
   const t=((await rpc('vote_deck',{lim:1,want:tid}))||[])[0];
   if(!t||t.id!==tid){toast('이 작품은 지금 투표를 받지 않아요');return}
   if(!t.poster&&!t.vposter&&typeof c2GenPoster==='function'){const tt=(TOPICS||[]).find(x=>x.id===t.id)||t;t.vposter=t.poster=c2GenPoster(tt)}
@@ -34,7 +34,9 @@ async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
   if(DECK_PRE&&rr&&rr.id===rid&&!hcCands(rr).some(c=>c.id===cid)){DECK_PRE=null;setTimeout(()=>toast('그 후보는 이번 투표 세트에 없어서 지금 후보들로 열었어요'),400)}
   track('deck_go',{t:tid,r:rid||null,m:{from:from||''}});
   if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast';
-  loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{})}
+  loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{});
+  /* 덱이 비어 있었으면 나머지 판은 뒤에서 채우고, 고른 판과 배역 위치는 유지 */
+  if(empty){const keepR=DR;loadDeck().then(()=>{let j=DECK.findIndex(d=>d.id===tid);if(j<0){DECK.unshift(t);j=0}DI=j;DR=keepR;if(DECKV)renderDeck()}).catch(()=>{})}}
  catch(e){toast('카드를 여는 중에 문제가 생겼어요')}finally{S1_BUSY=false}}
 (function(){const f=renderDeckC;renderDeckC=function(box,t,r){if(DECK_PRE&&r&&r.id===DECK_PRE.rid){const i=hcCands(r).findIndex(c=>c.id===DECK_PRE.cid);if(i>=0){HC.key=t.id+'|'+r.id;HC.sel=i;HC.confirm=false;HC.voted=false}DECK_PRE=null}return f.apply(this,arguments)}})();
 /* 작품 상세와 배우 페이지의 투표 버튼을 가로챔(window 단계라 기존 처리보다 먼저) */

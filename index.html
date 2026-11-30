@@ -2630,6 +2630,45 @@ body[data-view=types] .desk,body[data-view=types] #tabs,body[data-view=types] #s
 .s1sh-in section p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:var(--ink);opacity:.85}
 .s1sh-in>.b{display:flex;justify-content:center;margin-top:8px}
 
+/* 2단계: 주간 캐스팅 시즌 카드와 시즌 화면 */
+.sn-card{padding:16px;border-radius:18px;background:#101010;color:#f2f2f0;border:1px solid #2c2c2c;margin-bottom:14px}
+.sn-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sn-card header small{display:block;font-size:12px;color:#a8a8a8}
+.sn-card h3{font-size:24px;margin:2px 0 0;color:#f2f2f0}.sn-card h3 em{font-style:normal;color:var(--hi)}
+.sn-clock{text-align:right;flex:none}.sn-clock b{display:block;font-size:17px;color:var(--hi);font-variant-numeric:tabular-nums}
+.sn-pt{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.sn-pt::-webkit-scrollbar{display:none}
+.sn-pt a{flex:none;width:86px;text-decoration:none;color:#f2f2f0}
+.sn-pt .ph{display:flex;align-items:center;justify-content:center;width:86px;height:122px;border-radius:10px;background:#262626 center/cover;color:#888;font-weight:800}
+.sn-pt b{display:block;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-pt small{font-size:11px;color:#a8a8a8}
+.sn-prog{margin:12px 0}.sn-prog span{display:block;height:6px;border-radius:3px;background:#2c2c2c;overflow:hidden}
+.sn-prog i{display:block;height:100%;background:var(--hi)}.sn-prog small{display:block;margin-top:6px;font-size:12.5px;color:#cfcfcf}.sn-prog b{color:var(--hi)}
+.sn-go{display:flex;justify-content:center;width:100%;min-height:46px;align-items:center;text-decoration:none}
+.sn-prev{display:block;margin-top:10px;font-size:12.5px;color:#cfcfcf;text-decoration:none}.sn-prev b{color:var(--hi)}
+.sn-top{list-style:none;margin:12px 0;padding:0}.sn-top li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #2c2c2c;font-size:13px}
+.sn-top a{color:#f2f2f0;flex:1}.sn-top small{color:#a8a8a8}.sn-top .num{color:var(--hi);width:16px}
+
+.snview{display:none;margin:8px 0 0}
+body[data-view=season] .snview{display:block}
+body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season] #shelf{display:none!important}
+.sn-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.sn-sum div{padding:12px 8px;border-radius:14px;background:var(--panel);text-align:center}
+.sn-sum b{display:block;font-size:22px}.sn-sum b small{font-size:13px;color:var(--mute)}.sn-sum span{font-size:12px;color:var(--mute)}
+.sn-t{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.sn-th{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);margin-bottom:8px}
+.sn-th .ph{display:flex;align-items:center;justify-content:center;width:44px;height:62px;border-radius:8px;background:#222 center/cover;color:#bbb;font-weight:800;flex:none}
+.sn-th b{display:block;font-size:16px}.sn-th small{font-size:12px;color:var(--mute)}
+.sn-t ul{list-style:none;margin:0 0 8px;padding:0}
+.sn-r{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.sn-r .ch{grid-column:1/-1;font-size:13px}
+.sn-r .who{display:flex;align-items:center;gap:6px;min-width:0}
+.sn-r .who>span{display:flex;flex-direction:column;min-width:0}.sn-r .who small{font-size:11px;color:var(--mute)}
+.sn-r .who b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-r .who b.z{color:var(--mute);font-weight:500}
+.sn-r .face{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
+.sn-r .face img{width:100%;height:100%;object-fit:cover}
+.sn-r .mk{font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--panel);color:var(--mute);flex:none}
+.sn-r.hit .mk{background:var(--hi);color:#111}
+.sn-t .b{min-height:40px}
+
 </style>
 </head>
 <body>
@@ -5654,7 +5693,7 @@ let DECK_PRE=null,S1_BUSY=false;
 const s1Open=t=>t&&!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=Date.now())&&(!t.closes_at||new Date(t.closes_at)>Date.now());
 const s1Deckable=r=>r&&!isSync(r)&&!isOpt(r)&&r.slot&&(r.stage==='dream'||r.stage==='rumor');
 async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
- try{if(!DECK.length)await loadDeck().catch(()=>{});
+ try{const empty=!DECK.length;
   const t=((await rpc('vote_deck',{lim:1,want:tid}))||[])[0];
   if(!t||t.id!==tid){toast('이 작품은 지금 투표를 받지 않아요');return}
   if(!t.poster&&!t.vposter&&typeof c2GenPoster==='function'){const tt=(TOPICS||[]).find(x=>x.id===t.id)||t;t.vposter=t.poster=c2GenPoster(tt)}
@@ -5664,7 +5703,9 @@ async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
   if(DECK_PRE&&rr&&rr.id===rid&&!hcCands(rr).some(c=>c.id===cid)){DECK_PRE=null;setTimeout(()=>toast('그 후보는 이번 투표 세트에 없어서 지금 후보들로 열었어요'),400)}
   track('deck_go',{t:tid,r:rid||null,m:{from:from||''}});
   if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast';
-  loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{})}
+  loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{});
+  /* 덱이 비어 있었으면 나머지 판은 뒤에서 채우고, 고른 판과 배역 위치는 유지 */
+  if(empty){const keepR=DR;loadDeck().then(()=>{let j=DECK.findIndex(d=>d.id===tid);if(j<0){DECK.unshift(t);j=0}DI=j;DR=keepR;if(DECKV)renderDeck()}).catch(()=>{})}}
  catch(e){toast('카드를 여는 중에 문제가 생겼어요')}finally{S1_BUSY=false}}
 (function(){const f=renderDeckC;renderDeckC=function(box,t,r){if(DECK_PRE&&r&&r.id===DECK_PRE.rid){const i=hcCands(r).findIndex(c=>c.id===DECK_PRE.cid);if(i>=0){HC.key=t.id+'|'+r.id;HC.sel=i;HC.confirm=false;HC.voted=false}DECK_PRE=null}return f.apply(this,arguments)}})();
 /* 작품 상세와 배우 페이지의 투표 버튼을 가로챔(window 단계라 기존 처리보다 먼저) */
@@ -5734,6 +5775,58 @@ vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>
  const pts=pg.querySelector('.c2me .pts');if(!pts||!d||!d.me)return;const put=()=>{if(pts.querySelector('.s1eye'))pts.querySelector('.s1eye').remove();const m=EYE&&EYE.me;const el=document.createElement('div');el.className='s1eye';
   el.innerHTML=`<span><b>안목</b> ${m&&m.n?`촉 ${fmt(m.n)}개 중 ${fmt(m.hits)}개 적중, ${m.rate}%${m.rank?`, ${fmt(m.rank)}위`:''}`:'정산된 촉이 아직 없어요'}</span><button class="s1q" data-act="s1pts">점수 설명</button>`;pts.appendChild(el)};
  put();eyeLoad(true).then(put)}catch(e){console.error(e)}}})();
+
+/* ===== 2단계: 주간 캐스팅 시즌(플랫폼 설계 리뷰) =====
+   월 00:00 개막, 목 밤 12시 마감, 금 발표. 시즌 판 3~5개. 광장 맨 위 시즌 카드와 시즌 화면(#season, #season/N) */
+let SEASON=null,SEASON_AT=0,SEASON_BUSY=false;const SEASON_PAST={};
+async function seasonLoad(force){if(SEASON_BUSY)return SEASON;if(SEASON&&!force&&Date.now()-SEASON_AT<60000)return SEASON;SEASON_BUSY=true;
+ try{SEASON=await rpc('season_now');SEASON_AT=Date.now();const names=[];for(const t of (SEASON.topics||[]))for(const r of t.roles||[]){if(r.mine)names.push(r.mine.name);if(r.win)names.push(r.win.name)}
+  if(names.length)await loadNames(names).catch(()=>{})}catch(e){SEASON=SEASON||null}SEASON_BUSY=false;return SEASON}
+function snLeft(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return '마감';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d>0?`${d}일 ${h}시간`:h>0?`${h}시간 ${m}분`:`${m}분`}
+function snPoster(t){return t.poster?(String(t.poster).startsWith('http')?t.poster:'https://image.tmdb.org/t/p/w342'+t.poster):''}
+function snFirstOpen(s){for(const t of (s.topics||[]))for(const r of t.roles||[])if(!r.mine)return {tid:t.id,rid:r.id};return null}
+function snCard(s){if(!s||!(s.topics||[]).length)return '';const me=s.me||{},open=s.phase==='open',rl=+me.roles||0,pk=+me.picked||0,pct=rl?Math.round(pk/rl*100):0;
+ const posters=`<div class="sn-pt">${s.topics.map(t=>{const u=snPoster(t),n=(t.roles||[]).length,m=(t.roles||[]).filter(r=>r.mine).length;
+  return `<a href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${open?(m>=n?'다 골랐어요':`${m}/${n} 배역`):`${n}개 배역`}</small></a>`}).join('')}</div>`;
+ if(open){const nx=snFirstOpen(s),prev=s.prev&&s.prev.me&&s.prev.me.picked>0?s.prev:null;
+  return `<section class="sn-card" id="hbSeason" aria-label="이번 주 캐스팅 시즌"><header><div><small>주간 캐스팅 시즌</small><h3>시즌 ${+s.no}</h3></div><div class="sn-clock"><small>목요일 밤 12시 마감</small><b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b></div></header>
+  ${posters}<div class="sn-prog"><span><i style="width:${pct}%"></i></span><small>${rl}개 배역 중 <b>${pk}</b>개 골랐어요</small></div>
+  ${nx?`<button class="b buy sn-go" data-act="s1go" data-tid="${esc(nx.tid)}" data-rid="${+nx.rid}" data-from="season">${pk?'이어서 고르기':'시즌 판 시작하기'}</button>`:`<a class="b sn-go" href="#season">다 골랐어요. 금요일 발표 전에 내 픽 보기</a>`}
+  ${prev?`<a class="sn-prev" href="#season/${+prev.no}">지난 시즌 ${+prev.no}: ${+prev.me.picked}개 중 <b>${+(prev.me.hits||0)}개 적중</b></a>`:''}</section>`}
+ const top=(s.board||[]).slice(0,3);
+ return `<section class="sn-card done" id="hbSeason" aria-label="시즌 결과"><header><div><small>시즌 ${+s.no} 결과 발표</small><h3>${pk?`${pk}개 중 <em>${+(me.hits||0)}개</em> 적중`:'이번 시즌 결과가 나왔어요'}</h3></div><div class="sn-clock"><small>다음 시즌</small><b>월요일 0시</b></div></header>
+ ${posters}${top.length?`<ol class="sn-top">${top.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.hits}개 적중</small></li>`).join('')}</ol>`:''}
+ <a class="b buy sn-go" href="#season">결과 전체 보기</a></section>`}
+(function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;const box=$('#hub');if(!box)return;
+ const put=()=>{const old=$('#hbSeason');if(old)old.remove();const h=snCard(SEASON);if(!h)return;const tmp=document.createElement('div');tmp.innerHTML=h;const el=tmp.firstElementChild,hero=box.querySelector('.hb-hero');
+  if(hero&&hero.nextSibling)box.insertBefore(el,hero.nextSibling);else box.insertBefore(el,box.firstChild)};
+ put();seasonLoad().then(()=>{if(curView()==='hub')put()})}})();
+setInterval(()=>{document.querySelectorAll('[data-snleft]').forEach(el=>{el.textContent=snLeft(el.dataset.snleft)})},30000);
+/* 투표하면 시즌 진행도가 바로 바뀌게 */
+(function(){if(typeof castPick!=='function')return;const f=castPick;castPick=async function(){const r=await f.apply(this,arguments);SEASON_AT=0;return r}})();
+
+/* ---------- 시즌 화면 ---------- */
+(function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='snView';s.className='snview';s.setAttribute('aria-label','캐스팅 시즌');d.parentNode.insertBefore(s,d)})();
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^season(?:\/(\d+))?$/.exec(h||'');
+ if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='season';renderTabbar();scrollTo({top:0});snRender(m[1]?+m[1]:null);track('season_view',{m:{no:m[1]||''}});return}f(h)}})();
+(function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='season'&&a[0])a[0][3]=true;return a}})();
+async function snPast(n){if(SEASON_PAST[n])return SEASON_PAST[n];const [topics,me,board]=await Promise.all([rpc('season_topics',{n}),rpc('season_me',{n}),rpc('season_board',{n,lim:10})]);
+ const names=[];for(const t of topics||[])for(const r of t.roles||[]){if(r.mine)names.push(r.mine.name);if(r.win)names.push(r.win.name)}await loadNames(names).catch(()=>{});
+ const s={no:n,phase:'result',topics:topics||[],me:me||{},board:board||[]};SEASON_PAST[n]=s;return s}
+function snRole(r,shown,open){const nm=String(r.ch||'').replace(/\s*\(.*\)$/,''),mine=r.mine,win=r.win,hit=shown&&mine&&win&&mine.cid===win.cid;
+ return `<li class="sn-r${hit?' hit':shown&&mine?' miss':''}"><b class="ch">${esc(nm)} 역</b>
+ <span class="who">${mine?`${vsFace(mine.name)}<span><small>내 픽</small><b>${esc(dispName(mine.name).replace(/\s*\(.*\)$/,''))}</b></span>`:`<span><small>내 픽</small><b class="z">${open?'아직 안 골랐어요':'고르지 않았어요'}</b></span>`}</span>
+ ${shown?(win?`<span class="who"><span class="mk" aria-label="${hit?'적중':'빗나감'}">${hit?'적중':mine?'빗나감':''}</span>${vsFace(win.name)}<span><small>광장 1위 ${+win.share||0}%</small><b>${esc(dispName(win.name).replace(/\s*\(.*\)$/,''))}</b></span></span>`:'<span class="who"><small>표가 없어요</small></span>'):`<span class="who"><small>금요일 발표</small></span>`}</li>`}
+async function snRender(n){const box=$('#snView');if(!box)return;box.innerHTML='<p class="hb-e">시즌을 불러오는 중</p>';
+ let s;try{const cur=await seasonLoad(true);s=!n||(cur&&n===cur.no)?cur:await snPast(n)}catch(e){s=null}
+ if(curView()!=='season')return;if(!s){box.innerHTML='<p class="hb-e">시즌 정보를 불러오지 못했어요</p>';return}
+ const open=s.phase==='open',shown=!open,me=s.me||{},no=+s.no;
+ box.innerHTML=`<div class="ac-hd"><h2>시즌 ${no}${open?'':' 결과'}</h2><p>${open?`목요일 밤 12시에 마감하고 금요일에 1위를 발표해요. 남은 시간 <b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b>`:`광장 1위와 내 픽이 같으면 적중이에요`}</p></div>
+ <div class="sn-sum"><div><b>${+me.picked||0}<small>/${+me.roles||0}</small></b><span>고른 배역</span></div><div><b>${shown?(+me.hits||0):'?'}</b><span>적중</span></div><div><b>${shown&&me.picked?Math.round((+me.hits||0)/me.picked*100)+'%':'?'}</b><span>적중률</span></div></div>
+ ${(s.topics||[]).map(t=>{const u=snPoster(t);return `<article class="sn-t"><a class="sn-th" href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||'')}</small></span></a>
+  <ul>${(t.roles||[]).map(r=>snRole(r,shown,open)).join('')}</ul>${open&&(t.roles||[]).some(r=>!r.mine)?`<button class="b sm buy" data-act="s1go" data-tid="${esc(t.id)}" data-rid="${+((t.roles||[]).find(r=>!r.mine)||{}).id||''}" data-from="season">이 판 고르기</button>`:''}</article>`}).join('')||'<p class="hb-e">이 시즌에는 판이 없어요</p>'}
+ ${shown&&(s.board||[]).length?`<section class="hb-sec"><header><div><h3>시즌 ${no} 안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${s.board.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
+ ${no>1?`<a class="hb-line" href="#season/${no-1}">지난 시즌 ${no-1} 결과 보기</a>`:''}`}
 
 }
 </script>

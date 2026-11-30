@@ -1,0 +1,38 @@
+/* 2단계: 주간 캐스팅 시즌 카드와 시즌 화면 */
+.sn-card{padding:16px;border-radius:18px;background:#101010;color:#f2f2f0;border:1px solid #2c2c2c;margin-bottom:14px}
+.sn-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sn-card header small{display:block;font-size:12px;color:#a8a8a8}
+.sn-card h3{font-size:24px;margin:2px 0 0;color:#f2f2f0}.sn-card h3 em{font-style:normal;color:var(--hi)}
+.sn-clock{text-align:right;flex:none}.sn-clock b{display:block;font-size:17px;color:var(--hi);font-variant-numeric:tabular-nums}
+.sn-pt{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.sn-pt::-webkit-scrollbar{display:none}
+.sn-pt a{flex:none;width:86px;text-decoration:none;color:#f2f2f0}
+.sn-pt .ph{display:flex;align-items:center;justify-content:center;width:86px;height:122px;border-radius:10px;background:#262626 center/cover;color:#888;font-weight:800}
+.sn-pt b{display:block;font-size:12.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-pt small{font-size:11px;color:#a8a8a8}
+.sn-prog{margin:12px 0}.sn-prog span{display:block;height:6px;border-radius:3px;background:#2c2c2c;overflow:hidden}
+.sn-prog i{display:block;height:100%;background:var(--hi)}.sn-prog small{display:block;margin-top:6px;font-size:12.5px;color:#cfcfcf}.sn-prog b{color:var(--hi)}
+.sn-go{display:flex;justify-content:center;width:100%;min-height:46px;align-items:center;text-decoration:none}
+.sn-prev{display:block;margin-top:10px;font-size:12.5px;color:#cfcfcf;text-decoration:none}.sn-prev b{color:var(--hi)}
+.sn-top{list-style:none;margin:12px 0;padding:0}.sn-top li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #2c2c2c;font-size:13px}
+.sn-top a{color:#f2f2f0;flex:1}.sn-top small{color:#a8a8a8}.sn-top .num{color:var(--hi);width:16px}
+
+.snview{display:none;margin:8px 0 0}
+body[data-view=season] .snview{display:block}
+body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season] #shelf{display:none!important}
+.sn-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.sn-sum div{padding:12px 8px;border-radius:14px;background:var(--panel);text-align:center}
+.sn-sum b{display:block;font-size:22px}.sn-sum b small{font-size:13px;color:var(--mute)}.sn-sum span{font-size:12px;color:var(--mute)}
+.sn-t{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.sn-th{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);margin-bottom:8px}
+.sn-th .ph{display:flex;align-items:center;justify-content:center;width:44px;height:62px;border-radius:8px;background:#222 center/cover;color:#bbb;font-weight:800;flex:none}
+.sn-th b{display:block;font-size:16px}.sn-th small{font-size:12px;color:var(--mute)}
+.sn-t ul{list-style:none;margin:0 0 8px;padding:0}
+.sn-r{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.sn-r .ch{grid-column:1/-1;font-size:13px}
+.sn-r .who{display:flex;align-items:center;gap:6px;min-width:0}
+.sn-r .who>span{display:flex;flex-direction:column;min-width:0}.sn-r .who small{font-size:11px;color:var(--mute)}
+.sn-r .who b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-r .who b.z{color:var(--mute);font-weight:500}
+.sn-r .face{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
+.sn-r .face img{width:100%;height:100%;object-fit:cover}
+.sn-r .mk{font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--panel);color:var(--mute);flex:none}
+.sn-r.hit .mk{background:var(--hi);color:#111}
+.sn-t .b{min-height:40px}

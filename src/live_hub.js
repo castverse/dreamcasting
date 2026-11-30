@@ -1,5 +1,5 @@
 /* ===== 탭 개편(11/28): 광장(허브), 작품(투표 카드와 작품 찾기), 배우(팬 페이지), VS 한판(내 픽), 촉(예측), 랭킹, 나 =====
-   광장은 다른 탭의 지금 하이라이트를 모아 보여 주고 각 탭으로 이어 줌. 투표 카드는 작품 탭의 '캐스팅 투표'로 옮김 */
+   광장은 다른 탭의 지금 하이라이트를 모아 보여 주고 각 탭으로 이어 줌. 투표 카드는 12/1부터 VS 한판의 '배역 투표'로 옮김(live_s1.js) */
 const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
  chok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
  film:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>'};
@@ -38,7 +38,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
  const soon=open.filter(t=>t.closes_at).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at))[0];
  const days=t=>{const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`};
  const hero=hubUrgent();
- const works=hubSec('hb-works','새로 열린 캐스팅','작품 탭에서 배역마다 한 표씩','#cast','투표하러 가기',
+ const works=hubSec('hb-works','새로 열린 캐스팅','VS 한판에서 배역마다 한 표씩','#cast','투표하러 가기',
   `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t);return `<a href="#${esc(t.id)}" class="hb-pt"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
  const v=HUB.vs,vs=hubSec('hb-vs','VS 한판','둘 중 한 명, 내 취향대로','#vs','대결하러 가기',v?`<a class="hb-duel" href="#vs" data-act="hubvs"><span>${vsFace(v.a.name)}<b>${dispHTML(v.a.name)}</b></span><i>VS</i><span>${vsFace(v.b.name)}<b>${dispHTML(v.b.name)}</b></span><small>${esc(v.title||'')}${v.ch?` ${esc(String(v.ch).replace(/\s*\(.*\)$/,''))} 역`:''}</small></a>`:`<p class="hb-e">${HUB.at?'지금 열린 대결이 없어요':'대결을 불러오는 중'}</p>`);
  const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
@@ -83,7 +83,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acjum
  const key=(d.media==='movie'?'movie':'tv')+':'+d.id,t=(d.topics&&d.topics[0])||TOPICS.find(x=>x.work&&+x.work.tmdb_id===+d.id&&(x.work.kind==='영화')===(d.media==='movie')&&!x.closed_at&&(!x.opens_at||new Date(x.opens_at)<=Date.now()));
  const acts=box.querySelector('.wk-acts');if(!acts||box.querySelector('.wk-want'))return r;
  const el=document.createElement('div');el.className='wk-want';
- if(t){el.innerHTML=`<a class="b buy" href="#${esc(t.id)}" data-act="wk-close">이 작품 캐스팅 투표하러 가기</a>`}
+ if(t){el.innerHTML=`<a class="b buy" href="#${esc(t.id)}" data-act="wk-close">이 작품 판 보러 가기</a>`}
  else{el.innerHTML=`<button class="b buy" data-act="wkwant" data-k="${key}">이 작품 캐스팅 판 열어 주세요</button><small>요청이 많은 작품부터 판을 열어요</small>`;
   rpc('work_want_get',{wk:key}).then(w=>{const b=el.querySelector('button');if(!b||!w)return;b.classList.toggle('on',!!w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 캐스팅 판 열어 주세요${w.n?` (${w.n}명)`:''}`}).catch(()=>{})}
  acts.parentNode.appendChild(el);return r}})();

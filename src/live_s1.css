@@ -1,0 +1,62 @@
+/* 1단계 기준선(12/1): VS 한판 모드 막대, 배역 탭, 작품 상세 안내, 포인트 명성 안목 시트 */
+#wseg{display:none!important}
+.tabbar a span{font-size:10px}
+
+/* VS 한판 안의 두 모드 */
+.vsseg{display:none;gap:6px;margin:8px 0 10px;padding:4px;background:var(--panel);border-radius:14px}
+body[data-view=deck] .vsseg,body[data-view=vs] .vsseg{display:flex}
+.vsseg a{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 6px;border-radius:10px;text-decoration:none;color:var(--mute);min-height:44px;justify-content:center}
+.vsseg a b{font-size:15px}.vsseg a small{font-size:11px}
+.vsseg a.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* 배역 탭 */
+.rchub{display:none;margin:8px 0 0}
+body[data-view=types] .rchub{display:block}
+body[data-view=types] .desk,body[data-view=types] #tabs,body[data-view=types] #shelf{display:none!important}
+.rc-f{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+.rc-row>b{display:block;font-size:12px;color:var(--mute);margin:0 0 6px}
+.rc-row>div{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.rc-row>div::-webkit-scrollbar{display:none}
+.rc-row button,.rc-tg button{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px inherit;cursor:pointer}
+.rc-row button small{font-size:11px;color:var(--mute);font-weight:500}
+.rc-row button.on,.rc-tg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rc-row button.on small{color:inherit;opacity:.7}
+.rc-on{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-weight:800}
+.rc-on button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:600 12px inherit}
+.rc-list{display:flex;flex-direction:column;gap:10px}
+.rc-c{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.rc-p .ph{display:flex;align-items:center;justify-content:center;width:64px;height:92px;border-radius:10px;background:#222 center/cover;color:#bbb;font-weight:800}
+.rc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rc-t{text-decoration:none;color:var(--ink)}.rc-t small{display:block;font-size:12px;color:var(--mute)}.rc-t b{font-size:17px}
+.rc-b>p{margin:0;font-size:13px;line-height:1.45;color:var(--ink);opacity:.85}
+.rc-tg{display:flex;flex-wrap:wrap;gap:4px}
+.rc-tg button{min-height:28px;padding:0 9px;font-size:11.5px}
+.rc-m{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.rc-top{display:flex;align-items:center;gap:6px;min-width:0}
+.rc-top .face{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
+.rc-top .face img{width:100%;height:100%;object-fit:cover}
+.rc-top>span{display:flex;flex-direction:column;min-width:0}.rc-top small{font-size:11px;color:var(--mute)}.rc-top b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-m .b{flex:none;min-height:40px}
+.rc-d{font-size:11px;color:var(--mute)}
+
+/* 작품 상세: 표는 VS 한판에서 */
+.s1cta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:var(--panel)}
+.s1cta p{margin:0;display:flex;flex-direction:column;gap:2px;font-size:13px}.s1cta p span{font-size:12px;color:var(--mute)}
+.s1cta .b{flex:none;min-height:40px}
+
+/* 점수 설명 */
+.s1q{display:inline-flex;align-items:center;min-height:36px;margin:10px 0 0;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:600 12px inherit;cursor:pointer}
+.chok-hd .s1q{margin-top:6px}
+.s1eye{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12.5px}
+.s1eye .s1q{margin:0;min-height:32px}
+.s1sh{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.s1sh.on{display:flex}
+.s1sh-in{width:100%;max-width:var(--appw,480px);max-height:86vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.s1sh-in header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.s1sh-in h3{margin:0;font-size:18px}
+.s1sh-in header button{min-height:40px;padding:0 12px;border:0;background:none;color:var(--mute);font:600 14px inherit}
+.s1sh-in section{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.s1sh-in section>div b{font-size:16px;margin-right:6px}.s1sh-in section>div small{font-size:12px;color:var(--mute)}
+.s1sh-in section .v{font-weight:800;align-self:center}
+.s1sh-in section p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:var(--ink);opacity:.85}
+.s1sh-in>.b{display:flex;justify-content:center;margin-top:8px}

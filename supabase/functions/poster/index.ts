@@ -1,6 +1,6 @@
 // 캐스팅 시트 AI 포스터 배경 Edge Function
 // 요청: POST { sid: 시트 id, mood: "melo"|"thr"|"fan"|"com", figures: 1~6 }  로그인 사용자 JWT 필요
-// 동작: 한도 확인(app_config.poster_ai, 하루 1인 3장, 전체 200장)과 안목 포인트 50 차감 > fal.ai FLUX 호출(실패하면 포인트 돌려줌) > Storage posters에 저장 > 시트에 연결
+// 동작: 한도 확인(app_config.poster_ai, 하루 1인 3장, 전체 200장)과 포인트 50 차감 > fal.ai FLUX 호출(실패하면 포인트 돌려줌) > Storage posters에 저장 > 시트에 연결
 // 비밀값: FAL_KEY (David가 Supabase 대시보드에 직접 넣음). 없거나 poster_ai.on=false면 503으로 꺼진 상태를 알림
 // 원칙: 프롬프트에 배우 이름, 작품명, 유저 자유 문구를 넣지 않음. 얼굴 없는 실루엣 배경만 만들고 이름과 제목은 화면에서 얹음
 const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];

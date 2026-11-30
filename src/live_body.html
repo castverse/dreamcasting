@@ -31,7 +31,7 @@
       <section><div class="sh"><h2>크로스 미디어 수요</h2><span class="sub">어떤 IP가 어떤 매체로</span></div><div id="mmx"></div></section>
       <section><div class="sh"><h2>광장 소식</h2></div><ul class="feed" id="feed"></ul></section>
       <section><div class="sh"><h2>등급과 디렉팅 권한</h2><span class="sub">캐스팅 디렉팅 권한의 민주화</span></div><div id="perks"></div></section>
-      <section><div class="sh"><h2>안목 랭킹</h2><span class="sub">안목 포인트</span></div><div id="rank"></div></section>
+      <section><div class="sh"><h2>안목 랭킹</h2><span class="sub">촉 적중률</span></div><div id="rank"></div></section>
     </aside>
   </div>
 
@@ -71,7 +71,7 @@
       <li>IP 실사화 관에서는 웹툰, 소설, 만화, 게임 원작을 드라마나 영화로, 크로스 미디어 관에서는 드라마와 영화를 게임, 애니메이션, 웹툰으로 만드는 상상을 해요. 장르, 개발사, 플랫폼 같은 선택지도 배역처럼 투표하고 시트로 짤 수 있어요.</li>
       <li>VS 한판은 둘 중 하나를 고르는 빠른 대결이에요. 배역 후보 대결, 케미 대결, 원작 대 새 얼굴이 섞여 나와요. 공식 표와는 별개로 VS 레이팅에만 쌓이고, 같은 대결은 한 번만 반영돼요.</li>
       <li>소설 실사화 관은 가상 캐스팅, 실사화 발표, 캐스팅 확정, 공개 중 순서로 단계가 바뀌어요. 확정된 배역에는 싱크로율 투표(1~10점, 한 번만)가 열려요.</li>
-      <li>안목 포인트는 투표, 토론, 시트 게시, 받은 공감으로 쌓이고 충전이나 현금 교환은 없어요. 실제 캐스팅이 발표되면 그 배우를 처음 제안한 사람에게 500P, 투표한 사람에게 200P를 주고, 민심이 낮았던 의외의 캐스팅일수록 최대 3배까지 보너스가 붙어요.</li>
+      <li>포인트는 투표, 토론, 시트 게시, 받은 공감으로 쌓이고 충전이나 현금 교환은 없어요. 실제 캐스팅이 발표되면 그 배우를 처음 제안한 사람에게 500P, 투표한 사람에게 200P를 주고, 민심이 낮았던 의외의 캐스팅일수록 최대 3배까지 보너스가 붙어요.</li>
     </ul>
   </details>
   <p class="foot">후보 목록은 토론을 위한 예시이며 실제 리메이크 계획이나 섭외와 관계없어요. <span class="tmdb-logo"><img src="assets/tmdb.svg" alt="TMDB" width="92" height="12"></span> 배우 사진과 작품 정보: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. 시청처 정보: JustWatch. 뉴스 헤드라인: Google 뉴스, 각 기사 저작권은 해당 언론사에 있어요. 소속 정보: Wikidata. 화제 순위: 넷플릭스 공식 Top 10, Trakt, TVmaze(CC BY-SA 4.0).<span id="legalLinks"> <a href="terms.html">이용약관</a> | <a href="privacy.html"><b>개인정보처리방침</b></a></span></p>
@@ -190,7 +190,7 @@ function renderWho(){const w=$('#who');setTimeout(()=>{try{renderTabbar()}catch(
  if(!USER){w.innerHTML=`<small>투표와 글쓰기는 로그인 후</small><div class="auth"><button class="lg g" data-act="google"><span class="gdot"></span>구글로 시작하기</button></div>`;return}
  if(!PROF){w.innerHTML=`<small>${esc(USER.email||'')}</small><div class="auth"><button class="lg g" data-act="nickOpen">닉네임 정하기</button><button class="lg out" data-act="logout">로그아웃</button></div>`;return}
  const F=fm(PROF),g=grade(F),nx=GRADES[g+1];
- w.innerHTML=`<div class="auth" style="margin-bottom:6px"><a class="lg g" href="#u/${encodeURIComponent(PROF.nickname)}">내 페이지</a>${bellHTML()}</div><small>${esc(PROF.nickname)} 님의 명성과 회원 등급</small><b class="num">명성 ${fmt(F)}</b> <span style="color:#D4FF3A;font-weight:700">${GRADES[g][1]}</span><div class="gbar" aria-hidden="true"><i style="width:${nx?clamp((F-GRADES[g][0])/(nx[0]-GRADES[g][0]),0,1)*100:100}%"></i></div><small id="gnext">${nx?`${nx[1]}까지 명성 ${fmt(nx[0]-F)}`:'최고 등급'}, 쓸 수 있는 안목 포인트 ${fmt(PROF.points)}P</small><div class="auth"><button class="lg out" data-act="nickOpen">닉네임 변경</button><button class="lg out" data-act="logout">로그아웃</button></div>`}
+ w.innerHTML=`<div class="auth" style="margin-bottom:6px"><a class="lg g" href="#u/${encodeURIComponent(PROF.nickname)}">내 페이지</a>${bellHTML()}</div><small>${esc(PROF.nickname)} 님의 명성과 회원 등급</small><b class="num">명성 ${fmt(F)}</b> <span style="color:#D4FF3A;font-weight:700">${GRADES[g][1]}</span><div class="gbar" aria-hidden="true"><i style="width:${nx?clamp((F-GRADES[g][0])/(nx[0]-GRADES[g][0]),0,1)*100:100}%"></i></div><small id="gnext">${nx?`${nx[1]}까지 명성 ${fmt(nx[0]-F)}`:'최고 등급'}, 쓸 수 있는 포인트 ${fmt(PROF.points)}P</small><div class="auth"><button class="lg out" data-act="nickOpen">닉네임 변경</button><button class="lg out" data-act="logout">로그아웃</button></div>`}
 function renderTabs(){const b=$('#tabs');if(!b.dataset.k){b.innerHTML=CATS.map(c=>`<button class="tab" data-act="cat" data-id="${c.id}" style="background:${c.col}"><b>${c.name}</b><small>${c.sub}</small></button>`).join('');b.dataset.k=1;$('#pCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}for(const x of b.children)x.setAttribute('aria-pressed',x.dataset.id===CAT)}
 const dleft=t=>Math.ceil((new Date(t.closes_at)-new Date())/864e5);
 function renderShelf(){const list=TOPICS.filter(t=>t.cat===CAT);

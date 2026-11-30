@@ -98,7 +98,7 @@ function c2User(d){const pg=document.querySelector('.pg.user');if(!pg)return;con
  const tile=(ic,v,l)=>`<span class="st">${c2Svg(ic)}<b>${v}</b><small>${l}</small></span>`;
  const likes=(s.sheet_likes||0)+(s.comment_likes||0)+(s.fan_likes||0);
  const hero=`<div class="c2me"><div class="top">${ring}<div class="id"><small>${d.me?'내 캐스팅 디렉터 카드':'캐스팅 디렉터'}</small><h1>${esc(p.nickname)}</h1><span class="gr">${GRADES[g][1]}</span></div></div>
-  <div class="pts"><div class="pl"><b>${fmt(F)}<small>명성</small></b>${nx?`<span>${GRADES[g+1][1]}까지 ${fmt(nx[0]-F)}</span>`:''}</div><div class="bar"><i style="width:${Math.round(prog*100)}%"></i></div><span class="rkl">랭킹 ${fmt(p.rank)}위, 안목 포인트 ${fmt(p.points)}P</span></div>
+  <div class="pts"><div class="pl"><b>${fmt(F)}<small>명성</small></b>${nx?`<span>${GRADES[g+1][1]}까지 ${fmt(nx[0]-F)}</span>`:''}</div><div class="bar"><i style="width:${Math.round(prog*100)}%"></i></div><span class="rkl">랭킹 ${fmt(p.rank)}위, 포인트 ${fmt(p.points)}P</span></div>
   <div class="sts">${tile(C2B[3],rate==null?'-':rate+'%','적중률')}${tile(C2B[0],fmt(s.votes),'던진 표')}${tile(C2B[7],fmt(likes),'받은 공감')}${tile(C2B[6],fmt(s.sheets),'내 시트')}</div></div>`;
  /* 취향 버블 */
  const cats=d.taste&&d.taste.cats?Object.entries(d.taste.cats).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8):[];const mx=cats.length?cats[0][1]:1;
@@ -218,19 +218,19 @@ vsTrySpecial=async function(first){if(first)return false;VS_N++;if(VS_N%3!==0)re
    await duelImgs(names);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:s.kind}});return true}}
  return false};
 
-/* ===== VS 연속 보상(11/25): 오늘 5, 10, 20판에 안목 포인트 +10, +20, +50. 3판마다 특별 대결(역대 배역, 원작, 케미) ===== */
+/* ===== VS 연속 보상(11/25): 오늘 5, 10, 20판에 포인트 +10, +20, +50. 3판마다 특별 대결(역대 배역, 원작, 케미) ===== */
 const VSM=[5,10,20],VSP={5:10,10:20,20:50};let VS_DONE=new Set();
 function vsStreakHTML(){const n=STREAK,m=VSM.find(x=>x>n),prev=[...VSM].reverse().find(x=>x<=n)||0,toSp=3-(VS_N%3||0);
  const pips=m?Array.from({length:m-prev},(_,i)=>`<i class="${prev+i<n?'on':''}${prev+i===n?' nx':''}"></i>`).join(''):'';
  const sp=DUEL&&DUEL.kind&&DUEL.kind!=='normal'?'<b>지금 특별 대결</b>':`특별 대결까지 <b>${toSp===3?3:toSp}판</b>`;
  return `<div class="vstk" aria-label="연속 ${n}판">
   <div class="vstk-n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.6 2.4 2.9C11 9 11 6 12 3z"/></svg><b>${n}</b><small>연속</small></div>
-  <div class="vstk-m">${m?`<div class="vstk-t"><span>${m}판 달성하면</span><b>+${VSP[m]} 안목 포인트</b></div><div class="vstk-p">${pips}</div>`:`<div class="vstk-t"><span>오늘 연속 보상</span><b>모두 받았어요</b></div>`}</div>
+  <div class="vstk-m">${m?`<div class="vstk-t"><span>${m}판 달성하면</span><b>+${VSP[m]} 포인트</b></div><div class="vstk-p">${pips}</div>`:`<div class="vstk-t"><span>오늘 연속 보상</span><b>모두 받았어요</b></div>`}</div>
   <div class="vstk-s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span>${sp}</span></div></div>`}
 async function vsStreakCheck(){const m=VSM.find(x=>x===STREAK);if(!m||VS_DONE.has(m))return;VS_DONE.add(m);
  let got=0,guest=!USER||!PROF;if(!guest){try{got=await rpc('vs_streak_claim',{n:m})||0}catch(e){}}
  const el=document.createElement('div');el.className='vsburst';
- el.innerHTML=`<div class="vb-in"><small>연속 ${m}판 달성</small><b>+${VSP[m]}</b><span>${guest?'로그인하면 안목 포인트로 쌓여요':got?'안목 포인트를 받았어요':'오늘 이미 받은 보상이에요'}</span></div>`;
+ el.innerHTML=`<div class="vb-in"><small>연속 ${m}판 달성</small><b>+${VSP[m]}</b><span>${guest?'로그인하면 포인트로 쌓여요':got?'포인트를 받았어요':'오늘 이미 받은 보상이에요'}</span></div>`;
  document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),1900);setTimeout(()=>el.remove(),2400);try{navigator.vibrate&&navigator.vibrate([10,30,10,30,20])}catch(e){}
  try{track('vs_streak',{m:{n:m,got,guest}})}catch(e){}if(got&&PROF){PROF.points=(PROF.points||0)+got;if(PROF.fame!=null)PROF.fame+=got;try{renderMe&&renderMe()}catch(e){}}}
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);vsStreakCheck();return r}})();
@@ -242,7 +242,7 @@ function vsResHTML(a,b,pa,n,mine){if(pa==null)return `<div class="vsres wait"><p
  return `<div class="vsres"><div class="vr-n"><span class="${mine===0?'me':''}">${strip(a)}<b>${pa}%</b></span><span class="${mine===1?'me':''}"><b>${pb}%</b>${strip(b)}</span></div>
  <div class="vr-bar"><i class="a${mine===0?' me':''}" style="width:${pa}%"></i><i class="b${mine===1?' me':''}" style="width:${pb}%"></i></div><p>${say}</p></div>`}
 
-/* ===== VS 탭 나누기(11/25): 내 픽(내 취향) / 민심 픽(광장이 누구를 더 고를지 안목 포인트로 예측) =====
+/* ===== VS 탭 나누기(11/25): 내 픽(내 취향) / 민심 픽(광장이 누구를 더 고를지 포인트로 예측) =====
    민심 픽 정답은 그 판 마감 때 광장 실제 득표. 정산할 때 내 표는 빼고 셈. 배역 표가 20표 미만이면 돌려받음
    포인트는 충전, 현금, 상품권 교환이 없음 */
 let VSMODE='mine';const PM={want:null,list:null,i:0,side:null,stake:30,done:null,mine:null,busy:false};
@@ -280,7 +280,7 @@ ${done?`<div class="pm-ok"><b>${nmf(m.my)} 쪽에 ${m.stake}포인트 예측 완
  `<div class="pm-stake"><span>얼마나 확신해요?</span>${[10,30,50].map(v=>`<button class="${PM.stake===v?'on':''}" data-act="pmstake" data-v="${v}"${pts!=null&&pts<v?' disabled':''}>${v}</button>`).join('')}<em>${pts!=null?`내 포인트 ${pts}`:'로그인 후 예측'}</em></div>
  ${odds?`<p class="pm-odds">맞히면 <b>+${Math.round(PM.stake*odds)}</b> 포인트 (${odds.toFixed(1)}배)</p>`:'<p class="pm-odds">이길 것 같은 쪽을 누르세요</p>'}`}
 <div class="hc-bar vsf-bar">${done?`<button class="hb main" data-act="pmnext">다음 예측<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="hb" data-act="pmnext">다른 대결</button><button class="hb main" data-act="pmgo"${sel?'':' disabled'}>${sel?`${PM.stake}포인트 예측하기`:'한쪽을 먼저 골라요'}</button>`}</div>
-<p class="pm-rule">${m.kind==='role'?'정산 때 내 표는 빼고 계산해요. 배역 표가 10표 미만이거나 동점이면 포인트를 돌려드려요. ':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요. `:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요. `:'동점이면 포인트를 돌려드려요. '}안목 포인트는 현금이나 상품으로 바꿀 수 없어요. ${st}</p></div>`}
+<p class="pm-rule">${m.kind==='role'?'정산 때 내 표는 빼고 계산해요. 배역 표가 10표 미만이거나 동점이면 포인트를 돌려드려요. ':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요. `:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요. `:'동점이면 포인트를 돌려드려요. '}포인트는 현금이나 상품으로 바꿀 수 없어요. ${st}</p></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="pm"],[data-act="vsmode"]');if(!b)return;const a=b.dataset.act;
  if(a==='vsmode'){e.preventDefault();const m=b.dataset.m;if(VSMODE===m)return;VSMODE=m;track&&track('vs_mode',{m:{mode:m}});if(m==='pm'){PM.done=null;PM.side=null}renderDuel();return}
  if(VSMODE!=='pm')return;e.preventDefault();const box=$('#duel');
@@ -291,7 +291,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   PM.busy=true;try{const r=await rpc('pm_bet_place',{mid:m.id,side:PM.side,stake:PM.stake});Object.assign(m,{sa:r.sa,sb:r.sb,n:(+m.n||0)+1,my:PM.side,stake:PM.stake});PROF.points=r.points;PM.done=m;PM.list.splice(PM.i,1);PM.i--;
    track&&track('pm_bet',{t:m.topic_id,r:m.role_id,m:{stake:PM.stake}});try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}pmRender(box)}catch(err){toast(errMsg(err))}PM.busy=false}});
 
-/* ---------- 심화 분석 (안목 포인트 30P로 판별 해금) ---------- */
+/* ---------- 심화 분석 (포인트 30P로 판별 해금) ---------- */
 const DEEP={};
 async function loadDeepT(tid){if(DEEP[tid]&&DEEP[tid]!=='x')return;DEEP[tid]='x';try{DEEP[tid]=USER?await rpc('topic_deep',{tid}):{locked:true}}catch(e){DEEP[tid]={locked:true}}renderDeepT()}
 function dpSpark(c,mx,days){const W=220,H=46;if(!c.pts.length)return'';const xs=d=>days.length>1?days.indexOf(d)/(days.length-1)*W:W/2;let last=0;const pt=days.map(d=>{const f=c.pts.find(p=>p[0]===d);if(f)last=f[1];return`${xs(d).toFixed(1)},${(H-2-last/mx*(H-6)).toFixed(1)}`});return`<polyline points="${pt.join(' ')}" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`}
@@ -307,7 +307,7 @@ function renderDeepT(){const box=$('#tDeep');if(!box)return;const t=topic();if(!
 {const f=renderStats;renderStats=function(){f.apply(this,arguments);try{renderDeepT()}catch(e){}}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="dpbuy"]');if(!b)return;if(!USER){try{openLoginSheet()}catch(x){toast('로그인이 필요해요')}return}const t=topic();if(!t)return;
  if(!confirmBuy())return;b.disabled=true;try{const n=await rpc('deep_unlock_buy',{tid:t.id});if(PROF&&n)PROF.points-=n;toast(n?'심화 분석을 열었어요. 30P를 썼어요':'이미 열려 있어요');delete DEEP[t.id];loadDeepT(t.id);try{renderWho()}catch(x){}}catch(x){b.disabled=false;toast(errMsg(x))}
- function confirmBuy(){if(PROF&&PROF.points<30){toast('안목 포인트가 모자라요. 30P가 필요해요');return false}return true}});
+ function confirmBuy(){if(PROF&&PROF.points<30){toast('포인트가 모자라요. 30P가 필요해요');return false}return true}});
 
 /* ---------- 크로스 미디어 수요: 줄을 누르면 어떤 판과 시트인지 펼침 ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="mmx"]');if(!b)return;const box=b.nextElementSibling;if(!box)return;
@@ -347,7 +347,7 @@ const TOUR={
  vs:[
   {s:'.vsf-hd,.vsf',h:'이건 뭐예요?',b:'VS 한판은 내 취향대로 둘 중 하나를 고르는 대결이에요. 광장이 누구를 더 고를지 맞히는 예측은 촉 탭에 있어요.'},
   {s:'.vsf',h:'여기를 탭해 보세요',b:'더 어울린다고 생각하는 쪽 사진을 누르면 바로 득표 결과가 나와요.',tap:1},
-  {s:'.vstk',h:'연속 보너스',b:'하루에 5판, 10판, 20판을 하면 안목 포인트를 10, 20, 50 받아요.'},
+  {s:'.vstk',h:'연속 보너스',b:'하루에 5판, 10판, 20판을 하면 포인트를 10, 20, 50 받아요.'},
   {s:'#tabbar a[href="#pm"]',h:'촉도 눌러 보세요',b:'광장이 누구를 더 고를지 맞히면 건 포인트보다 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
  pm:[
   {s:'.chok-hd',h:'이건 뭐예요?',b:'광장 투표 결과, 넷플릭스 순위, 판권 소식처럼 곧 정해질 결과를 먼저 맞히는 곳이에요.'},
@@ -355,7 +355,7 @@ const TOUR={
   {s:'.pm-stake',h:'얼마나 확신해요?',b:'포인트를 골라 걸고, 맞히면 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
  hub:[
   {s:'.hb-hero',h:'광장이에요',b:'다른 탭의 지금 하이라이트를 모아 보여 드려요. 카드마다 오른쪽 위 버튼으로 해당 탭에 바로 가요.'},
-  {s:'#tabbar',h:'탭 안내',b:'작품은 캐스팅 투표, 배우는 팬 페이지, VS 한판은 1:1 대결, 촉은 결과 맞히기예요. 랭킹은 광장 아래쪽에 있어요.'}],
+  {s:'#tabbar',h:'탭 안내',b:'작품, 배우, 배역은 둘러보는 도감이에요. 표는 VS 한판(배역 투표와 1:1 대결)에서, 결과 맞히기는 촉에서 해요. 랭킹은 광장 아래쪽에 있어요.'}],
  rank:[
   {s:'.rknav',h:'이건 뭐예요?',b:'배우 화력, 메타 지수, 안목 랭킹, 크로스 미디어 수요를 골라 볼 수 있어요.'},
   {s:'.rknav [data-k="perks"]',h:'여기를 탭해 보세요',b:'등급이 오를수록 어떤 권한이 생기는지 표로 보여 드려요.',tap:1},

@@ -57,9 +57,11 @@ async function loadPool() {
     const r = await (await rest(`cast_pool?select=id,tmdb_id,name,kind,region,gender,birth,pop,acted,known,pob,src,died,blocked&order=id&offset=${off}&limit=1000`)).json();
     if (!Array.isArray(r) || !r.length) break; all.push(...r); if (r.length < 1000) break;
   }
-  const EN = /USA|U\.S\.|United States|California|New York|Texas|Florida|Illinois|Georgia|Ohio|Pennsylvania|Washington|Massachusetts|New Jersey|Michigan|UK|England|London|Scotland|Wales|Ireland|Canada|Ontario|Quebec|British Columbia|Australia|New Zealand/i;
+  // 11/29: 단어 경계를 둬 Fukuoka, Fukushima가 UK로 잡히던 문제를 막음
+  const EN = /\b(USA|U\.S\.|United States|California|New York|Texas|Florida|Illinois|Georgia|Ohio|Pennsylvania|Washington|Massachusetts|New Jersey|Michigan|UK|England|London|Scotland|Wales|Ireland|Canada|Ontario|Quebec|British Columbia|Australia|New Zealand)\b/i;
   // 11/29 David 결정(보수적): 작고한 배우, 부정적 이슈로 막은 인물은 후보 풀에서 아예 뺌
-  POOL = all.filter((p) => !p.died && !p.blocked).filter((p) => p.region !== "intl" || p.src === "wikidata_us" || EN.test(p.pob || ""));
+  // 사진(TMDB 번호)이 없는 인물과, 중화권 작품 목록에서 들어온 인물은 영미권(intl) 후보에서 뺌
+  POOL = all.filter((p) => !p.died && !p.blocked).filter((p) => p.region !== "intl" || (!/^tmdb_(cn|tw|hk)/.test(p.src || "") && (p.src === "wikidata_us" || EN.test(p.pob || ""))));
   ACTORS = new Set(all.filter((p) => p.kind === "actor").map((p) => p.name));
 }
 let ACTORS = new Set<string>();
@@ -154,7 +156,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     const items = [...await news(`"${topic.title}" (가상캐스팅 OR "가상 캐스팅" OR 캐스팅 OR 실사화 OR 드라마화 OR 리메이크 OR 물망) when:1y`), ...(ch.length > 1 ? await news(`"${topic.title}" "${ch}" when:1y`) : [])];
     const cnt = new Map<string, { n: number; src: { t: string; u: string } }>();
     for (const it of items) for (const p of POOL) {
-      if (p.name.length < 2 || STOP.has(p.name) || !okName(p.name) || !ok(p) || !(p.kind === "actor" || p.acted)) continue;
+      if (p.name.length < 2 || STOP.has(p.name) || !okName(p.name) || !ok(p) || p.kind !== "actor" || !p.tmdb_id) continue;
       if (hasWord(it.t, p.name) && hasWord(it.t, topic.title)) { const c = cnt.get(p.name) || { n: 0, src: { t: it.t, u: it.u } }; c.n++; cnt.set(p.name, c); }
     }
     const ranked = [...cnt.entries()].sort((a, b) => b[1].n - a[1].n);
@@ -162,7 +164,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     for (const e of ranked) { const p = POOL.find((x) => x.name === e[0]); if (!p) continue; if (p.tmdb_id && work.tmdb_id && (await creds(p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue; bestOk = e; break; }
     if (bestOk) { const best = bestOk; const p = POOL.find((x) => x.name === best[0])!; picks.push({ pool: p, pick: "buzz", src: best[1].src, why: best[1].n >= 2 ? `최근 1년 ${T(topic.title)} 캐스팅 기사에 이름이 ${best[1].n}번 올랐어요. 여론이 먼저 고른 사람.` : `${T(topic.title)} 관련 기사 제목에 이름이 걸린 적 있어요. 아니 땐 굴뚝에 연기 날까요?` }); }
     else {
-      const hot = POOL.filter((p) => p.kind === "actor" && p.region === region && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= 6; }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
+      const hot = POOL.filter((p) => p.kind === "actor" && p.tmdb_id && p.region === region && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= 6; }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
       if (hot) picks.push({ pool: hot, pick: "buzz", why: `이 배역 나이대에서 요즘 TMDB 인기 지수가 가장 높은 배우예요. 지금 제일 핫한 얼굴로 한 칸.` });
     }
   }
@@ -172,7 +174,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     for (const c of pc) {
       const cast = await tm(`/${c.media_type}/${c.id}/${c.media_type === "tv" ? "aggregate_credits" : "credits"}`, { language: "ko-KR" });
       for (const m of (cast?.cast || []).slice(0, 10)) {
-        const p = POOL.find((x) => x.tmdb_id === m.id); if (!p || !okName(p.name) || !ok(p) || p.name === o.partnerTop.name) continue;
+        const p = POOL.find((x) => x.tmdb_id === m.id); if (!p || p.kind !== "actor" || !okName(p.name) || !ok(p) || p.name === o.partnerTop.name) continue;
         if (work.tmdb_id && c.id === work.tmdb_id) continue;
         const a = ageNow(p.birth); if (a != null && Math.abs(a - target) > 10) continue;
         const s = Math.log1p(p.pop) + Math.log1p(c.vote_count || 0) * 0.5 - use(p.name);

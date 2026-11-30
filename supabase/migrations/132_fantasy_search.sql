@@ -1,0 +1,45 @@
+-- 132 영입 시장 검색 확장과 최근 4개 시즌 점수(11/30 David): 배우 이름 + 지금 후보로 오른 배역, 판 제목 + 과거 출연작(제목, 배역)
+-- 한국 작품의 로마자 배역명은 빼고 보여 줌. 점수는 한 번에 모아 계산(504명 기준 약 0.07초)
+-- 신인과 무명 배우도 "그 작품에 나온 배우", "그 배역 후보"로 찾을 수 있게. 결과마다 왜 걸렸는지(why)를 함께 돌려줌
+create or replace function public.fl_market(q text default null, lim int default 40) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare r int := fl_round(); qq text := nullif(btrim(coalesce(q, '')), ''); cur int := season_no(now()); s0 timestamptz := season_starts(season_no(now()) - 3);
+begin
+  perform fl_prices(r);
+  return (
+  with pr as (
+    select p.id, p.name, fp.cost, m.why, m.hit
+    from fl_price fp join people p on p.id = fp.person_id
+    join lateral (
+      select null::text why, 0 hit where qq is null
+      union all select null, 0 where qq is not null and (p.name ilike '%' || qq || '%' or coalesce(p.name_en, '') ilike '%' || qq || '%')
+      union all (select '《' || t.title || '》 ' || ro.ch || ' 역 후보', 1
+        from candidates c join roles ro on ro.id = c.role_id join topics t on t.id = ro.topic_id
+        where qq is not null and c.person_id = p.id and t.opens_at <= now() and (t.closes_at is null or t.closes_at > now())
+          and (t.title ilike '%' || qq || '%' or ro.ch ilike '%' || qq || '%') limit 1)
+      union all (select '《' || w.title || '》' || coalesce('(' || nullif(w.year::text, '') || ')', '') || ' 출연' || coalesce(', ' || case when cr.character ~ '[가-힣]' or w.title !~ '[가-힣]' then nullif(cr.character, '') end || ' 역', ''), 2
+        from credit cr join work w on w.id = cr.work_id
+        where qq is not null and cr.person_id = p.id and (w.title ilike '%' || qq || '%' or coalesce(w.title_en, '') ilike '%' || qq || '%' or coalesce(cr.character, '') ilike '%' || qq || '%')
+        order by w.year desc nulls last limit 1)
+      order by 2 limit 1) m on true
+    where fp.round = r and not coalesce(p.blocked, false) and p.died is null),
+  ev as (
+    select c.person_id pid, v.created_at at, 2 w from votes v join candidates c on c.id = v.candidate_id where c.person_id in (select id from pr) and v.created_at >= s0
+    union all
+    select c.person_id, v.created_at, 2 from votes_archive v join candidates c on c.id = v.candidate_id where c.person_id in (select id from pr) and v.created_at >= s0
+    union all
+    select c.person_id, min(l.at), 1 from vs_log l join candidates c on c.id = l.win
+      where l.kind = 'role' and l.user_id is not null and not l.bad and c.person_id in (select id from pr) and l.at >= s0
+      group by l.user_id, least(l.win, l.lose), greatest(l.win, l.lose), c.person_id
+    union all
+    select f.person_id, f.created_at, 5 from fan_follows f where f.person_id in (select id from pr) and f.created_at >= s0),
+  wk as (select pid, (cur - 3 + floor(extract(epoch from at - s0) / 604800))::int n, sum(w) pts, sum(w) filter (where at >= now() - interval '7 days') p7 from ev group by 1, 2),
+  agg as (select pr.*, coalesce((select sum(p7) from wk where wk.pid = pr.id), 0)::int pts7,
+      (select jsonb_agg(jsonb_build_object('no', n, 'from', (season_starts(n) at time zone 'Asia/Seoul')::date,
+         'pts', coalesce((select pts from wk where wk.pid = pr.id and wk.n = g.n), 0)) order by n) from generate_series(cur - 3, cur) g(n)) hist
+    from pr),
+  top as (select * from agg order by hit, pts7 desc, cost desc, name limit least(greatest(lim, 1), 80))
+  select coalesce(jsonb_agg(jsonb_build_object('pid', id, 'name', name, 'cost', cost, 'pts7', pts7, 'why', why, 'hist', hist,
+      'mine', exists (select 1 from fl_pick k where k.round = r and k.user_id = auth.uid() and k.person_id = top.id and k.dropped_at is null))
+      order by hit, pts7 desc, cost desc, name), '[]'::jsonb) from top);
+end $$;
+grant execute on function public.fl_market(text, int) to anon, authenticated;

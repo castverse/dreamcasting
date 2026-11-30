@@ -24,8 +24,8 @@ function flPaint(){const box=$('#meMgr');if(!box)return;const o=$('#flBox'),h=fl
 
 /* 최근 4개 시즌 점수(시즌 1 전은 그 주 월요일 날짜로 표시). 이번 시즌은 진행 중 */
 function flHist(h,gm){if(!h||!h.length)return '';const mx=Math.max(1,gm||0,...h.map(x=>+x.pts||0));
- return `<span class="fl-hist" aria-label="최근 4개 시즌 점수">${h.map((x,i)=>{const lb=+x.no>=1?`S${+x.no}`:String(x.from).slice(5).replace('-','/'),cur=i===h.length-1;
-  return `<span class="${cur?'cur':''}"><i style="height:${Math.max(2,Math.round((+x.pts||0)/mx*18))}px"></i><b>${fmt(+x.pts||0)}</b><small>${esc(lb)}${cur?' 진행':''}</small></span>`}).join('')}</span>`}
+ const lb=x=>+x.no>=1?`시즌 ${+x.no}`:`${String(x.from).slice(5).replace('-','/')} 주`;
+ return `<span class="fl-hist" role="img" aria-label="최근 4개 시즌 점수: ${h.map(x=>`${lb(x)} ${+x.pts||0}점`).join(', ')}">${h.map((x,i)=>`<i class="${i===h.length-1?'cur':''}" style="height:${Math.max(2,Math.round((+x.pts||0)/mx*22))}px" title="${esc(lb(x))} ${+x.pts||0}점"></i>`).join('')}</span>`}
 /* 영입 시장 시트 */
 async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.querySelector('.fl-mk');list.innerHTML='<li class="me-e">불러오는 중</li>';
  try{FLGM=await rpc('fl_market',{q:q||null,lim:60})||[]}catch(e){FLGM=[]}await loadNames(FLGM.map(x=>x.name)).catch(()=>{});
@@ -35,7 +35,7 @@ async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.qu
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}
  const left=100-((FLG&&+FLG.used)||0);
  el.innerHTML=`<div class="s1sh-in"><header><h3>영입 시장</h3><button data-act="flx" aria-label="닫기">닫기</button></header>
- <p class="sh-cap">남은 예산 <b>${left}</b>. 캐스팅 비용은 라운드 시작 때 화력 순위로 정해져요(30, 24, 18, 12, 8). 막대는 최근 4개 시즌 점수예요</p>
+ <p class="sh-cap">남은 예산 <b>${left}</b>. 캐스팅 비용은 라운드 시작 때 화력 순위로 정해져요(30, 24, 18, 12, 8). 막대는 최근 4개 시즌 점수 흐름이에요(맨 오른쪽이 이번 시즌)</p>
  <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}"><ul class="fl-mk"></ul></div>`;
  el.classList.add('on');flMarket(FLGQ);track('fl_market',{})}
 let FLGQT=0;document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;clearTimeout(FLGQT);FLGQ=e.target.value;FLGQT=setTimeout(()=>flMarket(FLGQ),300)});

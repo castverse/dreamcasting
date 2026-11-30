@@ -121,9 +121,9 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`${d.name} 응원해요. 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ const t=kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`${d.name} 응원해요. 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url}}
-async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=shDraw(kind,d,code),{text,url}=shText(kind,d,code);
+async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">

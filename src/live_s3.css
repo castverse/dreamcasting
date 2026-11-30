@@ -1,0 +1,31 @@
+/* 3단계: 안목 팔로우, 친구 리그, 팬덤 대항전 */
+.s3fol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.s3fol .s3c{font-size:13px;color:var(--mute)}.s3fol .s3c b{color:var(--ink);margin-left:2px}
+.s3ls{list-style:none;margin:0;padding:0}
+.s3ls li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.s3ls li:first-child{border-top:0}
+.s3ls a{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;color:var(--ink)}
+.s3ls a>span:last-child{min-width:0}.s3ls b{display:block;font-size:14px}.s3ls small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.s3ls .s3av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:var(--lime);background:#1A1A1A}
+.s3h4{font-size:14px;margin:14px 0 4px}
+.s3lg{border-top:1px solid var(--line);padding:10px 0}.s3lg:first-of-type{border-top:0;padding-top:0}
+.s3lg>header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.s3lg>header b{font-size:15px}.s3lg>header small{font-size:12px;color:var(--mute)}
+.s3lg ol{list-style:none;margin:0;padding:0}
+.s3lg li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:13.5px}
+.s3lg li.me{background:var(--panel)}.s3lg li a{flex:1;color:var(--ink);text-decoration:none}.s3lg li small{color:var(--mute);font-size:12px}
+.s3lg .num{width:18px;color:var(--mute)}.s3lg li:first-child .num{color:var(--hi)}
+.s3lgb{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.s3code{font-size:12px;color:var(--mute);flex:1}.s3code b{color:var(--ink);letter-spacing:.06em}
+.s3lgf{display:flex;gap:8px;margin-top:10px}
+.s3lgf input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.s3fd{padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--bg);margin-bottom:14px}
+.s3fd>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.s3fd>header small{display:block;font-size:12px;color:var(--mute)}.s3fd h3{font-size:18px;margin:2px 0 0}.s3fd>header a{font-size:12px;color:var(--mute);white-space:nowrap}
+.s3fd ol{list-style:none;margin:0;padding:0}
+.s3fd li{display:grid;grid-template-columns:18px 1fr 64px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);position:relative}
+.s3fd li:first-child{border-top:0}.s3fd .num{color:var(--mute)}.s3fd li:first-child .num{color:var(--hi)}
+.s3fdn{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:var(--ink)}
+.s3fdn>span:last-child{min-width:0}.s3fdn b{display:block;font-size:14px}.s3fdn small{font-size:12px;color:var(--mute)}
+.s3bar{height:6px;border-radius:3px;background:var(--panel);overflow:hidden}.s3bar i{display:block;height:100%;background:var(--hi)}
+.s3fd em{position:absolute;right:0;top:2px;font-style:normal;font-size:10.5px;color:var(--hi)}
+.s3note{font-size:12px;color:var(--mute);margin:8px 0 0}
+.s3fd .face{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel);font-weight:800;color:var(--mute)}
+.s3fd .face img{width:100%;height:100%;object-fit:cover}

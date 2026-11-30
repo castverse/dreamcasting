@@ -90,3 +90,65 @@ function meClassify(pg){const top=pg.querySelector('.c2me');let cur='rec';for(co
 function meApply(){const pg=document.querySelector('.pg.user');if(!pg)return;const t=meTab();pg.dataset.metab=t;
  document.querySelectorAll('#meId .me-sw button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="metab"]');if(!b)return;e.preventDefault();try{localStorage.setItem('meTab',b.dataset.t)}catch(x){}meApply();track('me_tab',{m:{t:b.dataset.t}})});
+
+/* ===== 2단계: 공유 카드 3종(드림팀, 시즌, 내 배우)과 초대 연결 =====
+   배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
+let INV_CODE=null;
+async function shInvite(){if(INV_CODE!==null)return INV_CODE;try{const d=await rpc('my_invites',{});INV_CODE=((d.codes||[]).find(x=>!x.used)||{}).code||''}catch(e){INV_CODE=''}return INV_CODE}
+const SH_W=1080,SH_H=1350,SH_F="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
+function shWrap(c,t,x,y,w,lh,max){const ws=String(t).split(/(\s+)/);let line='',n=0;for(const w0 of ws){const tt=line+w0;if(c.measureText(tt).width>w&&line.trim()){c.fillText(line.trim(),x,y);y+=lh;n++;line=w0.trimStart();if(max&&n>=max)return y}else line=tt}if(line.trim()){c.fillText(line.trim(),x,y);y+=lh}return y}
+function shFit(c,t,w,size,weight){let s=size;c.font=`${weight||800} ${s}px ${SH_F}`;while(c.measureText(t).width>w&&s>28){s-=4;c.font=`${weight||800} ${s}px ${SH_F}`}return s}
+const shNm=n=>dispName(n||'').replace(/\s*\(.*\)$/,'');
+function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);
+ c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('DREAMCASTING 광장',72,110);
+ const X=72,W=SH_W-144;let y=210;
+ const eyebrow=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=78};
+ if(kind==='team'){eyebrow('내 드림팀 캐스팅');c.fillStyle='#ffffff';const s=shFit(c,`《${d.title}》`,W,84);y+=s*.55;y=shWrap(c,`《${d.title}》`,X,y,W,s+16,2)+50;
+  for(const r of (d.rows||[]).slice(0,6)){c.fillStyle='#8f8f8f';c.font=`600 34px ${SH_F}`;c.fillText(`${r.ch} 역`,X,y);y+=60;c.fillStyle='#ffffff';shFit(c,r.name,W,62);c.fillText(r.name,X,y);y+=92}}
+ else if(kind==='season'){eyebrow(`주간 캐스팅 시즌 ${d.no}`);c.fillStyle='#D4FF3A';
+  if(d.hits!=null){c.font=`900 200px ${SH_F}`;c.fillText(`${d.hits}`,X,y+150);const w0=c.measureText(`${d.hits}`).width;c.fillStyle='#ffffff';c.font=`800 72px ${SH_F}`;c.fillText(`/ ${d.picked} 적중`,X+w0+24,y+150);y+=240;
+   if(d.picked){c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText(`적중률 ${Math.round(d.hits/d.picked*100)}%`,X,y);y+=90}}
+  else{c.font=`900 160px ${SH_F}`;c.fillText(`${d.picked}`,X,y+130);const w0=c.measureText(`${d.picked}`).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`/ ${d.roles} 배역 골랐어요`,X+w0+24,y+130);y+=210;
+   c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 광장 1위와 맞춰 봐요',X,y);y+=90}
+  for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#D4FF3A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
+ else if(kind==='actor'){eyebrow('내 배우를 응원해요');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
+  const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
+  st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
+  if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${String(d.best.ch||'').replace(/\s*\(.*\)$/,'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('가상 매니지먼트 놀이예요. 실제 소속사와 관계없어요',X,SH_H-250)}
+ c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
+ c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
+ return cv}
+function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
+ const t=kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`${d.name} 응원해요. 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ return {text:code?`${t} 초대 코드 ${code}`:t,url}}
+async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=shDraw(kind,d,code),{text,url}=shText(kind,d,code);
+ let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
+ const src=cv.toDataURL('image/png');
+ el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
+ <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 광장 주소만 넣었어요'}</p>
+ <div class="sh-btns"><button class="b buy" data-act="shgo">공유하기</button><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div></div>`;
+ el.classList.add('on');track('share_card_open',{m:{k:kind}});
+ el.onclick=async e=>{const a=e.target.closest('[data-act]');if(e.target===el){el.classList.remove('on');return}if(!a)return;const act=a.dataset.act;
+  if(act==='shx'){el.classList.remove('on');return}
+  if(act==='shsave'){track('share_card',{m:{k:kind,via:'save'}});return}
+  if(act==='shcopy'){try{await navigator.clipboard.writeText(`${text} ${url}`);toast('링크를 복사했어요');track('share_card',{m:{k:kind,via:'copy'}})}catch(x){toast('복사하지 못했어요')}return}
+  if(act==='shgo'){try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`${text} ${url}`});else if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);toast('링크를 복사했어요. 이미지는 저장해서 올려 주세요')}
+   track('share_card',{m:{k:kind,via:'share'}})}catch(x){}}}}
+addEventListener('hashchange',()=>{const el=$('#shSheet');if(el)el.classList.remove('on')});
+/* 카드 데이터 만들기 */
+function shSeasonData(s){const me=s.me||{};return {no:+s.no,picked:+me.picked||0,roles:+me.roles||0,hits:s.phase==='result'?(+me.hits||0):null,
+ topics:(s.topics||[]).map(t=>{const rs=t.roles||[],m=rs.filter(r=>r.mine).length,h=rs.filter(r=>r.mine&&r.win&&r.mine.cid===r.win.cid).length;return {title:t.title,v:s.phase==='result'?`${h}/${m} 적중`:`${m}/${rs.length}`}})}}
+function shTeamData(t){return {title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:String(r.ch||'').replace(/\s*\(.*\)$/,''),name:shNm(r.mine.name)}))}}
+let SN_CUR=null;
+(function(){const f=snRender;snRender=async function(n){await f.apply(this,arguments);try{const box=$('#snView');if(!box)return;const cur=SEASON&&(!n||n===SEASON.no)?SEASON:SEASON_PAST[n];if(!cur)return;SN_CUR=cur;
+ const hd=box.querySelector('.ac-hd');if(hd&&+((cur.me||{}).picked)>0)hd.insertAdjacentHTML('beforeend',`<button class="b sm buy sh-btn" data-act="shseason">내 시즌 카드 공유</button>`);
+ box.querySelectorAll('.sn-t').forEach((el,i)=>{const t=(cur.topics||[])[i];if(t&&(t.roles||[]).some(r=>r.mine))el.insertAdjacentHTML('beforeend',`<button class="b sm sh-btn" data-act="shteam" data-i="${i}">드림팀 카드</button>`)})}catch(e){console.error(e)}}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shseason"],[data-act="shteam"],[data-act="shactor"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='shseason'&&SN_CUR)shOpen('season',shSeasonData(SN_CUR));
+ else if(a==='shteam'&&SN_CUR){const t=(SN_CUR.topics||[])[+b.dataset.i];if(t)shOpen('team',shTeamData(t))}
+ else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
+/* 대표 로스터 줄마다 응원 카드 */
+(function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="응원 카드 만들기">카드</button>`)}})();

@@ -68,3 +68,10 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .me-ros .face{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}
 .me-ros .face img{width:100%;height:100%;object-fit:cover}
 .me-ros .b{flex:none;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+
+/* 공유 카드 */
+.sh-img{display:block;width:100%;max-width:360px;margin:8px auto 10px;border-radius:12px;border:1px solid var(--line)}
+.sh-cap{font-size:12.5px;line-height:1.5;color:var(--mute);margin:0 0 12px}.sh-cap b{color:var(--ink)}
+.sh-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.sh-btns .b{display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none}
+.sh-btn{margin-top:10px}
+.sh-mini{flex:none;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:600 12px inherit;cursor:pointer}

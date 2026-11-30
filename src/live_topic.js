@@ -1,5 +1,5 @@
 /* ================= 작품 페이지 탭: 투표, 팀, 토론, 정보 (VS 한판은 하단 메뉴로) ================= */
-var TTABS=[['vote','🗳️','배역'],['team','👥','팀'],['talk','💬','토론'],['fan','🖼️','팬 포스터'],['info','🎬','정보']];
+var TTABS=[['vote','🗳️','배역'],['team','👥','팀'],['talk','💬','토론'],['fan','🖼️','팬 콘텐츠'],['info','🎬','정보']];
 var TTAB='vote',TTAB_NEXT=null,TF={f:'all',sort:'hot'};
 (function setupTopicTabs(){const tv=$('#topicView');if(!tv||$('#tTabs'))return;const th=tv.querySelector('.th');
  const nav=document.createElement('nav');nav.id='tTabs';nav.className='ttabs';nav.setAttribute('aria-label','작품 메뉴');

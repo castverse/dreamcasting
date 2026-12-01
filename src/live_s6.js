@@ -154,70 +154,70 @@ function bzpHTML(L){if(!L||!L.length)return '';
  put();bzpLoad().then(()=>loadNames((BZP||[]).map(x=>x.name)).catch(()=>{})).then(()=>setTimeout(put,60))}})();
 /* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 광장의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
 const YRC={d:null,y:null,i:0,at:0};
-(function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='rcView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
+(function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='yrView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');
- if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='recap';renderTabbar();scrollTo({top:0});rcOpen(m[1]?+m[1]:null);track('recap_view',{m:{y:m[1]||''}});return}f(h)}})();
+ if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='recap';renderTabbar();scrollTo({top:0});yrOpen(m[1]?+m[1]:null);track('recap_view',{m:{y:m[1]||''}});return}f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='recap'&&a[0])a[0][3]=true;return a}})();
-function rcYear(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===0&&k.getUTCDate()<=15?k.getUTCFullYear()-1:k.getUTCFullYear()}
-function rcSeason(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===11||(k.getUTCMonth()===0&&k.getUTCDate()<=15)}
-async function rcOpen(y){y=y||rcYear();const box=$('#rcView');if(!box)return;if(YRC.y!==y||!YRC.d||Date.now()-YRC.at>120000){YRC.y=y;YRC.i=0;YRC.d=null;box.innerHTML='<p class="hb-e">결산을 불러오는 중</p>';
+function yrYear(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===0&&k.getUTCDate()<=15?k.getUTCFullYear()-1:k.getUTCFullYear()}
+function yrSeason(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===11||(k.getUTCMonth()===0&&k.getUTCDate()<=15)}
+async function yrOpen(y){y=y||yrYear();const box=$('#yrView');if(!box)return;if(YRC.y!==y||!YRC.d||Date.now()-YRC.at>120000){YRC.y=y;YRC.i=0;YRC.d=null;box.innerHTML='<p class="hb-e">결산을 불러오는 중</p>';
   try{YRC.d=await rpc('year_recap',{y});YRC.at=Date.now();const p=YRC.d.plaza||{},me=YRC.d.me||{};await loadNames([...(p.actors||[]).map(x=>x.name),me.fav&&me.fav.name,me.fast&&me.fast.name,p.close&&p.close.a,p.close&&p.close.b].filter(Boolean)).catch(()=>{})}catch(e){YRC.d=null}}
- rcRender()}
-function rcType(me){if(!me||+me.picks<3)return{t:'첫걸음',s:'감독',d:'올해 광장에서 첫 캐스팅을 시작했어요. 내년엔 더 많은 판에서 만나요'};
+ yrRender()}
+function yrType(me){if(!me||+me.picks<3)return{t:'첫걸음',s:'감독',d:'올해 광장에서 첫 캐스팅을 시작했어요. 내년엔 더 많은 판에서 만나요'};
  if(+me.early>=2)return{t:'원석 발굴형',s:'감독',d:'남들보다 먼저 고른 배우가 나중에 1위로 올라온 일이 많았어요'};
  if(+me.tf>=40)return{t:'변신 연출형',s:'감독',d:'배우를 대표 장르 밖 배역에 자주 불렀어요'};
  if(+me.rate>=60)return{t:'대세 감별형',s:'감독',d:'광장이 고른 1위를 잘 맞혔어요'};
  if(+me.fresh>=40)return{t:'새 얼굴 발굴형',s:'감독',d:'출연작이 많지 않은 배우를 자주 골랐어요'};
  if(+me.intl>=50)return{t:'할리우드 지향형',s:'감독',d:'해외 배우를 즐겨 불렀어요'};
  return{t:'뚝심 캐스팅형',s:'감독',d:'광장 흐름과 다른 나만의 캐스팅을 지켰어요'}}
-const rcCut=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
-function rcBar(i,n){return `<div class="rc-pg" role="tablist" aria-label="결산 ${n}장 중 ${i+1}장">${Array.from({length:n},(_,k)=>`<button role="tab" aria-selected="${k===i}" aria-label="${k+1}장" data-act="rcgo" data-i="${k}" class="${k<=i?'on':''}"></button>`).join('')}</div>`}
-function rcNav(prev,next){return `<nav class="rc-nv">${prev?`<button class="rc-pv" data-act="rcgo" data-i="${YRC.i-1}">이전</button>`:'<span></span>'}${next?`<button class="rc-nx" data-act="rcgo" data-i="${YRC.i+1}">${next}</button>`:''}</nav>`}
-function rcRender(){const box=$('#rcView');if(!box||curView()!=='recap')return;const d=YRC.d;
+const yrCut=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
+function yrBar(i,n){return `<div class="yr-pg" role="tablist" aria-label="결산 ${n}장 중 ${i+1}장">${Array.from({length:n},(_,k)=>`<button role="tab" aria-selected="${k===i}" aria-label="${k+1}장" data-act="yrgo" data-i="${k}" class="${k<=i?'on':''}"></button>`).join('')}</div>`}
+function yrNav(prev,next){return `<nav class="yr-nv">${prev?`<button class="yr-pv" data-act="yrgo" data-i="${YRC.i-1}">이전</button>`:'<span></span>'}${next?`<button class="yr-nx" data-act="yrgo" data-i="${YRC.i+1}">${next}</button>`:''}</nav>`}
+function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;const d=YRC.d;
  if(!d||!d.plaza){box.innerHTML='<p class="hb-e">결산을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요</p>';return}
- const p=d.plaza,me=d.me,y=d.year,N=5,i=Math.max(0,Math.min(N-1,YRC.i));YRC.i=i;const ty=rcType(me);let h='';
- if(i===0)h=`<div class="rc-cv"><div class="rc-hd"><span>드림캐스팅 광장</span></div><div class="rc-big"><b class="rc-y">${y}</b><h2>드림캐스팅<br>연말 결산</h2>
+ const p=d.plaza,me=d.me,y=d.year,N=5,i=Math.max(0,Math.min(N-1,YRC.i));YRC.i=i;const ty=yrType(me);let h='';
+ if(i===0)h=`<div class="yr-cv"><div class="yr-hd"><span>드림캐스팅 광장</span></div><div class="yr-big"><b class="yr-y">${y}</b><h2>드림캐스팅<br>연말 결산</h2>
    <p>올해 광장에서 가장 많이 불린 배우, 가장 치열했던 배역, 그리고 당신의 안목까지. 1년을 다섯 장으로 정리했어요.</p></div>
-   <div class="rc-chips"><span>투표 ${fmt(+p.votes)}표</span><span>판 ${fmt(+p.topics)}개</span><span>감독 ${fmt(+p.voters)}명</span></div>
-   <button class="rc-go" data-act="rcgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="rc-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>`;
+   <div class="yr-chips"><span>투표 ${fmt(+p.votes)}표</span><span>판 ${fmt(+p.topics)}개</span><span>감독 ${fmt(+p.voters)}명</span></div>
+   <button class="yr-go" data-act="yrgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="yr-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>`;
  else if(i===1){const hot=p.hot||[],mx=Math.max(1,...hot.map(x=>+x.n));const c=p.close;
-  h=`<div class="rc-s"><small class="rc-ey">${y} 광장의 1년</small><h2>올해 광장에서<br>가장 많이 한 일은 <em>투표</em></h2>
-   <div class="rc-g2"><div><b class="ac">${fmt(+p.votes)}</b><span>투표</span></div><div><b>${fmt(+p.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+p.topics)}</b><span>열린 판</span></div><div><b>${fmt(+p.posters)}</b><span>팬 포스터</span></div></div>
-   ${hot.length?`<section class="rc-card"><small>가장 뜨거웠던 판</small><ol class="rc-hot">${hot.map((x,k)=>`<li><a href="#${esc(x.tid)}"><b class="num${k?'':' ac'}">${k+1}</b><span>${esc(x.title)}</span><i><u style="width:${Math.round(100*x.n/mx)}%"></u></i><em>${fmt(+x.n)}표</em></a></li>`).join('')}</ol></section>`:''}
-   ${c?`<section class="rc-card hot"><small>가장 치열했던 배역</small><h3>《${rcCut(c.title)}》 ${rcCut(c.ch)} 역</h3><div class="rc-vs"><b>${s6Nm(c.a)}</b><span class="num">${+c.sa}</span><small>대</small><span class="num">${+c.sb}</span><b>${s6Nm(c.b)}</b></div>
-    <div class="rc-sp"><i style="width:${+c.sa}%"></i><i style="width:${+c.sb}%"></i></div><p>${+c.gap?`표 ${+c.gap}개 차이, 모두 ${fmt(+c.tot)}표`:`모두 ${fmt(+c.tot)}표, 동점이에요`}</p></section>`:''}
-   ${rcNav(true,'올해의 배우 보기')}</div>`}
+  h=`<div class="yr-s"><small class="yr-ey">${y} 광장의 1년</small><h2>올해 광장에서<br>가장 많이 한 일은 <em>투표</em></h2>
+   <div class="yr-g2"><div><b class="ac">${fmt(+p.votes)}</b><span>투표</span></div><div><b>${fmt(+p.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+p.topics)}</b><span>열린 판</span></div><div><b>${fmt(+p.posters)}</b><span>팬 포스터</span></div></div>
+   ${hot.length?`<section class="yr-card"><small>가장 뜨거웠던 판</small><ol class="yr-hot">${hot.map((x,k)=>`<li><a href="#${esc(x.tid)}"><b class="num${k?'':' ac'}">${k+1}</b><span>${esc(x.title)}</span><i><u style="width:${Math.round(100*x.n/mx)}%"></u></i><em>${fmt(+x.n)}표</em></a></li>`).join('')}</ol></section>`:''}
+   ${c?`<section class="yr-card hot"><small>가장 치열했던 배역</small><h3>《${yrCut(c.title)}》 ${yrCut(c.ch)} 역</h3><div class="yr-vs"><b>${s6Nm(c.a)}</b><span class="num">${+c.sa}</span><small>대</small><span class="num">${+c.sb}</span><b>${s6Nm(c.b)}</b></div>
+    <div class="yr-sp"><i style="width:${+c.sa}%"></i><i style="width:${+c.sb}%"></i></div><p>${+c.gap?`표 ${+c.gap}개 차이, 모두 ${fmt(+c.tot)}표`:`모두 ${fmt(+c.tot)}표, 동점이에요`}</p></section>`:''}
+   ${yrNav(true,'올해의 배우 보기')}</div>`}
  else if(i===2){const A=p.actors||[],a=A[0];
-  h=`<div class="rc-s"><small class="rc-ey">올해의 배우</small><h2>광장이 가장 많이<br>불러낸 배우</h2>
-   ${a?`<a class="rc-no1" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span class="rc-n1">NO. 1</span><b>${s6Nm(a.name)}</b><small>${+a.won?`${+a.won}개 배역에서 1위, `:''}표 ${fmt(+a.w)}</small>
-    <span class="rc-tags">${a.tf!=null?`<i>변신 지수 ${+a.tf}%</i>`:''}${+a.fans?`<i>새 팬 ${fmt(+a.fans)}</i>`:''}${a.lead?`<i>《${rcCut(a.lead.title)}》 ${rcCut(a.lead.ch)} 역</i>`:''}</span></a>
-   <ol class="rc-ls">${A.slice(1).map((x,k)=>`<li><a href="#a/${encodeURIComponent(x.name)}~${+x.pid}"><b class="num">${k+2}</b>${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${x.lead?`《${rcCut(x.lead.title)}》 ${rcCut(x.lead.ch)} 역 1위`:`새 팬 ${fmt(+x.fans)}`}</small></span><em>${fmt(+x.w)}표</em></a></li>`).join('')}</ol>`:'<p class="hb-e">아직 표가 모인 배우가 없어요</p>'}
-   ${rcNav(true,'나의 안목 보기')}</div>`}
- else if(i===3){if(!me)h=`<div class="rc-s"><small class="rc-ey">나의 안목</small><h2>로그인하면<br>내 결산이 보여요</h2><p class="rc-p">올해 고른 배우 중 몇 명이 1위가 됐는지, 남들보다 먼저 알아본 배우는 누구였는지 알려 드려요.</p><button class="rc-go" data-act="rclogin">로그인하고 보기</button>${rcNav(true,'')}</div>`;
+  h=`<div class="yr-s"><small class="yr-ey">올해의 배우</small><h2>광장이 가장 많이<br>불러낸 배우</h2>
+   ${a?`<a class="yr-no1" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span class="yr-n1">NO. 1</span><b>${s6Nm(a.name)}</b><small>${+a.won?`${+a.won}개 배역에서 1위, `:''}표 ${fmt(+a.w)}</small>
+    <span class="yr-tags">${a.tf!=null?`<i>변신 지수 ${+a.tf}%</i>`:''}${+a.fans?`<i>새 팬 ${fmt(+a.fans)}</i>`:''}${a.lead?`<i>《${yrCut(a.lead.title)}》 ${yrCut(a.lead.ch)} 역</i>`:''}</span></a>
+   <ol class="yr-ls">${A.slice(1).map((x,k)=>`<li><a href="#a/${encodeURIComponent(x.name)}~${+x.pid}"><b class="num">${k+2}</b>${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${x.lead?`《${yrCut(x.lead.title)}》 ${yrCut(x.lead.ch)} 역 1위`:`새 팬 ${fmt(+x.fans)}`}</small></span><em>${fmt(+x.w)}표</em></a></li>`).join('')}</ol>`:'<p class="hb-e">아직 표가 모인 배우가 없어요</p>'}
+   ${yrNav(true,'나의 안목 보기')}</div>`}
+ else if(i===3){if(!me)h=`<div class="yr-s"><small class="yr-ey">나의 안목</small><h2>로그인하면<br>내 결산이 보여요</h2><p class="yr-p">올해 고른 배우 중 몇 명이 1위가 됐는지, 남들보다 먼저 알아본 배우는 누구였는지 알려 드려요.</p><button class="yr-go" data-act="yrlogin">로그인하고 보기</button>${yrNav(true,'')}</div>`;
   else{const bars=[['장르 변신',me.tf,''],['신인 선호',me.fresh,''],['해외 배우',me.intl,'pk']];
-   h=`<div class="rc-s"><small class="rc-ey">${esc(me.nick||'')} 감독의 ${y}</small><h2>당신은<br><em>${ty.t}</em> ${ty.s}</h2><p class="rc-p">${ty.d}.</p>
-    <div class="rc-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>내 투표</span></div><div><b>${me.pct!=null?(+me.pct)+'%':'-'}</b><span>안목 상위</span></div></div>
-    ${me.fast?`<section class="rc-card"><small>가장 빨랐던 촉</small><p>《${rcCut(me.fast.title)}》 ${rcCut(me.fast.ch)} 역에 <b>${s6Nm(me.fast.name)}</b> 배우를 고른 날, 그 배우는 <b class="ac">${+me.fast.prank}위</b>였어요. 지금은 1위예요.</p></section>`:''}
-    <section class="rc-card"><small>내 캐스팅 성향</small><div class="rc-tb">${bars.map(([l,v,c])=>`<div><span>${l}</span><i><u class="${c}" style="width:${Math.max(2,+v||0)}%"></u></i><em>${v!=null?+v:'-'}</em></div>`).join('')}</div></section>
-    ${me.fav?`<a class="rc-card rc-fav" href="#a/${encodeURIComponent(me.fav.name)}~${+me.fav.pid}"><span><small>내가 가장 많이 고른 배우</small><b>${s6Nm(me.fav.name)}, ${+me.fav.n}번</b></span>${vsFace(me.fav.name)}</a>`:''}
-    ${rcNav(true,'결산 카드 공유')}</div>`}}
+   h=`<div class="yr-s"><small class="yr-ey">${esc(me.nick||'')} 감독의 ${y}</small><h2>당신은<br><em>${ty.t}</em> ${ty.s}</h2><p class="yr-p">${ty.d}.</p>
+    <div class="yr-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>내 투표</span></div><div><b>${me.pct!=null?(+me.pct)+'%':'-'}</b><span>안목 상위</span></div></div>
+    ${me.fast?`<section class="yr-card"><small>가장 빨랐던 촉</small><p>《${yrCut(me.fast.title)}》 ${yrCut(me.fast.ch)} 역에 <b>${s6Nm(me.fast.name)}</b> 배우를 고른 날, 그 배우는 <b class="ac">${+me.fast.prank}위</b>였어요. 지금은 1위예요.</p></section>`:''}
+    <section class="yr-card"><small>내 캐스팅 성향</small><div class="yr-tb">${bars.map(([l,v,c])=>`<div><span>${l}</span><i><u class="${c}" style="width:${Math.max(2,+v||0)}%"></u></i><em>${v!=null?+v:'-'}</em></div>`).join('')}</div></section>
+    ${me.fav?`<a class="yr-card yr-fav" href="#a/${encodeURIComponent(me.fav.name)}~${+me.fav.pid}"><span><small>내가 가장 많이 고른 배우</small><b>${s6Nm(me.fav.name)}, ${+me.fav.n}번</b></span>${vsFace(me.fav.name)}</a>`:''}
+    ${yrNav(true,'결산 카드 공유')}</div>`}}
  else{const a=(p.actors||[])[0];
-  h=`<div class="rc-s"><small class="rc-ey">결산 카드</small><h2>${y} 결산을<br>친구에게 보내 보세요</h2>
-   <div class="rc-sc"><div class="rc-sc-h"><span>드림캐스팅 광장</span><b class="ac">${y}</b></div>${me?`<small>${esc(me.nick||'')} 감독의 올해</small><h3>${ty.t}<br>${ty.s}</h3>
-    <div class="rc-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>투표</span></div><div><b>${me.pct!=null?+me.pct+'%':'-'}</b><span>안목 상위</span></div></div>
-    <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${rcCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
+  h=`<div class="yr-s"><small class="yr-ey">결산 카드</small><h2>${y} 결산을<br>친구에게 보내 보세요</h2>
+   <div class="yr-sc"><div class="yr-sc-h"><span>드림캐스팅 광장</span><b class="ac">${y}</b></div>${me?`<small>${esc(me.nick||'')} 감독의 올해</small><h3>${ty.t}<br>${ty.s}</h3>
+    <div class="yr-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>투표</span></div><div><b>${me.pct!=null?+me.pct+'%':'-'}</b><span>안목 상위</span></div></div>
+    <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
     :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
-    <p class="rc-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>
-   <button class="rc-go" data-act="rcshare">공유 카드 만들기</button>${rcNav(true,'')}</div>`}
- box.innerHTML=`<div class="rc-wrap">${rcBar(i,N)}${h}</div>`}
-function rcShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=rcType(d.me);
+    <p class="yr-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>
+   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button>${yrNav(true,'')}</div>`}
+ box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
+function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
  return{year:d.year,nick:me.nick||'',type:ty.t,rate:me.rate,picks:+me.picks||0,pct:me.pct,fast:me.fast?`${shNm(me.fast.ch)} 역, ${shNm(me.fast.name)}`:'',fav:me.fav?shNm(me.fav.name):'',top:a?shNm(a.name):''}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rcgo"],[data-act="rcshare"],[data-act="rclogin"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
- if(a==='rcgo'){YRC.i=+b.dataset.i;rcRender();scrollTo({top:0});track('recap_step',{m:{i:YRC.i}});return}
- if(a==='rclogin'){needLogin();return}
- if(a==='rcshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',rcShareData());track('recap_share')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="yrgo"],[data-act="yrshare"],[data-act="yrlogin"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='yrgo'){YRC.i=+b.dataset.i;yrRender();scrollTo({top:0});track('recap_step',{m:{i:YRC.i}});return}
+ if(a==='yrlogin'){needLogin();return}
+ if(a==='yrshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',yrShareData());track('recap_share')}});
 /* 광장: 12월 1일부터 1월 15일까지 결산 배너 */
-function hubRcPaint(){if(curView()!=='hub'||!rcSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbRc');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=rcYear();
- box.insertAdjacentHTML('afterbegin',`<a class="hb-rc" id="hbRc" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span><i aria-hidden="true">›</i></a>`)}
+function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbYr');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=yrYear();
+ box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span><i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
-(function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!rcSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.rc-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line rc-lk" href="#recap/${rcYear()}">${rcYear()} 연말 결산</a>`)}catch(e){}return r}})();
+(function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();

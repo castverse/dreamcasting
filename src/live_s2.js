@@ -128,12 +128,19 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율, ${d.n?`${d.n}명 예측`:'첫 예측을 기다려요'}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
   const by=Math.min(y,SH_H-410);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
   c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요',X,SH_H-230)}
+ else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#D4FF3A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);
+  c.fillStyle='#ffffff';shFit(c,d.type,W,104,900);c.fillText(d.type,X,y);y+=118;c.font=`900 104px ${SH_F}`;c.fillText('감독',X,y);y+=90;
+  const st=[[d.rate!=null?`${d.rate}%`:'-','적중률'],[`${d.picks}`,'투표'],[d.pct!=null?`${d.pct}%`:'-','안목 상위']];const cw=(W-40)/3;
+  st.forEach(([v,l],i)=>{const bx=X+i*(cw+20);c.strokeStyle='#2a2a2a';c.lineWidth=2;c.strokeRect(bx,y,cw,170);c.fillStyle=i?'#ffffff':'#D4FF3A';c.font=`900 72px ${SH_F}`;c.fillText(v,bx+28,y+96);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(l,bx+28,y+144)});y+=230;
+  c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
+  for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬 투표 결과예요. 실제 캐스팅 소식이 아니에요',X,SH_H-230)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
- return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:url}}
+ const t=kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');

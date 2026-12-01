@@ -3367,8 +3367,8 @@ async function renderActor(){const pid=PAGE.pid;
 
  <div class="acols">
  <section><div class="sh"><h2>팬 게시판</h2><span class="sub">${fmt(pg.posts)}개</span></div>
-  <div class="talkf"><input type="text" id="fanTx" maxlength="280" placeholder="${esc(name)} 님이 어울릴 배역, 응원 한마디"><button class="b sm buy" data-act="fanpost" data-pid="${p.id}">올리기</button></div>
-  <ul class="cm">${(posts.data||[]).map(x=>`<li><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>${esc(x.body)}<button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button></li>`).join('')||'<li class="empty3">첫 응원을 남겨 주세요</li>'}</ul>
+  <div class="talkf"><input type="text" id="fanTx" maxlength="280" placeholder="${esc(name)} 님이 어울릴 배역이나 하고 싶은 이야기를 남겨 주세요"><button class="b sm buy" data-act="fanpost" data-pid="${p.id}">올리기</button></div>
+  <ul class="cm">${(posts.data||[]).map(x=>`<li><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>${esc(x.body)}<button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button></li>`).join('')||'<li class="empty3">첫 글을 남겨 주세요</li>'}</ul>
  </section>
 </div>
 
@@ -4340,7 +4340,7 @@ IC.crown='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[];
  return `<section class="fz" id="fz">
  <div class="cheer">
-  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${F.mine?'내일 또 와 주세요':'하루 한 번, 랭킹에 바로 반영'}</small></button>
+  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${F.mine?'내일 또 와 주세요':'하루 한 번 누르면 주간 응원 랭킹에 바로 반영돼요'}</small></button>
   <div class="cheer-st">
    <span><b class="num">${fmt(F.today||0)}</b><small>오늘 응원</small></span>
    <span><b class="num">${fmt(F.week||0)}</b><small>이번 주</small></span>

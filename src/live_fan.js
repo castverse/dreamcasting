@@ -3,7 +3,7 @@ IC.crown='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[];
  return `<section class="fz" id="fz">
  <div class="cheer">
-  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${F.mine?'내일 또 와 주세요':'하루 한 번, 랭킹에 바로 반영'}</small></button>
+  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${F.mine?'내일 또 와 주세요':'하루 한 번 누르면 주간 응원 랭킹에 바로 반영돼요'}</small></button>
   <div class="cheer-st">
    <span><b class="num">${fmt(F.today||0)}</b><small>오늘 응원</small></span>
    <span><b class="num">${fmt(F.week||0)}</b><small>이번 주</small></span>

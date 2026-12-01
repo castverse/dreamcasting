@@ -55,8 +55,8 @@ function renderDone(t){const box=$('#deck');track('result_view',{t:t.id});
  <article class="dk-card done" style="${t.poster?`--bg:url('${esc(t.poster)}')`:''}"><header class="dk-head"><div><small>내 캐스팅 완성</small><h2>${esc(t.title)}</h2></div></header>
  <div class="dk-res" id="dkRes">${t.roles.map(r=>{const mine=r.cands.find(c=>c.id===r.mine),tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),top=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0))[0];
   return `<div class="rr"><span class="slot">${esc(SLOT[r.slot]||'')}</span><b>${esc(r.ch)}</b><span>${mine?`내 픽 <strong>${esc(mine.keep?'대체 불가(원작 '+mine.name+')':mine.name)}</strong>${tot?` ${Math.round((mine.votes||0)/tot*100)}%`:''}`:'건너뜀, 투표하면 결과 공개'}</span>${mine&&top&&tot?`<small>1위 ${esc(top.name)} ${Math.round((top.votes||0)/tot*100)}%</small>`:''}</div>`}).join('')}</div>
- <div id="dkCombo" class="dk-combo">${t.seen?'내 조합 순위를 불러오는 중이에요':'한 배역 이상 투표하면 결과와 토론방이 열려요'}</div></article>
- <div class="dk-rel" id="dkRel"></div><div class="dk-acts"><a class="dk-btn mid" href="#${esc(t.id)}/talk">결과와 토론방</a><button class="dk-btn next" data-act="dk-nexttopic">다음 작품</button></div></div>`;
+ <div id="dkCombo" class="dk-combo">${t.seen?'내 조합 순위를 불러오는 중이에요':'한 배역 이상 투표하면 내 조합 순위가 열려요'}</div></article>
+ <div class="dk-rel" id="dkRel"></div><div class="dk-acts"><a class="dk-btn mid" href="#${esc(t.id)}/talk">토론방</a><button class="dk-btn next" data-act="dk-nexttopic">다음 작품</button></div></div>`;
  relNext(t);
  if(t.seen)rpc('topic_combos',{tid:t.id}).then(cs=>{const el=$('#dkCombo');if(!el)return;const i=(cs||[]).findIndex(c=>c.mine);el.innerHTML=i>=0?`내 조합은 <b>${(cs||[]).length}개 조합 중 ${i+1}위</b>, 같은 조합 ${cs[i].users}명. 토론 ${cs[i].comments}개`:`모든 배역을 고르면 조합 순위에 올라가요. 지금 조합 ${(cs||[]).length}개`}).catch(()=>{})}
 
@@ -140,7 +140,7 @@ function bindDial(){const el=$('#dial');DIAL=null;if(!el)return;const n=+el.data
 function dialStep(k){const D=DIAL;if(!D)return;cancelAnimationFrame(D.raf);D.snap(Math.round(D.rot/D.step)*D.step-k*D.step)}
 function dialConfirm(){const D=DIAL;if(!D||D.focus<0)return;const b=D.el.querySelectorAll('.dl-c')[D.focus];if(!b)return;if(b.dataset.add){const i=$('#dlNew');if(i)i.focus();track('cand_add_open',{t:b.dataset.tid,r:+b.dataset.rid});return}b.classList.add('pop');deckPick(+b.dataset.rid,+b.dataset.cid)}
 
-/* ================= 결과와 토론방(작품 화면 하단) ================= */
+/* ================= 캐스팅 팀 순위(작품 화면 팀 탭) ================= */
 let TALK={tid:null,combos:[],open:null,thread:[],myv:{}};
 async function loadTalk(tid){TALK.tid=tid;const box=$('#talkBox');if(!box)return;
  try{TALK.combos=await rpc('topic_teams',{tid})||[]}catch(e){TALK.combos=[]}renderTalk()}

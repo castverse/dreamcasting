@@ -23,19 +23,20 @@ function renderWork(){const box=$('#tWork');if(!box)return;const t=topic();if(!t
  const label={wn:'작품 정보',k2:'원작 드라마 정보',us2k:'원작 정보',k2us:'원작 드라마 정보',ip2live:'작품 정보',live2x:'원작 작품 정보'}[t.cat]||'작품 정보';
  if(!w&&!links.length&&!canEdit){box.innerHTML='';return}
  const meta1=w?[w.kind,w.year,(w.networks||[]).join(', '),w.episodes?`${w.episodes}부작`:'',w.runtime?`${w.runtime}분`:'',w.rating?`TMDB 평점 ${w.rating}`:''].filter(Boolean).join(', '):'';
- box.innerHTML=`<details class="work" ${box.dataset.open==='1'?'open':''}><summary><b>${label}</b>${w?`<span class="sub"> ${esc(meta1)}</span>`:''}</summary>
+ box.innerHTML=`<details class="work" ${box.dataset.open==='0'?'':'open'}><summary><b>${label}</b>${w?`<span class="sub"> ${esc(meta1)}</span>`:''}</summary>
  ${w?`<div class="wk">${w.poster?`<img src="${esc(w.poster)}" alt="${esc(w.title)} 포스터" loading="lazy">`:''}<div>
   ${w.overview?`<p>${esc(w.overview)}</p>`:''}
   ${(w.genres||[]).length?`<p class="sub">장르 ${esc(w.genres.join(', '))}</p>`:''}
   ${(w.makers||[]).length?`<p class="sub">연출, 극본 ${esc(w.makers.join(', '))}</p>`:''}
-  ${(w.cast||[]).length?`<p class="sub">출연 ${w.cast.map(c=>actorLink(c.name)+(c.ch?` (${esc(c.ch)})`:'')).join(', ')}</p>`:''}
   ${(w.watch||[]).length?`<div class="watch"><span class="sub">국내 시청처 (JustWatch 제공)</span>${w.watch.map(p=>`<span class="wp">${p.logo?`<img src="${esc(p.logo)}" alt="">`:''}${esc(p.name)}</span>`).join('')}<small class="dl">시청 정보 제공 JustWatch</small></div>`:''}
- </div></div>`:''}
+ </div></div><div class="wk-more"></div>`:''}
  <div class="wlinks">${w&&w.homepage?`<a class="b sm buy" href="${esc(w.homepage)}" target="_blank" rel="noopener">공식 사이트</a>`:''}${links.map(l=>`<a class="b sm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}${w?`<a class="b sm" href="${esc(w.tmdb)}" target="_blank" rel="noopener">TMDB</a>`:''}${w&&w.imdb?`<a class="b sm" href="${esc(w.imdb)}" target="_blank" rel="noopener">IMDb</a>`:''}</div>
  ${!w?`<p class="dl">TMDB에서 같은 제목의 작품을 찾지 못했어요. 공식 사이트나 원작 연재처 링크를 붙여 주세요.</p>`:''}
  ${canEdit?`<details class="nf"><summary>링크 고치기 (주제를 연 사람, 운영자)</summary><textarea id="wLinks" rows="3" placeholder="한 줄에 하나씩: 이름 https://주소">${esc((t.links||[]).map(l=>l.label+' '+l.url).join('\n'))}</textarea><button class="b sm" data-act="wlinks">저장</button></details>`:''}
  </details>`;
- const d=box.querySelector('details.work');d.addEventListener('toggle',()=>{box.dataset.open=d.open?'1':'0'})}
+ const d=box.querySelector('details.work');d.addEventListener('toggle',()=>{box.dataset.open=d.open?'1':'0'});
+ /* 작품 팝업과 같은 본문(출연진 사진, 리메이크 계보, 이 출연진이 오른 가상 캐스팅) */
+ if(w&&w.tmdb_id&&typeof wdetail==='function'){const m=w.kind==='영화'?'movie':'tv',tid=t.id;wdetail(m,+w.tmdb_id).then(x=>{const mo=box.querySelector('.wk-more');if(!mo||SEL!==tid)return;mo.innerHTML=workInfoHTML(x,{noActor:true,noOverview:!!w.overview,noTopics:true})}).catch(()=>{})}}
 
 /* ---------- 알림 ---------- */
 let NOTICES=[];

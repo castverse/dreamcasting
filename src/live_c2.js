@@ -342,7 +342,7 @@ const TOUR={
  explore:[
   {s:'#gs',h:'이건 뭐예요?',b:'작품이나 배우 이름으로 바로 찾는 검색창이에요.'},
   {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판 리메이크처럼 종류별로 걸러 볼 수 있어요.',tap:1},
-  {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 결과와 토론방, 심화 분석이 모여 있어요.'},
+  {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 팀 순위, 토론, 심화 분석이 모여 있어요.'},
   {s:'#propBox',h:'원하는 작품이 없다면',b:'캐스팅 덕후 등급부터 새 작품 판을 직접 제안할 수 있어요.'}],
  vs:[
   {s:'.vsf-hd,.vsf',h:'이건 뭐예요?',b:'VS 한판은 내 취향대로 둘 중 하나를 고르는 대결이에요. 광장이 누구를 더 고를지 맞히는 예측은 촉 탭에 있어요.'},
@@ -403,27 +403,35 @@ var c2TeamRot=function(){FL.i=0;FL.busy=0;const box=$('#c2fl');if(!box)return;fl
  let sx=null,sy=null;box.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});box.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)){flTo(dy<0?1:-1,1)}else if(Math.abs(dx)>40)flTo(dx<0?1:-1,1)})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flp"]');if(!b)return;e.preventDefault();flTo(+b.dataset.d,1)});
 
-/* ---------- 작품 화면 상단: 바로 좋아요(시네마 서재에 담기)와 인생작 (11/25) ---------- */
+/* ---------- 작품 좋아요(시네마 서재에 담기)와 인생작: 작품 탭 화면과 작품 팝업이 같은 막대를 씀 (11/25, 12/1 통합) ---------- */
 let MYLIFE=new Set(),MYLIFE_AT=0;const LOVE={};
 async function loadMyLife(){if(!USER){MYLIFE=new Set();return}if(Date.now()-MYLIFE_AT<60000)return;MYLIFE_AT=Date.now();try{MYLIFE=new Set(await rpc('my_life_ids',{})||[])}catch(e){}}
 const TLREQ=new Set();function tlWork(t){if(!(t.id in WORK)&&!TLREQ.has(t.id)&&typeof loadWork==='function'){TLREQ.add(t.id);loadWork(t)}const w=(WORK&&WORK[t.id])||t.work;if(!w||!w.tmdb_id)return null;return {m:w.kind==='영화'?'movie':'tv',id:+w.tmdb_id,title:w.title||t.title,y:w.year||'',p:w.poster&&/^https:\/\/image\.tmdb\.org\/t\/p\//.test(w.poster)?w.poster:''}}
+function loveBtns(w){const k=w.m+':'+w.id,fav=MYCOL.has(k),life=MYLIFE.has(k),c=LOVE[k]||{};
+ return `<button class="tl${fav?' on':''}" data-act="tlove" data-k="fav" aria-pressed="${fav}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3 1.6-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span>좋아요</span>${c.fav?`<b>${fmt(c.fav)}</b>`:''}</button><button class="tl life${life?' on':''}" data-act="tlove" data-k="life" aria-pressed="${life}"><i aria-hidden="true">👑</i><span>인생작</span>${c.life?`<b>${fmt(c.life)}</b>`:''}</button>`}
+function loveFetch(w){const k=w.m+':'+w.id;if(!(k in LOVE)){LOVE[k]={};rpc('work_love',{media:w.m,tmdb_id:+w.id}).then(r=>{LOVE[k]=r||{};paintLove()}).catch(()=>{})}
+ if(USER&&Date.now()-MYLIFE_AT>60000)loadMyLife().then(paintLove)}
+/* 어디서든 쓰는 좋아요, 인생작 막대. via는 기록용(topic, work) */
+function loveBar(w,via){loveFetch(w);return `<div class="tlove" data-wk="${w.m}:${+w.id}" data-m="${w.m}" data-id="${+w.id}" data-t="${esc(w.title||'')}" data-y="${esc(w.y||'')}" data-p="${esc(w.p||'')}" data-via="${esc(via||'')}">${loveBtns(w)}</div>`}
+const loveOf=bar=>({m:bar.dataset.m,id:+bar.dataset.id,title:bar.dataset.t,y:bar.dataset.y,p:bar.dataset.p});
+function paintLove(){document.querySelectorAll('.tlove[data-wk]').forEach(bar=>{bar.innerHTML=loveBtns(loveOf(bar))});
+ document.querySelectorAll('.hrt[data-m][data-id]').forEach(h=>{const on=MYCOL.has(h.dataset.m+':'+h.dataset.id);h.classList.toggle('on',on);h.setAttribute('aria-pressed',on)})}
 function renderTLove(){const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(!th||!t)return;let bar=th.querySelector('.tlove');const w=tlWork(t);
  if(!w){if(bar)bar.remove();return}
- const k=w.m+':'+w.id,fav=MYCOL.has(k),life=MYLIFE.has(k),c=LOVE[k]||{};
- const html=`<button class="tl${fav?' on':''}" data-act="tlove" data-k="fav" aria-pressed="${fav}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.7 1.2 5.3 3 1.6-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span>좋아요</span>${c.fav?`<b>${fmt(c.fav)}</b>`:''}</button><button class="tl life${life?' on':''}" data-act="tlove" data-k="life" aria-pressed="${life}"><i aria-hidden="true">👑</i><span>인생작</span>${c.life?`<b>${fmt(c.life)}</b>`:''}</button>`;
- if(!bar){bar=document.createElement('div');bar.className='tlove';const h1=th.querySelector('#tTitle');(h1&&h1.parentNode||th).appendChild(bar)}bar.innerHTML=html;
- if(!(k in LOVE)){LOVE[k]={};rpc('work_love',{media:w.m,tmdb_id:w.id}).then(r=>{LOVE[k]=r||{};renderTLove()}).catch(()=>{})}
- if(USER&&Date.now()-MYLIFE_AT>60000)loadMyLife().then(renderTLove)}
+ const k=w.m+':'+w.id;if(bar&&bar.dataset.wk===k){bar.innerHTML=loveBtns(w);loveFetch(w);return}
+ const tmp=document.createElement('div');tmp.innerHTML=loveBar(w,'topic');const nb=tmp.firstElementChild;
+ if(bar)bar.replaceWith(nb);else{const h1=th.querySelector('#tTitle');(h1&&h1.parentNode||th).appendChild(nb)}}
 (function(){const f=topicHero;topicHero=function(){f.apply(this,arguments);try{renderTLove()}catch(e){}}})();
 (function(){const f=loadWork;loadWork=async function(){const r=await f.apply(this,arguments);try{renderTLove()}catch(e){}return r}})();
 (function(){const f=render;render=function(){f.apply(this,arguments);try{renderTLove()}catch(e){}}})();
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="tlove"]');if(!b)return;e.preventDefault();if(needLogin())return;const t=topic(),w=t&&tlWork(t);if(!w)return;const k=w.m+':'+w.id,isLife=b.dataset.k==='life';b.disabled=true;
- try{const args={media:w.m,tmdb_id:w.id,title:w.title,yr:+w.y||null,poster:w.p||null,via:'topic'};const on=await rpc(isLife?'toggle_life':'toggle_collect',args);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="tlove"]');if(!b)return;e.preventDefault();if(needLogin())return;const bar=b.closest('.tlove[data-wk]');if(!bar)return;const w=loveOf(bar),via=bar.dataset.via||'topic',k=w.m+':'+w.id,isLife=b.dataset.k==='life';b.disabled=true;
+ try{const args={media:w.m,tmdb_id:w.id,title:w.title,yr:+w.y||null,poster:w.p||null,via};const on=await rpc(isLife?'toggle_life':'toggle_collect',args);
   if(isLife){if(on){MYLIFE.add(k);MYCOL.add(k)}else MYLIFE.delete(k)}else{if(on)MYCOL.add(k);else{MYCOL.delete(k);MYLIFE.delete(k)}}
   const c=LOVE[k]=LOVE[k]||{};if(isLife){c.life=Math.max(0,(c.life||0)+(on?1:-1))}else{c.fav=Math.max(0,(c.fav||0)+(on?1:-1))}
-  try{track(isLife?'life_pick':'collect',{m:{k,on,via:'topic'}})}catch(x){}
+  try{track(isLife?'life_pick':'collect',{m:{k,on,via}})}catch(x){}
   toast(isLife?(on?`${w.title}, 내 인생작으로 시네마 서재 맨 앞에 걸었어요`:'인생작에서 뺐어요'):(on?`${w.title}, 내 시네마 서재에 담았어요`:'시네마 서재에서 뺐어요'));
-  renderTLove();const nb=document.querySelector(`#topicView .tlove [data-k="${b.dataset.k}"]`);if(on&&nb){nb.classList.add('pop');try{burst(nb)}catch(x){}tlFly(nb,w.p,isLife)}}catch(err){toast(errMsg(err))}finally{b.disabled=false}});
+  paintLove();const nb=bar.querySelector(`[data-k="${b.dataset.k}"]`);if(on&&nb){nb.classList.add('pop');try{burst(nb)}catch(x){}tlFly(nb,w.p,isLife)}
+  if($('#avroom')&&PROF&&PAGE&&PAGE.nick===PROF.nickname)loadAvRoom(PROF.nickname,true)}catch(err){toast(errMsg(err))}finally{b.disabled=false}});
 /* 배우 나이는 어디에도 보여주지 않으므로 나이 조회 요청도 보내지 않음 (11/25 봇 점검) */
 loadAges=function(){};
 

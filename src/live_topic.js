@@ -20,7 +20,9 @@ function setTTab(k,f){TTAB=k;if(f!==undefined)TF.f=f;document.querySelectorAll('
  document.querySelectorAll('.tpane').forEach(p=>p.classList.toggle('on',p.dataset.k===k));if(k==='talk')renderTFeed();if(k==='fan'&&typeof faLoad==='function')faLoad(SEL);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ttab"]');if(!b)return;e.preventDefault();setTTab(b.dataset.k,b.dataset.f);
  const nav=$('#tTabs');if(nav&&b.closest('.tpane'))nav.scrollIntoView({behavior:'smooth',block:'start'});try{track('topic_tab',{t:SEL,m:{k:b.dataset.k}})}catch(err){}});
-addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h.endsWith('/talk'))TTAB_NEXT='team';else if(h.endsWith('/feed'))TTAB_NEXT='talk'});
+/* #작품/talk 주소(카드의 토론방 버튼, 알림)는 토론 탭을 바로 엶 (12/1) */
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1)),m=/^(.+)\/(talk|feed)$/.exec(h);if(!m)return;const id=m[1],t0=Date.now();
+ (function go(){if(SEL===id&&D&&$('#tTabs')){setTTab('talk');const nav=$('#tTabs');if(nav)nav.scrollIntoView({block:'start'});return}if(Date.now()-t0<6000)setTimeout(go,150)})()});
 
 /* ===== 하나로 합친 토론: 작품 전체 글, 팀 글, 배역 글이 한 목록에 ===== */
 function tfTag(c){const cb=(TALK.combos||[]).find(x=>x.ckey===c.ckey);

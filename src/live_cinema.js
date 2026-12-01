@@ -12,7 +12,7 @@ function filmCarousel(works,pid){
   <div class="fc-bar"><span class="fc-cnt"><b class="num" id="fcIdx">1</b> / ${works.length}</span><span class="fc-yr" id="fcYr">${esc(works[0].year||'미정')}</span><span class="fc-nav"><button class="fc-b" data-act="fc-prev" aria-label="이전 작품">‹</button><button class="fc-b" data-act="fc-next" aria-label="다음 작품">›</button></span></div>
   <div class="fc-track" id="fcTrack" tabindex="0" aria-label="필모그래피, 좌우로 넘겨 보기">${works.map((w,i)=>{const m=w.type==='영화'?'movie':'tv';return `<article class="fc-c" data-i="${i}" data-year="${esc(w.year||'미정')}">
    <button class="fc-poster" data-act="wk-open" data-m="${m}" data-id="${w.id}" data-i="${i}" aria-label="${esc(w.title)} 자세히">${w.poster?`<img src="${esc(w.poster)}" alt="" loading="lazy" draggable="false">`:`<span class="np">${esc(w.title.slice(0,8))}</span>`}<span class="fc-yb">${esc(w.year||'미정')}</span></button>
-   ${heartBtn(m,w.id,w.title,w.year,w.poster,'person:'+pid)}${PAGE&&PAGE.kind==='a'?`<button class="fc-best${PAGE.fan&&+PAGE.fan.my_best===+w.id?' on':''}" data-act="best" data-i="${i}" aria-label="${esc(w.title)}을 내 인생작으로" title="내 인생작으로">${IC.crown}</button>`:''}
+   ${heartBtn(m,w.id,w.title,w.year,w.poster,'person:'+pid)}${PAGE&&PAGE.kind==='a'?`<button class="fc-best${PAGE.fan&&+PAGE.fan.my_best===+w.id?' on':''}" data-act="best" data-i="${i}" aria-label="${esc(w.title)} 대표작으로 뽑기" title="대표작으로 뽑기">${IC.crown}</button>`:''}
    <b class="fc-t">${esc(w.title)}</b><small class="fc-s">${esc(w.type)}${w.ch?', '+esc(w.ch):''}${w.rating&&w.votes>=20?`, 평점 ${w.rating}`:''}</small></article>`}).join('')}</div>
   <div class="fc-dots" aria-hidden="true">${years.slice(0,12).map(y=>`<button class="fc-y" data-act="fc-year" data-y="${esc(y)}" tabindex="-1">${esc(y)}</button>`).join('')}</div>
  </div>`}
@@ -27,25 +27,49 @@ function bindFilmCarousel(){const tr=$('#fcTrack');if(!tr)return;const cards=[..
  upd()}
 function fcGo(d){const tr=$('#fcTrack');if(!tr)return;const cards=[...tr.querySelectorAll('.fc-c')];const cur=Math.max(0,cards.findIndex(c=>c.classList.contains('on')));const n=Math.min(cards.length-1,Math.max(0,cur+d));const c=cards[n];if(c)tr.scrollTo({left:c.offsetLeft-(tr.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
 
-/* 작품 상세 시트 */
-let WK=null;
-async function openWork(m,id,i){if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
- $('#wkModal').classList.add('on');$('#wkBox').innerHTML='<p class="dl" style="padding:24px">작품 정보를 불러오는 중이에요</p>';track('work_open',{m:{media:m,id}});
- try{const r=await fetch(SB_URL+'/functions/v1/wdetail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({media:m,id})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'불러오지 못했어요');WK={...d,i};renderWork()}catch(e){$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
-function closeWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null}
-function renderWork(){const d=WK;if(!d)return;const box=$('#wkBox');
- const fw=PAGE&&PAGE.works&&d.i!=null?PAGE.works[d.i]:null,aired=fw&&fw.year&&+fw.year<=NOW_Y;
+/* 작품 상세 시트(작품 팝업). 판이 없는 작품도 주소(#w/movie:123)를 가짐. 12/1 */
+let WK=null,WK_NAV=null;/* WK_NAV: 시트를 열기 전 주소. null이면 링크로 바로 들어온 경우 */
+const wkHash=(m,id)=>`#w/${m}:${+id}`;
+function wkParse(h){const x=/^#?w\/(movie|tv):(\d+)$/.exec(h||'');return x?{m:x[1],id:+x[2]}:null}
+async function openWork(m,id,i,o){o=o||{};if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
+ /* 주소 남기기: 시트 안에서 다른 작품으로 넘어가면 바꾸기만, 처음 열 때는 한 칸 쌓기 */
+ if(!o.fromHash&&location.hash!==wkHash(m,id)){const u=location.pathname+location.search+wkHash(m,id);
+  if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.pushState(null,'',u)}}
+ $('#wkModal').classList.add('on');$('#wkBox').innerHTML='<p class="dl" style="padding:24px">작품 정보를 불러오는 중이에요</p>';track('work_open',{m:{media:m,id,via:o.fromHash?'link':'app'}});
+ try{const d=await wdetail(m,id);WK={...d,i};renderWorkSheet()}catch(e){$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
+const WDC={};async function wdetail(m,id){const k=m+':'+id;if(WDC[k])return WDC[k];const r=await fetch(SB_URL+'/functions/v1/wdetail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({media:m,id})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'불러오지 못했어요');return WDC[k]=d}
+/* 시트 숨기기만(주소는 그대로). 시트 안 링크로 다른 화면에 갈 때 */
+function hideWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null}
+/* 닫기: 앱 안에서 연 시트면 뒤로 가기로, 링크로 바로 들어왔으면 주소만 지움 */
+let WK_EXPECT=null;const hnorm=h=>h&&h!=='#'?h:'#';
+function closeWork(){const was=$('#wkModal')&&$('#wkModal').classList.contains('on');hideWork();if(!was||!wkParse(location.hash))return;
+ if(WK_NAV!=null){WK_EXPECT=WK_NAV;WK_NAV=null;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
+/* 주소 바뀜을 다른 처리보다 먼저 받아서, 시트 열고 닫기로 뒤 화면이 다시 그려지지 않게 함 */
+addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(new URL(e.oldURL).hash);
+ if(nw){e.stopImmediatePropagation();if(!old)WK_NAV=hnorm(new URL(e.oldURL).hash);if(!WK||WK.media!==nw.m||+WK.id!==nw.id)openWork(nw.m,nw.id,null,{fromHash:true});return}
+ if(old){hideWork();const want=WK_EXPECT!=null?WK_EXPECT:WK_NAV;WK_EXPECT=null;WK_NAV=null;
+  if(want!=null&&hnorm(location.hash)===want){e.stopImmediatePropagation();try{renderTabbar()}catch(x){}}}},true);
+function workFw(d){const ws=(PAGE&&PAGE.works)||[];if(d.i!=null&&ws[d.i])return {fw:ws[d.i],i:d.i};const i=ws.findIndex(w=>+w.id===+d.id&&((w.type==='영화')===(d.media==='movie')));return i>=0?{fw:ws[i],i}:{fw:null,i:null}}
+/* 작품 정보 본문: 작품 팝업과 작품 탭 정보 칸이 같이 씀 */
+function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'할리우드판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'할리우드판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'할리우드판'};
- box.innerHTML=`<div class="wk-hero"${d.backdrop?` style="background-image:url('${esc(d.backdrop)}')"`:''}><button class="wk-x" data-act="wk-close" aria-label="닫기">×</button></div>
- <div class="wk-top">${d.poster?`<img class="wk-p" src="${esc(d.poster)}" alt="">`:''}<div><h3>${esc(d.title)}</h3><small>${esc(d.media==='movie'?'영화':'드라마')} ${esc(d.year||'')}${d.genres&&d.genres.length?', '+esc(d.genres.slice(0,3).join(', ')):''}${d.votes>=20?`, 평점 ${d.rating}`:''}</small><div class="wk-acts">${heartBtn(d.media,d.id,d.title,d.year,d.poster,'work')}<span class="sub">내 시네마 서재에 담기</span></div></div></div>
- ${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">광장 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
- ${d.overview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
- ${d.topics.length?`<div class="wk-sec"><b>광장에서 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
+ return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">광장 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
+ ${d.overview&&!o.noOverview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
+ ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>광장에서 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
- <div class="wk-sec"><b>주요 출연진</b><div class="wk-cast">${d.cast.map(c=>`<a class="wk-pc" href="#a/${encodeURIComponent(c.name)}" data-act="wk-go"><span class="ph"${c.photo?` style="background-image:url('${esc(c.photo)}')"`:''}>${c.photo?'':esc(c.name[0]||'')}</span><b>${esc(c.name)}</b><small>${esc(c.ch||'')}</small></a>`).join('')}</div></div>
+ ${d.cast.length?`<div class="wk-sec"><b>주요 출연진</b><div class="wk-cast">${d.cast.map(c=>`<a class="wk-pc" href="#a/${encodeURIComponent(c.name)}" data-act="wk-go"><span class="ph"${c.photo?` style="background-image:url('${esc(c.photo)}')"`:''}>${c.photo?'':esc(c.name[0]||'')}</span><b>${esc(c.name)}</b><small>${esc(c.ch||'')}</small></a>`).join('')}</div></div>`:''}
  ${d.races.length?`<div class="wk-sec"><b>이 출연진이 후보로 오른 가상 캐스팅</b>${d.races.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)} → ${esc(r.title)} ${esc(r.ch)} 역</a>`).join('')}</div>`:''}
- ${aired?`<details class="wk-sec nf"><summary>이 작품 속 연기 점수 주기</summary><input type="range" min="0" max="100" step="5" value="70" id="ps${d.i}" aria-label="연기 점수"><output id="po${d.i}">70</output><input type="text" id="pr${d.i}" maxlength="200" placeholder="한줄평(선택)"><button class="b sm buy" data-act="perf" data-i="${d.i}">평가</button></details>`:''}
+ ${aired?`<details class="wk-sec nf"><summary>이 작품 속 연기 점수 주기</summary><input type="range" min="0" max="100" step="5" value="70" id="ps${i}" aria-label="연기 점수"><output id="po${i}">70</output><input type="text" id="pr${i}" maxlength="200" placeholder="한줄평(선택)"><button class="b sm buy" data-act="perf" data-i="${i}">평가</button></details>`:''}`}
+function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');
+ box.innerHTML=`<div class="wk-hero"${d.backdrop?` style="background-image:url('${esc(d.backdrop)}')"`:''}><button class="wk-x" data-act="wk-close" aria-label="닫기">×</button></div>
+ <div class="wk-top">${d.poster?`<img class="wk-p" src="${esc(d.poster)}" alt="">`:''}<div><h3>${esc(d.title)}</h3><small>${esc([d.media==='movie'?'영화':'드라마',d.year].filter(Boolean).join(' '))}${d.genres&&d.genres.length?', '+esc(d.genres.slice(0,3).join(', ')):''}${d.votes>=20?`, 평점 ${d.rating}`:''}</small>
+  <div class="wk-acts">${loveBar({m:d.media,id:d.id,title:d.title,y:d.year,p:d.poster&&/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.poster)?d.poster:''},'work')}<button class="wk-sh" data-act="wk-share" aria-label="이 작품 링크 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div></div></div>
+ ${workInfoHTML(d)}
  <p class="dl" style="padding:0 18px 16px">작품 정보와 사진: TMDB</p>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="wk-share"]');if(!b||!WK)return;e.preventDefault();const u=location.origin+location.pathname+wkHash(WK.media,WK.id),tx=`《${WK.title}》 드림캐스팅 광장에서 보기`;
+ try{if(navigator.share)await navigator.share({text:tx,url:u});else{await navigator.clipboard.writeText(u);toast('작품 링크를 복사했어요')}}catch(x){}try{track('work_share',{m:{k:WK.media+':'+WK.id}})}catch(x){}});
+/* 링크로 바로 들어온 경우: 광장을 띄운 뒤 시트를 엶 */
+(function(){const w=wkParse(location.hash);if(!w)return;const t0=Date.now();(function wait(){if((typeof TOPICS!=='undefined'&&TOPICS.length)||Date.now()-t0>6000){WK_NAV=null;openWork(w.m,w.id,null,{fromHash:true})}else setTimeout(wait,200)})()})();
 
 /* 나의 시네마 서재 */
 /* 나의 시네마 서재: 서재 벽에 액자로 걸린 포스터, 그림 조명, DVD 책장, 조명 스위치 */
@@ -80,7 +104,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='wk-open'){const tr=$('#fcTrack');if(tr&&tr._drag&&Date.now()-tr._drag<300)return;e.preventDefault();const rt=b.classList.contains('cr-rate'),pw=openWork(b.dataset.m,+b.dataset.id,b.dataset.i!=null?+b.dataset.i:null);if(rt)Promise.resolve(pw).then(()=>{const dd=document.querySelector('#wkBox details.nf');if(dd){dd.open=true;dd.scrollIntoView({block:'center',behavior:'smooth'})}});return}
  if(a==='den-light'){const d=$('#den');const on=d.classList.toggle('dark');b.setAttribute('aria-pressed',on);b.textContent=on?'조명 켜기':'조명';return}
  if(a==='wk-close'){closeWork();return}
- if(a==='wk-go'){closeWork();return}
- if(a==='collect'){e.preventDefault();e.stopPropagation();if(needLogin())return;try{const on=await rpc('toggle_collect',{media:b.dataset.m,tmdb_id:+b.dataset.id,title:b.dataset.t,yr:+b.dataset.y||null,poster:b.dataset.p||null,via:b.dataset.via||null});const k=colKey(b.dataset.m,b.dataset.id);if(on)MYCOL.add(k);else MYCOL.delete(k);document.querySelectorAll(`.hrt[data-m="${b.dataset.m}"][data-id="${b.dataset.id}"]`).forEach(h=>{h.classList.toggle('on',on);h.setAttribute('aria-pressed',on);if(on){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}});toast(on?`${b.dataset.t}, 내 시네마 서재에 담았어요`:'시네마 서재에서 뺐어요');if($('#avroom')&&PROF&&PAGE&&PAGE.nick===PROF.nickname)loadAvRoom(PROF.nickname,true)}catch(err){toast(errMsg(err))}return}
+ if(a==='wk-go'){hideWork();return}
+ if(a==='collect'){e.preventDefault();e.stopPropagation();if(needLogin())return;try{const on=await rpc('toggle_collect',{media:b.dataset.m,tmdb_id:+b.dataset.id,title:b.dataset.t,yr:+b.dataset.y||null,poster:b.dataset.p||null,via:b.dataset.via||null});const k=colKey(b.dataset.m,b.dataset.id);if(on)MYCOL.add(k);else{MYCOL.delete(k);if(typeof MYLIFE!=='undefined')MYLIFE.delete(k)}if(typeof paintLove==='function')paintLove();document.querySelectorAll(`.hrt[data-m="${b.dataset.m}"][data-id="${b.dataset.id}"]`).forEach(h=>{h.classList.toggle('on',on);h.setAttribute('aria-pressed',on);if(on){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}});toast(on?`${b.dataset.t}, 내 시네마 서재에 담았어요`:'시네마 서재에서 뺐어요');if($('#avroom')&&PROF&&PAGE&&PAGE.nick===PROF.nickname)loadAvRoom(PROF.nickname,true)}catch(err){toast(errMsg(err))}return}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#wkModal')&&$('#wkModal').classList.contains('on'))closeWork()});

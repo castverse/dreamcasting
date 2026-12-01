@@ -135,18 +135,25 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
   for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬 투표 결과예요. 실제 캐스팅 소식이 아니에요',X,SH_H-230)}
+ else if(kind==='vs'){eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y+10,W,74,2)+10;
+  c.fillStyle='#a8a8a8';c.font=`700 44px ${SH_F}`;c.fillText('둘 중 누가 어울려?',X,y);y+=110;
+  const bx=(nm,top,col,p)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);c.fillStyle='#ffffff';shFit(c,nm,W-(p!=null?260:80),76,900);c.fillText(nm,X+44,top+100);
+   if(p!=null){c.fillStyle=col;c.font=`900 80px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+104)}};
+  bx(d.a,y,'#D4FF3A',d.pa);c.fillStyle='#D4FF3A';c.font=`900 64px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+218);bx(d.b,y+250,'#FF4F7B',d.pa!=null?100-d.pa:null);y+=440;
+  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';c.fillStyle='#D4FF3A';c.fillRect(X,Math.min(y,SH_H-420),W,110);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,46,800);c.fillText(mt,X+40,Math.min(y,SH_H-420)+70);
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`광장 ${fmt(d.n)}명이 고른 비율이에요. 실제 캐스팅 소식이 아니에요`:'팬 투표예요. 실제 캐스팅 소식이 아니에요',X,SH_H-230)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
- return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:url}}
+ const t=kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:kind==='vs'&&d.tid?`${url}#${d.tid}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
  <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 광장 주소만 넣었어요'}</p>
- <div class="sh-btns"><button class="b buy" data-act="shgo">공유하기</button><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div></div>`;
+ <div class="sh-btns"><button class="b buy" data-act="shgo">공유하기</button><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>${kind==='vs'&&d.x?`<button class="b sh-x" data-act="xask">X 투표로 물어보기</button>`:''}</div>`;
  el.classList.add('on');track('share_card_open',{m:{k:kind}});
  el.onclick=async e=>{const a=e.target.closest('[data-act]');if(e.target===el){el.classList.remove('on');return}if(!a)return;const act=a.dataset.act;
   if(act==='shx'){el.classList.remove('on');return}

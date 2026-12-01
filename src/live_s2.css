@@ -92,3 +92,4 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sn-card.hit{box-shadow:0 0 0 2px var(--hi),0 8px 20px rgba(0,0,0,.35)}
 .sn-win{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px}.sn-win>span{display:flex;flex-direction:column;min-width:0}.sn-win small{font-size:11px;color:var(--mute)}
 .sn-win b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-win .face{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}.sn-win .face img{width:100%;height:100%;object-fit:cover}
+.sh-x{width:100%;margin-top:8px}

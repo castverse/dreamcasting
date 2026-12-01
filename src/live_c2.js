@@ -525,7 +525,7 @@ function xOpen(){const d=DUEL;if(!d||!d.a||!d.b)return;XS={d};const cl=n=>dispNa
  <li><b>올린 게시물 주소 붙이기</b><span>투표 결과를 광장으로 가져와 광장 민심과 나란히 보여줘요</span><div class="xs-in"><input id="xurl" placeholder="https://x.com/아이디/status/숫자" inputmode="url"><button class="hb" data-act="xlink">연결</button></div><small id="xmsg"></small></li></ol></div>`;
  m.classList.add('on');XS.svg=svg;XS.txt=txt+'\n'+link;try{track('x_ask_open',{t:d.tid,r:d.rid})}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="xask"],[data-act="xclose"],[data-act="xsave"],[data-act="xpost"],[data-act="xlink"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
- if(a==='xask')return xOpen();if(a==='xclose'){const m=$('#xsheet');if(m)m.classList.remove('on');return}if(!XS)return;const d=XS.d;
+ if(a==='xask'){const sh=$('#shSheet');if(sh)sh.classList.remove('on');return xOpen()}if(a==='xclose'){const m=$('#xsheet');if(m)m.classList.remove('on');return}if(!XS)return;const d=XS.d;
  if(a==='xsave'){try{const blob=await xSvgPng(XS.svg),f=new File([blob],`dreamcasting-vs-${d.rid}.png`,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:XS.txt});else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
    try{track('x_ask_save',{t:d.tid,r:d.rid})}catch(x){}}catch(err){if(err&&err.name!=='AbortError')toast('이미지를 만들지 못했어요')}return}
@@ -539,7 +539,7 @@ async function xSum(d,force){const k=`${d.rid}:${d.a.candidate_id}:${d.b.candida
 function xSumPaint(d,s){const el=$('#xsum');if(!el||DUEL!==d)return;if(!s||!(s.a+s.b)){el.innerHTML=s&&s.pending?'X 투표 결과를 기다리는 중':'';return}const t=s.a+s.b,pa=Math.round(s.a/t*100);el.innerHTML=`X 민심 <b>${pa}%</b> 대 <b>${100-pa}%</b> <small>(${fmt(t)}표, 게시물 ${s.polls}개)</small>`}
 (function(){const f=vsResHTML;vsResHTML=function(){const h=f.apply(this,arguments);if(!(DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id))return h;setTimeout(()=>xSum(DUEL),0);return h+`<div class="xask"><span id="xsum"></span></div>`}})();
 /* 고르기 전에도 보이게: VS 제목 줄 오른쪽에 X 버튼 */
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const hd=document.querySelector('#duel .vsf-hd');if(hd&&DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id&&!hd.querySelector('.xhd'))hd.insertAdjacentHTML('beforeend','<button class="xhd" data-act="xask" aria-label="이 대결을 X에 물어보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X 공유</button>')}catch(e){}return r}})();
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const hd=document.querySelector('#duel .vsf-hd');if(hd&&DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id&&!hd.querySelector('.xhd'))hd.insertAdjacentHTML('beforeend','<button class="xhd" data-act="vsshare" aria-label="이 대결 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유</button>')}catch(e){}return r}})();
 
 /* VS 결과 화면: 이 조합이 민심 대결(예측)에 걸려 있으면 바로 예측하러 가기 */
 const PMVS={};
@@ -635,3 +635,10 @@ async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}
 /* VS 한판 투표는 로그인한 사람만(서버 vs_log_add도 같은 기준). 둘러보기(건너뛰기, 다음 대결)는 누구나 */
 document.addEventListener('click',e=>{if(USER&&PROF)return;const b=e.target.closest('#duel [data-act="vsf"],#duel [data-act="vsfBad"],#duel [data-act="vsPick"],#duel [data-act="vsBad"],#duel [data-act="duel"]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
+
+/* VS 한판 공유: 다른 탭과 같은 공유 카드(1080x1350, 초대 코드, 공유하기/이미지 저장/링크 복사). X 투표 묻기는 카드 아래 버튼으로 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsshare"]');if(!b)return;e.preventDefault();const d=DUEL;if(!d||!d.a||!d.b)return;
+ const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),R=d.res&&!d.res.bad?d.res:null;
+ const pa=R&&R.n?Math.round(R.pa*100):null,my=R&&R.k?cl(R.k==='a'?d.a.name:d.b.name):'';
+ shOpen('vs',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),a:cl(d.a.name),b:cl(d.b.name),pa,n:R?+R.n||0:0,my,x:!!(d.vsf&&d.a.candidate_id)});
+ try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});

@@ -14,8 +14,8 @@ create or replace view public.v_fan_posts as
  left join roles ro on ro.id = f.role_id left join topics t on t.id = ro.topic_id
  where not f.hidden;
 
-drop function if exists public.post_fan(bigint, text);
-create or replace function public.post_fan(pid bigint, txt text, parent bigint default null, rid bigint default null)
+-- 기존 post_fan(pid, txt)는 그대로 두고 4개 인자 판을 새로 둠(지우는 작업 없이 적용하려고)
+create or replace function public.post_fan(pid bigint, txt text, parent bigint, rid bigint)
 returns bigint language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); n int; nid bigint; nm text; root bigint;
 begin

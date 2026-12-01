@@ -50,7 +50,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
  <div id="invOps" class="i" style="margin-top:8px"></div></div>
 <details class="card"><summary>추천 관계 기록</summary><div id="invTree" class="i"></div></details>
 <h1 style="margin-top:26px">팬 포스터 검토</h1>
-<div class="sub">신고되었거나 숨겨진 포스터, 최근 3일 포스터예요. 신고 3건이면 자동으로 숨겨져요.</div>
+<div class="sub">신고되었거나 숨겨진 포스터, 검수 대기 포스터, 최근 3일 포스터예요. 신고 3건이면 자동으로 숨겨져요.</div>
+<div class="card"><div id="viSt" class="i">AI 검수 상태 확인 중</div><div class="act wrap" style="margin-top:8px"><button data-vitoggle>AI 검수 켜기/끄기</button><button data-virun>대기 포스터 지금 검수</button><button data-viext>바깥 후보 썸네일 판정</button></div><div class="i" style="margin-top:6px">켜면 새 팬 포스터는 AI가 먼저 보고 공개, 비공개, 운영자 확인으로 나눠요. 키(GEMINI_API_KEY 또는 ANTHROPIC_API_KEY)를 Supabase 비밀값에 넣은 뒤 켜 주세요.</div></div>
 <div id="faAdm"><div class="msg">불러오는 중</div></div>
 <h1 style="margin-top:26px">바깥 화제 링크</h1>
 <div class="sub">유튜브 등에서 판과 관련된 실사화, 가상 캐스팅 영상을 매일 모아요. 실제 배우가 나오는 것만 남기고 게임 플레이, 그래픽 패치, 밈, 배우 없는 AI 영상은 자동으로 걸러요(거절함 탭에 이유). 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 광장 추천으로 붙어요. 원작자 게시물만 승인해 주세요. 커뮤니티 글이면 원 게시물 주소를 넣고 승인해요.</div>
@@ -175,14 +176,19 @@ async function invLoad(){const {data,error}=await sb.rpc('invite_admin');if(erro
  $('#invSt').innerHTML=`지금 초대제 <b>${data.only?'켜짐':'꺼짐'}</b>`;$('#invSt').dataset.on=data.only?1:0;
  $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> ${o.uses}/${o.max}회 사용${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+'까지':''}</div>`).join('')||'운영 코드가 없어요';
  $('#invTree').innerHTML=(data.tree||[]).map(t=>`<div>${esc(t.who)} ← ${esc(t.by)} (${esc(t.code)}, ${kst(t.at)})</div>`).join('')||'아직 초대로 가입한 사람이 없어요'}
+async function viLoad(){const {data}=await sb.from('app_config').select('v').eq('k','vision').maybeSingle();const on=!!(data&&data.v&&data.v.on);$('#viSt').innerHTML=`AI 검수 <b>${on?'켜짐':'꺼짐'}</b>`;$('#viSt').dataset.on=on?1:0}
+async function viRun(body){const {data,error}=await sb.functions.invoke('vision',{body});if(error){alert(error.message);return}if(data&&data.skip){alert('AI 키가 아직 없어요. Supabase 비밀값에 GEMINI_API_KEY를 넣어 주세요');return}alert('판정 '+(data.fan??data.ext??0)+'건');faAdmLoad();exLoad()}
 async function faAdmLoad(){const {data,error}=await sb.rpc('fanart_admin');if(error){$('#faAdm').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
  const u=p=>SB_URL+'/storage/v1/object/public/fanart/'+String(p).split('/').map(encodeURIComponent).join('/');
- $('#faAdm').innerHTML=(data||[]).length?data.map(a=>`<div class="card"><div class="bk"><img src="${esc(u(a.path))}" alt="" style="width:90px;height:auto;border-radius:6px"><div><div><span class="st ${a.status==='live'?'open':''}">${a.status==='live'?'공개':a.status==='hidden'?'숨김':a.status}</span><b>${esc(a.title)}</b></div><div class="i">${esc(a.nick||'')}, ♥ ${a.likes}, 신고 ${a.reports}${a.ai?', AI':''}</div>${a.cap?`<div class="i">${esc(a.cap)}</div>`:''}${(a.why||[]).length?`<div class="i">신고 이유: ${a.why.map(esc).join(' / ')}</div>`:''}</div></div>
+ $('#faAdm').innerHTML=(data||[]).length?data.map(a=>`<div class="card"><div class="bk"><img src="${esc(u(a.path))}" alt="" style="width:90px;height:auto;border-radius:6px"><div><div><span class="st ${a.status==='live'?'open':''}">${a.status==='live'?'공개':a.status==='hidden'?'숨김':a.status==='pending'?'검수 대기':a.status}</span><b>${esc(a.title)}</b></div><div class="i">${esc(a.nick||'')}, ♥ ${a.likes}, 신고 ${a.reports}${a.ai?', AI':''}</div>${a.cap?`<div class="i">${esc(a.cap)}</div>`:''}${a.vision?`<div class="i">AI 판정: <b>${a.vision.verdict==='ok'?'공개':a.vision.verdict==='block'?'비공개':'운영자 확인'}</b>${(a.vision.why||[]).length?' ('+a.vision.why.map(esc).join(', ')+')':''}${a.vision.note?', '+esc(a.vision.note):''}</div>`:''}${(a.why||[]).length?`<div class="i">신고 이유: ${a.why.map(esc).join(' / ')}</div>`:''}</div></div>
  <div class="act wrap"><button data-fa="live" data-id="${a.id}">공개</button><button data-fa="hidden" data-id="${a.id}">숨김</button><button data-fa="removed" data-id="${a.id}">삭제</button></div></div>`).join(''):'<div class="msg">검토할 포스터가 없어요.</div>'}
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-invmake]')){const d=$('#invD').value;const {data,error}=await sb.rpc('invite_make',{n:+$('#invN').value||1,uses:+$('#invU').value||1,memo:$('#invMemo').value,days:d?+d:null});if(error){alert(error.message);return}
   try{await navigator.clipboard.writeText(data.join('\n'))}catch(x){}alert('코드를 만들었어요(클립보드에 복사):\n'+data.join('\n'));invLoad();return}
  if(e.target.closest('[data-invtoggle]')){const on=$('#invSt').dataset.on==='1';if(!confirm(on?'초대제를 끄면 누구나 가입할 수 있어요. 끌까요?':'초대제를 켤까요?'))return;const {error}=await sb.rpc('invite_set',{on_:!on});if(error){alert(error.message);return}invLoad();return}
+ if(e.target.closest('[data-vitoggle]')){const on=$('#viSt').dataset.on==='1';if(!confirm(on?'AI 검수를 끌까요? 새 포스터가 바로 공개돼요':'AI 검수를 켤까요? 새 포스터는 검수 뒤 공개돼요'))return;const {error}=await sb.rpc('vision_toggle',{onoff:!on});if(error){alert(error.message);return}viLoad();return}
+ if(e.target.closest('[data-virun]')){viRun({});return}
+ if(e.target.closest('[data-viext]')){viRun({ext:true});return}
  const f=e.target.closest('[data-fa]');if(f){if(f.dataset.fa==='removed'&&!confirm('이 포스터를 삭제할까요?'))return;const {error}=await sb.rpc('fanart_admin_set',{aid:+f.dataset.id,st:f.dataset.fa});if(error){alert(error.message);return}faAdmLoad()}
 });
 const EXK={edit:'배우 연기 편집',fan_cast:'배우 매칭',rumor:'실사화, 캐스팅 소식',synchro:'원작 비교, 싱크로',roundup:'여러 작품 중 이 판 구간'};
@@ -193,7 +199,7 @@ async function exLoad(){const st=$('#exSt').value;const {data,error}=await sb.rp
  const fmtN=n=>n==null?'':n>=10000?Math.round(n/1000)/10+'만':String(n);
  $('#exList').innerHTML=(data.items||[]).length?data.items.map(x=>`<div class="card" data-exid="${x.id}"><div class="bk">${x.thumb?`<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer" style="width:120px;height:auto;border-radius:6px">`:''}<div>
   <div><span class="st">${esc(x.src)}</span>${x.kind?`<span class="st open">${esc(EXK[x.kind]||x.kind)}</span>`:''}<b>${esc(x.title)}</b></div>
-  ${x.why?`<div class="i">걸러진 이유: ${esc(x.why)}</div>`:''}${/[?&]t=\d+/.test(x.url)?`<div class="i">이 판 구간부터 재생: ${Math.floor(+(/[?&]t=(\d+)/.exec(x.url)[1])/60)}분 ${+(/[?&]t=(\d+)/.exec(x.url)[1])%60}초</div>`:''}
+  ${x.why?`<div class="i">걸러진 이유: ${esc(x.why)}</div>`:''}${x.vis?`<div class="i">썸네일 AI 판정: ${[x.vis.real_actor?'실사 배우':'',x.vis.game_cg?'게임 그래픽':'',x.vis.talking?'유튜버 토크':'',x.vis.ai_look?'AI 이미지 같음':''].filter(Boolean).join(', ')||'특이점 없음'}${x.vis.note?', '+esc(x.vis.note):''}</div>`:''}${/[?&]t=\d+/.test(x.url)?`<div class="i">이 판 구간부터 재생: ${Math.floor(+(/[?&]t=(\d+)/.exec(x.url)[1])/60)}분 ${+(/[?&]t=(\d+)/.exec(x.url)[1])%60}초</div>`:''}
   <div class="i">${esc(x.author)}${x.views!=null?', 조회 '+fmtN(x.views):''}${x.likes?', 좋아요 '+fmtN(x.likes):''}${x.at?', '+kst(x.at):''}, 점수 ${x.score}</div>
   <div class="i">검색어: ${esc(x.q)}</div>
   <div class="i"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 열기</a></div></div></div>
@@ -209,7 +215,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-exok
  const {data,error}=await sb.rpc('ext_admin_pick',args);if(error){alert(error.message);b.disabled=false;return}
  if(data&&data.link&&data.meta){fetch(SB_URL+'/functions/v1/linkmeta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(await sb.auth.getSession()).data.session.access_token,apikey:ANON},body:JSON.stringify({id:data.link})}).catch(()=>{})}
  card.remove()});
-sb.auth.getSession().then(({data:{session}})=>{if(session){exLoad();evLoad();bkLoad();invLoad();faAdmLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+sb.auth.getSession().then(({data:{session}})=>{if(session){exLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 </script>
 </body></html>

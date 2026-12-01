@@ -559,12 +559,12 @@ async function faLoad(tid,srt){const box=$('#faBox');if(!box)return;FA.tid=tid;i
  if(FA.tid!==tid)return;
  box.innerHTML=`<div class="fa-hd"><div><b>팬 포스터</b><small>이 작품의 모든 배역을 고른 팬이 직접 만든 포스터예요. 실제 캐스팅 소식이 아니에요</small></div><button class="hb main sm" data-act="fa-up" data-tid="${esc(tid)}">올리기</button></div>
  <div class="fa-sort"><button data-act="fa-srt" data-s="hot" class="${FA.srt==='hot'?'on':''}">공감순</button><button data-act="fa-srt" data-s="new" class="${FA.srt==='new'?'on':''}">최신순</button></div>
- ${FA.list.length?`<div class="fa-grid">${FA.list.map((a,i)=>`<button class="fa-it" data-act="fa-open" data-i="${i}" aria-label="${esc(a.nick)}님의 팬 포스터"><img src="${esc(faUrl(a.path))}" alt="" loading="lazy">${a.ai?'<span class="fa-ai">AI</span>':''}<span class="fa-lk${a.liked?' on':''}">♥ ${a.likes}</span></button>`).join('')}</div>`:'<p class="fa-empty">아직 올라온 팬 포스터가 없어요. 첫 포스터의 주인공이 되어 보세요.</p>'}`}
+ ${FA.list.length?`<div class="fa-grid">${FA.list.map((a,i)=>`<button class="fa-it" data-act="fa-open" data-i="${i}" aria-label="${esc(a.nick)}님의 팬 포스터"><img src="${esc(faUrl(a.path))}" alt="" loading="lazy">${a.ai?'<span class="fa-ai">AI</span>':''}${a.st==='pending'?'<span class="fa-pend">검수 중</span>':''}<span class="fa-lk${a.liked?' on':''}">♥ ${a.likes}</span></button>`).join('')}</div>`:'<p class="fa-empty">아직 올라온 팬 포스터가 없어요. 첫 포스터의 주인공이 되어 보세요.</p>'}`}
 function faView(i){const a=FA.list[i];if(!a)return;let v=$('#faView');if(!v){v=document.createElement('div');v.id='faView';v.className='fa-view';document.body.appendChild(v)}
  const picks=(a.picks||[]).map(p=>`<span><em>${esc(String(p.ch).replace(/\s*\(.*\)$/,''))}</em> ${esc(dispName(p.name).replace(/\s*\(.*\)$/,''))}${p.keep?' <i class="kp2">대체 불가</i>':''}</span>`).join('');
  v.innerHTML=`<div class="fa-in" role="dialog" aria-label="팬 포스터"><button class="x" data-act="fa-x" aria-label="닫기">✕</button>
   <img src="${esc(faUrl(a.path))}" alt="${esc(a.cap||'팬 포스터')}">
-  <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}<p class="fa-disc">팬이 만든 이미지예요. 실제 캐스팅 소식이 아니에요</p>${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
+  <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}<p class="fa-disc">팬이 만든 이미지예요. 실제 캐스팅 소식이 아니에요</p>${a.st==='pending'?'<p class="fa-disc">검수 중이라 나에게만 보여요</p>':''}${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
   <div class="fa-acts"><button class="hb${a.liked?' main':''}" data-act="fa-like" data-i="${i}"${a.mine?' disabled':''}>♥ 공감 ${a.likes}</button><button class="hb" data-act="fa-share" data-i="${i}">공유</button>${a.mine?`<button class="hb" data-act="fa-del" data-i="${i}">지우기</button>`:`<button class="hb" data-act="fa-rep" data-i="${i}">신고</button>`}</div></div>`;
  v.classList.add('on')}
 function faSheet(tid){if(needLogin())return;let m=$('#faUp');if(!m){m=document.createElement('div');m.id='faUp';m.className='fa-view';document.body.appendChild(m)}
@@ -596,7 +596,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   b.disabled=true;b.textContent='올리는 중';const tid=b.dataset.tid;let path=null;
   try{const blob=await faPrep(f);path=`${USER.id}/${tid}-${Date.now()}.jpg`;const up=await sb.storage.from('fanart').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;
    await rpc('fanart_post',{tid,fpath:path,cap:$('#faCap').value,is_ai:$('#faAi').checked,agree:true});
-   $('#faUp').classList.remove('on');toast('팬 포스터를 올렸어요');track('fanart_post',{t:tid});if($('#faBox')&&SEL===tid)faLoad(tid,'new')}
+   $('#faUp').classList.remove('on');toast('팬 포스터를 올렸어요');try{sb.functions.invoke('vision',{body:{}}).then(()=>{if($('#faBox')&&SEL===tid)faLoad(tid,FA.srt)}).catch(()=>{})}catch(x){}track('fanart_post',{t:tid});if($('#faBox')&&SEL===tid)faLoad(tid,'new')}
   catch(err){if(path)sb.storage.from('fanart').remove([path]).catch(()=>{});toast(err.message||'올리지 못했어요');b.disabled=false;b.textContent='올리기'}}});
 
 /* VS 결과가 나오면 3.5초 뒤 다음 대결로 자동으로 넘어감. 결과 화면에서 무엇이든 누르면 멈춤(공유, 예측하기 등) */

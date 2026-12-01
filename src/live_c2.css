@@ -521,3 +521,5 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .wk-sh{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,10,10,.55);cursor:pointer;padding:0}
 .wk-sh svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wk-more .wk-sec{padding:14px 0 0}.wk-more .wk-ps,.wk-more .wk-ov{padding-left:0;padding-right:0}.wk-more .wk-pc{color:inherit}
+.fa-pend{position:absolute;top:6px;right:6px;font-size:10px;font-weight:900;color:#0A0A0A;background:#D7FF3A;border-radius:5px;padding:2px 5px}
+.fa-it:has(.fa-pend) img{opacity:.55}

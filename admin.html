@@ -40,6 +40,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 </style></head><body><div class="w">
 <h1>판 승인 대기열</h1>
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
+<div class="card"><div class="i">작품 제목으로 판 초안 만들기(유튜브 연말 결산, 광장 밖 트렌드 등). 한 줄에 한 작품, 한글 제목이나 영어 원제. 한국, 미국, 영국 작품만 초안이 돼요</div><textarea id="agT" rows="3" style="width:100%;margin-top:6px" placeholder="예: 폭싹 속았수다"></textarea><div class="row2" style="margin-top:6px"><select id="agS"><option value="yt_year">유튜브 결산</option><option value="trend">바깥 트렌드</option><option value="pick">운영자 선택</option></select><button data-agmake>초안 만들기</button></div><div id="agR" class="i"></div></div>
 <div id="list"><div class="msg">불러오는 중</div></div>
 <h1 style="margin-top:26px">초대제</h1>
 <div class="sub">초대 코드를 리딤한 사람만 새 계정을 만들 수 있어요. 운영 코드는 여러 명이 쓸 수 있게 만들 수 있어요.</div>
@@ -186,6 +187,8 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-invmake]')){const d=$('#invD').value;const {data,error}=await sb.rpc('invite_make',{n:+$('#invN').value||1,uses:+$('#invU').value||1,memo:$('#invMemo').value,days:d?+d:null});if(error){alert(error.message);return}
   try{await navigator.clipboard.writeText(data.join('\n'))}catch(x){}alert('코드를 만들었어요(클립보드에 복사):\n'+data.join('\n'));invLoad();return}
  if(e.target.closest('[data-invtoggle]')){const on=$('#invSt').dataset.on==='1';if(!confirm(on?'초대제를 끄면 누구나 가입할 수 있어요. 끌까요?':'초대제를 켤까요?'))return;const {error}=await sb.rpc('invite_set',{on_:!on});if(error){alert(error.message);return}invLoad();return}
+ if(e.target.closest('[data-agmake]')){const titles=$('#agT').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20);if(!titles.length)return;$('#agR').textContent='만드는 중';const {data,error}=await sb.functions.invoke('autogen',{body:{titles,src:$('#agS').value,n:10}});if(error){$('#agR').textContent=error.message;return}
+  $('#agR').innerHTML=`만든 초안 ${(data.made||[]).length}개${(data.made||[]).length?': '+data.made.map(x=>esc(x.title)).join(', '):''}${(data.skip||[]).length?'<br>건너뜀: '+data.skip.map(esc).join(', '):''}${!(data.made||[]).length&&!(data.skip||[]).length?'<br>제목이 작품 DB에 없거나 이미 판이 있어요':''}`;load();return}
  if(e.target.closest('[data-vitoggle]')){const on=$('#viSt').dataset.on==='1';if(!confirm(on?'AI 검수를 끌까요? 새 포스터가 바로 공개돼요':'AI 검수를 켤까요? 새 포스터는 검수 뒤 공개돼요'))return;const {error}=await sb.rpc('vision_toggle',{onoff:!on});if(error){alert(error.message);return}viLoad();return}
  if(e.target.closest('[data-virun]')){viRun({});return}
  if(e.target.closest('[data-viext]')){viRun({ext:true});return}

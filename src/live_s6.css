@@ -57,3 +57,17 @@ body[data-view=props] .desk,body[data-view=props] #tabs,body[data-view=props] #s
 #duel .vsf.pm .pm-sh{position:absolute;right:0;top:12px;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;border:1px solid #3a3a3a;background:#141414;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 #duel .vsf.pm .pm-sh svg{width:13px;height:13px;fill:none;stroke:#D4FF3A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pm-ok .pm-sh2{margin-top:10px;align-self:center}
+/* 광장 밖 트렌드, 지금 화제 */
+.ot-l{list-style:none;margin:0;padding:0}
+.ot-l li>a,.ot-l li>div{display:grid;grid-template-columns:22px 34px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ot-l li:first-child>a,.ot-l li:first-child>div{border-top:0}
+.ot-l img,.ot-ph{width:34px;height:50px;border-radius:6px;object-fit:cover;background:var(--line);display:block}
+.ot-l span{display:flex;flex-direction:column;min-width:0}.ot-l span b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ot-l small{font-size:11.5px;color:var(--mute)}
+.ot-l em{font-style:normal;font-size:11.5px;color:var(--mute);text-align:right;max-width:96px}
+.ot-l em.ot-on{color:var(--ink);font-weight:800}.ot-l em.ot-no{color:var(--mute)}
+.bz-tag{display:inline-block;margin:2px 0 6px;padding:3px 8px;border-radius:99px;background:#D7FF3A;color:#0A0A0A;font-size:11.5px;font-weight:800}
+.bz-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.bz-row::-webkit-scrollbar{display:none}
+.bz-row a{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center}
+.bz-row a b{font-size:12px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bz-row a small{font-size:10.5px;color:var(--mute);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

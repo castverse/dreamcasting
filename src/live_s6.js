@@ -125,3 +125,30 @@ function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,to
  hd.insertAdjacentHTML('beforeend',`<button class="pm-sh" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>`);
  const ok=box.querySelector('.pm-ok');if(ok&&!ok.querySelector('.pm-sh2'))ok.insertAdjacentHTML('beforeend',`<button class="b sm buy pm-sh2" data-act="pmshare">친구에게 이 촉 물어보기</button>`)}catch(e){}return r}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmshare"]');if(!b)return;e.preventDefault();e.stopPropagation();const m=PM.done||(PM.list||[])[PM.i];if(!m)return;shOpen('pm',pmShareData(m));track('pm_share_open',{m:{id:+m.id,k:m.kind,done:PM.done===m?1:0}})},true);
+/* ---------- 광장 밖 트렌드(주간 리포트)와 배우 "지금 화제" (149_outside_trend) ---------- */
+const OTR={};
+async function otLoad(n){if(OTR[n]&&Date.now()-OTR[n].at<300000)return OTR[n].d;const d=await rpc('outside_trend',{n})||[];OTR[n]={d,at:Date.now()};return d}
+function otHTML(L){if(!L||!L.length)return '';const nm=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
+ const yt=v=>v>=10000?Math.round(v/1000)/10+'만':fmt(v);
+ const src=x=>[x.kr?`넷플릭스 한국 ${+x.kr}위`:'',x.gl?`넷플릭스 세계 ${+x.gl}위`:'',x.tt&&+x.tt<=30?`Trakt 급상승 ${+x.tt}위`:'',+x.yt>=10000?`유튜브 30일 ${yt(+x.yt)}회`:''].filter(Boolean).slice(0,2).join(', ');
+ const pl=x=>x.tid&&+x.votes>0?`<em class="ot-on">광장 표 ${fmt(+x.votes)}${x.prank?`, ${+x.prank}위`:''}</em>`:x.tid?`<em>이번 주 표 0</em>`:x.draft?`<em>판 준비 중</em>`:`<em class="ot-no">아직 판 없음</em>`;
+ const has=L.filter(x=>x.tid).length,hot=L.filter(x=>x.tid&&+x.votes>0).length;
+ return `<section class="hb-sec" id="otBox"><header><div><h3>광장 밖 트렌드</h3><p>넷플릭스 Top 10, 유튜브, Trakt에서 지금 뜨는 작품과 광장의 반응이에요. 바깥 상위 ${L.length}편 중 판이 있는 작품 ${has}편, 이번 주 표가 모인 작품 ${hot}편</p></div></header>
+ <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w92${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
+  return `<li>${x.tid?`<a href="#${esc(x.tid)}">${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}</ol>
+ <p class="s3note">바깥 순위는 지금 기준이에요. 판이 없는 작품은 매주 수요일 판 초안으로 만들어져 운영자 확인 뒤 열려요</p></section>`}
+(function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{const box=$('#rpView');if(!box||curView()!=='report')return r;
+ const m=/#report\/(\d+)/.exec(location.hash);let no=m?+m[1]:null;if(no==null){const h=box.querySelector('.ac-hd h2');const k=h&&/시즌 (\d+)/.exec(h.textContent);no=k?+k[1]:1}
+ const L=await otLoad(no);if(curView()!=='report')return r;const o=box.querySelector('#otBox');if(o)o.remove();const h=otHTML(L);if(!h)return r;const nav=box.querySelector('.rp-nav');if(nav)nav.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h)}catch(e){}return r}})();
+let BZP=null,BZP_AT=0;
+async function bzpLoad(){if(BZP&&Date.now()-BZP_AT<600000)return BZP;try{BZP=await rpc('buzz_people',{lim:40})||[];BZP_AT=Date.now()}catch(e){BZP=BZP||[]}return BZP}
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid;if(!pid)return r;
+ try{const L=await bzpLoad();if(!PAGE||PAGE.pid!==pid)return r;const x=L.find(y=>+y.pid===+pid);const pg=document.querySelector('.pg.actor');if(!pg||!x)return r;if(pg.querySelector('.bz-tag'))return r;
+  const h1=pg.querySelector('.ahero h1');if(h1)h1.insertAdjacentHTML('afterend',`<span class="bz-tag">지금 화제, 《${esc(String(x.title).replace(/\s*\(.*\)$/,''))}》</span>`)}catch(e){}return r}})();
+function bzpHTML(L){if(!L||!L.length)return '';
+ return `<section class="s3fd" id="bzBoard" aria-label="지금 화제 배우"><header><div><small>지금 화제</small><h3>바깥에서 뜨는 작품의 주연 배우</h3></div></header>
+ <div class="bz-row">${L.slice(0,12).map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<b>${s6Nm(x.name)}</b><small>${esc(String(x.title).replace(/\s*\(.*\)$/,''))}</small></a>`).join('')}</div>
+ <p class="s3note">넷플릭스 Top 10, 유튜브, Trakt 상위 작품에서 출연 순서 세 번째까지예요</p></section>`}
+(function(){const f=acRender;acRender=function(){f.apply(this,arguments);const box=$('#acHub');if(!box)return;
+ const put=()=>{if(curView()!=='actors')return;const o=box.querySelector('#bzBoard');if(o)o.remove();const h=bzpHTML(BZP);if(!h)return;const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)};
+ put();bzpLoad().then(()=>loadNames((BZP||[]).map(x=>x.name)).catch(()=>{})).then(()=>setTimeout(put,60))}})();

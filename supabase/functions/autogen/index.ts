@@ -68,7 +68,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean };
+  const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean; titles?: string[]; src?: string };
   const n = Math.min(10, Math.max(1, Number(b.n) || 5));
   try {
     // 이미 있는 판(초안, 반려 포함)은 건너뜀
@@ -80,7 +80,10 @@ Deno.serve(async (req) => {
     const pop = await get(b.bio ? "ip_work?select=key&grp=cs.{biopic}&order=pop.desc.nullslast&limit=300" : "ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film}&order=pop.desc.nullslast&limit=200") as { key: string }[];
     // remake: 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 순(yt_signal). 한국 작품은 리메이크 2.0(k2), 해외 작품은 한국판(us2k)
     const ytv = new Map<string, number>(b.remake ? (await get("yt_signal?select=key,views30&views30=gt.50000&order=views30.desc&limit=150") as { key: string; views30: number }[]).map((x) => [x.key, x.views30]) : []);
-    const keys = [...new Set(b.remake ? [...ytv.keys()] : [...(b.bio ? [] : buzz.map((x) => x.key)), ...pop.map((x) => x.key)])].filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1]));
+    // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
+    const tl = (b.titles || []).map((t) => `"${String(t).replace(/["()]/g, "")}"`).join(",");
+    const tk = tl ? (await get(`ip_work?select=key&or=${encodeURIComponent(`(title.in.(${tl}),title_en.in.(${tl}))`)}&order=pop.desc.nullslast&limit=50`) as { key: string }[]).map((x) => x.key) : null;
+    const keys = tk ? tk.filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1])) : [...new Set(b.remake ? [...ytv.keys()] : [...(b.bio ? [] : buzz.map((x) => x.key)), ...pop.map((x) => x.key)])].filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1]));
     const made: unknown[] = [], skip: string[] = [];
     for (let i = 0; i < keys.length && made.length < n; i += 40) {
       const part = keys.slice(i, i + 40);
@@ -117,7 +120,7 @@ Deno.serve(async (req) => {
             poster: w.poster ? "https://image.tmdb.org/t/p/w342" + w.poster : "", tmdb: `https://www.themoviedb.org/${m}/${id}`, cast: roles.map((r) => ({ ch: r.ch, name: r.orig })) },
           work_at: "2099-01-01T00:00:00Z", // 작품 정보를 이미 채웠으므로 제목 검색으로 덮어쓰지 않게 함
           opens_at: "2099-01-01T00:00:00Z", season: 1,
-          auto: { status: "pending", key, src: b.remake ? "yt" : sig.has(key) ? "buzz" : "pop", signal: b.remake ? { yt: ytv.get(key) || 0 } : sig.get(key) || null, at: new Date().toISOString() },
+          auto: { status: "pending", key, src: tk ? (b.src || "pick") : b.remake ? "yt" : sig.has(key) ? "buzz" : "pop", signal: b.remake ? { yt: ytv.get(key) || 0 } : sig.get(key) || null, at: new Date().toISOString() },
         };
         if (b.dry) { made.push({ tid, title: w.title, cat, roles }); seenTitle.add(w.title); continue; }
         await post("topics", [topic]);

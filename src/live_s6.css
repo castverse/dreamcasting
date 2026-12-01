@@ -158,3 +158,70 @@ body[data-view=recap] .desk,body[data-view=recap] #tabs,body[data-view=recap] #s
 /* 광장 밖 트렌드: 포스터 크게 */
 .ot-l li>a,.ot-l li>div{grid-template-columns:22px 64px 1fr auto}
 .ot-l img,.ot-ph{width:64px;height:96px;border-radius:10px}
+/* 12/1 David: 순위에 비례한 사진 크기(1위 가장 크게, 2위와 3위, 4위와 5위로 작아짐) */
+.s3fd ol{grid-template-columns:repeat(12,minmax(0,1fr))}
+.s3fd ol>li:nth-child(2){grid-column:span 7;aspect-ratio:auto;height:250px}
+.s3fd ol>li:nth-child(3){grid-column:span 5;aspect-ratio:auto;height:250px}
+.s3fd ol>li:nth-child(4){grid-column:span 7;aspect-ratio:auto;height:170px}
+.s3fd ol>li:nth-child(5){grid-column:span 5;aspect-ratio:auto;height:170px}
+.s3fd ol>li:nth-child(n+6){grid-column:span 4;aspect-ratio:auto;height:150px}
+.s3fd ol>li:nth-child(n+4) .s3fdn b{font-size:14px}.s3fd ol>li:nth-child(n+4)>.num{font-size:26px}
+.s3fd ol>li:nth-child(n+4) .s3fdn>span:last-child{padding:30px 12px 20px}
+.s3fd ol>li:nth-child(3) .s3fdn b{font-size:15px}
+/* 광장 배우 화력: 순위 비례 세로 사진 카드 */
+.hb-faces{align-items:flex-end;gap:8px}
+.hb-faces a{flex:0 0 auto;--w:100px;width:var(--w);height:calc(var(--w)*1.38);border-radius:14px;overflow:hidden;justify-content:flex-end;align-items:flex-start;text-align:left;padding:0 9px 9px;gap:1px;background:var(--panel)}
+.hb-faces a:nth-child(1){--w:150px}.hb-faces a:nth-child(2){--w:128px}.hb-faces a:nth-child(3){--w:114px}
+.hb-faces a .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0}
+.hb-faces a .face img{object-position:50% 18%}
+.hb-faces a::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.hb-faces a b,.hb-faces a small{position:relative;z-index:1;color:#fff}.hb-faces a small{color:rgba(255,255,255,.8)}
+.hb-faces a:nth-child(1) b{font-size:17px}
+.hb-faces .rkn{top:6px;left:8px;min-width:0;height:auto;background:none;color:#fff;font:400 26px Anton,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.hb-faces a:nth-child(1) .rkn{font-size:40px;color:var(--acc)}
+/* 배우 탭 화력 순위 그리드: 1위 크게, 2위와 3위 중간, 나머지 3열 */
+.ac-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ac-grid>.ac-c{grid-column:span 2;align-items:stretch}
+.ac-grid>.ac-c:nth-child(1){grid-column:1/-1}.ac-grid>.ac-c:nth-child(2),.ac-grid>.ac-c:nth-child(3){grid-column:span 3}
+.ac-grid .ac-p{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;justify-content:flex-end;align-items:flex-start;text-align:left;padding:0 9px 9px;gap:1px;background:var(--panel)}
+.ac-grid>.ac-c:nth-child(1) .ac-p{aspect-ratio:4/5}
+.ac-grid .ac-p .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0}
+.ac-grid .ac-p .face img{object-position:50% 18%}
+.ac-grid .ac-p::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.ac-grid .ac-p b,.ac-grid .ac-p small{position:relative;z-index:1;color:#fff}.ac-grid .ac-p small{color:rgba(255,255,255,.8)}
+.ac-grid>.ac-c:nth-child(1) .ac-p b{font:400 32px/1.1 'Black Han Sans',sans-serif}.ac-grid>.ac-c:nth-child(-n+3) .ac-p b{font-size:17px}
+.ac-grid .rkn{top:6px;left:8px;min-width:0;height:auto;background:none;color:#fff;font:400 24px Anton,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.ac-grid>.ac-c:nth-child(1) .rkn{font-size:56px;color:var(--acc)}
+/* 광장 VS 한판: 두 배우 큰 사진 */
+.hb-duel{grid-template-columns:1fr 1fr;gap:6px;position:relative}
+.hb-duel>span{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;justify-content:flex-end;align-items:flex-start;text-align:left;padding:0 12px 12px;gap:0;background:var(--panel)}
+.hb-duel>span .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0}
+.hb-duel>span .face img{object-position:50% 18%}
+.hb-duel>span::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.hb-duel>span b{position:relative;z-index:1;color:#fff;font-size:15px;line-height:1.25}
+.hb-duel>i{position:absolute;z-index:2;left:50%;top:42%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#0A0A0A;border:2px solid var(--acc);color:var(--acc);font-size:20px}
+.hb-duel small{margin-top:4px}
+/* 광장: 팬덤 대항전 큰 보드는 배우 탭에서만(광장은 배우 화력 카드로) */
+#hub #s3Fandom{display:none}
+/* 사진이 없을 때 빈 카드 대신 이니셜 */
+.hb-faces a .face,.ac-grid .ac-p .face,.hb-duel>span .face,.s3fd ol>li .face,.bz-row a .face,.hb-rlc .face,.hb-me-fav .face{background:linear-gradient(160deg,#2b2b2b,#151515);color:#4a4a4a;font:400 56px 'Black Han Sans',sans-serif;display:grid;place-items:center}
+/* 광장 배역 카드 */
+.hb-rlr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}.hb-rlr::-webkit-scrollbar{display:none}
+.hb-rlc{flex:0 0 150px;height:210px;position:relative;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end}
+.hb-rlc .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;overflow:hidden}.hb-rlc .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.hb-rlc::after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.hb-rlc .tg{position:absolute;z-index:1;top:8px;left:8px;font-style:normal;font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;background:var(--acc);color:#0A0A0A}
+.hb-rlc>span{position:relative;z-index:1;display:flex;flex-direction:column;gap:1px;padding:0 10px 10px}
+.hb-rlc small{font-size:11px;color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-rlc b{font:400 20px/1.15 'Black Han Sans',sans-serif}.hb-rlc em{font-style:normal;font-size:11.5px;color:var(--acc)}
+/* 광장 나 */
+.hb-me-in{display:flex;flex-direction:column;gap:12px}
+.hb-me-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hb-me-st>div{background:var(--panel);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}
+.hb-me-st b{font:400 24px Anton,sans-serif}.hb-me-st span{font-size:11.5px;color:var(--mute)}
+.hb-me-fav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hb-me-fav a{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end;padding:0 9px 9px}
+.hb-me-fav .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;overflow:hidden}.hb-me-fav .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.hb-me-fav a::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85))}.hb-me-fav b{position:relative;z-index:1;font-size:14px}
+.hb-me-cta{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;background:var(--acc);color:#0A0A0A;text-decoration:none}.hb-me-cta b{font-size:16px}.hb-me-cta span{font-size:12.5px;opacity:.8}
+#rulesBox{display:none!important}
+#hub .hb-rules{display:block;margin-top:14px}
+.hb-rlc>.face{z-index:0}a.hb-rlc::after{z-index:1;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 70%)}.hb-rlc>span,.hb-rlc .tg{z-index:2}

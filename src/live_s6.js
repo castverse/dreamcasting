@@ -221,3 +221,28 @@ function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub
  box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span><i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();
+/* ---------- 광장: 모든 탭의 대표 콘텐츠(12/1 David). 배역 탭(지금 뜨거운 배역)과 나 탭(내 기록) 추가, 팬덤 대항전 큰 보드는 배우 탭에만 ---------- */
+const HB2={rl:null,me:null,at:0};
+function hbRoleCard(r){const t=r.top&&r.top.name,ph=t&&IMG['p:'+t]?vsFace(t):(r.poster?`<span class="face"><img src="${esc(String(r.poster).replace('/w342/','/w500/'))}" alt="" loading="lazy"></span>`:`<span class="face">${esc((r.ch||'?')[0])}</span>`);
+ const tag=(r.tags||[])[0];return `<a class="hb-rlc" href="#types" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="hub_role">${ph}${tag?`<i class="tg">${esc(tag.l)}</i>`:''}<span><small>《${esc(r.title)}》</small><b>${esc(String(r.ch).replace(/\s*\(.*\)$/,''))} 역</b>${t?`<em>지금 1위 ${s6Nm(t)}</em>`:`<em>후보 ${+r.cands||0}명</em>`}</span></a>`}
+function hbRoleHTML(){const L=(HB2.rl||[]);if(!L.length)return '';
+ return hubSec('hb-rl','배역','어떤 인물을 누가 맡으면 좋을까','#types','배역 둘러보기',`<div class="hb-rlr">${L.map(hbRoleCard).join('')}</div>`).replace('class="hb-sec hb-rl"','class="hb-sec hb-rl" id="hbRl"')}
+function hbMeHTML(){if(!USER||!PROF)return hubSec('hb-me','나','내 드림팀, 내 배우, 내 안목 기록','#me','로그인',`<a class="hb-me-cta" href="#me"><b>로그인하고 내 캐스팅 기록을 쌓아요</b><span>고른 배우, 맞힌 촉, 연말 결산까지 모두 남아요</span></a>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"');
+ const d=HB2.me||{},fav=(d.fav||[]).slice(0,3),pm=d.pm||{};const me='#u/'+encodeURIComponent(PROF.nickname);
+ return hubSec('hb-me',`${esc(PROF.nickname)} 감독`,'내 배우와 내 기록',me,'내 페이지',`<div class="hb-me-in">
+  <div class="hb-me-st"><div><b class="num">${fmt(+PROF.points||0)}</b><span>포인트</span></div><div><b class="num">${pm.done?`${+pm.hit}/${+pm.done}`:'-'}</b><span>촉 적중</span></div><div><b class="num">${fmt(fav.length?(d.favn||fav.length):0)}</b><span>내 배우</span></div></div>
+  ${fav.length?`<div class="hb-me-fav">${fav.map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.id}">${vsFace(x.name)}<b>${s6Nm(x.name)}</b></a>`).join('')}</div>`:`<p class="hb-e">팬이 된 배우가 아직 없어요. 배우 페이지에서 팬 되기를 눌러 보세요</p>`}
+  ${yrSeason()?`<a class="hb-line" href="#recap/${yrYear()}">${yrYear()} 내 결산 보기</a>`:''}</div>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"')}
+async function hb2Load(){if(HB2.at&&Date.now()-HB2.at<120000)return;HB2.at=Date.now();
+ try{const [rc,fav,pm]=await Promise.all([rpc('role_catalog',{tag:null}).catch(()=>null),USER&&PROF?rpc('my_fan_actors',{}).catch(()=>[]):Promise.resolve([]),USER&&PROF?rpc('pm_mine',{}).catch(()=>null):Promise.resolve(null)]);
+  const R=((rc&&rc.roles)||[]).filter(r=>!r.closes_at||new Date(r.closes_at)>Date.now());R.sort((a,b)=>(b.top?1:0)-(a.top?1:0)||(+b.cands||0)-(+a.cands||0));
+  const seen=new Set();HB2.rl=R.filter(r=>{if(seen.has(r.tid))return false;seen.add(r.tid);return true}).slice(0,8);
+  HB2.me={fav:fav||[],favn:(fav||[]).length,pm:pm||{}};
+  await loadNames([...HB2.rl.map(r=>r.top&&r.top.name),...(fav||[]).slice(0,3).map(x=>x.name)].filter(Boolean)).catch(()=>{})}catch(e){}}
+function hb2Paint(){if(curView()!=='hub')return;const box=$('#hub');if(!box)return;
+ const rl=hbRoleHTML();if(rl){const o=$('#hbRl');if(o)o.outerHTML=rl;else{const at=box.querySelector('.hb-works');if(at)at.insertAdjacentHTML('afterend',rl);else box.insertAdjacentHTML('beforeend',rl)}}
+ const me=hbMeHTML();const o2=$('#hbMe');if(o2)o2.outerHTML=me;else{const at=box.querySelector('.hb-rk');if(at)at.insertAdjacentHTML('beforebegin',me);else box.insertAdjacentHTML('beforeend',me)}}
+(function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;hb2Paint();hb2Load().then(hb2Paint)}})();
+/* 광장 규칙은 작품 탭이 아니라 광장 맨 아래로(12/1 David) */
+function hbRulesPaint(){if(curView()!=='hub')return;const box=$('#hub'),src=$('#rulesBox');if(!box||!src||$('#hbRules'))return;const c=src.cloneNode(true);c.id='hbRules';c.open=false;c.classList.add('hb-rules');box.appendChild(c)}
+(function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hbRulesPaint()}})();

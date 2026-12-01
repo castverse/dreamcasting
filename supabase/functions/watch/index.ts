@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
     }
     const tg = await (await fetch(`${SB}/rest/v1/rpc/watch_targets`, { method: "POST", headers: H, body: JSON.stringify({ n: Math.min(40, b.n || 12) }) })).json() as T[];
     let budget = Math.min(40, b.yq ?? 16); const rows: Row[] = []; const errs: string[] = []; const done: string[] = [];
-    const off = new Set<string>(); let ytOff = !YT, rdOff = true; // 레딧 공개 검색은 서버에서 403. 레딧 앱 키를 받으면 켬
+    const off = new Set<string>(); let ytOff = !YT, rdOff = true, tavN = 0; const TAV_MAX = 25; // Tavily 무료 요금제는 월 1,000크레딧이라 하루 한 번 실행에 25회까지 // 레딧 공개 검색은 서버에서 403. 레딧 앱 키를 받으면 켬
     for (const t of Array.isArray(tg) ? tg : []) {
       const keys = keysOf(t); let any = false;
       for (const q of queries(t)) {
@@ -213,6 +213,7 @@ Deno.serve(async (req) => {
         if (BRAVE) { try { rows.push(...await fromBrave(t, q, keys)); any = true; } catch (e) { errs.push(String((e as Error).message)); } }
         for (const [on, fn, nm] of [[!!TAV && !off.has("tavily"), fromTavily, "tavily"], [!!KAKAO && !off.has("kakao"), fromKakao, "kakao"], [!!(NVID && NVKEY) && !off.has("naver"), fromNaver, "naver"]] as [boolean, (t: T, q: string, k: string[]) => Promise<Row[]>, string][]) {
           if (!on) continue;
+          if (nm === "tavily") { if (tavN >= TAV_MAX) continue; tavN++; }
           try { rows.push(...await fn(t, q, keys)); any = true; } catch (e) { const m = String((e as Error).message); errs.push(m); if (/ 40[0-9]| 429/.test(m)) off.add(nm); }
         }
       }

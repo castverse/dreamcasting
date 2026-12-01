@@ -53,3 +53,7 @@ body[data-view=props] .desk,body[data-view=props] #tabs,body[data-view=props] #s
 .st-bar>b{display:block;font-size:12px;margin-bottom:5px}
 #tFeed .st-bar{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
 #tfPick{flex:1;min-width:0}
+/* 촉 공유: VS 헤더의 오른쪽 버튼과 같은 모양 */
+#duel .vsf.pm .pm-sh{position:absolute;right:0;top:12px;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;border:1px solid #3a3a3a;background:#141414;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#duel .vsf.pm .pm-sh svg{width:13px;height:13px;fill:none;stroke:#D4FF3A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pm-ok .pm-sh2{margin-top:10px;align-self:center}

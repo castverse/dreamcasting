@@ -114,3 +114,14 @@ const FLH_K={win:['우승','win'],top:['상위 10%','top'],finish:['완주','fin
  rpc('fl_honors',{nick}).then(L=>{const pg=document.querySelector('.pg.user'),top=pg&&pg.querySelector('.c2me');if(!top||!L||!L.length)return;const o=pg.querySelector('#flHon');if(o)o.remove();
   const best={win:0,top:0,finish:0};L.forEach(x=>best[x.kind]=(best[x.kind]||0)+1);
   top.insertAdjacentHTML('afterend',`<div class="fl-hon" id="flHon" aria-label="판타지 캐스팅 리그 기록">${['win','top','finish'].filter(k=>best[k]).map(k=>`<span class="${FLH_K[k][1]}"><b>${FLH_K[k][0]}</b>${best[k]>1?` x${best[k]}`:''}</span>`).join('')}<small>판타지 리그 최근 라운드 ${+L[0].round}: ${+L[0].rank}위</small></div>`)}).catch(()=>{})}catch(e){}}})();
+
+/* ---------- 촉 공유: 예측 카드(질문, 양쪽 확률, 내 선택)와 그 예측으로 바로 가는 링크 #pm/ID ---------- */
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^pm\/(\d+)$/.exec(h||'');if(m){PM.want=+m[1];PM.list=null;PM.done=null;PM.side=null;track('pm_link_open',{m:{id:+m[1]}});return f('pm')}return f(h)}})();
+function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,nm=k=>m.kind==='role'||m.kind==='pv'||m.kind==='vs'?dispName(m[k].name).replace(/\s*\(.*\)$/,''):String(m[k].name);
+ const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}`:String(m.q||'');
+ const d=m.closes_at?new Date(m.closes_at):null;
+ return {id:+m.id,tag:K.tag,q,a:nm('a'),b:nm('b'),pa:tot?Math.round(sa/tot*100):50,n:+m.n||0,my:m.my?nm(m.my):(PM.done===m&&PM.side?nm(PM.side):null),close:d?`${d.getMonth()+1}월 ${d.getDate()}일`:''}}
+(function(){const f=pmRender;pmRender=async function(box){const r=await f.apply(this,arguments);try{if(VSMODE!=='pm')return r;const m=PM.done||(PM.list||[])[PM.i];const hd=box.querySelector('.vsf-hd');if(!m||!hd||hd.querySelector('.pm-sh'))return r;
+ hd.insertAdjacentHTML('beforeend',`<button class="pm-sh" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>`);
+ const ok=box.querySelector('.pm-ok');if(ok&&!ok.querySelector('.pm-sh2'))ok.insertAdjacentHTML('beforeend',`<button class="b sm buy pm-sh2" data-act="pmshare">친구에게 이 촉 물어보기</button>`)}catch(e){}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmshare"]');if(!b)return;e.preventDefault();e.stopPropagation();const m=PM.done||(PM.list||[])[PM.i];if(!m)return;shOpen('pm',pmShareData(m));track('pm_share_open',{m:{id:+m.id,k:m.kind,done:PM.done===m?1:0}})},true);

@@ -905,3 +905,9 @@ html,body{overflow-x:clip}
 .ct3a .tlike svg{width:14px;height:14px}
 .ct3a .tlike b{color:inherit!important;font-size:12px}
 .ct3a .tlike.on{border-color:#ff5a8a;color:#ff5a8a;background:rgba(255,90,138,.12)}
+
+/* 12/1 줄바꿈 규칙: 버튼, 칩, 배지 같은 도형 안 글씨는 단어 단위로 끊고 줄 길이를 고르게("VS 한판에서 / 한 표") */
+button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+/* 배우 페이지 물망 카드: 다른 목록용 3칸 격자가 덮어써 설명이 한 단어씩 세로로 쌓이던 문제 */
+.pg.actor .race{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}
+.pg.actor .race .row2{display:flex;flex-wrap:wrap;gap:8px}.pg.actor .race .row2 .b{flex:1 1 140px}

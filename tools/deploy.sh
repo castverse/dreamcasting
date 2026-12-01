@@ -8,7 +8,10 @@ MSG="${1:-업데이트}"
 git add -A
 if git diff --cached --quiet; then echo "바뀐 파일 없음"; exit 0; fi
 git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -m "$MSG"
-git -c push.negotiate=true push -q origin HEAD:main 2>&1 | grep -v "negotiation" || true
+if ! OUT=$(git -c push.negotiate=true push -q origin HEAD:main 2>&1); then
+  echo "$OUT" | grep -v "negotiation" || true
+  echo "푸시 실패: 원격 main이 앞서 있으면 git fetch origin main 후 rebase하고 index.html을 다시 빌드하세요"; exit 1
+fi
 echo "푸시 완료: $(git log --oneline -1)"
 WANT=$(sha1sum index.html | cut -d' ' -f1)
 for i in $(seq 1 24); do sleep 10

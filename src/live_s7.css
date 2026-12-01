@@ -100,3 +100,11 @@
 .ck-lg .la{color:#D4FF3A}.ck-lg .lb{color:#FF4F7B}
 #duel>.ck{background:none!important;border:0!important;border-radius:0!important;padding:0 0 20px!important}
 .ck-more{height:46px;border-radius:14px;border:1px solid #333;background:none;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.aw-box{margin:14px 0;padding:16px;border-radius:18px;background:#141414;border:1px solid #262626;color:#F5F3FA;display:flex;flex-direction:column;gap:10px}
+.aw-box header small{font-size:11.5px;color:#9A9A9A}.aw-box h3{margin:2px 0 0;font:400 22px 'Black Han Sans','Noto Sans KR',sans-serif}
+.aw-nx{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(212,255,58,.08);border:1px solid rgba(212,255,58,.35)}
+.aw-nx>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.aw-nx small{font-size:11.5px;color:#C9C9C9}.aw-nx b{font-size:14.5px}
+.aw-go{flex:none;padding:9px 12px;border-radius:12px;background:#D4FF3A;color:#0A0A0A!important;font-size:12.5px;font-weight:900;text-decoration:none}
+.aw-box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.aw-box li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #222}.aw-box li .num{font:400 18px Anton,sans-serif;color:#D4FF3A;width:44px;flex:none}
+.aw-box li div{display:flex;flex-direction:column;gap:1px}.aw-box li b{font-size:14px}.aw-box li small{font-size:12px;color:#9A9A9A}.aw-more{margin:0;font-size:12px;color:#9A9A9A}

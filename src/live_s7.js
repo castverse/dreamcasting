@@ -124,3 +124,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
    track&&track('pm_bet',{t:m.topic_id,r:m.role_id,m:{stake:CK.stake,k:m.kind,v2:1}});try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}ckPaint(box);ckRecent(m.id,box)}catch(err){toast(errMsg(err))}PM.busy=false}},true);
 /* 다른 곳에서 촉으로 들어올 때(#pm, #pm/ID, 광장 카드) 목록부터 */
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='pm'&&!PM.want){CK.v=CK.v==='det'?'list':CK.v;CK.side=null}return f(h)}})();
+/* ---------- 배우 페이지: 수상 실적과 다가오는 시상식 후보 (152_awards) ---------- */
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid;if(!pid)return r;
+ try{const x=await rpc('person_awards',{pid});if(!PAGE||PAGE.pid!==pid)return r;const pg=document.querySelector('.pg.actor');if(!pg)return r;const o=pg.querySelector('#awBox');if(o)o.remove();
+  const W=(x&&x.won)||[],N=(x&&x.next)||[];if(!W.length&&!N.length)return r;
+  const nx=N.map(n=>`<div class="aw-nx"><div><small>${esc(pmEnd(n.at))} ${esc(n.award)}</small><b>${esc(n.cat)} 후보${n.work?`, 《${esc(n.work)}》`:''}</b></div>${n.mid?`<a class="aw-go" href="#pm/${+n.mid}">받을까? 촉 걸기</a>`:''}</div>`).join('');
+  const wn=W.slice(0,8).map(w=>`<li><span class="num">${w.year||''}</span><div><b>${esc(w.award)}${w.cat?' '+esc(w.cat):''}</b>${w.work?`<small>《${esc(w.work)}》</small>`:''}</div></li>`).join('');
+  const h=`<section class="aw-box" id="awBox"><header><small>시상식</small><h3>${W.length?`수상 ${W.length}회`:'다가오는 시상식'}</h3></header>${nx}${wn?`<ul>${wn}</ul>`:''}${W.length>8?`<p class="aw-more">외 ${W.length-8}회</p>`:''}</section>`;
+  const at=pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();

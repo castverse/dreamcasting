@@ -3222,6 +3222,14 @@ body[data-view=recap] .desk,body[data-view=recap] #tabs,body[data-view=recap] #s
 .ck-lg .la{color:#D4FF3A}.ck-lg .lb{color:#FF4F7B}
 #duel>.ck{background:none!important;border:0!important;border-radius:0!important;padding:0 0 20px!important}
 .ck-more{height:46px;border-radius:14px;border:1px solid #333;background:none;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.aw-box{margin:14px 0;padding:16px;border-radius:18px;background:#141414;border:1px solid #262626;color:#F5F3FA;display:flex;flex-direction:column;gap:10px}
+.aw-box header small{font-size:11.5px;color:#9A9A9A}.aw-box h3{margin:2px 0 0;font:400 22px 'Black Han Sans','Noto Sans KR',sans-serif}
+.aw-nx{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(212,255,58,.08);border:1px solid rgba(212,255,58,.35)}
+.aw-nx>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.aw-nx small{font-size:11.5px;color:#C9C9C9}.aw-nx b{font-size:14.5px}
+.aw-go{flex:none;padding:9px 12px;border-radius:12px;background:#D4FF3A;color:#0A0A0A!important;font-size:12.5px;font-weight:900;text-decoration:none}
+.aw-box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.aw-box li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #222}.aw-box li .num{font:400 18px Anton,sans-serif;color:#D4FF3A;width:44px;flex:none}
+.aw-box li div{display:flex;flex-direction:column;gap:1px}.aw-box li b{font-size:14px}.aw-box li small{font-size:12px;color:#9A9A9A}.aw-more{margin:0;font-size:12px;color:#9A9A9A}
 
 </style>
 </head>
@@ -7305,6 +7313,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
    track&&track('pm_bet',{t:m.topic_id,r:m.role_id,m:{stake:CK.stake,k:m.kind,v2:1}});try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}ckPaint(box);ckRecent(m.id,box)}catch(err){toast(errMsg(err))}PM.busy=false}},true);
 /* 다른 곳에서 촉으로 들어올 때(#pm, #pm/ID, 광장 카드) 목록부터 */
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='pm'&&!PM.want){CK.v=CK.v==='det'?'list':CK.v;CK.side=null}return f(h)}})();
+/* ---------- 배우 페이지: 수상 실적과 다가오는 시상식 후보 (152_awards) ---------- */
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid;if(!pid)return r;
+ try{const x=await rpc('person_awards',{pid});if(!PAGE||PAGE.pid!==pid)return r;const pg=document.querySelector('.pg.actor');if(!pg)return r;const o=pg.querySelector('#awBox');if(o)o.remove();
+  const W=(x&&x.won)||[],N=(x&&x.next)||[];if(!W.length&&!N.length)return r;
+  const nx=N.map(n=>`<div class="aw-nx"><div><small>${esc(pmEnd(n.at))} ${esc(n.award)}</small><b>${esc(n.cat)} 후보${n.work?`, 《${esc(n.work)}》`:''}</b></div>${n.mid?`<a class="aw-go" href="#pm/${+n.mid}">받을까? 촉 걸기</a>`:''}</div>`).join('');
+  const wn=W.slice(0,8).map(w=>`<li><span class="num">${w.year||''}</span><div><b>${esc(w.award)}${w.cat?' '+esc(w.cat):''}</b>${w.work?`<small>《${esc(w.work)}》</small>`:''}</div></li>`).join('');
+  const h=`<section class="aw-box" id="awBox"><header><small>시상식</small><h3>${W.length?`수상 ${W.length}회`:'다가오는 시상식'}</h3></header>${nx}${wn?`<ul>${wn}</ul>`:''}${W.length>8?`<p class="aw-more">외 ${W.length-8}회</p>`:''}</section>`;
+  const at=pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
 
 }
 </script>

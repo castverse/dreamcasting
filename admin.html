@@ -42,6 +42,13 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
 <div class="card"><div class="i">작품 제목으로 판 초안 만들기(유튜브 연말 결산, 광장 밖 트렌드 등). 한 줄에 한 작품, 한글 제목이나 영어 원제. 한국, 미국, 영국 작품만 초안이 돼요</div><textarea id="agT" rows="3" style="width:100%;margin-top:6px" placeholder="예: 폭싹 속았수다"></textarea><div class="row2" style="margin-top:6px"><select id="agS"><option value="yt_year">유튜브 결산</option><option value="trend">바깥 트렌드</option><option value="pick">운영자 선택</option></select><button data-agmake>초안 만들기</button></div><div id="agR" class="i"></div></div>
 <div id="list"><div class="msg">불러오는 중</div></div>
+<h1 style="margin-top:26px">시상식</h1>
+<div class="sub">시상식과 후보를 넣으면 후보 배우마다 촉(받을까?)이 자동으로 열려요. 결과가 확인되면 부문별로 수상자를 누르세요. 그 부문 촉이 바로 정산되고, 그 배우 팬에게 알림이 가요. 확인된 결과만 넣어 주세요.</div>
+<div class="card"><div class="row2"><label>시상식 이름<input id="awN" placeholder="예: 47th Blue Dragon Film Awards"></label><label>한글 이름<input id="awK" placeholder="예: 제47회 청룡영화상"></label></div>
+ <div class="row2" style="margin-top:6px"><label>시상식 시각(한국)<input id="awAt" type="datetime-local"></label><label>종류<select id="awKd"><option value="film">영화</option><option value="tv">방송</option><option value="intl">해외</option></select></label></div>
+ <label style="display:block;margin-top:6px">공식 페이지<input id="awU" placeholder="https://"></label>
+ <div class="act wrap" style="margin-top:8px"><button class="ok" data-awev>시상식 만들기</button></div></div>
+<div id="awList"><div class="msg">불러오는 중</div></div>
 <h1 style="margin-top:26px">초대제</h1>
 <div class="sub">초대 코드를 리딤한 사람만 새 계정을 만들 수 있어요. 운영 코드는 여러 명이 쓸 수 있게 만들 수 있어요.</div>
 <div class="card"><div id="invSt" class="i">불러오는 중</div>
@@ -218,7 +225,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-exok
  const {data,error}=await sb.rpc('ext_admin_pick',args);if(error){alert(error.message);b.disabled=false;return}
  if(data&&data.link&&data.meta){fetch(SB_URL+'/functions/v1/linkmeta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(await sb.auth.getSession()).data.session.access_token,apikey:ANON},body:JSON.stringify({id:data.link})}).catch(()=>{})}
  card.remove()});
-sb.auth.getSession().then(({data:{session}})=>{if(session){exLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+
+let AWE=[];
+async function awLoad(){const {data,error}=await sb.rpc('award_admin');if(error){$('#awList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}AWE=data||[];
+ $('#awList').innerHTML=AWE.length?AWE.map(e=>`<div class="card"><b>${esc(e.name_ko||e.name)}</b> <span class="i">${new Date(e.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</span>
+ ${(e.cats||[]).map(c=>`<div style="margin-top:10px"><b>${esc(c.name)}</b>${c.decided?' <span class="i">결과 반영됨</span>':''}<div class="act wrap" style="margin-top:4px">${(c.noms||[]).map(n=>`<button class="${n.won?'ok':''}" data-awwin="${c.id}" data-n="${n.id}" ${c.decided?'disabled':''}>${esc(n.nominee)}${n.work?' ('+esc(n.work)+')':''}${n.pid?'':' *'}</button>`).join('')}</div></div>`).join('')}
+ <details style="margin-top:10px"><summary>부문과 후보 넣기</summary><input data-awcat="${e.id}" placeholder="부문, 예: 여우주연상" style="width:100%;margin-top:6px"><textarea data-awnoms="${e.id}" rows="5" style="width:100%;margin-top:6px" placeholder="한 줄에 한 명: 이름, 작품&#10;예: 전도연, 가능한 사랑"></textarea><button data-awput="${e.id}" style="margin-top:6px">후보 넣기</button><div class="i">* 표시는 광장 배우와 연결되지 않은 후보예요. 연결된 후보만 촉이 열려요</div></details></div>`).join(''):'<div class="msg">최근 120일 시상식이 없어요</div>'}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-awev]')){const nm=$('#awN').value.trim(),at=$('#awAt').value;if(!nm||!at){alert('이름과 시각을 넣어 주세요');return}
+  const {error}=await sb.rpc('award_event_put',{nm,nm_ko:$('#awK').value.trim(),at:new Date(at+':00+09:00').toISOString(),k:$('#awKd').value,u:$('#awU').value.trim()||null});if(error){alert(error.message);return}awLoad();return}
+ const p=e.target.closest('[data-awput]');if(p){const id=p.dataset.awput,cat=document.querySelector(`[data-awcat="${id}"]`).value.trim(),rows=document.querySelector(`[data-awnoms="${id}"]`).value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...w]=l.split(/[,，]/);return {nominee:a.trim(),work:w.join(',').trim()}});
+  if(!cat||!rows.length){alert('부문과 후보를 넣어 주세요');return}const {data,error}=await sb.rpc('award_nom_put',{eid:+id,cat,rows});if(error){alert(error.message);return}alert(`후보 ${data.added}명, 광장 배우 연결 ${data.matched}명`);awLoad();return}
+ const w=e.target.closest('[data-awwin]');if(w){if(!confirm(`${w.textContent.replace(/ \*$/,'')} 수상으로 반영할까요? 이 부문 촉이 바로 정산되고 되돌릴 수 없어요`))return;const {error}=await sb.rpc('award_result',{cid:+w.dataset.awwin,nid:+w.dataset.n});if(error){alert(error.message);return}awLoad();return}
+});
+sb.auth.getSession().then(({data:{session}})=>{if(session){exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 </script>
 </body></html>

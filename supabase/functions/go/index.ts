@@ -1,5 +1,5 @@
 // 바깥 링크 이동 + 클릭 기록 Edge Function (JWT 검증 끔: 일반 링크로 열리기 때문. 대신 허용된 주소로만 보냄)
-// GET /functions/v1/go?t=작품id&p=파트너id&k=종류&u=이동할주소&pl=노출자리id&s=브라우저id&pg=페이지
+// GET /functions/v1/go?t=작품id&p=파트너id&k=종류&u=이동할주소&pl=노출자리id&s=브라우저id&pg=페이지(&nr=1이면 기록만)
 // 허용 주소: partners.domains에 등록된 도메인, 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 노출 자리(placements.url)
 // partners.utm이 켜진 곳은 utm_source=dreamcasting 등을 붙여 보냄(제작사, 플랫폼이 우리 유입을 직접 확인할 수 있게)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -41,5 +41,7 @@ Deno.serve(async (req) => {
     body: JSON.stringify({ topic_id: tid || null, partner_id: partner.id, placement_id: pl ? pl.id : null, kind: (q.get("k") || "").slice(0, 20) || null,
       url: raw.slice(0, 500), sid: (q.get("s") || "").slice(0, 40) || null, page: (q.get("pg") || "").slice(0, 40) || null, sponsored: !!(pl && pl.sponsored) }),
   }).catch(() => {});
+  // nr=1: 우리 화면 안에서 재생(유튜브 팝업)한 클릭. 기록만 하고 이동하지 않음
+  if (q.get("nr") === "1") return new Response(null, { status: 204, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
   return new Response(null, { status: 302, headers: { Location: to.toString(), "Cache-Control": "no-store", "Referrer-Policy": "origin" } });
 });

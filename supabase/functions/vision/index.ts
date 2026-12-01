@@ -5,6 +5,7 @@
 // POST {} 팬 포스터, POST { ext: true } 바깥 후보 썸네일, POST { url } 한 장만 판정(저장 없음, 운영자 시험용)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
+const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim(); // 구글이 옛 모델을 새 사용자에게 막으면 비밀값 GEMINI_MODEL로 바꿀 수 있음
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -37,7 +38,7 @@ function parse(t: string) { const m = t.match(/\{[\s\S]*\}/); if (!m) throw new 
 async function ask(prompt: string, url: string) {
   const im = await img(url);
   if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" },
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: im.mt, data: im.data } }, { text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
     const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
     return { ...parse(o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || ""), by: "gemini" };

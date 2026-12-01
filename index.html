@@ -3284,6 +3284,27 @@ html.yt-open{overflow:hidden}
 .rt-cta a,.rt-wait a{height:48px;border-radius:14px;background:#D4FF3A;color:#0A0A0A!important;display:grid;place-items:center;text-decoration:none;font-size:14.5px;font-weight:900}
 .rt-wait{background:#141414;border:1px solid #262626;border-radius:18px;padding:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;justify-items:center;text-align:center}
 .rt-wait .rt-em{overflow:visible;opacity:.55}.rt-wait b,.rt-wait span,.rt-wait a{grid-column:1/-1;justify-self:stretch}.rt-wait b{font-size:15px;margin-top:6px}.rt-wait span{font-size:12.5px;color:#9A9A9A}
+/* 배역 탭 v2 */
+.rt-tab{display:flex;flex-direction:column;gap:14px;color:#F5F3FA}
+.rt-tab .num{font-family:Anton,sans-serif;font-weight:400}
+.rt-fr{display:grid;grid-template-columns:64px repeat(2,minmax(0,1fr));gap:6px;align-items:center}.rt-fr small{font-size:11.5px;color:#9A9A9A}
+.rt-fr button{height:40px;border-radius:10px;border:1px solid #333;background:none;color:#F5F3FA;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.rt-fr button.on{background:#F5F3FA;border-color:#F5F3FA;color:#0A0A0A;font-weight:900}
+.rt-all{border:0;background:none;color:#9A9A9A;font:inherit;font-size:12px;cursor:pointer;padding:6px 0}
+.rt-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rt-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 8px;border-radius:14px;border:1px solid #262626;background:#141414;color:#F5F3FA;font:inherit;cursor:pointer;text-align:center}
+.rt-cell .rt-em{overflow:visible}.rt-cell b{font-size:11px;line-height:1.25}.rt-cell small{font-size:15px;color:#D4FF3A}
+.rt-cell.on{border:2px solid #D4FF3A;background:#1e2410}.rt-cell.z{opacity:.25}
+.rt-sel{display:grid;grid-template-columns:auto 70px minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:#141414;border:1px solid #262626;scroll-margin-top:70px}
+.rt-sel .rt-em{overflow:visible}.rt-sel img{width:70px;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+.rt-sel div{display:flex;flex-direction:column;gap:3px;min-width:0}.rt-sel .num{font-size:12px;letter-spacing:.1em;color:#9A9A9A}.rt-sel b{font:400 21px 'Black Han Sans',sans-serif}.rt-sel p{margin:0;font-size:12px;color:#C9C9C9;line-height:1.45}.rt-sel small{font-size:11.5px;color:#9A9A9A}
+.rr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rr{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#1d1d1d;color:#F5F3FA;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end}
+.rr-ph{position:absolute;inset:0;background:#1d1d1d center 20%/cover no-repeat}.rr-ph.po{background-position:center}.rr-ph.ck-ini{display:grid;place-items:center}.rr-ph.ck-ini b{font:400 44px 'Black Han Sans',sans-serif;color:#444}
+.rr-d,.rr-m{position:absolute;top:8px;z-index:1;font-style:normal;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:800}.rr-d{right:8px;background:rgba(0,0,0,.65)}.rr-m{left:8px;background:#D4FF3A;color:#0A0A0A}
+.rr-b{position:relative;z-index:1;padding:34px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.92));display:flex;flex-direction:column;gap:1px}
+.rr-b small{font-size:11px;color:#C9C9C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rr-b b{font-size:15px;line-height:1.3}.rr-b i{font-style:normal;font-size:12px;color:#D4FF3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-help{background:#141414;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#C9C9C9}.rt-help summary{cursor:pointer;font-weight:800;color:#F5F3FA}.rt-help p{margin:8px 0 0;line-height:1.6}
+.hb-rlc .tg.rt{background:#D4FF3A;color:#0A0A0A}
 
 </style>
 </head>
@@ -7485,6 +7506,41 @@ function rtPaint(){const box=$('#acHub');if(!box||curView()!=='actors')return;co
  if(mine)mine.insertAdjacentHTML('afterend',html);else{const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',html)}}
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);rtPaint()}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtpick"]');if(!b)return;e.preventDefault();RTA.cur=+b.dataset.id;track&&track('rt_pick',{m:{pid:RTA.cur}});rtPaint()});
+/* ---------- 배역 탭 v2(12/1): 배역 유형 16. 4축 필터, 유형 지도(엠블럼), 고른 유형의 대표 배역 포스터, 배역은 1위 배우 사진 카드 ---------- */
+const RTREP={WLMG:['슬기로운 의사생활','이익준','zy0FJYPsKkfOrZG5r5lFtTIx1up'],WLMA:['캐치 미 이프 유 캔','프랭크 애버그네일','1q4rV06m6PginBB4nAgYcG48Oik'],WLPG:['캡틴 아메리카','스티브 로저스','b1bdTrFrKq487IscyRI5LH7cv17'],WLPA:['탑건: 매버릭','매버릭','jeqXUwNilvNqNXqAHsdwm5pEfae'],
+ WDMG:['나의 아저씨','박동훈','aPjpO3UBZ8v4rmj1RmMS1CkypDq'],WDMA:['이태원 클라쓰','박새로이','2tTMci6Hq99gkagpYe19RulNXRr'],WDPG:['부산행','상화','6XvEZVBFFjybvb1yQd1qfOC6F2S'],WDPA:['오징어 게임','성기훈','yACIAqAkSLkX4coHafpyLWAtQjw'],
+ CLMG:['아이언맨','토니 스타크','ziReGUV3xURsWmcmsn2GOunPc0L'],CLMA:['셜록','셜록 홈즈','7eR5mEjNqAWaznTdYfb8JfVpUPp'],CLPG:['터미네이터 2','T-800','nDVUiEqoeXaDQuM81KkUVNviYIm'],CLPA:['슬램덩크','서태웅','jabve6ukmlej2TQu2Q7DOm01DUk'],
+ CDMG:['다크 나이트','배트맨','xQPgyZOBhaz1GdCQIPf5A5VeFzO'],CDMA:['올드보이','이우진','xpa9ybm6tYGna5LseqSXvKpSSJn'],CDPG:['아저씨','차태식','14QbjXp8m3LN9l1U4SoBWy441kr'],CDPA:['노인을 위한 나라는 없다','안톤 시거','2SU078qZf8ZTNfl6XlqgYiQohhG']};
+const RTDESC={WLMG:'밝고 다정한 머리로 곁의 사람을 지키는 인물',WLMA:'웃는 얼굴로 판을 읽고 원하는 것을 챙기는 인물',WLPG:'계산 없이 몸부터 나가 지켜 주는 인물',WLPA:'뜨겁게 부딪혀 정상까지 올라가는 인물',
+ WDMG:'상처를 품고도 남을 먼저 돌보는 인물',WDMA:'다정한 얼굴 아래 오래 품은 상처로 판을 짜는 인물',WDPG:'자신을 깎아 누군가의 방패가 되는 인물',WDPA:'벼랑 끝에서 살아남으려 몸으로 버티는 인물',
+ CLMG:'차갑게 굴어도 결국 머리로 사람을 지키는 인물',CLMA:'감정 없이 수를 읽고 이기러 드는 인물',CLPG:'말없이 몸으로 지켜 주는 인물',CLPA:'최고가 되려는 자신감이 넘치는 인물',
+ CDMG:'어둠 속에서 혼자 지켜보며 지키는 인물',CDMA:'차갑게 뒤에서 모든 판을 설계하는 인물',CDPG:'상처투성이로 홀로 싸우며 지키는 인물',CDPA:'어둠이 폭주해 거침없이 부수는 인물'};
+const RTAX=[['온도','W','다정','C','냉정'],['빛','L','밝음','D','그늘'],['무기','M','머리','P','몸'],['향하는 곳','G','지킨다','A','쥔다']];
+const RTF={f:[null,null,null,null]};
+function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632'):'',dk=r.stage==='dream'||r.stage==='rumor';
+ const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
+ return `<a class="rr" href="#${esc(r.tid)}" ${dk?`data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types"`:''}>${img}${r.closes_at?`<em class="rr-d">${esc(rcLeft(r.closes_at))}</em>`:''}${r.mine?'<em class="rr-m">내 표</em>':''}
+ <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(String(r.ch||'').replace(/\s*\(.*\)$/,''))} 역</b><i>${t?`지금 1위 ${esc(dispName(t.name).replace(/\s*\(.*\)$/,''))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
+rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},sel=RC.tag&&/^[WC][LD][MP][GA]$/.test(RC.tag)?RC.tag:null,f=RTF.f;
+ const hit=c=>f.every((v,i)=>!v||c[i]===v);const codes=Object.keys(RT16);
+ const axes=RTAX.map(([l,a,al,b,bl],i)=>`<div class="rt-fr"><small>${l}</small><button class="${f[i]===a?'on':''}" data-act="rtf" data-i="${i}" data-v="${a}">${al}</button><button class="${f[i]===b?'on':''}" data-act="rtf" data-i="${i}" data-v="${b}">${bl}</button></div>`).join('');
+ const map=codes.map(c=>`<button class="rt-cell${sel===c?' on':''}${hit(c)?'':' z'}" data-act="rctag" data-t="${c}" aria-pressed="${sel===c}">${rtEmb(c,48)}<b>${RT16[c]}</b><small class="num">${tc[c]||0}</small></button>`).join('');
+ const shown=codes.filter(hit),list=sel?RC.data[sel]:null;
+ let roles='';
+ if(sel){const rep=RTREP[sel];roles=`<section class="rt-sel" id="rtSel">${rtEmb(sel,88)}<img src="https://image.tmdb.org/t/p/w342/${rep[2]}.jpg" alt="${esc(rep[0])} 포스터" loading="lazy"><div><span class="num">${sel.split('').join(' ')}</span><b>${RT16[sel]}</b><p>${RTDESC[sel]}</p><small>대표 배역 《${esc(rep[0])}》 ${esc(rep[1])}</small></div></section>
+  <div class="rt-st"><b>${RT16[sel]} 배역 ${tc[sel]||0}개</b><button class="rt-all" data-act="rctag" data-t="">전체 유형</button></div>
+  <div class="rr-grid">${list?((list.roles||[]).map(rtCard).join('')||'<p class="hb-e">이 유형으로 열린 배역이 지금은 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
+ else{const L=((all&&all.roles)||[]).filter(r=>r.rtype&&hit(r.rtype));roles=`<div class="rt-st"><b>${f.some(Boolean)?`고른 축에 맞는 배역 ${L.length}개`:'지금 캐스팅 중인 배역'}</b><small>마감 가까운 순</small></div><div class="rr-grid">${all?(L.slice(0,40).map(rtCard).join('')||'<p class="hb-e">맞는 배역이 없어요. 축을 하나 풀어 보세요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
+ box.innerHTML=`<div class="rt-tab"><div class="ac-hd"><h2>배역</h2><p>16가지 인물 유형으로 지금 캐스팅 중인 배역을 찾아요. 내 판타지에 맞는 유형을 골라 보세요</p></div>
+ <section class="rt-box"><div class="rt-st"><b>네 가지 축으로 고르기</b>${f.some(Boolean)?'<button class="rt-all" data-act="rtf" data-i="-1">축 풀기</button>':''}</div>${axes}</section>
+ <div class="rt-st"><b>유형 지도</b><small>${shown.length}개 유형, 숫자는 열린 배역 수</small></div><div class="rt-map">${map}</div>${roles}
+ <details class="rt-help"><summary>유형은 어떻게 읽어요?</summary><p>원은 다정, 사각은 냉정. 꽉 찬 면은 밝음, 반만 찬 일식 모양은 그늘. 라임 삼각은 머리, 라임 막대는 몸. 라임 조각이 안에 품기면 지킨다, 밖으로 솟으면 쥔다. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p></details></div>`;
+ if(!all)rcLoad(null);if(sel&&!list)rcLoad(sel)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtf"]');if(!b)return;e.preventDefault();const i=+b.dataset.i;if(i<0)RTF.f=[null,null,null,null];else RTF.f[i]=RTF.f[i]===b.dataset.v?null:b.dataset.v;
+ if(RC.tag&&/^[WC]/.test(RC.tag)&&!RTF.f.every((v,k)=>!v||RC.tag[k]===v))RC.tag=null;track&&track('rt_filter',{m:{f:RTF.f.join('')}});rcRender()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"][data-t^="W"],[data-act="rctag"][data-t^="C"]');if(!b||!/^[WC][LD][MP][GA]$/.test(b.dataset.t))return;setTimeout(()=>{const s=$('#rtSel');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+/* 광장 배역 칸: 옛 태그 대신 유형 이름 */
+(function(){const f=hbRoleCard;hbRoleCard=function(r){const h=f(r);if(!r.rtype)return h;return h.replace(/<i class="tg">[^<]*<\/i>/,'').replace('<span><small>',`<i class="tg rt">${RT16[r.rtype]}</i><span><small>`)}})();
 
 }
 </script>

@@ -1,8 +1,8 @@
 // 바깥 화제 후보 판정 규칙(12/1 David 피드백). 설명: docs/watch-rules.md, 판정 예시: watch_label 테이블
 // 남기는 것: 실제 배우가 나오는 콘텐츠로 작품과 이어지는 것
-//   edit(실제 배우 연기 편집으로 그 작품 느낌), fan_cast(작품 인물을 실제 배우와 맞춰 보기), rumor(실사화 촬영, 캐스팅 루머),
+//   fan_cast(작품 인물을 실제 배우와 맞춰 보기), rumor(실사화 촬영, 캐스팅 루머),
 //   synchro(원작과 실사 비교, 싱크로 품평), roundup(여러 작품 소개 영상은 그 작품 구간으로)
-// 거르는 것: 그래픽 패치, 게임 플레이와 방송, 캐릭터 꾸미기, 밈, 배우 없는 AI 실사화와 팬메이드 컨셉 예고편,
+// 거르는 것: 배우 연기 편집 영상(12/1 결정, 무단 업로드 우려), 그래픽 패치, 게임 플레이와 방송, 캐릭터 꾸미기, 밈, 배우 없는 AI 실사화와 팬메이드 컨셉 예고편,
 //   해설 위주 긴 영상, 저화질, 작품과 관련 없는 배우 영상, 다른 작품 영상
 export type Meta = { id: string; title: string; ch?: string; cat?: string; tags?: string[]; desc?: string; dur?: string; def?: string; views?: string | number };
 export type Topic = { id: string; title: string; wt: string };
@@ -109,7 +109,8 @@ export function judge(m: Meta, topic: Topic, topics: Topic[], names: Names, extr
   if (R.rumor.test(all) && R.live.test(all)) return [{ keep: true, kind: "rumor", tid: tp.id, actors }];
   if (d > 5 * 60 && R.talk.test(all)) return no("해설, 리뷰 위주 영상");
   if (actors.length && R.fancast.test(all)) return [{ keep: true, kind: "fan_cast", tid: tp.id, actors }];
-  if (actors.length && R.edit.test(all) && ["1", "24", "17", "23"].includes(cat)) return [{ keep: true, kind: "edit", tid: tp.id, actors }];
+  // 12/1 David 결정: 배우 연기 편집 영상은 원 영상 무단 업로드일 수 있어 받지 않음
+  if (actors.length && R.edit.test(all) && ["1", "24", "17", "23"].includes(cat)) return no("배우 연기 편집 영상(받지 않음)");
   if (cat === "20") return no(actors.length ? "게임 플레이(배우 이름만 언급)" : "게임 플레이, 실제 배우 없음");
   return no(actors.length ? "배우는 나오지만 작품과 이어지는 장면이 아님" : "실제 배우가 나오지 않음");
 }

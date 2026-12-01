@@ -911,3 +911,9 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 /* 배우 페이지 물망 카드: 다른 목록용 3칸 격자가 덮어써 설명이 한 단어씩 세로로 쌓이던 문제 */
 .pg.actor .race{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}
 .pg.actor .race .row2{display:flex;flex-wrap:wrap;gap:8px}.pg.actor .race .row2 .b{flex:1 1 140px}
+
+/* 물망 카드 작품 포스터 (12/1) */
+.pg.actor .race .race-h{display:flex;gap:12px;align-items:center}
+.pg.actor .race .race-po{flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer;display:block}
+.pg.actor .race .race-po img{display:block;width:56px;height:84px;object-fit:cover;border-radius:8px;background:#222}
+.pg.actor .race .race-h>div{min-width:0}

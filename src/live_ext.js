@@ -69,7 +69,10 @@ async function renderActor(){const pid=PAGE.pid;
  const photo=hiRes((prof&&prof.photo)||IMG['p:'+name]||'');
  const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
  const lead=open.filter(r=>r.rank===1&&r.votes>0).length;
- const raceCard=r=>{const pct=r.total?r.votes/r.total:0;return `<div class="race${r.rank===1&&r.votes>0?' lead':''}"><div><a href="#${esc(r.topic_id)}"><b>${esc(r.title)}</b></a> <span class="sub">${esc(r.ch)} 역</span></div>
+ const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
+  /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */
+  const pimg=po?(tw?`<button class="race-po" data-act="wk-open" data-m="${tw.kind==='영화'?'movie':'tv'}" data-id="${+tw.tmdb_id}" aria-label="${esc(r.title)} 작품 정보"><img src="${esc(po)}" alt="" loading="lazy"></button>`:`<a class="race-po" href="#${esc(r.topic_id)}"><img src="${esc(po)}" alt="" loading="lazy"></a>`):'';
+  return `<div class="race${r.rank===1&&r.votes>0?' lead':''}"><div class="race-h">${pimg}<div><a href="#${esc(r.topic_id)}"><b>${esc(r.title)}</b></a> <span class="sub">${esc(r.ch)} 역</span></div></div>
   <div class="rk2"><b class="num">${r.votes>0||r.rank===1?r.rank:'-'}위</b><span class="sub">/ 후보 ${r.field}명</span></div>
   <div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${fmt(r.votes)}표${r.total?`, ${(pct*100).toFixed(0)}%`:''}</b></div>
   <p class="sub">${r.rank===1&&r.votes>0?(r.gap===0&&r.top===r.votes?'지금 1위예요. 자리를 지켜 주세요':'지금 1위예요'):`1위까지 ${fmt(r.gap+1)}표`}${r.open?`, 마감 D-${Math.max(0,Math.ceil((new Date(r.closes_at)-new Date())/864e5))}`:''}</p>

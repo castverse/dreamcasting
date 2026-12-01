@@ -35,10 +35,15 @@ setInterval(()=>{document.querySelectorAll('[data-snleft]').forEach(el=>{el.text
 async function snPast(n){if(SEASON_PAST[n])return SEASON_PAST[n];const [topics,me,board]=await Promise.all([rpc('season_topics',{n}),rpc('season_me',{n}),rpc('season_board',{n,lim:10})]);
  const names=[];for(const t of topics||[])for(const r of t.roles||[]){if(r.mine)names.push(r.mine.name);if(r.win)names.push(r.win.name)}await loadNames(names).catch(()=>{});
  const s={no:n,phase:'result',topics:topics||[],me:me||{},board:board||[]};SEASON_PAST[n]=s;return s}
+/* 12/1 배역 카드를 큰 인물 카드로(투표 카드처럼): 사진 3:4, 아래쪽 그라데이션 위에 배역과 내 픽 */
 function snRole(r,shown,open){const nm=String(r.ch||'').replace(/\s*\(.*\)$/,''),mine=r.mine,win=r.win,hit=shown&&mine&&win&&mine.cid===win.cid;
- return `<li class="sn-r${hit?' hit':shown&&mine?' miss':''}"><b class="ch">${esc(nm)} 역</b>
- <span class="who">${mine?`${vsFace(mine.name)}<span><small>내 픽</small><b>${esc(dispName(mine.name).replace(/\s*\(.*\)$/,''))}</b></span>`:`<span><small>내 픽</small><b class="z">${open?'아직 안 골랐어요':'고르지 않았어요'}</b></span>`}</span>
- ${shown?(win?`<span class="who"><span class="mk" aria-label="${hit?'적중':'빗나감'}">${hit?'적중':mine?'빗나감':''}</span>${vsFace(win.name)}<span><small>광장 1위 ${+win.share||0}%</small><b>${esc(dispName(win.name).replace(/\s*\(.*\)$/,''))}</b></span></span>`:'<span class="who"><small>표가 없어요</small></span>'):`<span class="who"><small>금요일 발표</small></span>`}</li>`}
+ const nmOf=n=>esc(dispName(n).replace(/\s*\(.*\)$/,'')),ph=n=>{const u=IMG['p:'+n];return u?(typeof hiRes==='function'?hiRes(u):u):''};
+ const u=mine?ph(mine.name):'',badge=shown?(win?(hit?'<em class="sn-bd hit">적중</em>':mine?'<em class="sn-bd miss">빗나감</em>':''):''):'<em class="sn-bd">금요일 발표</em>';
+ return `<li class="sn-r sn-card${hit?' hit':shown&&mine?' miss':''}${mine?'':' empty'}">
+ <div class="sn-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<span class="sn-in">${mine?esc((dispName(mine.name)||'?')[0]):'?'}</span>`}
+  <span class="sn-ch">${esc(nm)} 역</span>${badge}
+  <div class="sn-nm"><small>내 픽</small><b>${mine?nmOf(mine.name):(open?'아직 안 골랐어요':'고르지 않았어요')}</b></div></div>
+ ${shown?(win?`<div class="sn-win">${vsFace(win.name)}<span><small>광장 1위 ${+win.share||0}%</small><b>${nmOf(win.name)}</b></span></div>`:'<div class="sn-win"><small>표가 없어요</small></div>'):''}</li>`}
 async function snRender(n){const box=$('#snView');if(!box)return;box.innerHTML='<p class="hb-e">시즌을 불러오는 중</p>';
  let s;try{const cur=await seasonLoad(true);s=!n||(cur&&n===cur.no)?cur:await snPast(n)}catch(e){s=null}
  if(curView()!=='season')return;if(!s){box.innerHTML='<p class="hb-e">시즌 정보를 불러오지 못했어요</p>';return}

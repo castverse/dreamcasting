@@ -1,0 +1,55 @@
+/* 4단계 화면: 제안판, 주간 리포트 */
+.s6view{display:none;margin:8px 0 0}
+body[data-view=props] #ppView,body[data-view=report] #rpView{display:block}
+body[data-view=props] .desk,body[data-view=props] #tabs,body[data-view=props] #shelf,body[data-view=report] .desk,body[data-view=report] #tabs,body[data-view=report] #shelf{display:none!important}
+.pp-f{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.pp-f input,.pp-f select{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box;width:100%}
+.pp-r{display:grid;grid-template-columns:auto 1fr;gap:8px}.pp-r select{width:auto}
+.pp-f .b{justify-content:center}.pp-f .fl-note{margin:0}
+.pp-tabs{display:flex;gap:6px;margin:0 0 6px}
+.pp-tabs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:13px}
+.pp-tabs button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.pp-ls{list-style:none;margin:0;padding:0}
+.pp{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pp:first-child{border-top:0}
+.pp.acc .pp-t b{color:var(--hi)}
+.pp-lk{flex:none;width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;cursor:pointer}
+.pp-lk b{font-size:16px;line-height:1.1}.pp-lk small{font-size:10.5px;color:var(--mute)}
+.pp-lk.on{border-color:var(--hi);color:var(--hi)}.pp-lk.on small{color:var(--hi)}
+.pp-t{flex:1;min-width:0;display:flex;flex-direction:column}.pp-t b{font-size:14.5px}.pp-t small{font-size:12px;color:var(--mute)}
+.pp-n{font-size:13px;margin-top:4px;color:var(--ink);overflow-wrap:anywhere}
+.pp .b{flex:none;min-height:34px}
+.pp-rp{flex:none;background:none;border:0;color:var(--mute);font:inherit;font-size:12px;min-height:34px;padding:0 4px;cursor:pointer}
+.pp-ls.mini .pp-n{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.rp-sum{grid-template-columns:repeat(4,1fr)}.rp-sum b{font-size:18px}
+.rp-s{padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+.rp-s small{font-size:12px;color:var(--mute)}.rp-s h3{font-size:16px;margin:4px 0 6px}.rp-s p{margin:0 0 8px;font-size:14px}.rp-s p b{color:var(--hi)}
+.rp-s a{font-size:12.5px;color:var(--mute)}
+.rp-rl{list-style:none;margin:0;padding:0}
+.rp-rl a{display:grid;grid-template-columns:1fr 64px 38px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.rp-rl li:first-child a{border-top:0}
+.rp-rl a>span:first-child{display:flex;flex-direction:column;min-width:0}.rp-rl small{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-b{height:6px;border-radius:3px;background:var(--panel);overflow:hidden}.rp-b i{display:block;height:100%;background:var(--hi)}
+.rp-rl em{font-style:normal;font-size:12.5px;text-align:right}
+.rp-nav{display:flex;flex-direction:column}
+/* 변신 지수 */
+.tf-c{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px}
+.tf-c header{display:flex;justify-content:space-between;align-items:baseline}.tf-c header small{font-size:12px;color:var(--mute)}
+.tf-c header b{font-size:24px;color:var(--hi)}.tf-c header b i{font-style:normal;font-size:13px;margin-left:2px}
+.tf-b{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;margin:6px 0 10px}.tf-b i{display:block;height:100%;background:var(--hi)}
+.tf-c p{margin:0;font-size:13.5px;line-height:1.55}.tf-c p b{color:var(--hi)}
+/* 토론 입장 막대 */
+.st-bar{margin:8px 0 4px}
+.st-bar>span{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;background:var(--panel)}
+.st-bar>span i{display:block}.st-bar>span .s0{background:var(--hi)}.st-bar>span .s1{background:var(--mute)}.st-bar>span .s2{background:var(--mute);opacity:.5}.st-bar>span .sx{background:var(--line)}
+.st-bar .st-lg{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px;font-size:11.5px;color:var(--mute)}
+.st-bar .st-lg span{background:none;padding:0;color:var(--mute)}.st-bar .st-lg span.s0{color:var(--hi)}
+/* 촉 순위표 팔로우 */
+.s6rw{display:flex;align-items:center;gap:8px;border-top:1px solid #1A1A1A}
+.s6rw .c2rr{flex:1;min-width:0;border-top:0}.s6rw .b{flex:none;min-height:34px}
+/* 판타지 리그 배지 */
+.fl-hon{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.fl-hon span{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.fl-hon span.win{border-color:var(--hi);color:var(--hi)}.fl-hon small{font-size:11.5px;color:var(--mute)}
+.st-bar>b{display:block;font-size:12px;margin-bottom:5px}
+#tFeed .st-bar{padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+#tfPick{flex:1;min-width:0}

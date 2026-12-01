@@ -2,6 +2,7 @@
 // action=credits : TMDB 출연 기록을 work, credit에 적재(원본은 raw_fetch). 아직 안 한 인물부터, 30일 지난 인물 재적재
 // action=remakes : 위키데이터 "기반 작품(P144)" 관계로 한국, 미국, 중국, 대만, 홍콩 사이 리메이크 쌍을 찾아 adaptation, 배역 연결, 캐스팅 결과, 평점 적재
 // action=signals : 현재 후보 세트 인물의 뉴스 언급 건수(매시간), TMDB 인기와 위키백과 조회수(하루 1회, daily=true)
+//   { limit, offset } 으로 인물을 나눠 부름, { news:false } 는 뉴스 건수 없이 일일 지표만
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -157,13 +158,15 @@ async function remakes(limit: number, manual?: Pair[]) {
 const dec = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").trim();
 async function newsCount(name: string) {
   try {
-    const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(`"${name}" when:1d`)}&hl=ko&gl=KR&ceid=KR:ko`, { headers: { "User-Agent": "Mozilla/5.0 dreamcasting" } });
+    const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(`"${name}" when:1d`)}&hl=ko&gl=KR&ceid=KR:ko`, { headers: { "User-Agent": "Mozilla/5.0 dreamcasting" }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const x = await r.text();
     return [...x.matchAll(/<title>([\s\S]*?)<\/title>/g)].slice(1).filter((m) => dec(m[1]).includes(name)).length;
   } catch { return null; }
 }
-async function signals(daily: boolean, limit: number) {
+async function signals(daily: boolean, limit: number, offset = 0, news = true) {
+  // 실행 시간 한도(150초) 전에 멈추고 모은 것까지 저장
+  const t0 = Date.now(), late = () => Date.now() - t0 > 110000;
   const cs = await (await rest("candidates?select=person_id,pool_id&in_set=is.true&limit=2000")).json();
   const ids = new Set<number>(), pools: number[] = [];
   for (const c of Array.isArray(cs) ? cs : []) { if (c.person_id) ids.add(c.person_id); else if (c.pool_id) pools.push(c.pool_id); }
@@ -172,24 +175,32 @@ async function signals(daily: boolean, limit: number) {
   const hour = new Date(); hour.setMinutes(0, 0, 0);
   const at = hour.toISOString();
   const rows: Record<string, unknown>[] = [];
-  for (const p of (ppl as { id: number; name: string; tmdb_id: number | null; qid: string | null }[]).slice(0, limit)) {
-    const n = await newsCount(p.name);
-    if (n != null) rows.push({ person_id: p.id, source: "google_news", metric: "news_mentions_1d", at, value: n });
-    await sleep(150);
+  // 12/1: 인물이 늘어 한 번에 400명을 돌면 워커 한도(546)에 걸려 offset으로 나눠 부름. news=false면 뉴스 건수는 건너뜀(일일 TMDB, 위키 전용)
+  // 한 명씩 차례로 부르면 실행 시간 한도를 넘어(546) 8명씩 동시에 부름
+  const nq = news ? (ppl as { id: number; name: string; tmdb_id: number | null; qid: string | null }[]).slice(offset, offset + limit) : [];
+  for (let i = 0; i < nq.length && !late(); i += 8) {
+    const part8 = nq.slice(i, i + 8);
+    const ns = await Promise.all(part8.map((p) => newsCount(p.name)));
+    part8.forEach((p, k) => { if (ns[k] != null) rows.push({ person_id: p.id, source: "google_news", metric: "news_mentions_1d", at, value: ns[k] }); });
+    await sleep(200);
   }
   if (daily) {
     const day = new Date().toISOString().slice(0, 10) + "T00:00:00Z";
     const top = await (await rest("people?select=id,tmdb_id,qid,name&tmdb_id=not.is.null&order=pop.desc.nullslast&limit=500")).json();
     const all = new Map<number, { id: number; tmdb_id: number | null; qid: string | null; name: string }>();
     for (const p of [...(ppl as []), ...(Array.isArray(top) ? top : [])] as { id: number; tmdb_id: number | null; qid: string | null; name: string }[]) all.set(p.id, p);
-    for (const p of all.values()) {
-      if (!p.tmdb_id) continue;
-      const d = await tm(`/person/${p.tmdb_id}`);
-      if (d?.popularity != null) { rows.push({ person_id: p.id, source: "tmdb", metric: "tmdb_pop", at: day, value: d.popularity }); await rest(`people?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ pop: d.popularity }) }); }
+    // news=false(일일 전용 호출)면 offset, limit로 인물을 나눠 처리
+    const part = news ? [...all.values()] : [...all.values()].slice(offset, offset + limit);
+    const tq = part.filter((p) => p.tmdb_id);
+    for (let i = 0; i < tq.length && !late(); i += 8) {
+      await Promise.all(tq.slice(i, i + 8).map(async (p) => {
+        const d = await tm(`/person/${p.tmdb_id}`);
+        if (d?.popularity != null) { rows.push({ person_id: p.id, source: "tmdb", metric: "tmdb_pop", at: day, value: d.popularity }); await rest(`people?id=eq.${p.id}`, { method: "PATCH", body: JSON.stringify({ pop: d.popularity }) }); }
+      }));
     }
     // 위키백과 조회수(어제 하루). 위키데이터에서 한국어 문서 제목을 찾음
-    const withQ = [...all.values()].filter((p) => p.qid && ids.has(p.id)).slice(0, 300);
-    for (let i = 0; i < withQ.length; i += 50) {
+    const withQ = part.filter((p) => p.qid && ids.has(p.id)).slice(0, 300);
+    for (let i = 0; i < withQ.length && !late(); i += 50) {
       const chunk = withQ.slice(i, i + 50);
       const wd = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=kowiki|enwiki&ids=${chunk.map((p) => p.qid).join("|")}`, { headers: { "User-Agent": "dreamcasting/1.0" } })).json();
       for (const p of chunk) {
@@ -203,7 +214,7 @@ async function signals(daily: boolean, limit: number) {
     }
   }
   for (let i = 0; i < rows.length; i += 500) await up("signal", rows.slice(i, i + 500), "person_id,source,metric,at");
-  return { people: ids.size, rows: rows.length };
+  return { people: ids.size, rows: rows.length, cut: late() };
 }
 
 Deno.serve(async (req) => {
@@ -219,7 +230,7 @@ Deno.serve(async (req) => {
       if (!b.s?.id || !d.id || !b.url) throw new Error("s.id, d.id(또는 d.query), url이 필요해요");
       b.action = "pair_run"; b.pairs = [{ srcQ: "", dstQ: "", s: b.s, d: { media: d.media || "movie", id: d.id }, dir: b.dir || "", url: b.url, src: "manual" }];
     }
-    const out = b.action === "pair_run" ? await remakes(1, b.pairs) : b.action === "remakes" ? await remakes(b.limit || 20) : b.action === "signals" ? await signals(!!b.daily, b.limit || 400) : await credits(b.limit || 25);
+    const out = b.action === "pair_run" ? await remakes(1, b.pairs) : b.action === "remakes" ? await remakes(b.limit || 20) : b.action === "signals" ? await signals(!!b.daily, b.limit || 400, b.offset || 0, b.news !== false) : await credits(b.limit || 25);
     if (jid) await rest(`job_run?id=eq.${jid}`, { method: "PATCH", body: JSON.stringify({ status: "ok", finished_at: new Date().toISOString(), counts: out }) });
     return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });
   } catch (e) {

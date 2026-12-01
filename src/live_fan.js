@@ -13,11 +13,47 @@ function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[];
  </div>
  ${fans.length?`<div class="fz-fans"><small>이번 달 ${esc(name)} 응원 왕</small>${fans.map((f,i)=>`<a href="#u/${encodeURIComponent(f.nick)}"><span class="fz-rk">${i+1}</span>${esc(f.nick)}<em>${f.n}일</em></a>`).join('')}</div>`:`<p class="dl" style="margin:8px 0 0">아직 이번 달 응원 기록이 없어요. 첫 응원 왕이 되어 보세요.</p>`}
  </section>`}
-function dreamRoles(pid,name){const L=(PAGE.fan&&PAGE.fan.dream)||[];if(!L.length)return '';
- return `<section id="dream"><div class="sh"><h2>${esc(name)} 님, 이 배역은 어때요?</h2><span class="sub">투표 중인데 아직 후보가 아닌 배역</span></div>
- <div class="dream">${L.map(r=>`<article class="dr"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><div class="dr-t"><small>${esc(r.title)}</small><b>${esc(r.ch)} 역</b><span>${r.orig?`원작 ${esc(r.orig)}, `:''}후보 ${r.cands}명</span></div>
-  <div class="dr-a"><button class="b sm buy" data-act="dream-add" data-rid="${r.rid}" data-nm="${esc(name)}">후보로 올리기</button><a class="b sm" href="#${esc(r.tid)}">보러 가기</a></div></article>`).join('')}</div>
- <p class="dl">후보로 올리면 내 한 표가 함께 들어가요. 배역 성별과 국적권이 맞는 작품만 골라 보여 드려요.</p></section>`}
+/* ===== 12/1 "OO 님, 이 배역 어때요?": 투표 중(이미 후보) / 맞춤 추천(배우의 결과 겹치는 배역) =====
+   설계: 프로젝트 문서 dreamcasting/actor-to-role-board-design.md (2단계에서 팬 추천 탭 추가) */
+function dreamPick(){const L=(PAGE.fan&&PAGE.fan.dream)||[],fit=L.filter(r=>(r.why||[]).length);return {list:fit.length?fit:L,fallback:!fit.length}}
+function dreamRoles(pid,name){const {list,fallback}=dreamPick();if(!list.length)return `<p class="empty3">지금 ${esc(name)} 님에게 추천할 만한, 투표 중인 배역이 없어요</p>`;
+ return `${fallback?`<p class="dl" style="margin:0 0 8px">아직 ${esc(name)} 님의 결을 알 만한 기록이 적어서, 성별과 국적권이 맞는 배역을 마감 순으로 보여 드려요</p>`:''}
+ <div class="dream">${list.map(r=>`<article class="dr"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><div class="dr-t"><small>${esc(r.title)}</small><b>${esc(String(r.ch||'').replace(/\s*\(.*\)$/,''))} 역</b><span>${r.orig?`원작 ${esc(r.orig)}, `:''}후보 ${r.cands}명</span>
+  ${(r.why||[]).length?`<div class="dr-why"><em>어울리는 이유</em>${r.why.slice(0,3).map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</div>`:''}</div>
+  <div class="dr-a"><button class="b sm buy" data-act="dream-add" data-rid="${r.rid}" data-nm="${esc(name)}">후보로 올리기</button><a class="b sm" href="#${esc(r.tid)}">배역 보기</a></div></article>`).join('')}</div>
+ <p class="dl">후보로 올리면 내 한 표가 함께 들어가요. 어울리는 이유는 ${esc(name)} 님이 후보로 표를 받은 배역과 실제로 연기한 배역의 유형에서 찾아요.</p>`}
+function roleHub(pid,name,open,done,raceCard,cast){const F=PAGE.fan||{},pt=F.ptags||[],nd=dreamPick().list.length,k0=open.length?'race':'fit';
+ return `<section id="dream" class="rh"><div class="sh"><h2>${esc(name)} 님, 이 배역 어때요?</h2><span class="sub">어울리는 배역을 찾고 표를 모아요</span></div>
+ ${pt.length?`<p class="rh-dna"><small>${esc(name)} 님의 결</small>${pt.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</p>`:''}
+ <nav class="rh-tabs" role="tablist"><button role="tab" data-act="rhtab" data-k="race" class="${k0==='race'?'on':''}">투표 중 <b>${open.length}</b></button><button role="tab" data-act="rhtab" data-k="fit" class="${k0==='fit'?'on':''}">맞춤 추천 <b>${nd}</b></button></nav>
+ <div class="rh-p${k0==='race'?' on':''}" data-k="race"><div class="races">${open.map(raceCard).join('')||`<p class="empty3">아직 투표가 열린 배역 후보가 아니에요. 맞춤 추천에서 ${esc(name)} 님을 후보로 올려 보세요.</p>`}</div>
+  ${done.length?`<details class="talk"><summary>지난 레이스 ${done.length}개</summary><div class="races">${done.map(raceCard).join('')}</div></details>`:''}
+  ${cast.length?`<p class="sub" style="margin-top:8px">광장에서 확정된 캐스팅: ${cast.map(c=>`<a href="#${esc(c.topic_id)}">${esc(c.title)} ${esc(c.ch)}</a>`).join(', ')}</p>`:''}</div>
+ <div class="rh-p${k0==='fit'?' on':''}" data-k="fit">${dreamRoles(pid,name)}</div></section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rhtab"]');if(!b)return;e.preventDefault();const box=b.closest('.rh');
+ box.querySelectorAll('.rh-tabs button').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll('.rh-p').forEach(p=>p.classList.toggle('on',p.dataset.k===b.dataset.k));try{track('actor_rh_tab',{m:{k:b.dataset.k}})}catch(x){}});
+
+/* ===== 팬 토론: 대댓글 1단계, 배역 붙이기, 공감순과 최신순 ===== */
+const FT={sort:'hot',f:'all',open:new Set(),posts:[]};
+function fanTalkHTML(pid,name){const P=FT.posts,roots=P.filter(x=>!x.parent_id),kids={};P.filter(x=>x.parent_id).forEach(x=>(kids[x.parent_id]=kids[x.parent_id]||[]).push(x));
+ let L=roots.filter(x=>FT.f==='all'||(FT.f==='role'?!!x.role_id:!x.role_id));
+ L=L.slice().sort(FT.sort==='new'?(a,b)=>new Date(b.created_at)-new Date(a.created_at):(a,b)=>(b.likes+(kids[b.id]||[]).length)-(a.likes+(kids[a.id]||[]).length)||new Date(b.created_at)-new Date(a.created_at));
+ const opts=PAGE.roleOpts||[];
+ const item=(x,reply)=>`<li class="${reply?'re':''}"><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>
+  ${x.role_id&&x.role_ch?`<a class="ft-role" href="#${esc(x.role_tid)}">《${esc(x.role_title||'')}》 ${esc(String(x.role_ch).replace(/\s*\(.*\)$/,''))} 역</a>`:''}
+  <p>${esc(x.body)}</p><div class="ft-a"><button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button>${reply?'':`<button class="lk" data-act="ftre" data-id="${x.id}">답글${(kids[x.id]||[]).length?` ${(kids[x.id]||[]).length}`:''}</button>`}</div>
+  ${reply?'':`${(kids[x.id]||[]).length&&FT.open.has(x.id)?`<ul class="cm ft-kids">${kids[x.id].slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(k=>item(k,true)).join('')}</ul>`:''}
+  ${FT.open.has(x.id)?`<div class="talkf ft-rf"><input type="text" id="fr${x.id}" maxlength="280" placeholder="답글 쓰기"><button class="b sm" data-act="fanreply" data-pid="${pid}" data-id="${x.id}">등록</button></div>`:''}`}</li>`;
+ return `<section id="fanTalk"><div class="sh"><h2>팬 토론</h2><span class="sub">${fmt(roots.length)}개</span></div>
+  <div class="ft-w"><textarea id="fanTx" maxlength="280" rows="2" placeholder="${esc(name)} 님이 어울릴 배역이나 하고 싶은 이야기를 남겨 주세요"></textarea>
+  <div class="ft-wr"><select id="fanRole" aria-label="배역 붙이기"><option value="">배역 없이</option>${opts.map(o=>`<option value="${+o.rid}">《${esc(o.title)}》 ${esc(String(o.ch||'').replace(/\s*\(.*\)$/,''))} 역</option>`).join('')}</select><button class="b sm buy" data-act="fanpost" data-pid="${pid}">올리기</button></div></div>
+  <div class="ft-bar"><span>${[['all','전체'],['role','배역 이야기'],['etc','그냥 이야기']].map(([k,l])=>`<button data-act="ftf" data-k="${k}" class="${FT.f===k?'on':''}">${l}</button>`).join('')}</span>
+   <span>${[['hot','공감순'],['new','최신순']].map(([k,l])=>`<button data-act="fts" data-k="${k}" class="${FT.sort===k?'on':''}">${l}</button>`).join('')}</span></div>
+  <ul class="cm ft-l">${L.map(x=>item(x,false)).join('')||'<li class="empty3">첫 글을 남겨 주세요</li>'}</ul></section>`}
+function ftPaint(){const o=$('#fanTalk');if(o&&PAGE&&PAGE.kind==='a')o.outerHTML=fanTalkHTML(PAGE.pid,PAGE.name)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ftf"],[data-act="fts"],[data-act="ftre"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='ftf')FT.f=b.dataset.k;else if(a==='fts')FT.sort=b.dataset.k;else{const id=+b.dataset.id;if(FT.open.has(id))FT.open.delete(id);else FT.open.add(id)}
+ ftPaint();if(a==='ftre'){const i=$('#fr'+b.dataset.id);if(i)i.focus()}});
 function bestWorks(name){const F=PAGE.fan||{},B=F.best||[],tot=F.best_total||0;
  return `<section id="bestw"><div class="sh"><h2>팬이 뽑은 ${esc(name)} 대표작</h2><span class="sub">${fmt(tot)}명 참여</span></div>
  ${B.length?`<ol class="bw">${B.map((b,i)=>{const pct=tot?b.n/tot:0,mine=+F.my_best===+b.tmdb_id;return `<li class="${mine?'mine':''}"><button data-act="wk-open" data-m="${esc(b.media)}" data-id="${b.tmdb_id}" class="bw-p">${b.poster?`<img src="${esc(b.poster)}" alt="" loading="lazy">`:''}</button><div><b>${i+1}. ${esc(b.title)}</b>${mine?' <span class="pick">내 픽</span>':''}<div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${(pct*100).toFixed(0)}% ${fmt(b.n)}명</b></div></div></li>`}).join('')}</ol>`:'<p class="empty3">아직 투표가 없어요. 위 크레딧에서 작품 옆 왕관을 눌러 첫 대표작을 골라 주세요.</p>'}
@@ -25,7 +61,7 @@ function bestWorks(name){const F=PAGE.fan||{},B=F.best||[],tot=F.best_total||0;
 function refreshFan(){if(!PAGE||PAGE.kind!=='a')return;const name=PAGE.name;
  const z=$('#fz');if(z)z.outerHTML=fanZone(PAGE.pid,name);
  const bw=$('#bestw');if(bw)bw.outerHTML=bestWorks(name);
- const dr=$('#dream');if(dr){const h=dreamRoles(PAGE.pid,name);if(h)dr.outerHTML=h;else dr.remove()}
+ const dr=$('#dream .rh-p[data-k="fit"]');if(dr)dr.innerHTML=dreamRoles(PAGE.pid,name);
  document.querySelectorAll('.fc-best').forEach(b=>{const w=PAGE.works[+b.dataset.i];b.classList.toggle('on',!!(w&&PAGE.fan&&+PAGE.fan.my_best===+w.id))})}
 function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement('span');s.className='burst';s.textContent='♥';const a=Math.random()*Math.PI*2,d=50+Math.random()*70;
  s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;font-size:${12+Math.random()*14}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}

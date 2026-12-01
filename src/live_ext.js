@@ -58,7 +58,7 @@ async function openActor(name){name=name.trim();const pm=name.match(/~(\d+)$/),f
   if(!pid){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><h1>${esc(name)}</h1><p class="sub">TMDB에서 이 배우를 찾지 못했어요. 이름 표기를 확인해 주세요.</p></div>`);return}
   PAGE.pid=pid;await renderActor()}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
 async function renderActor(){const pid=PAGE.pid;
- const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(40),
+ const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(200),
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
  try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}
  try{await loadOrig([name])}catch(e){}
@@ -79,6 +79,7 @@ async function renderActor(){const pid=PAGE.pid;
   ${r.open?`<div class="row2"><button class="b sm buy" data-act="avote" data-rid="${r.role_id}" data-cid="${r.cid}">이 배역에 ${esc(name)} 한 표</button><a class="b sm" href="#${esc(r.topic_id)}/talk">토론 보러 가기</a></div>`:''}</div>`};
  const works=((prof&&prof.works)||[]).filter(w=>!/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch||'')),awards=(prof&&prof.awards)||[];PAGE.works=works;
  const scored=(PERF[pid]||[]).filter(x=>x.n>0),avgAll=scored.length?Math.round(scored.reduce((a,x)=>a+ +x.avg*x.n,0)/scored.reduce((a,x)=>a+x.n,0)):null;
+ FT.posts=posts.data||[];if(FT.pid!==pid){FT.open=new Set();FT.pid=pid;FT.f='all'}PAGE.name=name;{const seen=new Set();PAGE.roleOpts=[...open.map(r=>({rid:r.role_id,title:r.title,ch:r.ch})),...(((PAGE.fan||{}).dream)||[]).map(r=>({rid:r.rid,title:r.title,ch:r.ch}))].filter(o=>o.rid&&!seen.has(o.rid)&&seen.add(o.rid))}
  showPage(`<div class="pg actor">
  <button class="b sm" data-act="back">광장으로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
@@ -89,22 +90,14 @@ async function renderActor(){const pid=PAGE.pid;
 
  ${fanZone(p.id,name)}
 
+ ${roleHub(p.id,name,open,done,raceCard,pg.cast||[])}
+
  ${credRoll(name,awards,works,prof)}
  <section id="trivia" hidden></section>
 
- <section><div class="sh"><h2>지금 물망에 오른 작품</h2><span class="sub">1위까지 남은 표</span></div>
-  <div class="races">${open.map(raceCard).join('')||`<p class="empty3">아직 투표가 열린 배역 후보가 아니에요. 작품 배역 보드에서 ${esc(name)} 님을 후보로 올려 보세요.</p>`}</div>
-  ${done.length?`<details class="talk"><summary>지난 레이스 ${done.length}개</summary><div class="races">${done.map(raceCard).join('')}</div></details>`:''}
-  ${(pg.cast||[]).length?`<p class="sub" style="margin-top:8px">광장에서 확정된 캐스팅: ${pg.cast.map(c=>`<a href="#${esc(c.topic_id)}">${esc(c.title)} ${esc(c.ch)}</a>`).join(', ')}</p>`:''}
- </section>
-
- ${dreamRoles(p.id,name)}
 
  <div class="acols">
- <section><div class="sh"><h2>팬 게시판</h2><span class="sub">${fmt(pg.posts)}개</span></div>
-  <div class="talkf"><input type="text" id="fanTx" maxlength="280" placeholder="${esc(name)} 님이 어울릴 배역이나 하고 싶은 이야기를 남겨 주세요"><button class="b sm buy" data-act="fanpost" data-pid="${p.id}">올리기</button></div>
-  <ul class="cm">${(posts.data||[]).map(x=>`<li><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>${esc(x.body)}<button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button></li>`).join('')||'<li class="empty3">첫 글을 남겨 주세요</li>'}</ul>
- </section>
+ ${fanTalkHTML(p.id,name)}
 </div>
 
  ${bestWorks(name)}

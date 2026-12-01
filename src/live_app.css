@@ -917,3 +917,23 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .pg.actor .race .race-po{flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer;display:block}
 .pg.actor .race .race-po img{display:block;width:56px;height:84px;object-fit:cover;border-radius:8px;background:#222}
 .pg.actor .race .race-h>div{min-width:0}
+
+/* 12/1 배우 페이지 "OO 님, 이 배역 어때요?" */
+.rh-dna{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}.rh-dna small{font-size:12px;color:var(--mute);margin-right:2px}
+.rh-dna button,.dr-why button{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.rh-tabs{display:flex;gap:6px;margin:0 0 12px}
+.rh-tabs button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.rh-tabs button b{font-size:12px;opacity:.7;margin-left:4px}.rh-tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rh-p{display:none}.rh-p.on{display:block}
+.dr-why{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.dr-why em{font-style:normal;font-size:11px;opacity:.8;margin-right:2px}
+.dr-why button{min-height:24px;padding:0 8px;font-size:11px;border-color:rgba(255,255,255,.35);color:#fff;background:rgba(0,0,0,.35)}
+/* 팬 토론 */
+.ft-w{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ft-w textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card,#141414);color:inherit;font-family:inherit;font-size:14px;line-height:1.5}
+.ft-wr{display:flex;gap:8px}.ft-wr select{flex:1;min-width:0;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card,#141414);color:inherit;padding:0 8px;font-family:inherit;font-size:13px}
+.ft-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 8px}.ft-bar span{display:flex;gap:4px;flex-wrap:wrap}
+.ft-bar button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}.ft-bar button.on{color:var(--ink);border-color:var(--ink)}
+.ft-l>li p{margin:4px 0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.ft-role{display:inline-block;margin:4px 0 0;padding:2px 8px;border-radius:999px;background:rgba(212,255,58,.14);color:var(--acc,#D4FF3A);font-size:12px;font-weight:700;text-decoration:none}
+.ft-a{display:flex;gap:6px}.ft-kids{margin:6px 0 0 12px;padding-left:10px;border-left:2px solid var(--line)}.ft-kids li{border:0}
+.ft-rf{margin-top:6px}

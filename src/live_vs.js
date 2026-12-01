@@ -15,7 +15,7 @@ async function vsTrySpecial(first){if(first)return false;VS_N++;if(VS_N%3!==0)re
    DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:s.kind}});return true}}
  return false}
 
-function vsFace(n){const u=IMG['p:'+n];return `<span class="face">${u?`<img src="${esc(u)}" alt="">`:esc((n||'?')[0])}</span>`}
+function vsFace(n){const u=IMG['p:'+n];const hi=u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/h632/'):'';return `<span class="face">${hi?`<img src="${esc(hi)}" alt="" loading="lazy" decoding="async">`:esc((n||'?')[0])}</span>`}
 function vsSides(){const d=DUEL;if(d.kind==='chem'){const A={key:'a',w:d.a.m.id+'-'+d.a.f.id,m:d.a.m,f:d.a.f},B={key:'b',w:d.b.m.id+'-'+d.b.f.id,m:d.b.m,f:d.b.f};return d.flip?[B,A]:[A,B]}
  const O={key:'orig',w:'orig',n:d.orig,lab:'원작 배우'},N={key:'new',w:'new',n:d.c.name,lab:'새 얼굴'};return d.flip?[N,O]:[O,N]}
 function vsRenderSpecial(box){const d=DUEL,R=d.res,ver=verLabel(d.cat),[L,Rt]=vsSides();

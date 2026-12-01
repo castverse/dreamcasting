@@ -118,7 +118,7 @@ async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRe
  if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}
 function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHTML='';return}const T=r.topics||[],strong=T.some(t=>t.sc>=.6),W=(r.works||[]).filter(w=>!strong||w.sc>=.6);
- const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w154'+u):'';
+ const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w342'+u):'';
  const item=(href,act,p,t,sub,tag)=>`<${href?'a href="'+href+'"':'button'} class="gs-it" ${act}><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}></span><span class="gs-tx"><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="gs-tag ${tag[1]}">${tag[0]}</span></${href?'a':'button'}>`;
  const exact=T.concat(W).some(x=>x.sc>=1);
  box.innerHTML=`<div class="gs-in">${!T.length&&!W.length?`<p class="hb-e">"${esc(WS.q)}"와 비슷한 작품을 찾지 못했어요. 제목 일부만 넣어 보세요</p>`:''}

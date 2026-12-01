@@ -3022,6 +3022,36 @@ body[data-view=recap] .desk,body[data-view=recap] #tabs,body[data-view=recap] #s
 .hb-yr>b{font:400 30px Anton,sans-serif}.hb-yr span{flex:1;display:flex;flex-direction:column}.hb-yr span b{font-size:15px}.hb-yr small{font-size:12px;opacity:.8}.hb-yr i{font-style:normal;font-size:22px}
 #yrView .face{overflow:hidden;flex:none;border-width:2px;font-size:16px}#yrView .face img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 #yrView .yr-no1 .face{border-width:3px;font-size:44px}
+/* 12/1 David: 배우와 작품 이미지는 크게, 고화질로. 순위 보드는 사진 카드(1위는 크게, 나머지는 2열) */
+.s3fd ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.s3fd ol>li{display:block;position:relative;padding:0;border:0;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:var(--panel)}
+.s3fd ol>li:first-child{grid-column:1/-1;aspect-ratio:4/5}
+.s3fd ol>li .s3fdn{position:absolute;inset:0;display:block;color:#fff}
+.s3fd ol>li .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;background:var(--panel);font:400 56px 'Black Han Sans',sans-serif;color:var(--mute);display:grid;place-items:center}
+.s3fd ol>li .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.s3fd ol>li .s3fdn>span:last-child{position:absolute;left:0;right:0;bottom:0;padding:48px 14px 24px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.s3fd ol>li .s3fdn b{font-size:17px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.s3fd ol>li:first-child .s3fdn b{font:400 34px/1.1 'Black Han Sans',sans-serif}
+.s3fd ol>li .s3fdn small{color:rgba(255,255,255,.82);font-size:12px}.s3fd ol>li:first-child .s3fdn small{font-size:14px}
+.s3fd ol>li>.num{position:absolute;z-index:2;left:12px;top:8px;font:400 34px Anton,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.s3fd ol>li:first-child>.num{font-size:64px;color:var(--acc)}
+.s3fd ol>li>.s3bar{position:absolute;z-index:2;left:14px;right:14px;bottom:10px;height:4px;background:rgba(255,255,255,.25)}
+.s3fd ol>li>em{z-index:2;right:10px;top:10px;padding:4px 8px;border-radius:99px;background:var(--acc);color:#0A0A0A;font-weight:800}
+/* 지금 화제: 큰 세로 사진 카드 */
+.bz-row{gap:10px;padding:2px 0 8px}
+.bz-row a{flex:0 0 132px;position:relative;height:190px;border-radius:16px;overflow:hidden;justify-content:flex-end;gap:2px;padding:0 10px 10px;background:var(--panel);text-align:left;align-items:flex-start}
+.bz-row a .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;font-size:40px}
+.bz-row a .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.bz-row a::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.bz-row a b,.bz-row a small{position:relative;z-index:1;color:#fff}.bz-row a b{font-size:14px}.bz-row a small{color:rgba(255,255,255,.8)}
+/* 결산: 사진 크게 */
+#yrView .yr-no1 .face{width:220px;height:290px;border-radius:22px;border:3px solid var(--acc)}
+#yrView .yr-no1 .face img{border-radius:0;object-position:50% 18%}
+#yrView .yr-ls a{grid-template-columns:22px 64px 1fr auto}
+#yrView .yr-ls .face{width:64px;height:86px;border-radius:12px;border:0}#yrView .yr-ls .face img{border-radius:0;object-position:50% 18%}
+#yrView .yr-fav .face{width:72px;height:96px;border-radius:12px;border:0}#yrView .yr-fav .face img{border-radius:0}
+/* 광장 밖 트렌드: 포스터 크게 */
+.ot-l li>a,.ot-l li>div{grid-template-columns:22px 64px 1fr auto}
+.ot-l img,.ot-ph{width:64px;height:96px;border-radius:10px}
 
 </style>
 </head>
@@ -5034,7 +5064,7 @@ async function vsTrySpecial(first){if(first)return false;VS_N++;if(VS_N%3!==0)re
    DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:s.kind}});return true}}
  return false}
 
-function vsFace(n){const u=IMG['p:'+n];return `<span class="face">${u?`<img src="${esc(u)}" alt="">`:esc((n||'?')[0])}</span>`}
+function vsFace(n){const u=IMG['p:'+n];const hi=u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/h632/'):'';return `<span class="face">${hi?`<img src="${esc(hi)}" alt="" loading="lazy" decoding="async">`:esc((n||'?')[0])}</span>`}
 function vsSides(){const d=DUEL;if(d.kind==='chem'){const A={key:'a',w:d.a.m.id+'-'+d.a.f.id,m:d.a.m,f:d.a.f},B={key:'b',w:d.b.m.id+'-'+d.b.f.id,m:d.b.m,f:d.b.f};return d.flip?[B,A]:[A,B]}
  const O={key:'orig',w:'orig',n:d.orig,lab:'원작 배우'},N={key:'new',w:'new',n:d.c.name,lab:'새 얼굴'};return d.flip?[N,O]:[O,N]}
 function vsRenderSpecial(box){const d=DUEL,R=d.res,ver=verLabel(d.cat),[L,Rt]=vsSides();
@@ -5393,7 +5423,7 @@ var C2BZ=null;
 function c2BzTag(x){return x.kr?`넷플릭스 한국 ${x.kr}위`:x.gl?`넷플릭스 전세계 ${x.gl}위`:x.tt?`Trakt 급상승 ${x.tt}위`:'스트리밍 화제작'}
 function c2Buzz(){if(C2BZ===null){C2BZ=[];sb.rpc('buzz_cards',{n:12}).then(({data})=>{C2BZ=(data||[]);if(HOMEV&&C2BZ.length)renderShelves()}).catch(()=>{})}
  const L=(C2BZ||[]).slice().sort((a,b)=>(b.tid?1:0)-(a.tid?1:0)).slice(0,10);if(!L.length)return'';
- return `<div class="c2h"><b>지금 화제작</b></div><div class="c2bz">${L.map(x=>{const p=x.poster?'https://image.tmdb.org/t/p/w185'+x.poster:'',inner=`<span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(x.title)}</i>`}</span><span class="tg">${esc(c2BzTag(x))}</span><b>${esc(x.title)}</b><small>${x.tid?'판 열림':'판 준비 중'}</small>`;const km=String(x.key||'').split(':');return x.tid?`<a class="bz on" href="#${esc(x.tid)}">${inner}</a>`:km[1]?`<button class="bz" data-act="wk-open" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.title)} 자세히">${inner}</button>`:`<span class="bz">${inner}</span>`}).join('')}</div>`}
+ return `<div class="c2h"><b>지금 화제작</b></div><div class="c2bz">${L.map(x=>{const p=x.poster?'https://image.tmdb.org/t/p/w342'+x.poster:'',inner=`<span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(x.title)}</i>`}</span><span class="tg">${esc(c2BzTag(x))}</span><b>${esc(x.title)}</b><small>${x.tid?'판 열림':'판 준비 중'}</small>`;const km=String(x.key||'').split(':');return x.tid?`<a class="bz on" href="#${esc(x.tid)}">${inner}</a>`:km[1]?`<button class="bz" data-act="wk-open" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.title)} 자세히">${inner}</button>`:`<span class="bz">${inner}</span>`}).join('')}</div>`}
 
 /* ---- 작품 상세: 배역 보드 ---- */
 var C2SEL=null;
@@ -6127,7 +6157,7 @@ async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRe
  if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}
 function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHTML='';return}const T=r.topics||[],strong=T.some(t=>t.sc>=.6),W=(r.works||[]).filter(w=>!strong||w.sc>=.6);
- const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w154'+u):'';
+ const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w342'+u):'';
  const item=(href,act,p,t,sub,tag)=>`<${href?'a href="'+href+'"':'button'} class="gs-it" ${act}><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}></span><span class="gs-tx"><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="gs-tag ${tag[1]}">${tag[0]}</span></${href?'a':'button'}>`;
  const exact=T.concat(W).some(x=>x.sc>=1);
  box.innerHTML=`<div class="gs-in">${!T.length&&!W.length?`<p class="hb-e">"${esc(WS.q)}"와 비슷한 작품을 찾지 못했어요. 제목 일부만 넣어 보세요</p>`:''}
@@ -6800,7 +6830,7 @@ function tfLine(x,name){if(!x||x.index==null)return '';const main=(x.main||[]).j
   const at=pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
 /* 배우 탭: 변신 기대 배우 */
 let TFB=null,TFB_AT=0;
-async function tfbLoad(){if(TFB&&Date.now()-TFB_AT<300000)return TFB;try{TFB=await rpc('transform_board',{lim:6})||[];TFB_AT=Date.now();await loadNames(TFB.map(x=>x.name)).catch(()=>{})}catch(e){TFB=TFB||[]}return TFB}
+async function tfbLoad(){if(TFB&&Date.now()-TFB_AT<300000)return TFB;try{TFB=await rpc('transform_board',{lim:5})||[];TFB_AT=Date.now();await loadNames(TFB.map(x=>x.name)).catch(()=>{})}catch(e){TFB=TFB||[]}return TFB}
 function tfbHTML(L){if(!L||!L.length)return '';
  return `<section class="s3fd" id="tfBoard" aria-label="변신 기대 배우"><header><div><small>변신 지수</small><h3>팬들이 새 장르에서 보고 싶어 하는 배우</h3></div></header>
  <ol>${L.map((x,i)=>`<li><b class="num">${i+1}</b><a class="s3fdn" href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${esc((x.main||[]).join(', '))}에서 ${x.want?esc(x.want)+'(으)로':'다른 장르로'}</small></span></a><span class="s3bar"><i style="width:${Math.max(2,+x.index)}%"></i></span></li>`).join('')}</ol>
@@ -6866,7 +6896,7 @@ function otHTML(L){if(!L||!L.length)return '';const nm=x=>esc(String(x||'').repl
  const pl=x=>x.tid&&+x.votes>0?`<em class="ot-on">광장 표 ${fmt(+x.votes)}${x.prank?`, ${+x.prank}위`:''}</em>`:x.tid?`<em>이번 주 표 0</em>`:x.draft?`<em>판 준비 중</em>`:`<em class="ot-no">아직 판 없음</em>`;
  const has=L.filter(x=>x.tid).length,hot=L.filter(x=>x.tid&&+x.votes>0).length;
  return `<section class="hb-sec" id="otBox"><header><div><h3>광장 밖 트렌드</h3><p>넷플릭스 Top 10, 유튜브, Trakt에서 지금 뜨는 작품과 광장의 반응이에요. 바깥 상위 ${L.length}편 중 판이 있는 작품 ${has}편, 이번 주 표가 모인 작품 ${hot}편</p></div></header>
- <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w92${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
+ <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w342${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
   return `<li>${x.tid?`<a href="#${esc(x.tid)}">${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}</ol>
  <p class="s3note">바깥 순위는 지금 기준이에요. 판이 없는 작품은 매주 수요일 판 초안으로 만들어져 운영자 확인 뒤 열려요</p></section>`}
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{const box=$('#rpView');if(!box||curView()!=='report')return r;

@@ -68,7 +68,7 @@ function tfLine(x,name){if(!x||x.index==null)return '';const main=(x.main||[]).j
   const at=pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
 /* 배우 탭: 변신 기대 배우 */
 let TFB=null,TFB_AT=0;
-async function tfbLoad(){if(TFB&&Date.now()-TFB_AT<300000)return TFB;try{TFB=await rpc('transform_board',{lim:6})||[];TFB_AT=Date.now();await loadNames(TFB.map(x=>x.name)).catch(()=>{})}catch(e){TFB=TFB||[]}return TFB}
+async function tfbLoad(){if(TFB&&Date.now()-TFB_AT<300000)return TFB;try{TFB=await rpc('transform_board',{lim:5})||[];TFB_AT=Date.now();await loadNames(TFB.map(x=>x.name)).catch(()=>{})}catch(e){TFB=TFB||[]}return TFB}
 function tfbHTML(L){if(!L||!L.length)return '';
  return `<section class="s3fd" id="tfBoard" aria-label="변신 기대 배우"><header><div><small>변신 지수</small><h3>팬들이 새 장르에서 보고 싶어 하는 배우</h3></div></header>
  <ol>${L.map((x,i)=>`<li><b class="num">${i+1}</b><a class="s3fdn" href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${esc((x.main||[]).join(', '))}에서 ${x.want?esc(x.want)+'(으)로':'다른 장르로'}</small></span></a><span class="s3bar"><i style="width:${Math.max(2,+x.index)}%"></i></span></li>`).join('')}</ol>
@@ -134,7 +134,7 @@ function otHTML(L){if(!L||!L.length)return '';const nm=x=>esc(String(x||'').repl
  const pl=x=>x.tid&&+x.votes>0?`<em class="ot-on">광장 표 ${fmt(+x.votes)}${x.prank?`, ${+x.prank}위`:''}</em>`:x.tid?`<em>이번 주 표 0</em>`:x.draft?`<em>판 준비 중</em>`:`<em class="ot-no">아직 판 없음</em>`;
  const has=L.filter(x=>x.tid).length,hot=L.filter(x=>x.tid&&+x.votes>0).length;
  return `<section class="hb-sec" id="otBox"><header><div><h3>광장 밖 트렌드</h3><p>넷플릭스 Top 10, 유튜브, Trakt에서 지금 뜨는 작품과 광장의 반응이에요. 바깥 상위 ${L.length}편 중 판이 있는 작품 ${has}편, 이번 주 표가 모인 작품 ${hot}편</p></div></header>
- <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w92${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
+ <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w342${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
   return `<li>${x.tid?`<a href="#${esc(x.tid)}">${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}</ol>
  <p class="s3note">바깥 순위는 지금 기준이에요. 판이 없는 작품은 매주 수요일 판 초안으로 만들어져 운영자 확인 뒤 열려요</p></section>`}
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{const box=$('#rpView');if(!box||curView()!=='report')return r;

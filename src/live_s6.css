@@ -128,3 +128,33 @@ body[data-view=recap] .desk,body[data-view=recap] #tabs,body[data-view=recap] #s
 .hb-yr>b{font:400 30px Anton,sans-serif}.hb-yr span{flex:1;display:flex;flex-direction:column}.hb-yr span b{font-size:15px}.hb-yr small{font-size:12px;opacity:.8}.hb-yr i{font-style:normal;font-size:22px}
 #yrView .face{overflow:hidden;flex:none;border-width:2px;font-size:16px}#yrView .face img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 #yrView .yr-no1 .face{border-width:3px;font-size:44px}
+/* 12/1 David: 배우와 작품 이미지는 크게, 고화질로. 순위 보드는 사진 카드(1위는 크게, 나머지는 2열) */
+.s3fd ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.s3fd ol>li{display:block;position:relative;padding:0;border:0;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:var(--panel)}
+.s3fd ol>li:first-child{grid-column:1/-1;aspect-ratio:4/5}
+.s3fd ol>li .s3fdn{position:absolute;inset:0;display:block;color:#fff}
+.s3fd ol>li .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;background:var(--panel);font:400 56px 'Black Han Sans',sans-serif;color:var(--mute);display:grid;place-items:center}
+.s3fd ol>li .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.s3fd ol>li .s3fdn>span:last-child{position:absolute;left:0;right:0;bottom:0;padding:48px 14px 24px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
+.s3fd ol>li .s3fdn b{font-size:17px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}.s3fd ol>li:first-child .s3fdn b{font:400 34px/1.1 'Black Han Sans',sans-serif}
+.s3fd ol>li .s3fdn small{color:rgba(255,255,255,.82);font-size:12px}.s3fd ol>li:first-child .s3fdn small{font-size:14px}
+.s3fd ol>li>.num{position:absolute;z-index:2;left:12px;top:8px;font:400 34px Anton,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.s3fd ol>li:first-child>.num{font-size:64px;color:var(--acc)}
+.s3fd ol>li>.s3bar{position:absolute;z-index:2;left:14px;right:14px;bottom:10px;height:4px;background:rgba(255,255,255,.25)}
+.s3fd ol>li>em{z-index:2;right:10px;top:10px;padding:4px 8px;border-radius:99px;background:var(--acc);color:#0A0A0A;font-weight:800}
+/* 지금 화제: 큰 세로 사진 카드 */
+.bz-row{gap:10px;padding:2px 0 8px}
+.bz-row a{flex:0 0 132px;position:relative;height:190px;border-radius:16px;overflow:hidden;justify-content:flex-end;gap:2px;padding:0 10px 10px;background:var(--panel);text-align:left;align-items:flex-start}
+.bz-row a .face{position:absolute;inset:0;width:100%;height:100%;border-radius:0;border:0;font-size:40px}
+.bz-row a .face img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.bz-row a::after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.bz-row a b,.bz-row a small{position:relative;z-index:1;color:#fff}.bz-row a b{font-size:14px}.bz-row a small{color:rgba(255,255,255,.8)}
+/* 결산: 사진 크게 */
+#yrView .yr-no1 .face{width:220px;height:290px;border-radius:22px;border:3px solid var(--acc)}
+#yrView .yr-no1 .face img{border-radius:0;object-position:50% 18%}
+#yrView .yr-ls a{grid-template-columns:22px 64px 1fr auto}
+#yrView .yr-ls .face{width:64px;height:86px;border-radius:12px;border:0}#yrView .yr-ls .face img{border-radius:0;object-position:50% 18%}
+#yrView .yr-fav .face{width:72px;height:96px;border-radius:12px;border:0}#yrView .yr-fav .face img{border-radius:0}
+/* 광장 밖 트렌드: 포스터 크게 */
+.ot-l li>a,.ot-l li>div{grid-template-columns:22px 64px 1fr auto}
+.ot-l img,.ot-ph{width:64px;height:96px;border-radius:10px}

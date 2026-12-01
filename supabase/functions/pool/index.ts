@@ -1,7 +1,7 @@
 // 후보 풀 수집 Edge Function
 // action:
 //  kr     : TMDB 인기 한국 드라마, 영화(페이지 범위) 주요 출연진 12명씩 → cast_pool(region kr)
-//  intl   : TMDB 인기 인물(해외 배우) → cast_pool(region intl)
+//  intl   : (사용 안 함, 영문 이름이 한글로 들어가는 문제) 해외 배우는 actors 함수의 intl을 씀
 //  sinic  : 중화권 드라마, 영화 출연진 {country:CN|TW|HK, region:cn|tw|hk}
 //  names  : 한국어 이름, 생일, 대표작이 비어 있는 행을 TMDB 상세로 채움(한 번에 limit명)
 //  wd     : 위키데이터에서 한국 국적 개그맨, 가수, 아이돌, 뮤지컬과 연극 배우, 유튜버, 인플루언서 → cast_pool(kind별)

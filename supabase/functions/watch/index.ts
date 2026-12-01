@@ -4,6 +4,7 @@
 // 원칙: 원작자 게시물 주소만 후보로. 파일 직링크는 버림. 이미지와 영상은 저장하지 않음(썸네일은 원래 주소)
 // 할당량: 유튜브 search 1회 100 단위. 기본 하루 16회(약 1,700 단위). yt 함수가 하루 약 7,600 단위를 씀(무료 1만)
 // POST {} 실행, POST { yq: 8, n: 10 } 조절, POST { dry: true } 저장 없이 결과만
+import { judge, type Meta, type Topic, type Names } from "./rules.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const YT = (Deno.env.get("YOUTUBE_API_KEY") || "").trim(), BRAVE = (Deno.env.get("BRAVE_API_KEY") || "").trim();
 // 무료 검색 출처(키가 있을 때만 켜짐): Tavily(해외 SNS, 커뮤니티), 카카오 다음 검색(국내 웹문서, 동영상), 네이버 API 허브(카페글, 웹문서)
@@ -49,22 +50,37 @@ async function yt(path: string, q: Record<string, string>) {
   if (!r.ok) throw new Error(`youtube ${r.status} ${d?.error?.message || ""}`.trim());
   return d;
 }
-async function fromYoutube(t: T, q: string, keys: string[]): Promise<Row[]> {
+let TOPICS: Topic[] = [], NAMES: Names = { ko: [], en: [] }, EXTRA: string[] = [];
+const rpc = async (fn: string, body: unknown = {}) => (await fetch(`${SB}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: JSON.stringify(body) })).json();
+// deno-lint-ignore no-explicit-any
+const toMeta = (it: any): Meta => ({ id: it.id, title: it.snippet?.title || "", ch: it.snippet?.channelTitle || "", cat: it.snippet?.categoryId || "", tags: it.snippet?.tags || [],
+  desc: String(it.snippet?.description || "").slice(0, 3000), dur: it.contentDetails?.duration || "", def: it.contentDetails?.definition || "", views: it.statistics?.viewCount || 0 });
+async function metas(ids: string[]) {
+  const out: Meta[] = []; const raw: Record<string, any> = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const v = await yt("videos", { part: "snippet,statistics,contentDetails", id: ids.slice(i, i + 50).join(",") });
+    for (const it of v.items || []) { out.push(toMeta(it)); raw[it.id] = it; }
+  }
+  return { out, raw };
+}
+// 유튜브 영상 하나를 규칙으로 판정해 후보 행으로(여러 작품 영상은 판마다 구간 링크로 나뉨)
+// deno-lint-ignore no-explicit-any
+function ytRows(m: Meta, it: any, t: T, q: string): Row[] {
+  const home = TOPICS.find((x) => x.id === t.id) || { id: t.id, title: t.title, wt: t.wt };
+  const vs = judge(m, home, TOPICS, NAMES, EXTRA);
+  if (!vs.some((v) => v.keep)) { DBG.push(`거름 ${m.id} ${vs[0]?.why}: ${m.title.slice(0, 50)}`); return []; }
+  const views = Number(it.statistics?.viewCount || 0), at = it.snippet?.publishedAt || null;
+  return vs.filter((v) => v.keep).map((v) => ({ url: `https://www.youtube.com/watch?v=${m.id}${v.t ? `&t=${v.t}s` : ""}`, site: "youtube", title: m.title, author: m.ch || "",
+    thumb: it.snippet?.thumbnails?.medium?.url || "", at, views, likes: Number(it.statistics?.likeCount || 0), kind: v.kind,
+    score: score(views, at, m.title) + (v.kind === "edit" || v.kind === "fan_cast" || v.kind === "synchro" ? 15 : 0), tid: v.tid || t.id, q, src: "youtube", ai: AI.test(m.title + " " + (m.desc || "")) }));
+}
+async function fromYoutube(t: T, q: string, _keys: string[]): Promise<Row[]> {
   const after = new Date(Date.now() - (t.terms.length ? 180 : 60) * 864e5).toISOString();
   const s = await yt("search", { part: "id", type: "video", q, order: t.terms.length ? "relevance" : "viewCount", publishedAfter: after, maxResults: "15" });
   const ids = (s.items || []).map((x: { id?: { videoId?: string } }) => x.id?.videoId).filter(Boolean);
   if (!ids.length) return [];
-  const v = await yt("videos", { part: "snippet,statistics", id: ids.join(",") });
-  const out: Row[] = []; DBG.push(`${t.id} ${q}: ${ids.length}개, 예: ${(v.items || []).slice(0, 3).map((x: { snippet?: { title?: string } }) => x.snippet?.title).join(" / ")}`);
-  for (const it of v.items || []) {
-    const title = String(it.snippet?.title || ""), desc = String(it.snippet?.description || "").slice(0, 300);
-    if (!keys.some((k) => norm(title + " " + desc).includes(k)) || !relevant(title + " " + desc, q, t)) continue;
-    const views = Number(it.statistics?.viewCount || 0), at = it.snippet?.publishedAt || null;
-    out.push({ url: `https://www.youtube.com/watch?v=${it.id}`, site: "youtube", title, author: it.snippet?.channelTitle || "",
-      thumb: it.snippet?.thumbnails?.medium?.url || "", at, views, likes: Number(it.statistics?.likeCount || 0),
-      score: score(views, at, title), tid: t.id, q, src: "youtube", ai: AI.test(title + " " + desc) });
-  }
-  return out;
+  const { out, raw } = await metas(ids);
+  return out.flatMap((m) => ytRows(m, raw[m.id], t, q));
 }
 const SNS = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|x\.com|twitter\.com|instagram\.com|tiktok\.com|threads\.(net|com))\//i;
 async function fromReddit(t: T, q: string, keys: string[]): Promise<{ rows: Row[]; err?: string }> {
@@ -110,8 +126,11 @@ function webRow(t: T, q: string, keys: string[], src: string, url: string, title
   const host = (() => { try { return new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch { return ""; } })();
   const comm = Object.keys(COMM).find((h) => host === h || host.endsWith("." + h));
   const sns = SNS.test(url); if (!sns && !comm) return null;
+  const home = TOPICS.find((x) => x.id === t.id) || { id: t.id, title: t.title, wt: t.wt };
+  const vs = judge({ id: url, title, desc: sn, tags: [] }, home, TOPICS, NAMES, EXTRA).filter((v) => v.keep);
+  if (!vs.length) return null;
   return { url, site: sns ? "" : "web", title: title.slice(0, 200), author: author || (comm ? COMM[comm] : host), thumb, at, views: null, likes: null,
-    score: score(1000, at, title) + (sns ? 10 : 0), tid: t.id, q, src: comm ? `${src}:community` : src, ai: AI.test(title + " " + sn) };
+    score: score(1000, at, title) + (sns ? 10 : 0), tid: vs[0].tid || t.id, kind: vs[0].kind, q, src: comm ? `${src}:community` : src, ai: AI.test(title + " " + sn) };
 }
 async function fromTavily(t: T, q: string, keys: string[]): Promise<Row[]> {
   const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { Authorization: `Bearer ${TAV}`, "Content-Type": "application/json" },
@@ -143,7 +162,40 @@ async function fromNaver(t: T, q: string, keys: string[]): Promise<Row[]> {
 
 Deno.serve(async (req) => {
   try {
-    DBG.length = 0; const b = await req.json().catch(() => ({})) as { yq?: number; n?: number; dry?: boolean };
+    DBG.length = 0; const b = await req.json().catch(() => ({})) as { yq?: number; n?: number; dry?: boolean; recheck?: boolean; selftest?: boolean };
+    [TOPICS, NAMES] = await Promise.all([rpc("watch_topics"), rpc("watch_names")]);
+    NAMES = { ko: NAMES?.ko || [], en: NAMES?.en || [] };
+    const terms = await (await fetch(`${SB}/rest/v1/watch_term?on_=eq.true&select=q,topic_id`, { headers: H })).json() as { q: string; topic_id: string }[];
+    EXTRA = [...new Set(terms.flatMap((w) => { const tp = TOPICS.find((x) => x.id === w.topic_id); const tk = new Set(((tp?.title || "") + " " + (tp?.wt || "")).toLowerCase().split(/[^a-z0-9가-힣]+/));
+      const ws = w.q.toLowerCase().split(/\s+/).filter((x) => /^[a-z][a-z.'-]+$/.test(x) && !tk.has(x) && !/^(gta|live|action|trailer|fan|cast|movie|film)$/.test(x));
+      return ws.length >= 2 ? [ws.slice(0, 3).join(" ")] : []; }))];
+    // 규칙 점검: David 판정(watch_label)과 지금 규칙의 판정을 비교
+    if (b.selftest) {
+      const labs = await (await fetch(`${SB}/rest/v1/watch_label?select=vid,verdict,reason`, { headers: H })).json() as { vid: string; verdict: string; reason: string }[];
+      const { out } = await metas(labs.map((l) => l.vid)); const gta = TOPICS.find((x) => x.id === "aug52189")!;
+      const res = out.map((m) => { const l = labs.find((x) => x.vid === m.id)!; const v = judge(m, gta, TOPICS, NAMES, EXTRA); const keep = v.some((x) => x.keep);
+        const got = keep ? (v.length > 1 || v[0].kind === "roundup" ? "split" : "ok") : "no"; return { vid: m.id, want: l.verdict, got, why: v[0]?.why || v.map((x) => x.kind + ":" + x.tid).join(" ") }; });
+      return j({ total: res.length, mismatch: res.filter((r) => r.want !== r.got && !(r.want === "ok" && r.got === "split")), all: res });
+    }
+    // 대기 중인 유튜브 후보를 지금 규칙으로 다시 판정
+    if (b.recheck) {
+      const pend = await (await fetch(`${SB}/rest/v1/ext_cand?status=eq.pending&site=eq.youtube&select=id,url,topic_id,q,title`, { headers: H })).json() as { id: number; url: string; topic_id: string; q: string; title: string }[];
+      const vid = (u: string) => (/[?&]v=([A-Za-z0-9_-]{6,20})/.exec(u) || [])[1];
+      const { out, raw } = await metas([...new Set(pend.map((p) => vid(p.url)).filter(Boolean))] as string[]);
+      const apply: Row[] = [], add: Row[] = [];
+      for (const p of pend) {
+        const m = out.find((x) => x.id === vid(p.url)); if (!m) continue;
+        const tp = TOPICS.find((x) => x.id === p.topic_id) || TOPICS[0];
+        const rows = ytRows(m, raw[m.id], { id: tp.id, title: tp.title, wt: tp.wt, cat: "", chs: null, terms: [] }, p.q);
+        const same = rows.find((r) => r.url === p.url && r.tid === p.topic_id) || rows.find((r) => r.url === p.url);
+        if (!rows.length) apply.push({ id: p.id, keep: false, why: judge(m, tp, TOPICS, NAMES, EXTRA)[0]?.why || "규칙에 맞지 않음" });
+        else if (same) apply.push({ id: p.id, keep: true, kind: same.kind, tid: same.tid });
+        else { apply.push({ id: p.id, keep: false, why: "작품별 구간 링크로 나눔" }); add.push(...rows); }
+        if (same) add.push(...rows.filter((r) => r !== same));
+      }
+      const r1 = await rpc("watch_apply", { rows: apply }); const r2 = add.length ? await rpc("watch_put", { rows: add, tids: [] }) : null;
+      return j({ checked: pend.length, applied: r1, split_added: add.length, put: r2, log: DBG.slice(0, 40) });
+    }
     const tg = await (await fetch(`${SB}/rest/v1/rpc/watch_targets`, { method: "POST", headers: H, body: JSON.stringify({ n: Math.min(40, b.n || 12) }) })).json() as T[];
     let budget = Math.min(40, b.yq ?? 16); const rows: Row[] = []; const errs: string[] = []; const done: string[] = [];
     const off = new Set<string>(); let ytOff = !YT, rdOff = true; // 레딧 공개 검색은 서버에서 403. 레딧 앱 키를 받으면 켬

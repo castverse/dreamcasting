@@ -108,3 +108,13 @@
 .aw-box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .aw-box li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #222}.aw-box li .num{font:400 18px Anton,sans-serif;color:#D4FF3A;width:44px;flex:none}
 .aw-box li div{display:flex;flex-direction:column;gap:1px}.aw-box li b{font-size:14px}.aw-box li small{font-size:12px;color:#9A9A9A}.aw-more{margin:0;font-size:12px;color:#9A9A9A}
+/* 광장 촉 칸 */
+.hbck-due{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,79,123,.1);border:1px solid rgba(255,79,123,.4);font-size:13px;color:#F5F3FA}.hbck-due b{color:#FF4F7B}
+.hbck-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -2px;padding:0 2px 2px}.hbck-row::-webkit-scrollbar{display:none}
+.hbck{flex:none;width:228px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:#141414;border:1px solid #262626;color:#F5F3FA;text-decoration:none}
+.hbck-im{position:relative;display:flex;gap:4px;height:190px;border-radius:12px;overflow:hidden}
+.hbck-im .ck-ph{flex:1;border-radius:0;background-position:center 20%}.hbck-im .ck-ph.ck-ini b{font-size:28px}
+.hbck-cd{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}.hbck-cd.hot{background:#FF4F7B;color:#0A0A0A}
+.hbck>small{font-size:11px;color:#9A9A9A}.hbck>b{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.hbck-p{display:flex;align-items:baseline;gap:6px}.hbck-p .num{font:400 22px Anton,sans-serif}.hbck-p .y{color:#D4FF3A}.hbck-p .n{color:#FF4F7B;margin-left:auto}.hbck-p em{font-style:normal;font-size:12px;color:#C9C9C9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-rl em small{display:block;font-size:11px;font-style:normal;color:#9A9A9A;text-align:right;margin-top:1px}

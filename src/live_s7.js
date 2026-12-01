@@ -132,3 +132,31 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   const wn=W.slice(0,8).map(w=>`<li><span class="num">${w.year||''}</span><div><b>${esc(w.award)}${w.cat?' '+esc(w.cat):''}</b>${w.work?`<small>《${esc(w.work)}》</small>`:''}</div></li>`).join('');
   const h=`<section class="aw-box" id="awBox"><header><small>시상식</small><h3>${W.length?`수상 ${W.length}회`:'다가오는 시상식'}</h3></header>${nx}${wn?`<ul>${wn}</ul>`:''}${W.length>8?`<p class="aw-more">외 ${W.length-8}회</p>`:''}</section>`;
   const at=pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
+/* ---------- 광장: "오늘 놓치면 안 돼요"는 모든 콘텐츠를 마감 순으로 한곳에 모으되, 촉은 한 줄로 묶음
+   (촉이 같은 시각에 여러 개 마감되면 캐스팅 마감을 밀어내지 않게). 촉 칸은 마감 카운트다운과 현황 카드를 붙여서 ---------- */
+hubUrgent=function(){const now=Date.now(),H=36e5,it=[];
+ (HUB.dk||[]).forEach(d=>{if(!d.closes_at)return;const left=new Date(d.closes_at)-now;if(left<=0||left>72*H)return;const rs=d.roles||[],m=rs.filter(r=>r.mine).length;if(rs.length&&m>=rs.length)return;
+  it.push({at:d.closes_at,k:'cast',tag:'투표 마감',href:'#'+d.id,t:`《${d.title}》`,s:m?`배역 ${rs.length-m}개 남았어요. 내 팀을 완성해요`:`배역 ${rs.length}개, 아직 한 표도 안 했어요`,img:d.vposter||d.poster||''})});
+ const pm=(HUB.pm||[]).filter(m=>{const left=new Date(m.closes_at)-now;return left>0&&left<=24*H&&!m.my}).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));
+ if(pm.length){const m=pm[0];it.push({at:m.closes_at,k:'pm',tag:'촉 마감',href:'#pm',t:pm.length>1?`촉 ${pm.length}개가 곧 마감돼요`:ckQ(m),s:pm.length>1?`${ckSub(m)}: ${ckQ(m)}`:(m.n?`${m.n}명이 예측했어요. 맞히면 포인트`:'첫 예측을 남기면 포인트를 크게 받아요'),img:ckImg(m,'a')})}
+ TOPICS.filter(t=>t.closed_at&&now-new Date(t.closed_at)<48*H).forEach(t=>it.push({at:null,res:1,k:'res',tag:'결과 발표',href:'#'+t.id,t:`《${t.title}》`,s:'광장이 고른 캐스팅이 나왔어요. 내 픽과 비교해요',img:hubPoster(t)}));
+ TOPICS.filter(t=>hubOpen(t)&&t.opens_at&&now-new Date(t.opens_at)<24*H).forEach(t=>it.push({at:null,k:'new',tag:'오늘 열림',href:'#'+t.id,t:`《${t.title}》`,s:'새로 열린 판이에요. 첫 표의 주인공이 되어 보세요',img:hubPoster(t)}));
+ it.sort((a,b)=>(a.at?new Date(a.at):9e15)-(b.at?new Date(b.at):9e15)||(b.res||0)-(a.res||0));
+ const top=it.slice(0,5),hi=PROF?`<b>${esc(PROF.nickname)}</b>님, 오늘 놓치면 안 돼요`:'오늘 놓치면 안 돼요';
+ const cd=x=>x?`<span class="ug-cd" data-cd="${esc(x)}"></span>`:'';const first=top[0],rest=top.slice(1);
+ return `<section class="hb-ug"><header><h1>${hi}</h1>${PROF?`<a class="ug-pt" href="#u/${encodeURIComponent(PROF.nickname)}"><b class="num">${fmt(PROF.points)}</b>P</a>`:''}</header>
+ ${first?`<a class="ug-hero" href="${first.href}"${first.img?` style="--bg:url('${esc(first.img)}')"`:''}><span class="ug-tag">${esc(first.tag)}</span>${cd(first.at)}<b>${esc(first.t)}</b><small>${esc(first.s)}</small><em>바로 가기</em></a>`
+  :`<a class="ug-hero" href="#cast"><span class="ug-tag">오늘의 캐스팅</span><b>급한 마감은 없어요</b><small>여유 있게 배역 하나씩 골라 봐요</small><em>투표하러 가기</em></a>`}
+ ${rest.length?`<ul class="ug-list">${rest.map(x=>`<li><a href="${x.href}"><span class="ug-tag">${esc(x.tag)}</span><span class="ug-tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.at?cd(x.at):'<span class="ug-cd n">NEW</span>'}</a></li>`).join('')}</ul>`:''}</section>`};
+function hubCkCard(m){const t=ckType(m),pa=ckPa(m);
+ const img=t==='yn'?ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'one'):`${ckPh(ckImg(m,'a'),ckLab(m,'a'),'two')}${ckPh(ckImg(m,'b'),ckLab(m,'b'),'two')}`;
+ return `<a class="hbck" href="#pm" data-act="hubpm" data-id="${+m.id}"><div class="hbck-im">${img}<span class="hbck-cd" data-cd="${esc(m.closes_at)}"></span></div><small>${esc((PMK[m.kind]||PMK.role).tag)}</small><b>${esc(m.kind==='role'||m.kind==='vs'?ckSub(m)+', '+ckQ(m):ckQ(m))}</b>
+ <div class="hbck-p"><span class="num y">${pa}%</span><em>${esc(ckLab(m,'a'))}</em><span class="num n">${100-pa}%</span></div><div class="ck-split"><span style="width:${pa}%"></span><span style="width:${100-pa}%"></span></div><small>${+m.n?`${fmt(+m.n)}명 예측`:'첫 예측을 남겨 보세요'}</small></a>`}
+function hubCkPaint(){const sec=document.querySelector('#hub .hb-pm-s');if(!sec)return;const now=Date.now();
+ const L=(HUB.pm||[]).filter(m=>new Date(m.closes_at)>now).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));
+ sec.querySelectorAll('.hb-pm,.hbck-due,.hbck-row,.hb-e').forEach(e=>e.remove());if(!L.length){sec.insertAdjacentHTML('beforeend','<p class="hb-e">열린 예측이 없어요</p>');return}
+ const due=L.filter(m=>new Date(m.closes_at)-now<=864e5);
+ sec.insertAdjacentHTML('beforeend',`${due.length?`<div class="hbck-due"><span>오늘 마감 촉 <b>${due.length}개</b></span><span class="ug-cd" data-cd="${esc(due[0].closes_at)}"></span></div>`:''}<div class="hbck-row">${L.slice(0,6).map(hubCkCard).join('')}</div>`)}
+(function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;hubCkPaint();
+ const n=[];(HUB.pm||[]).forEach(m=>{if(CK_DUEL.includes(m.kind))n.push(m.a.name,m.b.name);const p=ckPerson(m);if(p)n.push(p)});
+ if(n.length&&!hubRender._ck){hubRender._ck=1;loadNames(n.slice(0,30)).then(()=>{if(curView()==='hub')hubCkPaint()}).catch(()=>{})}}})();

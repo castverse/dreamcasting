@@ -57,7 +57,7 @@ async function fandomLoad(){if(FANDOM&&Date.now()-FANDOM_AT<120000)return FANDOM
 function fandomHTML(f){if(!f||!(f.top||[]).length)return '';const mx=Math.max(...f.top.map(x=>+x.gain||0),1);
  return `<section class="s3fd" id="s3Fandom" aria-label="팬덤 대항전"><header><div><small>시즌 ${+f.no} 팬덤 대항전</small><h3>이번 주 화력이 가장 많이 오른 배우</h3></div><a href="#actors">배우 탭</a></header>
  <ol>${f.top.map((x,i)=>{const nm=dispName(x.name).replace(/\s*\(.*\)$/,'');return `<li><b class="num">${i+1}</b><a class="s3fdn" href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<span><b>${esc(nm)}</b><small>화력 +${fmt(+x.gain)}${+x.new_fans?`, 새 팬 ${+x.new_fans}명`:''}</small></span></a><span class="s3bar"><i style="width:${Math.round((+x.gain||0)/mx*100)}%"></i></span>${x.mine?'<em>내 배우</em>':''}</li>`}).join('')}</ol>
- <p class="s3note">화력은 팬 수와 표로 매겨요. 팔로우하고 후보 판에 한 표를 보태면 올라가요</p></section>`}
+ <p class="s3note">화력은 팬 수와 표로 매겨요. 팬이 되고 후보 판에 한 표를 보태면 올라가요</p></section>`}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;
  const put=()=>{const box=$('#hub');if(!box||curView()!=='hub')return;const o=$('#s3Fandom');if(o)o.remove();const h=fandomHTML(FANDOM);if(!h)return;const sn=$('#hbSeason');
   if(sn)sn.insertAdjacentHTML('afterend',h);else{const hero=box.querySelector('.hb-hero');if(hero)hero.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)}};

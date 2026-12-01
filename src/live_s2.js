@@ -117,7 +117,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   else{c.font=`900 160px ${SH_F}`;c.fillText(`${d.picked}`,X,y+130);const w0=c.measureText(`${d.picked}`).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`/ ${d.roles} 배역 골랐어요`,X+w0+24,y+130);y+=210;
    c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 광장 1위와 맞춰 봐요',X,y);y+=90}
   for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#D4FF3A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
- else if(kind==='actor'){eyebrow('내 배우를 응원해요');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
+ else if(kind==='actor'){eyebrow('내 배우 화력 카드');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
   const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
   st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
   if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${String(d.best.ch||'').replace(/\s*\(.*\)$/,'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
@@ -126,7 +126,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`${d.name} 응원해요. 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ const t=kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
@@ -155,5 +155,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shsea
  if(a==='shseason'&&SN_CUR)shOpen('season',shSeasonData(SN_CUR));
  else if(a==='shteam'&&SN_CUR){const t=(SN_CUR.topics||[])[+b.dataset.i];if(t)shOpen('team',shTeamData(t))}
  else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
-/* 대표 로스터 줄마다 응원 카드 */
-(function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="응원 카드 만들기">카드</button>`)}})();
+/* 대표 로스터 줄마다 내 배우 카드 */
+(function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="내 배우 카드 만들기">카드</button>`)}})();

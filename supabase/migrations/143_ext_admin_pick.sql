@@ -1,0 +1,4 @@
+-- 143 검수 승인 함수(원 게시물 주소로 바꿔 승인 가능). ext_admin_set을 대신함
+-- 서버에는 apply_migration으로 반영됨(12/1). 본문은 서버 정의(pg_get_functiondef('public.ext_admin_pick'::regproc))를 기준으로 볼 것
+-- 요약: op_check, 거절은 status만, 승인은 sns_url(alt 또는 후보 주소)로 topic_link(pick=true)에 넣고 ext_cand를 approved로
+-- ext_admin_set은 authenticated 실행 권한을 회수함(삭제는 다음 정리 때)

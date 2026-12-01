@@ -1877,24 +1877,35 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .ft-rf{margin-top:6px}
 
 /* 12/1 덕심 배합표 */
-.dks .dk-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#222;margin:8px 0}.dks .dk-bar i,.dk-ed .dk-bar i{display:block;height:100%}
-.dk-ed .dk-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#222;margin:10px 0}
-.dk-lg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.dk-lg li{display:flex;align-items:center;gap:5px}.dk-lg i{width:10px;height:10px;border-radius:3px}.dk-lg b{margin-left:2px}
+.dks .dk-bar,.dk-avg .dk-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#222;margin:8px 0;gap:2px}.dk-bar i{display:block;height:100%}
+.dk-lg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}.dk-lg li{display:flex;align-items:center;gap:5px}.dk-lg i{width:10px;height:10px;border-radius:50%}.dk-lg b{margin-left:2px}
 .dk-avg{padding:12px;border-radius:14px;background:var(--card,#141414);border:1px solid var(--line);margin-bottom:10px}.dk-avg>small{font-size:12px;color:var(--mute)}
 .dk-names,.dk-camps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:12px}.dk-names span{padding:3px 9px;border-radius:999px;background:rgba(212,255,58,.12);color:var(--acc,#D4FF3A)}.dk-names b{font-weight:800}
 .dk-camps span{padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
 .dk-card{padding:12px;border-radius:14px;background:var(--card,#141414);border:1px solid var(--line);margin-bottom:8px}.dk-card.mine{border-color:var(--acc,#D4FF3A)}
-.dk-card header{display:flex;flex-direction:column;gap:2px}.dk-card header small{font-size:12px;color:var(--mute)}.dk-card header b{font-size:17px}
-.dk-card p{margin:6px 0 0;font-size:13px;color:var(--mute)}.dk-a{display:flex;gap:6px;margin-top:8px}.dk-a .lk.on{color:var(--acc,#D4FF3A)}
+.dk-card header{display:flex;flex-direction:column;gap:2px}.dk-card small{font-size:12px;color:var(--mute)}.dk-card b{font-size:17px}
+.dk-hero{display:flex;gap:14px;align-items:center;margin-bottom:10px}.dk-hero>svg{flex:none;width:128px;height:128px}.dk-hero>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.dk-card p{margin:6px 0 0;font-size:13px;color:var(--mute)}.dk-a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.dk-a .lk.on{color:var(--acc,#D4FF3A)}
 .dk-go{width:100%;margin-bottom:10px}.dk-gate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:14px;border:1px dashed var(--line);margin-bottom:10px}.dk-gate p{margin:0;font-size:13px}
 .dk-bar2{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px}.dk-bar2 b{font-size:14px}.dk-bar2 span{display:flex;gap:4px}
 .dk-bar2 button{min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}.dk-bar2 button.on{color:var(--ink);border-color:var(--ink)}
-.dk-ed{max-height:88vh;overflow:auto}.dk-grp{margin:8px 0}.dk-grp small{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}.dk-grp>div{display:flex;flex-wrap:wrap;gap:4px}
+/* 만들기 시트: 원형 다이얼 */
+.dk-ed{max-height:90vh;overflow:auto}
+.dk-wheel{position:relative;width:280px;max-width:100%;aspect-ratio:1;margin:8px auto 4px;touch-action:none}.dk-wheel svg{width:100%;height:100%;display:block}
+.dk-wheel.z{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px dashed var(--line)}.dk-wheel.z p{font-size:13px;color:var(--mute)}
+.dk-wheel path.on{filter:drop-shadow(0 0 6px rgba(255,255,255,.45))}
+.dk-knob{fill:#fff;stroke:#111;stroke-width:3;cursor:grab;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}.dk-knob:focus{outline:none;stroke:var(--acc,#D4FF3A);stroke-width:4}
+.dk-mid{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;pointer-events:none}
+.dk-mid i{width:12px;height:12px;border-radius:50%}.dk-mid b{font-size:13px;word-break:keep-all}.dk-mid strong{font-size:34px;font-weight:900;line-height:1}
+.dk-jog{display:flex;gap:10px;margin-top:6px;pointer-events:auto}.dk-jog button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#1b1b1b;color:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.dk-pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}
+.dk-pick button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}.dk-pick button.on{border-color:var(--ink);background:rgba(255,255,255,.08)}.dk-pick i{width:10px;height:10px;border-radius:50%}
+.dk-tags summary{cursor:pointer;font-size:13px;font-weight:800;margin:4px 0}
+.dk-grp{margin:8px 0}.dk-grp small{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}.dk-grp>div{display:flex;flex-wrap:wrap;gap:4px}
 .dk-grp button{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}.dk-grp button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.dk-sl{display:flex;flex-direction:column;gap:6px;margin:10px 0}.dk-sl label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;align-items:center;gap:8px;font-size:13px}
-.dk-sl label span{display:flex;align-items:center;gap:6px;min-width:0}.dk-sl label i{width:10px;height:10px;border-radius:3px;flex:none}.dk-sl input{width:100%}.dk-sl b{text-align:right}
 .dk-ed>input{width:100%;box-sizing:border-box;min-height:40px;margin:6px 0 0;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card,#141414);color:inherit;font-family:inherit;font-size:14px}
 .dk-ed>.b.buy{width:100%;margin-top:10px}
+.dk-wheel svg{overflow:visible}
 
 /* ================= C 디자인 통일 ================= */
 :root{--lime:#D4FF3A}
@@ -4574,79 +4585,130 @@ async function loadPersonTrivia(pid,name){let L=[];try{L=await rpc('person_trivi
   const at=box.querySelector('.wk-sec');const h=`<div class="wk-sec wk-tv">${triviaHTML(L,'이 작품, 알고 계셨나요',true)}</div>`;if(at)at.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h)}).catch(()=>{})}})();
 
 /* ===== 12/1 덕심 배합표: 팬이 배우를 배역 태그 비율로 정의(팬만 만들기, 투표와 점수에는 영향 없음) =====
-   설계: 프로젝트 문서 dreamcasting/actor-take-design.md */
-const DK={pid:null,d:null,sort:'hot',ed:null};
-const DK_C={A:['#D4FF3A','#b6e62e','#98cc22','#7ab316'],B:['#7fd1ff','#5bb8f0','#3a9fe0','#1f86c9'],C:['#ffb36b','#f59a45','#e88127','#d4690f']};
+   설계: 프로젝트 문서 dreamcasting/actor-take-design.md. 조작은 원형 그래프와 조그 다이얼(경계 손잡이를 돌림) */
+const DK={pid:null,d:null,sort:'hot',ed:null,sel:0};
+const DK_PAL=['#D4FF3A','#8B6CFF','#FF5A8A','#3CCBFF','#FFB547'];
 const dkLab=id=>{for(const g of Object.keys(RTAG))for(const [k,l] of RTAG[g][1])if(k===id)return l;return id};
-const dkGrp=id=>{for(const g of Object.keys(RTAG))if(RTAG[g][1].some(([k])=>k===id))return g;return 'A'};
-function dkCol(id,i){const c=DK_C[dkGrp(id)];return c[i%c.length]}
 const dkSort=mix=>Object.entries(mix||{}).map(([k,v])=>[k,+v]).sort((a,b)=>b[1]-a[1]);
-function dkBar(mix){const L=dkSort(mix);return `<div class="dk-bar" role="img" aria-label="${L.map(([k,v])=>`${esc(dkLab(k))} ${v}%`).join(', ')}">${L.map(([k,v],i)=>`<i style="width:${v}%;background:${dkCol(k,i)}"></i>`).join('')}</div>`}
-function dkLegend(mix,n){return `<ul class="dk-lg">${dkSort(mix).slice(0,n||5).map(([k,v],i)=>`<li><i style="background:${dkCol(k,i)}"></i>${esc(dkLab(k))}<b>${v}%</b></li>`).join('')}</ul>`}
+const dkCol=i=>DK_PAL[i%DK_PAL.length];
+const dkPhoto=(n,w)=>{const u=IMG['p:'+n];return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+|original)\//,`/t/p/${w||'w500'}/`):''};
+/* 원형 그래프 SVG(가운데 사진 선택) */
+function dkArc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a*2*Math.PI),cy-r*Math.cos(a*2*Math.PI)],[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>.5?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+function dkDonut(L,size,o){o=o||{};const c=size/2,sw=o.sw||size*.13,r=c-sw/2-2,gap=L.length>1?.006:0;let acc=0;
+ const segs=L.map(([k,v],i)=>{const a0=acc/100+gap,a1=(acc+v)/100-gap;acc+=v;return `<path d="${dkArc(c,c,r,a0,Math.max(a0+.001,a1))}" stroke="${dkCol(i)}" stroke-width="${sw}" fill="none" stroke-linecap="butt"${o.sel===i?' class="on"':''} data-i="${i}"/>`}).join('');
+ const ph=o.photo?`<defs><clipPath id="${o.id}c"><circle cx="${c}" cy="${c}" r="${r-sw/2-4}"/></clipPath></defs><image href="${esc(o.photo)}" x="${c-(r-sw/2-4)}" y="${c-(r-sw/2-4)}" width="${2*(r-sw/2-4)}" height="${2*(r-sw/2-4)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${o.id}c)"/>`:'';
+ return `<svg class="dk-donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true">${ph}<circle cx="${c}" cy="${c}" r="${r}" stroke="#222" stroke-width="${sw}" fill="none" opacity=".6"/>${segs}${o.knobs||''}</svg>`}
+function dkLegend(L,n){return `<ul class="dk-lg">${L.slice(0,n||5).map(([k,v],i)=>`<li><i style="background:${dkCol(i)}"></i>${esc(dkLab(k))}<b>${v}%</b></li>`).join('')}</ul>`}
+function dkBar(mix){const L=dkSort(mix);return `<div class="dk-bar" role="img" aria-label="${L.map(([k,v])=>`${esc(dkLab(k))} ${v}%`).join(', ')}">${L.map(([k,v],i)=>`<i style="width:${v}%;background:${dkCol(i)}"></i>`).join('')}</div>`}
 function dkHTML(){const d=DK.d,name=PAGE.name,fan=!!(PAGE.fan&&PAGE.fan.isFan);if(!d)return `<section id="dks" class="dks"><p class="dl">덕심 배합표를 불러오는 중이에요</p></section>`;
- const avg={};(d.avg||[]).forEach(a=>avg[a.id]=a.pct);const mine=d.mine,others=(d.list||[]).filter(x=>!x.mine);
+ const avg={};(d.avg||[]).forEach(a=>avg[a.id]=a.pct);const mine=d.mine,others=(d.list||[]).filter(x=>!x.mine),photo=dkPhoto(name,'w342');
  return `<section id="dks" class="dks"><div class="sh"><h2>${esc(name)} 덕심 배합표</h2><span class="sub">${d.n?`팬 ${fmt(d.n)}명이 만들었어요`:'내가 생각하는 이 배우를 비율로 정의해요'}</span></div>
- ${d.n?`<div class="dk-avg"><small>팬들이 본 ${esc(name)}</small>${dkBar(avg)}${dkLegend(avg,4)}
+ ${mine?`<article class="dk-card mine dk-hero">${dkDonut(dkSort(mine.mix),148,{photo,id:'dkm'})}<div><small>내 배합표</small>${mine.title?`<b>"${esc(mine.title)}"</b>`:''}${dkLegend(dkSort(mine.mix))}${mine.why?`<p>${esc(mine.why)}</p>`:''}
+  <div class="dk-a"><button class="b sm" data-act="dkedit">고치기</button><button class="b sm buy" data-act="dkshare">카드로 공유</button></div></div></article>`
+  :fan?`<button class="b buy dk-go" data-act="dkedit">내 배합표 만들기</button>`:`<div class="dk-gate"><p>팬이 되면 배합표를 만들 수 있어요</p><button class="b sm buy" data-act="follow" data-pid="${PAGE.pid}">팬 되기</button></div>`}
+ ${d.n?`<div class="dk-avg"><small>팬들이 본 ${esc(name)}</small>${dkBar(avg)}${dkLegend(dkSort(avg),4)}
   ${(d.names||[]).length?`<p class="dk-names">${d.names.slice(0,3).map(x=>`<span>"${esc(x.title)}" <b>${fmt(x.n)}명</b></span>`).join('')}</p>`:''}
   ${(d.camps||[]).length>1?`<p class="dk-camps">${d.camps.slice(0,4).map(c=>`<span>#${esc(c.l)}파 ${fmt(c.n)}명</span>`).join('')}</p>`:''}</div>`:''}
- ${mine?`<article class="dk-card mine"><header><small>내 배합표</small>${mine.title?`<b>"${esc(mine.title)}"</b>`:''}</header>${dkBar(mine.mix)}${dkLegend(mine.mix)}${mine.why?`<p>${esc(mine.why)}</p>`:''}
-  <div class="dk-a"><button class="b sm" data-act="dkedit">고치기</button><button class="b sm buy" data-act="dkshare">카드로 공유</button></div></article>`
-  :fan?`<button class="b buy dk-go" data-act="dkedit">내 배합표 만들기</button>`:`<div class="dk-gate"><p>팬이 되면 배합표를 만들 수 있어요</p><button class="b sm buy" data-act="follow" data-pid="${PAGE.pid}">팬 되기</button></div>`}
  ${others.length?`<div class="dk-bar2"><b>다른 팬의 배합표</b><span>${[['hot','공감순'],['new','최신순']].map(([k,l])=>`<button data-act="dksort" data-k="${k}" class="${DK.sort===k?'on':''}">${l}</button>`).join('')}</span></div>
-  <div class="dk-list">${others.slice(0,12).map(x=>`<article class="dk-card"><header><small>${esc(x.nick)}</small>${x.title?`<b>"${esc(x.title)}"</b>`:''}</header>${dkBar(x.mix)}${dkLegend(x.mix,3)}${x.why?`<p>${esc(x.why)}</p>`:''}
+  <div class="dk-list">${others.slice(0,12).map(x=>`<article class="dk-card"><header><small>${esc(x.nick)}</small>${x.title?`<b>"${esc(x.title)}"</b>`:''}</header>${dkBar(x.mix)}${dkLegend(dkSort(x.mix),3)}${x.why?`<p>${esc(x.why)}</p>`:''}
    <div class="dk-a"><button class="lk${x.liked?' on':''}" data-act="dklike" data-id="${x.id}">공감 ${fmt(x.likes)}</button><button class="lk" data-act="dkrep" data-id="${x.id}">신고</button></div></article>`).join('')}</div>`:''}
  <p class="dl">팬이 만든 해석이에요. 실제 배우와 관계없고, 투표 결과에는 영향을 주지 않아요.</p></section>`}
 function dkPaint(){const o=$('#dks');if(o)o.outerHTML=dkHTML()}
 async function dkLoad(){if(!PAGE||PAGE.kind!=='a')return;const pid=PAGE.pid;try{const d=await rpc('take_list',{pid,srt:DK.sort});if(PAGE&&PAGE.pid===pid){DK.d=d;DK.pid=pid;dkPaint()}}catch(e){}}
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{if(!PAGE||PAGE.kind!=='a')return r;
- PAGE.fan=PAGE.fan||{};PAGE.fan.isFan=!!document.querySelector('#page [data-act="follow"]:not(.buy)');
+ PAGE.fan=PAGE.fan||{};PAGE.fan.isFan=!!document.querySelector('#page .ahero [data-act="follow"]:not(.buy)');
  if(DK.pid!==PAGE.pid)DK.d=null;if(!$('#dks')){const at=$('#fz');if(at)at.insertAdjacentHTML('afterend',dkHTML())}dkLoad()}catch(e){console.error(e)}return r}})();
-/* 만들기 시트: 재료 2~5개, 비율 5% 단위, 합은 늘 100 */
-function dkNorm(m,keep){const ks=Object.keys(m);if(!ks.length)return m;let s=ks.reduce((a,k)=>a+m[k],0);const others=ks.filter(k=>k!==keep);
- let diff=100-s,guard=200;while(diff!==0&&guard-->0){const step=diff>0?5:-5;const pool=others.filter(k=>step>0?m[k]<95:m[k]>5);if(!pool.length)break;
-  pool.sort((a,b)=>step>0?m[a]-m[b]:m[b]-m[a]);m[pool[0]]+=step;diff-=step}
- if(diff!==0&&keep){m[keep]+=diff}return m}
-function dkSpread(ks){const m={},n=ks.length;if(!n)return m;const base=Math.floor(100/n/5)*5;ks.forEach(k=>m[k]=base);let r=100-base*n;for(const k of ks){if(r<=0)break;m[k]+=5;r-=5}return m}
-function dkEdHTML(){const e=DK.ed,ks=Object.keys(e.mix);
+
+/* ===== 만들기: 원형 그래프 위 경계 손잡이를 돌려 비율 조정(5% 단위), 가운데 조그로 고른 재료를 5%씩 ===== */
+const DK_SZ=280;
+function dkEdMix(){const m={};DK.ed.order.forEach((k,i)=>m[k]=DK.ed.v[i]);return m}
+function dkSpreadV(n){const base=Math.floor(100/n/5)*5,v=Array(n).fill(base);let r=100-base*n;for(let i=0;r>0;i++,r-=5)v[i%n]+=5;return v}
+function dkWheel(){const e=DK.ed,n=e.order.length,L=e.order.map((k,i)=>[k,e.v[i]]);if(n<2)return `<div class="dk-wheel z"><p>재료를 2개 이상 골라 주세요</p></div>`;
+ const c=DK_SZ/2,sw=DK_SZ*.13,r=c-sw/2-2;let acc=0,kn='';
+ for(let i=0;i<n;i++){const a=acc/100,x=c+r*Math.sin(a*2*Math.PI),y=c-r*Math.cos(a*2*Math.PI);if(i>0)kn+=`<circle class="dk-knob" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" data-b="${i}" tabindex="0" role="slider" aria-label="${esc(dkLab(e.order[i-1]))}와 ${esc(dkLab(e.order[i]))} 사이 경계" aria-valuenow="${acc}"/>`;acc+=e.v[i]}
+ const s=Math.min(DK.sel,n-1),k=e.order[s];
+ return `<div class="dk-wheel">${dkDonut(L,DK_SZ,{sel:s,knobs:kn})}
+  <div class="dk-mid"><i style="background:${dkCol(s)}"></i><b>${esc(dkLab(k))}</b><strong>${e.v[s]}%</strong>
+   <span class="dk-jog"><button data-act="dkjog" data-d="-5" aria-label="5% 줄이기">−</button><button data-act="dkjog" data-d="5" aria-label="5% 늘리기">+</button></span></div></div>
+  <div class="dk-pick">${L.map(([kk,v],i)=>`<button data-act="dksel" data-i="${i}" class="${i===s?'on':''}"><i style="background:${dkCol(i)}"></i>${esc(dkLab(kk))} <b>${v}%</b></button>`).join('')}</div>`}
+function dkEdHTML(){const e=DK.ed;
  return `<div class="s1sh-in dk-ed"><header><h3>${esc(PAGE.name)} 덕심 배합표</h3><button data-act="dkx" aria-label="닫기">닫기</button></header>
- <p class="dl">재료를 2~5개 고르고 비율을 정해요. 합은 늘 100%로 맞춰져요.</p>
- ${Object.keys(RTAG).map(g=>`<div class="dk-grp"><small>${esc(RTAG[g][0])}</small><div>${RTAG[g][1].map(([k,l])=>`<button data-act="dktag" data-k="${k}" class="${k in e.mix?'on':''}">${esc(l)}</button>`).join('')}</div></div>`).join('')}
- <div class="dk-sl">${ks.length?ks.map((k,i)=>`<label><span><i style="background:${dkCol(k,i)}"></i>${esc(dkLab(k))}</span><input type="range" min="5" max="95" step="5" value="${e.mix[k]}" data-k="${k}" aria-label="${esc(dkLab(k))} 비율"><b>${e.mix[k]}%</b></label>`).join(''):'<p class="dl">위에서 재료를 골라 주세요</p>'}</div>
- ${ks.length?dkBar(e.mix):''}
+ <p class="dl">원 위의 동그란 손잡이를 돌리거나, 재료를 고르고 가운데 − + 로 5%씩 조정해요. 합은 늘 100%예요.</p>
+ <div id="dkWheelBox">${dkWheel()}</div>
+ <details class="dk-tags"${e.order.length<2?' open':''}><summary>재료 고르기 (${e.order.length}/5)</summary>${Object.keys(RTAG).map(g=>`<div class="dk-grp"><small>${esc(RTAG[g][0])}</small><div>${RTAG[g][1].map(([k,l])=>`<button data-act="dktag" data-k="${k}" class="${e.order.includes(k)?'on':''}">${esc(l)}</button>`).join('')}</div></div>`).join('')}</details>
  <input id="dkTitle" maxlength="14" placeholder="해석 이름 (예: 확신의 북부대공상)" value="${esc(e.title||'')}"><input id="dkWhy" maxlength="80" placeholder="한 줄 이유 (선택)" value="${esc(e.why||'')}">
- <button class="b buy" data-act="dksave"${ks.length<2?' disabled':''}>저장하기</button></div>`}
+ <button class="b buy" data-act="dksave"${e.order.length<2?' disabled':''}>저장하기</button></div>`}
+function dkWheelPaint(){const b=$('#dkWheelBox');if(b)b.innerHTML=dkWheel()}
 function dkEdPaint(){let el=$('#dkSheet');if(!el){el=document.createElement('div');el.id='dkSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('on')});
-  el.addEventListener('input',e=>{const t=e.target;if(t.id==='dkTitle'){DK.ed.title=t.value;return}if(t.id==='dkWhy'){DK.ed.why=t.value;return}
-   if(t.type==='range'){DK.ed.mix[t.dataset.k]=+t.value;dkNorm(DK.ed.mix,t.dataset.k);el.querySelectorAll('.dk-sl input').forEach(i=>{i.value=DK.ed.mix[i.dataset.k];i.nextElementSibling.textContent=DK.ed.mix[i.dataset.k]+'%'});const b=el.querySelector('.dk-ed>.dk-bar');if(b)b.outerHTML=dkBar(DK.ed.mix)}})}
- const ae=document.activeElement&&document.activeElement.id;el.innerHTML=dkEdHTML();el.classList.add('on');if(ae){const x=$('#'+ae);if(x)x.focus()}}
+  el.addEventListener('input',e=>{const t=e.target;if(t.id==='dkTitle')DK.ed.title=t.value;if(t.id==='dkWhy')DK.ed.why=t.value});
+  /* 경계 손잡이 끌기 */
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{const k=e.target.closest('.dk-knob');if(!k)return;e.preventDefault();drag=+k.dataset.b;k.setPointerCapture&&k.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(drag==null)return;const svg=el.querySelector('.dk-wheel svg');if(!svg)return;const R=svg.getBoundingClientRect(),x=e.clientX-R.left-R.width/2,y=e.clientY-R.top-R.height/2;
+   let a=Math.atan2(x,-y)/(2*Math.PI);if(a<0)a+=1;dkMove(drag,Math.round(a*20)*5)});
+  const end=()=>{drag=null};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('keydown',e=>{const k=e.target.closest&&e.target.closest('.dk-knob');if(!k)return;const d=e.key==='ArrowRight'||e.key==='ArrowUp'?5:e.key==='ArrowLeft'||e.key==='ArrowDown'?-5:0;if(!d)return;e.preventDefault();const b=+k.dataset.b,cur=DK.ed.v.slice(0,b).reduce((s,x)=>s+x,0);dkMove(b,cur+d);const nk=el.querySelector(`.dk-knob[data-b="${b}"]`);if(nk)nk.focus()})}
+ el.innerHTML=dkEdHTML();el.classList.add('on')}
+/* 경계 b(재료 b-1과 b 사이)를 누적 위치 pos로: 양옆 재료만 바뀌고 각각 5% 이상 */
+function dkMove(b,pos){const v=DK.ed.v,lo=v.slice(0,b-1).reduce((s,x)=>s+x,0)+5,hi=v.slice(0,b+1).reduce((s,x)=>s+x,0)-5;pos=Math.max(lo,Math.min(hi,pos));
+ const prev=v.slice(0,b-1).reduce((s,x)=>s+x,0),tot=v[b-1]+v[b];if(pos-prev===v[b-1])return;v[b-1]=pos-prev;v[b]=tot-v[b-1];DK.sel=b-1;dkWheelPaint()}
+/* 조그: 고른 재료를 5% 늘리면 다음 재료(끝이면 앞 재료)에서 5% 가져옴 */
+function dkJog(d){const e=DK.ed,v=e.v,n=v.length,i=Math.min(DK.sel,n-1);let j=-1;
+ const order=[...Array(n).keys()].filter(x=>x!==i).sort((a,b)=>d>0?v[b]-v[a]:v[a]-v[b]);for(const x of order){if(d>0?v[x]>5:v[x]<95){j=x;break}}
+ if(j<0||v[i]+d<5||v[i]+d>95)return;v[i]+=d;v[j]-=d;dkWheelPaint()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="dk"]');if(!b)return;const a=b.dataset.act;
  if(a==='dksort'){e.preventDefault();DK.sort=b.dataset.k;dkLoad();return}
- if(a==='dkedit'){e.preventDefault();if(needLogin())return;const m=DK.d&&DK.d.mine;let mix;
-  if(m)mix={...m.mix};else{const pt=((PAGE.fan&&PAGE.fan.ptags)||[]).slice(0,3).map(x=>x.id);mix=dkSpread(pt.length>=2?pt:['sweet','noble'])}
-  for(const k in mix)mix[k]=+mix[k];DK.ed={mix,title:m?m.title:'',why:m?m.why:''};dkEdPaint();track&&track('duksim_edit',{m:{pid:PAGE.pid}});return}
+ if(a==='dkedit'){e.preventDefault();if(needLogin())return;const m=DK.d&&DK.d.mine;let order,v;
+  if(m){const L=dkSort(m.mix);order=L.map(x=>x[0]);v=L.map(x=>x[1])}else{order=((PAGE.fan&&PAGE.fan.ptags)||[]).slice(0,3).map(x=>x.id);if(order.length<2)order=['sweet','noble'];v=dkSpreadV(order.length)}
+  DK.ed={order,v,title:m?m.title||'':'',why:m?m.why||'':''};DK.sel=0;dkEdPaint();track&&track('duksim_edit',{m:{pid:PAGE.pid}});return}
  if(a==='dkx'){$('#dkSheet').classList.remove('on');return}
- if(a==='dktag'){const k=b.dataset.k,mix=DK.ed.mix;if(k in mix){delete mix[k]}else{if(Object.keys(mix).length>=5){toast('재료는 5개까지 고를 수 있어요');return}mix[k]=5}
-  DK.ed.mix=dkSpread(Object.keys(mix));dkEdPaint();return}
- if(a==='dksave'){const mix=DK.ed.mix;if(Object.keys(mix).length<2){toast('재료를 2개 이상 골라 주세요');return}b.disabled=true;
-  try{await rpc('take_set',{pid:PAGE.pid,mx:mix,ttl:DK.ed.title||null,wy:DK.ed.why||null});$('#dkSheet').classList.remove('on');toast('덕심 배합표를 저장했어요');track&&track('duksim_save',{m:{pid:PAGE.pid,n:Object.keys(mix).length}});await dkLoad()}catch(err){toast(errMsg(err));b.disabled=false}return}
+ if(a==='dksel'){DK.sel=+b.dataset.i;dkWheelPaint();return}
+ if(a==='dkjog'){dkJog(+b.dataset.d);return}
+ if(a==='dktag'){const k=b.dataset.k,e2=DK.ed,i=e2.order.indexOf(k);if(i>=0){e2.order.splice(i,1)}else{if(e2.order.length>=5){toast('재료는 5개까지 고를 수 있어요');return}e2.order.push(k)}
+  e2.v=e2.order.length?dkSpreadV(e2.order.length):[];DK.sel=Math.max(0,e2.order.length-1);const op=$('#dkSheet .dk-tags')?.open;dkEdPaint();const t=$('#dkSheet .dk-tags');if(t&&op)t.open=true;return}
+ if(a==='dksave'){if(DK.ed.order.length<2){toast('재료를 2개 이상 골라 주세요');return}b.disabled=true;
+  try{await rpc('take_set',{pid:PAGE.pid,mx:dkEdMix(),ttl:DK.ed.title||null,wy:DK.ed.why||null});$('#dkSheet').classList.remove('on');toast('덕심 배합표를 저장했어요');track&&track('duksim_save',{m:{pid:PAGE.pid,n:DK.ed.order.length}});await dkLoad()}catch(err){toast(errMsg(err));b.disabled=false}return}
  if(a==='dklike'){if(needLogin())return;try{await rpc('take_like',{tid:+b.dataset.id});await dkLoad()}catch(err){toast(errMsg(err))}return}
  if(a==='dkrep'){if(needLogin())return;if(!confirmSoft(b,'이 배합표를 신고할까요?','한 번 더 누르면 신고해요'))return;try{await rpc('take_report',{tid:+b.dataset.id});toast('신고했어요. 3건이 모이면 숨겨져요');await dkLoad()}catch(err){toast(errMsg(err))}return}
- if(a==='dkshare'){const m=DK.d&&DK.d.mine;if(!m)return;shOpen('duksim',{canvas:dkCanvas(m),name:PAGE.name,title:m.title||''});return}
+ if(a==='dkshare'){const m=DK.d&&DK.d.mine;if(!m)return;b.disabled=true;try{const cv=await dkCanvas(m);shOpen('duksim',{canvas:cv,name:PAGE.name,title:m.title||''})}finally{b.disabled=false}return}
 });
-/* 공유 카드(글자 카드, 배우 사진 없음) */
-function dkCanvas(m){const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d'),X=72,W=SH_W-144;
- c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);c.font=`800 34px ${SH_F}`;c.fillText('DREAMCASTING 광장',X,110);
- let y=220;c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(`${shNm(PAGE.name)} 덕심 배합표`,X,y);y+=110;
- if(m.title){c.fillStyle='#ffffff';const s=shFit(c,`"${m.title}"`,W,96,900);c.fillText(`"${m.title}"`,X,y);y+=s+40}
- const L=dkSort(m.mix);let bx=X;L.forEach(([k,v],i)=>{const w=W*v/100;c.fillStyle=dkCol(k,i);c.fillRect(bx,y,w-4,56);bx+=w});y+=120;
- L.forEach(([k,v],i)=>{c.fillStyle=dkCol(k,i);c.fillRect(X,y-34,30,30);c.fillStyle='#ffffff';c.font=`700 44px ${SH_F}`;c.fillText(dkLab(k),X+54,y);c.fillStyle='#D4FF3A';c.font=`900 48px ${SH_F}`;const t=v+'%';c.fillText(t,SH_W-X-c.measureText(t).width,y);y+=82});
- if(m.why){c.fillStyle='#cfcfcf';c.font=`500 36px ${SH_F}`;y=shWrap(c,m.why,X,y+20,W,52,2)}
- c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬이 만든 해석이에요. 실제 배우와 관계없어요',X,SH_H-250);
- c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;c.fillText('너의 덕심 배합은?',X+36,SH_H-118);
- c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);return cv}
+
+/* ===== 공유 카드(12/1 결정: 내보내는 이미지에는 배우 사진을 넣지 않음). 원형 그래프가 가운데 이름 타이포를 감싸는 포스터식 글자 카드
+   받은 사람이 링크를 열면 사진이 있는 배우 페이지로 감 ===== */
+async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const c=cv.getContext('2d'),L=dkSort(m.mix),name=PAGE.name,en=(typeof ORIG!=='undefined'&&ORIG[name])||'';
+ try{await document.fonts.ready}catch(e){}
+ /* 배경: 재료 색으로 은은한 빛 번짐 */
+ c.fillStyle='#0a0a0a';c.fillRect(0,0,W0,H0);
+ [[0,W0*.2,300],[1,W0*.85,520],[2,W0*.3,900]].forEach(([i,x,y])=>{if(!L[i])return;const g=c.createRadialGradient(x,y,10,x,y,560);g.addColorStop(0,dkCol(i)+'40');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W0,H0)});
+ c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,W0,H0);
+ c.textAlign='center';c.textBaseline='alphabetic';
+ c.fillStyle='#D4FF3A';c.font=`800 30px ${SH_F}`;c.fillText('DREAMCASTING 광장',W0/2,96);
+ c.fillStyle='rgba(255,255,255,.7)';c.font=`600 34px ${SH_F}`;c.fillText('덕심 배합표',W0/2,150);
+ const cx=W0/2,cy=560,R=330,SW=64,PR=R-SW/2-22;
+ c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.lineWidth=SW;c.strokeStyle='rgba(255,255,255,.07)';c.stroke();
+ let acc=0;const gap=L.length>1?.012:0;
+ L.forEach(([k,v],i)=>{const a0=(acc/100+gap/2)*Math.PI*2-Math.PI/2,a1=((acc+v)/100-gap/2)*Math.PI*2-Math.PI/2;acc+=v;c.beginPath();c.arc(cx,cy,R,a0,Math.max(a0+.01,a1));c.lineWidth=SW;c.strokeStyle=dkCol(i);c.lineCap='butt';c.stroke();
+  const mid=(a0+a1)/2,tx=cx+Math.cos(mid)*R,ty=cy+Math.sin(mid)*R;if(v>=10){c.fillStyle='#111';c.font=`900 28px ${SH_F}`;c.fillText(v+'%',tx,ty+10)}});
+ /* 가운데: 사진 대신 포스터 크레딧식 이름 */
+ const ig=c.createRadialGradient(cx,cy-60,20,cx,cy,PR);ig.addColorStop(0,'#232323');ig.addColorStop(1,'#0d0d0d');c.fillStyle=ig;c.beginPath();c.arc(cx,cy,PR,0,Math.PI*2);c.fill();
+ c.beginPath();c.arc(cx,cy,PR,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.35)';c.stroke();
+ c.fillStyle='rgba(255,255,255,.55)';c.font=`600 24px ${SH_F}`;c.fillText('내가 본',cx,cy-110);
+ c.fillStyle='#ffffff';const ns=shFit(c,name,PR*1.6,112,900);c.font=`900 ${ns}px ${SH_F}`;c.fillText(name,cx,cy+ns*.32-8);
+ if(en){c.fillStyle='rgba(255,255,255,.6)';c.font=`700 26px ${SH_F}`;const t=en.toUpperCase().split('').join(String.fromCharCode(8202));c.fillText(t,cx,cy+ns*.32+48)}
+ c.fillStyle=dkCol(0);c.fillRect(cx-40,cy+ns*.32+76,80,4);
+ /* 해석 이름과 재료 */
+ let y=cy+R+SW/2+96;
+ if(m.title){c.fillStyle='#ffffff';const s=shFit(c,`"${m.title}"`,W0-160,80,900);c.font=`900 ${s}px ${SH_F}`;c.fillText(`"${m.title}"`,W0/2,y);y+=s*.35+40}else y-=20;
+ c.font=`700 34px ${SH_F}`;const items=L.map(([k,v],i)=>({t:`${dkLab(k)} ${v}%`,col:dkCol(i)}));
+ const rows=[];let cur=[],wsum=0;items.forEach(it=>{const w=c.measureText(it.t).width+64;if(wsum+w>W0-140&&cur.length){rows.push(cur);cur=[];wsum=0}cur.push(it);wsum+=w});if(cur.length)rows.push(cur);
+ c.textAlign='left';rows.slice(0,2).forEach(rw=>{const tw=rw.reduce((s2,it)=>s2+c.measureText(it.t).width+64,0)-24;let x=(W0-tw)/2;rw.forEach(it=>{c.fillStyle=it.col;c.beginPath();c.arc(x+12,y-11,12,0,Math.PI*2);c.fill();c.fillStyle='#f2f2f2';c.fillText(it.t,x+34,y);x+=c.measureText(it.t).width+64});y+=56});
+ c.textAlign='center';c.fillStyle='rgba(255,255,255,.5)';c.font=`500 24px ${SH_F}`;c.fillText('팬이 만든 해석이에요. 실제 배우와 관계없어요',W0/2,H0-150);
+ c.fillStyle='#D4FF3A';c.beginPath();if(c.roundRect)c.roundRect(W0/2-250,H0-118,500,72,36);else c.rect(W0/2-250,H0-118,500,72);c.fill();
+ c.fillStyle='#111';c.font=`800 32px ${SH_F}`;c.fillText('너의 덕심 배합은?',W0/2,H0-71);c.textAlign='left';
+ return cv}
 (function(){const f=shText;shText=function(kind,d,code){if(kind!=='duksim')return f.apply(this,arguments);const base=location.origin+location.pathname.replace(/index\.html$/,''),url=(code?`${base}?invite=${code}`:base)+'#a/'+encodeURIComponent(d.name);
- const t=`내가 본 ${shNm(d.name)}${d.title?`은 "${d.title}"`:''}. 너의 덕심 배합은?`;return {text:code?`${t} 초대 코드 ${code}`:t,url}}})();
+ const t=`내가 본 ${d.name}${d.title?`, "${d.title}"`:''}. 너의 덕심 배합은?`;return {text:code?`${t} 초대 코드 ${code}`:t,url}}})();
 
 /* ================= 온보딩: 한 화면 훅, 취향 3개 고르기, 체험 3표 후 로그인 ================= */
 const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉']];

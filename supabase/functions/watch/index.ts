@@ -119,6 +119,9 @@ async function fromBrave(t: T, q: string, keys: string[]): Promise<Row[]> {
   return rows;
 }
 
+const ORIG = /^https:\/\/(?:(?:www\.|m\.)?(?:tiktok\.com\/@[^/]+\/(?:video|photo)\/\d+|instagram\.com\/(?:p|reel|reels|tv)\/[\w-]+|(?:x|twitter)\.com\/[^/]+\/status\/\d+|threads\.(?:net|com)\/@[^/]+\/post\/[\w-]+|youtube\.com\/(?:watch\?v=|shorts\/)[\w-]+|reddit\.com\/r\/[^/]+\/comments\/\w+)|youtu\.be\/[\w-]+|(?!(?:www\.|m\.)?(?:tiktok|instagram|x|twitter|threads|youtube|reddit)\.)[^/]+\/.+)/i;
+const LISTY = /\/(?:discover|explore|tags?|hashtag|search|results|trending)(?:\/|\?|$)|[?&](?:q|query|keyword|search)=/i;
+const PLAY = /\bplayer\b|gameplay|glitch|speedrun|mission|walkthrough|\bclip\b|\bmods?\b|플레이|공략|버그/i;
 const strip = (x: unknown) => String(x || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 function webRow(t: T, q: string, keys: string[], src: string, url: string, title: string, sn: string, at: string | null, thumb = "", author = ""): Row | null {
   title = strip(title); sn = strip(sn); if (url.startsWith("http://")) url = "https://" + url.slice(7);
@@ -126,6 +129,10 @@ function webRow(t: T, q: string, keys: string[], src: string, url: string, title
   const host = (() => { try { return new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch { return ""; } })();
   const comm = Object.keys(COMM).find((h) => host === h || host.endsWith("." + h));
   const sns = SNS.test(url); if (!sns && !comm) return null;
+  // 12/1: 원래 게시물 주소만(검색, 태그, 탐색 페이지는 버림). 커뮤니티 글은 제목에 실사화, 캐스팅 같은 말이 있어야 하고 게임 플레이 글은 버림
+  if (!ORIG.test(url) || LISTY.test(url)) { DBG.push(`거름 ${url.slice(0, 80)} 원래 게시물 주소 아님`); return null; }
+  if (comm && !INTENT.test(title)) { DBG.push(`거름 ${title.slice(0, 50)} 커뮤니티 글인데 제목에 실사화, 캐스팅 없음`); return null; }
+  if (PLAY.test(title)) { DBG.push(`거름 ${title.slice(0, 50)} 게임 플레이 글`); return null; }
   const home = TOPICS.find((x) => x.id === t.id) || { id: t.id, title: t.title, wt: t.wt };
   const vs = judge({ id: url, title, desc: sn, tags: [] }, home, TOPICS, NAMES, EXTRA).filter((v) => v.keep);
   if (!vs.length) return null;

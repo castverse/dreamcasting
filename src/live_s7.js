@@ -277,3 +277,34 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtf"]
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"][data-t^="W"],[data-act="rctag"][data-t^="C"]');if(!b||!/^[WC][LD][MP][GA]$/.test(b.dataset.t))return;setTimeout(()=>{const s=$('#rtSel');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)});
 /* 광장 배역 칸: 옛 태그 대신 유형 이름 */
 (function(){const f=hbRoleCard;hbRoleCard=function(r){const h=f(r);if(!r.rtype)return h;return h.replace(/<i class="tg">[^<]*<\/i>/,'').replace('<span><small>',`<i class="tg rt">${RT16[r.rtype]}</i><span><small>`)}})();
+
+/* ---- 12/1 배우 페이지 아일랜드: 아래로 내려도 지금 어느 배우의 무엇을 보는지 위에 떠 있음. 누르면 펼쳐져 섹션 이동 ---- */
+const ISL={io:null,on:false,open:false};
+function islSecs(pg){return [...pg.querySelectorAll('h2,h3.sec-h,.ac-sec>h3')].filter(h=>h.offsetParent&&!h.closest('.ahero')&&h.textContent.trim()).map(h=>({h,t:h.textContent.trim().replace(/\s+/g,' ').slice(0,18)}))}
+function islKill(){const el=$('#isl');if(el)el.remove();if(ISL.io){ISL.io.disconnect();ISL.io=null}ISL.on=false;ISL.open=false}
+function islMount(){islKill();const pg=document.querySelector('.pg.actor');if(!pg)return;const hero=pg.querySelector('.ahero');if(!hero)return;
+ const img=pg.querySelector('.ahero img.aph'),src=img?img.src:'',name=(pg.querySelector('.ahero h1')||{}).textContent||'';
+ const fb=pg.querySelector('.ahero [data-act="follow"]'),fan=fb&&/그만/.test(fb.textContent);
+ const el=document.createElement('div');el.id='isl';el.setAttribute('role','navigation');el.setAttribute('aria-label',name+' 배우 페이지 바로가기');
+ el.innerHTML=`<button class="isl-pill" aria-expanded="false">${src?`<img src="${esc(src)}" alt="">`:`<span class="isl-ph">${esc(name[0]||'')}</span>`}<span class="isl-tx"><b>${esc(name)}</b><small class="isl-sec">배우 팬 채널</small></span><span class="isl-dot${fan?' on':''}" aria-hidden="true"></span></button>
+ <div class="isl-card" hidden>${src?`<img class="isl-big" src="${esc(src)}" alt="${esc(name)}">`:''}<div class="isl-in"><span class="sub">지금 보는 배우</span><b class="isl-nm">${esc(name)}</b><small class="isl-now"></small>
+ <div class="isl-act"><button class="b sm" data-isl="top">맨 위로</button>${fb?`<button class="b sm ${fan?'':'buy'}" data-isl="fan">${fan?'팬이에요':'팬 되기'}</button>`:''}</div></div><div class="isl-go" aria-label="섹션 바로가기"></div></div>`;
+ document.body.appendChild(el);
+ const pill=el.querySelector('.isl-pill'),card=el.querySelector('.isl-card');
+ const set=o=>{ISL.open=o;el.classList.toggle('open',o);card.hidden=!o;pill.setAttribute('aria-expanded',o);if(o){const g=el.querySelector('.isl-go'),cur=(el.querySelector('.isl-sec')||{}).textContent;g.innerHTML=islSecs(pg).map((s,i)=>`<button data-isl="s" data-i="${i}"${s.t===cur?' class="on"':''}>${esc(s.t)}</button>`).join('');el.querySelector('.isl-now').textContent=cur&&cur!=='배우 팬 채널'?'지금 보는 곳: '+cur:'';const on=g.querySelector('.on');if(on)g.scrollLeft=on.offsetLeft-12}};
+ pill.addEventListener('click',()=>set(!ISL.open));
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-isl]');if(!b)return;const k=b.dataset.isl;
+  if(k==='top')scrollTo({top:Math.max(0,pg.offsetTop-10),behavior:'smooth'});
+  else if(k==='fan'){const f=pg.querySelector('.ahero [data-act="follow"]');if(f)f.click()}
+  else if(k==='s'){const s=islSecs(pg)[+b.dataset.i];if(s)scrollTo({top:s.h.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})}
+  set(false)});
+ ISL.io=new IntersectionObserver(es=>{for(const e of es){ISL.on=!e.isIntersecting&&e.boundingClientRect.top<0;el.classList.toggle('show',ISL.on);if(!ISL.on)set(false);else islSec()}},{threshold:0});
+ ISL.io.observe(hero);islSec()}
+function islSec(){const el=$('#isl');if(!el||!ISL.on)return;const pg=document.querySelector('.pg.actor');if(!pg||$('#page').hidden){islKill();return}
+ let cur='배우 팬 채널';for(const s of islSecs(pg)){if(s.h.getBoundingClientRect().top<110)cur=s.t;else break}
+ const sm=el.querySelector('.isl-sec');if(sm&&sm.textContent!==cur){sm.textContent=cur;sm.classList.remove('flip');void sm.offsetWidth;sm.classList.add('flip')}}
+addEventListener('scroll',()=>{if($('#isl'))requestAnimationFrame(islSec)},{passive:true});
+document.addEventListener('click',e=>{if(ISL.open&&!e.target.closest('#isl')){const el=$('#isl');if(el){el.classList.remove('open');el.querySelector('.isl-card').hidden=true;ISL.open=false}}});
+(function(){const f=renderActor;renderActor=async function(){await f.apply(this,arguments);try{islMount()}catch(e){console.error(e)}}})();
+(function(){const f=showPage;showPage=function(){islKill();return f.apply(this,arguments)}})();
+setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page').hidden))islKill()},800);

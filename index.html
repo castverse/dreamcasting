@@ -3473,19 +3473,24 @@ const PROV={'Netflix':'netflix','Netflix basic with Ads':'netflix','Netflix Stan
 const goURL=(tid,p,k,u,pl)=>`${SB_URL}/functions/v1/go?t=${encodeURIComponent(tid)}&p=${encodeURIComponent(p)}&k=${encodeURIComponent(k)}&u=${encodeURIComponent(u)}${pl?`&pl=${pl}`:''}&s=${encodeURIComponent(SID)}&pg=topic`;
 let PLACE={},STATS={},impSent=new Set();
 async function loadPlace(tid){if(tid in PLACE)return;PLACE[tid]=[];try{PLACE[tid]=await rpc('active_placements',{tid})||[]}catch(e){}if(SEL===tid)renderWatch()}
-async function loadStats(tid){if(tid in STATS)return;STATS[tid]=null;try{STATS[tid]=await rpc('work_stats',{tid})}catch(e){}if(SEL===tid)renderStats()}
-function renderWatch(){const box=$('#tWatch');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}loadPlace(t.id);const w=WORK[t.id],pl=PLACE[t.id]||[];
+async function loadStats(tid){if(tid in STATS)return;STATS[tid]=null;try{STATS[tid]=await rpc('work_stats',{tid})}catch(e){}if(SEL===tid){renderStats();renderWatch()}}
+function renderWatch(){const box=$('#tWatch');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}loadPlace(t.id);loadStats(t.id);const w=WORK[t.id],pl=PLACE[t.id]||[];
  const items=[];// [partner, label, url, kind, sponsored, placementId, logo]
+ /* 순서(12/1): 공식 스트리밍(작품 직링크 먼저) > 광고 자리 > 공식 사이트 > 유튜브 */
+ const st=[],q=encodeURIComponent((w&&w.title)||t.title);
+ if(w)(w.watch||[]).forEach(p=>{const pid=PROV[p.name],d=pid&&w.direct&&w.direct[pid],srch=pid&&STREAM_SEARCH[pid]?STREAM_SEARCH[pid](q):'';
+  if(d)st.push([pid,PNAME[pid]+'에서 보기',d,'stream',false,0,p.logo,1]);else if(srch)st.push([pid,PNAME[pid]+'에서 찾기',srch,'stream',false,0,p.logo,0]);else if(w.watch_link)st.push([pid||'justwatch',p.name+' 시청 정보',w.watch_link,'stream',false,0,p.logo,0])});
+ /* 국내 시청처 정보가 없어도 넷플릭스 Top 10 기록이 있으면 넷플릭스 작품으로 보고 넷플릭스를 넣음 */
+ const ns=STATS[t.id]&&STATS[t.id].latest||{};if(!st.some(i=>i[0]==='netflix')&&(ns['netflix:weekly_views']||ns['netflix:weekly_rank'])){const d=w&&w.direct&&w.direct.netflix;st.push(['netflix',d?'넷플릭스에서 보기':'넷플릭스에서 찾기',d||STREAM_SEARCH.netflix(q),'stream',false,0,'',d?1:0])}
+ st.sort((a,b)=>b[7]-a[7]);st.forEach(i=>items.push(i.slice(0,7)));
  pl.forEach(p=>items.push([p.partner_id,p.label,p.url,'placement',p.sponsored,p.id,'']));
  if(w&&w.homepage)items.push(['official','공식 사이트',w.homepage,'official',false,0,'']);
- if(w)(w.watch||[]).forEach(p=>{const pid=PROV[p.name],d=pid&&w.direct&&w.direct[pid],q=encodeURIComponent(w.title||t.title),srch=pid&&STREAM_SEARCH[pid]?STREAM_SEARCH[pid](q):'';
-  if(d)items.push([pid,PNAME[pid]+'에서 보기',d,'stream',false,0,p.logo]);else if(srch)items.push([pid,PNAME[pid]+'에서 찾기',srch,'stream',false,0,p.logo]);else if(w.watch_link)items.push([pid||'justwatch',p.name+' 시청 정보',w.watch_link,'stream',false,0,p.logo])});
  items.push(['youtube','유튜브에서 찾기','https://www.youtube.com/results?search_query='+encodeURIComponent(t.title+(w&&w.year?' '+w.year:'')+' 예고편'),'youtube',false,0,'']);
  {const seen=new Set();for(let k=items.length-1;k>=0;k--){}const u=[];items.forEach(i=>{const key=i[0]+'|'+i[3];if(!seen.has(key)){seen.add(key);u.push(i)}});items.length=0;items.push(...u)}
  const vids=(w&&w.videos)||[];
- box.innerHTML=`<div class="watchbox"><div class="sh"><h3>감상하러 가기</h3><span class="sub">${w&&(w.watch||[]).length?'국내 시청처 정보 JustWatch 제공':'시청처 정보가 생기면 여기에 떠요'}</span></div>
+ box.innerHTML=`<div class="watchbox"><div class="sh"><h3>감상하러 가기</h3><span class="sub">${w&&(w.watch||[]).length?'국내 시청처 정보 JustWatch 제공':st.length?'넷플릭스 Top 10에 오른 작품이에요':'시청처 정보가 생기면 여기에 떠요'}</span></div>
  ${vids.length?`<div class="vids">${vids.slice(0,2).map(v=>`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.key)}" title="${esc(v.name)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><small>${esc(v.name)}</small></div>`).join('')}</div>`:''}
- <div class="wlinks">${items.map(i=>`<a class="b sm${i[4]?' spon':i[3]==='official'?' buy':''}" href="${esc(goURL(t.id,i[0],i[3],i[2],i[5]))}" target="_blank" rel="noopener sponsored">${i[6]?`<img src="${esc(i[6])}" alt="">`:''}${esc(i[1])}${i[4]?' <em>광고</em>':''}</a>`).join('')}</div></div>`;
+ <div class="wlinks">${items.map((i,k)=>`<a class="b sm${i[4]?' spon':(i[3]==='stream'&&k===0)||(i[3]==='official'&&!items.some(x=>x[3]==='stream'))?' buy':''}" href="${esc(goURL(t.id,i[0],i[3],i[2],i[5]))}" target="_blank" rel="noopener sponsored">${i[6]?`<img src="${esc(i[6])}" alt="">`:''}${esc(i[1])}${i[4]?' <em>광고</em>':''}</a>`).join('')}</div></div>`;
  const key=t.id+':'+items.map(i=>i[0]).join(',');if(!impSent.has(key)&&items.length){impSent.add(key);const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();rpc('log_impressions',{tid:t.id,ps:items.map(i=>i[0]),sp:items.map(i=>!!i[4])}).catch(()=>{})}});io.observe(box)}}
 const big=v=>v>=1e8?(v/1e8).toFixed(1)+'억':v>=1e4?Math.round(v/1e4).toLocaleString('ko-KR')+'만':fmt(v);
 function renderStats(){const box=$('#tStats');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}loadStats(t.id);const s=STATS[t.id];if(!s){box.innerHTML='';return}

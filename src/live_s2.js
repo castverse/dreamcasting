@@ -69,11 +69,11 @@ function meDirHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const 
  <li><a href="#pm"><b>촉 안목</b><span>${eye.n?`${+eye.n}개 중 ${+eye.hits}개 적중`:'정산된 촉이 아직 없어요'}</span><em>${eye.n?`${+eye.rate}%${eye.rank?`, ${+eye.rank}위`:''}`:''}</em></a></li></ul></section>`}
 function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const as=(x.manager&&x.manager.actors)||[];
  const tot=as.reduce((a,b)=>a+(+b.races||0),0),lead=as.reduce((a,b)=>a+(+b.leading||0),0);
- return `<section class="me-c"><header><h3>내 배우 로스터</h3><small>가상 매니지먼트예요. 실제 소속사와 관계없어요</small></header>
+ return `<section class="me-c"><header><h3>내 배우 로스터</h3><small>팬이 된 배우가 지금 어느 판에 올라 있는지 모아 봐요</small></header>
  ${as.length?`<div class="me-sum"><div><b>${as.length}</b><span>내 배우</span></div><div><b>${tot}</b><span>후보로 오른 배역</span></div><div><b>${lead}</b><span>지금 1위</span></div></div>
  <ul class="me-ros">${as.map(a=>{const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),b=a.best;return `<li><a class="nm" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span><b>${esc(nm)}</b><small>${a.rank?`화력 ${+a.rank}위`:'화력 순위 밖'}, 후보 ${+a.races}곳${+a.leading?`, 1위 ${+a.leading}곳`:''}</small></span></a>
   ${b?`<button class="b sm" data-act="s1go" data-tid="${esc(b.tid)}" data-rid="${+b.rid}" data-from="roster">《${esc(b.title)}》 ${esc(String(b.ch||'').replace(/\s*\(.*\)$/,''))} 역</button>`:'<small class="me-e">지금 후보로 오른 판이 없어요</small>'}</li>`}).join('')}</ul>`
- :`<p class="me-e">팔로우한 배우가 없어요. 배우 탭에서 내 배우를 모아 보세요</p><a class="b" href="#actors">배우 둘러보기</a>`}</section>`}
+ :`<p class="me-e">아직 팬인 배우가 없어요. 배우 페이지에서 팬 되기를 눌러 보세요</p><a class="b" href="#actors">배우 둘러보기</a>`}</section>`}
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(!d||!d.me)return;const pg=document.querySelector('.pg.user');if(!pg||pg.querySelector('#meId'))return;
  const top=pg.querySelector('.c2me');if(!top)return;
  /* 기존 블록 분류: 내 취향과 내 팀은 감독, 나머지는 기록 */
@@ -116,7 +116,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
   st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
   if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${String(d.best.ch||'').replace(/\s*\(.*\)$/,'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('가상 매니지먼트 놀이예요. 실제 소속사와 관계없어요',X,SH_H-250)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬 투표 순위예요. 실제 캐스팅 소식이 아니에요',X,SH_H-250)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}

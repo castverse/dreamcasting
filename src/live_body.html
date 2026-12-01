@@ -65,7 +65,7 @@
       <li>배역마다 지지 후보에 한 번만 투표할 수 있고, 투표한 뒤에는 바꿀 수 없어요. 후보에 없는 배우는 직접 올릴 수 있고, 아직 투표하지 않았다면 내가 올린 후보에 첫 표가 들어가요.</li>
       <li>작품마다 투표 마감일이 있어요. 마감되면 투표, 후보 등록, VS 한판이 닫히고 결과가 확정돼요. 토론과 캐스팅 시트는 마감 후에도 계속할 수 있어요.</li>
       <li>마음에 드는 후보가 없으면 캐스팅 시트를 만들어 보세요. 배역마다 후보를 고르거나 원하는 배우 이름을 직접 적을 수 있어요. 시트는 투표와 별개라 언제든 고칠 수 있어요.</li>
-      <li>배우 이름을 누르면 배우 페이지로 가요. 팬 채널에 들어가면 그 배우가 새 작품 후보에 오르거나 캐스팅될 때 알림을 받아요. 투표는 배역마다 한 사람 한 표예요.</li>
+      <li>배우 이름을 누르면 배우 페이지로 가요. 팬이 되면 그 배우가 새 작품 후보에 오르거나 캐스팅될 때 알림을 받아요. 투표는 배역마다 한 사람 한 표예요.</li>
       <li>방영했거나 개봉한 작품은 배우 페이지 필모에서 배역별 연기 점수(0~100)를 줄 수 있어요. 점수와 화제성을 모아 해마다 배우 메타 지수를 매겨요.</li>
       <li>감상하러 가기 링크는 각 플랫폼으로 연결돼요. 앞으로 유료 노출 자리에는 광고 표시를 붙여요.</li>
       <li>IP 실사화 관에서는 웹툰, 소설, 만화, 게임 원작을 드라마나 영화로, 크로스 미디어 관에서는 드라마와 영화를 게임, 애니메이션, 웹툰으로 만드는 상상을 해요. 장르, 개발사, 플랫폼 같은 선택지도 배역처럼 투표하고 시트로 짤 수 있어요.</li>
@@ -363,7 +363,7 @@ document.addEventListener('click',async e=>{
  if(a==='hshare'){const p=HOME.posts.find(x=>x.s.id===+b.dataset.sid);if(!p)return;const txt=`[드림캐스팅 광장] ${p.s.nickname} 님의 '${p.t.title}' 캐스팅\n`+p.cast.map(c=>`${c.ch}: ${c.name}${c.w?` (《${c.w}》 속 모습)`:c.y?` (${c.y}년)`:''}`).join('\n')+(p.s.reason?`\n캐스팅 이유: ${p.s.reason}`:'')+`\n너의 캐스팅은? ${location.origin}${location.pathname}#${p.t.id}`;try{await navigator.clipboard.writeText(txt);toast('공유 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
  if(a==='readall'){try{await rpc('read_notices',{});await loadNotices();renderWho()}catch(err){}return}
  if(a==='asearch'){const n=($('#aSearch')||{value:''}).value.trim();if(n)location.hash='a/'+encodeURIComponent(n);return}
- if(a==='follow'){if(needLogin())return;try{const on=await rpc('follow_person',{pid:+b.dataset.pid});toast(on?'팬 채널에 들어왔어요. 새 소식을 알려 드릴게요':'팬 채널에서 나왔어요');await renderActor();loadFanBoard().then(renderFanBoard)}catch(err){toast(errMsg(err))}return}
+ if(a==='follow'){if(needLogin())return;try{const on=await rpc('follow_person',{pid:+b.dataset.pid});toast(on?'팬이 됐어요. 새 소식을 알려 드릴게요':'팬을 그만했어요');await renderActor();loadFanBoard().then(renderFanBoard)}catch(err){toast(errMsg(err))}return}
  if(a==='rally'){const r=PAGE&&PAGE.name;const lines=[...document.querySelectorAll('.race')].slice(0,3).map(x=>x.innerText.split('\n').slice(0,2).join(' ')).join('\n');try{await navigator.clipboard.writeText(`[드림캐스팅 광장] ${r} 팬 여러분, 한 표씩 모아 주세요\n${lines}\n${location.origin}${location.pathname}#a/${encodeURIComponent(r)}`);toast('화력 요청 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
  if(a==='avote'){if(needLogin())return;try{await rpc('cast_vote_src',{rid,cid,src:'actor'});showUndo(rid,'한 표를 던졌어요');await renderActor()}catch(err){toast(errMsg(err))}return}
  if(a==='fanpost'){if(needLogin())return;const tx=$('#fanTx').value.trim();if(!tx)return toast('내용을 적어 주세요');try{await rpc('post_fan',{pid:+b.dataset.pid,txt:tx});toast('팬 게시판에 올렸어요');await renderActor()}catch(err){toast(errMsg(err))}return}

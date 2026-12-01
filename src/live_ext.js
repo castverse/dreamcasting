@@ -80,7 +80,7 @@ async function renderActor(){const pid=PAGE.pid;
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
   <div><span class="sub">배우 팬 채널</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
   <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
-  <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 채널 나가기':'팬 채널 들어가기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
+  <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 그만하기':'팬 되기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
   <p class="dl">팬이 되면 ${esc(name)} 님이 새 작품 후보에 오르거나 캐스팅이 확정될 때 알려 드려요. 투표는 배역마다 한 사람 한 표예요. 화력은 더 많은 팬이 투표하러 오게 만드는 데서 나와요.</p></div></div>
 
  ${fanZone(p.id,name)}
@@ -171,7 +171,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
   <div class="taste"><p class="sub">관심 분류</p><div class="qty">${CATS.map(c=>`<label class="chk"><input type="checkbox" name="tc" value="${c.id}" ${(ts.cats||[]).includes(c.id)?'checked':''}>${c.name}</label>`).join('')}</div>
   <p class="sub">장르</p><div class="qty">${[...new Set([...GENRES,...(ts.genres||[])])].map(x=>`<label class="chk"><input type="checkbox" name="tg" value="${esc(x)}" ${(ts.genres||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
   <label class="sub">좋아하는 감독, 작가 (쉼표로 구분)<input type="text" id="tMk" maxlength="200" value="${esc((ts.makers||[]).join(', '))}" placeholder="예: 김은숙, 박찬욱"></label>
-  <label class="sub">좋아하는 배우는 배우 페이지에서 팬 채널에 들어가면 함께 등록돼요</label>
+  <label class="sub">좋아하는 배우는 배우 페이지에서 팬 되기를 누르면 함께 등록돼요</label>
   <label class="sub">한 줄 소개<input type="text" id="tBio" maxlength="100" value="${esc(p.bio||'')}" placeholder="예: 원작 싱크로율에 진심인 사람"></label>
   <button class="b buy" data-act="tastes">취향 저장</button></div></section>`:''}${d.me?`</div>`:''}
  ${d.me?`<div class="dpg" data-pg="bell"><section><div class="sh"><h2>알림</h2></div>${bellHTML().replace('<details class="bell">','<details class="bell inline page" open>')}</section></div>

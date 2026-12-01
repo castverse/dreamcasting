@@ -30,7 +30,7 @@ function fireRender(){const box=$('#fireBox');if(!box)return;if(!FIRE.list){box.
  <div class="fmv">${mv.map(r=>{const p=firePct(r),ev=r.ev;return `<button class="fmv-c ${(r.d1||0)<0?'dn':'up'}" data-act="fireopen" data-id="${r.id}">${vsFace(r.name)}<span class="fmv-t"><b>${esc(fireNm(r.name))}</b><em>${r.d1?`${r.d1>0?'▲':'▼'} ${Math.abs(r.d1)}계단`:p!=null?`${p>0?'▲':'▼'} ${Math.abs(p).toFixed(0)}% (7일)`:''}</em></span><small>${ev?esc(ev.title):`${r.rank}위, 화력 ${fmt(r.score)}`}</small></button>`}).join('')}</div>
  <div class="ftabs" role="tablist">${[['all','전체'],['up','급등'],['dn','급락'],['mine','내 팬']].map(([k,l])=>`<button role="tab" aria-selected="${FIRE.f===k}" class="${FIRE.f===k?'on':''}" data-act="firef" data-f="${k}">${l}</button>`).join('')}</div>
  <div class="fcols"><span>순위</span><span>배우</span><span>14일</span><span>화력, 7일</span></div>
- <div class="flist">${rows.map(fireRow).join('')||`<p class="hb-e">${FIRE.f==='mine'?'팬 채널에 들어간 배우가 여기에 모여요':'해당하는 배우가 없어요'}</p>`}</div>`}
+ <div class="flist">${rows.map(fireRow).join('')||`<p class="hb-e">${FIRE.f==='mine'?'팬이 된 배우가 여기에 모여요':'해당하는 배우가 없어요'}</p>`}</div>`}
 /* 배우 상세: 30일 흐름(점수/순위), 이유 표시점, 날짜를 짚으면 그날 소식이 강조됨 */
 async function fireOpen(id){id=+id;FIRE.open=id;FIRE.hi=-1;let s=$('#fireSheet');if(!s){s=document.createElement('div');s.id='fireSheet';s.className='fsh';document.body.appendChild(s)}
  s.innerHTML='<div class="fsh-bg" data-act="fireclose"></div><div class="fsh-in" role="dialog" aria-modal="true"><p class="hb-e">불러오는 중</p></div>';s.classList.add('on');document.body.style.overflow='hidden';

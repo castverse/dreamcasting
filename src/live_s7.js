@@ -207,3 +207,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hbx"]
  const el=b.parentElement,k=el&&el.dataset.hbx;if(!k)return;const H=hbxGet();H[k]=Date.now();hbxSet(H);track&&track('hub_hide',{m:{k}});
  el.classList.add('hbx-going');setTimeout(()=>{el.classList.remove('hbx-going');hbxPaint()},220);
  toast&&toast('이 칸을 숨겼어요. 맨 아래에서 다시 볼 수 있어요')},true);
+/* ---------- 배우 탭: 내 배우의 배역 유형 분석(12/1 시안 반영). 데이터는 155_film_types, 분석은 Edge Function rtype ---------- */
+const RT16={WLMG:'햇살 천재',WLMA:'능글 책사',WLPG:'직진 수호자',WLPA:'열혈 주인공',WDMG:'상처 품은 치유자',WDMA:'미소 뒤 복수자',WDPG:'희생하는 방패',WDPA:'벼랑 끝 생존자',CLMG:'츤데레 천재',CLMA:'차가운 승부사',CLPG:'무뚝뚝 보디가드',CLPA:'오만한 챔피언',CDMG:'외로운 감시자',CDMA:'냉혹한 흑막',CDPG:'고독한 늑대',CDPA:'폭주하는 악역'};
+/* 엠블럼: 원(다정)과 사각(냉정), 꽉 찬 면(밝음)과 반만 찬 일식(그늘), 라임 삼각(머리)과 막대(몸), 안에 품음(지킨다)과 밖으로 솟음(쥔다) */
+function rtEmb(c,s){const col=c[0]==='W'?'#FF4F7B':'#8FA8FF',l=c[1]==='L',w=c[0]==='W';
+ const main=w?'M44 24a28 28 0 1 1-.01 0z':'M16 24h56v56H16z',half=w?'M44 24a28 28 0 0 0 0 56z':'M16 24h28v56H16z';
+ const acc={MG:'M44 38l13 22H31z',PG:'M30 46h28v12H30z',MA:'M70 2l22 38H48z',PA:'M58 32L80 4l11 9-22 28z'}[c[2]+c[3]];
+ return `<svg class="rt-em" viewBox="0 0 96 96" width="${s}" height="${s}" aria-hidden="true"><path d="${main}" style="fill:${l?col:'#141414'};stroke:${col};stroke-width:${l?0:3}"/>${l?'':`<path d="${half}" style="fill:${col}"/>`}<path d="${acc}" style="fill:#D4FF3A;stroke:#0A0A0A;stroke-width:${c[3]==='A'?4:0};stroke-linejoin:round"/></svg>`}
+const RTA={cur:null,data:{},asked:{}};
+async function rtLoad(pid){if(RTA.data[pid]!==undefined)return;RTA.data[pid]='x';
+ try{let d=await rpc('actor_types',{pid})||{n:0};
+  if(!+d.n&&!RTA.asked[pid]&&!(d.run&&d.run.note)){RTA.asked[pid]=1;try{const r=await fetch(SB_URL+'/functions/v1/rtype',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({pid})}).then(x=>x.json());
+   if(r&&r.error==='no_key')d.wait='key';else if(r&&+r.n>0)d=await rpc('actor_types',{pid})||d;else d.wait='none'}catch(e){d.wait='key'}}
+  RTA.data[pid]=d}catch(e){RTA.data[pid]={n:0,wait:'err'}}if(curView()==='actors')rtPaint()}
+function rtJ(n){const c=String(n).charCodeAt(String(n).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는'}
+function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=ckPhoto(a.name,'h632');
+ const chips=(AC.mine||[]).length>1?`<div class="ck-chips">${AC.mine.map(x=>`<button class="${+x.id===+a.id?'on':''}" data-act="rtpick" data-id="${+x.id}">${esc(dispName(x.name).replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>`:'';
+ const head=`<header class="rt-hd"><small>내 배우</small><h3>${nm}${rtJ(nm)} 어떤 배역을 많이 했을까</h3>${+d.n?`<p>필모 ${+d.n}편의 배역을 16개 유형으로 나눴어요</p>`:''}</header>${chips}`;
+ if(d==='x')return head+'<p class="ck-mute pad">불러오는 중</p>';
+ if(!+d.n)return head+`<div class="rt-wait">${['WDMA','CLMG','WLPG','CDPA'].map(c=>rtEmb(c,56)).join('')}<b>${d.wait==='none'?'아직 나눌 수 있는 출연작 정보가 부족해요':'배역 유형 분석을 준비하고 있어요'}</b><span>${d.wait==='none'?'출연작 소개가 쌓이면 다시 나눠 볼게요':`곧 ${nm}의 필모를 16개 유형으로 나눠 보여드려요`}</span><a href="#types">배역 유형 둘러보기</a></div>`;
+ const by=d.by||{},top=d.top,tn=+(by[top]||0),pct=Math.round(tn/+d.n*100),ax=d.axes||[];
+ const AX=[['온도','다정','냉정','#FF4F7B','#8FA8FF'],['빛','밝음','그늘','#F5F3FA','#555'],['무기','머리','몸','#D4FF3A','#777'],['향하는 곳','지킨다','쥔다','#D4FF3A','#FF4F7B']];
+ const miss=Object.keys(RT16).filter(c=>!by[c]),pick=miss.find(c=>c.slice(1)===top.slice(1))||miss.find(c=>c[1]!==top[1])||miss[0];
+ return head+`<div class="rt-hero"${ph?` style="background-image:url('${esc(ph)}')"`:''}>${ph?'':`<span class="ck-ini"><b>${nm.slice(0,1)}</b></span>`}<div class="rt-hb">${rtEmb(top,96)}<div><small>가장 많이 한 유형</small><b>${RT16[top]}</b><span class="num">${pct}%</span><small>필모 ${+d.n}편 중 ${tn}편</small></div></div></div>
+ <section class="rt-box"><b>네 가지 축으로 본 연기 결</b>${AX.map(([l,a,b,ca,cb],i)=>{const p=+ax[i]||0;return `<div class="rt-ax"><div><span class="${p>=50?'on':''}">${a} ${p}%</span><small>${l}</small><span class="${p<50?'on':''}">${100-p}% ${b}</span></div><i><em style="width:${p}%;background:${ca}"></em><em style="width:${100-p}%;background:${cb}"></em></i></div>`}).join('')}</section>
+ <section><div class="rt-st"><b>유형 분포</b><small>숫자는 그 유형으로 나눈 필모 편수</small></div><div class="rt-grid">${Object.keys(RT16).map(c=>`<div class="${by[c]?(c===top?'top':''):'z'}">${rtEmb(c,40)}<small>${RT16[c]}</small><b class="num">${by[c]||''}</b></div>`).join('')}</div></section>
+ ${(d.roles||[]).length?`<section><div class="rt-st"><b>${RT16[top]}로 남은 배역</b></div><div class="rt-roles">${d.roles.slice(0,8).map(r=>`<div>${r.poster?`<span style="background-image:url('${esc(r.poster)}')"></span>`:`<span class="ck-ini"><b>${esc(String(r.title||'?').slice(0,1))}</b></span>`}<small>《${esc(r.title||'')}》${r.year?' '+(+r.year):''}</small><b>${esc(r.ch||'')} 역</b></div>`).join('')}</div></section>`:''}
+ ${pick?`<section class="rt-cta"><small>아직 안 해 본 유형</small><b>${nm}의 ${RT16[pick]}, 보고 싶지 않나요?</b><span>지금 캐스팅 중인 배역에 이 배우를 후보로 올려 보세요</span><a href="#types">배역 보러 가기</a></section>`:''}
+ <p class="ck-foot">출연작 줄거리를 보고 AI가 나눈 결과예요. 정보가 부족한 배역은 빼고 셌어요</p>`}
+function rtPaint(){const box=$('#acHub');if(!box||curView()!=='actors')return;const M=AC.mine||[];const o=box.querySelector('#rtBox');if(!M.length){if(o)o.remove();return}
+ if(!RTA.cur||!M.some(x=>+x.id===+RTA.cur))RTA.cur=+M[0].id;const a=M.find(x=>+x.id===+RTA.cur),d=RTA.data[a.id];if(d===undefined)rtLoad(a.id);
+ const html=`<section class="ac-sec rt" id="rtBox">${rtHTML(a,d===undefined?'x':d)}</section>`;
+ if(o){o.outerHTML=html;return}const mine=[...box.querySelectorAll('.ac-sec')].find(s=>/내 팬 배우/.test((s.querySelector('h3')||{}).textContent||''));
+ if(mine)mine.insertAdjacentHTML('afterend',html);else{const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',html)}}
+(function(){const f=acRender;acRender=function(){f.apply(this,arguments);rtPaint()}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtpick"]');if(!b)return;e.preventDefault();RTA.cur=+b.dataset.id;track&&track('rt_pick',{m:{pid:RTA.cur}});rtPaint()});

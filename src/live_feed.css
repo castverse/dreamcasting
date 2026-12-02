@@ -1,5 +1,5 @@
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
-html.feed.fd-snap{scroll-snap-type:y proximity;scroll-padding-bottom:64px}
+html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
 #hub>.fd{scroll-snap-align:center;min-height:min(56vh,480px);display:flex;flex-direction:column;box-sizing:border-box;transform-origin:center;border-radius:22px;transition:box-shadow .3s}
 #hub>.fd>header+*{margin-block:auto}
 #hub>.fd.cur{box-shadow:0 0 0 1px rgba(212,255,58,.35),0 18px 44px rgba(0,0,0,.55)}
@@ -27,3 +27,4 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 .ac-rail>.ac-c .ac-p{aspect-ratio:3/4!important}
 .ac-rail>.ac-c:first-child .ac-p b{font:400 26px/1.1 'Black Han Sans',sans-serif}
 .ac-rail>.ac-c:not(:first-child) .ac-p b{font-size:16px}
+html.feed .foot{scroll-snap-align:end}

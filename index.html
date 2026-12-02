@@ -3374,7 +3374,7 @@ html.yt-open{overflow:hidden}
 #hub>.hb-yr>.hbx-x,#hub>.hb-q>.hbx-x{top:8px;transform:none}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
-html.feed.fd-snap{scroll-snap-type:y proximity;scroll-padding-bottom:64px}
+html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
 #hub>.fd{scroll-snap-align:center;min-height:min(56vh,480px);display:flex;flex-direction:column;box-sizing:border-box;transform-origin:center;border-radius:22px;transition:box-shadow .3s}
 #hub>.fd>header+*{margin-block:auto}
 #hub>.fd.cur{box-shadow:0 0 0 1px rgba(212,255,58,.35),0 18px 44px rgba(0,0,0,.55)}
@@ -3402,6 +3402,7 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 .ac-rail>.ac-c .ac-p{aspect-ratio:3/4!important}
 .ac-rail>.ac-c:first-child .ac-p b{font:400 26px/1.1 'Black Han Sans',sans-serif}
 .ac-rail>.ac-c:not(:first-child) .ac-p b{font-size:16px}
+html.feed .foot{scroll-snap-align:end}
 
 </style>
 </head>
@@ -7694,6 +7695,17 @@ setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page')
  const h=$('#hub');if(h)new MutationObserver(()=>{if(on)requestAnimationFrame(tag)}).observe(h,{childList:true});
  /* 스냅은 첫 손동작 뒤에 켬: 불러오는 동안 화면이 저절로 튀지 않게 */
  const arm=()=>{if(on)document.documentElement.classList.add('fd-snap')};['touchstart','wheel','keydown','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));
+ /* 자석처럼: 살짝 넘겼는데 원래 카드로 돌아오면 그 방향의 다음 카드로 붙임. 아주 약한 손동작(40px 미만)은 그대로 */
+ let gi=0,gCard=null,ty=null,touching=false,endT=0,auto=false,armed=false;
+ const gStart=()=>{if(!on||auto)return;if(!armed){armed=true;gi=0;gCard=cur}};
+ addEventListener('touchstart',e=>{touching=true;armed=false;gStart();ty=e.touches[0]?e.touches[0].clientY:null},{passive:true});
+ addEventListener('touchmove',e=>{if(ty!=null&&e.touches[0])gi=ty-e.touches[0].clientY},{passive:true});
+ addEventListener('touchend',()=>{touching=false;ty=null;clearTimeout(endT);endT=setTimeout(settle,260)},{passive:true});
+ addEventListener('wheel',e=>{gStart();gi+=e.deltaY;clearTimeout(endT);endT=setTimeout(settle,260)},{passive:true});
+ function settle(){if(!on||touching)return;if(auto){auto=false;armed=false;return}if(!armed)return;const dy=gi,c=gCard;armed=false;gi=0;paint();
+  if(!c||cur!==c||Math.abs(dy)<40||RM.matches)return;const av=innerHeight-(($('#tabbar')||{}).offsetHeight||0);if(c.offsetHeight>av)return;
+  const i=cards.indexOf(c),n=cards[i+(dy>0?1:-1)];if(!n)return;auto=true;n.scrollIntoView({block:'center',behavior:'smooth'})}
+ addEventListener('scroll',()=>{if(touching)return;clearTimeout(endT);endT=setTimeout(settle,200)},{passive:true});
  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
  setOn(curView()==='hub')})();
 

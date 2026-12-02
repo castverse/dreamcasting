@@ -20,5 +20,16 @@
  const h=$('#hub');if(h)new MutationObserver(()=>{if(on)requestAnimationFrame(tag)}).observe(h,{childList:true});
  /* 스냅은 첫 손동작 뒤에 켬: 불러오는 동안 화면이 저절로 튀지 않게 */
  const arm=()=>{if(on)document.documentElement.classList.add('fd-snap')};['touchstart','wheel','keydown','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));
+ /* 자석처럼: 살짝 넘겼는데 원래 카드로 돌아오면 그 방향의 다음 카드로 붙임. 아주 약한 손동작(40px 미만)은 그대로 */
+ let gi=0,gCard=null,ty=null,touching=false,endT=0,auto=false,armed=false;
+ const gStart=()=>{if(!on||auto)return;if(!armed){armed=true;gi=0;gCard=cur}};
+ addEventListener('touchstart',e=>{touching=true;armed=false;gStart();ty=e.touches[0]?e.touches[0].clientY:null},{passive:true});
+ addEventListener('touchmove',e=>{if(ty!=null&&e.touches[0])gi=ty-e.touches[0].clientY},{passive:true});
+ addEventListener('touchend',()=>{touching=false;ty=null;clearTimeout(endT);endT=setTimeout(settle,260)},{passive:true});
+ addEventListener('wheel',e=>{gStart();gi+=e.deltaY;clearTimeout(endT);endT=setTimeout(settle,260)},{passive:true});
+ function settle(){if(!on||touching)return;if(auto){auto=false;armed=false;return}if(!armed)return;const dy=gi,c=gCard;armed=false;gi=0;paint();
+  if(!c||cur!==c||Math.abs(dy)<40||RM.matches)return;const av=innerHeight-(($('#tabbar')||{}).offsetHeight||0);if(c.offsetHeight>av)return;
+  const i=cards.indexOf(c),n=cards[i+(dy>0?1:-1)];if(!n)return;auto=true;n.scrollIntoView({block:'center',behavior:'smooth'})}
+ addEventListener('scroll',()=>{if(touching)return;clearTimeout(endT);endT=setTimeout(settle,200)},{passive:true});
  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
  setOn(curView()==='hub')})();

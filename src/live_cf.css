@@ -48,3 +48,29 @@
 .cf-note{margin:0;color:#888;font-size:11.5px}
 .cf-fb{display:flex;justify-content:flex-end;gap:8px}
 .cf-fine{margin:8px 0 0;color:#6f6f6f;font-size:11px}
+
+/* 12/2 상상 CF 3단계: 광장 피드 속 가짜 광고판 */
+.hb-sec.hb-cf{padding:0;overflow:hidden;background:#101010;border-color:#2a2a2a;display:flex;flex-direction:column}
+.hb-cf .cfh-top{display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;padding:16px 14px 4px}
+.hb-cf .cfh-ph{display:block;width:148px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#1c1c1c;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.hb-cf .cfh-ph img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.hb-cf .cfh-ph.po img{object-position:center}
+.hb-cf .cfh-ph span{display:grid;place-items:center;height:100%;font:900 40px 'Noto Sans KR',sans-serif;color:#555}
+.hb-cf .cfh-tx{min-width:0;display:flex;flex-direction:column;gap:6px;padding-right:30px}
+.hb-cf .cfh-tx h3{margin:0;font:800 11px/1 'Noto Sans KR',sans-serif;color:#D7FF3A;letter-spacing:.06em}
+.hb-cf .cfh-q{margin:0;font:900 18px/1.3 'Noto Sans KR',sans-serif;letter-spacing:-.03em;color:#fff}
+.hb-cf .cfh-lead{margin:2px 0 0;display:flex;flex-direction:column;gap:1px}
+.hb-cf .cfh-lead span{font-size:11px;color:#E9C46A;font-weight:800}
+.hb-cf .cfh-lead b{font:900 22px/1.15 'Noto Sans KR',sans-serif;color:#FFE08A;letter-spacing:-.03em}
+.hb-cf .cfh-lead i{font-style:normal;font-size:13px;color:#bbb}
+.hb-cf blockquote{margin:4px 0 0;padding:10px 11px;border-radius:12px;background:#f4f1e8;color:#1a1a1a;font:700 13.5px/1.4 'Noto Sans KR',sans-serif}
+.hb-cf blockquote b{display:block;font:900 15px/1.25 'Noto Sans KR',sans-serif}
+.hb-cf blockquote small{display:block;margin-top:4px;color:#6b6659;font-size:11px;font-weight:500}
+.hb-cf .cfh-e{margin:2px 0 0;color:#9a9a9a;font-size:12.5px;line-height:1.45}
+.hb-cf .cfh-os{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 4px}
+.hb-cf .cfh-os .cf-o{min-height:44px;font-size:13.5px}
+.hb-cf .cfh-ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 14px}
+.hb-cf .cfh-ft small{color:#6f6f6f;font-size:11px}
+.hb-cf .cfh-ft a{flex:none;font:800 13px 'Noto Sans KR',sans-serif;color:#0b0b0b;background:#D7FF3A;border-radius:999px;padding:8px 13px;text-decoration:none}
+.hb-cf .hbx-x{top:38px}
+.hb-cf .cfh-os{padding-top:16px}

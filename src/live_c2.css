@@ -251,11 +251,6 @@ body[data-view=rank] .side::before{display:none!important;content:none!important
 
 /* 자주 함께한 배우 */
 #costar{margin:18px 0}
-.co{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}.co::-webkit-scrollbar{display:none}
-.co-c{flex:0 0 108px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:inherit;text-decoration:none}
-.co-ph{width:84px;height:84px;border-radius:50%;background:#222 center 20%/cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:22px;box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px #e6c77a}
-.co-c b{font-size:14px;margin-top:4px}.co-c em{font-style:normal;font-size:12px;color:#b8892c;font-weight:600}
-.co-c small{font-size:11px;opacity:.65;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* 내 캐스팅 성향 */
 .sty>div{display:grid;grid-template-columns:52px 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
@@ -264,10 +259,6 @@ body[data-view=rank] .side::before{display:none!important;content:none!important
 .dual+.dual{margin-top:8px}
 .fc-track.fc-run{scroll-snap-type:none}
 .fc-track.fc-run .fc-c{transition:transform .6s ease,opacity .6s ease}
-.co-c{gap:2px}.co-ph{text-decoration:none}.co-nm{color:inherit;text-decoration:none}
-.co-w{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px}
-.co-w button,.co-w span{border:0;background:none;padding:2px 4px;font:inherit;font-size:11px;line-height:1.3;color:inherit;opacity:.75;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(230,199,122,.5);text-underline-offset:2px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.co-w span{text-decoration:none;cursor:default}
 
 /* 크레딧 안 링크 */
 .cr-ln{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:none}
@@ -523,3 +514,21 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .wk-more .wk-sec{padding:14px 0 0}.wk-more .wk-ps,.wk-more .wk-ov{padding-left:0;padding-right:0}.wk-more .wk-pc{color:inherit}
 .fa-pend{position:absolute;top:6px;right:6px;font-size:10px;font-weight:900;color:#0A0A0A;background:#D7FF3A;border-radius:5px;padding:2px 5px}
 .fa-it:has(.fa-pend) img{opacity:.55}
+
+/* 자주 함께한 배우: 세로 3:4 사진 카드, 가장 많이 함께한 배우는 더 크게 */
+.co{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:none;align-items:flex-start}.co::-webkit-scrollbar{display:none}
+.co-c{flex:0 0 148px;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.co-c.top{flex-basis:188px}
+.co-ph{position:relative;display:block;width:100%;max-width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#1a1a1a center 18%/cover;color:#fff;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(230,199,122,.4),0 12px 28px rgba(0,0,0,.45)}
+.co-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.88))}
+.co-ph>i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:44px;font-weight:900;opacity:.45}
+.co-n{position:absolute;top:8px;left:8px;z-index:1;font-size:11px;font-weight:800;color:#15120a;background:#e6c77a;padding:3px 8px;border-radius:999px}
+.co-cap{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;display:block}
+.co-cap b{display:block;font-size:15px;line-height:1.2;font-weight:800;letter-spacing:-.2px;text-wrap:balance}
+.co-c.top .co-cap b{font-size:19px}
+.co-w{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:0 2px;min-width:0;max-width:100%}
+.co-w button,.co-w span{border:0;background:none;padding:2px 0;font:inherit;font-size:12px;line-height:1.35;color:inherit;opacity:.72;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-w button:hover{opacity:1;text-decoration:underline;text-underline-offset:2px}
+.co-w span{cursor:default}
+/* 배우 사진: 앱 폭 전체를 채움(높이 제한 때문에 폭이 줄어들지 않게) */
+.pg.actor .ahero.c2a::before{grid-column:1/-1;aspect-ratio:auto;width:auto;max-height:none;height:min(calc(var(--appw) * 1.5),78vh,150vw)}

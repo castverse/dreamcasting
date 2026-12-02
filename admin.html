@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>드림캐스팅 운영 승인</title>
+<title>드림캐스팅 운영 대시보드</title>
 <meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box}
@@ -37,19 +37,48 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 #bkList .bk{display:flex;gap:10px}#bkList .bk img{width:54px;height:78px;object-fit:cover;border-radius:6px;background:#222;flex:none}
 .bkroles .rr{display:flex;gap:6px;margin-top:6px}.bkroles .rr input{flex:1;margin:0}.bkroles select{font:inherit;color:#eee;background:#0f0f0f;border:1px solid #262626;border-radius:10px;padding:0 6px}
 #evIdeas div{padding:6px 0;border-bottom:1px solid #1f1f1f}
-</style></head><body><div class="w">
-<h1>판 승인 대기열</h1>
+.w{max-width:1040px}
+.pane{display:none}.pane.on{display:block}.pane.rv{max-width:540px;margin:0 auto}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 14px;background:#0A0A0A;border-bottom:1px solid #262626;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs b{font-size:15px;margin-right:6px;color:#D4FF3A;flex:none}
+.tabs button,.tabs a{flex:none;padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap;text-decoration:none;border:1px solid #262626;background:#141414;color:#ddd}
+.tabs button.on{background:#D4FF3A;color:#0A0A0A;border-color:#D4FF3A;font-weight:700}
+.tabs i{font-style:normal;margin-left:6px;background:#FF4F7B;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;font-weight:800}.tabs i:empty{display:none}
+.bihd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bihd h1{margin:0 8px 0 0}.bihd select,.bihd button{padding:6px 10px;font-size:13px}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kp{background:#141414;border:1px solid #262626;border-radius:14px;padding:12px}.kp s{display:block;text-decoration:none;color:#999;font-size:12px}.kp b{display:block;font-size:26px;line-height:1.2;margin-top:2px}.kp em{font-style:normal;color:#999;font-size:12px}
+.kp.q{cursor:pointer}.kp.q.hot{border-color:#FF4F7B}.kp.q.hot b{color:#FF4F7B}
+.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bg .card h2{font-size:15px;margin:0 0 10px}
+.ch{display:flex;align-items:flex-end;gap:3px;height:130px;border-bottom:1px solid #262626}
+.ch div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;height:100%;min-width:0}
+.ch u{display:block;width:100%;border-radius:3px 3px 0 0;background:#D4FF3A;min-height:1px}.ch u.m{background:#FF4F7B}
+.chx{display:flex;gap:3px;font-size:10px;color:#777}.chx span{flex:1;text-align:center;overflow:hidden}
+.lg{display:flex;gap:12px;font-size:12px;color:#999;margin-top:8px}.lg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c)}
+.hb{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.hb span{color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb div{height:8px;border-radius:4px;background:#1f1f1f;overflow:hidden}.hb div u{display:block;height:100%;background:#D4FF3A;border-radius:4px}.hb b{text-align:right;font-weight:600}
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
+.tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
+.sm{font-size:11px;color:#888}
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+<div class="w">
+<section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
+<div id="bi"><div class="msg">불러오는 중</div></div></section>
+<section class="pane rv" data-pane="auto"><h1>판 승인 대기열</h1>
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
 <div class="card"><div class="i">작품 제목으로 판 초안 만들기(유튜브 연말 결산, 광장 밖 트렌드 등). 한 줄에 한 작품, 한글 제목이나 영어 원제. 한국, 미국, 영국 작품만 초안이 돼요</div><textarea id="agT" rows="3" style="width:100%;margin-top:6px" placeholder="예: 폭싹 속았수다"></textarea><div class="row2" style="margin-top:6px"><select id="agS"><option value="yt_year">유튜브 결산</option><option value="trend">바깥 트렌드</option><option value="pick">운영자 선택</option></select><button data-agmake>초안 만들기</button></div><div id="agR" class="i"></div></div>
 <div id="list"><div class="msg">불러오는 중</div></div>
-<h1 style="margin-top:26px">시상식</h1>
+</section>
+<section class="pane rv" data-pane="award"><h1>시상식</h1>
 <div class="sub">시상식과 후보를 넣으면 후보 배우마다 촉(받을까?)이 자동으로 열려요. 결과가 확인되면 부문별로 수상자를 누르세요. 그 부문 촉이 바로 정산되고, 그 배우 팬에게 알림이 가요. 확인된 결과만 넣어 주세요.</div>
 <div class="card"><div class="row2"><label>시상식 이름<input id="awN" placeholder="예: 47th Blue Dragon Film Awards"></label><label>한글 이름<input id="awK" placeholder="예: 제47회 청룡영화상"></label></div>
  <div class="row2" style="margin-top:6px"><label>시상식 시각(한국)<input id="awAt" type="datetime-local"></label><label>종류<select id="awKd"><option value="film">영화</option><option value="tv">방송</option><option value="intl">해외</option></select></label></div>
  <label style="display:block;margin-top:6px">공식 페이지<input id="awU" placeholder="https://"></label>
  <div class="act wrap" style="margin-top:8px"><button class="ok" data-awev>시상식 만들기</button></div></div>
 <div id="awList"><div class="msg">불러오는 중</div></div>
-<h1 style="margin-top:26px">초대제</h1>
+</section>
+<section class="pane rv" data-pane="invite"><h1>초대제</h1>
 <div class="sub">초대 코드를 리딤한 사람만 새 계정을 만들 수 있어요. 운영 코드는 여러 명이 쓸 수 있게 만들 수 있어요.</div>
 <div class="card"><div id="invSt" class="i">불러오는 중</div>
  <div class="row2" style="margin-top:8px"><label>개수<input id="invN" type="number" value="5" min="1" max="200"></label><label>코드당 사용 횟수<input id="invU" type="number" value="1" min="1"></label><label>유효 기간(일, 비우면 무기한)<input id="invD" type="number" min="1"></label></div>
@@ -57,20 +86,24 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
  <div class="act wrap"><button class="ok" data-invmake>운영 코드 만들기</button><button data-invtoggle>초대제 켜기/끄기</button></div>
  <div id="invOps" class="i" style="margin-top:8px"></div></div>
 <details class="card"><summary>추천 관계 기록</summary><div id="invTree" class="i"></div></details>
-<h1 style="margin-top:26px">팬 포스터 검토</h1>
+</section>
+<section class="pane rv" data-pane="fanart"><h1>팬 포스터 검토</h1>
 <div class="sub">신고되었거나 숨겨진 포스터, 검수 대기 포스터, 최근 3일 포스터예요. 신고 3건이면 자동으로 숨겨져요.</div>
 <div class="card"><div id="viSt" class="i">AI 검수 상태 확인 중</div><div class="act wrap" style="margin-top:8px"><button data-vitoggle>AI 검수 켜기/끄기</button><button data-virun>대기 포스터 지금 검수</button><button data-viext>바깥 후보 썸네일 판정</button></div><div class="i" style="margin-top:6px">켜면 새 팬 포스터는 AI가 먼저 보고 공개, 비공개, 운영자 확인으로 나눠요. 키(GEMINI_API_KEY 또는 ANTHROPIC_API_KEY)를 Supabase 비밀값에 넣은 뒤 켜 주세요.</div></div>
 <div id="faAdm"><div class="msg">불러오는 중</div></div>
-<h1 style="margin-top:26px">바깥 화제 링크</h1>
+</section>
+<section class="pane rv" data-pane="ext"><h1>바깥 화제 링크</h1>
 <div class="sub">유튜브 등에서 판과 관련된 실사화, 가상 캐스팅 영상을 매일 모아요. 실제 배우가 나오는 것만 남기고 게임 플레이, 그래픽 패치, 밈, 배우 없는 AI 영상은 자동으로 걸러요(거절함 탭에 이유). 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 광장 추천으로 붙어요. 원작자 게시물만 승인해 주세요. 커뮤니티 글이면 원 게시물 주소를 넣고 승인해요.</div>
 <div class="card"><div class="row2"><select id="exSt"><option value="pending">검수 대기</option><option value="approved">승인함</option><option value="rejected">거절함</option></select><span id="exCnt" class="i"></span></div>
  <details style="margin-top:8px"><summary>추가 검색어</summary><div id="exTerms" class="i"></div>
  <div class="row2" style="margin-top:6px"><select id="exTT"></select><input id="exTQ" placeholder="예: GTA 6 Ryan Gosling"><button data-exterm>추가</button></div></details></div>
 <div id="exList"><div class="msg">불러오는 중</div></div>
-<h1 style="margin-top:26px">화제 소설</h1>
+</section>
+<section class="pane rv" data-pane="book"><h1>화제 소설</h1>
 <div class="sub">도서관 인기 대출, 대출 급상승 소설에 영상화 관련 기사를 더해 점수를 매겨요. 50점 이상이면 후보로 올라오고 판권 사건 예측 초안이 같이 만들어져요. 배역은 실제 등장인물 이름만 넣어 주세요.</div>
 <div id="bkList"><div class="msg">불러오는 중</div></div>
-<h1 style="margin-top:26px">사건 예측</h1>
+</section>
+<section class="pane rv" data-pane="event"><h1>사건 예측</h1>
 <div class="sub">뉴스로 결과가 나는 예, 아니오 예측이에요. 기사 제목에 키워드가 잡히면 근거 후보로 보여요. 확정은 직접 해 주세요. 정산일까지 확정된 근거가 없으면 아니오로 정산돼요.</div>
 <div class="card" id="evForm">
   <div class="row2"><input id="evWork" placeholder="작품명(예: 빵충 사육 준수 사항)"><button data-evtpl>판권 질문 틀</button></div>
@@ -84,6 +117,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 </div>
 <div id="evList"><div class="msg">불러오는 중</div></div>
 <details class="card"><summary>최근 영상화, 캐스팅 기사</summary><div id="evIdeas" class="i"></div></details>
+</section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -238,7 +272,48 @@ document.addEventListener('click',async e=>{
   if(!cat||!rows.length){alert('부문과 후보를 넣어 주세요');return}const {data,error}=await sb.rpc('award_nom_put',{eid:+id,cat,rows});if(error){alert(error.message);return}alert(`후보 ${data.added}명, 광장 배우 연결 ${data.matched}명`);awLoad();return}
  const w=e.target.closest('[data-awwin]');if(w){if(!confirm(`${w.textContent.replace(/ \*$/,'')} 수상으로 반영할까요? 이 부문 촉이 바로 정산되고 되돌릴 수 없어요`))return;const {error}=await sb.rpc('award_result',{cid:+w.dataset.awwin,nid:+w.dataset.n});if(error){alert(error.message);return}awLoad();return}
 });
-sb.auth.getSession().then(({data:{session}})=>{if(session){exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+
+// 개요(BI) 탭
+const UXN={duel_start:'VS 한판 시작',card_view:'카드 보기',hub_view:'홈',vs_view:'VS 화면',deck_view:'카드 덱',explore_view:'탐색',actors_view:'배우 탭',pm_view:'촉 탭',topic_tab:'판 안 탭 이동',result_view:'결과 보기',types_view:'유형 보기',cand_focus:'후보 크게 보기',cand_tap:'후보 누름',vote_done:'투표 완료',rank_view:'순위 보기',cf_view:'상상 CF'};
+const ACN={vs:'VS 한판 선택',vote:'판 투표',duel:'배역 대결',cf_vote:'상상 CF 투표',cf_copy:'CF 카피',bet:'촉 참여',bet_pt:'촉에 건 포인트',comment:'댓글',fanart:'팬 포스터',click:'바깥 링크 클릭'};
+const QN={auto:['판 승인 대기','auto'],ext:['바깥 링크 대기','ext'],fanart_rep:['신고된 팬 포스터','fanart'],cf_rep:['신고된 CF 카피',null],comment_rep:['비추천 많은 댓글',null]};
+const DEVN={mobile:'폰',tablet:'태블릿',desktop:'컴퓨터'};
+const n0=v=>(+v||0).toLocaleString('ko-KR');
+function bars(o,map){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<div class="sm">아직 기록이 없어요</div>';const t=e.reduce((a,x)=>a+x[1],0),mx=e[0][1];
+ return e.map(([k,v])=>`<div class="hb"><span>${esc(map&&map[k]||k)}</span><div><u style="width:${Math.max(2,v/mx*100)}%"></u></div><b>${Math.round(v/t*100)}%</b></div>`).join('')+`<div class="sm">합계 ${n0(t)}</div>`}
+function chart(rows){const mx=Math.max(1,...rows.map(r=>Math.max(r.v,r.m*1)));
+ return `<div class="ch">${rows.map(r=>`<div title="${esc(r.d)} 방문 ${r.v}, 로그인 ${r.m}, 가입 ${r.n}"><u style="height:${r.v/mx*100}%"></u><u class="m" style="height:${r.m/mx*100}%"></u></div>`).join('')}</div>
+ <div class="chx">${rows.map((r,i)=>`<span>${i%Math.ceil(rows.length/7)===0?esc(r.d.slice(3)):''}</span>`).join('')}</div>
+ <div class="lg"><span style="--c:#D4FF3A">방문(세션)</span><span style="--c:#FF4F7B">로그인 유저</span></div>`}
+const ago=t=>{if(!t)return'없음';const m=Math.round((Date.now()-new Date(t))/6e4);return m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+let BI=null;
+async function biLoad(){$('#bi').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('ops_bi',{days:+$('#biD').value});
+ if(error){$('#bi').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}BI=data;const k=data.kpi||{},q=data.queue||{},a=data.act||{};
+ $('#biAt').textContent='기준 '+new Date(data.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' (한국)';
+ document.querySelectorAll('.tabs i[data-q]').forEach(i=>{const v=i.dataset.q==='auto'?q.auto:i.dataset.q==='ext'?q.ext:i.dataset.q==='fanart'?q.fanart_rep:0;i.textContent=v?v:''});
+ const kp=(l,v,s,cls,at)=>`<div class="kp ${cls||''}"${at||''}><s>${l}</s><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
+ const daily=data.daily||[];const sum=f=>daily.reduce((x,r)=>x+(+r[f]||0),0);
+ let h='<div class="kg">'+kp('오늘 방문',n0(k.visits_1d),'세션 기준')+kp('7일 방문',n0(k.visits_7d),'세션 기준')+kp('7일 로그인 유저',n0(k.members_7d),'더미 제외')
+  +kp('가입자',n0(k.users),'오늘 +'+n0(k.users_1d)+', 7일 +'+n0(k.users_7d))+kp('1주 뒤 재방문',k.ret_w1==null?'집계 전':k.ret_w1+'%','8~14일 전 첫 방문 기기')+kp('기록된 기기',n0(k.devices),'12/2부터')+'</div>';
+ h+='<div class="kg">'+Object.entries(QN).map(([key,[l,tab]])=>kp(l,n0(q[key]),tab?'눌러서 열기':'',(tab?'q ':'')+(q[key]?'hot':''),tab?` data-go="${tab}"`:'')).join('')+'</div>';
+ h+='<div class="bg">';
+ h+=`<div class="card"><h2>날짜별 방문</h2>${chart(daily)}<div class="sm" style="margin-top:6px">기간 합계: 방문 ${n0(sum('v'))}, 신규 가입 ${n0(sum('n'))}, VS 한판 선택 ${n0(sum('a'))}</div></div>`;
+ h+=`<div class="card"><h2>7일 참여</h2><table class="tb">${Object.keys(ACN).map(x=>`<tr><td>${ACN[x]}</td><td class="n">${n0(a[x])}</td></tr>`).join('')}</table></div>`;
+ const dv=data.device||{};
+ h+=`<div class="card"><h2>기기</h2>${bars(dv.dev,DEVN)}<h2 style="margin-top:14px">운영체제</h2>${bars(dv.os)}</div>`;
+ h+=`<div class="card"><h2>브라우저</h2>${bars(dv.browser)}<h2 style="margin-top:14px">화면 폭(px)</h2>${bars(dv.width)}<div class="sm">홈 화면 앱(PWA)으로 연 기기 ${n0(dv.pwa)}</div></div>`;
+ h+=`<div class="card"><h2>많이 본 화면(7일)</h2><table class="tb"><tr><th>화면</th><th class="n">횟수</th><th class="n">세션</th></tr>${(data.ux||[]).map(r=>`<tr><td>${esc(UXN[r.k]||r.k)}</td><td class="n">${n0(r.c)}</td><td class="n">${n0(r.s)}</td></tr>`).join('')}</table></div>`;
+ const ck=data.clicks||{};
+ h+=`<div class="card"><h2>바깥 링크 클릭(7일)</h2>${bars(ck.kind)}<h2 style="margin-top:14px">클릭 많은 판</h2><table class="tb">${(ck.top||[]).map(r=>`<tr><td>${esc(r.t)}</td><td class="n">${n0(r.c)}</td></tr>`).join('')||'<tr><td class="sm">없음</td></tr>'}</table></div>`;
+ const hy=data.hype||[];
+ h+=`<div class="card"><h2>화제성 지수 오름 폭(전날 대비)</h2>${hy.length?`<table class="tb"><tr><th>구분</th><th>대상</th><th class="n">지수</th><th class="n">변화</th></tr>${hy.map(r=>`<tr><td>${r.k==='p'?'배우':'작품'}</td><td>${esc(r.ref)}</td><td class="n">${r.idx}</td><td class="n ok">+${r.dx}</td></tr>`).join('')}</table>`:'<div class="sm">이틀 치가 쌓이면 보여요</div>'}</div>`;
+ h+=`<div class="card wide"><h2>자동 작업(48시간)</h2><table class="tb"><tr><th>작업</th><th class="n">성공</th><th class="n">실패</th><th class="n">멈춤</th><th>마지막 성공</th></tr>${(data.jobs||[]).map(r=>`<tr><td>${esc(r.job)}${r.err?`<div class="sm">${esc(r.err)}</div>`:''}</td><td class="n">${n0(r.ok)}</td><td class="n ${r.fail?'bad':''}">${n0(r.fail)}</td><td class="n ${r.stuck?'bad':''}">${n0(r.stuck)}</td><td>${ago(r.last_ok)}</td></tr>`).join('')}</table><div class="sm">멈춤은 1시간 넘게 끝나지 않은 실행이에요</div></div>`;
+ h+='</div>';$('#bi').innerHTML=h}
+function tab(k){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab(t.dataset.tab);return}const g=e.target.closest('[data-go]');if(g){tab(g.dataset.go);return}if(e.target.closest('[data-biload]'))biLoad()});
+$('#biD').addEventListener('change',biLoad);
+tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');
+sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">드림캐스팅</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 </script>
 </body></html>

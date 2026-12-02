@@ -3423,6 +3423,57 @@ html.feed .foot{scroll-snap-align:end}
 #hub>.hb-q2.fd>header+*{margin-block:0}
 .hb-q2 .q-list{margin:0}
 
+/* 12/2 상상 CF: 광고판처럼 생긴 투표 칸. 위쪽 테이프 띠에 항상 "광고 아님" */
+.cfx{position:relative;margin:22px 0;border-radius:20px;overflow:hidden;background:#101010;border:1px solid #262626}
+.cfx[hidden]{display:none}
+.cf-tape{display:flex;gap:18px;white-space:nowrap;overflow:hidden;padding:6px 12px;background:repeating-linear-gradient(-45deg,#D7FF3A 0 14px,#C6EE2A 14px 28px);color:#0b0b0b;font:900 11px/1 'Noto Sans KR',sans-serif;letter-spacing:.08em}
+.cf-tape span{flex:none}
+.cf-tape span:nth-child(3n+2){opacity:.65}
+.cf-in{padding:16px 16px 14px}
+.cf-k{display:inline-block;font:800 11px/1 'Noto Sans KR',sans-serif;color:#D7FF3A;letter-spacing:.06em;margin-bottom:6px}
+.cf-in h3{margin:0;font:900 19px/1.3 'Noto Sans KR',sans-serif;letter-spacing:-.03em;color:#fff}
+.cf-in .sub{margin:6px 0 12px;color:#9a9a9a;font-size:12.5px}
+.cf-award{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#2a2410,#151515);border:1px solid #4a3e12}
+.cf-award span{font-size:11px;color:#E9C46A;font-weight:800}
+.cf-award b{font:900 17px/1.2 'Noto Sans KR',sans-serif;color:#FFE08A}
+.cf-award small{color:#9a9a9a;font-size:11.5px;margin-left:auto}
+.cf-os{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-o{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:10px 12px;border-radius:14px;border:1px solid #303030;background:#181818;color:#eee;font:700 14px/1.25 'Noto Sans KR',sans-serif;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .12s}
+.cf-o:active{transform:scale(.97)}
+.cf-o i{position:absolute;left:0;top:0;bottom:0;background:rgba(215,255,58,.13);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.cf-o.on{border-color:#D7FF3A;box-shadow:0 0 0 1px #D7FF3A inset}
+.cf-o.on i{background:rgba(215,255,58,.28)}
+.cf-o .cf-ol,.cf-o b{position:relative}
+.cf-o b{font-size:15px;color:#fff}
+.cf-o.on b{color:#D7FF3A}
+.cf-sp{display:block;font-style:normal;font-size:10px;color:#FFB86B;font-weight:800;margin-top:2px}
+.cf-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.cf-ch h4{margin:0;font:800 15px 'Noto Sans KR',sans-serif;color:#fff}
+.cf-ch h4 .num{color:#8a8a8a;font-size:13px;margin-left:2px}
+.cf-ad{position:relative;margin:0 0 10px;padding:14px 14px 10px;border-radius:16px;background:#f4f1e8;color:#141414;box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.cf-ad.mine{outline:2px solid #D7FF3A;outline-offset:-2px}
+.cf-adt{display:flex;gap:6px;margin-bottom:8px}
+.cf-tag{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:#141414;color:#f4f1e8}
+.cf-tag.me{background:#D7FF3A;color:#141414}
+.cf-pr{margin:0 0 2px;font:900 20px/1.25 'Noto Sans KR',sans-serif;letter-spacing:-.04em}
+.cf-tx{margin:0;font:700 15px/1.45 'Noto Sans KR',sans-serif;color:#2b2b2b}
+.cf-ad footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed #cfc9b8}
+.cf-ad footer small{color:#6b6659;font-size:12px}
+.cf-act{display:flex;align-items:center;gap:6px}
+.cf-x{border:0;background:none;color:#8a8475;font-size:11.5px;padding:6px;cursor:pointer}
+.cf-up{border:1px solid #cfc9b8;background:#fff;color:#141414;border-radius:999px;padding:6px 11px;font:700 12px 'Noto Sans KR',sans-serif;cursor:pointer}
+.cf-up.on{background:#141414;color:#D7FF3A;border-color:#141414}
+.cf-empty{margin:4px 0 10px;padding:16px;border-radius:14px;border:1px dashed #333;color:#9a9a9a;font-size:13px;text-align:center}
+.cf-more{display:block;width:100%;margin:2px 0 8px;padding:10px;border-radius:12px;border:1px solid #2c2c2c;background:#151515;color:#ddd;font-size:13px;cursor:pointer}
+.cf-f{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:14px;border-radius:16px;background:#171717;border:1px solid #2c2c2c}
+.cf-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#bbb;font-weight:700}
+.cf-f label small{color:#777;font-weight:500}
+.cf-f input,.cf-f select{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#fff;font:500 15px 'Noto Sans KR',sans-serif}
+.cf-f input:focus,.cf-f select:focus{outline:none;border-color:#D7FF3A}
+.cf-note{margin:0;color:#888;font-size:11.5px}
+.cf-fb{display:flex;justify-content:flex-end;gap:8px}
+.cf-fine{margin:8px 0 0;color:#6f6f6f;font-size:11px}
+
 </style>
 </head>
 <body>
@@ -7738,6 +7789,71 @@ setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page')
  addEventListener('scroll',()=>{if(touching)return;clearTimeout(endT);endT=setTimeout(settle,200)},{passive:true});
  addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{fit();req()});
  setOn(curView()==='hub')})();
+
+/* ================= 12/2 상상 CF 2단계: 작품 정보와 배우 페이지의 광고 투표, 가짜 상품과 한 줄 카피 (서버 158_cf) =================
+   작품: "《제목》 끝나고 나올 광고는?"  배우: "OOO, 어떤 광고 모델이 어울릴까?"
+   표는 비로그인도 기기 기준으로, 카피와 공감은 로그인. 실제 브랜드 없음, 항상 "광고 아님, 팬 상상" 표시 */
+const CFD=(()=>{try{let v=localStorage.getItem('dc_dev');if(!v||!/^[A-Za-z0-9_-]{16,64}$/.test(v)){v='d'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,22);localStorage.setItem('dc_dev',v)}return v}catch(e){return 'd'+Math.random().toString(36).slice(2,14)+Date.now().toString(36)}})();
+const CF={b:{},busy:{},open:{}};
+const cfHolder=(tg,kind,name)=>`<section class="cfx" data-tg="${esc(tg)}" data-kind="${kind}" data-name="${esc(name||'')}"></section>`;
+const CF_TAPE='<div class="cf-tape" aria-hidden="true"><span>상상 CF</span><span>광고 아님</span><span>팬 상상</span><span>상상 CF</span><span>광고 아님</span><span>팬 상상</span><span>상상 CF</span><span>광고 아님</span></div>';
+function cfQ(kind,name){return kind==='p'?`${esc(name)}, 어떤 광고 모델이 어울릴까?`:`《${esc(name)}》 끝나고 나올 광고는?`}
+function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.name,b=CF.b[tg];
+ if(!b)return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3><p class="dl">불러오는 중이에요</p></div>`;
+ const voted=!!b.mine,tot=b.total||0,top=(b.opts||[])[0];
+ const award=kind==='p'&&tot>=10&&top&&top.pct>=30?`<p class="cf-award"><span>지금 1위</span><b>${esc(top.label)} 광고상</b><small>${fmt(tot)}명 중 ${top.pct}%</small></p>`:'';
+ const ops=(b.opts||[]).map(o=>`<button class="cf-o${b.mine===o.id?' on':''}${voted?' res':''}" data-cf="v" data-c="${esc(o.id)}" aria-pressed="${b.mine===o.id}">
+   ${voted?`<i style="width:${Math.max(o.pct,2)}%"></i>`:''}<span class="cf-ol">${esc(o.label)}${o.sponsor?`<em class="cf-sp">${esc(o.sponsor)}</em>`:''}</span>${voted?`<b class="num">${o.pct}%</b>`:''}</button>`).join('');
+ const cps=(b.copies||[]),shown=CF.open[tg]?cps:cps.slice(0,3);
+ const cards=shown.map(c=>`<article class="cf-ad${c.mine?' mine':''}">
+   <div class="cf-adt"><span class="cf-tag">${esc(c.cat_label||'광고')}</span>${c.mine?'<span class="cf-tag me">내 카피</span>':''}</div>
+   ${c.product?`<p class="cf-pr">「${esc(c.product)}」</p>`:''}<p class="cf-tx">"${esc(c.txt)}"</p>
+   <footer><small>${esc(c.nick||'')}</small><span class="cf-act">${c.mine?`<button class="cf-x" data-cf="hide" data-id="${+c.id}">지우기</button>`:`<button class="cf-x" data-cf="rep" data-id="${+c.id}">신고</button>`}
+   <button class="cf-up${c.liked?' on':''}" data-cf="up" data-id="${+c.id}" aria-pressed="${!!c.liked}">공감 <b class="num">${fmt(c.up)}</b></button></span></footer></article>`).join('');
+ const sel=(b.opts||[]).map(o=>`<option value="${esc(o.id)}"${(b.mine||((b.opts||[])[0]||{}).id)===o.id?' selected':''}>${esc(o.label)}</option>`).join('');
+ const form=CF.open['f'+tg]?`<form class="cf-f" data-cf="post">
+   <label><span>광고 종류</span><select name="cat">${sel}</select></label>
+   <label><span>가짜 상품 이름 <small>(선택, 16자)</small></span><input name="pr" maxlength="16" placeholder="${kind==='p'?'예: 별로 안 달거든 캔커피':'예: 좀비 차단 도어록'}" autocomplete="off"></label>
+   <label><span>한 줄 카피 <small>(30자)</small></span><input name="tx" maxlength="30" required placeholder="${kind==='p'?'예: 싫다면서 매일 마시는 맛':'예: 끝까지 보셨다면 손부터 씻으세요'}" autocomplete="off"></label>
+   <p class="cf-note">실제 브랜드와 실제 광고 이야기는 빼 주세요. 팬이 만든 상상이에요</p>
+   <div class="cf-fb"><button type="button" class="b sm" data-cf="fx">취소</button><button class="b sm buy">올리기</button></div></form>`:'';
+ return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>
+  <p class="sub">${voted?`${fmt(tot)}명이 골랐어요. 같은 것을 다시 누르면 취소돼요`:'하나 고르면 다른 팬들의 결과가 보여요'}</p>
+  ${award}<div class="cf-os">${ops}</div>
+  <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
+  ${form}${cards||(form?'':`<p class="cf-empty">아직 아무도 광고를 안 만들었어요. 첫 광고주가 되어 주세요</p>`)}
+  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}
+  <p class="cf-fine">팬이 상상으로 고른 광고예요. 실제 광고, 실제 출연과 관계없어요</p></div>`}
+function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
+function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
+async function cfLoad(el,force){const tg=el.dataset.tg;el.dataset.on='1';if(!CF.b[tg]||force){cfPaint(el);try{CF.b[tg]=await rpc('cf_board',{tg,dev:CFD})}catch(e){CF.b[tg]={ok:false}}}cfPaint(el)}
+function cfScan(root){(root||document).querySelectorAll('.cfx:not([data-on])').forEach(el=>cfLoad(el))}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.cfx:not([data-on])')||n.querySelector('.cfx:not([data-on])'))){cfScan(n.matches('.cfx')?n.parentNode:n);return}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t)return;const el=t.closest('.cfx');if(!el)return;const tg=el.dataset.tg,k=t.dataset.cf;
+ if(k==='post')return;e.preventDefault();
+ if(k==='fo'){if(needLogin())return;CF.open['f'+tg]=1;cfPaintAll(tg);const i=el.querySelector('input[name=tx]');if(i)i.focus();return}
+ if(k==='fx'){delete CF.open['f'+tg];cfPaintAll(tg);return}
+ if(k==='more'){CF.open[tg]=1;cfPaintAll(tg);return}
+ if(CF.busy[tg])return;CF.busy[tg]=1;
+ try{
+  if(k==='v'){const prev=CF.b[tg]&&CF.b[tg].mine;CF.b[tg]=await rpc('cf_vote_set',{tg,cat:t.dataset.c,dev:CFD});track('cf_vote',{m:{tg,cat:t.dataset.c,undo:prev===t.dataset.c}});cfPaintAll(tg)}
+  else if(k==='up'){if(needLogin())return;const r=await rpc('cf_copy_up',{cid:+t.dataset.id});const c=(CF.b[tg].copies||[]).find(x=>+x.id===+t.dataset.id);if(c){c.liked=r.on;c.up=r.up}cfPaintAll(tg)}
+  else if(k==='hide'){if(!confirm('이 카피를 지울까요?'))return;await rpc('cf_copy_hide',{cid:+t.dataset.id});CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});cfPaintAll(tg);toast('지웠어요')}
+  else if(k==='rep'){if(needLogin())return;if(!confirm('이 카피를 신고할까요? 신고가 쌓이면 숨겨져요'))return;await rpc('cf_copy_report',{cid:+t.dataset.id});toast('신고했어요. 확인해 볼게요')}
+ }catch(x){toast(errMsg(x))}finally{delete CF.busy[tg]}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.cf-f');if(!f)return;e.preventDefault();const el=f.closest('.cfx'),tg=el.dataset.tg;if(needLogin()||CF.busy[tg])return;
+ const tx=f.tx.value.trim(),pr=f.pr.value.trim(),cat=f.cat.value;if(tx.length<2){toast('카피를 두 글자 이상 써 주세요');return}
+ CF.busy[tg]=1;try{CF.b[tg]=await rpc('cf_copy_post',{tg,txt:tx,product:pr||null,cat});delete CF.open['f'+tg];track('cf_copy',{m:{tg,cat}});cfPaintAll(tg);toast('상상 광고를 올렸어요')}catch(x){toast(errMsg(x))}finally{delete CF.busy[tg]}});
+/* 로그인, 로그아웃이 바뀌면 내 표와 내 카피를 다시 */
+let CF_U=null;setInterval(()=>{const u=USER&&USER.id||null;if(u!==CF_U){CF_U=u;CF.b={};document.querySelectorAll('.cfx[data-on]').forEach(el=>cfLoad(el,true))}},1500);
+
+/* 붙이는 곳 1: 작품 정보(작품 팝업과 작품 페이지 정보 칸이 같이 쓰는 workInfoHTML) */
+(function(){if(typeof workInfoHTML!=='function')return;const f=workInfoHTML;workInfoHTML=function(d,o){const h=f.apply(this,arguments);
+ if(!d||!d.media||!d.id)return h;return h+cfHolder(`w:${d.media}:${+d.id}`,'w',d.title||d.original||'')}})();
+/* 붙이는 곳 2: 배우 페이지, 덕심 배합표 아래(없으면 팬 존 아래) */
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{const pid=PAGE&&PAGE.pid;const pg=document.querySelector('.pg.actor');if(!pid||!pg)return r;
+ if(pg.querySelector('.cfx'))return r;const h=cfHolder('p:'+pid,'p',PAGE.name||'');
+ const at=pg.querySelector('#dks')||pg.querySelector('#fz')||pg.querySelector('#awBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}return r}})();
 
 }
 </script>

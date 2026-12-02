@@ -60,3 +60,11 @@ img.nc-img{object-fit:contain!important;object-position:center!important}
 .cfd-rkph{width:30px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:#1c1c1c}
 /* 사진 위 이름: 다른 언어 표기는 작게 한 줄로(얼굴을 가리지 않게 아래 띠 안에만) */
 .nmp{display:block;font-size:.72em;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 화제성 지수 배지(사진 왼쪽 위, 얼굴을 가리지 않게 작게) */
+.hx-b{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#DADADA;font:700 11px/1 'Noto Sans KR',sans-serif;font-style:normal;pointer-events:none}
+.hx-b b{color:var(--hi);font-weight:900;font-size:12px}
+.hx-b i{font-style:normal;font-size:10px}
+.hx-b i.up{color:var(--hi2)}.hx-b i.dn{color:#A8A8A8}
+.hx-b.in{position:static;display:inline-flex;margin:0 0 6px;width:max-content}
+.fight .r .nm .hx-b.in{margin-left:auto}
+.hx-b.in{flex-direction:row!important;white-space:nowrap;font-size:11px!important;letter-spacing:0}

@@ -25,3 +25,13 @@ function ncScan(root){(root||document).querySelectorAll('img:not([data-nc])').fo
  (root||document).querySelectorAll('[style*="background-image"]:not([data-nc])').forEach(ncBg)}
 let NC_T=0;new MutationObserver(()=>{clearTimeout(NC_T);NC_T=setTimeout(()=>ncScan(document.body),120)}).observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>ncScan(document.body),800);
+
+/* ---------- 12/2 화제성 지수 배지: VS 한판 1:1 대결 사진 왼쪽 위에 "화제성 87 ▲5" (서버 161_hype, hype_get) ---------- */
+const HX={p:{},w:{},ask:new Set(),t:0};
+(function(){if(typeof vsFace!=='function')return;const f=vsFace;vsFace=function(n){return f.apply(this,arguments).replace('<span class="face">',`<span class="face" data-hn="${esc(n||'')}">`)}})();
+function hxBadge(n){const h=HX.p[n];if(!h||h.i==null)return '';const d=h.d;return `<span class="hx-b" title="화제성 지수: 최근 7일 뉴스 언급, TMDB 인기도, 위키 조회수를 합친 0~100 점수">화제성 <b>${Math.round(h.i)}</b>${d!=null&&Math.abs(d)>=1?`<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.round(Math.abs(d))}</i>`:''}</span>`}
+function hxPaint(){document.querySelectorAll('#duel .face[data-hn]').forEach(f=>{const n=f.dataset.hn;if(!(n in HX.p)){HX.ask.add(n);return}if(f.querySelector('.hx-b'))return;const b=hxBadge(n);if(b){if(getComputedStyle(f).position==='static')f.style.position='relative';f.insertAdjacentHTML('beforeend',b)}});
+ /* 1:1 대결 큰 화면(.fight): 이름 바로 위에 작은 알약으로 */
+ document.querySelectorAll('#duel .fight button[aria-label] .nm').forEach(nm=>{const n=nm.parentElement.getAttribute('aria-label').replace(/ 고르기$/,'');if(!(n in HX.p)){HX.ask.add(n);return}if(nm.querySelector('.hx-b'))return;const b=hxBadge(n);if(b)nm.insertAdjacentHTML('afterbegin',b.replace('class="hx-b"','class="hx-b in"'))});
+ if(HX.ask.size){clearTimeout(HX.t);HX.t=setTimeout(async()=>{const names=[...HX.ask];HX.ask.clear();try{const r=await rpc('hype_get',{names,keys:[]});for(const n of names)HX.p[n]=(r&&r.p&&r.p[n])||{};hxPaint()}catch(e){}},150)}}
+setInterval(()=>{if(curView()==='vs')hxPaint()},1200);

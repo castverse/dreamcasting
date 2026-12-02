@@ -3612,6 +3612,14 @@ img.nc-img{object-fit:contain!important;object-position:center!important}
 .cfd-rkph{width:30px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:#1c1c1c}
 /* 사진 위 이름: 다른 언어 표기는 작게 한 줄로(얼굴을 가리지 않게 아래 띠 안에만) */
 .nmp{display:block;font-size:.72em;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 화제성 지수 배지(사진 왼쪽 위, 얼굴을 가리지 않게 작게) */
+.hx-b{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#DADADA;font:700 11px/1 'Noto Sans KR',sans-serif;font-style:normal;pointer-events:none}
+.hx-b b{color:var(--hi);font-weight:900;font-size:12px}
+.hx-b i{font-style:normal;font-size:10px}
+.hx-b i.up{color:var(--hi2)}.hx-b i.dn{color:#A8A8A8}
+.hx-b.in{position:static;display:inline-flex;margin:0 0 6px;width:max-content}
+.fight .r .nm .hx-b.in{margin-left:auto}
+.hx-b.in{flex-direction:row!important;white-space:nowrap;font-size:11px!important;letter-spacing:0}
 
 </style>
 </head>
@@ -6210,7 +6218,7 @@ async function pmLoad(force){if(PM.list&&!force)return;try{PM.list=await rpc('pm
 function pmOdds(m,side,stake){const sa=+m.sa||0,sb=+m.sb||0,pool=sa+sb+stake,mine=(side==='a'?sa:sb)+stake;return Math.min(5,Math.max(1.2,pool/mine))}
 function pmEnd(t){const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일`}
 function pmLeft(t){const ms=new Date(t)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>0?`D-${d}`:h>0?`${h}시간 남음`:'곧 마감'}
-const PMK={role:{tag:'광장 투표',res:'판이 마감되면 광장 실제 득표로 정산'},nf_kr:{tag:'넷플릭스 한국 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},pv:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 정산'},box:{tag:'극장 관객 수',res:'그날 박스오피스 집계가 나오면 정산'},vs:{tag:'VS 한판',res:'기간 동안 VS 한판 결과로 정산'},pvb:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 지난 7일과 비교해 정산'},ev:{tag:'사건 예측',res:'관련 보도를 확인해 정산, 정산일까지 보도가 없으면 아니오로 정산'},nf_gl:{tag:'넷플릭스 세계 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},nfin:{tag:'넷플릭스 Top 10',res:'다음 주 넷플릭스 한국 순위가 나오면 정산'},yt:{tag:'유튜브 화제성',res:'일주일 뒤 작품 관련 영상의 30일 조회수로 정산'}};
+const PMK={role:{tag:'광장 투표',res:'판이 마감되면 광장 실제 득표로 정산'},nf_kr:{tag:'넷플릭스 한국 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},pv:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 정산'},box:{tag:'극장 관객 수',res:'그날 박스오피스 집계가 나오면 정산'},vs:{tag:'VS 한판',res:'기간 동안 VS 한판 결과로 정산'},pvb:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 지난 7일과 비교해 정산'},ev:{tag:'사건 예측',res:'관련 보도를 확인해 정산, 정산일까지 보도가 없으면 아니오로 정산'},nf_gl:{tag:'넷플릭스 세계 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},nfin:{tag:'넷플릭스 Top 10',res:'다음 주 넷플릭스 한국 순위가 나오면 정산'},yt:{tag:'유튜브 화제성',res:'일주일 뒤 작품 관련 영상의 30일 조회수로 정산'},hx:{tag:'화제성 지수',res:'7일 뒤 화제성 지수로 정산. 지수는 최근 7일 뉴스 언급 45%, TMDB 인기도 40%, 위키백과 조회수 15%를 비교군 안 백분위(0~100)로 합친 값'}};
 /* 확률 변화 그래프: 예측이 걸릴 때마다 기록한 A쪽 포인트 비율 */
 function pmChart(m){const h=(m.hist||[]).slice();const now=Date.now()/1000,cur=(+m.sa+ +m.sb)?(+m.sa/(+m.sa+ +m.sb)):.5;
  if(!h.length)h.push([now-3600,.5]);h.push([now,cur]);const t0=h[0][0],t1=Math.max(h[h.length-1][0],t0+1),W=300,H=64;
@@ -7580,8 +7588,8 @@ function hbRulesPaint(){if(curView()!=='hub')return;const box=$('#hub'),src=$('#
    포인트는 현금이나 상품으로 바꿀 수 없음. 걸 수 있는 포인트는 서버 규칙대로 10, 30, 50 */
 PMK.award={tag:'시상식',res:'시상식 결과가 나오면 바로 정산'};
 const CK={v:'list',f:'all',lim:12,cur:null,side:null,stake:30,recent:{},rank:null,mineAt:0,tick:null};
-const CK_DUEL=['role','vs','pv'],CK_WORK=['nf_kr','nf_gl','yt','box'];
-const CK_F=[['all','전체',null],['plaza','광장 투표',['role','vs']],['buzz','화제성',['pv','pvb']],['award','시상식',['award']],['nf','넷플릭스',['nf_kr','nf_gl','nfin']],['yt','유튜브',['yt']],['box','극장',['box']],['ev','사건',['ev']]];
+const CK_DUEL=['role','vs','pv','hx'],CK_WORK=['nf_kr','nf_gl','yt','box'];
+const CK_F=[['all','전체',null],['plaza','광장 투표',['role','vs']],['buzz','화제성',['hx','pv','pvb']],['award','시상식',['award']],['nf','넷플릭스',['nf_kr','nf_gl','nfin']],['yt','유튜브',['yt']],['box','극장',['box']],['ev','사건',['ev']]];
 function ckType(m){return CK_DUEL.includes(m.kind)?'duel':CK_WORK.includes(m.kind)?'work':'yn'}
 function ckSz(u,s){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+|original)\//,'/t/p/'+(s||'w500')+'/'):''}
 function ckNm(n){return dispName(String(n||'')).replace(/\s*\(.*\)$/,'')}
@@ -7594,7 +7602,7 @@ function ckQ(m){return m.kind==='role'?'광장은 누구를 더 고를까?':m.ki
 function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역`:(PMK[m.kind]||PMK.role).tag}
 function ckLab(m,k){return ckType(m)==='yn'?String(m[k].name):ckNm(m[k].name)}
 function ckLeft(t){const ms=new Date(t)-Date.now();if(ms<=0)return '마감';if(ms<864e5){const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return `마감 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`}return pmLeft(t)}
-function ckNow(m,k){const i=k==='a'?0:1;if(!m.now||!Array.isArray(m.now))return '';if(m.kind==='yt')return `지금 ${fmt(Math.round(+m.now[i]/10000))}만 회`;if(m.kind==='nf_kr'||m.kind==='nf_gl')return m.now[i]?`이번 주 ${m.now[i]}위`:'';return ''}
+function ckNow(m,k){const i=k==='a'?0:1;if(!m.now||!Array.isArray(m.now))return '';if(m.kind==='yt')return `지금 ${fmt(Math.round(+m.now[i]/10000))}만 회`;if(m.kind==='hx')return m.now[i]!=null?`지금 화제성 ${(+m.now[i]).toFixed(1)}`:'';if(m.kind==='nf_kr'||m.kind==='nf_gl')return m.now[i]?`이번 주 ${m.now[i]}위`:'';return ''}
 function ckPool(m){return (+m.sa||0)+(+m.sb||0)}
 function ckList(){const L=(PM.list||[]).filter(m=>new Date(m.closes_at)>Date.now());const f=CK_F.find(x=>x[0]===CK.f);return f&&f[2]?L.filter(m=>f[2].includes(m.kind)):L}
 /* 확률 흐름: A쪽 선(라임)과 B쪽 선(핑크) */
@@ -8169,6 +8177,16 @@ function ncScan(root){(root||document).querySelectorAll('img:not([data-nc])').fo
  (root||document).querySelectorAll('[style*="background-image"]:not([data-nc])').forEach(ncBg)}
 let NC_T=0;new MutationObserver(()=>{clearTimeout(NC_T);NC_T=setTimeout(()=>ncScan(document.body),120)}).observe(document.body,{childList:true,subtree:true});
 setTimeout(()=>ncScan(document.body),800);
+
+/* ---------- 12/2 화제성 지수 배지: VS 한판 1:1 대결 사진 왼쪽 위에 "화제성 87 ▲5" (서버 161_hype, hype_get) ---------- */
+const HX={p:{},w:{},ask:new Set(),t:0};
+(function(){if(typeof vsFace!=='function')return;const f=vsFace;vsFace=function(n){return f.apply(this,arguments).replace('<span class="face">',`<span class="face" data-hn="${esc(n||'')}">`)}})();
+function hxBadge(n){const h=HX.p[n];if(!h||h.i==null)return '';const d=h.d;return `<span class="hx-b" title="화제성 지수: 최근 7일 뉴스 언급, TMDB 인기도, 위키 조회수를 합친 0~100 점수">화제성 <b>${Math.round(h.i)}</b>${d!=null&&Math.abs(d)>=1?`<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.round(Math.abs(d))}</i>`:''}</span>`}
+function hxPaint(){document.querySelectorAll('#duel .face[data-hn]').forEach(f=>{const n=f.dataset.hn;if(!(n in HX.p)){HX.ask.add(n);return}if(f.querySelector('.hx-b'))return;const b=hxBadge(n);if(b){if(getComputedStyle(f).position==='static')f.style.position='relative';f.insertAdjacentHTML('beforeend',b)}});
+ /* 1:1 대결 큰 화면(.fight): 이름 바로 위에 작은 알약으로 */
+ document.querySelectorAll('#duel .fight button[aria-label] .nm').forEach(nm=>{const n=nm.parentElement.getAttribute('aria-label').replace(/ 고르기$/,'');if(!(n in HX.p)){HX.ask.add(n);return}if(nm.querySelector('.hx-b'))return;const b=hxBadge(n);if(b)nm.insertAdjacentHTML('afterbegin',b.replace('class="hx-b"','class="hx-b in"'))});
+ if(HX.ask.size){clearTimeout(HX.t);HX.t=setTimeout(async()=>{const names=[...HX.ask];HX.ask.clear();try{const r=await rpc('hype_get',{names,keys:[]});for(const n of names)HX.p[n]=(r&&r.p&&r.p[n])||{};hxPaint()}catch(e){}},150)}}
+setInterval(()=>{if(curView()==='vs')hxPaint()},1200);
 
 }
 </script>

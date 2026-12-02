@@ -99,7 +99,7 @@ function hcLinkLines(S,links){const out=[];for(const s of S){const x=links.find(
  else{const g=ageGap(x);if(g!=null){const a=new Date().getFullYear()-x.cb,oa=x.oy-x.ob;out.push(Math.abs(g)<=1?`${esc(nm)}, 지금 ${a}살로 원작 당시 ${esc(on)}(${oa}살)와 비슷해요`:`${esc(nm)}, 지금 ${a}살로 원작 당시 ${esc(on)}(${oa}살)보다 ${Math.abs(g)}살 ${g>0?'어려요':'많아요'}`)}}}
  return out.slice(0,4)}
 // 원작 패널: 자동 선택된 단체 사진(없으면 원작 포스터). 얼굴들이 모인 가운데로 맞춰 자름
-function oartBg(t){const a=t.oart,u=a&&a.url||t.vposter||t.poster;if(!u)return '';let pos='center 20%';
+function oartBg(t){const a=t.oart,real=typeof tPoster==='function'?tPoster((typeof TOPICS!=='undefined'&&TOPICS||[]).find(x=>x.id===t.id)||t):'',u=a&&a.url||real||t.vposter||t.poster;if(!u)return '';let pos='center 20%';
  if(a&&a.faces&&a.faces.length){const F=a.faces;if(a.w>a.h)return ` style="background-image:url('${esc(u)}');background-position:center"`;const cx=F.reduce((s,f)=>s+f[0]+f[2]/2,0)/F.length,cy=F.reduce((s,f)=>s+f[1]+f[3]/2,0)/F.length;pos=`${Math.round(cx*100)}% ${Math.round(Math.min(.6,cy)*100)}%`}
  return ` style="background-image:url('${esc(u)}');background-position:${pos}"`}
 async function renderDoneC(box,t){track('result_view',{t:t.id});

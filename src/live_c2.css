@@ -538,3 +538,16 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .cr-po{position:relative}
 .cr-po-aw{position:absolute;top:4px;left:4px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,8,.85);color:#e6c77a;box-shadow:0 0 0 1px rgba(230,199,122,.6)}
 .cr-po-aw .ic{display:block;width:14px;height:14px}.cr-po-aw svg{width:14px;height:14px}
+.wk-cast2{margin-top:10px}.wk-more .wk-cast2 .co-ph{color:#fff}
+/* 작품 정보 주요 출연진: 세로 목록, 왼쪽 3:4 사진 카드와 오른쪽에 이 배우가 후보로 오른 가상 캐스팅 */
+.wk-crs{display:flex;flex-direction:column;margin-top:10px}
+.wk-cr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+.wk-cr:first-child{border-top:0;padding-top:4px}.wk-cr.top{grid-template-columns:132px minmax(0,1fr)}
+.wk-crph{position:relative;display:block;width:100%;max-width:100%;aspect-ratio:3/4;border-radius:12px;background:#1a1a1a center 18%/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(230,199,122,.4),0 10px 24px rgba(0,0,0,.45);color:#fff;text-decoration:none}
+.wk-crph>i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:34px;font-weight:900;opacity:.45}
+.wk-crt{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:2px}
+.wk-crn{font-size:17px;font-weight:800;letter-spacing:-.2px;color:inherit;text-decoration:none;text-wrap:balance}.wk-cr.top .wk-crn{font-size:20px}
+.wk-crt>small{font-size:13px;opacity:.65}
+.wk-crr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wk-crl{flex-basis:100%;font-size:11px;font-weight:700;letter-spacing:.04em;color:#e6c77a}
+.wk-crr .wk-chip{margin:0;font-size:12px;padding:6px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

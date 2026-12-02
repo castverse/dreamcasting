@@ -14,3 +14,8 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 #hub>.hb-ug.fd{padding:16px 14px;border:1px solid var(--line);background:var(--bg)}
 /* 배너형 카드(연말 결산, 오늘의 질문)는 내용 높이 그대로 */
 #hub>.fd.hb-yr,#hub>.fd.hb-q{min-height:0}
+/* 작품 페이지 맨 위: 포스터를 자르지 않고 통째로 가운데에, 뒤는 같은 그림을 흐리게 깔아 채움 */
+#topicView .th.hero{--hh:min(118vw,560px);position:relative;isolation:isolate;overflow:hidden;min-height:0!important;padding:calc(var(--hh) + 10px) 16px 14px!important;background:var(--bg)!important}
+#topicView .th.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--hh);z-index:0;background:var(--hb,var(--hp,linear-gradient(135deg,#4A2E5E,#1E2B4A))) center/cover no-repeat;filter:blur(26px) brightness(.45) saturate(.9);transform:scale(1.15);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+#topicView .th.hero::after{content:"";position:absolute;left:16px;right:16px;top:18px;height:calc(var(--hh) - 36px);z-index:0;background:var(--hp,var(--hb,none)) center/contain no-repeat;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+#topicView .th.hero>*{position:relative;z-index:1}

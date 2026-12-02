@@ -3,12 +3,13 @@
  ['t','b'].forEach(k=>{const d=document.createElement('div');d.className='fd-lens '+k;d.setAttribute('aria-hidden','true');document.body.appendChild(d)});
  const clear=c=>{c.style.filter=c.style.transform=c.style.opacity='';c._fk=null};
  function paint(){raf=0;if(!on)return;const vh=innerHeight,tb=$('#tabbar'),th=tb&&tb.getClientRects().length?tb.offsetHeight:0,av=vh-th,mid=av/2,rm=RM.matches;let best=null,bd=1e9;
-  const D=cards.map(c=>{const r=c.getBoundingClientRect();return [c,r,(r.top+r.height/2-mid)/(av*.75)]});D.forEach(x=>{if(Math.abs(x[2])<bd){bd=Math.abs(x[2]);best=x[0]}});
-  const se=document.scrollingElement,edge=se.scrollTop<8||se.scrollTop+vh>=se.scrollHeight-4,sh=edge&&best?D.find(x=>x[0]===best)[2]:0;
-  const R=document.documentElement;R.classList.toggle('fd-top',se.scrollTop<8);R.classList.toggle('fd-end',se.scrollTop+vh>=se.scrollHeight-4);
-  for(const [c,r,d0] of D){const a=Math.abs(d0-sh);
+  /* 화면 안에 다 보이는 카드는 선명하게, 화면 밖으로 잘려 나간 비율만큼 흐리게 */
+  const D=cards.map(c=>{const r=c.getBoundingClientRect(),hid=Math.max(0,-r.top)+Math.max(0,r.bottom-av),fr=r.height?Math.min(1,hid/r.height):1;return [c,r,fr,Math.abs(r.top+r.height/2-mid)]});
+  D.forEach(x=>{const k=x[2]*10000+x[3];if(k<bd){bd=k;best=x[0]}});
+  const se=document.scrollingElement,R=document.documentElement;R.classList.toggle('fd-top',se.scrollTop<8);R.classList.toggle('fd-end',se.scrollTop+vh>=se.scrollHeight-4);
+  for(const [c,r,fr] of D){
    if(rm||r.bottom<-vh*.3||r.top>vh*1.3){if(c._fk!==''){clear(c);c._fk=''}continue}
-   const e=Math.min(Math.max(0,a-.12)/.88,1.3),bl=Math.round(FB*Math.pow(e,1.4)*2)/2,k=bl+'|'+e.toFixed(2);if(c._fk===k)continue;c._fk=k;
+   const e=Math.min(Math.max(0,fr-.08)/.6,1.3),bl=Math.round(FB*Math.pow(e,1.4)*2)/2,k=bl+'|'+e.toFixed(2);if(c._fk===k)continue;c._fk=k;
    if(e<=0){c.style.filter=c.style.transform=c.style.opacity='';continue}
    const m=Math.min(e,1);c.style.filter=`blur(${bl}px) brightness(${(1-.25*m).toFixed(3)}) saturate(${(1-.3*m).toFixed(2)})`;c.style.transform=`scale(${(1-.06*m).toFixed(3)})`;c.style.opacity=(1-.15*m).toFixed(3)}
   if(best!==cur){if(cur)cur.classList.remove('cur');cur=best;if(cur)cur.classList.add('cur')}}

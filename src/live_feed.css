@@ -41,3 +41,9 @@ html.feed .foot{scroll-snap-align:end}
 .yr-ins b{font-weight:900}
 #hub>.hb-yr.fd>i{align-self:flex-end;font-size:28px}
 #hub>.hb-yr.fd small{opacity:1;color:rgba(10,10,10,.72)}
+/* 광장의 이번 주 퀘스트: 한 줄 배너 대신 퀘스트 목록을 바로 보여 주는 카드 */
+#hub>.hb-q2{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:16px 14px!important;margin:0 0 12px;background:var(--bg)}
+.hb-q2>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:30px}
+.hb-q2>header>div{display:flex;flex-direction:column;gap:2px}.hb-q2>header b{font-size:18px;font-weight:900}
+#hub>.hb-q2.fd>header+*{margin-block:0}
+.hb-q2 .q-list{margin:0}

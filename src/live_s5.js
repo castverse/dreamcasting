@@ -71,11 +71,13 @@ function qPaint(){const d=$('#meDir');if(!d)return;const put=(id,h,first)=>{cons
  put('qBox',qHTML(QST));put('dirHead',MEID?dirHead(MEID):'')}
 (function(){const f=meDirHTML;meDirHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{qPaint();qLoad().then(qPaint)},0);return h}})();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="qclaim"],[data-act="qgo"]');if(!b)return;e.preventDefault();
- if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}meApply();scrollTo({top:0,behavior:'smooth'})}else location.hash=g;return}
+ if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}if(curView()==='hub'){location.hash=PROF?'u/'+encodeURIComponent(PROF.nickname):'me';return}meApply();scrollTo({top:0,behavior:'smooth'})}else location.hash=g;return}
  b.disabled=true;try{const r=await rpc('quest_claim',{k:b.dataset.k});toast(`${+r.got}P를 받았어요`);if(PROF)PROF.points=r.points;track('quest_claim',{m:{k:b.dataset.k}});await qLoad();qPaint();hubQPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 /* 광장: 시즌 카드 아래 한 줄 */
 function hubQPaint(){if(curView()!=='hub'||!QST)return;const sn=$('#hbSeason');if(!sn)return;const its=QST.items||[],ok=its.filter(i=>qDone(QST,i.k)).length,ready=its.filter(i=>!qDone(QST,i.k)&&+i.cur>=+i.goal).length;
- const o=$('#hbQuest');const me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me';const h=`<a class="hb-q" id="hbQuest" href="${me}" data-act="qhub"><b>이번 주 퀘스트 ${ok}/${its.length}</b><small>${ready?`받을 보상 ${ready}개`:'시즌 판, 1:1 대결, 촉, 판타지 리그'}</small></a>`;
+ const o=$('#hbQuest');const me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me';const h=`<section class="hb-q hb-q2" id="hbQuest"><header><div><b>이번 주 퀘스트 ${ok}/${its.length}</b><small>${ready?`받을 보상 ${ready}개가 있어요`:'시즌 판, 1:1 대결, 촉, 판타지 리그'}</small></div><a class="hb-more" href="${me}" data-act="qhub">내 기록</a></header>
+ <ul class="q-list">${its.map(i=>{const done=qDone(QST,i.k),full=+i.cur>=+i.goal,pct=Math.min(100,Math.round(+i.cur/Math.max(1,+i.goal)*100));
+  return `<li class="${done?'done':''}"><span class="q-t"><b>${esc(i.title)}</b><small>${+i.cur}/${+i.goal}, 보상 ${+i.reward}P</small><span class="q-bar"><i style="width:${pct}%"></i></span></span>${done?'<em>받음</em>':full?`<button class="b sm buy" data-act="qclaim" data-k="${esc(i.k)}">받기</button>`:`<button class="b sm" data-act="qgo" data-go="${esc(i.go)}">하러 가기</button>`}</li>`}).join('')}</ul></section>`;
  if(o)o.outerHTML=h;else sn.insertAdjacentHTML('afterend',h)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="qhub"]')){try{localStorage.setItem('meTab','dir')}catch(x){}}},true);
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(!USER||!PROF)return;setTimeout(()=>{hubQPaint();qLoad().then(hubQPaint)},400)}})();

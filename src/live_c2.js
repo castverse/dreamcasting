@@ -495,21 +495,21 @@ function xArt(d){const W=1200,H=675,F="-apple-system,'Apple SD Gothic Neo','Noto
  const stars=Array.from({length:26},(_,i)=>{const h=XH(A+B+i);return `<circle cx="${h%W}" cy="${(h>>7)%380}" r="${1+(h%3)}" fill="#fff" opacity="${.15+(h%5)/10}"/>`}).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
  <pattern id="xdA" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#10160a"/><circle cx="4.5" cy="4.5" r="2.2" fill="#D4FF3A" opacity=".55"/></pattern>
- <pattern id="xdB" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1a0b12"/><circle cx="4.5" cy="4.5" r="2.2" fill="#ff5a8a" opacity=".55"/></pattern>
+ <pattern id="xdB" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#1a0b12"/><circle cx="4.5" cy="4.5" r="2.2" fill="#FF4F7B" opacity=".55"/></pattern>
  <linearGradient id="xbg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121a06"/><stop offset=".5" stop-color="#0a0a0a"/><stop offset="1" stop-color="#1c0812"/></linearGradient>
  <radialGradient id="xspA" cx=".25" cy="0" r=".9"><stop offset="0" stop-color="#D4FF3A" stop-opacity=".28"/><stop offset="1" stop-color="#D4FF3A" stop-opacity="0"/></radialGradient>
- <radialGradient id="xspB" cx=".75" cy="0" r=".9"><stop offset="0" stop-color="#ff5a8a" stop-opacity=".28"/><stop offset="1" stop-color="#ff5a8a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="xspB" cx=".75" cy="0" r=".9"><stop offset="0" stop-color="#FF4F7B" stop-opacity=".28"/><stop offset="1" stop-color="#FF4F7B" stop-opacity="0"/></radialGradient>
  <linearGradient id="xfade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0a0a0a" stop-opacity="0"/><stop offset="1" stop-color="#0a0a0a" stop-opacity=".95"/></linearGradient></defs>
  <rect width="${W}" height="${H}" fill="url(#xbg)"/>${stars}<rect width="${W}" height="${H}" fill="url(#xspA)"/><rect width="${W}" height="${H}" fill="url(#xspB)"/>
- <path d="M300 0 L120 675 L480 675Z" fill="#D4FF3A" opacity=".06"/><path d="M900 0 L720 675 L1080 675Z" fill="#ff5a8a" opacity=".06"/>
- ${xFig(300,false,XH(A),'#D4FF3A','xdA')}${xFig(900,true,XH(B),'#ff5a8a','xdB')}
+ <path d="M300 0 L120 675 L480 675Z" fill="#D4FF3A" opacity=".06"/><path d="M900 0 L720 675 L1080 675Z" fill="#FF4F7B" opacity=".06"/>
+ ${xFig(300,false,XH(A),'#D4FF3A','xdA')}${xFig(900,true,XH(B),'#FF4F7B','xdB')}
  <path d="M640 0 L560 675" stroke="#000" stroke-width="16"/><path d="M640 0 L560 675" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
  <rect width="${W}" height="${H}" fill="url(#xfade)"/>
  <text x="600" y="68" font-family="${F}" font-size="30" font-weight="700" fill="#bbb" text-anchor="middle">${esc(tl)} ${esc(verLabel(d.cat)||'')}</text>
  <text x="600" y="122" font-family="${F}" font-size="46" font-weight="900" fill="#fff" text-anchor="middle">${esc(ch)} 역, 누가 어울려?</text>
  <text x="600" y="430" font-family="Arial Black,Impact,${F}" font-size="170" font-weight="900" fill="none" stroke="#D4FF3A" stroke-width="5" text-anchor="middle" font-style="italic">VS</text>
  <text x="60" y="600" font-family="${F}" font-size="${fs(A)}" font-weight="900" fill="#fff">${esc(A)}</text><rect x="60" y="616" width="120" height="8" rx="4" fill="#D4FF3A"/>
- <text x="1140" y="600" font-family="${F}" font-size="${fs(B)}" font-weight="900" fill="#fff" text-anchor="end">${esc(B)}</text><rect x="1020" y="616" width="120" height="8" rx="4" fill="#ff5a8a"/>
+ <text x="1140" y="600" font-family="${F}" font-size="${fs(B)}" font-weight="900" fill="#fff" text-anchor="end">${esc(B)}</text><rect x="1020" y="616" width="120" height="8" rx="4" fill="#FF4F7B"/>
  <text x="600" y="652" font-family="${F}" font-size="20" font-weight="800" fill="#D4FF3A" text-anchor="middle" letter-spacing="4">DREAMCASTING</text></svg>`}
 function xSvgPng(svg){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=675;c.getContext('2d').drawImage(img,0,0);c.toBlob(b=>b?ok(b):no(new Error('png')),'image/png')};img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function xText(d){const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),ch=String(d.ch).replace(/\s*\(.*\)$/,'');return `《${d.title}》 ${verLabel(d.cat)||''} ${ch} 역, 누가 어울려?\n\n투표로 골라 주세요\n#드림캐스팅 #가상캐스팅 #${String(d.title).replace(/\s+/g,'')}`}

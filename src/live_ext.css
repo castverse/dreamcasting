@@ -52,7 +52,7 @@
 .wp img,.wlinks img{width:20px;height:20px;border-radius:4px}
 .wlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .wlinks a{display:inline-flex;gap:6px;align-items:center;text-decoration:none}
-.wlinks .spon{border-color:#ef6c00}.wlinks em{font-style:normal;font-size:11px;background:#ef6c00;color:#fff;padding:0 4px}
+.wlinks .spon{border-color:var(--hi2)}.wlinks em{font-style:normal;font-size:11px;background:var(--hi2);color:#fff;padding:0 4px}
 .watchbox{margin-top:14px;border:2px solid var(--ink);padding:10px 12px}
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
 .vid iframe{width:100%;aspect-ratio:16/9;border:0;display:block}

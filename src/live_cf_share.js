@@ -28,12 +28,12 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
    c.fillStyle='#ffffff';shFit(c,nm+(me?'  (내 선택)':''),W-(p!=null?260:80),66,900);c.fillText(nm+(me?'  (내 선택)':''),X+44,top+98);
    if(p!=null){c.fillStyle=col;c.font=`900 76px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+102)}};
   bx(d.a,y,CF_LIME,d.pa,d.my===d.a);c.fillStyle=CF_LIME;c.font=`900 56px ${SH_F}`;c.fillText('VS',SH_W/2-c.measureText('VS').width/2,y+212);bx(d.b,y+246,'#FF4F7B',d.pa!=null?100-d.pa:null,d.my===d.b);y+=430;
-  if(d.top){c.fillStyle='#E9C46A';c.font=`800 34px ${SH_F}`;c.fillText(`${d.cat} CF 캐스팅 1위`,X,y);c.fillStyle='#FFE08A';shFit(c,d.top,W*.55,44,900);c.fillText(d.top,SH_W-X-c.measureText(d.top).width,y);y+=60}
+  if(d.top){c.fillStyle='#E6C77A';c.font=`800 34px ${SH_F}`;c.fillText(`${d.cat} CF 캐스팅 1위`,X,y);c.fillStyle='#E6C77A';shFit(c,d.top,W*.55,44,900);c.fillText(d.top,SH_W-X-c.measureText(d.top).width,y);y+=60}
   cfShFoot(c,code,d.pa!=null?`광장 ${fmt(d.n)}명이 고른 비율이에요. 팬 상상 놀이, 실제 광고와 관계없어요`:'팬 상상 놀이예요. 실제 광고와 관계없어요');return cv}
  const isP=kind==='cfp';c.fillStyle='#a8a8a8';c.font=`700 38px ${SH_F}`;c.fillText(isP?'상상 CF 캐스팅':'상상 CF',X,y);y+=118;
  c.fillStyle='#ffffff';const t1=isP?d.name:`《${d.name}》`;const s=shFit(c,t1,W,96,900);c.fillText(t1,X,y);y+=s+18;
  c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'끝나고 나올 광고는?',X,y);y+=60;
- if(isP&&d.award){c.fillStyle='#2a2410';c.fillRect(X,y,W,110);c.fillStyle='#FFE08A';shFit(c,`${d.award} 광고상`,W-80,58,900);c.fillText(`${d.award} 광고상`,X+36,y+76);y+=136}else y+=16;
+ if(isP&&d.award){c.fillStyle='#2a2410';c.fillRect(X,y,W,110);c.fillStyle='#E6C77A';shFit(c,`${d.award} 광고상`,W-80,58,900);c.fillText(`${d.award} 광고상`,X+36,y+76);y+=136}else y+=16;
  y=cfShRows(c,X,W,y,d.rows||[],d.mine)+14;
  const myl=d.mineLabel?`나는 ${d.mineLabel}. 당신이 고른 광고는?`:'당신이 고른 광고는?';
  if(y<SH_H-560)y=cfShCopy(c,X,W,y,d.copy);

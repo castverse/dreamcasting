@@ -179,7 +179,7 @@ async function loadPersonTrivia(pid,name){let L=[];try{L=await rpc('person_trivi
 /* ===== 12/1 덕심 배합표: 팬이 배우를 배역 태그 비율로 정의(팬만 만들기, 투표와 점수에는 영향 없음) =====
    설계: 프로젝트 문서 dreamcasting/actor-take-design.md. 조작은 원형 그래프와 조그 다이얼(경계 손잡이를 돌림) */
 const DK={pid:null,d:null,sort:'hot',ed:null,sel:0};
-const DK_PAL=['#D4FF3A','#8B6CFF','#FF5A8A','#3CCBFF','#FFB547'];
+const DK_PAL=['#D4FF3A','#8B6CFF','#FF4F7B','#3CCBFF','#FFB547'];
 const dkLab=id=>{for(const g of Object.keys(RTAG))for(const [k,l] of RTAG[g][1])if(k===id)return l;return id};
 const dkSort=mix=>Object.entries(mix||{}).map(([k,v])=>[k,+v]).sort((a,b)=>b[1]-a[1]);
 const dkCol=i=>DK_PAL[i%DK_PAL.length];

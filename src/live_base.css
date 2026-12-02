@@ -5,7 +5,7 @@
    COLOUR white ground, black ink, highlighter yellow; each category gets one field colour (red, blue, black)
    TYPE Black Han Sans titles + Noto Sans KR text + Inter figures
    LAYOUT category tabs and topic shelf on top; role boards and chart | sheets, feed, ranking; phone stacks in that order */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#5a5a5a,#a8a8a8);--panel:light-dark(#f3f3f0,#1c1c1c);--line:light-dark(#dcdcd6,#343434);--up:light-dark(#d91f2a,#ff5a60);--dn:light-dark(#1d56d6,#6f9bff);--hi:#D4FF3A;--red:#e3121e;--s0:light-dark(#d91f2a,#ff5a60);--s1:light-dark(#1d56d6,#6f9bff);--s2:light-dark(#111111,#f2f2f0);--s3:light-dark(#00897b,#4dd0b8)}
+:root{color-scheme:light dark;/* 12/2 브랜드 컬러 가이드: 주색(라임) --hi, 보조 하이라이트(핑크) --hi2, 메달(골드) --gold, 팬 콘텐츠 종이(크림) --paper. 그 밖의 색은 무채색만 */--hi:#D4FF3A;--hi2:#FF4F7B;--gold:#E6C77A;--paper:#F4F1E8;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#5a5a5a,#a8a8a8);--panel:light-dark(#f3f3f0,#1c1c1c);--line:light-dark(#dcdcd6,#343434);--up:var(--hi2);--dn:var(--mute);--red:var(--hi2);--s0:var(--hi2);--s1:var(--mute);--s2:light-dark(#111111,#f2f2f0);--s3:var(--hi)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,8 +26,8 @@ button,input,select{font:inherit;color:inherit}
 .worth{margin-left:auto;text-align:right}
 .worth small{display:block;color:#bdbdbd;font-size:13px}
 .worth b{font:700 clamp(24px,3vw,34px)/1.1 Inter,sans-serif}
-.worth .up{color:#ff6b71}
-.worth .dn{color:#86abff}
+.worth .up{color:var(--hi2)}
+.worth .dn{color:var(--mute)}
 .chy{display:flex;background:var(--red);color:#fff;height:42px;overflow:hidden}
 .chy .lab{background:var(--hi);color:#0b0b0b;font:400 19px/42px 'Black Han Sans',sans-serif;padding:0 14px;flex:none}
 .track{flex:1;overflow:hidden;position:relative}
@@ -110,8 +110,8 @@ details.talk summary{cursor:pointer;font-weight:700;min-height:40px;display:flex
 .feed .hot small{color:#333}
 .rk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .rk.me{background:var(--hi);color:#0b0b0b}
-.rk.me .up{color:#b0000a}
-.rk.me .dn{color:#0a36a8}
+.rk.me .up{color:var(--hi2)}
+.rk.me .dn{color:#3a3a3a}
 .rk>b:first-child{font:400 20px 'Black Han Sans',sans-serif}
 .rk small{display:block;font-size:13px}
 .band{margin-top:34px}
@@ -172,8 +172,8 @@ details.rules li{margin:6px 0}
 .duel .dq b{font:400 20px 'Black Han Sans',sans-serif}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
 .side-a,.side-b{border:0;cursor:pointer;padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:190px;justify-content:center;color:#fff;position:relative;overflow:hidden}
-.side-a{background:#e3121e}
-.side-b{background:#1d56d6}
+.side-a{background:var(--hi2)}
+.side-b{background:var(--hi2)}
 .side-a:hover,.side-b:hover{filter:brightness(1.08)}
 .face{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid #fff;display:grid;place-items:center;font:400 34px 'Black Han Sans',sans-serif}
 .side-a b,.side-b b{font:400 clamp(20px,2.6vw,28px)/1.1 'Black Han Sans',sans-serif;text-align:center}

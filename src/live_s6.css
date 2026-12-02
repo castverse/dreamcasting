@@ -66,7 +66,7 @@ body[data-view=props] .desk,body[data-view=props] #tabs,body[data-view=props] #s
 .ot-l small{font-size:11.5px;color:var(--mute)}
 .ot-l em{font-style:normal;font-size:11.5px;color:var(--mute);text-align:right;max-width:96px}
 .ot-l em.ot-on{color:var(--ink);font-weight:800}.ot-l em.ot-no{color:var(--mute)}
-.bz-tag{display:inline-block;margin:2px 0 6px;padding:3px 8px;border-radius:99px;background:#D7FF3A;color:#0A0A0A;font-size:11.5px;font-weight:800}
+.bz-tag{display:inline-block;margin:2px 0 6px;padding:3px 8px;border-radius:99px;background:var(--hi);color:#0A0A0A;font-size:11.5px;font-weight:800}
 .bz-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.bz-row::-webkit-scrollbar{display:none}
 .bz-row a{flex:0 0 72px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center}
 .bz-row a b{font-size:12px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

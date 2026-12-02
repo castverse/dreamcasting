@@ -4,7 +4,7 @@
 .dk{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
 .dk-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
 .dk-why{font-weight:800;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--ink)}
-.dk-why.fan{background:#ffe3ea;color:#b0123a}.dk-why.taste{background:#e2efff;color:#0a54b8}.dk-why.buzz{background:#fff4c2;color:#6b5300}
+.dk-why.fan{background:#f6e9ec;color:var(--hi2)}.dk-why.taste{background:#ececec;color:var(--mute)}.dk-why.buzz{background:#f7f0d6;color:#4a3e12}
 .dk-card{position:relative;border-radius:22px;overflow:hidden;background:#141414;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.25);touch-action:pan-y;user-select:none;transition:transform .2s ease,opacity .2s ease}
 /* 작품 이미지는 가로형(16:9)이라 카드 위쪽에 원본 비율 그대로 전체 폭으로 깔아 인물이 잘리지 않게 함 */
 .dk-card::before{content:"";position:absolute;inset:0 0 auto 0;aspect-ratio:16/9;background:var(--bg,none) center 30%/cover no-repeat;opacity:.95}
@@ -78,7 +78,7 @@
 .tc small{color:var(--mute);font-size:12px}
 .tv{display:flex;gap:6px;flex-wrap:wrap}
 .tv button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:4px 10px;min-height:32px;font:600 12px 'Noto Sans KR',sans-serif;cursor:pointer}
-.tv button.on{background:#e2efff;border-color:#0a54b8;color:#0a54b8}.tv button.on.dn{background:#ffe3ea;border-color:#b0123a;color:#b0123a}
+.tv button.on{background:#ececec;border-color:var(--mute);color:var(--mute)}.tv button.on.dn{background:#f6e9ec;border-color:var(--hi2);color:var(--hi2)}
 .tr-form{display:flex;gap:6px;margin-top:6px}.tr-form input{flex:1}
 .folded summary{cursor:pointer;color:var(--mute);font-size:13px}
 .sheetm .lg.g.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ink)!important;color:var(--card)!important;border:0!important;font-weight:800}
@@ -156,7 +156,7 @@
 .ig-heat .cell{aspect-ratio:1;border-radius:4px;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--acc) calc(var(--a)*100%),var(--line) 0%);border:1px solid var(--line);color:var(--ink)}
 .ig-cap{font-size:11px;color:var(--mute);margin:8px 0 0}
 .dl-badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;align-self:center}
-.dl-badge.classic{background:#2f6fde}.dl-badge.buzz{background:#e0453a}.dl-badge.chem{background:#d1408f}.dl-badge.wild{background:var(--hot);color:#141414}
+.dl-badge.classic{background:var(--mute)}.dl-badge.buzz{background:var(--hi2)}.dl-badge.chem{background:var(--hi2)}.dl-badge.wild{background:var(--hot);color:#141414}
 .dl-c[data-pick=wild] .ph{box-shadow:0 0 0 2px var(--hot),0 6px 14px rgba(0,0,0,.45)}
 .cns{display:grid;gap:10px;margin:4px 0 14px;font-size:13px;line-height:1.55;min-width:0}
 .cns .cnr{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:8px;align-items:start;cursor:pointer}
@@ -180,7 +180,7 @@
 /* 필모그래피 캐러셀 */
 .fc{position:relative}
 .fc-bar{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:13px}
-.fc-cnt{opacity:.75}.fc-yr{font:400 22px/1 'Black Han Sans',sans-serif;color:var(--red,#e3121e)}
+.fc-cnt{opacity:.75}.fc-yr{font:400 22px/1 'Black Han Sans',sans-serif;color:var(--red,var(--hi2))}
 .fc-nav{margin-left:auto;display:flex;gap:6px}
 .fc-b{width:36px;height:36px;border-radius:50%;border:1px solid var(--line,#ddd);background:var(--card,#fff);font-size:22px;line-height:1;cursor:pointer}
 .fc-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 80px) 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
@@ -197,7 +197,7 @@
 /* 하트(컬렉션) */
 .hrt{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);display:grid;place-items:center;cursor:pointer;z-index:2}
 .hrt svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2}
-.hrt.on svg{fill:#ff3b5c;stroke:#ff3b5c}
+.hrt.on svg{fill:var(--hi2);stroke:var(--hi2)}
 .hrt.pop{animation:hrtpop .4s ease}
 @keyframes hrtpop{40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .wk-acts .hrt{position:static;background:#222}

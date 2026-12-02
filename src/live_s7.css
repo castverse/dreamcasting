@@ -205,7 +205,7 @@ html.yt-open{overflow:hidden}
 #isl .isl-in .sub{color:#9a9a9a;font-size:11px}
 #isl .isl-nm{font:900 20px/1.15 'Noto Sans KR',sans-serif;letter-spacing:-.03em}
 #isl .isl-card[hidden]{display:none}
-#isl .isl-now{font-size:12px;color:#D7FF3A}
+#isl .isl-now{font-size:12px;color:var(--hi)}
 #isl .isl-go{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px -2px;padding:0 12px 2px}
 #isl .isl-go::-webkit-scrollbar{display:none}
 #isl .isl-go button.on{background:#fff;color:#000;border-color:#fff}

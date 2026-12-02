@@ -1,0 +1,45 @@
+/* ================= 12/2 브랜드 가이드와 공통 버튼 (마지막에 불러와 앞의 개별 스타일을 맞춤) =================
+   색: 주색 라임 --hi(1위, 선택, 주요 버튼), 보조 핑크 --hi2(상대편, 팬, 알림, 마감 임박), 골드 --gold(수상, 메달),
+       크림 --paper(팬이 만든 글 카드). 나머지는 무채색(배경 #0A0A0A~#1C1C1C, 선 #2A2A2A~#343434, 글자 #F2F2F0, 보조 글자 #A8A8A8)
+   버튼: 닫기는 오른쪽 위 32px 원형 X, 공유는 공유 아이콘이 붙은 회색 알약, 다음은 라임 알약과 화살표,
+         더 보기는 목록 끝 회색 알약(헤더 오른쪽은 작은 알약), 도움말 ?는 화면 오른쪽 위 하나 */
+
+/* 닫기: 글자 "닫기", ×, ✕ 등 섞여 있던 것을 같은 원형 X로 */
+button[aria-label="닫기"],a[aria-label="닫기"],.hbx-x{width:32px!important;height:32px!important;min-width:32px;min-height:32px;padding:0!important;border-radius:50%!important;border:0!important;
+ background:rgba(255,255,255,.12)!important;color:#F2F2F0!important;font-size:0!important;line-height:0!important;display:inline-grid!important;place-items:center;cursor:pointer;flex:none;text-decoration:none}
+button[aria-label="닫기"]::before,a[aria-label="닫기"]::before{content:'';width:14px;height:14px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat}
+button[aria-label="닫기"] *,a[aria-label="닫기"] *{display:none}
+.hbx-x svg{width:14px;height:14px}
+button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!important}
+
+/* 공유: 같은 회색 알약 + 공유 아이콘 */
+[data-act="dkshare"],[data-act="pmshare"],[data-act="vsshare"],[data-act="shseason"],[data-act="shteam"],[data-act="shactor"],[data-act="yrshare"],[data-act="ws-share"],[data-act="s4pshare"],[data-act="fa-share"],[data-cf="share"],[data-cfd-share]{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px!important;border-radius:999px!important;border:1px solid #343434!important;
+ background:#1C1C1C!important;color:#F2F2F0!important;font:700 13px/1 'Noto Sans KR',sans-serif!important;cursor:pointer;white-space:nowrap}
+[data-act="dkshare"]::before,[data-act="pmshare"]::before,[data-act="vsshare"]::before,[data-act="shseason"]::before,[data-act="shteam"]::before,[data-act="shactor"]::before,[data-act="yrshare"]::before,[data-act="ws-share"]::before,[data-act="s4pshare"]::before,[data-act="fa-share"]::before,[data-cf="share"]::before,[data-cfd-share]::before{
+ content:'';width:15px;height:15px;flex:none;background:var(--hi);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-act="pmshare"] svg,[data-act="vsshare"] svg{display:none}
+.cf-sh{margin:0 0 10px}
+
+/* 다음: 라임 알약 + 화살표 */
+[data-cfd="next"].buy,[data-act="pmnext"],[data-act="vsNext"],[data-act="vsfGo"],[data-act="dk-nexttopic"],[data-act="duelNext"]{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:999px!important;border:0!important;background:var(--hi)!important;color:#0B0B0B!important;font-weight:800!important}
+[data-cfd="next"].buy::after,[data-act="pmnext"]::after,[data-act="vsNext"]::after,[data-act="vsfGo"]::after,[data-act="dk-nexttopic"]::after,[data-act="duelNext"]::after{content:'';width:14px;height:14px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+/* 건너뛰기류는 같은 자리의 회색 알약 */
+.cfd-skip,[data-act="dk-skip"]{border-radius:999px!important}
+
+/* 더 보기: 헤더 오른쪽은 작은 회색 알약 + 꺾쇠, 목록 끝은 가로 전체 회색 알약 */
+.hb-more{background:#1C1C1C!important;color:#F2F2F0!important;border-radius:999px!important}
+.cf-more,[data-act="td-more"],.ck-more,.hb-lead-more{display:flex!important;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;border-radius:999px!important;border:1px solid #2A2A2A!important;background:#161616!important;color:#DADADA!important;font:700 13px 'Noto Sans KR',sans-serif!important;cursor:pointer}
+.cf-more::after{content:'';width:12px;height:12px;background:currentColor;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* 도움말 ?: 화면 오른쪽 위 하나만, 같은 크기 */
+#trHelp{width:30px;height:30px;font-size:13px;border-color:#343434;background:rgba(18,18,18,.85);color:#DADADA}

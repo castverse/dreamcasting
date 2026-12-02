@@ -8188,6 +8188,19 @@ function hxPaint(){document.querySelectorAll('#duel .face[data-hn]').forEach(f=>
  if(HX.ask.size){clearTimeout(HX.t);HX.t=setTimeout(async()=>{const names=[...HX.ask];HX.ask.clear();try{const r=await rpc('hype_get',{names,keys:[]});for(const n of names)HX.p[n]=(r&&r.p&&r.p[n])||{};hxPaint()}catch(e){}},150)}}
 setInterval(()=>{if(curView()==='vs')hxPaint()},1200);
 
+/* ---------- 12/2 기기 정보(163_device): 기기 종류, OS, 브라우저, 화면 크기, 홈 화면 앱 여부. 원본 User-Agent는 보내지 않음 ---------- */
+function devInfo(){const ua=navigator.userAgent||'',uad=navigator.userAgentData;
+ const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const mob=(uad&&uad.mobile)||/iPhone|iPod|Android.+Mobile|Mobile Safari|Windows Phone/.test(ua);
+ const tab=ipad||(/Android/.test(ua)&&!/Mobile/.test(ua))||/Tablet/.test(ua);
+ const os=/iPhone|iPad|iPod/.test(ua)||ipad?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X|Macintosh/.test(ua)?'macOS':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'기타';
+ const br=/KAKAOTALK/i.test(ua)?'카카오톡':/NAVER\(inapp|NAVER/.test(ua)?'네이버앱':/Instagram/.test(ua)?'인스타그램':/FBAN|FBAV/.test(ua)?'페이스북':/SamsungBrowser/.test(ua)?'삼성 인터넷':/Edg\//.test(ua)?'Edge':/Whale/.test(ua)?'웨일':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'기타';
+ let pwa=false;try{pwa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ return {dev:tab?'tablet':mob?'mobile':'desktop',os,br,w:Math.round(innerWidth),h:Math.round(innerHeight),dpr:Math.round((devicePixelRatio||1)*10)/10,pwa,lang:(navigator.language||'').slice(0,12),tz}}
+let DEV_U='x';function devSend(){const u=USER&&USER.id||'';if(u===DEV_U)return;DEV_U=u;if(!SID)return;try{rpc('log_device',{sid:SID,d:devInfo()}).catch(()=>{})}catch(e){}}
+setTimeout(devSend,2500);setInterval(devSend,15000);
+
 }
 </script>
 

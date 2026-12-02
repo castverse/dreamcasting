@@ -2445,6 +2445,12 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .co-w span{cursor:default}
 /* 배우 사진: 앱 폭 전체를 채움(높이 제한 때문에 폭이 줄어들지 않게) */
 .pg.actor .ahero.c2a::before{grid-column:1/-1;aspect-ratio:auto;width:auto;max-height:none;height:min(calc(var(--appw) * 1.5),78vh,150vw)}
+/* 수상, 작품, 첫 작품 숫자는 상자 한가운데 */
+.cr-stat span{justify-content:center}
+/* 본인이 상을 받은 작품: 포스터 모서리에 월계관 */
+.cr-po{position:relative}
+.cr-po-aw{position:absolute;top:4px;left:4px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,8,.85);color:#e6c77a;box-shadow:0 0 0 1px rgba(230,199,122,.6)}
+.cr-po-aw .ic{display:block;width:14px;height:14px}.cr-po-aw svg{width:14px;height:14px}
 
 /* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
 .tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
@@ -2650,6 +2656,8 @@ body[data-view=pm] .desk{grid-template-columns:minmax(0,1fr)!important;max-width
 .rk-back{display:none}
 body[data-view=rank] .rk-back{display:inline-flex;align-items:center;gap:2px;grid-column:1/-1;color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;margin:4px 0 6px}
 .rk-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+/* 오늘 놓치면 안 돼요 큰 카드: 사진(포스터, 인물)을 자르지 않고 오른쪽에 높이 맞춰 통째로, 글은 왼쪽 어두운 면 위에 */
+.ug-hero{min-height:220px;background:linear-gradient(90deg,#0d0d0f 0,#0d0d0f 34%,rgba(13,13,15,.55) 62%,rgba(13,13,15,.1) 100%),linear-gradient(180deg,transparent 55%,rgba(13,13,15,.85)),var(--bg,linear-gradient(135deg,#3a2a52,#18233f)) right center/auto 100% no-repeat #0d0d0f}
 
 /* 1단계 기준선(12/1): VS 한판 모드 막대, 배역 탭, 작품 상세 안내, 포인트 명성 안목 시트 */
 #wseg{display:none!important}
@@ -3343,6 +3351,14 @@ html.yt-open{overflow:hidden}
 #isl .isl-go button{flex:none;white-space:nowrap;border:1px solid #333;background:#141414;color:#eee;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
 #isl .isl-act{display:flex;gap:6px;margin-top:auto}
 #isl .isl-act .b{flex:1}
+/* 넓은 칸의 인물 사진은 자르지 않고 통째로: 사진은 가운데 전체, 빈 곳은 같은 사진을 흐리게 깔아 채움 */
+.ck-ynhero .ck-ph,.ck-hero .ck-ph.full{position:relative;overflow:hidden;background-image:none!important}
+.ck-hero .ck-ph.full{position:absolute}
+.ck-ynhero .ck-ph::before,.ck-hero .ck-ph.full::before{content:"";position:absolute;inset:-24px;background:var(--u) center/cover no-repeat;filter:blur(20px) brightness(.5) saturate(.9)}
+.ck-ynhero .ck-ph::after,.ck-hero .ck-ph.full::after{content:"";position:absolute;inset:0;background:var(--u) center/contain no-repeat}
+.ck-ynhero{height:260px}
+/* 닫기 X는 카드 크기와 상관없이 항상 오른쪽 위 */
+#hub>.hb-yr>.hbx-x,#hub>.hb-q>.hbx-x{top:8px;transform:none}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y proximity;scroll-padding-bottom:64px}
@@ -3358,6 +3374,8 @@ html.feed .fd-lens{display:block}
 html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 #hub>.fd:first-child{scroll-snap-align:start}
 #hub>.hb-ug.fd{padding:16px 14px;border:1px solid var(--line);background:var(--bg)}
+/* 배너형 카드(연말 결산, 오늘의 질문)는 내용 높이 그대로 */
+#hub>.fd.hb-yr,#hub>.fd.hb-q{min-height:0}
 
 </style>
 </head>
@@ -3823,7 +3841,7 @@ async function renderActor(){const pid=PAGE.pid;
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
  try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}
  try{await loadOrig([name])}catch(e){}
- let prof=pg.person.profile;if(!prof){try{prof=(await meta({person:pid})).profile}catch(e){prof=null}}
+ let prof=pg.person.profile;if(!prof||prof.v!==2){try{prof=(await meta({person:pid})).profile}catch(e){prof=null}}
  if(!PAGE||PAGE.pid!==pid)return;
  const p=pg.person,fan=(mine.data||[]).length>0,name=p.name;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
@@ -4921,7 +4939,7 @@ function credRoll(name,awards,works,prof){
  const lau=`<i class="ic">${IC.laurel}</i>`,star='<i class="ic st">★</i>';
  const row=w=>{const m=mOf(w),ch=crClean(w.ch),tp=crTopic(w),pi=(PAGE&&PAGE.works||[]).indexOf(w),wb=`data-act="wk-open" data-m="${m}" data-id="${w.id}"${pi>=0?` data-i="${pi}"`:''}`,i=ws.indexOf(w),my=mine[w.id]||[],hw=hon(w);
   return `<div class="cr-it cw${my.length?' won':''}${hw.length?' hon':''}">
-  <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히">${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
+  <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히${my.length?', 수상작':''}">${my.length?`<span class="cr-po-aw" aria-hidden="true">${lau}</span>`:''}${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
   <div class="cr-tx"><em>${esc(w.year||'공개 예정')}${w.year&&+w.year<=NOW_Y?`<button class="cr-rate" ${wb}>☆ 연기 평가</button>`:''}</em><button class="cr-ln b1" ${wb}>${esc(w.title)}</button>
    ${ch?(tp?`<a class="cr-ln" href="#${esc(tp.id)}" title="광장의 ${esc(tp.title)} 가상 캐스팅">${esc(ch)} 역</a>`:`<button class="cr-ln" ${wb}>${esc(ch)} 역</button>`):''}
    ${my.map(a=>`<span class="cr-aw me">${lau}${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}
@@ -4935,8 +4953,8 @@ function credRoll(name,awards,works,prof){
   <div class="cr-end"><small>and many more to come</small></div>`;
  return `<section class="cred" id="cred"><div class="cr-stat">
   ${nAw?`<span class="gold">${lau}<b class="num">${nAw}</b><small>수상</small></span>`:''}
-  <span><b class="num">${ws.length}</b><small>작품</small></span>
-  ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>작품상 받은 작품</small></span>`:y0?`<span><b class="num">${y0}</b><small>첫 작품</small></span>`:''}</div>
+  <span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>
+  ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>작품상 받은 작품</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
   <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 광장 판이나 작품 상세로. 수상: Wikidata, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}
@@ -7329,7 +7347,7 @@ function ckNm(n){return dispName(String(n||'')).replace(/\s*\(.*\)$/,'')}
 function ckPerson(m){if(m.kind==='award')return typeof m.now==='string'?m.now:null;if(m.kind==='pvb'){const x=/^(.+?),/.exec(m.q||'');return x?x[1].trim():null}return null}
 function ckPhoto(n,s){if(!n)return '';const a=AMF[n];return a&&a.p?'https://image.tmdb.org/t/p/'+(s||'w500')+a.p:ckSz(IMG['p:'+n],s)}
 function ckImg(m,k){if(ckType(m)==='duel')return ckPhoto(m[k].name);if(ckType(m)==='work')return ckSz(m[k].img);if(m.a&&m.a.img)return ckSz(m.a.img);return ckPhoto(ckPerson(m))}
-function ckPh(u,label,cls){return u?`<span class="ck-ph ${cls||''}" style="background-image:url('${esc(u)}')"></span>`:`<span class="ck-ph ck-ini ${cls||''}"><b>${esc(String(label||'').trim().slice(0,1)||'?')}</b></span>`}
+function ckPh(u,label,cls){return u?`<span class="ck-ph ${cls||''}" style="--u:url('${esc(u)}');background-image:url('${esc(u)}')"></span>`:`<span class="ck-ph ck-ini ${cls||''}"><b>${esc(String(label||'').trim().slice(0,1)||'?')}</b></span>`}
 function ckPa(m){const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb;return t?Math.round(sa/t*100):50}
 function ckQ(m){return m.kind==='role'?'광장은 누구를 더 고를까?':m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':String(m.q||'')}
 function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역`:(PMK[m.kind]||PMK.role).tag}

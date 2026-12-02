@@ -95,7 +95,7 @@ function credRoll(name,awards,works,prof){
  const lau=`<i class="ic">${IC.laurel}</i>`,star='<i class="ic st">★</i>';
  const row=w=>{const m=mOf(w),ch=crClean(w.ch),tp=crTopic(w),pi=(PAGE&&PAGE.works||[]).indexOf(w),wb=`data-act="wk-open" data-m="${m}" data-id="${w.id}"${pi>=0?` data-i="${pi}"`:''}`,i=ws.indexOf(w),my=mine[w.id]||[],hw=hon(w);
   return `<div class="cr-it cw${my.length?' won':''}${hw.length?' hon':''}">
-  <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히">${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
+  <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히${my.length?', 수상작':''}">${my.length?`<span class="cr-po-aw" aria-hidden="true">${lau}</span>`:''}${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
   <div class="cr-tx"><em>${esc(w.year||'공개 예정')}${w.year&&+w.year<=NOW_Y?`<button class="cr-rate" ${wb}>☆ 연기 평가</button>`:''}</em><button class="cr-ln b1" ${wb}>${esc(w.title)}</button>
    ${ch?(tp?`<a class="cr-ln" href="#${esc(tp.id)}" title="광장의 ${esc(tp.title)} 가상 캐스팅">${esc(ch)} 역</a>`:`<button class="cr-ln" ${wb}>${esc(ch)} 역</button>`):''}
    ${my.map(a=>`<span class="cr-aw me">${lau}${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}
@@ -109,8 +109,8 @@ function credRoll(name,awards,works,prof){
   <div class="cr-end"><small>and many more to come</small></div>`;
  return `<section class="cred" id="cred"><div class="cr-stat">
   ${nAw?`<span class="gold">${lau}<b class="num">${nAw}</b><small>수상</small></span>`:''}
-  <span><b class="num">${ws.length}</b><small>작품</small></span>
-  ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>작품상 받은 작품</small></span>`:y0?`<span><b class="num">${y0}</b><small>첫 작품</small></span>`:''}</div>
+  <span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>
+  ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>작품상 받은 작품</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
   <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 광장 판이나 작품 상세로. 수상: Wikidata, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}

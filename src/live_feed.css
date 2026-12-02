@@ -12,3 +12,5 @@ html.feed .fd-lens{display:block}
 html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 #hub>.fd:first-child{scroll-snap-align:start}
 #hub>.hb-ug.fd{padding:16px 14px;border:1px solid var(--line);background:var(--bg)}
+/* 배너형 카드(연말 결산, 오늘의 질문)는 내용 높이 그대로 */
+#hub>.fd.hb-yr,#hub>.fd.hb-q{min-height:0}

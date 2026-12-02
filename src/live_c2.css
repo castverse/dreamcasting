@@ -532,3 +532,9 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .co-w span{cursor:default}
 /* 배우 사진: 앱 폭 전체를 채움(높이 제한 때문에 폭이 줄어들지 않게) */
 .pg.actor .ahero.c2a::before{grid-column:1/-1;aspect-ratio:auto;width:auto;max-height:none;height:min(calc(var(--appw) * 1.5),78vh,150vw)}
+/* 수상, 작품, 첫 작품 숫자는 상자 한가운데 */
+.cr-stat span{justify-content:center}
+/* 본인이 상을 받은 작품: 포스터 모서리에 월계관 */
+.cr-po{position:relative}
+.cr-po-aw{position:absolute;top:4px;left:4px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,8,.85);color:#e6c77a;box-shadow:0 0 0 1px rgba(230,199,122,.6)}
+.cr-po-aw .ic{display:block;width:14px;height:14px}.cr-po-aw svg{width:14px;height:14px}

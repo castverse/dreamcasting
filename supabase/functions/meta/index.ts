@@ -76,13 +76,13 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  if (row.profile && row.profile.v === 2 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
   if (!bio) { const e = await tm(`/person/${row.tmdb_id}`, { language: "en-US" }, token); bio = e?.biography || ""; }
   const seen = new Set<string>();
-  const works = (d.combined_credits?.cast || [])
+  const all = (d.combined_credits?.cast || [])
     .filter((x: Record<string, unknown>) => !((x.genre_ids as number[]) || []).some((g) => SKIP.includes(g)))
     .filter((x: Record<string, unknown>) => { const k = x.media_type + ":" + x.id; if (seen.has(k)) return false; seen.add(k); return true; })
     .map((x: Record<string, string | number>) => ({
@@ -90,9 +90,18 @@ async function person(id: number, token: string) {
       year: String(x.release_date || x.first_air_date || "").slice(0, 4), ch: String(x.character || ""),
       rating: Math.round((+x.vote_average || 0) * 10) / 10, votes: +x.vote_count || 0,
       poster: x.poster_path ? "https://image.tmdb.org/t/p/w185" + x.poster_path : "",
-    }))
-    .sort((a: { year: string }, b: { year: string }) => (b.year || "9999").localeCompare(a.year || "9999"))
-    .slice(0, 60);
+    }));
+  // 최근 작품만 자르면 대표작과 수상작(예전 작품)이 빠지므로, 최근 45편과 많이 본 작품 35편을 합침
+  type Wk = { id: number; type: string; year: string; votes: number; ch: string };
+  const byYear = (a: Wk, b: Wk) => (b.year || "9999").localeCompare(a.year || "9999");
+  const allW = (all as Wk[]).slice().sort(byYear);
+  const pick = new Map<string, Wk>();
+  for (const w of allW.slice(0, 45)) pick.set(w.type + w.id, w);
+  for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
+  const works = [...pick.values()].sort(byYear);
+  const real = allW.filter((w) => !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
+  const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
+  const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
   const profile = {
     birthday: d.birthday || "", place: d.place_of_birth || "", bio: bio.slice(0, 1200),
@@ -100,7 +109,7 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 2, awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);

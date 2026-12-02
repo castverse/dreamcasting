@@ -3365,10 +3365,10 @@ html.yt-open{overflow:hidden}
 #isl .isl-act{display:flex;gap:6px;margin-top:auto}
 #isl .isl-act .b{flex:1}
 /* 넓은 칸의 인물 사진은 자르지 않고 통째로: 사진은 가운데 전체, 빈 곳은 같은 사진을 흐리게 깔아 채움 */
-.ck-ynhero .ck-ph,.ck-hero .ck-ph.full{position:relative;overflow:hidden;background-image:none!important}
+.ck-ynhero .ck-ph,.ck-hero .ck-ph.full,.ck-ph.one:not(.ck-ini){position:relative;overflow:hidden;background-image:none!important}
 .ck-hero .ck-ph.full{position:absolute}
-.ck-ynhero .ck-ph::before,.ck-hero .ck-ph.full::before{content:"";position:absolute;inset:-24px;background:var(--u) center/cover no-repeat;filter:blur(20px) brightness(.5) saturate(.9)}
-.ck-ynhero .ck-ph::after,.ck-hero .ck-ph.full::after{content:"";position:absolute;inset:0;background:var(--u) center/contain no-repeat}
+.ck-ynhero .ck-ph::before,.ck-hero .ck-ph.full::before,.ck-ph.one:not(.ck-ini)::before{content:"";position:absolute;inset:-24px;background:var(--u) center/cover no-repeat;filter:blur(20px) brightness(.5) saturate(.9)}
+.ck-ynhero .ck-ph::after,.ck-hero .ck-ph.full::after,.ck-ph.one:not(.ck-ini)::after{content:"";position:absolute;inset:0;background:var(--u) center/contain no-repeat}
 .ck-ynhero{height:260px}
 /* 닫기 X는 카드 크기와 상관없이 항상 오른쪽 위 */
 #hub>.hb-yr>.hbx-x,#hub>.hb-q>.hbx-x{top:8px;transform:none}

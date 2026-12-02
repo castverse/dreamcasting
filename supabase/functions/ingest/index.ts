@@ -202,14 +202,21 @@ async function signals(daily: boolean, limit: number, offset = 0, news = true) {
     const withQ = part.filter((p) => p.qid && ids.has(p.id)).slice(0, 300);
     for (let i = 0; i < withQ.length && !late(); i += 50) {
       const chunk = withQ.slice(i, i + 50);
-      const wd = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=kowiki|enwiki&ids=${chunk.map((p) => p.qid).join("|")}`, { headers: { "User-Agent": "dreamcasting/1.0" } })).json();
+      // 12/1 QA: 위키데이터가 요청 과다(429, 글자 응답)를 주면 쉬었다 다시, 그래도 안 되면 이 묶음만 건너뜀(전체 실패 방지)
+      let wd: { entities?: Record<string, { sitelinks?: Record<string, { title: string }> }> } = {};
+      for (let k = 0; k < 3; k++) {
+        const r = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=kowiki|enwiki&maxlag=5&ids=${chunk.map((p) => p.qid).join("|")}`, { headers: { "User-Agent": "dreamcasting/1.0 (https://pdavid97.github.io/dreamcasting/)" } });
+        const tx = await r.text(); try { wd = JSON.parse(tx); if (!(wd as { error?: unknown }).error) break; } catch { /* 요청 과다 */ }
+        wd = {}; await sleep(2000 * (k + 1));
+      }
+      await sleep(300);
       for (const p of chunk) {
         const sl = wd.entities?.[p.qid!]?.sitelinks || {};
         const site = sl.kowiki ? ["ko.wikipedia", sl.kowiki.title] : sl.enwiki ? ["en.wikipedia", sl.enwiki.title] : null;
         if (!site) continue;
         const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10).replace(/-/g, "");
         const pv = await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${site[0]}/all-access/user/${encodeURIComponent(site[1].replace(/ /g, "_"))}/daily/${y}/${y}`, { headers: { "User-Agent": "dreamcasting/1.0" } });
-        if (pv.ok) { const j = await pv.json(); const v = j.items?.[0]?.views; if (v != null) rows.push({ person_id: p.id, source: "wikipedia_pv", metric: `pageviews_${site[0].slice(0, 2)}`, at: day, value: v }); }
+        if (pv.ok) { const j = await pv.json().catch(() => ({})); const v = j.items?.[0]?.views; if (v != null) rows.push({ person_id: p.id, source: "wikipedia_pv", metric: `pageviews_${site[0].slice(0, 2)}`, at: day, value: v }); }
       }
     }
   }

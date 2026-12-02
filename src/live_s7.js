@@ -154,7 +154,7 @@ function hubCkCard(m){const t=ckType(m),pa=ckPa(m);
  <div class="hbck-p"><span class="num y">${pa}%</span><em>${esc(ckLab(m,'a'))}</em><span class="num n">${100-pa}%</span></div><div class="ck-split"><span style="width:${pa}%"></span><span style="width:${100-pa}%"></span></div><small>${+m.n?`${fmt(+m.n)}명 예측`:'첫 예측을 남겨 보세요'}</small></a>`}
 function hubCkPaint(){const sec=document.querySelector('#hub .hb-pm-s');if(!sec)return;const now=Date.now();
  const L=(HUB.pm||[]).filter(m=>new Date(m.closes_at)>now).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));
- sec.querySelectorAll('.hb-pm,.hbck-due,.hbck-row,.hb-e').forEach(e=>e.remove());if(!L.length){sec.insertAdjacentHTML('beforeend','<p class="hb-e">열린 예측이 없어요</p>');return}
+ sec.querySelectorAll('.hb-pm,.hbck-due,.hbck-row,.hb-e').forEach(e=>e.remove());if(!L.length){sec.insertAdjacentHTML('beforeend','<p class="hb-e">열린 촉이 없어요</p>');return}
  const due=L.filter(m=>new Date(m.closes_at)-now<=864e5);
  sec.insertAdjacentHTML('beforeend',`${due.length?`<div class="hbck-due"><span>오늘 마감 촉 <b>${due.length}개</b></span><span class="ug-cd" data-cd="${esc(due[0].closes_at)}"></span></div>`:''}<div class="hbck-row">${L.slice(0,6).map(hubCkCard).join('')}</div>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;hubCkPaint();

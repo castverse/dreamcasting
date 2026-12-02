@@ -120,12 +120,12 @@ Deno.serve(async (req) => {
       const BAD = [10767, 10763, 10764, 99, 10402];
       const seen = new Set<string>(), Y = new Date().getFullYear();
       const f = (cc.cast || []).filter((c: Record<string, unknown>) => !((c.genre_ids as number[]) || []).some((g) => BAD.includes(g)) && !/self|himself|herself|본인|narrator/i.test(String(c.character || "")) && (c.release_date || c.first_air_date))
-        .map((c: Record<string, unknown>) => ({ t: String(c.title || c.name || ""), y: +String(c.release_date || c.first_air_date).slice(0, 4), ch: /[가-힣]/.test(String(c.character || "")) ? String(c.character).replace(/\s*\(.*\)$/, "") : "", tk: `${c.media_type === "movie" ? "movie" : "tv"}:${c.id}`, p: c.poster_path ? `https://image.tmdb.org/t/p/w185${c.poster_path}` : "", v: +(c.vote_count as number || 0) }))
+        .map((c: Record<string, unknown>) => ({ t: String(c.title || c.name || ""), y: +String(c.release_date || c.first_air_date).slice(0, 4), ch: /[가-힣]/.test(String(c.character || "")) ? String(c.character).replace(/\s*\(.*\)$/, "") : "", tk: `${c.media_type === "movie" ? "movie" : "tv"}:${c.id}`, p: c.poster_path ? `https://image.tmdb.org/t/p/w342${c.poster_path}` : "", v: +(c.vote_count as number || 0) }))
         .filter((x: { t: string; y: number }) => x.t && x.y && x.y < Y && x.y >= 1950)
         .sort((a: { v: number }, z: { v: number }) => z.v - a.v)
         .filter((x: { t: string; y: number }) => { const k = x.t + x.y; if (seen.has(k)) return false; seen.add(k); return true; })
         .slice(0, 30).sort((a: { y: number }, z: { y: number }) => z.y - a.y).map(({ v: _v, ...x }: { v: number }) => x);
-      const out = { f, p: person.profile_path ? `https://image.tmdb.org/t/p/w185${person.profile_path}` : "" };
+      const out = { f, p: person.profile_path ? `https://image.tmdb.org/t/p/w342${person.profile_path}` : "" };
       await cachePut([{ k: ck, url: JSON.stringify(out) }]);
       return j(out, 200, h);
     } catch (e) { return j({ error: String(e) }, 500, h); }
@@ -243,15 +243,19 @@ Deno.serve(async (req) => {
         const r = await fetch(u, { headers: hh });
         if (r.status === 401) throw new Error("TMDB 401");
         const d = r.ok ? await r.json() : null;
-        url = d && d.poster_path ? `https://image.tmdb.org/t/p/w185${d.poster_path}` : "";
+        url = d && d.poster_path ? `https://image.tmdb.org/t/p/w342${d.poster_path}` : "";
         fresh.push({ k, url });
       }
       if (url === undefined) {
         const isP = k.startsWith("p:"), q = k.slice(2);
         const d = await tmdb(isP ? "/search/person" : "/search/multi", q, token);
         if (d) {
-          const x = (d.results || []).find((r: Record<string, string>) => isP ? r.profile_path : r.poster_path && (r.media_type === "tv" || r.media_type === "movie"));
-          url = x ? `https://image.tmdb.org/t/p/${isP ? "w185" : "w342"}${isP ? x.profile_path : x.poster_path}` : "";
+          // 12/1 QA: 제목이 정확히 같은 결과를 먼저(예: BLUE LOCK이 다른 작품 포스터로 잡히던 문제), 없으면 첫 결과
+          const nz = (v: unknown) => String(v || "").toLowerCase().replace(/[\s:\-'".,!?]/g, ""), qq = nz(q);
+          const ok = (r: Record<string, string>) => isP ? r.profile_path : r.poster_path && (r.media_type === "tv" || r.media_type === "movie");
+          const rs = (d.results || []).filter(ok);
+          const x = rs.find((r: Record<string, string>) => [r.name, r.title, r.original_name, r.original_title].some((t) => nz(t) === qq)) || rs[0];
+          url = x ? `https://image.tmdb.org/t/p/w342${isP ? x.profile_path : x.poster_path}` : "";
           fresh.push({ k, url });
         } else url = "";
       }

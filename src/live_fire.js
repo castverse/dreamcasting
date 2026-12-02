@@ -63,7 +63,7 @@ function fireSheet(){const s=$('#fireSheet'),id=FIRE.open;if(!s||!id)return;cons
  <div class="fsh-tg" role="tablist">${[['score','화력'],['rank','순위']].map(([k,l])=>`<button class="${FIRE.mode===k?'on':''}" data-act="firemode" data-m="${k}">${l}</button>`).join('')}<span class="fsh-tip">${hi?`${dl(hi[0])}, 화력 ${fmt(hi[1])}, ${hi[2]}위`:'그래프를 짚으면 그날 소식을 보여 줘요'}</span></div>
  ${fireChart(S,E,FIRE.mode)}
  <div class="fsh-lg"><span><i class="fk fk-r">결집</i>초대 회원 표 몰림</span><span><i class="fk fk-s">표 급증</i></span><span><i class="fk fk-n">뉴스</i></span><span><i class="fk fk-f">팬 유입</i></span></div>
- <div class="fsh-act"><a class="b" href="${h}" data-act="fireclose">팬 페이지</a>${L?`<a class="b" href="${h}" data-act="acjump" data-to="races">투표할 배역 ${L.vote}</a><a class="b buy" href="${h}" data-act="acjump" data-to="dream">추천할 배역 ${L.rec}</a>`:''}</div>
+ <div class="fsh-act"><a class="b" href="${h}" data-act="fireclose">배우 페이지</a>${L?`<a class="b" href="${h}" data-act="acjump" data-to="races">투표할 배역 ${L.vote}</a><a class="b buy" href="${h}" data-act="acjump" data-to="dream">추천할 배역 ${L.rec}</a>`:''}</div>
  <h4 class="fsh-h">오르내린 이유</h4><ol class="fsh-tl">${tl||'<li class="hb-e">최근 30일 소식이 아직 없어요</li>'}</ol>
  <p class="fsh-note">결집 신호는 한 회원이 초대한 새 회원들이 같은 날 같은 배우에게 표를 모은 경우예요. 누가 했는지는 공개하지 않아요. 뉴스는 Google 뉴스 검색 결과이고 내용은 각 언론사 책임이에요.</p>`;
  const sv=s.querySelector('.fch');if(sv){const pick=ev=>{const b=sv.getBoundingClientRect(),n=+sv.dataset.n,x0=+sv.dataset.x0,iw=+sv.dataset.iw,x=(ev.clientX-b.left)/b.width*340,i=Math.max(0,Math.min(n-1,Math.round((x-x0)/iw*(n-1))));if(i!==FIRE.hi){FIRE.hi=i;fireSheet()}};

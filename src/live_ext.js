@@ -83,7 +83,7 @@ async function renderActor(){const pid=PAGE.pid;
  showPage(`<div class="pg actor">
  <button class="b sm" data-act="back">광장으로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
-  <div><span class="sub">배우 팬 채널</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
+  <div><span class="sub">배우 페이지</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
   <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
   <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 그만하기':'팬 되기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
   <p class="dl">팬이 되면 ${esc(name)} 님이 새 작품 후보에 오르거나 캐스팅이 확정될 때 알려 드려요. 투표는 배역마다 한 사람 한 표예요. 화력은 더 많은 팬이 투표하러 오게 만드는 데서 나와요.</p></div></div>
@@ -122,7 +122,7 @@ const BADGES=[
 
 /* 나 페이지: 다이어리 목차(아이콘 탭)로 한 장씩 보기 */
 let UPG=null,UPG_D=null;
-function UPGS(d){const me=d&&d.me,un=me?NOTICES.filter(x=>!x.read).length:0;return [me&&['week','📅','주간 결산'],me&&['report','📊','리포트'],['av','🎞️',me?'내 시네마 서재':'시네마 서재'],['vote','🗳️','투표 기록'],['sheet','🎬','시트, 팬 채널'],['badge','🏅','업적'],me&&['taste','💗','내 취향'],me&&['bell','🔔','알림',un||''],me&&['set','⚙️','설정']].filter(Boolean)}
+function UPGS(d){const me=d&&d.me,un=me?NOTICES.filter(x=>!x.read).length:0;return [me&&['week','📅','주간 결산'],me&&['report','📊','리포트'],['av','🎞️',me?'내 시네마 서재':'시네마 서재'],['vote','🗳️','투표 기록'],['sheet','🎬','시트, 최애 배우'],['badge','🏅','업적'],me&&['taste','💗','내 취향'],me&&['bell','🔔','알림',un||''],me&&['set','⚙️','설정']].filter(Boolean)}
 function upgCur(d){const ks=UPGS(d).map(x=>x[0]);let k=UPG;try{k=k||sessionStorage.getItem('upg')}catch(e){}return ks.includes(k)?k:ks[0]}
 function showUpg(k){UPG=k;try{sessionStorage.setItem('upg',k)}catch(e){}document.querySelectorAll('.dpg').forEach(x=>x.classList.toggle('on',x.dataset.pg===k));document.querySelectorAll('.dindex button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
  const pg=document.querySelector(`.dpg[data-pg="${k}"]`);if(pg)pg.querySelectorAll('.ig').forEach(c=>c.classList.add('in'))}
@@ -155,7 +155,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
  </section></div>
  <div class="dpg" data-pg="sheet"><section><div class="sh"><h2>캐스팅 시트</h2><span class="sub">공감 순</span></div>
   <div class="usheets">${(d.sheets||[]).map(x=>`<a class="us" href="#${esc(x.tid)}">${x.poster?`<img src="${esc(x.poster)}" alt="" loading="lazy">`:''}<b>${esc(x.title)}</b><small>공감 ${fmt(x.likes)}</small>${x.reason?`<small>"${esc(x.reason.slice(0,60))}"</small>`:''}</a>`).join('')||'<p class="empty3">아직 시트가 없어요</p>'}</div>
-  <h3 style="margin-top:12px">팬 채널</h3><p>${(d.follows||[]).map(f=>actorLink(f.name)).join(', ')||'<span class="sub">아직 없어요</span>'}</p>
+  <h3 style="margin-top:12px">최애 배우</h3><p>${(d.follows||[]).map(f=>actorLink(f.name)).join(', ')||'<span class="sub">아직 없어요</span>'}</p>
  </section></div>
  <div class="dpg" data-pg="badge"><section><div class="sh"><h2>덕질 업적</h2><span class="sub">${(STATS_CUR=s,BADGES.filter(badgeOn).length)}/${BADGES.length} 달성</span></div>
   <div class="badges2">${BADGES.map((b,bi)=>{const v=Math.min(b[3](s)||0,b[4]),on=v>=b[4];return `<div class="bdg${on?' on':''}" title="${esc(b[2])}"><span class="bi" aria-hidden="true">${badgeArt(bi,on,v/b[4])}</span><b>${esc(b[1])}</b><small>${esc(b[2])}</small>${on?`<em>${badgeTier(bi)} 메달 달성</em>`:`<span class="bp"><i style="width:${Math.round(v/b[4]*100)}%"></i></span><em>${fmt(v)}/${fmt(b[4])}</em>`}</div>`}).join('')}</div></section></div>
@@ -180,7 +180,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
 /* ---------- 배우 화력 랭킹 ---------- */
 let FANB=[];
 async function loadFanBoard(){try{FANB=await rpc('fan_board',{lim:10})||[]}catch(e){FANB=[]}}
-function renderFanBoard(){const b=$('#fanb');if(!b)return;b.innerHTML=`<div class="talkf"><input type="text" id="aSearch" maxlength="20" placeholder="배우 이름으로 팬 채널 찾기"><button class="b sm" data-act="asearch">찾기</button></div>`+(FANB.map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}<small>팬 ${fmt(r.fans)}, 물망 ${r.races}, 1위 ${r.leads}</small></span><b class="num">${fmt(r.votes)}표</b></div>`).join('')||'<p class="empty3">후보가 올라오면 배우별 화력이 집계돼요.</p>')}
+function renderFanBoard(){const b=$('#fanb');if(!b)return;b.innerHTML=`<div class="talkf"><input type="text" id="aSearch" maxlength="20" placeholder="배우 이름으로 찾기"><button class="b sm" data-act="asearch">찾기</button></div>`+(FANB.map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}<small>팬 ${fmt(r.fans)}, 물망 ${r.races}, 1위 ${r.leads}</small></span><b class="num">${fmt(r.votes)}표</b></div>`).join('')||'<p class="empty3">후보가 올라오면 배우별 화력이 집계돼요.</p>')}
 
 /* ---------- 포스터 업로드와 AI 배경 ---------- */
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});

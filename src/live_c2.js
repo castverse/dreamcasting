@@ -273,7 +273,7 @@ async function pmRender(box){box.innerHTML=vsTabsHTML()+'<div class="pm pm-load"
  const hd=m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(m.title)}${verLabel(m.cat)?' '+esc(verLabel(m.cat)):''}</a><b>${esc(String(m.ch).replace(/\s*\(.*\)$/,''))} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}</b>`:`<b>${esc(m.q)}</b>`;
  box.innerHTML=vsTabsHTML()+`<div class="vsf pm"><div class="vsf-hd"><span class="pm-kind">${esc(K.tag)}</span>${hd}</div>
 <div class="fight" style="height:${H}px">${half('a')}${half('b')}<span class="vsb">VS</span><span class="wl"></span></div>
-<div class="pm-mkt"><div class="pm-mh"><b>예측 확률</b><small>예측한 사람들이 건 포인트 비율이에요. 득표율이 아니에요</small></div>
+<div class="pm-mkt"><div class="pm-mh"><b>예측 확률</b><small>건 포인트 비율</small></div>
  <div class="vr-n"><span>${nmf('a')}<b>${pa}%</b></span><span><b>${100-pa}%</b>${nmf('b')}</span></div>${pmChart(m)}
  <p>${m.n?`예측 ${m.n}명`:'아직 아무도 예측하지 않았어요'}, ${pmLeft(m.closes_at)} 예측 마감, ${esc(m.res||K.res)}</p></div>
 ${done?`<div class="pm-ok"><b>${nmf(m.my)} 쪽에 ${m.stake}포인트 예측 완료</b><span>${m.res?esc(m.res):esc(K.res)+'돼요'}</span></div>`:
@@ -351,7 +351,7 @@ const TOUR={
   {s:'#tabbar a[href="#pm"]',h:'촉도 눌러 보세요',b:'광장이 누구를 더 고를지 맞히면 건 포인트보다 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
  pm:[
   {s:'.chok-hd',h:'이건 뭐예요?',b:'광장 투표 결과, 넷플릭스 순위, 판권 소식처럼 곧 정해질 결과를 먼저 맞히는 곳이에요.'},
-  {s:'.pm-mkt',h:'예측 확률',b:'예측한 사람들이 건 포인트 비율이에요. 득표율이 아니에요.'},
+  {s:'.pm-mkt',h:'예측 확률',b:'건 포인트 비율'},
   {s:'.pm-stake',h:'얼마나 확신해요?',b:'포인트를 골라 걸고, 맞히면 더 돌려받아요. 포인트는 현금이나 상품으로 바꿀 수 없어요.'}],
  hub:[
   {s:'.hb-hero',h:'광장이에요',b:'다른 탭의 지금 하이라이트를 모아 보여 드려요. 카드마다 오른쪽 위 버튼으로 해당 탭에 바로 가요.'},
@@ -557,14 +557,14 @@ async function faLoad(tid,srt){const box=$('#faBox');if(!box)return;FA.tid=tid;i
  box.innerHTML='<p class="fa-empty">불러오는 중</p>';
  try{FA.list=await rpc('fanart_feed',{tid,srt:FA.srt,lim:40,off:0})||[]}catch(e){FA.list=[]}
  if(FA.tid!==tid)return;
- box.innerHTML=`<div class="fa-hd"><div><b>팬 포스터</b><small>이 작품의 모든 배역을 고른 팬이 직접 만든 포스터예요. 실제 캐스팅 소식이 아니에요</small></div><button class="hb main sm" data-act="fa-up" data-tid="${esc(tid)}">올리기</button></div>
+ box.innerHTML=`<div class="fa-hd"><div><b>팬 포스터</b><small>모든 배역을 고른 팬들이 만든 포스터</small></div><button class="hb main sm" data-act="fa-up" data-tid="${esc(tid)}">올리기</button></div>
  <div class="fa-sort"><button data-act="fa-srt" data-s="hot" class="${FA.srt==='hot'?'on':''}">공감순</button><button data-act="fa-srt" data-s="new" class="${FA.srt==='new'?'on':''}">최신순</button></div>
  ${FA.list.length?`<div class="fa-grid">${FA.list.map((a,i)=>`<button class="fa-it" data-act="fa-open" data-i="${i}" aria-label="${esc(a.nick)}님의 팬 포스터"><img src="${esc(faUrl(a.path))}" alt="" loading="lazy">${a.ai?'<span class="fa-ai">AI</span>':''}${a.st==='pending'?'<span class="fa-pend">검수 중</span>':''}<span class="fa-lk${a.liked?' on':''}">♥ ${a.likes}</span></button>`).join('')}</div>`:'<p class="fa-empty">아직 올라온 팬 포스터가 없어요. 첫 포스터의 주인공이 되어 보세요.</p>'}`}
 function faView(i){const a=FA.list[i];if(!a)return;let v=$('#faView');if(!v){v=document.createElement('div');v.id='faView';v.className='fa-view';document.body.appendChild(v)}
  const picks=(a.picks||[]).map(p=>`<span><em>${esc(String(p.ch).replace(/\s*\(.*\)$/,''))}</em> ${esc(dispName(p.name).replace(/\s*\(.*\)$/,''))}${p.keep?' <i class="kp2">대체 불가</i>':''}</span>`).join('');
  v.innerHTML=`<div class="fa-in" role="dialog" aria-label="팬 포스터"><button class="x" data-act="fa-x" aria-label="닫기">✕</button>
   <img src="${esc(faUrl(a.path))}" alt="${esc(a.cap||'팬 포스터')}">
-  <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}<p class="fa-disc">팬이 만든 이미지예요. 실제 캐스팅 소식이 아니에요</p>${a.st==='pending'?'<p class="fa-disc">검수 중이라 나에게만 보여요</p>':''}${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
+  <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}<p class="fa-disc">팬메이드, 실제 캐스팅 아님</p>${a.st==='pending'?'<p class="fa-disc">검수 중이라 나에게만 보여요</p>':''}${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
   <div class="fa-acts"><button class="hb${a.liked?' main':''}" data-act="fa-like" data-i="${i}"${a.mine?' disabled':''}>♥ 공감 ${a.likes}</button><button class="hb" data-act="fa-share" data-i="${i}">공유</button>${a.mine?`<button class="hb" data-act="fa-del" data-i="${i}">지우기</button>`:`<button class="hb" data-act="fa-rep" data-i="${i}">신고</button>`}</div></div>`;
  v.classList.add('on')}
 function faSheet(tid){if(needLogin())return;let m=$('#faUp');if(!m){m=document.createElement('div');m.id='faUp';m.className='fa-view';document.body.appendChild(m)}
@@ -628,7 +628,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 (function(){const f=showPage;showPage=function(){const r=f.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE&&PROF&&USER&&PAGE.nick===PROF.nickname)invMine()}catch(e){}return r}})();
 async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}const pg=$('#page .pg')||$('#page');if(!pg||$('#invBox'))return;
  const url=c=>location.origin+location.pathname+'?invite='+c;
- pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">코드 하나로 한 명이 가입할 수 있어요. 누가 누구를 초대했는지는 광장 기록으로 남아요.</p>
+ pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">코드 하나로 친구 한 명을 초대할 수 있어요.</p>
  <div class="inv-codes">${(d.codes||[]).map(x=>`<div class="ic${x.used?' used':''}"><b>${esc(x.code)}</b>${x.used?'<span>사용됨</span>':`<button class="hb sm" data-act="inv-share" data-c="${esc(x.code)}">보내기</button>`}</div>`).join('')}</div>
  ${(d.friends||[]).length?`<p class="sub" style="margin-top:10px">내가 초대한 친구 ${d.friends.length}명: ${d.friends.map(f=>esc(f.nick)).join(', ')}</p>`:''}</section>`);
  document.querySelectorAll('[data-act="inv-share"]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c,u=url(c),tx=`드림캐스팅 광장 초대장이에요. 내 드림 캐스팅을 만들어 봐요. 초대 코드 ${c}`;try{if(navigator.share)await navigator.share({title:'드림캐스팅 광장 초대',text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('초대 링크를 복사했어요')}track&&track('invite_share',{})}catch(e){}})}

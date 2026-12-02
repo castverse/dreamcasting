@@ -29,7 +29,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
    if(p!=null){c.fillStyle=col;c.font=`900 76px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+102)}};
   bx(d.a,y,CF_LIME,d.pa,d.my===d.a);c.fillStyle=CF_LIME;c.font=`900 56px ${SH_F}`;c.fillText('VS',SH_W/2-c.measureText('VS').width/2,y+212);bx(d.b,y+246,'#FF4F7B',d.pa!=null?100-d.pa:null,d.my===d.b);y+=430;
   if(d.top){c.fillStyle='#E6C77A';c.font=`800 34px ${SH_F}`;c.fillText(`${d.cat} CF 캐스팅 1위`,X,y);c.fillStyle='#E6C77A';shFit(c,d.top,W*.55,44,900);c.fillText(d.top,SH_W-X-c.measureText(d.top).width,y);y+=60}
-  cfShFoot(c,code,d.pa!=null?`광장 ${fmt(d.n)}명이 고른 비율이에요. 팬 상상 놀이, 실제 광고와 관계없어요`:'팬 상상 놀이예요. 실제 광고와 관계없어요');return cv}
+  cfShFoot(c,code,d.pa!=null?`드림캐스팅 광장 ${fmt(d.n)}명의 상상 CF 캐스팅`:'드림캐스팅 광장의 상상 CF 캐스팅');return cv}
  const isP=kind==='cfp';c.fillStyle='#a8a8a8';c.font=`700 38px ${SH_F}`;c.fillText(isP?'상상 CF 캐스팅':'상상 CF',X,y);y+=118;
  c.fillStyle='#ffffff';const t1=isP?d.name:`《${d.name}》`;const s=shFit(c,t1,W,96,900);c.fillText(t1,X,y);y+=s+18;
  c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'끝나고 나올 광고는?',X,y);y+=60;
@@ -38,7 +38,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
  const myl=d.mineLabel?`나는 ${d.mineLabel}. 당신이 고른 광고는?`:'당신이 고른 광고는?';
  if(y<SH_H-560)y=cfShCopy(c,X,W,y,d.copy);
  const by=Math.min(y,SH_H-360);c.fillStyle=CF_LIME;c.fillRect(X,by,W,100);c.fillStyle='#0b0b0b';shFit(c,myl,W-80,44,900);c.fillText(myl,X+40,by+64);
- cfShFoot(c,code,`광장 ${fmt(d.n||0)}명이 고른 상상 광고예요. 실제 광고, 실제 출연과 관계없어요`);return cv}
+ cfShFoot(c,code,`드림캐스팅 광장 ${fmt(d.n||0)}명이 고른 상상 CF`);return cv}
 (function(){const f=shDraw;shDraw=function(kind,d,code){return /^cf[wpd]$/.test(kind)?cfShDraw(kind,d,code):f.apply(this,arguments)}})();
 (function(){const f=shText;shText=function(kind,d,code){if(!/^cf[wpd]$/.test(kind))return f.apply(this,arguments);
  const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;

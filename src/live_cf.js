@@ -4,7 +4,7 @@
 const CFD=(()=>{try{let v=localStorage.getItem('dc_dev');if(!v||!/^[A-Za-z0-9_-]{16,64}$/.test(v)){v='d'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,22);localStorage.setItem('dc_dev',v)}return v}catch(e){return 'd'+Math.random().toString(36).slice(2,14)+Date.now().toString(36)}})();
 const CF={b:{},busy:{},open:{}};
 const cfHolder=(tg,kind,name)=>`<section class="cfx" data-tg="${esc(tg)}" data-kind="${kind}" data-name="${esc(name||'')}"></section>`;
-const CF_TAPE='<div class="cf-tape" aria-hidden="true"><span>상상 CF</span><span>광고 아님</span><span>팬 상상</span><span>상상 CF</span><span>광고 아님</span><span>팬 상상</span><span>상상 CF</span><span>광고 아님</span></div>';
+const CF_TAPE='<div class="cf-tape" aria-hidden="true"><span>상상 CF</span><span>팬이 고른 광고판</span><span>상상 CF</span><span>팬이 고른 광고판</span><span>상상 CF</span><span>팬이 고른 광고판</span></div>';
 function cfQ(kind,name){return kind==='p'?`${esc(name)}, 어떤 광고 모델이 어울릴까?`:`《${esc(name)}》 끝나고 나올 광고는?`}
 function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.name,b=CF.b[tg];
  if(!b)return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3><p class="dl">불러오는 중이에요</p></div>`;
@@ -23,15 +23,14 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
    <label><span>광고 종류</span><select name="cat">${sel}</select></label>
    <label><span>가짜 상품 이름 <small>(선택, 16자)</small></span><input name="pr" maxlength="16" placeholder="${kind==='p'?'예: 별로 안 달거든 캔커피':'예: 좀비 차단 도어록'}" autocomplete="off"></label>
    <label><span>한 줄 카피 <small>(30자)</small></span><input name="tx" maxlength="30" required placeholder="${kind==='p'?'예: 싫다면서 매일 마시는 맛':'예: 끝까지 보셨다면 손부터 씻으세요'}" autocomplete="off"></label>
-   <p class="cf-note">실제 브랜드와 실제 광고 이야기는 빼 주세요. 팬이 만든 상상이에요</p>
+   <p class="cf-note">실제 브랜드 이름은 빼고 상상으로 지어 주세요</p>
    <div class="cf-fb"><button type="button" class="b sm" data-cf="fx">취소</button><button class="b sm buy">올리기</button></div></form>`:'';
  return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>
-  <p class="sub">${voted?`${fmt(tot)}명이 골랐어요. 같은 것을 다시 누르면 취소돼요`:'하나 고르면 다른 팬들의 결과가 보여요'}</p>
+  <p class="sub">${voted?`${fmt(tot)}명이 골랐어요`:'골라 보면 다른 팬들 선택도 보여요'}</p>
   ${award}<div class="cf-os">${ops}</div>
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
-  ${form}${cards||(form?'':`<p class="cf-empty">아직 아무도 광고를 안 만들었어요. 첫 광고주가 되어 주세요</p>`)}
-  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}
-  <p class="cf-fine">팬이 상상으로 고른 광고예요. 실제 광고, 실제 출연과 관계없어요</p></div>`}
+  ${form}${cards||(form?'':`<p class="cf-empty">첫 광고주가 되어 주세요</p>`)}
+  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}</div>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
 let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */

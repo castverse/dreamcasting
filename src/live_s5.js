@@ -18,7 +18,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
  ${(FLGB||[]).length?`<h4 class="s3h4">리그 순위</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
  <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P. 포인트는 광장 안에서만 쓰는 점수예요</p>
- <p class="fl-note">가상 매니지먼트 게임이에요. 실제 소속사와 관계없어요</p></section>`}
+ <p class="fl-note">가상 매니지먼트 게임</p></section>`}
 function flPaint(){const box=$('#meMgr');if(!box)return;const o=$('#flBox'),h=flHTML();if(o)o.outerHTML=h;else box.insertAdjacentHTML('afterbegin',h)}
 (function(){const f=meMgrHTML;meMgrHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{flPaint();flLoad().then(flPaint)},0);return h}})();
 
@@ -63,7 +63,7 @@ function qHTML(q){if(!q)return '';const its=q.items||[],ok=its.filter(i=>qDone(q
  <ul class="q-list">${its.map(i=>{const done=qDone(q,i.k),full=+i.cur>=+i.goal,pct=Math.min(100,Math.round(+i.cur/Math.max(1,+i.goal)*100));
   return `<li class="${done?'done':''}"><span class="q-t"><b>${esc(i.title)}</b><small>${+i.cur}/${+i.goal}, 보상 ${+i.reward}P</small><span class="q-bar"><i style="width:${pct}%"></i></span></span>
   ${done?'<em>받음</em>':full?`<button class="b sm buy" data-act="qclaim" data-k="${esc(i.k)}">받기</button>`:`<button class="b sm" data-act="qgo" data-go="${esc(i.go)}">하러 가기</button>`}</li>`}).join('')}</ul>
- <p class="me-e">${ok}/${its.length} 완료. 포인트는 광장 안에서만 쓰는 점수예요</p></section>`}
+ <p class="me-e">${ok}/${its.length} 완료</p></section>`}
 function dirHead(x){const p=dirScore(x),t=dirTitle(p);
  return `<section class="me-c" id="dirHead"><header><h3>감독 등급</h3><small>시즌 적중 x10, 고른 배역 x1, 촉 적중 x5</small></header>
  <p class="fl-title"><b>${esc(t.t)}</b> <small>감독 점수 ${fmt(p)}${t.next?`, ${esc(t.next)}까지 ${fmt(t.need)}점`:''}</small></p><div class="sn-prog"><span><i style="width:${t.pct}%"></i></span></div></section>`}

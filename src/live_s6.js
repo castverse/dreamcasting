@@ -179,7 +179,7 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
  if(i===0)h=`<div class="yr-cv"><div class="yr-hd"><span>드림캐스팅 광장</span></div><div class="yr-big"><b class="yr-y">${y}</b><h2>드림캐스팅<br>연말 결산</h2>
    <p>올해 광장에서 가장 많이 불린 배우, 가장 치열했던 배역, 그리고 당신의 안목까지. 1년을 다섯 장으로 정리했어요.</p></div>
    <div class="yr-chips"><span>투표 ${fmt(+p.votes)}표</span><span>판 ${fmt(+p.topics)}개</span><span>감독 ${fmt(+p.voters)}명</span></div>
-   <button class="yr-go" data-act="yrgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="yr-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>`;
+   <button class="yr-go" data-act="yrgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>`;
  else if(i===1){const hot=p.hot||[],mx=Math.max(1,...hot.map(x=>+x.n));const c=p.close;
   h=`<div class="yr-s"><small class="yr-ey">${y} 광장의 1년</small><h2>올해 광장에서<br>가장 많이 한 일은 <em>투표</em></h2>
    <div class="yr-g2"><div><b class="ac">${fmt(+p.votes)}</b><span>투표</span></div><div><b>${fmt(+p.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+p.topics)}</b><span>열린 판</span></div><div><b>${fmt(+p.posters)}</b><span>팬 포스터</span></div></div>
@@ -207,7 +207,7 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
     <div class="yr-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>투표</span></div><div><b>${me.pct!=null?+me.pct+'%':'-'}</b><span>안목 상위</span></div></div>
     <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
     :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
-    <p class="yr-disc">팬 투표 결과예요. 실제 캐스팅 소식이 아니에요</p></div>
+    <p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>
    <button class="yr-go" data-act="yrshare">공유 카드 만들기</button>${yrNav(true,'')}</div>`}
  box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
 function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
@@ -228,10 +228,10 @@ function hbRoleCard(r){const t=r.top&&r.top.name,ph=t&&IMG['p:'+t]?vsFace(t):(r.
  const tag=(r.tags||[])[0];return `<a class="hb-rlc" href="#types" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="hub_role">${ph}${tag?`<i class="tg">${esc(tag.l)}</i>`:''}<span><small>《${esc(r.title)}》</small><b>${esc(String(r.ch).replace(/\s*\(.*\)$/,''))} 역</b>${t?`<em>지금 1위 ${s6Nm(t)}</em>`:`<em>후보 ${+r.cands||0}명</em>`}</span></a>`}
 function hbRoleHTML(){const L=(HB2.rl||[]);if(!L.length)return '';
  return hubSec('hb-rl','배역','어떤 인물을 누가 맡으면 좋을까','#types','배역 둘러보기',`<div class="hb-rlr">${L.map(hbRoleCard).join('')}</div>`).replace('class="hb-sec hb-rl"','class="hb-sec hb-rl" id="hbRl"')}
-function hbMeHTML(){if(!USER||!PROF)return hubSec('hb-me','나','내 드림팀, 내 배우, 내 안목 기록','#me','로그인',`<a class="hb-me-cta" href="#me"><b>로그인하고 내 캐스팅 기록을 쌓아요</b><span>고른 배우, 맞힌 촉, 연말 결산까지 모두 남아요</span></a>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"');
+function hbMeHTML(){if(!USER||!PROF)return hubSec('hb-me','나','캐스팅 팀, 최애 배우, 안목 기록','#me','로그인',`<a class="hb-me-cta" href="#me"><b>로그인하고 내 캐스팅 기록을 쌓아요</b><span>고른 배우, 맞힌 촉, 연말 결산까지 모두 남아요</span></a>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"');
  const d=HB2.me||{},fav=(d.fav||[]).slice(0,3),pm=d.pm||{};const me='#u/'+encodeURIComponent(PROF.nickname);
- return hubSec('hb-me',`${esc(PROF.nickname)} 감독`,'내 배우와 내 기록',me,'내 페이지',`<div class="hb-me-in">
-  <div class="hb-me-st"><div><b class="num">${fmt(+PROF.points||0)}</b><span>포인트</span></div><div><b class="num">${pm.done?`${+pm.hit}/${+pm.done}`:'-'}</b><span>촉 적중</span></div><div><b class="num">${fmt(fav.length?(d.favn||fav.length):0)}</b><span>내 배우</span></div></div>
+ return hubSec('hb-me',`${esc(PROF.nickname)} 감독`,'최애 배우와 내 기록',me,'내 페이지',`<div class="hb-me-in">
+  <div class="hb-me-st"><div><b class="num">${fmt(+PROF.points||0)}</b><span>포인트</span></div><div><b class="num">${pm.done?`${+pm.hit}/${+pm.done}`:'-'}</b><span>촉 적중</span></div><div><b class="num">${fmt(fav.length?(d.favn||fav.length):0)}</b><span>최애 배우</span></div></div>
   ${fav.length?`<div class="hb-me-fav">${fav.map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.id}">${vsFace(x.name)}<b>${s6Nm(x.name)}</b></a>`).join('')}</div>`:`<p class="hb-e">팬이 된 배우가 아직 없어요. 배우 페이지에서 팬 되기를 눌러 보세요</p>`}
   ${yrSeason()?`<a class="hb-line" href="#recap/${yrYear()}">${yrYear()} 내 결산 보기</a>`:''}</div>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"')}
 async function hb2Load(){if(HB2.at&&Date.now()-HB2.at<120000)return;HB2.at=Date.now();

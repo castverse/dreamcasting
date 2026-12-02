@@ -19,7 +19,7 @@ function setW(m){WMODE=m;try{localStorage.setItem('wMode',m)}catch(e){}renderTab
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('nav');s.id='wseg';s.className='wseg';s.setAttribute('aria-label','작품 탭 보기');
  s.innerHTML=`<a href="#cast" data-m="cast" class="${WMODE==='cast'?'on':''}"><b>캐스팅 투표</b><small>카드로 한 배역씩</small></a><a href="#explore" data-m="explore" class="${WMODE==='explore'?'on':''}"><b>작품 찾기</b><small>전체 판과 검색</small></a>`;
  d.parentNode.insertBefore(s,d);const h=document.createElement('section');h.id='hub';h.className='hub';h.setAttribute('aria-label','광장 하이라이트');s.parentNode.insertBefore(h,s);
- const a=document.createElement('section');a.id='acHub';a.className='achub';a.setAttribute('aria-label','배우 팬 페이지');s.parentNode.insertBefore(a,s)})();
+ const a=document.createElement('section');a.id='acHub';a.className='achub';a.setAttribute('aria-label','배우 페이지');s.parentNode.insertBefore(a,s)})();
 /* VS 한판 탭에는 내 픽만. 촉 탭 머리말 */
 vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>광장의 선택과 화제의 결과를 먼저 맞히면 포인트를 받아요</p></div>`:''};
 
@@ -44,7 +44,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
  const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
  const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 촉이 없어요':'촉을 불러오는 중'}</p>`);
- const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우의 팬 페이지','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
+ const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
  const rk=hubSec('hb-rk','랭킹','광장의 순위를 한곳에','#rank','랭킹 전체',`<div class="hb-rkc">${RK_SUBS.filter(x=>x[0]!=='news').map(([k,l,ic])=>`<a href="#rank" data-act="hubrk" data-k="${k}"><span aria-hidden="true">${ic}</span>${l}</a>`).join('')}</div><ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>안목 명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
  box.innerHTML=hero+works+vs+pm+ac+rk;hubTick();
  hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
@@ -64,10 +64,10 @@ function acHref(r){return `#a/${encodeURIComponent(r.name)}${r.id?'~'+(+r.id):''
 function acCard(r,i){const nm=dispName(r.name).replace(/\s*\(.*\)$/,''),L=AC.loop[r.id],h=acHref(r);
  return `<div class="ac-c"><a class="ac-p" href="${h}">${i!=null?`<span class="rkn">${i+1}</span>`:''}${vsFace(r.name)}<b>${esc(nm)}</b>${r.fans!=null?`<small>팬 ${fmt(r.fans)}</small>`:''}</a>${L?`<span class="ac-l"><a href="${h}" data-act="acjump" data-to="races" class="${L.vote?'':'z'}">투표 <b>${L.vote}</b></a><a href="${h}" data-act="acjump" data-to="dream" class="${L.rec?'':'z'}">추천 <b>${L.rec}</b></a></span>`:''}</div>`}
 function acRender(){const box=$('#acHub');if(!box)return;
- box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>배우마다 <b>투표</b>는 이미 후보에 오른 배역, <b>추천</b>은 아직 후보가 아니라 새로 올릴 수 있는 배역 수예요. 숫자를 누르면 그 목록으로 가요</p></div>
- <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 팬 페이지 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
+ box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p><b>투표</b>는 후보로 올라 있는 배역, <b>추천</b>은 새로 올려 볼 만한 배역이에요</p></div>
+ <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
  ${AC.res?`<section class="ac-sec"><h3>찾은 배우</h3><div class="ac-grid">${AC.res.length?AC.res.map(r=>acCard(r)).join(''):'<p class="hb-e">이름이 맞는 배우가 없어요</p>'}</div></section>`:''}
- ${AC.mine&&AC.mine.length?`<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">내가 팬이 된 배우예요. 옆으로 넘겨 보세요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid ac-rail">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">배우 페이지에서 팬 되기를 누르면 여기에 모여요</p></section>':'')}
+ ${AC.mine&&AC.mine.length?`<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">새 배역 후보에 오르면 바로 알려 드려요</p><div class="ac-grid ac-rail">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">배우 페이지에서 팬 되기를 누르면 여기에 모여요</p></section>':'')}
  <section class="ac-sec"><h3>배우 화력 순위</h3><p class="ac-s">팬 수와 받은 표로 매겨요</p><div class="ac-grid">${AC.fb?AC.fb.map((r,i)=>acCard(r,i)).join('')||'<p class="hb-e">후보가 올라오면 화력이 집계돼요</p>':'<p class="hb-e">불러오는 중</p>'}</div></section>`;
  acLoad()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-act="acq"]');if(!f)return;e.preventDefault();const q=($('#acQ').value||'').trim();AC.q=q;if(!q){AC.res=null;acRender();return}
@@ -77,18 +77,18 @@ let AC_JUMP=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acjump"]');if(!b)return;AC_JUMP=b.dataset.to;track&&track('actor_jump',{m:{to:AC_JUMP}})});
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);if(AC_JUMP){const to=AC_JUMP;AC_JUMP=null;setTimeout(()=>{const el=to==='dream'?$('#dream'):(document.querySelector('#page .races')||{}).parentElement;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(to==='dream')toast('지금 새로 추천할 수 있는 배역이 없어요')},120)}return r}})();
 /* 카드 투표: 지금 보고 있는 후보의 팬 페이지로 가는 길 */
-(function(){const f=hcHint;hcHint=function(r,cs){const b=f(r,cs),c=cs&&cs[HC.sel];const l=c&&!c.keep&&c.name?`<a class="hc-fan" href="#a/${encodeURIComponent(c.name)}${c.person_id?'~'+(+c.person_id):''}">${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))} 팬 페이지 보기</a>`:'';return b?`${b}<br>${l}`:l}})();
+(function(){const f=hcHint;hcHint=function(r,cs){const b=f(r,cs),c=cs&&cs[HC.sel];const l=c&&!c.keep&&c.name?`<a class="hc-fan" href="#a/${encodeURIComponent(c.name)}${c.person_id?'~'+(+c.person_id):''}">${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))} 배우 페이지 보기</a>`:'';return b?`${b}<br>${l}`:l}})();
 /* 작품 정보 시트: 판이 열려 있으면 바로 가기, 없으면 "판 열어 주세요" 요청 */
 (function(){const f=renderWorkSheet;renderWorkSheet=function(){const r=f.apply(this,arguments);const d=WK,box=$('#wkBox');if(!d||!box)return r;
  const key=(d.media==='movie'?'movie':'tv')+':'+d.id,t=(d.topics&&d.topics[0])||TOPICS.find(x=>x.work&&+x.work.tmdb_id===+d.id&&(x.work.kind==='영화')===(d.media==='movie')&&!x.closed_at&&(!x.opens_at||new Date(x.opens_at)<=Date.now()));
  const acts=box.querySelector('.wk-acts');if(!acts||box.querySelector('.wk-want'))return r;
  const el=document.createElement('div');el.className='wk-want';
- if(t){el.innerHTML=`<a class="b buy" href="#${esc(t.id)}" data-act="wk-go">이 작품 캐스팅 판 보기</a>`}
- else{el.innerHTML=`<button class="b buy" data-act="wkwant" data-k="${key}">이 작품 캐스팅 판 열어 주세요</button><small>요청이 많은 작품부터 판을 열어요</small>`;
-  rpc('work_want_get',{wk:key}).then(w=>{const b=el.querySelector('button');if(!b||!w)return;b.classList.toggle('on',!!w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 캐스팅 판 열어 주세요${w.n?` (${w.n}명)`:''}`}).catch(()=>{})}
+ if(t){el.innerHTML=`<a class="b buy" href="#${esc(t.id)}" data-act="wk-go">이 작품 판 보기</a>`}
+ else{el.innerHTML=`<button class="b buy" data-act="wkwant" data-k="${key}">이 작품 판 열어 주세요</button><small>요청이 많은 작품부터 판을 열어요</small>`;
+  rpc('work_want_get',{wk:key}).then(w=>{const b=el.querySelector('button');if(!b||!w)return;b.classList.toggle('on',!!w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 판 열어 주세요${w.n?` (${w.n}명)`:''}`}).catch(()=>{})}
  acts.parentNode.appendChild(el);return r}})();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="wkwant"]');if(!b)return;e.preventDefault();if(needLogin())return;b.disabled=true;
- try{const w=await rpc('work_want_toggle',{wk:b.dataset.k});b.classList.toggle('on',w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 캐스팅 판 열어 주세요${w.n?` (${w.n}명)`:''}`;toast(w.on?'요청을 남겼어요. 요청이 많은 작품부터 판을 열어요':'요청을 취소했어요');track&&track('work_want',{m:{k:b.dataset.k,on:w.on}})}catch(err){toast(errMsg(err))}b.disabled=false});
+ try{const w=await rpc('work_want_toggle',{wk:b.dataset.k});b.classList.toggle('on',w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 판 열어 주세요${w.n?` (${w.n}명)`:''}`;toast(w.on?'요청을 남겼어요. 요청이 많은 작품부터 판을 열어요':'요청을 취소했어요');track&&track('work_want',{m:{k:b.dataset.k,on:w.on}})}catch(err){toast(errMsg(err))}b.disabled=false});
 
 /* 광장 맨 위: 오늘 놓치면 안 되는 것(마감 임박 순). 누르면 그 콘텐츠로 바로 */
 function hubUrgent(){const now=Date.now(),H=36e5,it=[];
@@ -123,7 +123,7 @@ function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHT
  const exact=T.concat(W).some(x=>x.sc>=1);
  box.innerHTML=`<div class="gs-in">${!T.length&&!W.length?`<p class="hb-e">"${esc(WS.q)}"와 비슷한 작품을 찾지 못했어요. 제목 일부만 넣어 보세요</p>`:''}
  ${!exact&&(T.length||W.length)?`<p class="gs-hint">혹시 이 작품을 찾으세요?</p>`:''}
- ${T.length?`<div class="gs-g"><small>캐스팅 판</small>${T.map(t=>item('#'+t.id,'data-act="gsgo"',ph(t.poster),t.title,(CATS.find(c=>c.id===t.cat)||{}).name||'',t.closed?['결과 보기','x']:['투표하기','on'])).join('')}</div>`:''}
+ ${T.length?`<div class="gs-g"><small>열린 판</small>${T.map(t=>item('#'+t.id,'data-act="gsgo"',ph(t.poster),t.title,(CATS.find(c=>c.id===t.cat)||{}).name||'',t.closed?['결과 보기','x']:['투표하기','on'])).join('')}</div>`:''}
  ${W.length?`<div class="gs-g"><small>아직 판이 없는 작품</small>${W.map(w=>{const k=String(w.key).split(':');return item('',`data-act="wk-open" data-m="${k[0]==='movie'?'movie':'tv'}" data-id="${+k[1]}"`,ph(w.poster),w.title,`${k[0]==='movie'?'영화':'드라마'} ${w.year||''}`,['작품 정보, 판 요청','w'])}).join('')}</div>`:''}
  ${r.actor?`<a class="gs-actor" href="#actors" data-act="gsactor" data-q="${esc(r.actor.name)}">배우 <b>${esc(r.actor.name)}</b> 님은 배우 탭에서 찾아요 <span>배우 탭으로</span></a>`:''}
  <button class="gs-x" data-act="gsclose">닫기</button></div>`}

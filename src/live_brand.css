@@ -43,3 +43,20 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 
 /* 도움말 ?: 화면 오른쪽 위 하나만, 같은 크기 */
 #trHelp{width:30px;height:30px;font-size:13px;border-color:#343434;background:rgba(18,18,18,.85);color:#DADADA}
+
+/* 사진과 포스터를 자르지 않기(live_ux.js가 붙이는 클래스). 남는 자리는 같은 사진을 흐리게 */
+.nc-box{isolation:isolate;overflow:hidden}
+.nc-box::before{content:'';position:absolute;inset:-12px;background:var(--nb) center/cover no-repeat;filter:blur(14px) brightness(.55) saturate(.9);z-index:-1;pointer-events:none}
+img.nc-img{object-fit:contain!important;object-position:center!important}
+.nc-bg{isolation:isolate;background-size:0 0!important;overflow:hidden}
+.nc-bg::before,.nc-bg::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+.nc-bg::before{inset:-12px;background:var(--nb) center/cover no-repeat;filter:blur(14px) brightness(.55)}
+.nc-bg::after{background:var(--nb) center/contain no-repeat}
+/* 이름 옆 사진(목록에서도 3:4로, 자르지 않음) */
+.ug-list a{align-items:center}
+.ug-po{flex:none;width:40px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#1c1c1c;margin-right:2px}
+.ug-po img{width:100%;height:100%;object-fit:cover;display:block}
+.cfd-rk li{align-items:center}
+.cfd-rkph{width:30px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:#1c1c1c}
+/* 사진 위 이름: 다른 언어 표기는 작게 한 줄로(얼굴을 가리지 않게 아래 띠 안에만) */
+.nmp{display:block;font-size:.72em;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

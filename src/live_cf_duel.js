@@ -18,23 +18,22 @@ function cfdCard(side,p,d,r){const u=cfdPh(p.name),pct=r?(side==='a'?r.a_pct:r.b
   <span class="cfd-ph">${u?`<img src="${esc(u)}" alt="" decoding="async">`:`<em>${esc((p.name||'?')[0])}</em>`}${r?`<span class="cfd-pc"><b class="num">${pct}%</b>${mine?'<small>내 선택</small>':''}</span>`:''}</span>
   <b class="cfd-nm">${esc(cfdNm(p.name))}</b></button>`}
 function cfdHTML(){const d=CFDU.cur;
- const head=`${CF_TAPE}<div class="cfd-hd"><h2>CF 캐스팅</h2><p>이 광고, 누가 더 어울려요? 팬 상상 놀이예요</p></div>`;
+ const head=`${CF_TAPE}<div class="cfd-hd"><h2>CF 캐스팅</h2><p>이 광고 모델, 누가 더 찰떡일까요?</p></div>`;
  if(!d)return head+`<p class="dl cfd-e">${CFDU.busy?'다음 광고를 준비하는 중이에요':'지금 준비된 광고가 없어요. 잠시 후 다시 와 주세요'}</p>`;
  const r=CFDU.res;
- const rank=r?((r.rank||[]).length?`<div class="cfd-rk"><h4>${esc(d.cat_label)} CF 캐스팅 순위</h4><ol>${r.rank.map((x,i)=>`<li><span class="num">${i+1}</span><a href="#a/${encodeURIComponent(x.name)}~${+x.id}">${esc(cfdNm(x.name))}</a><b class="num">${x.pct}%</b><small>${fmt(x.n)}번 대결</small></li>`).join('')}</ol></div>`:`<p class="cfd-rk0">${esc(d.cat_label)} 순위는 대결이 조금 더 쌓이면 보여요</p>`):'';
+ const rank=r?((r.rank||[]).length?`<div class="cfd-rk"><h4>${esc(d.cat_label)} CF 캐스팅 순위</h4><ol>${r.rank.map((x,i)=>`<li><span class="num">${i+1}</span>${cfdPh(x.name)?`<img class="cfd-rkph" src="${esc(cfdPh(x.name).replace('/h632/','/w342/'))}" alt="">`:''}<a href="#a/${encodeURIComponent(x.name)}~${+x.id}">${esc(cfdNm(x.name))}</a><b class="num">${x.pct}%</b><small>${fmt(x.n)}번 대결</small></li>`).join('')}</ol></div>`:`<p class="cfd-rk0">${esc(d.cat_label)} 순위는 대결이 조금 더 쌓이면 보여요</p>`):'';
  const win=r?(r.a_pct===r.b_pct?'반반으로 갈렸어요':`광장 ${fmt(r.n)}명 중 ${Math.max(r.a_pct,r.b_pct)}%가 ${esc(cfdNm((r.a_pct>r.b_pct?d.a:d.b).name))}`):'';
  return `${head}<article class="cfd">
   <div class="cfd-brief"><small>광고주 브리프 ${CFDU.n+1}</small><h3>${esc(d.cat_label)} 광고</h3><p>${esc(cfdBrief(d))}</p></div>
   <div class="cfd-pair">${cfdCard('a',d.a,d,r)}<i class="cfd-vs" aria-hidden="true">VS</i>${cfdCard('b',d.b,d,r)}</div>
   ${r?`<p class="cfd-win">${win}</p>${rank}
    <div class="cfd-btn"><a class="b sm" data-cf-jump="p:${+r.pick}" href="#a/${encodeURIComponent((r.pick===d.a.id?d.a:d.b).name)}~${+r.pick}">${esc(cfdNm((r.pick===d.a.id?d.a:d.b).name))} 상상 CF 보기</a><button class="b sm buy" data-cfd="next">다음 광고</button></div>`
-   :`<button class="cfd-skip" data-cfd="next">둘 다 아니에요, 다음 광고</button>`}
-  <p class="cf-fine">팬이 상상으로 고르는 놀이예요. 실제 광고 모델 선정과 관계없고, 공식 투표에 들어가지 않아요</p></article>`}
+   :`<button class="cfd-skip" data-cfd="next">둘 다 별로, 다음 광고</button>`}</article>`}
 function cfdPaint(){const box=$('#cfDuel');if(box)box.innerHTML=cfdHTML()}
 async function cfdNext(){CFDU.res=null;CFDU.cur=CFDU.q.shift()||null;if(CFDU.q.length<3)cfdFill().then(()=>{if(!CFDU.cur){CFDU.cur=CFDU.q.shift()||null;cfdPaint()}});cfdPaint()}
 async function cfdOpen(){if(!CFDU.cur){if(!CFDU.q.length){cfdPaint();await cfdFill()}await cfdNext()}else cfdPaint()}
 /* VS 한판 세 번째 모드: 탭과 화면 */
-(function(){const s=$('#vsSeg');if(s&&!s.querySelector('[data-m="cf"]'))s.insertAdjacentHTML('beforeend','<a href="#cf" data-m="cf"><b>CF 캐스팅</b><small>이 광고 누가 더 어울려</small></a>');
+(function(){const s=$('#vsSeg');if(s&&!s.querySelector('[data-m="cf"]'))s.insertAdjacentHTML('beforeend','<a href="#cf" data-m="cf"><b>CF 캐스팅</b><small>광고 모델 누가 찰떡</small></a>');
  if(s&&!$('#cfDuel')){const b=document.createElement('section');b.id='cfDuel';b.className='cfdu';b.setAttribute('aria-label','CF 캐스팅 대결');s.parentNode.insertBefore(b,s.nextSibling)}})();
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='cf'){VIEWX=null;showDeck(false);showHome(false);VIEWX='cf';renderTabbar();scrollTo({top:0});cfdOpen();track('cf_duel_view');return}return f(h)}})();
 (function(){const f=navItems;navItems=function(){const r=f.apply(this,arguments);if(curView()==='cf'){const v=r.find(x=>x[0]==='#vs');if(v)v[3]=true}return r}})();

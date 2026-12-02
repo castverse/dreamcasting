@@ -2,7 +2,7 @@
 const LEADS=['male_lead','female_lead','lead'],SUBS=['male_sub','female_sub','support'];
 async function loadInsights(){const box=$('#insight');if(!box)return;box.innerHTML='<p class="sub">내 투표를 그림으로 그리는 중이에요</p>';
  let rows=[];try{rows=await rpc('my_cast_graph',{})||[]}catch(e){box.innerHTML='';return}
- if(rows.length<2){box.innerHTML=`<div class="sh"><h2>내 캐스팅 리포트</h2></div><p class="dl">투표가 쌓이면 내가 자꾸 고르는 배우, 커플, 라이벌 구도를 그림으로 보여드려요. 지금 ${rows.length}표.</p>`;return}
+ if(rows.length<2){box.innerHTML=`<div class="sh"><h2>내 캐스팅 리포트</h2></div><p class="dl">표가 쌓이면 내가 자꾸 고르는 배우와 커플, 라이벌 구도가 그려져요. 지금 ${rows.length}표</p>`;return}
  const names=[...new Set(rows.flatMap(r=>[r.pick,r.orig].filter(Boolean)))];
  try{await loadNames(names)}catch(e){}
  const byT={};rows.forEach(r=>{(byT[r.tid]||(byT[r.tid]={title:r.title,s:{}})).s[r.slot]=r});
@@ -33,7 +33,7 @@ async function loadInsights(){const box=$('#insight');if(!box)return;box.innerHT
   ${igCard('원작 배우와 내가 매치업한 배우',matchLine(match),match.length?matchFlow(match):igEmpty('원작 배우가 있는 배역에 투표하면 이어져요.'))}
   ${igCard('나도 모르게 붙이는 라이벌 구도',rivalLine(rivals),rivals.length?rivalViz(rivals):igEmpty('같은 작품에서 주연과 같은 성별의 서브를 함께 고르면 라이벌 구도가 보여요.'))}
   ${igCard('주연과 조연, 내가 짜는 조합',lsLine(ls),ls.length?lsViz(ls):igEmpty('같은 작품에서 주연과 조연을 함께 고르면 조합이 보여요.'))}
- </div><div id="igDeep"><p class="sub">나도 모르는 내 취향과 내 배우 소식을 모으는 중이에요</p></div>`;igBind();loadDeep()}
+ </div><div id="igDeep"><p class="sub">나도 모르는 내 취향과 최애 배우 소식을 모으는 중이에요</p></div>`;igBind();loadDeep()}
 function igCnt(arr){const m={};arr.forEach(k=>{if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 const jj=(w,a,b)=>{const c=(w||'').trim().slice(-1).charCodeAt(0);return w+(c>=0xac00&&c<=0xd7a3&&(c-0xac00)%28?a:b)};
 const igEmpty=t=>`<p class="ig-empty">${esc(t)}</p>`;
@@ -128,7 +128,7 @@ function igBind(){const box=$('#insight');if(!box)return;
   const t=e.target.closest('[data-tip]');if(t&&tipEl){card.querySelectorAll('.tipon').forEach(x=>x.classList.remove('tipon'));t.classList.add('tipon');tipEl.textContent=t.dataset.tip}}}
 function igDot(i){const d=$('#igDots');if(!d)return;[...d.children].forEach((x,k)=>x.classList.toggle('on',k===i))}
 
-/* ===== 나도 모르는 내 취향(광장 데이터) + 내 배우 소식(외부 데이터) ===== */
+/* ===== 나도 모르는 내 취향(광장 데이터) + 최애 배우 소식(외부 데이터) ===== */
 const IG_ARCH=[['재벌, 후계자',/재벌|회장|본부장|후계자|대표|ceo|heir/i],['왕족, 귀족',/황제|황후|왕자|공주|황태자|왕비|대공|공작|영애|귀족|emperor|queen|prince/i],['기사, 무사',/기사|무사|검객|무림|장군|knight|sword/i],['형사, 검사, 변호사',/형사|경찰|검사|변호사|detective|lawyer/i],['의사',/의사|외과|doctor/i],['헌터, 각성자',/헌터|각성|레벨|hunter/i],['킬러, 요원',/킬러|암살|요원|스파이|killer|agent/i],['아이돌, 가수',/아이돌|가수|idol|singer/i],['학생, 청춘',/학생|고등|대학|청춘|student/i],['복수극 주인공',/복수|가해자|피해자|revenge/i],['초월적 존재',/도깨비|저승|신|요괴|뱀파이어|구미호|vampire/i]];
 const goExt=(p,k,u)=>goURL('',p,k,u);
 function dday(t){const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
@@ -138,13 +138,13 @@ async function loadDeep(){const box=$('#igDeep');if(!box)return;let I=null,S=nul
  const H=I.hidden||[];try{await loadNames(H.map(h=>h.name))}catch(e){}
  box.innerHTML=`<div class="sh ig-sh"><h2>나도 모르는 내 취향</h2><span class="sub">표, VS 한판, 응원, 대표작 투표, 오래 본 카드까지 합쳐서</span></div>
  <div class="ig-grid ig-story">${[igHidden(H),igArch(I),igStyle(S,I),igVsCrowd(S),igCrowd(I.crowd||[]),igTwin(I.twin),igRaces(I.races||[])].join('')}</div>
- <div class="sh ig-sh"><h2>내 배우 소식</h2><span class="sub">숨은 최애 ${esc(H.slice(0,4).map(h=>h.name).join(', ')||'')} 기준</span></div>
+ <div class="sh ig-sh"><h2>최애 배우 소식</h2><span class="sub">숨은 최애 ${esc(H.slice(0,4).map(h=>h.name).join(', ')||'')} 기준</span></div>
  <div id="igNews" class="ig-grid ig-story"><p class="sub">신작, 행사, 굿즈 소식을 찾는 중이에요</p></div>`;
  igBind2(box);loadNews(H.slice(0,4).map(h=>h.name))}
 function igHidden(H){if(!H.length)return igCard('숨은 최애','',igEmpty('투표, VS 한판, 응원이 쌓이면 진짜 최애를 찾아드려요.'));
  const mx=Math.max(...H.map(h=>h.score)),top=H[0],seg=[['votes',3,'투표','var(--acc)'],['best',3,'대표작','#FF4F7B'],['duels',2,'VS 승리','var(--hot)'],['cheers',2,'응원','#FF4F7B'],['taps',1,'오래 본 카드','#A8A8A8']];
- const line=!top.followed?`<b>${esc(top.name)}</b>, 팬 채널엔 없지만 신호가 제일 강해요. 이쯤 되면 입덕 확인.`:`<b>${esc(top.name)}</b>, 팬 채널 배우이자 신호도 1위. 흔들림 없는 최애.`;
- return igCard('숨은 최애',line,`<div class="hb">${H.slice(0,6).map(h=>{const u=IMG['p:'+h.name];return `<div class="hb-r" data-tip="${esc(h.name)}: 투표 ${h.votes}, VS 승리 ${h.duels}, 응원 ${h.cheers}일, 인생작 ${h.best}, 오래 본 카드 ${h.taps}"><a class="av" href="#a/${encodeURIComponent(h.name)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(h.name[0])}</a><span class="nm">${esc(h.name)}${h.followed?'':' <em>팬 채널 밖</em>'}</span><span class="hb-bar" style="--w:${Math.round(h.score/mx*100)}%">${seg.map(([k,w,_,c])=>h[k]?`<i style="flex:${h[k]*w};background:${c}"></i>`:'').join('')}</span><b>${h.score}</b></div>`}).join('')}</div>
+ const line=!top.followed?`<b>${esc(top.name)}</b>, 아직 최애로 담지 않았는데 신호가 제일 강해요. 이쯤 되면 입덕 확인.`:`<b>${esc(top.name)}</b>, 최애 배우이자 신호도 1위. 흔들림 없는 최애.`;
+ return igCard('숨은 최애',line,`<div class="hb">${H.slice(0,6).map(h=>{const u=IMG['p:'+h.name];return `<div class="hb-r" data-tip="${esc(h.name)}: 투표 ${h.votes}, VS 승리 ${h.duels}, 응원 ${h.cheers}일, 인생작 ${h.best}, 오래 본 카드 ${h.taps}"><a class="av" href="#a/${encodeURIComponent(h.name)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(h.name[0])}</a><span class="nm">${esc(h.name)}${h.followed?'':' <em>최애 아님</em>'}</span><span class="hb-bar" style="--w:${Math.round(h.score/mx*100)}%">${seg.map(([k,w,_,c])=>h[k]?`<i style="flex:${h[k]*w};background:${c}"></i>`:'').join('')}</span><b>${h.score}</b></div>`}).join('')}</div>
  <div class="hb-lg">${seg.map(([,w,l,c])=>`<span><i style="background:${c}"></i>${l} ${w}점</span>`).join('')}</div>`)}
 function igArch(I){const R=I.roles||[],cnt={};R.forEach(r=>{const t=`${r.ch} ${r.descr}`;IG_ARCH.forEach(([k,re])=>{if(re.test(t))cnt[k]=(cnt[k]||0)+1})});const L=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const mx=L.length?L[0][1]:1;
  const me=I.sub_me??0,all=I.sub_all??0,d=me-all;const type=d>=10?['서브병 지수 높음','서브 배역에 광장 평균보다 마음을 많이 줘요']:d<=-10?['주연 직진파','주연 배역에 표가 몰려요']:['주연, 서브 균형형','광장 평균과 비슷하게 골고루 골라요'];
@@ -168,8 +168,8 @@ function igCrowd(C){if(!C.length)return igCard('광장 민심 일치율','',igEm
 function igTwin(T){if(!T)return igCard('나의 취향 쌍둥이','',igEmpty('나와 같은 배역에 3번 이상 투표한 유저가 생기면 찾아드려요.'));const pct=Math.round(T.same/T.shared*100);
  return igCard('나의 취향 쌍둥이',`<b>${esc(T.nick)}</b> 님과 같은 배역 ${T.shared}개 중 <b>${T.same}개</b>에서 같은 배우를 골랐어요.`,
  `<a class="twin" href="#u/${encodeURIComponent(T.nick)}"><span class="tw-a">나</span><span class="tw-m"><b>${pct}%</b><small>싱크로</small></span><span class="tw-a">${esc(T.nick[0])}</span></a><p class="ig-cap">${T.sheets?`${esc(T.nick)} 님의 캐스팅 시트 ${T.sheets}장을 구경해 보세요.`:`${esc(T.nick)} 님 페이지에서 다른 픽도 확인해 보세요.`}</p>`)}
-function igRaces(R){if(!R.length)return igCard('내 최애, 마감 임박 레이스','',igEmpty('숨은 최애나 팬 채널 배우가 투표 중인 배역에 오르면 알려드려요.'));
- return igCard('내 최애, 마감 임박 레이스',`${R.length}개 배역에서 내 배우가 뛰고 있어요.`,`<div class="races">${R.slice(0,6).map(r=>{const gap=Math.max(0,r.top-r.mine);return `<a href="#${esc(r.tid)}" class="race${gap?'':' lead'}"><span class="dd">${dday(r.closes_at)}</span><span><b>${esc(r.name)}</b><small>${esc(r.title)} ${esc(r.ch)}</small></span><em>${gap?`1위까지 ${gap}표`:'지금 1위'}${r.voted?'':', 아직 내 표 없음'}</em></a>`}).join('')}</div>`)}
+function igRaces(R){if(!R.length)return igCard('최애 배우, 마감 임박','',igEmpty('숨은 최애나 최애 배우가 투표 중인 배역에 오르면 알려드려요.'));
+ return igCard('최애 배우, 마감 임박',`${R.length}개 배역에서 최애 배우가 뛰고 있어요.`,`<div class="races">${R.slice(0,6).map(r=>{const gap=Math.max(0,r.top-r.mine);return `<a href="#${esc(r.tid)}" class="race${gap?'':' lead'}"><span class="dd">${dday(r.closes_at)}</span><span><b>${esc(r.name)}</b><small>${esc(r.title)} ${esc(r.ch)}</small></span><em>${gap?`1위까지 ${gap}표`:'지금 1위'}${r.voted?'':', 아직 내 표 없음'}</em></a>`}).join('')}</div>`)}
 async function loadNews(names){const box=$('#igNews');if(!box)return;let works=[];try{works=((await rpc('av_room',{nick:PROF.nickname}))||[]).slice(0,8).map(w=>({media:w.media,id:w.tmdb_id,title:w.title}))}catch(e){}
  const region=(PRIV&&/^[A-Z]{2}$/.test(PRIV.region_self||'')&&PRIV.region_self!=='ZZ')?PRIV.region_self:'KR';let F=null;
  try{const r=await fetch(SB_URL+'/functions/v1/fanfeed',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names,works,region})});F=await r.json();if(!r.ok||F.error)throw 0}catch(e){box.innerHTML=igEmpty('소식을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.');return}

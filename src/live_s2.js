@@ -74,8 +74,8 @@ function meDirHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const 
  <li><a href="#pm"><b>촉 안목</b><span>${eye.n?`${+eye.n}개 중 ${+eye.hits}개 적중`:'정산된 촉이 아직 없어요'}</span><em>${eye.n?`${+eye.rate}%${eye.rank?`, ${+eye.rank}위`:''}`:''}</em></a></li></ul></section>`}
 function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const as=(x.manager&&x.manager.actors)||[];
  const tot=as.reduce((a,b)=>a+(+b.races||0),0),lead=as.reduce((a,b)=>a+(+b.leading||0),0);
- return `<section class="me-c"><header><h3>내 배우 로스터</h3><small>팬이 된 배우가 지금 어느 판에 올라 있는지 모아 봐요</small></header>
- ${as.length?`<div class="me-sum"><div><b>${as.length}</b><span>내 배우</span></div><div><b>${tot}</b><span>후보로 오른 배역</span></div><div><b>${lead}</b><span>지금 1위</span></div></div>
+ return `<section class="me-c"><header><h3>최애 배우 로스터</h3><small>팬이 된 배우가 지금 어느 판에 올라 있는지 모아 봐요</small></header>
+ ${as.length?`<div class="me-sum"><div><b>${as.length}</b><span>최애 배우</span></div><div><b>${tot}</b><span>후보로 오른 배역</span></div><div><b>${lead}</b><span>지금 1위</span></div></div>
  <ul class="me-ros">${as.map(a=>{const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),b=a.best;return `<li><a class="nm" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span><b>${esc(nm)}</b><small>${a.rank?`화력 ${+a.rank}위`:'화력 순위 밖'}, 후보 ${+a.races}곳${+a.leading?`, 1위 ${+a.leading}곳`:''}</small></span></a>
   ${b?`<button class="b sm" data-act="s1go" data-tid="${esc(b.tid)}" data-rid="${+b.rid}" data-from="roster">《${esc(b.title)}》 ${esc(String(b.ch||'').replace(/\s*\(.*\)$/,''))} 역</button>`:'<small class="me-e">지금 후보로 오른 판이 없어요</small>'}</li>`}).join('')}</ul>`
  :`<p class="me-e">아직 팬인 배우가 없어요. 배우 페이지에서 팬 되기를 눌러 보세요</p><a class="b" href="#actors">배우 둘러보기</a>`}</section>`}
@@ -84,7 +84,7 @@ function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const 
  /* 기존 블록 분류: 내 취향과 내 팀은 감독, 나머지는 기록 */
  meClassify(pg);new MutationObserver(()=>meClassify(pg)).observe(pg,{childList:true});
  const box=document.createElement('div');box.id='meId';
- box.innerHTML=`<nav class="me-sw" role="tablist" aria-label="나의 두 얼굴"><button role="tab" data-act="metab" data-t="dir"><b>캐스팅 감독</b><small>안목과 적중</small></button><button role="tab" data-act="metab" data-t="mgr"><b>매니지먼트 대표</b><small>내 배우와 수주</small></button><button role="tab" data-act="metab" data-t="rec"><b>기록</b><small>업적과 메뉴</small></button></nav>
+ box.innerHTML=`<nav class="me-sw" role="tablist" aria-label="나의 두 얼굴"><button role="tab" data-act="metab" data-t="dir"><b>캐스팅 감독</b><small>안목과 적중</small></button><button role="tab" data-act="metab" data-t="mgr"><b>매니지먼트 대표</b><small>최애 배우와 수주</small></button><button role="tab" data-act="metab" data-t="rec"><b>기록</b><small>업적과 메뉴</small></button></nav>
  <div id="meDir" data-mt="dir"></div><div id="meMgr" data-mt="mgr"></div>`;
  top.after(box);meApply();meIdLoad(true).then(x=>{const a=$('#meDir'),b=$('#meMgr');if(a)a.innerHTML=meDirHTML(x);if(b)b.innerHTML=meMgrHTML(x)});
  const a=$('#meDir'),b=$('#meMgr');if(a)a.innerHTML=meDirHTML(MEID);if(b)b.innerHTML=meMgrHTML(MEID)}catch(e){console.error(e)}}})();
@@ -109,7 +109,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('DREAMCASTING 광장',72,110);
  const X=72,W=SH_W-144;let y=210;
  const eyebrow=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=78};
- if(kind==='team'){eyebrow('내 드림팀 캐스팅');c.fillStyle='#ffffff';const s=shFit(c,`《${d.title}》`,W,84);y+=s*.55;y=shWrap(c,`《${d.title}》`,X,y,W,s+16,2)+50;
+ if(kind==='team'){eyebrow('내 캐스팅 팀');c.fillStyle='#ffffff';const s=shFit(c,`《${d.title}》`,W,84);y+=s*.55;y=shWrap(c,`《${d.title}》`,X,y,W,s+16,2)+50;
   for(const r of (d.rows||[]).slice(0,6)){c.fillStyle='#8f8f8f';c.font=`600 34px ${SH_F}`;c.fillText(`${r.ch} 역`,X,y);y+=60;c.fillStyle='#ffffff';shFit(c,r.name,W,62);c.fillText(r.name,X,y);y+=92}}
  else if(kind==='season'){eyebrow(`주간 캐스팅 시즌 ${d.no}`);c.fillStyle='#D4FF3A';
   if(d.hits!=null){c.font=`900 200px ${SH_F}`;c.fillText(`${d.hits}`,X,y+150);const w0=c.measureText(`${d.hits}`).width;c.fillStyle='#ffffff';c.font=`800 72px ${SH_F}`;c.fillText(`/ ${d.picked} 적중`,X+w0+24,y+150);y+=240;
@@ -117,36 +117,36 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   else{c.font=`900 160px ${SH_F}`;c.fillText(`${d.picked}`,X,y+130);const w0=c.measureText(`${d.picked}`).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`/ ${d.roles} 배역 골랐어요`,X+w0+24,y+130);y+=210;
    c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 광장 1위와 맞춰 봐요',X,y);y+=90}
   for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#D4FF3A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
- else if(kind==='actor'){eyebrow('내 배우 화력 카드');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
+ else if(kind==='actor'){eyebrow('최애 배우 화력 카드');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
   const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
   st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
   if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${String(d.best.ch||'').replace(/\s*\(.*\)$/,'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬 투표 순위예요. 실제 캐스팅 소식이 아니에요',X,SH_H-250)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 팬 투표 순위',X,SH_H-250)}
  else if(kind==='pm'){eyebrow(`촉, ${d.tag}`);c.fillStyle='#ffffff';c.font=`800 56px ${SH_F}`;y+=6;y=shWrap(c,d.q,X,y,W,74,3)+56;
   [['a',d.pa,'#D4FF3A'],['b',100-d.pa,'#ffffff']].forEach(([k,p,col])=>{c.fillStyle=col;const nm=d[k];shFit(c,nm,W-200,48,800);c.fillText(nm,X,y);
    c.font=`900 54px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-c.measureText(t).width,y);y+=26;c.fillStyle='#242424';c.fillRect(X,y,W,14);c.fillStyle=col;c.fillRect(X,y,Math.max(8,W*p/100),14);y+=80});
   c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율, ${d.n?`${d.n}명 예측`:'첫 예측을 기다려요'}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
   const by=Math.min(y,SH_H-410);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
-  c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요',X,SH_H-230)}
+  c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('드림캐스팅 광장 촉, 맞히면 포인트',X,SH_H-230)}
  else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#D4FF3A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);
   c.fillStyle='#ffffff';shFit(c,d.type,W,104,900);c.fillText(d.type,X,y);y+=118;c.font=`900 104px ${SH_F}`;c.fillText('감독',X,y);y+=90;
   const st=[[d.rate!=null?`${d.rate}%`:'-','적중률'],[`${d.picks}`,'투표'],[d.pct!=null?`${d.pct}%`:'-','안목 상위']];const cw=(W-40)/3;
   st.forEach(([v,l],i)=>{const bx=X+i*(cw+20);c.strokeStyle='#2a2a2a';c.lineWidth=2;c.strokeRect(bx,y,cw,170);c.fillStyle=i?'#ffffff':'#D4FF3A';c.font=`900 72px ${SH_F}`;c.fillText(v,bx+28,y+96);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(l,bx+28,y+144)});y+=230;
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
   for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('팬 투표 결과예요. 실제 캐스팅 소식이 아니에요',X,SH_H-230)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 가상 캐스팅 결산',X,SH_H-230)}
  else if(kind==='vs'){eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y+10,W,74,2)+10;
   c.fillStyle='#a8a8a8';c.font=`700 44px ${SH_F}`;c.fillText('둘 중 누가 어울려?',X,y);y+=110;
   const bx=(nm,top,col,p)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);c.fillStyle='#ffffff';shFit(c,nm,W-(p!=null?260:80),76,900);c.fillText(nm,X+44,top+100);
    if(p!=null){c.fillStyle=col;c.font=`900 80px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+104)}};
   bx(d.a,y,'#D4FF3A',d.pa);c.fillStyle='#D4FF3A';c.font=`900 64px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+218);bx(d.b,y+250,'#FF4F7B',d.pa!=null?100-d.pa:null);y+=440;
   const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';c.fillStyle='#D4FF3A';c.fillRect(X,Math.min(y,SH_H-420),W,110);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,46,800);c.fillText(mt,X+40,Math.min(y,SH_H-420)+70);
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`광장 ${fmt(d.n)}명이 고른 비율이에요. 실제 캐스팅 소식이 아니에요`:'팬 투표예요. 실제 캐스팅 소식이 아니에요',X,SH_H-230)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`광장 ${fmt(d.n)}명이 고른 가상 캐스팅`:'드림캐스팅 광장 가상 캐스팅',X,SH_H-230)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터예요. 실제 캐스팅 소식은 아니에요. 당신의 픽은?`:kind==='team'?`《${d.title}》 내 드림팀 캐스팅이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`내 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ const t=kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:kind==='vs'&&d.tid?`${url}#${d.tid}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
@@ -170,10 +170,10 @@ function shTeamData(t){return {title:t.title,rows:(t.roles||[]).filter(r=>r.mine
 let SN_CUR=null;
 (function(){const f=snRender;snRender=async function(n){await f.apply(this,arguments);try{const box=$('#snView');if(!box)return;const cur=SEASON&&(!n||n===SEASON.no)?SEASON:SEASON_PAST[n];if(!cur)return;SN_CUR=cur;
  const hd=box.querySelector('.ac-hd');if(hd&&+((cur.me||{}).picked)>0)hd.insertAdjacentHTML('beforeend',`<button class="b sm buy sh-btn" data-act="shseason">내 시즌 카드 공유</button>`);
- box.querySelectorAll('.sn-t').forEach((el,i)=>{const t=(cur.topics||[])[i];if(t&&(t.roles||[]).some(r=>r.mine))el.insertAdjacentHTML('beforeend',`<button class="b sm sh-btn" data-act="shteam" data-i="${i}">드림팀 카드</button>`)})}catch(e){console.error(e)}}})();
+ box.querySelectorAll('.sn-t').forEach((el,i)=>{const t=(cur.topics||[])[i];if(t&&(t.roles||[]).some(r=>r.mine))el.insertAdjacentHTML('beforeend',`<button class="b sm sh-btn" data-act="shteam" data-i="${i}">캐스팅 팀 카드</button>`)})}catch(e){console.error(e)}}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shseason"],[data-act="shteam"],[data-act="shactor"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='shseason'&&SN_CUR)shOpen('season',shSeasonData(SN_CUR));
  else if(a==='shteam'&&SN_CUR){const t=(SN_CUR.topics||[])[+b.dataset.i];if(t)shOpen('team',shTeamData(t))}
  else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
 /* 대표 로스터 줄마다 내 배우 카드 */
-(function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="내 배우 카드 만들기">카드</button>`)}})();
+(function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="최애 배우 카드 만들기">카드</button>`)}})();

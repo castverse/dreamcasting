@@ -86,7 +86,7 @@ function ckMineHTML(){if(!USER||!PROF)return `<div class="ck-empty"><b>로그인
  const ps=b=>{const w=b.result==='win',r=b.result==='refund';return `<div class="ck-mr">${`<span class="ck-res ${w?'w':r?'r':'l'}">${w?'적중':r?'환불':'빗나감'}</span>`}<div class="ck-mb"><b>${esc(b.q||(b.title?`《${b.title}》 ${String(b.ch||'').replace(/\s*\(.*\)$/,'')} 역`:''))}</b><span>${esc(ckNm(b.pick))} 쪽 ${+b.stake}P</span></div><span class="num ck-mv ${w?'up':''}">${w?'+'+(+b.payout||0):r?'±0':'0'}</span></div>`};
  return `<section class="ck-stats"><div><b class="num y">${rate!=null?rate+'%':'-'}</b><small>적중률</small></div><div><b class="num">${+M.hit}/${+M.done}</b><small>맞힌 촉</small></div><div><b class="num">+${fmt(+M.won||0)}</b><small>받은 포인트</small></div></section>
  <section class="ck-ms"><h4>진행 중 ${live.length}개</h4>${live.length?live.map(lv).join(''):'<p class="ck-mute">진행 중인 촉이 없어요. 열린 촉에서 골라 보세요</p>'}</section>
- ${past.length?`<section class="ck-ms"><h4>지난 결과</h4>${past.map(ps).join('')}</section>`:''}<p class="ck-foot">지금 맞히면 받는 포인트는 현재 비율로 계산한 예상치예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`}
+ ${past.length?`<section class="ck-ms"><h4>지난 결과</h4>${past.map(ps).join('')}</section>`:''}<p class="ck-foot">지금 비율로 계산한 예상 포인트예요</p>`}
 function ckRankHTML(){const R=CK.rank;if(!R)return '<p class="ck-mute pad">불러오는 중</p>';
  return `<section class="ck-box ck-rank"><div class="ck-bh"><b>이번 주 촉 순위</b><span>${R.me?`나는 ${+R.me.rk}위`:'2개 이상 정산되면 순위에 올라요'}</span></div>
  ${R.top.length?R.top.map(r=>`<div class="ck-rr ${+r.rk===1?'first':''}"><b class="num">${+r.rk}</b><span>${esc(r.nick||'익명')}</span><small>${+r.done}개 중 ${+r.hit}개</small></div>`).join(''):'<p class="ck-mute">이번 주 정산된 촉이 쌓이면 순위가 나와요</p>'}</section>
@@ -147,7 +147,7 @@ hubUrgent=function(){const now=Date.now(),H=36e5,it=[];
  return `<section class="hb-ug"><header><h1>${hi}</h1>${PROF?`<a class="ug-pt" href="#u/${encodeURIComponent(PROF.nickname)}"><b class="num">${fmt(PROF.points)}</b>P</a>`:''}</header>
  ${first?`<a class="ug-hero" href="${first.href}"${first.img?` style="--bg:url('${esc(first.img)}')"`:''}><span class="ug-tag">${esc(first.tag)}</span>${cd(first.at)}<b>${esc(first.t)}</b><small>${esc(first.s)}</small><em>바로 가기</em></a>`
   :`<a class="ug-hero" href="#cast"><span class="ug-tag">오늘의 캐스팅</span><b>급한 마감은 없어요</b><small>여유 있게 배역 하나씩 골라 봐요</small><em>투표하러 가기</em></a>`}
- ${rest.length?`<ul class="ug-list">${rest.map(x=>`<li><a href="${x.href}"><span class="ug-tag">${esc(x.tag)}</span><span class="ug-tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.at?cd(x.at):'<span class="ug-cd n">NEW</span>'}</a></li>`).join('')}</ul>`:''}</section>`};
+ ${rest.length?`<ul class="ug-list">${rest.map(x=>`<li><a href="${x.href}">${x.img?`<span class="ug-po"><img src="${esc(String(x.img).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy"></span>`:''}<span class="ug-tag">${esc(x.tag)}</span><span class="ug-tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.at?cd(x.at):'<span class="ug-cd n">NEW</span>'}</a></li>`).join('')}</ul>`:''}</section>`};
 function hubCkCard(m){const t=ckType(m),pa=ckPa(m);
  const img=t==='yn'?ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'one'):`${ckPh(ckImg(m,'a'),ckLab(m,'a'),'two')}${ckPh(ckImg(m,'b'),ckLab(m,'b'),'two')}`;
  return `<a class="hbck" href="#pm" data-act="hubpm" data-id="${+m.id}"><div class="hbck-im">${img}<span class="hbck-cd" data-cd="${esc(m.closes_at)}"></span></div><small>${esc((PMK[m.kind]||PMK.role).tag)}</small><b>${esc(m.kind==='role'||m.kind==='vs'?ckSub(m)+', '+ckQ(m):ckQ(m))}</b>
@@ -223,7 +223,7 @@ async function rtLoad(pid){if(RTA.data[pid]!==undefined)return;RTA.data[pid]='x'
 function rtJ(n){const c=String(n).charCodeAt(String(n).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는'}
 function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=ckPhoto(a.name,'h632');
  const chips=(AC.mine||[]).length>1?`<div class="ck-chips">${AC.mine.map(x=>`<button class="${+x.id===+a.id?'on':''}" data-act="rtpick" data-id="${+x.id}">${esc(dispName(x.name).replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>`:'';
- const head=`<header class="rt-hd"><small>내 배우</small><h3>${nm}${rtJ(nm)} 어떤 배역을 많이 했을까</h3>${+d.n?`<p>필모 ${+d.n}편의 배역을 16개 유형으로 나눴어요</p>`:''}</header>${chips}`;
+ const head=`<header class="rt-hd"><small>최애 배우</small><h3>${nm}${rtJ(nm)} 어떤 배역을 많이 했을까</h3>${+d.n?`<p>필모 ${+d.n}편의 배역을 16개 유형으로 나눴어요</p>`:''}</header>${chips}`;
  if(d==='x')return head+'<p class="ck-mute pad">불러오는 중</p>';
  if(!+d.n)return head+`<div class="rt-wait">${['WDMA','CLMG','WLPG','CDPA'].map(c=>rtEmb(c,56)).join('')}<b>${d.wait==='none'?'아직 나눌 수 있는 출연작 정보가 부족해요':'배역 유형 분석을 준비하고 있어요'}</b><span>${d.wait==='none'?'출연작 소개가 쌓이면 다시 나눠 볼게요':`곧 ${nm}의 필모를 16개 유형으로 나눠 보여드려요`}</span><a href="#types">배역 유형 둘러보기</a></div>`;
  const by=d.by||{},top=d.top,tn=+(by[top]||0),pct=Math.round(tn/+d.n*100),ax=d.axes||[];
@@ -286,12 +286,12 @@ function islMount(){islKill();const pg=document.querySelector('.pg.actor');if(!p
  const img=pg.querySelector('.ahero img.aph'),src=img?img.src:'',name=(pg.querySelector('.ahero h1')||{}).textContent||'';
  const fb=pg.querySelector('.ahero [data-act="follow"]'),fan=fb&&/그만/.test(fb.textContent);
  const el=document.createElement('div');el.id='isl';el.setAttribute('role','navigation');el.setAttribute('aria-label',name+' 배우 페이지 바로가기');
- el.innerHTML=`<button class="isl-pill" aria-expanded="false">${src?`<img src="${esc(src)}" alt="">`:`<span class="isl-ph">${esc(name[0]||'')}</span>`}<span class="isl-tx"><b>${esc(name)}</b><small class="isl-sec">배우 팬 채널</small></span><span class="isl-dot${fan?' on':''}" aria-hidden="true"></span></button>
+ el.innerHTML=`<button class="isl-pill" aria-expanded="false">${src?`<img src="${esc(src)}" alt="">`:`<span class="isl-ph">${esc(name[0]||'')}</span>`}<span class="isl-tx"><b>${esc(name)}</b><small class="isl-sec">배우 페이지</small></span><span class="isl-dot${fan?' on':''}" aria-hidden="true"></span></button>
  <div class="isl-card" hidden>${src?`<img class="isl-big" src="${esc(src)}" alt="${esc(name)}">`:''}<div class="isl-in"><span class="sub">지금 보는 배우</span><b class="isl-nm">${esc(name)}</b><small class="isl-now"></small>
  <div class="isl-act"><button class="b sm" data-isl="top">맨 위로</button>${fb?`<button class="b sm ${fan?'':'buy'}" data-isl="fan">${fan?'팬이에요':'팬 되기'}</button>`:''}</div></div><div class="isl-go" aria-label="섹션 바로가기"></div></div>`;
  document.body.appendChild(el);
  const pill=el.querySelector('.isl-pill'),card=el.querySelector('.isl-card');
- const set=o=>{ISL.open=o;el.classList.toggle('open',o);card.hidden=!o;pill.setAttribute('aria-expanded',o);if(o){const g=el.querySelector('.isl-go'),cur=(el.querySelector('.isl-sec')||{}).textContent;g.innerHTML=islSecs(pg).map((s,i)=>`<button data-isl="s" data-i="${i}"${s.t===cur?' class="on"':''}>${esc(s.t)}</button>`).join('');el.querySelector('.isl-now').textContent=cur&&cur!=='배우 팬 채널'?'지금 보는 곳: '+cur:'';const on=g.querySelector('.on');if(on)g.scrollLeft=on.offsetLeft-12}};
+ const set=o=>{ISL.open=o;el.classList.toggle('open',o);card.hidden=!o;pill.setAttribute('aria-expanded',o);if(o){const g=el.querySelector('.isl-go'),cur=(el.querySelector('.isl-sec')||{}).textContent;g.innerHTML=islSecs(pg).map((s,i)=>`<button data-isl="s" data-i="${i}"${s.t===cur?' class="on"':''}>${esc(s.t)}</button>`).join('');el.querySelector('.isl-now').textContent=cur&&cur!=='배우 페이지'?'지금 보는 곳: '+cur:'';const on=g.querySelector('.on');if(on)g.scrollLeft=on.offsetLeft-12}};
  pill.addEventListener('click',()=>set(!ISL.open));
  el.addEventListener('click',e=>{const b=e.target.closest('[data-isl]');if(!b)return;const k=b.dataset.isl;
   if(k==='top')scrollTo({top:Math.max(0,pg.offsetTop-10),behavior:'smooth'});
@@ -301,7 +301,7 @@ function islMount(){islKill();const pg=document.querySelector('.pg.actor');if(!p
  ISL.io=new IntersectionObserver(es=>{for(const e of es){ISL.on=!e.isIntersecting&&e.boundingClientRect.top<0;el.classList.toggle('show',ISL.on);if(!ISL.on)set(false);else islSec()}},{threshold:0});
  ISL.io.observe(hero);islSec()}
 function islSec(){const el=$('#isl');if(!el||!ISL.on)return;const pg=document.querySelector('.pg.actor');if(!pg||$('#page').hidden){islKill();return}
- let cur='배우 팬 채널';for(const s of islSecs(pg)){if(s.h.getBoundingClientRect().top<110)cur=s.t;else break}
+ let cur='배우 페이지';for(const s of islSecs(pg)){if(s.h.getBoundingClientRect().top<110)cur=s.t;else break}
  const sm=el.querySelector('.isl-sec');if(sm&&sm.textContent!==cur){sm.textContent=cur;sm.classList.remove('flip');void sm.offsetWidth;sm.classList.add('flip')}}
 addEventListener('scroll',()=>{if($('#isl'))requestAnimationFrame(islSec)},{passive:true});
 document.addEventListener('click',e=>{if(ISL.open&&!e.target.closest('#isl')){const el=$('#isl');if(el){el.classList.remove('open');el.querySelector('.isl-card').hidden=true;ISL.open=false}}});

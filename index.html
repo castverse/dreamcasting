@@ -3394,6 +3394,14 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 #topicView .th.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--hh);z-index:0;background:var(--hb,var(--hp,linear-gradient(135deg,#4A2E5E,#1E2B4A))) center/cover no-repeat;filter:blur(26px) brightness(.45) saturate(.9);transform:scale(1.15);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
 #topicView .th.hero::after{content:"";position:absolute;left:16px;right:16px;top:18px;height:calc(var(--hh) - 36px);z-index:0;background:var(--hp,var(--hb,none)) center/contain no-repeat;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 #topicView .th.hero>*{position:relative;z-index:1}
+/* 내 최애 배우: 늘어나도 한 줄로, 옆으로 넘기는 사진 카드 */
+.ac-rail{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scroll-padding-left:16px}
+.ac-rail::-webkit-scrollbar{display:none}
+.ac-rail>.ac-c{flex:0 0 44%;min-width:0;scroll-snap-align:start}
+.ac-rail>.ac-c:first-child{flex-basis:58%}
+.ac-rail>.ac-c .ac-p{aspect-ratio:3/4!important}
+.ac-rail>.ac-c:first-child .ac-p b{font:400 26px/1.1 'Black Han Sans',sans-serif}
+.ac-rail>.ac-c:not(:first-child) .ac-p b{font-size:16px}
 
 </style>
 </head>
@@ -6436,7 +6444,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs
  if(b.dataset.act==='hubpm'){PM.want=+b.dataset.id;PM.list=null;track&&track('hub_go',{m:{to:'pm'}})}});
 document.addEventListener('click',e=>{const b=e.target.closest('#hub .hb-more,#hub .hb-pt,#hub .hb-line,#hub .hb-faces a');if(b)track&&track('hub_go',{m:{to:b.getAttribute('href')}})});
 
-/* ---------- 배우 탭: 내 팬 배우, 찾기, 화력 순위. 배우마다 "투표할 배역(이미 후보), 추천할 배역(아직 후보 아님)" 수를 보여 주고 바로 그 목록으로 ---------- */
+/* ---------- 배우 탭: 내 최애 배우, 찾기, 화력 순위. 배우마다 "투표할 배역(이미 후보), 추천할 배역(아직 후보 아님)" 수를 보여 주고 바로 그 목록으로 ---------- */
 const AC={fb:null,q:'',res:null,mine:null,loop:{},busy:false};
 async function acLoop(list){const ids=(list||[]).map(x=>+x.id).filter(x=>x&&!(x in AC.loop));if(!ids.length)return;try{Object.assign(AC.loop,await rpc('actor_loop',{pids:ids})||{})}catch(e){}}
 async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;
@@ -6450,7 +6458,7 @@ function acRender(){const box=$('#acHub');if(!box)return;
  box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>배우마다 <b>투표</b>는 이미 후보에 오른 배역, <b>추천</b>은 아직 후보가 아니라 새로 올릴 수 있는 배역 수예요. 숫자를 누르면 그 목록으로 가요</p></div>
  <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 팬 페이지 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
  ${AC.res?`<section class="ac-sec"><h3>찾은 배우</h3><div class="ac-grid">${AC.res.length?AC.res.map(r=>acCard(r)).join(''):'<p class="hb-e">이름이 맞는 배우가 없어요</p>'}</div></section>`:''}
- ${AC.mine&&AC.mine.length?`<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">내가 팬인 배우예요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">배우 팬 페이지에서 팬 채널에 들어가면 여기에 모여요</p></section>':'')}
+ ${AC.mine&&AC.mine.length?`<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">내가 팬이 된 배우예요. 옆으로 넘겨 보세요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid ac-rail">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">배우 페이지에서 팬 되기를 누르면 여기에 모여요</p></section>':'')}
  <section class="ac-sec"><h3>배우 화력 순위</h3><p class="ac-s">팬 수와 받은 표로 매겨요</p><div class="ac-grid">${AC.fb?AC.fb.map((r,i)=>acCard(r,i)).join('')||'<p class="hb-e">후보가 올라오면 화력이 집계돼요</p>':'<p class="hb-e">불러오는 중</p>'}</div></section>`;
  acLoad()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-act="acq"]');if(!f)return;e.preventDefault();const q=($('#acQ').value||'').trim();AC.q=q;if(!q){AC.res=null;acRender();return}
@@ -7593,7 +7601,7 @@ function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=
 function rtPaint(){const box=$('#acHub');if(!box||curView()!=='actors')return;const M=AC.mine||[];const o=box.querySelector('#rtBox');if(!M.length){if(o)o.remove();return}
  if(!RTA.cur||!M.some(x=>+x.id===+RTA.cur))RTA.cur=+M[0].id;const a=M.find(x=>+x.id===+RTA.cur),d=RTA.data[a.id];if(d===undefined)rtLoad(a.id);
  const html=`<section class="ac-sec rt" id="rtBox">${rtHTML(a,d===undefined?'x':d)}</section>`;
- if(o){o.outerHTML=html;return}const mine=[...box.querySelectorAll('.ac-sec')].find(s=>/내 팬 배우/.test((s.querySelector('h3')||{}).textContent||''));
+ if(o){o.outerHTML=html;return}const mine=[...box.querySelectorAll('.ac-sec')].find(s=>/내 최애 배우/.test((s.querySelector('h3')||{}).textContent||''));
  if(mine)mine.insertAdjacentHTML('afterend',html);else{const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',html)}}
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);rtPaint()}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtpick"]');if(!b)return;e.preventDefault();RTA.cur=+b.dataset.id;track&&track('rt_pick',{m:{pid:RTA.cur}});rtPaint()});

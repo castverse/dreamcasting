@@ -53,7 +53,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs
  if(b.dataset.act==='hubpm'){PM.want=+b.dataset.id;PM.list=null;track&&track('hub_go',{m:{to:'pm'}})}});
 document.addEventListener('click',e=>{const b=e.target.closest('#hub .hb-more,#hub .hb-pt,#hub .hb-line,#hub .hb-faces a');if(b)track&&track('hub_go',{m:{to:b.getAttribute('href')}})});
 
-/* ---------- 배우 탭: 내 팬 배우, 찾기, 화력 순위. 배우마다 "투표할 배역(이미 후보), 추천할 배역(아직 후보 아님)" 수를 보여 주고 바로 그 목록으로 ---------- */
+/* ---------- 배우 탭: 내 최애 배우, 찾기, 화력 순위. 배우마다 "투표할 배역(이미 후보), 추천할 배역(아직 후보 아님)" 수를 보여 주고 바로 그 목록으로 ---------- */
 const AC={fb:null,q:'',res:null,mine:null,loop:{},busy:false};
 async function acLoop(list){const ids=(list||[]).map(x=>+x.id).filter(x=>x&&!(x in AC.loop));if(!ids.length)return;try{Object.assign(AC.loop,await rpc('actor_loop',{pids:ids})||{})}catch(e){}}
 async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;
@@ -67,7 +67,7 @@ function acRender(){const box=$('#acHub');if(!box)return;
  box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p>배우마다 <b>투표</b>는 이미 후보에 오른 배역, <b>추천</b>은 아직 후보가 아니라 새로 올릴 수 있는 배역 수예요. 숫자를 누르면 그 목록으로 가요</p></div>
  <form class="ac-q" data-act="acq"><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 팬 페이지 찾기" value="${esc(AC.q)}" aria-label="배우 이름"><button class="b sm">찾기</button></form>
  ${AC.res?`<section class="ac-sec"><h3>찾은 배우</h3><div class="ac-grid">${AC.res.length?AC.res.map(r=>acCard(r)).join(''):'<p class="hb-e">이름이 맞는 배우가 없어요</p>'}</div></section>`:''}
- ${AC.mine&&AC.mine.length?`<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">내가 팬인 배우예요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec"><h3>내 팬 배우</h3><p class="ac-s">배우 팬 페이지에서 팬 채널에 들어가면 여기에 모여요</p></section>':'')}
+ ${AC.mine&&AC.mine.length?`<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">내가 팬이 된 배우예요. 옆으로 넘겨 보세요. 새 배역 후보에 오르면 알려 드려요</p><div class="ac-grid ac-rail">${AC.mine.map(r=>acCard(r)).join('')}</div></section>`:(USER&&PROF&&AC.mine?'<section class="ac-sec ac-mine"><h3>내 최애 배우</h3><p class="ac-s">배우 페이지에서 팬 되기를 누르면 여기에 모여요</p></section>':'')}
  <section class="ac-sec"><h3>배우 화력 순위</h3><p class="ac-s">팬 수와 받은 표로 매겨요</p><div class="ac-grid">${AC.fb?AC.fb.map((r,i)=>acCard(r,i)).join('')||'<p class="hb-e">후보가 올라오면 화력이 집계돼요</p>':'<p class="hb-e">불러오는 중</p>'}</div></section>`;
  acLoad()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('[data-act="acq"]');if(!f)return;e.preventDefault();const q=($('#acQ').value||'').trim();AC.q=q;if(!q){AC.res=null;acRender();return}

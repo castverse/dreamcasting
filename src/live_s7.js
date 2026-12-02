@@ -238,7 +238,7 @@ function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=
 function rtPaint(){const box=$('#acHub');if(!box||curView()!=='actors')return;const M=AC.mine||[];const o=box.querySelector('#rtBox');if(!M.length){if(o)o.remove();return}
  if(!RTA.cur||!M.some(x=>+x.id===+RTA.cur))RTA.cur=+M[0].id;const a=M.find(x=>+x.id===+RTA.cur),d=RTA.data[a.id];if(d===undefined)rtLoad(a.id);
  const html=`<section class="ac-sec rt" id="rtBox">${rtHTML(a,d===undefined?'x':d)}</section>`;
- if(o){o.outerHTML=html;return}const mine=[...box.querySelectorAll('.ac-sec')].find(s=>/내 팬 배우/.test((s.querySelector('h3')||{}).textContent||''));
+ if(o){o.outerHTML=html;return}const mine=[...box.querySelectorAll('.ac-sec')].find(s=>/내 최애 배우/.test((s.querySelector('h3')||{}).textContent||''));
  if(mine)mine.insertAdjacentHTML('afterend',html);else{const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',html)}}
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);rtPaint()}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtpick"]');if(!b)return;e.preventDefault();RTA.cur=+b.dataset.id;track&&track('rt_pick',{m:{pid:RTA.cur}});rtPaint()});

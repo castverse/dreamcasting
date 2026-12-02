@@ -74,3 +74,45 @@
 .hb-cf .cfh-ft a{flex:none;font:800 13px 'Noto Sans KR',sans-serif;color:#0b0b0b;background:#D7FF3A;border-radius:999px;padding:8px 13px;text-decoration:none}
 .hb-cf .hbx-x{top:38px}
 .hb-cf .cfh-os{padding-top:16px}
+
+/* 12/2 상상 CF 4단계: CF 캐스팅 대결(VS 한판 세 번째 모드) */
+body[data-view=cf] .vsseg{display:flex}
+.cfdu{display:none}
+body[data-view=cf] .cfdu{display:block;margin:0 0 24px;border-radius:20px;overflow:hidden;background:#101010;border:1px solid #262626}
+.cfdu .cfd-hd{padding:14px 16px 0}
+.cfdu .cfd-hd h2{margin:0;font:900 22px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.03em;color:#fff}
+.cfdu .cfd-hd p{margin:4px 0 0;color:#9a9a9a;font-size:12.5px}
+.cfdu .cfd-e{padding:20px 16px}
+.cfd{padding:12px 16px 16px}
+.cfd-brief{padding:14px 14px 12px;border-radius:16px;background:#f4f1e8;color:#151515;position:relative}
+.cfd-brief small{font:800 10.5px/1 'Noto Sans KR',sans-serif;letter-spacing:.06em;color:#7a7465}
+.cfd-brief h3{margin:4px 0 2px;font:900 24px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.04em}
+.cfd-brief p{margin:0;font:600 13.5px/1.45 'Noto Sans KR',sans-serif;color:#3a3a3a}
+.cfd-pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.cfd-vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#D7FF3A;color:#0b0b0b;font:900 13px/1 'Noto Sans KR',sans-serif;font-style:normal;box-shadow:0 0 0 4px #101010}
+.cfd-c{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:#fff;cursor:pointer;text-align:center}
+.cfd-ph{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#1c1c1c;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .2s,transform .15s}
+.cfd-c:active .cfd-ph{transform:scale(.97)}
+.cfd-ph img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.cfd-ph em{display:grid;place-items:center;height:100%;font:900 44px 'Noto Sans KR',sans-serif;color:#555;font-style:normal}
+.cfd-c.on .cfd-ph{outline-color:#D7FF3A}
+.cfd-c.res:not(.on) .cfd-ph img{filter:grayscale(.6) brightness(.7)}
+.cfd-pc{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;align-items:center}
+.cfd-pc b{font:900 26px/1 'Noto Sans KR',sans-serif;color:#fff}
+.cfd-c.on .cfd-pc b{color:#D7FF3A}
+.cfd-pc small{margin-top:4px;font-size:11px;font-weight:800;color:#0b0b0b;background:#D7FF3A;border-radius:999px;padding:2px 8px}
+.cfd-nm{font:800 15px/1.25 'Noto Sans KR',sans-serif}
+.cfd-win{margin:4px 0 10px;text-align:center;color:#ddd;font:700 14px 'Noto Sans KR',sans-serif}
+.cfd-rk{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#2a2410,#151515);border:1px solid #4a3e12}
+.cfd-rk h4{margin:0 0 8px;font:800 13px 'Noto Sans KR',sans-serif;color:#FFE08A}
+.cfd-rk ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cfd-rk li{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.cfd-rk li .num:first-child{color:#E9C46A;font-weight:900;width:16px}
+.cfd-rk li a{color:#fff;text-decoration:none;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfd-rk li b{color:#FFE08A}
+.cfd-rk li small{color:#8a8a8a;font-size:11px}
+.cfd-rk0{margin:0 0 12px;color:#8a8a8a;font-size:12.5px;text-align:center}
+.cfd-btn{display:flex;gap:8px}
+.cfd-btn>*{flex:1;text-align:center}
+.cfd-skip{display:block;width:100%;padding:12px;border-radius:14px;border:1px solid #2c2c2c;background:#151515;color:#bbb;font:700 13.5px 'Noto Sans KR',sans-serif;cursor:pointer}
+body[data-view=cf] .desk,body[data-view=cf] #tabs,body[data-view=cf] #shelf{display:none!important}

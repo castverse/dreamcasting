@@ -14,10 +14,18 @@
    const m=Math.min(e,1);c.style.filter=`blur(${bl}px) brightness(${(1-.25*m).toFixed(3)}) saturate(${(1-.3*m).toFixed(2)})`;c.style.transform=`scale(${(1-.06*m).toFixed(3)})`;c.style.opacity=(1-.15*m).toFixed(3)}
   if(best!==cur){if(cur)cur.classList.remove('cur');cur=best;if(cur)cur.classList.add('cur')}}
  const req=()=>{if(on&&!raf)raf=requestAnimationFrame(paint)};
- function tag(){const h=$('#hub');cards.forEach(c=>{if(!h||c.parentNode!==h)clear(c)});cards=h?[...h.children].filter(e=>!e.hidden&&e.offsetHeight>0):[];cards.forEach(c=>c.classList.add('fd'));if(cards[0])document.documentElement.style.scrollPaddingTop=Math.max(0,Math.round(cards[0].getBoundingClientRect().top+scrollY))+'px';req()}
+ /* 높이를 맞춘 카드에서 넘치는 목록 줄은 뒤에서부터 숨기고, 목록이 없으면 그 카드만 내용 높이로 */
+ let fitting=false,mo=null;
+ function fit(){if(!on)return;fitting=true;try{for(const c of cards){c.classList.remove('fd-auto');c.querySelectorAll('[data-fdh]').forEach(x=>x.removeAttribute('data-fdh'));const m=c.querySelector('.fd-more');if(m)m.remove();
+  if(c.scrollHeight<=c.clientHeight+2)continue;const items=[...c.querySelectorAll('li,.hb-pm,.ug-list>li,.hb-lead>li')].filter(x=>!x.closest('.yr-ins'));let n=0;
+  while(c.scrollHeight>c.clientHeight+2&&items.length){const x=items.pop();x.setAttribute('data-fdh','');n++}
+  if(c.scrollHeight>c.clientHeight+2){c.querySelectorAll('[data-fdh]').forEach(x=>x.removeAttribute('data-fdh'));c.classList.add('fd-auto');continue}
+  if(n){const last=[...c.querySelectorAll('li,.hb-pm')].filter(x=>!x.hasAttribute('data-fdh')).pop();const sp=document.createElement('small');sp.className='fd-more';sp.textContent=`${n}개 더 있어요. 눌러서 전체 보기`;const tgt=c.querySelector('.hb-more');if(tgt){sp.style.cursor='pointer';sp.onclick=()=>tgt.click()}else sp.textContent=`${n}개 더 있어요`;
+   if(last&&last.parentNode){last.parentNode.after?last.parentNode.after(sp):0}while(c.scrollHeight>c.clientHeight+2){const v=[...c.querySelectorAll('li,.hb-pm')].filter(x=>!x.hasAttribute('data-fdh')&&!x.closest('.yr-ins')).pop();if(!v)break;v.setAttribute('data-fdh','');n++;sp.textContent=sp.textContent.replace(/^\d+/,n)}}}}finally{fitting=false;if(mo)mo.takeRecords()}}
+ function tag(){const h=$('#hub');cards.forEach(c=>{if(!h||c.parentNode!==h)clear(c)});cards=h?[...h.children].filter(e=>!e.hidden&&e.offsetHeight>0):[];cards.forEach(c=>c.classList.add('fd'));fit();if(cards[0])document.documentElement.style.scrollPaddingTop=Math.max(0,Math.round(cards[0].getBoundingClientRect().top+scrollY))+'px';req()}
  function setOn(v){if(v===on){if(v)tag();return}on=v;document.documentElement.classList.toggle('feed',v);if(!v){document.documentElement.classList.remove('fd-top','fd-end','fd-snap');document.documentElement.style.scrollPaddingTop=''}if(v)tag();else{cards.forEach(c=>{clear(c);c.classList.remove('cur')});cur=null}}
  const f=applyView;applyView=function(){f.apply(this,arguments);setOn(curView()==='hub')};
- const h=$('#hub');if(h)new MutationObserver(()=>{if(on)requestAnimationFrame(tag)}).observe(h,{childList:true});
+ const h=$('#hub');let mq=0;if(h){mo=new MutationObserver(rs=>{if(!on||fitting||mq)return;if(rs.every(r=>r.target.closest&&r.target.closest('[data-cd],.fd-more')))return;mq=requestAnimationFrame(()=>{mq=0;tag()})});mo.observe(h,{childList:true,subtree:true})}
  /* 스냅은 첫 손동작 뒤에 켬: 불러오는 동안 화면이 저절로 튀지 않게 */
  const arm=()=>{if(on)document.documentElement.classList.add('fd-snap')};['touchstart','wheel','keydown','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));
  /* 자석처럼: 살짝 넘겼는데 원래 카드로 돌아오면 그 방향의 다음 카드로 붙임. 아주 약한 손동작(40px 미만)은 그대로 */
@@ -31,5 +39,5 @@
   if(!c||cur!==c||Math.abs(dy)<40||RM.matches)return;const av=innerHeight-(($('#tabbar')||{}).offsetHeight||0);if(c.offsetHeight>av)return;
   const i=cards.indexOf(c),n=cards[i+(dy>0?1:-1)];if(!n)return;auto=true;n.scrollIntoView({block:'center',behavior:'smooth'})}
  addEventListener('scroll',()=>{if(touching)return;clearTimeout(endT);endT=setTimeout(settle,200)},{passive:true});
- addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{fit();req()});
  setOn(curView()==='hub')})();

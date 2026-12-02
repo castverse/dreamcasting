@@ -3375,7 +3375,7 @@ html.yt-open{overflow:hidden}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
-#hub>.fd{scroll-snap-align:center;min-height:min(56vh,480px);display:flex;flex-direction:column;box-sizing:border-box;transform-origin:center;border-radius:22px;transition:box-shadow .3s}
+#hub>.fd{scroll-snap-align:center;height:var(--fh);min-height:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;transform-origin:center;border-radius:22px;transition:box-shadow .3s}
 #hub>.fd>header+*{margin-block:auto}
 #hub>.fd.cur{box-shadow:0 0 0 1px rgba(212,255,58,.35),0 18px 44px rgba(0,0,0,.55)}
 .fd-lens{position:fixed;left:0;right:0;margin:0 auto;max-width:var(--appw);height:9vh;z-index:30;pointer-events:none;display:none;-webkit-backdrop-filter:blur(10px) saturate(.9);backdrop-filter:blur(10px) saturate(.9)}
@@ -3388,7 +3388,6 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 #hub>.fd:first-child{scroll-snap-align:start}
 #hub>.hb-ug.fd{padding:16px 14px;border:1px solid var(--line);background:var(--bg)}
 /* 배너형 카드(연말 결산, 오늘의 질문)는 내용 높이 그대로 */
-#hub>.fd.hb-yr,#hub>.fd.hb-q{min-height:0}
 /* 작품 페이지 맨 위: 포스터를 자르지 않고 통째로 가운데에, 뒤는 같은 그림을 흐리게 깔아 채움 */
 #topicView .th.hero{--hh:min(118vw,560px);position:relative;isolation:isolate;overflow:hidden;min-height:0!important;padding:calc(var(--hh) + 10px) 16px 14px!important;background:var(--bg)!important}
 #topicView .th.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--hh);z-index:0;background:var(--hb,var(--hp,linear-gradient(135deg,#4A2E5E,#1E2B4A))) center/cover no-repeat;filter:blur(26px) brightness(.45) saturate(.9);transform:scale(1.15);-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
@@ -3403,6 +3402,20 @@ html.fd-top .fd-lens.t,html.fd-end .fd-lens.b{opacity:0}
 .ac-rail>.ac-c:first-child .ac-p b{font:400 26px/1.1 'Black Han Sans',sans-serif}
 .ac-rail>.ac-c:not(:first-child) .ac-p b{font-size:16px}
 html.feed .foot{scroll-snap-align:end}
+/* 카드 높이 통일: 화면 높이에서 탭바와 위아래 여백을 뺀 값, 최대 480px. 넘치는 목록은 뒤에서부터 접음 */
+:root{--fh:min(480px,calc(100vh - 190px))}
+@supports (height:100svh){:root{--fh:min(480px,calc(100svh - 190px))}}
+#hub>.fd.fd-auto{height:auto}
+#hub [data-fdh]{display:none!important}
+.fd-more{display:block;margin-top:8px;font-size:12px;color:#9a9a9a}
+/* 연말 결산: 카드 한 장 가득 */
+#hub>.hb-yr.fd{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:22px 20px;margin-bottom:12px}
+#hub>.hb-yr.fd>b{font:400 88px/0.95 Anton,sans-serif;letter-spacing:-.01em}
+#hub>.hb-yr.fd span b{font-size:22px;font-weight:900}#hub>.hb-yr.fd small{font-size:13px}
+.yr-ins{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid rgba(10,10,10,.2);display:flex;flex-direction:column;gap:6px;width:100%;font-size:14px}
+.yr-ins b{font-weight:900}
+#hub>.hb-yr.fd>i{align-self:flex-end;font-size:28px}
+#hub>.hb-yr.fd small{opacity:1;color:rgba(10,10,10,.72)}
 
 </style>
 </head>
@@ -7333,7 +7346,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="yrgo"
  if(a==='yrshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',yrShareData());track('recap_share')}});
 /* 광장: 12월 1일부터 1월 15일까지 결산 배너 */
 function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbYr');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=yrYear();
- box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span><i aria-hidden="true">›</i></a>`)}
+ const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 광장에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dispName(f.name).replace(/\s*\(.*\)$/,''))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
+ box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span>${ins.length?`<ul class="yr-ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();
 /* ---------- 광장: 모든 탭의 대표 콘텐츠(12/1 David). 배역 탭(지금 뜨거운 배역)과 나 탭(내 기록) 추가, 팬덤 대항전 큰 보드는 배우 탭에만 ---------- */
@@ -7689,10 +7703,18 @@ setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page')
    const m=Math.min(e,1);c.style.filter=`blur(${bl}px) brightness(${(1-.25*m).toFixed(3)}) saturate(${(1-.3*m).toFixed(2)})`;c.style.transform=`scale(${(1-.06*m).toFixed(3)})`;c.style.opacity=(1-.15*m).toFixed(3)}
   if(best!==cur){if(cur)cur.classList.remove('cur');cur=best;if(cur)cur.classList.add('cur')}}
  const req=()=>{if(on&&!raf)raf=requestAnimationFrame(paint)};
- function tag(){const h=$('#hub');cards.forEach(c=>{if(!h||c.parentNode!==h)clear(c)});cards=h?[...h.children].filter(e=>!e.hidden&&e.offsetHeight>0):[];cards.forEach(c=>c.classList.add('fd'));if(cards[0])document.documentElement.style.scrollPaddingTop=Math.max(0,Math.round(cards[0].getBoundingClientRect().top+scrollY))+'px';req()}
+ /* 높이를 맞춘 카드에서 넘치는 목록 줄은 뒤에서부터 숨기고, 목록이 없으면 그 카드만 내용 높이로 */
+ let fitting=false,mo=null;
+ function fit(){if(!on)return;fitting=true;try{for(const c of cards){c.classList.remove('fd-auto');c.querySelectorAll('[data-fdh]').forEach(x=>x.removeAttribute('data-fdh'));const m=c.querySelector('.fd-more');if(m)m.remove();
+  if(c.scrollHeight<=c.clientHeight+2)continue;const items=[...c.querySelectorAll('li,.hb-pm,.ug-list>li,.hb-lead>li')].filter(x=>!x.closest('.yr-ins'));let n=0;
+  while(c.scrollHeight>c.clientHeight+2&&items.length){const x=items.pop();x.setAttribute('data-fdh','');n++}
+  if(c.scrollHeight>c.clientHeight+2){c.querySelectorAll('[data-fdh]').forEach(x=>x.removeAttribute('data-fdh'));c.classList.add('fd-auto');continue}
+  if(n){const last=[...c.querySelectorAll('li,.hb-pm')].filter(x=>!x.hasAttribute('data-fdh')).pop();const sp=document.createElement('small');sp.className='fd-more';sp.textContent=`${n}개 더 있어요. 눌러서 전체 보기`;const tgt=c.querySelector('.hb-more');if(tgt){sp.style.cursor='pointer';sp.onclick=()=>tgt.click()}else sp.textContent=`${n}개 더 있어요`;
+   if(last&&last.parentNode){last.parentNode.after?last.parentNode.after(sp):0}while(c.scrollHeight>c.clientHeight+2){const v=[...c.querySelectorAll('li,.hb-pm')].filter(x=>!x.hasAttribute('data-fdh')&&!x.closest('.yr-ins')).pop();if(!v)break;v.setAttribute('data-fdh','');n++;sp.textContent=sp.textContent.replace(/^\d+/,n)}}}}finally{fitting=false;if(mo)mo.takeRecords()}}
+ function tag(){const h=$('#hub');cards.forEach(c=>{if(!h||c.parentNode!==h)clear(c)});cards=h?[...h.children].filter(e=>!e.hidden&&e.offsetHeight>0):[];cards.forEach(c=>c.classList.add('fd'));fit();if(cards[0])document.documentElement.style.scrollPaddingTop=Math.max(0,Math.round(cards[0].getBoundingClientRect().top+scrollY))+'px';req()}
  function setOn(v){if(v===on){if(v)tag();return}on=v;document.documentElement.classList.toggle('feed',v);if(!v){document.documentElement.classList.remove('fd-top','fd-end','fd-snap');document.documentElement.style.scrollPaddingTop=''}if(v)tag();else{cards.forEach(c=>{clear(c);c.classList.remove('cur')});cur=null}}
  const f=applyView;applyView=function(){f.apply(this,arguments);setOn(curView()==='hub')};
- const h=$('#hub');if(h)new MutationObserver(()=>{if(on)requestAnimationFrame(tag)}).observe(h,{childList:true});
+ const h=$('#hub');let mq=0;if(h){mo=new MutationObserver(rs=>{if(!on||fitting||mq)return;if(rs.every(r=>r.target.closest&&r.target.closest('[data-cd],.fd-more')))return;mq=requestAnimationFrame(()=>{mq=0;tag()})});mo.observe(h,{childList:true,subtree:true})}
  /* 스냅은 첫 손동작 뒤에 켬: 불러오는 동안 화면이 저절로 튀지 않게 */
  const arm=()=>{if(on)document.documentElement.classList.add('fd-snap')};['touchstart','wheel','keydown','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));
  /* 자석처럼: 살짝 넘겼는데 원래 카드로 돌아오면 그 방향의 다음 카드로 붙임. 아주 약한 손동작(40px 미만)은 그대로 */
@@ -7706,7 +7728,7 @@ setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page')
   if(!c||cur!==c||Math.abs(dy)<40||RM.matches)return;const av=innerHeight-(($('#tabbar')||{}).offsetHeight||0);if(c.offsetHeight>av)return;
   const i=cards.indexOf(c),n=cards[i+(dy>0?1:-1)];if(!n)return;auto=true;n.scrollIntoView({block:'center',behavior:'smooth'})}
  addEventListener('scroll',()=>{if(touching)return;clearTimeout(endT);endT=setTimeout(settle,200)},{passive:true});
- addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{fit();req()});
  setOn(curView()==='hub')})();
 
 }

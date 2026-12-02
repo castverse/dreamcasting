@@ -218,7 +218,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="yrgo"
  if(a==='yrshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',yrShareData());track('recap_share')}});
 /* 광장: 12월 1일부터 1월 15일까지 결산 배너 */
 function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbYr');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=yrYear();
- box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span><i aria-hidden="true">›</i></a>`)}
+ const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 광장에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dispName(f.name).replace(/\s*\(.*\)$/,''))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
+ box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span>${ins.length?`<ul class="yr-ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();
 /* ---------- 광장: 모든 탭의 대표 콘텐츠(12/1 David). 배역 탭(지금 뜨거운 배역)과 나 탭(내 기록) 추가, 팬덤 대항전 큰 보드는 배우 탭에만 ---------- */

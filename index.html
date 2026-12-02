@@ -3545,6 +3545,10 @@ body[data-view=cf] .desk,body[data-view=cf] #tabs,body[data-view=cf] #shelf{disp
 .cf-sh{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#D7FF3A;font:800 12.5px 'Noto Sans KR',sans-serif;cursor:pointer}
 .cf-sh::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat}
 .cfd-sh{display:flex;margin:0 auto 10px}
+.cfx.cf-flash{box-shadow:0 0 0 2px #D7FF3A;transition:box-shadow .3s}
+/* 배우 탭 검색창(작품 탭과 같은 모양) */
+#as.xsearch{display:none}
+body[data-view=actors] #as.xsearch{display:block}
 
 </style>
 </head>
@@ -7898,7 +7902,10 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
   <p class="cf-fine">팬이 상상으로 고른 광고예요. 실제 광고, 실제 출연과 관계없어요</p></div>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
-async function cfLoad(el,force){const tg=el.dataset.tg;el.dataset.on='1';if(!CF.b[tg]||force){cfPaint(el);try{CF.b[tg]=await rpc('cf_board',{tg,dev:CFD})}catch(e){CF.b[tg]={ok:false}}}cfPaint(el)}
+let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */
+async function cfLoad(el,force){const tg=el.dataset.tg;el.dataset.on='1';if(!CF.b[tg]||force){cfPaint(el);try{CF.b[tg]=await rpc('cf_board',{tg,dev:CFD})}catch(e){CF.b[tg]={ok:false}}}cfPaint(el);
+ if(CFJ===tg){CFJ=null;setTimeout(()=>{const sc=el.closest('.wk')||el.closest('#wkModal');if(sc&&sc.scrollHeight>sc.clientHeight)el.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:el.getBoundingClientRect().top+scrollY-84,behavior:'smooth'});el.classList.add('cf-flash');setTimeout(()=>el.classList.remove('cf-flash'),1600)},350)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cf-jump]');if(a)CFJ=a.dataset.cfJump},true);
 function cfScan(root){(root||document).querySelectorAll('.cfx:not([data-on])').forEach(el=>cfLoad(el))}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.cfx:not([data-on])')||n.querySelector('.cfx:not([data-on])'))){cfScan(n.matches('.cfx')?n.parentNode:n);return}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t)return;const el=t.closest('.cfx');if(!el)return;const tg=el.dataset.tg,k=t.dataset.cf;
@@ -7946,7 +7953,7 @@ async function cfhLoad(){if(CFH.busy||Date.now()-CFH.at<120000)return false;CFH.
   if(ws.length){try{const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({works:ws})});if(r.ok){const d=await r.json();Object.assign(CFH.img,d.k||{})}}catch(e){}}
   CFH.list=out;if(out.length>=2||(HUB.fb||[]).length)CFH.at=Date.now();return true}finally{CFH.busy=false}}
 function cfhImg(p){if(p.kind==='p'){const u=(typeof c2Ph==='function'?c2Ph(p.name):'')||IMG['p:'+p.name]||'';return String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/h632/')}return String(CFH.img[p.tg.slice(2)]||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/')}
-function cfhHref(p){return p.kind==='p'?`#a/${encodeURIComponent(p.name)}~${+p.tg.slice(2)}`:(p.tid?`#${p.tid}`:`#w/${p.tg.slice(2)}`)}
+function cfhHref(p){return p.kind==='p'?`#a/${encodeURIComponent(p.name)}~${+p.tg.slice(2)}`:`#w/${p.tg.slice(2)}`}
 function cfhCard(p){const b=CF.b[p.tg]||{},voted=!!b.mine,tot=b.total||0,ops=(b.opts||[]).slice(0,4),top=(b.opts||[])[0],u=cfhImg(p),cp=(b.copies||[])[0];
  const lead=tot>=10&&top?`<p class="cfh-lead"><span>${p.kind==='p'?'CF 캐스팅 1위':'끝나고 나올 광고 1위'}</span><b>${esc(top.label)}</b><i class="num">${top.pct}%</i></p>`:'';
  const q=p.kind==='p'?`${esc(p.name)}에게 어울리는 광고는?`:`《${esc(p.name)}》 끝나고 나올 광고는?`;
@@ -7955,7 +7962,7 @@ function cfhCard(p){const b=CF.b[p.tg]||{},voted=!!b.mine,tot=b.total||0,ops=(b.
    <div class="cfh-tx"><h3>상상 CF 광고판</h3><p class="cfh-q">${q}</p>${lead}
     ${cp?`<blockquote>${cp.product?`<b>「${esc(cp.product)}」</b>`:''}"${esc(cp.txt)}"<small>${esc(cp.nick||'')}</small></blockquote>`:tot<10?`<p class="cfh-e">${tot?`${fmt(tot)}명이 골랐어요. 카피는 아직 없어요`:'아직 아무도 안 골랐어요. 첫 광고주가 되어 주세요'}</p>`:''}</div></div>
   <div class="cfh-os">${ops.map(o=>`<button class="cf-o${b.mine===o.id?' on':''}${voted?' res':''}" data-cfh="${esc(o.id)}" aria-pressed="${b.mine===o.id}">${voted?`<i style="width:${Math.max(o.pct,2)}%"></i>`:''}<span class="cf-ol">${esc(o.label)}</span>${voted?`<b class="num">${o.pct}%</b>`:''}</button>`).join('')}</div>
-  <footer class="cfh-ft"><small>광고 아님, 팬이 고른 상상 광고예요</small><a href="${esc(cfhHref(p))}" data-cfh-go="1">${voted?'카피 쓰러 가기':'보기 더 보고 고르기'}</a></footer></section>`}
+  <footer class="cfh-ft"><small>광고 아님, 팬이 고른 상상 광고예요</small><a href="${esc(cfhHref(p))}" data-cfh-go="1" data-cf-jump="${esc(p.tg)}">${voted?'카피 쓰러 가기':'보기 더 보고 고르기'}</a></footer></section>`}
 function cfhPaint(){const box=$('#hub');if(!box||curView()!=='hub')return;box.querySelectorAll(':scope > .hb-cf').forEach(e=>e.remove());if(!CFH.list.length)return;
  const kids=()=>[...box.children].filter(e=>!e.matches('.hbx-bar,.hb-cf,script,style'));
  CFH.list.slice(0,2).forEach((p,i)=>{const ks=kids(),at=(i+1)*5;if(ks.length<at&&i>0)return;const ref=ks[Math.min(at,ks.length)-1];
@@ -7995,7 +8002,7 @@ function cfdHTML(){const d=CFDU.cur;
   <div class="cfd-brief"><small>광고주 브리프 ${CFDU.n+1}</small><h3>${esc(d.cat_label)} 광고</h3><p>${esc(cfdBrief(d))}</p></div>
   <div class="cfd-pair">${cfdCard('a',d.a,d,r)}<i class="cfd-vs" aria-hidden="true">VS</i>${cfdCard('b',d.b,d,r)}</div>
   ${r?`<p class="cfd-win">${win}</p>${rank}
-   <div class="cfd-btn"><a class="b sm" href="#a/${encodeURIComponent((r.pick===d.a.id?d.a:d.b).name)}~${+r.pick}">${esc(cfdNm((r.pick===d.a.id?d.a:d.b).name))} 상상 CF 보기</a><button class="b sm buy" data-cfd="next">다음 광고</button></div>`
+   <div class="cfd-btn"><a class="b sm" data-cf-jump="p:${+r.pick}" href="#a/${encodeURIComponent((r.pick===d.a.id?d.a:d.b).name)}~${+r.pick}">${esc(cfdNm((r.pick===d.a.id?d.a:d.b).name))} 상상 CF 보기</a><button class="b sm buy" data-cfd="next">다음 광고</button></div>`
    :`<button class="cfd-skip" data-cfd="next">둘 다 아니에요, 다음 광고</button>`}
   <p class="cf-fine">팬이 상상으로 고르는 놀이예요. 실제 광고 모델 선정과 관계없고, 공식 투표에 들어가지 않아요</p></article>`}
 function cfdPaint(){const box=$('#cfDuel');if(box)box.innerHTML=cfdHTML()}
@@ -8073,6 +8080,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cf="share"
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cfd-share]');if(!t)return;e.preventDefault();const d=CFDU.cur,r=CFDU.res;if(!d||!r)return;
  const a=cfdNm(d.a.name),b=cfdNm(d.b.name),top=(r.rank||[])[0];
  shOpen('cfd',{cat:d.cat_label,brief:cfdBrief(d),a,b,pa:r.a_pct,n:r.n,my:r.pick===d.a.id?a:b,top:top?`${cfdNm(top.name)} ${top.pct}%`:null,hash:'#cf'});track('cf_share',{m:{cat:d.cat,duel:1}})});
+
+/* ================= 12/2 화면 정리 묶음 =================
+   배우 탭 검색창: 작품 탭과 같은 자리(맨 위 머리 영역), 같은 모양. 치는 대로 찾고, 결과는 탭 맨 위에 */
+(function(){const ah=$('#acHub');if(!ah||$('#as'))return;
+ ah.insertAdjacentHTML('beforebegin',`<form class="gsearch xsearch" id="as" data-act="acq" role="search"><label><span style="position:absolute;left:-9999px">배우 이름으로 찾기</span><input type="search" id="acQ" maxlength="20" placeholder="배우 이름으로 찾기" autocomplete="off"></label></form>`);
+ let t=0;$('#acQ').addEventListener('input',e=>{clearTimeout(t);const v=e.target.value.trim();if(v.length===1)return;t=setTimeout(()=>{const f=$('#as');f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))},350)})})();
+(function(){const f=acRender;acRender=function(){const r=f.apply(this,arguments);const box=$('#acHub');if(!box)return r;
+ box.querySelectorAll('form.ac-q').forEach(x=>x.remove());
+ const res=[...box.querySelectorAll(':scope > .ac-sec')].find(s=>{const h=s.querySelector('h3');return h&&h.textContent==='찾은 배우'});if(res&&box.firstElementChild!==res)box.insertBefore(res,box.firstElementChild);
+ const i=$('#acQ');if(i&&document.activeElement!==i&&i.value!==AC.q)i.value=AC.q||'';return r}})();
 
 }
 </script>

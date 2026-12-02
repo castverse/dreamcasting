@@ -34,7 +34,10 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
   <p class="cf-fine">팬이 상상으로 고른 광고예요. 실제 광고, 실제 출연과 관계없어요</p></div>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
-async function cfLoad(el,force){const tg=el.dataset.tg;el.dataset.on='1';if(!CF.b[tg]||force){cfPaint(el);try{CF.b[tg]=await rpc('cf_board',{tg,dev:CFD})}catch(e){CF.b[tg]={ok:false}}}cfPaint(el)}
+let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */
+async function cfLoad(el,force){const tg=el.dataset.tg;el.dataset.on='1';if(!CF.b[tg]||force){cfPaint(el);try{CF.b[tg]=await rpc('cf_board',{tg,dev:CFD})}catch(e){CF.b[tg]={ok:false}}}cfPaint(el);
+ if(CFJ===tg){CFJ=null;setTimeout(()=>{const sc=el.closest('.wk')||el.closest('#wkModal');if(sc&&sc.scrollHeight>sc.clientHeight)el.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:el.getBoundingClientRect().top+scrollY-84,behavior:'smooth'});el.classList.add('cf-flash');setTimeout(()=>el.classList.remove('cf-flash'),1600)},350)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cf-jump]');if(a)CFJ=a.dataset.cfJump},true);
 function cfScan(root){(root||document).querySelectorAll('.cfx:not([data-on])').forEach(el=>cfLoad(el))}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.cfx:not([data-on])')||n.querySelector('.cfx:not([data-on])'))){cfScan(n.matches('.cfx')?n.parentNode:n);return}}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-cf]');if(!t)return;const el=t.closest('.cfx');if(!el)return;const tg=el.dataset.tg,k=t.dataset.cf;

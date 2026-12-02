@@ -27,7 +27,7 @@ function cfdHTML(){const d=CFDU.cur;
   <div class="cfd-brief"><small>광고주 브리프 ${CFDU.n+1}</small><h3>${esc(d.cat_label)} 광고</h3><p>${esc(cfdBrief(d))}</p></div>
   <div class="cfd-pair">${cfdCard('a',d.a,d,r)}<i class="cfd-vs" aria-hidden="true">VS</i>${cfdCard('b',d.b,d,r)}</div>
   ${r?`<p class="cfd-win">${win}</p>${rank}
-   <div class="cfd-btn"><a class="b sm" href="#a/${encodeURIComponent((r.pick===d.a.id?d.a:d.b).name)}~${+r.pick}">${esc(cfdNm((r.pick===d.a.id?d.a:d.b).name))} 상상 CF 보기</a><button class="b sm buy" data-cfd="next">다음 광고</button></div>`
+   <div class="cfd-btn"><a class="b sm" data-cf-jump="p:${+r.pick}" href="#a/${encodeURIComponent((r.pick===d.a.id?d.a:d.b).name)}~${+r.pick}">${esc(cfdNm((r.pick===d.a.id?d.a:d.b).name))} 상상 CF 보기</a><button class="b sm buy" data-cfd="next">다음 광고</button></div>`
    :`<button class="cfd-skip" data-cfd="next">둘 다 아니에요, 다음 광고</button>`}
   <p class="cf-fine">팬이 상상으로 고르는 놀이예요. 실제 광고 모델 선정과 관계없고, 공식 투표에 들어가지 않아요</p></article>`}
 function cfdPaint(){const box=$('#cfDuel');if(box)box.innerHTML=cfdHTML()}

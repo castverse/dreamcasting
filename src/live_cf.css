@@ -116,3 +116,7 @@ body[data-view=cf] .cfdu{display:block;margin:0 0 24px;border-radius:20px;overfl
 .cfd-btn>*{flex:1;text-align:center}
 .cfd-skip{display:block;width:100%;padding:12px;border-radius:14px;border:1px solid #2c2c2c;background:#151515;color:#bbb;font:700 13.5px 'Noto Sans KR',sans-serif;cursor:pointer}
 body[data-view=cf] .desk,body[data-view=cf] #tabs,body[data-view=cf] #shelf{display:none!important}
+/* 공유 버튼 */
+.cf-sh{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 12px;border-radius:999px;border:1px solid #3a3a3a;background:#161616;color:#D7FF3A;font:800 12.5px 'Noto Sans KR',sans-serif;cursor:pointer}
+.cf-sh::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 8l5-5 5 5M5 14v5h14v-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.cfd-sh{display:flex;margin:0 auto 10px}

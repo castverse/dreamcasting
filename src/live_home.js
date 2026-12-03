@@ -24,7 +24,7 @@ function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTx
  const rc=c.blurb&&c.blurb.recent?`최근작 《${c.blurb.recent.t}》`:'';if(rc)parts.push(rc);return parts.join(', ')}
 async function hcLoadQuote(tid){if(tid in HCQ)return;HCQ[tid]=null;try{const {data}=await sb.from('v_thread').select('body,up').eq('topic_id',tid).order('up',{ascending:false}).limit(1);const q=data&&data[0];if(q&&q.up>0){HCQ[tid]=q;const t=curTopic();if(t&&t.id===tid){const d=$('#hcDock');if(d)d.innerHTML=hcQuote(t)}}}catch(e){}}
 function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc(t.id)}"><span class="lb">공감 1위</span><p>${esc(q.body)}</p><b class="hrt">♥ ${q.up}</b></a>`:''}
-function renderDeckC(box,t,r){const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
+function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 불러오는 중이에요</p>';return}r.cands=r.cands||[];const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
  if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=Math.max(0,cs.findIndex(c=>c.id===picked))}
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dispName(c.name).replace(/\s*\(.*\)$/,''),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
@@ -73,7 +73,7 @@ document.addEventListener('pointerup',()=>{const h=$('#hcHex');if(h)setTimeout((
    3) 내 픽과 광장 결과를 비교해 캐스팅 성향 평가(hcType)
    4) 원작 배우와 내 픽 사이 연결고리: 함께 출연한 작품, 나이 차이(cast_links). 소속사는 데이터가 생기면 추가 */
 var HCL={};
-function hcRoleStat(r){const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
+function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
  if(!mine)return null;const rank=1+r.cands.filter(c=>(c.votes||0)>(mine.votes||0)).length;
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}
 /* 성향 평가: 1위와 겹친 비율, 내 픽 평균 득표율, 원작과의 연결고리와 나이 차이로 유형과 한 줄 평을 정함 */

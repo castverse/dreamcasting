@@ -208,7 +208,7 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
     <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
     :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
     <p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>
-   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button>${yrNav(true,'')}</div>`}
+   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button><nav class="yr-out"><a href="#">광장으로</a><a href="#vs">VS 한판 하기</a><a href="#u/me">내 기록</a></nav>${yrNav(true,'')}</div>`}
  box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
 function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
  return{year:d.year,nick:me.nick||'',type:ty.t,rate:me.rate,picks:+me.picks||0,pct:me.pct,fast:me.fast?`${shNm(me.fast.ch)} 역, ${shNm(me.fast.name)}`:'',fav:me.fav?shNm(me.fav.name):'',top:a?shNm(a.name):''}}

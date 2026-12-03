@@ -30,7 +30,8 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
   ${award}<div class="cf-os">${ops}</div>
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
   ${form}${cards||(form?'':`<p class="cf-empty">첫 광고주가 되어 주세요</p>`)}
-  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}</div>`}
+  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}
+  ${kind==='p'?`<a class="cf-golink" href="#cf">광고 모델 1:1 대결 하러 가기</a>`:''}</div>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
 let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */

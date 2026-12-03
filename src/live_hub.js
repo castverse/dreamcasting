@@ -142,7 +142,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk
 /* 12/3 광장 랭킹 카드 시안 B: 일주일 순위 레이스(배우 화력 상위 5명의 7일 순위, fire_race) */
 let RACE=null,RACE_AT=0;
 function raceY(r){return r&&r<=5?18+(r-1)*40:204}
-function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Date.now()-RACE_AT>6e5){RACE_AT=Date.now();rpc('fire_race',{days:7,n:5}).then(r=>{RACE=r;const el=$('#hbRace');if(el)el.innerHTML=raceHTML()}).catch(()=>{})}return '<p class="hb-e">순위를 불러오는 중이에요</p>'}
+function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Date.now()-RACE_AT>6e5){RACE_AT=Date.now();rpc('fire_race',{days:7,n:5}).then(r=>{RACE=r;document.querySelectorAll('.hb-race').forEach(el=>el.innerHTML=raceHTML())}).catch(()=>{})}return '<p class="hb-e">순위를 불러오는 중이에요</p>'}
  const n=d.days.length,X=i=>8+i*(244/(n-1));const rows=d.rows.map(r=>{const rk=r.ranks.map(x=>x==null?99:+x);return {...r,rk,up:rk[0]-rk[n-1]}});
  const top=rows.slice().sort((a,b)=>b.up-a.up)[0],hot=top&&top.up>0?top.pid:null;const grey=['#9a9a9a','#7a7a7a','#5e5e5e','#474747','#3a3a3a'];
  const lines=rows.map((r,i)=>{const pts=r.rk.map((x,j)=>`${X(j).toFixed(1)},${raceY(x)}`).join(' ');const on=r.pid===hot;return `<polyline points="${pts}" fill="none" stroke="${on?'#D4FF3A':grey[i]}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round"/>`+(on?r.rk.map((x,j)=>`<circle cx="${X(j).toFixed(1)}" cy="${raceY(x)}" r="3.2" fill="#D4FF3A"/>`).join(''):'')});
@@ -153,3 +153,21 @@ function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Da
  return `<div class="rc-chart"><svg viewBox="0 0 260 222" preserveAspectRatio="none" aria-hidden="true">${[1,2,3,4,5].map(r=>`<line x1="0" x2="260" y1="${raceY(r)}" y2="${raceY(r)}" stroke="#1f1f1f"/>`).join('')}<line x1="0" x2="260" y1="204" y2="204" stroke="#1f1f1f" stroke-dasharray="3 4"/>${ord.map(r=>lines[rows.indexOf(r)]).join('')}</svg>${caps}<span class="rc-out">6위 밖</span></div>
  <div class="rc-days">${d.days.map((x,i)=>`<span>${i===n-1?'오늘':x.slice(3).replace(/^0/,'')+'일'}</span>`).join('')}</div>
  <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dispName(hot1.name).replace(/\s*\(.*\)$/,''))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}
+/* 12/3 이탈 점검: 작품 페이지에서 이 작품의 촉, 상상 CF, 비슷한 판으로 */
+(function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tpMore()}catch(e){}}})();
+function tpMore(){const t=typeof topic==='function'&&topic();const th=document.querySelector('#topicView .th');if(!t||!th)return;
+ const old=document.getElementById('tpMore');if(old)old.remove();
+ const pm=((PM&&PM.list)||[]).filter(m=>m.topic_id===t.id&&m.status!=='settled');
+ const sim=(TOPICS||[]).filter(x=>x.id!==t.id&&!x.closed&&((t.src_medium&&x.src_medium===t.src_medium)||(x.cat===t.cat))).slice(0,3);
+ const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
+ L.push(`<a href="#w/${encodeURIComponent(t.id)}" data-cf-jump="w:${esc(t.id)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`);
+ sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
+ th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);
+
+/* 12/3 외딴 화면 정리: 배우 탭 맨 위에 순위 레이스와 랭킹 전체, 작품 탭 끝에 작품 제안판 */
+function acRaceMount(){const hub=document.getElementById('acHub');if(!hub||curView()!=='actors'||document.getElementById('acRace'))return;
+ hub.insertAdjacentHTML('afterbegin',`<section id="acRace" class="hb-sec hb-rk ac-race"><header><div><h3>배우 화력 순위 레이스</h3><p>일주일 동안 누가 오르고 내렸나</p></div><a class="hb-more" href="#rank">랭킹 전체<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></header><div class="hb-race">${raceHTML()}</div></section>`)}
+function exPropsMount(){if(curView()!=='explore'||document.getElementById('exProps'))return;const gs=document.querySelectorAll('.c2g'),g=gs[gs.length-1];if(!g||!g.offsetParent)return;
+ g.insertAdjacentHTML('afterend',`<a id="exProps" class="ex-props" href="#props"><b>보고 싶은 작품이 없나요?</b><span>작품 제안판에 올리면 표가 모인 작품부터 판이 열려요</span></a>`)}
+setInterval(()=>{if(document.hidden)return;try{acRaceMount();exPropsMount()}catch(e){}},700);

@@ -63,6 +63,7 @@ function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.m
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
+ ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
  ${done?`<section class="ck-box ck-ok"><b>${esc(ckLab(m,m.my))} 쪽에 ${+m.stake}P 예측 완료</b><span>${esc(m.res||K.res)}되면 알림과 포인트로 알려드려요</span><button class="ck-go sec" data-act="pmshare">친구에게 이 촉 물어보기</button><button class="ck-go" data-act="ckback">다른 촉 보기</button></section>`:
@@ -308,3 +309,9 @@ document.addEventListener('click',e=>{if(ISL.open&&!e.target.closest('#isl')){co
 (function(){const f=renderActor;renderActor=async function(){await f.apply(this,arguments);try{islMount()}catch(e){console.error(e)}}})();
 (function(){const f=showPage;showPage=function(){islKill();return f.apply(this,arguments)}})();
 setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page').hidden))islKill()},800);
+
+/* 12/3 이탈 점검: 촉 상세에서 관련 배우, 작품 페이지로 바로 */
+function ckRelHTML(m){const t=ckType(m),L=[];const ppl=t==='duel'?[m.a&&m.a.name,m.b&&m.b.name]:[ckPerson(m)];
+ ppl.filter(Boolean).forEach(n=>{const nm=ckNm(n);L.push(`<a href="#a/${encodeURIComponent(n)}">${esc(nm)} 배우 페이지</a>`)});
+ if(m.topic_id)L.push(`<a href="#${esc(m.topic_id)}">${m.kind==='role'||m.kind==='vs'?'이 배역 판':'관련 판'}</a>`);
+ return L.length?`<nav class="ck-rel" aria-label="관련 페이지">${L.join('')}</nav>`:''}

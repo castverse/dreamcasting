@@ -136,3 +136,22 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .hb-race .rc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .hb-race .rc-tags span{font-size:12px;font-weight:800;background:#1c1c1c;border-radius:999px;padding:6px 10px}
 .hb-race .rc-tags span.on{background:var(--hi);color:#0A0A0A}
+/* 촉 상세: 관련 페이지 바로 가기 */
+.ck-rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.ck-rel a{font-size:12.5px;font-weight:800;color:#fff;background:#1c1c1c;border-radius:999px;padding:8px 12px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ck-rel a::after{content:' ›';color:var(--hi)}
+/* VS 결과 뒤 버튼 세 개 */
+.vsf-bar.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.vsf-bar.three .hb{justify-content:center;text-decoration:none;font-size:14px}
+/* 작품 페이지: 이어진 곳 가로 줄 */
+.tp-more{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}
+.tp-more::-webkit-scrollbar{display:none}
+.tp-more a{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:#161616;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:#fff;min-width:96px}
+.tp-more a b{font-size:13px;font-weight:900}.tp-more a span{font-size:11px;color:#a8a8a8}
+.tp-more a:first-child b{color:var(--hi)}
+.cf-golink{display:block;margin-top:12px;text-align:center;font-size:13px;font-weight:800;color:var(--hi);text-decoration:none;padding:10px;border-radius:12px;background:rgba(212,255,58,.08)}
+.yr-out{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.yr-out a{font-size:13px;font-weight:800;color:#fff;background:#1c1c1c;border-radius:999px;padding:8px 14px;text-decoration:none}
+.ac-race{margin:0 0 18px}
+.ex-props{display:flex;flex-direction:column;gap:4px;margin:18px 16px 8px;padding:16px;border-radius:18px;background:#141414;box-shadow:inset 0 0 0 1px rgba(212,255,58,.25);text-decoration:none;color:#fff}
+.ex-props b{font-size:15px;font-weight:900}.ex-props span{font-size:12.5px;color:#bdbdbd}

@@ -8,7 +8,7 @@ function snLeft(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return '마감';
 function snPoster(t){return t.poster?(String(t.poster).startsWith('http')?t.poster:'https://image.tmdb.org/t/p/w342'+t.poster):''}
 function snFirstOpen(s){for(const t of (s.topics||[]))for(const r of t.roles||[])if(!r.mine)return {tid:t.id,rid:r.id};return null}
 function snCard(s){if(!s||!(s.topics||[]).length)return '';const me=s.me||{},open=s.phase==='open',rl=+me.roles||0,pk=+me.picked||0,pct=rl?Math.round(pk/rl*100):0;
- const posters=`<div class="sn-pt">${s.topics.map(t=>{const u=snPoster(t),n=(t.roles||[]).length,m=(t.roles||[]).filter(r=>r.mine).length;
+ const posters=`<div class="sn-pt">${s.topics.map(t=>{const u=snPoster(t)||(typeof c2GenPoster==='function'?c2GenPoster(TOPICS.find(x=>x.id===t.id)||t):''),n=(t.roles||[]).length,m=(t.roles||[]).filter(r=>r.mine).length;
   return `<a href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${open?(m>=n?'다 골랐어요':`${m}/${n} 배역`):`${n}개 배역`}</small></a>`}).join('')}</div>`;
  if(open){const nx=snFirstOpen(s),prev=s.prev&&s.prev.me&&s.prev.me.picked>0?s.prev:null;
   return `<section class="sn-card" id="hbSeason" aria-label="이번 주 캐스팅 시즌"><header><div><small>주간 캐스팅 시즌</small><h3>시즌 ${+s.no}</h3></div><div class="sn-clock"><small>목요일 밤 12시 마감</small><b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b></div></header>

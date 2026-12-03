@@ -26,7 +26,7 @@ vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>
 /* ---------- 광장(허브) ---------- */
 const HUB={at:0,pm:null,vs:null,fb:null,busy:false};
 const hubOpen=t=>!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=Date.now());
-const hubPoster=t=>(t.work&&t.work.poster)||t.poster||'';
+const hubPoster=t=>(t.work&&t.work.poster)||t.poster||(typeof tPoster==='function'&&tPoster(t))||'';
 async function hubLoad(){if(HUB.busy||Date.now()-HUB.at<60000)return false;HUB.busy=true;
  try{const [pm,fb,vs,dk]=await Promise.all([rpc('pm_feed',{lim:8}).catch(()=>[]),rpc('fan_board',{lim:6}).catch(()=>[]),rpc('vs_pair',{s:SID||'',prefer:null,avoid:[]}).catch(()=>null),rpc('vote_deck',{lim:40}).catch(()=>[])]);HUB.dk=dk||[];
   HUB.pm=pm||[];HUB.fb=fb||[];HUB.vs=vs&&vs.a&&vs.b?vs:null;
@@ -39,7 +39,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
  const days=t=>{const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`};
  const hero=hubUrgent();
  const works=hubSec('hb-works','새로 열린 캐스팅','VS 한판에서 배역마다 한 표씩','#cast','투표하러 가기',
-  `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t);return `<a href="#${esc(t.id)}" class="hb-pt"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
+  `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t)||(typeof c2GenPoster==='function'?c2GenPoster(t):'');return `<a href="#${esc(t.id)}" class="hb-pt pf-card"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
  const v=HUB.vs,vs=hubSec('hb-vs','VS 한판','둘 중 한 명, 내 취향대로','#vs','대결하러 가기',v?`<a class="hb-duel" href="#vs" data-act="hubvs"><span>${vsFace(v.a.name)}<b>${dispHTML(v.a.name)}</b></span><i>VS</i><span>${vsFace(v.b.name)}<b>${dispHTML(v.b.name)}</b></span><small>${esc(v.title||'')}${v.ch?` ${esc(String(v.ch).replace(/\s*\(.*\)$/,''))} 역`:''}</small></a>`:`<p class="hb-e">${HUB.at?'지금 열린 대결이 없어요':'대결을 불러오는 중'}</p>`);
  const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};

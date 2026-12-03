@@ -3597,11 +3597,12 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 #trHelp{width:30px;height:30px;font-size:13px;border-color:#343434;background:rgba(18,18,18,.85);color:#DADADA}
 
 /* 사진과 포스터를 자르지 않기(live_ux.js가 붙이는 클래스). 남는 자리는 같은 사진을 흐리게 */
-.nc-box{isolation:isolate;overflow:hidden}
-.nc-box::before{content:'';position:absolute;inset:-12px;background:var(--nb) center/cover no-repeat;filter:blur(14px) brightness(.55) saturate(.9);z-index:-1;pointer-events:none}
-img.nc-img{object-fit:contain!important;object-position:center!important}
-.nc-bg{isolation:isolate;background-size:0 0!important;overflow:hidden}
-.nc-bg::before,.nc-bg::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+.pf-ext{isolation:isolate;background-size:0 0!important;overflow:hidden}
+.pf-ext::before,.pf-ext::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
+.pf-ext::before{inset:-14px;background:var(--nb) center/cover no-repeat;filter:blur(16px) brightness(.5) saturate(1.1)}
+.pf-ext::after{background:var(--nb) center/contain no-repeat}
+.pf-extbox{isolation:isolate;overflow:hidden}.pf-extbox::before{content:'';position:absolute;inset:-14px;background:var(--nb) center/cover no-repeat;filter:blur(16px) brightness(.5);z-index:-1;pointer-events:none}
+.pf-extbox>img{object-fit:contain!important}
 .nc-bg::before{inset:-12px;background:var(--nb) center/cover no-repeat;filter:blur(14px) brightness(.55)}
 .nc-bg::after{background:var(--nb) center/contain no-repeat}
 /* 이름 옆 사진(목록에서도 3:4로, 자르지 않음) */
@@ -3629,6 +3630,38 @@ img.nc-img{object-fit:contain!important;object-position:center!important}
 .mp-row.fx .mp-s.on .mp-nm{opacity:1}
 .mp-row.fx::after{opacity:0}
 .mp-row::after,.mp-m .lb{pointer-events:none}
+/* ================= 12/2 사진 연출 원칙 반영 (시안: 사진과 포스터 연출) ================= */
+/* 작품 카드: 포스터 2:3 전체, 글자는 포스터 아래 이어 칠한 바탕에 */
+.c2c{aspect-ratio:auto;background:var(--tc,#141414);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background-color .4s}
+.c2c::after{display:none}
+.c2c .ph{position:relative;inset:auto;display:block;aspect-ratio:2/3;background-color:#1A1A1A}
+.c2c .ph::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,0),var(--tc,#141414));pointer-events:none}
+.c2c .cap{position:relative;left:auto;right:auto;bottom:auto;padding:4px 12px 12px}
+.c2c .dd{background:rgba(10,10,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.c2c .dd.hot{background:var(--lime)}
+.c2c .cap .fc i{width:24px;height:32px;border-radius:7px}
+/* 광장 새로 열린 캐스팅 카드 */
+.hb-pt{flex:0 0 132px;border-radius:16px;overflow:hidden;background:var(--tc,#141414);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);gap:2px;padding-bottom:10px}
+.hb-pt .ph{width:100%;border-radius:0;position:relative}
+.hb-pt .ph::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,0),var(--tc,#141414))}
+.hb-pt b,.hb-pt small{padding:0 10px}.hb-pt b{font-size:14px;font-weight:900}
+/* 배우 페이지 머리: 사진 아래색을 페이지 위쪽 바탕으로 이어 칠함 */
+.pg.actor .ahero.c2a::before{background:linear-gradient(180deg,rgba(0,0,0,0) 72%,var(--tc,#0A0A0A) 100%),var(--ab) center top/cover no-repeat}
+.pg.actor .ahero.c2a{background:linear-gradient(180deg,var(--tc,#0A0A0A),#0A0A0A 100%)}
+.pg.actor .ahero.c2a h1{font-family:'Black Han Sans','Noto Sans KR',sans-serif!important;font-weight:400!important;font-size:38px!important;letter-spacing:-.01em}
+/* 아일랜드: 원형 대신 3:4 작은 사진 */
+#isl .isl-pill{border-radius:18px;background:rgba(20,20,20,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#isl .isl-pill img,#isl .isl-ph{width:30px;height:40px;border-radius:8px}
+/* 사람 사진 칸 공통: 1px 안쪽 선 */
+:where([data-pf]){box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+:where(img[data-pf]){box-shadow:none}
+/* 작품 페이지 머리(가로 배경 사진이 있을 때) */
+#topicView .th.hero.bd{--hh:calc(min(100vw,var(--appw,480px)) * .5625);padding:calc(var(--hh) - 64px) 16px 14px 136px!important;min-height:calc(var(--hh) + 104px)!important}
+#topicView .th.hero.bd::before{height:calc(var(--hh) + 40px);background:var(--hb) center 30%/cover no-repeat;filter:none;transform:none;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent)}
+#topicView .th.hero.bd::after{left:16px;right:auto;top:calc(var(--hh) - 100px);width:104px;height:156px;background:var(--hp) center/cover no-repeat;border-radius:12px;filter:none;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14)}
+/* VS 한판: 두 얼굴을 각자 몫(대각선 왼쪽, 오른쪽)의 가운데에, 눈높이와 얼굴 크기를 맞춤 */
+.vsf .fight .l .ph.al{--fx:.3;--fy:.38;--fs:.28}
+.vsf .fight .r .ph.al{--fx:.7;--fy:.38;--fs:.28}
 
 </style>
 </head>
@@ -5981,8 +6014,8 @@ function c2Prog(t){const d=c2Deck(t.id);if(!d||!d.roles.length)return 0;return M
 
 /* ---- 작품 목록 ---- */
 const c2Shelf={};
-function c2Card(t,big){const p=big?((t.work&&(t.work.poster||t.work.backdrop))||shPoster(t)):shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
- return `<a class="c2c${big?' big':''}" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${soon?' hot':''}">${dd}</span>
+function c2Card(t,big){const p=shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
+ return `<a class="c2c pf-card${big?' big':''}" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${soon?' hot':''}">${dd}</span>
  <span class="cap"><small>${esc(verLabel(t.cat)||'')}</small><b>${esc(t.title)}</b>${big&&fc.length?`<span class="fc">${fc.map(c=>`<i style="background-image:url('${esc(hcImg(c.name))}')"></i>`).join('')}</span>`:''}${pr?`<span class="bar"><i style="width:${pr}%"></i></span>`:''}</span></a>`}
 renderShelves=function(){const box=$('#home');if(!box)return;if(!(DECK&&DECK.length)&&!c2Shelf.ld){c2Shelf.ld=1;loadDeck().then(()=>{if(HOMEV)renderShelves()})}const all=(TOPICS||[]).filter(t=>!t.opens_at||new Date(t.opens_at)<=new Date());
  const open=all.filter(t=>isOpen(t)),closed=all.filter(t=>!isOpen(t)).sort((a,b)=>new Date(b.closed_at||b.closes_at)-new Date(a.closed_at||a.closes_at));
@@ -6172,11 +6205,11 @@ async function c2EnsureDeck(){if(!(DECK&&DECK.length))try{await loadDeck()}catch
 /* ---- P3 24: 포스터가 없는 웹소설, 웹툰 원작 판은 직접 만든 글자 카드로 (원작 그림은 쓰지 않음) ---- */
 const C2GP={};
 function c2GenPoster(t){if(!t)return '';if(C2GP[t.id])return C2GP[t.id];let h=0;for(const ch of String(t.id))h=(h*31+ch.charCodeAt(0))>>>0;
- const MH={'웹소설':[212,236],'웹툰':[268,300],'소설':[160,190],'만화':[20,350]},[a,b]=MH[t.src_medium]||[212,236],title=String(t.title||''),w=[];let line='';
+ const MH={'웹소설':[212,236],'웹툰':[268,300],'소설':[160,190],'만화':[20,350]},[a,b]=MH[t.src_medium]||[212,236],title=String(t.title||'').replace(/[『』《》「」"]/g,'').trim(),w=[];let line='';
  for(const x of title.split(/\s+/)){if((line+' '+x).trim().length>6&&line){w.push(line);line=x}else line=(line+' '+x).trim()}if(line)w.push(line);
- const fs=w.length>3?46:56,y0=420-(w.length-1)*fs*.55,med=t.src_medium||'원작',au=String(t.info||'').split(',')[0].replace(/\s*(웹소설|웹툰)$/,'');
+ const fs=w.length>3?50:w.length>2?58:68,y0=420-(w.length-1)*fs*.55,med=t.src_medium||'원작',au=String(t.info||'').split(',')[0].replace(/\s*(웹소설|웹툰)$/,'');
  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${a},45%,22%)"/><stop offset="1" stop-color="hsl(${b},40%,8%)"/></linearGradient><radialGradient id="r" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="hsl(${a},70%,55%)" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><rect width="500" height="750" fill="url(#g)"/><rect width="500" height="750" fill="url(#r)"/><g fill="none" stroke="#D4FF3A" stroke-opacity=".5"><path d="M40 160h420M40 600h420"/></g><text x="40" y="130" font-family="sans-serif" font-size="22" font-weight="800" fill="#D4FF3A" letter-spacing="2">${e(med)} 원작</text><text x="250" y="470" text-anchor="middle" font-family="'Noto Sans KR',sans-serif" font-size="300" font-weight="900" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3">${e(title.replace(/\s/g,'').slice(0,1))}</text><text x="40" y="650" font-family="sans-serif" font-size="22" font-weight="700" fill="#BDBDBD">${e(au)}</text><text x="40" y="690" font-family="sans-serif" font-size="18" font-weight="700" fill="#8A8A8A" letter-spacing="3">DREAM CASTING</text></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 750"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${a},45%,22%)"/><stop offset="1" stop-color="hsl(${b},40%,8%)"/></linearGradient><radialGradient id="r" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="hsl(${a},70%,55%)" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient></defs><rect width="500" height="750" fill="url(#g)"/><rect width="500" height="750" fill="url(#r)"/><g fill="none" stroke="#D4FF3A" stroke-opacity=".5"><path d="M40 160h420M40 600h420"/></g><text x="40" y="130" font-family="sans-serif" font-size="22" font-weight="800" fill="#D4FF3A" letter-spacing="2">${e(t.src_medium?med+' 원작':(t.tag||''))}</text>${w.map((l,i)=>`<text x="40" y="${560-(w.length-1-i)*(fs+8)}" font-family="'Black Han Sans','Noto Sans KR',sans-serif" font-size="${fs}" font-weight="900" fill="#fff" letter-spacing="-1">${e(l)}</text>`).join('')}<text x="40" y="650" font-family="sans-serif" font-size="22" font-weight="700" fill="#BDBDBD">${e(au)}</text><text x="40" y="690" font-family="sans-serif" font-size="18" font-weight="700" fill="#8A8A8A" letter-spacing="3">DREAM CASTING</text></svg>`;
  return C2GP[t.id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')}
 (function(){const f=shPoster;shPoster=function(t){return f(t)||c2GenPoster(t)}})();
 (function(){const f=topicHero;topicHero=function(){f();const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(th&&t&&!tBack(t))th.style.setProperty('--hb',`url("${c2GenPoster(t)}")`)}})();
@@ -6644,7 +6677,7 @@ vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>
 /* ---------- 광장(허브) ---------- */
 const HUB={at:0,pm:null,vs:null,fb:null,busy:false};
 const hubOpen=t=>!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=Date.now());
-const hubPoster=t=>(t.work&&t.work.poster)||t.poster||'';
+const hubPoster=t=>(t.work&&t.work.poster)||t.poster||(typeof tPoster==='function'&&tPoster(t))||'';
 async function hubLoad(){if(HUB.busy||Date.now()-HUB.at<60000)return false;HUB.busy=true;
  try{const [pm,fb,vs,dk]=await Promise.all([rpc('pm_feed',{lim:8}).catch(()=>[]),rpc('fan_board',{lim:6}).catch(()=>[]),rpc('vs_pair',{s:SID||'',prefer:null,avoid:[]}).catch(()=>null),rpc('vote_deck',{lim:40}).catch(()=>[])]);HUB.dk=dk||[];
   HUB.pm=pm||[];HUB.fb=fb||[];HUB.vs=vs&&vs.a&&vs.b?vs:null;
@@ -6657,7 +6690,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
  const days=t=>{const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`};
  const hero=hubUrgent();
  const works=hubSec('hb-works','새로 열린 캐스팅','VS 한판에서 배역마다 한 표씩','#cast','투표하러 가기',
-  `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t);return `<a href="#${esc(t.id)}" class="hb-pt"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
+  `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t)||(typeof c2GenPoster==='function'?c2GenPoster(t):'');return `<a href="#${esc(t.id)}" class="hb-pt pf-card"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
  const v=HUB.vs,vs=hubSec('hb-vs','VS 한판','둘 중 한 명, 내 취향대로','#vs','대결하러 가기',v?`<a class="hb-duel" href="#vs" data-act="hubvs"><span>${vsFace(v.a.name)}<b>${dispHTML(v.a.name)}</b></span><i>VS</i><span>${vsFace(v.b.name)}<b>${dispHTML(v.b.name)}</b></span><small>${esc(v.title||'')}${v.ch?` ${esc(String(v.ch).replace(/\s*\(.*\)$/,''))} 역`:''}</small></a>`:`<p class="hb-e">${HUB.at?'지금 열린 대결이 없어요':'대결을 불러오는 중'}</p>`);
  const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
@@ -6959,7 +6992,7 @@ function snLeft(iso){const ms=new Date(iso)-Date.now();if(ms<=0)return '마감';
 function snPoster(t){return t.poster?(String(t.poster).startsWith('http')?t.poster:'https://image.tmdb.org/t/p/w342'+t.poster):''}
 function snFirstOpen(s){for(const t of (s.topics||[]))for(const r of t.roles||[])if(!r.mine)return {tid:t.id,rid:r.id};return null}
 function snCard(s){if(!s||!(s.topics||[]).length)return '';const me=s.me||{},open=s.phase==='open',rl=+me.roles||0,pk=+me.picked||0,pct=rl?Math.round(pk/rl*100):0;
- const posters=`<div class="sn-pt">${s.topics.map(t=>{const u=snPoster(t),n=(t.roles||[]).length,m=(t.roles||[]).filter(r=>r.mine).length;
+ const posters=`<div class="sn-pt">${s.topics.map(t=>{const u=snPoster(t)||(typeof c2GenPoster==='function'?c2GenPoster(TOPICS.find(x=>x.id===t.id)||t):''),n=(t.roles||[]).length,m=(t.roles||[]).filter(r=>r.mine).length;
   return `<a href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${open?(m>=n?'다 골랐어요':`${m}/${n} 배역`):`${n}개 배역`}</small></a>`}).join('')}</div>`;
  if(open){const nx=snFirstOpen(s),prev=s.prev&&s.prev.me&&s.prev.me.picked>0?s.prev:null;
   return `<section class="sn-card" id="hbSeason" aria-label="이번 주 캐스팅 시즌"><header><div><small>주간 캐스팅 시즌</small><h3>시즌 ${+s.no}</h3></div><div class="sn-clock"><small>목요일 밤 12시 마감</small><b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b></div></header>
@@ -7605,7 +7638,7 @@ function ckNm(n){return dispName(String(n||'')).replace(/\s*\(.*\)$/,'')}
 function ckPerson(m){if(m.kind==='award')return typeof m.now==='string'?m.now:null;if(m.kind==='pvb'){const x=/^(.+?),/.exec(m.q||'');return x?x[1].trim():null}return null}
 function ckPhoto(n,s){if(!n)return '';const a=AMF[n];return a&&a.p?'https://image.tmdb.org/t/p/'+(s||'w500')+a.p:ckSz(IMG['p:'+n],s)}
 function ckImg(m,k){if(ckType(m)==='duel')return ckPhoto(m[k].name);if(ckType(m)==='work')return ckSz(m[k].img);if(m.a&&m.a.img)return ckSz(m.a.img);return ckPhoto(ckPerson(m))}
-function ckPh(u,label,cls){return u?`<span class="ck-ph ${cls||''}" style="--u:url('${esc(u)}');background-image:url('${esc(u)}')"></span>`:`<span class="ck-ph ck-ini ${cls||''}"><b>${esc(String(label||'').trim().slice(0,1)||'?')}</b></span>`}
+function ckPh(u,label,cls){return u?`<span class="ck-ph ${cls||''}" style="--u:url('${esc(u)}');background-image:url('${esc(u)}')"></span>`:(typeof c2GenPoster==='function'&&label?`<span class="ck-ph ${cls||''}" style="background-image:url('${c2GenPoster({id:'ck:'+label,title:String(label).slice(0,24)})}')"></span>`:`<span class="ck-ph ck-ini ${cls||''}"><b>${esc(String(label||'').trim().slice(0,1)||'?')}</b></span>`)}
 function ckPa(m){const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb;return t?Math.round(sa/t*100):50}
 function ckQ(m){return m.kind==='role'?'광장은 누구를 더 고를까?':m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':String(m.q||'')}
 function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역`:(PMK[m.kind]||PMK.role).tag}
@@ -8169,23 +8202,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cfd-share]
  const res=[...box.querySelectorAll(':scope > .ac-sec')].find(s=>{const h=s.querySelector('h3');return h&&h.textContent==='찾은 배우'});if(res&&box.firstElementChild!==res)box.insertBefore(res,box.firstElementChild);
  const i=$('#acQ');if(i&&document.activeElement!==i&&i.value!==AC.q)i.value=AC.q||'';return r}})();
 
-/* ---------- 배우 사진과 포스터는 자르지 않고 통째로(남는 자리는 같은 사진을 흐리게). VS 한판, 캐스팅 팀 사진은 예외(지금처럼 꽉 채움) ---------- */
-const NC_SKIP='#duel,#cfDuel,.vsx,.hb-duel,.vsf,.team,.tm,.dk-team,.c2team,.isl-pill,.mp-row,canvas';
-const ncPseudo=el=>['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'});
-const ncTmdb=u=>/image\.tmdb\.org\/t\/p\//.test(u||'');
-function ncImg(img){if(img.dataset.nc)return;img.dataset.nc='1';if(img.closest(NC_SKIP))return;if(!ncTmdb(img.currentSrc||img.src))return;
- const p=img.parentElement;if(!p)return;const r=img.getBoundingClientRect();if(r.width&&r.width<40)return;
- if(getComputedStyle(img).objectFit!=='cover')return;
- img.classList.add('nc-img');if(ncPseudo(p))return;
- if(getComputedStyle(p).position==='static')p.style.position='relative';p.classList.add('nc-box');p.style.setProperty('--nb',`url("${(img.currentSrc||img.src).replace(/"/g,'%22')}")`)}
-function ncBg(el){if(el.dataset.nc)return;el.dataset.nc='1';if(el.closest(NC_SKIP))return;const m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'');if(!m||!ncTmdb(m[1]))return;
- const cs=getComputedStyle(el);if(cs.backgroundSize!=='cover'&&!/cover/.test(cs.background))return;if(el.offsetWidth&&el.offsetWidth<40)return;
- if(ncPseudo(el)){el.style.setProperty('background-size','contain','important');el.style.setProperty('background-repeat','no-repeat','important');el.style.setProperty('background-position','center','important');el.style.setProperty('background-color','#141414');return}
- if(cs.position==='static')el.style.position='relative';el.classList.add('nc-bg');el.style.setProperty('--nb',`url("${m[1].replace(/"/g,'%22')}")`)}
-function ncScan(root){(root||document).querySelectorAll('img:not([data-nc])').forEach(i=>{if(i.complete)ncImg(i);else i.addEventListener('load',()=>ncImg(i),{once:true})});
- (root||document).querySelectorAll('[style*="background-image"]:not([data-nc])').forEach(ncBg)}
-let NC_T=0;new MutationObserver(()=>{clearTimeout(NC_T);NC_T=setTimeout(()=>ncScan(document.body),120)}).observe(document.body,{childList:true,subtree:true});
-setTimeout(()=>ncScan(document.body),800);
+/* 사진 자르기와 크기는 live_photo.js(12/2 사진 연출 원칙)가 맡음 */
 
 /* ---------- 12/2 화제성 지수 배지: VS 한판 1:1 대결 사진 왼쪽 위에 "화제성 87 ▲5" (서버 161_hype, hype_get) ---------- */
 const HX={p:{},w:{},ask:new Set(),t:0};
@@ -8218,6 +8235,85 @@ setTimeout(devSend,2500);setInterval(devSend,15000);
  document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');
   document.querySelectorAll('.mp-row.fx').forEach(r=>{if(!s||r!==s.parentElement)hide(r)});if(!s||fine)return;
   const row=s.parentElement;if(s.classList.contains('on')){const all=[...row.querySelectorAll('.mp-s')],nx=all[all.indexOf(s)+1];nx?show(row,nx):hide(row)}else show(row,s)})})();
+
+/* ================= 12/2 사진 연출 원칙 (디자인 시안 "드림캐스팅 사진과 포스터 연출 시안") =================
+   1) 이목구비 전부: 배우 사진마다 저장된 얼굴 위치(img_face, 165_img_face)로 자름. 눈높이를 칸의 40% 선에,
+      얼굴(이마~턱)은 칸 안에, 같은 칸 크기면 얼굴 크기도 비슷하게(칸 높이의 40% 안팎)
+   2) 원형 사진 없앰: 사람 사진이 동그란 칸이면 3:4 세로 칸(모서리 8~14)으로
+   3) 사진과 틀: 사진 아래쪽 색을 뽑아 --tc로 넘김(카드 바탕, 그라데이션이 이 색을 씀)
+   4) 고해상도만: 화면 표시 크기 x 기기 배율보다 작은 크기를 쓰지 않음. 원본이 모자라면 확대하지 않고 블러 확장
+   포스터처럼 얼굴 정보가 없는 사진은 칸 비율이 사진과 다를 때만 같은 사진 블러로 넓힘 */
+const PF={f:{},ask:new Set(),t:0,nat:{},tc:{},ro:null};
+const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['w1280',1280],['original',1e9]];
+const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');return m&&m[1]};
+const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');
+const PF_SKIP='canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc';
+function pfAsk(p){if(p in PF.f||PF.ask.has(p))return;PF.ask.add(p);pfFlush()}
+function pfFlush(){clearTimeout(PF.t);PF.t=setTimeout(async()=>{const ps=[...PF.ask].slice(0,120);ps.forEach(x=>PF.ask.delete(x));
+ try{const r=await rpc('face_get',{paths:ps})||{};ps.forEach(x=>PF.f[x]=r[x]||0)}catch(e){ps.forEach(x=>PF.f[x]=0)}pfScan(document.body,true);if(PF.ask.size)pfFlush()},160)}
+/* 크기 이름 바꾸기: 지금보다 작게는 바꾸지 않음 */
+function pfSized(u,need,origW){const m=/\/t\/p\/([a-z0-9]+)\//.exec(u);if(!m)return u;const cur=PF_SZ.findIndex(x=>x[0]===m[1]);
+ let i=PF_SZ.findIndex(x=>x[1]>=need);if(i<0)i=PF_SZ.length-1;if(origW&&PF_SZ[i][1]>=origW)i=PF_SZ.length-1;
+ if(PF_SZ[i][0]==='w1280'&&!/backdrop/.test(u))i=PF_SZ.findIndex(x=>x[0]==='original');
+ return i>cur?u.replace(`/t/p/${m[1]}/`,`/t/p/${PF_SZ[i][0]}/`):u}
+function pfSetSrc(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute('srcset');el.src=u}}else el.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`}
+/* 사진 아래쪽 평균색(어둡게) */
+function pfTint(el,u,p){const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
+ if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
+  PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
+ im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w185/')}
+/* 동그란 사람 사진 칸 → 3:4 세로 칸 */
+function pfUncircle(box){if(box.dataset.pfc)return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
+ const rad=parseFloat(cs.borderTopLeftRadius)||0;if(!(rad>=W/2-1||/50%/.test(cs.borderTopLeftRadius)))return;
+ box.dataset.pfc='1';box.style.height=Math.round(W*4/3)+'px';box.style.minHeight=box.style.height;box.style.borderRadius=(W<=40?8:W<=72?10:14)+'px';box.style.flexShrink='0';
+ box.querySelectorAll('img').forEach(i=>{i.style.borderRadius='inherit';i.style.height='100%'})}
+/* 얼굴 맞춤 배치. f=[w,h,fx,fy,fw,fh,ex,ey,n] */
+function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<8)return false;
+ const ar=(f[0]&&f[1])?f[0]/f[1]:2/3,cs=getComputedStyle(el);
+ const ax=parseFloat(cs.getPropertyValue('--fx'))||.5,ay=parseFloat(cs.getPropertyValue('--fy'))||.4,share=parseFloat(cs.getPropertyValue('--fs'))||.4;
+ const top=Math.max(0,f[3]-f[5]*.32),bot=Math.min(1,f[3]+f[5]*1.06),left=Math.max(0,f[2]-f[4]*.08),right=Math.min(1,f[2]+f[4]*1.08);
+ const s0=Math.max(W/ar,H);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
+ s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
+ const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
+ if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
+ const dw=ar*s,dh=s;
+ let oy=ay*H-f[7]*dh;oy=Math.min(0,Math.max(H-dh,oy));if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh);
+ let ox=ax*W-f[6]*dw;ox=Math.min(0,Math.max(W-dw,ox));
+ const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
+ if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
+ else{el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
+ /* 원본이 칸보다 작아 흐려질 사진: 확대하지 않고 블러 확장 */
+ if(orig&&orig*1.15<W*dpr*.75&&W>=150){el.classList.add('pf-low')}
+ return true}
+/* 얼굴 없는 사진(포스터, 배경): 해상도만 맞추고, 칸 비율이 사진과 크게 다르면 블러 확장 */
+function pfPoster(el,box,u,p){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<8)return false;const dpr=Math.min(window.devicePixelRatio||1,3);
+ const nat=PF.nat[p];if(!nat){if(nat===0)return true;PF.nat[p]=0;const im=new Image();im.onload=()=>{PF.nat[p]=im.naturalWidth/im.naturalHeight;delete el.dataset.pk;pfScan(el.parentElement||document.body,true)};im.src=u;return true}
+ const s=Math.max(W/nat,H);const nu=pfSized(u,nat*s*dpr,0);if(nu!==u)pfSetSrc(el,nu);
+ const mis=nat<.8&&Math.abs(Math.log((W/H)/nat))>.18&&!el.closest('.mp-row');
+ if(mis&&el.tagName!=='IMG'){const busy=['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'})&&!el.classList.contains('pf-ext');
+  if(busy){el.style.backgroundSize='contain';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.style.backgroundColor='var(--tc,#141414)'}
+  else{if(getComputedStyle(el).position==='static')el.style.position='relative';el.classList.add('pf-ext');el.style.setProperty('--nb',`url("${(nu||u).replace(/"/g,'%22')}")`)}}
+ if(mis&&el.tagName==='IMG'&&el.parentElement){const pp=el.parentElement;if(getComputedStyle(pp).position==='static')pp.style.position='relative';pp.classList.add('pf-extbox');pp.style.setProperty('--nb',`url("${(nu||u).replace(/"/g,'%22')}")`)}
+ return true}
+function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(u);
+ if(!p&&el.tagName!=='IMG'){/* 배경을 CSS 변수(--ab 등)로 넘기는 칸: 색 이음만 */const m=/--[a-z]+\s*:\s*url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');const q=m&&pfPath(m[1]);if(q&&el.dataset.pk!==q){el.dataset.pk=q;el.dataset.pf=q;pfTint(el,m[1],q)}return}
+ if(!p)return;
+ const box=el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='cover'&&el.parentElement?el.parentElement:el;
+ const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key)return;
+ if(!(p in PF.f)){pfAsk(p);return}
+ const f=PF.f[p];el.dataset.pf=p;
+ if(f&&f[8]>0&&f[5]>0){if(el.tagName==='IMG'){const par=el.parentElement;if(par&&par.offsetWidth<=140)pfUncircle(par)}else pfUncircle(el);
+  if(!pfFit(el,box,f,u))return;pfTint(el,u,p)}
+ else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
+ el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
+function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
+PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
+let PF_T=0;new MutationObserver(()=>{clearTimeout(PF_T);PF_T=setTimeout(()=>pfScan(document.body),120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);
+/* 작품 페이지 머리: 가로 배경 사진이 있으면 화면 폭 전체로 깔고 포스터를 왼쪽 아래에 띄움(시안 "작품 페이지") */
+(function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(!th||!t)return;
+ const bd=t.work&&t.work.backdrop,ok=bd&&/\.(jpg|png)$/.test(bd)&&tPoster(t);th.classList.toggle('bd',!!ok);if(ok)th.style.setProperty('--hb',`url('${String(bd).replace(/\/t\/p\/w\d+\//,'/t/p/w1280/')}')`)}})();
 
 }
 </script>

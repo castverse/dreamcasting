@@ -3620,6 +3620,15 @@ img.nc-img{object-fit:contain!important;object-position:center!important}
 .hx-b.in{position:static;display:inline-flex;margin:0 0 6px;width:max-content}
 .fight .r .nm .hx-b.in{margin-left:auto}
 .hx-b.in{flex-direction:row!important;white-space:nowrap;font-size:11px!important;letter-spacing:0}
+/* 결과 화면 내 캐스팅 사진: 잘린 띠 유지, 롤오버나 탭하면 그 배우 사진이 칸 전체로 펼쳐짐 (12/2) */
+.mp-row .mp-s{position:relative;transition:flex-grow .35s cubic-bezier(.2,1,.3,1),margin .35s,clip-path .35s,opacity .25s;cursor:pointer}
+.mp-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 10px 10px;font-style:normal;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));opacity:0;transition:opacity .25s;text-align:left;line-height:1.2}
+.mp-nm small{display:block;font-size:11px;font-weight:700;color:#D4FF3A;margin-top:2px}
+.mp-row.fx .mp-s{flex-grow:0;margin-right:0;opacity:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.mp-row.fx .mp-s.on{flex-grow:1;opacity:1;background-position:center top}
+.mp-row.fx .mp-s.on .mp-nm{opacity:1}
+.mp-row.fx::after{opacity:0}
+.mp-row::after,.mp-m .lb{pointer-events:none}
 
 </style>
 </head>
@@ -5834,7 +5843,7 @@ async function renderDoneC(box,t){track('result_view',{t:t.id});
  const S=t.roles.map(hcRoleStat).filter(Boolean),ver=verLabel(t.cat)||'';
  if(!(t.id in HCL)){HCL[t.id]=null;rpc('cast_links',{tid:t.id}).then(x=>{HCL[t.id]=x||[];const c=curTopic();if(c&&c.id===t.id&&DR>=c.roles.length)renderDeck()}).catch(()=>{HCL[t.id]=[]})}
  const links=HCL[t.id]||[],ty=hcType(S,links),ll=hcLinkLines(S,links);
- const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"></span>`}).join('');
+ const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" data-i="${i}" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"><i class="mp-nm">${esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))}<small>${esc(String(s.r.ch).replace(/\s*\(.*\)$/,''))} 역</small></i></span>`}).join('');
  box.innerHTML=`<div class="hc hcd">${todoRow()}
 <div class="mp2${t.oart&&t.oart.w>t.oart.h?' wide':''}"><div class="mp-o"${oartBg(t)}><span class="lb">원작</span></div><div class="mp-m"><div class="mp-row" style="--n:${Math.max(1,S.length)}">${strips||'<span class="mp-empty">아직 고른 배역이 없어요</span>'}</div><span class="lb on">내 캐스팅</span></div></div>
 <div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))).join(', ')}</span></div>
@@ -8161,7 +8170,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cfd-share]
  const i=$('#acQ');if(i&&document.activeElement!==i&&i.value!==AC.q)i.value=AC.q||'';return r}})();
 
 /* ---------- 배우 사진과 포스터는 자르지 않고 통째로(남는 자리는 같은 사진을 흐리게). VS 한판, 캐스팅 팀 사진은 예외(지금처럼 꽉 채움) ---------- */
-const NC_SKIP='#duel,#cfDuel,.vsx,.hb-duel,.vsf,.team,.tm,.dk-team,.c2team,.isl-pill,canvas';
+const NC_SKIP='#duel,#cfDuel,.vsx,.hb-duel,.vsf,.team,.tm,.dk-team,.c2team,.isl-pill,.mp-row,canvas';
 const ncPseudo=el=>['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'});
 const ncTmdb=u=>/image\.tmdb\.org\/t\/p\//.test(u||'');
 function ncImg(img){if(img.dataset.nc)return;img.dataset.nc='1';if(img.closest(NC_SKIP))return;if(!ncTmdb(img.currentSrc||img.src))return;
@@ -8200,6 +8209,15 @@ function devInfo(){const ua=navigator.userAgent||'',uad=navigator.userAgentData;
  return {dev:tab?'tablet':mob?'mobile':'desktop',os,br,w:Math.round(innerWidth),h:Math.round(innerHeight),dpr:Math.round((devicePixelRatio||1)*10)/10,pwa,lang:(navigator.language||'').slice(0,12),tz}}
 let DEV_U='x';function devSend(){const u=USER&&USER.id||'';if(u===DEV_U)return;DEV_U=u;if(!SID)return;try{rpc('log_device',{sid:SID,d:devInfo()}).catch(()=>{})}catch(e){}}
 setTimeout(devSend,2500);setInterval(devSend,15000);
+/* 결과 화면 내 캐스팅 띠: 롤오버(마우스)나 탭하면 그 배우 사진을 칸 전체로 (12/2) */
+(function(){const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const show=(row,s)=>{row.classList.add('fx');row.querySelectorAll('.mp-s').forEach(x=>x.classList.toggle('on',x===s))};
+ const hide=row=>{row.classList.remove('fx');row.querySelectorAll('.mp-s.on').forEach(x=>x.classList.remove('on'))};
+ if(fine){document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');if(s&&!s.classList.contains('on'))show(s.parentElement,s)});
+  document.addEventListener('mouseout',e=>{const row=e.target.closest&&e.target.closest('.mp-row');if(row&&!row.contains(e.relatedTarget))hide(row)})}
+ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');
+  document.querySelectorAll('.mp-row.fx').forEach(r=>{if(!s||r!==s.parentElement)hide(r)});if(!s||fine)return;
+  const row=s.parentElement;if(s.classList.contains('on')){const all=[...row.querySelectorAll('.mp-s')],nx=all[all.indexOf(s)+1];nx?show(row,nx):hide(row)}else show(row,s)})})();
 
 }
 </script>

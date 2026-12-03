@@ -42,7 +42,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
  let oy=ay*H-f[7]*dh;oy=Math.min(0,Math.max(H-dh,oy));if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh);
- let ox=ax*W-f[6]*dw;ox=Math.min(0,Math.max(W-dw,ox));
+ let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
  if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
  else{el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
@@ -62,17 +62,18 @@ function pfPoster(el,box,u,p){const W=box.clientWidth,H=box.clientHeight;if(W<8|
 function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(u);
  if(!p&&el.tagName!=='IMG'){/* 배경을 CSS 변수(--ab 등)로 넘기는 칸: 색 이음만 */const m=/--[a-z]+\s*:\s*url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');const q=m&&pfPath(m[1]);if(q&&el.dataset.pk!==q){el.dataset.pk=q;el.dataset.pf=q;pfTint(el,m[1],q)}return}
  if(!p)return;
- const box=el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='cover'&&el.parentElement?el.parentElement:el;
- const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key)return;
+ if(el.tagName==='IMG'&&!el.dataset.pbx)el.dataset.pbx=getComputedStyle(el).objectFit!=='cover'&&el.parentElement?'p':'s';
+ const box=el.dataset.pbx==='p'?el.parentElement:el;
+ const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs))return;
  if(!(p in PF.f)){pfAsk(p);return}
  const f=PF.f[p];el.dataset.pf=p;
  if(f&&f[8]>0&&f[5]>0){if(el.tagName==='IMG'){const par=el.parentElement;if(par&&par.offsetWidth<=140)pfUncircle(par)}else pfUncircle(el);
   if(!pfFit(el,box,f,u))return;pfTint(el,u,p)}
  else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
- el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
+ el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
 function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
 PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
-let PF_T=0;new MutationObserver(()=>{clearTimeout(PF_T);PF_T=setTimeout(()=>pfScan(document.body),120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+let PF_T=0;new MutationObserver(()=>{if(PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
 setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);
 /* 작품 페이지 머리: 가로 배경 사진이 있으면 화면 폭 전체로 깔고 포스터를 왼쪽 아래에 띄움(시안 "작품 페이지") */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(!th||!t)return;

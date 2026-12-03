@@ -108,8 +108,8 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 #topicView .th.hero.bd::before{height:calc(var(--hh) + 40px);background:var(--hb) center 30%/cover no-repeat;filter:none;transform:none;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent)}
 #topicView .th.hero.bd::after{left:16px;right:auto;top:calc(var(--hh) - 100px);width:104px;height:156px;background:var(--hp) center/cover no-repeat;border-radius:12px;filter:none;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14)}
 /* VS 한판: 두 얼굴을 각자 몫(대각선 왼쪽, 오른쪽)의 가운데에, 눈높이와 얼굴 크기를 맞춤 */
-.vsf .fight .l .ph.al{--fx:.3;--fy:.38;--fs:.28}
-.vsf .fight .r .ph.al{--fx:.7;--fy:.38;--fs:.28}
+.vsf .fight .l .ph.al{--fx:.33;--fy:.38;--fs:.3;--free:1}
+.vsf .fight .r .ph.al{--fx:.67;--fy:.38;--fs:.3;--free:1}
 /* 글씨가 아래에 겹치는 사진 카드(배우 순위, 화력 대항전): 얼굴을 위쪽으로 올려 글씨와 겹치지 않게 */
 .s3fd ol>li .face img,.ac-rail .ac-p .face img,.hb-faces .face img{--fy:.3}
 .s3fd ol>li:nth-child(n+4) .face img{--fy:.27}
@@ -117,3 +117,5 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .s3fd ol>li:nth-child(n+2):nth-child(-n+5){grid-column:span 6;height:auto;aspect-ratio:3/4}
 .s3fd ol>li:nth-child(n+2):nth-child(-n+5) .s3fdn b{font-size:16px}
 .s3fd ol>li:nth-child(n+2):nth-child(-n+5)>.num{font-size:34px}
+/* VS 한판: 한쪽을 골라도 사진 크기와 위치는 그대로, 보이는 폭만 넓어짐(전환 일체감) */
+.vsf .fight .ph.al{transform:none!important;transition:background-position .6s cubic-bezier(.7,0,.25,1),background-size .6s cubic-bezier(.7,0,.25,1),filter .5s}

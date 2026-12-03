@@ -3741,6 +3741,120 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 #tisl .isl-big{aspect-ratio:2/3;object-fit:cover}
 #tisl .isl-info{font-size:12.5px;line-height:1.5;color:#cfcfcf;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
+/* ================= 12/3 누르는 색과 보는 색 (시안 "누르는 색과 보는 색") =================
+   라임 --cta: 누를 수 있는 것만(주 버튼 바탕, 고른 탭, 내 선택 테두리, 진행 중 막대)
+   크림 --info: 핵심 정보(큰 숫자, 순위, 결과 막대, 1위 이름, 제목 강조). 라임 글자 금지
+   핑크 --up: 변화(오름, 마감 임박, 새 소식)   골드 --tier: 등급, 배지, 기록 */
+:root{--cta:#D4FF3A;--info:#F4F1E8;--up:#FF4F7B;--tier:#E6C77A}
+:root[data-theme=light]{--info:#141414}
+.c2t h1 em,.c2rt h1 em,header h1 b,.cfh-tx h3,h3 em,.sn-clock b,.fl-title b,.rt-cta small,.vstk-s span,.vstk-s span b,.vstk-t b,
+ol li b.num,.rt-grid b.num,.rt-hb span.num{color:var(--info)!important}
+.rc-tags span.on,.vsf .fight .wl,.rt-ax i em,.s3bar i,.me-dna .gA{background:var(--info)!important;color:#0A0A0A}
+.me-c .top .id .gr{background:var(--tier)!important;color:#0A0A0A}
+.fsig .fsig-l{color:var(--up)!important}
+.c2c .dd.hot{background:var(--up)!important;color:#fff}
+.pd-dots{display:flex;gap:4px;margin-top:7px}.pd-dots i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);transition:width .3s,background .3s}.pd-dots i.on{width:14px;background:var(--info)}
+
+/* 12/3 작품 탭 여러 포스터: 덱은 빛줄기, 그리드는 한 장 뒤집기 */
+.c2c.pd-on .ph{overflow:hidden;backface-visibility:hidden}
+.c2c .pd-nx{position:absolute;inset:0;background:center/cover no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.6,0,.2,1)}.c2c .pd-nx.in{clip-path:inset(0 0 0 0)}
+.c2c .pd-sw{position:absolute;top:-10%;bottom:-10%;left:-45%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5) 50%,rgba(255,255,255,0));mix-blend-mode:screen;pointer-events:none;transition:left .6s cubic-bezier(.6,0,.2,1)}.c2c .pd-sw.in{left:105%}
+.c2c .ph.pd-flip{transform:perspective(700px) rotateY(90deg);transition:transform .26s ease-in}
+.c2c .ph.pd-flop{animation:pdFlop .28s ease-out}@keyframes pdFlop{from{transform:perspective(700px) rotateY(-90deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.c2c .pd-nx,.c2c .pd-sw{transition:none}.c2c .ph.pd-flop{animation:none}}
+#topicView span>em,.nmp,.astats b.num,.cfx .cf-k{color:var(--info)!important}
+.ahero .bz-tag,.vb span i{background:var(--info)!important;color:#0A0A0A}
+.th.hero .clock #tClock{background:var(--up)!important;color:#fff}
+.cr-stat .gold,.cr-stat .gold b.num,.cr-stat .gold small,.cr-stat .gold .ic{color:var(--tier)!important}
+
+/* ================= 12/3 배우 탭 개편: 화력 모듈, 발견 줄, 오늘의 배우 분석 ================= */
+.ac-mod{margin:18px 0 6px;border-radius:22px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);padding:16px 0 14px;overflow:hidden}
+.ac-mod .am-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 16px}
+.ac-mod .am-hd small{display:block;font-size:11px;font-weight:800;color:var(--info);opacity:.7;letter-spacing:.06em}.ac-mod .am-hd h3{margin:2px 0 0;font-size:20px;font-weight:900;letter-spacing:-.03em}
+.ac-mod .am-all{font-size:12px;font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 0}
+.ac-mod .am-tabs{display:flex;gap:6px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}.ac-mod .am-tabs::-webkit-scrollbar{display:none}
+.ac-mod .am-tabs button{flex:none;border:0;border-radius:999px;padding:8px 13px;font:800 12.5px/1 inherit;font-family:inherit;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.ac-mod .am-tabs button.on{background:var(--cta);color:#0A0A0A}.ac-mod .am-tabs button:active{transform:scale(.95)}
+.ac-mod .am-body{padding:10px 0 0}.ac-mod .am-body>[data-pane]{margin:0!important;padding-left:16px;padding-right:16px;background:none!important;box-shadow:none!important}
+.ac-mod .am-body>[data-pane][hidden]{display:none!important}
+.ac-mod .am-body>.s3fd>header,.ac-mod .s3note,.ac-mod #fireBox .fsig{display:none}
+.ac-mod #acRace>header,.ac-mod #acRace>.hb-hd{display:none}
+.ac-mod .s3fd ol{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}.ac-mod .s3fd ol::-webkit-scrollbar{display:none}
+.ac-mod .s3fd ol>li,.ac-mod .s3fd ol>li:first-child,.ac-mod .s3fd ol>li:nth-child(n+2):nth-child(-n+5){flex:none;width:58%;aspect-ratio:3/4;height:auto;scroll-snap-align:start}
+.ac-mod .s3fd ol>li:nth-child(n+2){width:44%}
+.ac-mod #fireBox .flist>.fr-row:nth-child(n+11){display:none}.ac-mod #fireBox.all .flist>.fr-row:nth-child(n+11){display:flex}
+.ac-mod .am-more{display:block;width:100%;margin:10px 0 0;border:0;border-radius:14px;padding:12px;background:rgba(255,255,255,.07);color:var(--ink);font:800 13px/1 inherit;font-family:inherit;cursor:pointer}
+.ac-ana{display:flex;gap:14px;align-items:stretch;margin:18px 0 8px;border-radius:22px;overflow:hidden;background:var(--tc,#161616);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--ink);text-decoration:none;transition:transform .15s}
+.ac-ana:active{transform:scale(.98)}
+.ac-ana .aa-ph{flex:none;width:38%;aspect-ratio:3/4;background:#222 center 25%/cover no-repeat;--fy:.36}
+.ac-ana .aa-tx{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 14px 14px 0}
+.ac-ana small{font-size:11px;font-weight:800;color:var(--info);opacity:.75}.ac-ana b{font-size:19px;font-weight:900;line-height:1.25;letter-spacing:-.03em;word-break:keep-all}
+.ac-ana em{font-style:normal;font-size:12.5px;color:var(--info)}.ac-ana i{font-style:normal;font-size:13px;font-weight:800;color:var(--cta);margin-top:4px}
+
+/* 12/3 같은 화면 시트(수상 목록 등) */
+.dsh{position:fixed;inset:0;z-index:90}.dsh[hidden]{display:none}
+.dsh-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
+.dsh-p{position:absolute;left:50%;bottom:0;width:min(100%,var(--appw,460px));transform:translate(-50%,100%);max-height:82vh;display:flex;flex-direction:column;background:#151515;border-radius:24px 24px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.6);transition:transform .3s cubic-bezier(.2,.8,.2,1);color:var(--ink)}
+.dsh.in .dsh-bg{opacity:1}.dsh.in .dsh-p{transform:translate(-50%,0)}
+.dsh-g{width:38px;height:4px;border-radius:2px;background:#444;margin:10px auto 0}
+.dsh-p header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 8px}.dsh-p header b{font-size:18px;font-weight:900;letter-spacing:-.03em}
+.dsh-p header button{border:0;background:rgba(255,255,255,.08);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer}
+.dsh-b{overflow-y:auto;padding:4px 18px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+html.dsh-lock,html.dsh-lock body{overflow:hidden}
+.aw-it{display:flex;gap:12px;width:100%;text-align:left;border:0;background:none;color:inherit;font-family:inherit;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}
+.aw-po{position:relative;flex:none;width:68px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:#222}.aw-po img{width:100%;height:100%;object-fit:cover}.aw-po i{display:grid;place-items:center;height:100%;font-style:normal;font-size:11px;color:#888}
+.aw-po em{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.aw-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.aw-tx small{font-size:11px;color:var(--mute)}.aw-tx b{font-size:15.5px;font-weight:900;line-height:1.25}
+.aw-tx span{font-size:12px;color:var(--tier);line-height:1.35}
+.aw-sub{margin:16px 0 4px;font-size:12px;font-weight:800;color:var(--mute)}
+.aw-etc{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}.aw-etc small{font-size:11px;color:var(--mute)}.aw-etc b{font-size:14px;color:var(--tier)}.aw-etc span{font-size:12px;color:var(--mute)}
+.aw-src,.aw-none{font-size:11.5px;color:var(--mute);margin:14px 0 0}
+#cred .cr-stat .gold[role=button]{cursor:pointer;position:relative;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(230,199,122,.35);transition:background .2s}
+#cred .cr-stat .gold[role=button]:active{background:rgba(230,199,122,.12)}
+#cred .cr-stat .gold .aw-go{position:absolute;right:8px;top:6px;font-style:normal;font-size:14px;color:var(--tier)}
+
+/* 12/3 원작 배역: 지금 누가 이어받을까 */
+.og-sec{margin:22px 0 6px}.og-sec header{padding:0 2px 10px}.og-sec header small{font-size:11px;font-weight:800;color:var(--tier)}
+.og-sec h3{margin:3px 0 4px;font-size:20px;font-weight:900;letter-spacing:-.03em;word-break:keep-all}.og-sec header p{margin:0;font-size:12.5px;color:var(--mute)}
+.og-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}.og-row::-webkit-scrollbar{display:none}
+.og-c{flex:none;width:82%;scroll-snap-align:start;border-radius:20px;background:var(--panel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);padding:14px;display:flex;flex-direction:column;gap:10px}
+.og-row .og-c:only-child{width:100%}
+.og-h{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-decoration:none;color:var(--ink)}.og-h small{font-size:11.5px;color:var(--mute)}.og-h b{grid-column:1;font-size:17px;font-weight:900}
+.og-st{grid-column:2;grid-row:1/3;align-self:center;font-size:11px;font-weight:800;border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.08);color:var(--mute)}.og-st.open{background:rgba(255,79,123,.16);color:var(--up)}
+.og-c ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.og-c li{display:flex;flex-direction:column;gap:6px;min-width:0}
+.og-ph{display:block;aspect-ratio:3/4;border-radius:12px;background:#222 center 25%/cover no-repeat;--fy:.36;text-decoration:none}.og-ph i{display:grid;place-items:center;height:100%;font-style:normal;font-size:28px;font-weight:900;color:#555}
+.og-c li:first-child .og-ph{box-shadow:inset 0 0 0 2px var(--info)}
+.og-c li span{display:flex;flex-direction:column;gap:3px}.og-c li b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.og-bar i{display:block;height:100%;background:var(--info)}
+.og-c li small{font-size:11px;color:var(--mute)}.og-none{grid-column:1/-1;font-size:12.5px;color:var(--mute);padding:8px 0}
+.og-go{align-self:stretch;text-align:center;border-radius:14px;padding:11px;background:var(--cta);color:#0A0A0A;font-size:13px;font-weight:900;text-decoration:none}
+.rt-act{margin-top:22px}
+#acHub #rtBox[hidden]{display:none!important}
+.ac-mod .am-body>[data-pane]{border:0!important;border-radius:0!important;padding-top:0!important}
+.ac-ana .aa-ph:empty::after{content:attr(data-i);display:grid;place-items:center;height:100%;font:400 64px 'Black Han Sans',sans-serif;color:#444}
+.ac-mod .s3fd ol{margin:0!important;padding:0 0 4px!important;scroll-padding-left:0}
+
+/* 12/3 촉 카드 한 장 넘기기, 얼굴 맞춤 */
+.ck-deck .ck-hero{height:min(58vh,520px);min-height:420px;border-radius:24px;touch-action:pan-y}
+.ck-hero .ck-ph.half{--fy:.46;--fs:.24}.ck-hero .ck-ph.half.l{--fx:.5}.ck-hero .ck-ph.half.r{--fx:.5}
+.ck-hero .ck-ph.full{--fy:.42;--fs:.26}
+.ck-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.78) 72%,rgba(0,0,0,.92));pointer-events:none;z-index:1}
+.ck-hero .ck-hb,.ck-hero .ck-cd,.ck-hero .ck-kd{z-index:2}
+.ck-big .num{color:var(--info)!important}.ck-hero .ck-cd{background:var(--up)!important;color:#fff!important}
+.ck-deck.in-r{animation:ckInR .36s cubic-bezier(.2,.8,.2,1)}.ck-deck.in-l{animation:ckInL .36s cubic-bezier(.2,.8,.2,1)}
+@keyframes ckInR{from{opacity:.2;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes ckInL{from{opacity:.2;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.ck-nav{display:flex;align-items:center;gap:10px;margin:12px 0 0}
+.ck-nav .ck-pv{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:22px;cursor:pointer}.ck-nav .ck-pv:disabled{opacity:.3}
+.ck-nav .ck-cnt{flex:none;font-size:13px;color:var(--mute)}.ck-nav .ck-cnt b{color:var(--info);font-size:17px}
+.ck-nav .ck-nx{flex:1;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:var(--ink);font:800 14px/1 inherit;font-family:inherit;cursor:pointer;transition:transform .15s}.ck-nav .ck-nx:active{transform:scale(.97)}
+.ck-up{margin:14px 0 0;display:flex;flex-direction:column;gap:6px}.ck-up small{font-size:11.5px;font-weight:800;color:var(--mute)}
+.ck-up button{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:10px 12px;font-family:inherit;cursor:pointer}
+.ck-up button span{font-size:10.5px;color:var(--mute)}.ck-up button b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-lm{display:block;margin:16px auto 0;border:0;background:none;color:var(--mute);font:700 12.5px/1 inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:8px}
+.ck-deck .ck-hero .ck-ph.half{--fmin:.78;--fy:.38;--fs:.24;background-color:var(--tc,#151515)}
+.ck-deck .ck-hero .ck-ph.half::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--pfgap,0px) + 48px);background:linear-gradient(180deg,var(--tc,#151515) calc(100% - 48px),rgba(0,0,0,0));pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -8077,6 +8191,33 @@ function ckRelHTML(m){const t=ckType(m),L=[];const ppl=t==='duel'?[m.a&&m.a.name
  if(m.topic_id)L.push(`<a href="#${esc(m.topic_id)}">${m.kind==='role'||m.kind==='vs'?'이 배역 판':'관련 판'}</a>`);
  return L.length?`<nav class="ck-rel" aria-label="관련 페이지">${L.join('')}</nav>`:''}
 
+/* ---------- 12/3 촉 목록을 카드 한 장으로: 스크롤 대신 넘기며 둘러보고, 관심 있는 촉에서 바로 고름 ----------
+   한 화면에 촉 하나(큰 카드), 아래 "다음 촉" 버튼과 몇 번째인지, 다음에 올 촉 제목 미리보기. 옆으로 밀어도 넘어감
+   예전처럼 훑어보고 싶은 사람을 위해 "목록으로 보기"를 남김 */
+CK.i=0;CK.listMode=false;
+const _ckListHTML=ckListHTML;
+function ckSorted(){return ckList().slice().sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at))}
+ckListHTML=function(){if(CK.listMode)return _ckListHTML().replace('<p class="ck-foot">','<button class="ck-lm" data-act="cklist">카드로 넘겨 보기</button><p class="ck-foot">');
+ const all=(PM.list||[]).filter(m=>new Date(m.closes_at)>Date.now()),s=ckSorted();
+ if(!s.length)return _ckListHTML();
+ const chips=CK_F.filter(f=>!f[2]||all.some(m=>f[2].includes(m.kind))).map(f=>`<button class="${CK.f===f[0]?'on':''}" data-act="ckf" data-f="${f[0]}">${f[1]}</button>`).join('');
+ CK.i=Math.max(0,Math.min(CK.i,s.length-1));const m=s[CK.i],nx=s.slice(CK.i+1,CK.i+4);
+ return `<div class="ck-chips">${chips}</div><div class="ck-deck" data-i="${CK.i}">${ckHero(m)}
+  <div class="ck-nav"><button class="ck-pv" data-act="ckprev" aria-label="이전 촉"${CK.i?'':' disabled'}>‹</button><span class="ck-cnt"><b class="num">${CK.i+1}</b> / ${s.length}</span><button class="ck-nx" data-act="cknext">${CK.i<s.length-1?'관심 없어요, 다음 촉 ›':'처음 촉으로 ›'}</button></div>
+  ${nx.length?`<div class="ck-up"><small>다음에 올 촉</small>${nx.map((x,j)=>`<button data-act="ckjump" data-i="${CK.i+1+j}"><span>${esc((PMK[x.kind]||PMK.role).tag)}</span><b>${esc(x.kind==='role'||x.kind==='vs'?ckSub(x)+', '+ckQ(x):ckQ(x))}</b></button>`).join('')}</div>`:''}</div>
+  <button class="ck-lm" data-act="cklist">목록으로 보기</button><p class="ck-foot">예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`};
+function ckGo(d,abs){const box=$('#duel');const n=ckSorted().length;if(!box||!n)return;const prev=CK.i;CK.i=abs!=null?abs:(CK.i+d+n)%n;ckPaint(box);
+ const dk=box.querySelector('.ck-deck');if(dk){dk.classList.add(abs!=null||d>0?'in-r':'in-l');setTimeout(()=>dk.classList.remove('in-r','in-l'),400);const top=box.querySelector('.ck-chips');if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})}
+ track&&track('ck_swipe',{m:{from:prev,to:CK.i}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cknext"],[data-act="ckprev"],[data-act="ckjump"],[data-act="cklist"],[data-act="ckf"]');if(!b||VSMODE!=='pm')return;const a=b.dataset.act;
+ if(a==='ckf'){CK.i=0;return}/* 위 처리기가 다시 그림 */
+ if(a==='cklist'){CK.listMode=!CK.listMode;const box=$('#duel');if(box)ckPaint(box);return}
+ if(a==='cknext')ckGo(1);else if(a==='ckprev')ckGo(-1);else ckGo(0,+b.dataset.i)},true);
+/* 옆으로 밀어 넘기기 */
+(function(){let x0=null,y0=0,t0=0;document.addEventListener('pointerdown',e=>{const d=e.target.closest('.ck-deck .ck-hero');if(!d||VSMODE!=='pm'){x0=null;return}x0=e.clientX;y0=e.clientY;t0=Date.now()},{passive:true});
+ document.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<700){CK.swiped=Date.now();ckGo(dx<0?1:-1)}},{passive:true});
+ document.addEventListener('click',e=>{if(CK.swiped&&Date.now()-CK.swiped<300&&e.target.closest('.ck-deck .ck-hero')){e.preventDefault();e.stopImmediatePropagation()}},true)})();
+
 /* ---------- 광장 카드 피드: 섹션마다 카드 한 장. 화면 가운데서 멀어질수록 작아지고 흐려짐(틸트 시프트). 동작 줄이기 설정이면 스냅만 ---------- */
 (function(){const FB=10,RM=matchMedia('(prefers-reduced-motion: reduce)');let on=false,raf=0,cards=[],cur=null;
  ['t','b'].forEach(k=>{const d=document.createElement('div');d.className='fd-lens '+k;d.setAttribute('aria-hidden','true');document.body.appendChild(d)});
@@ -8403,9 +8544,27 @@ function pfSetSrc(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute
 /* 사진 아래쪽 평균색(어둡게) */
 function pfTint(el,u,p){const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
  if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
-  PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);pfStat(p,x.getImageData(0,0,8,8).data);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
+  PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);pfGrade(e,p);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
  im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w185/')}
+/* 12/3 배우 사진 보정 규칙(시안 "사진 톤과 색"): 원본은 그대로, 화면에서만
+   1) 노출: 평균 밝기를 목표(0.42)에 맞춰 0.85~1.15배  2) 색 기울기: 채도를 0.8~0.95로, 기운 만큼 더 낮춤
+   3) 인물 강조: 얼굴 중심 둥근 어둠(배경이 밝을수록 강하게, 최대 0.6). 포스터, 팬 이미지는 보정하지 않음
+   끄기: PF_GRADE=false 또는 localStorage dc_nograde=1 */
+let PF_GRADE=true;try{if(localStorage.getItem('dc_nograde'))PF_GRADE=false}catch(e){}
+PF.st={};
+function pfStat(p,d){let L=0,R=0,G=0,B=0,E=0,ne=0;for(let i=0;i<64;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,l=.2126*r+.7152*g+.0722*b;L+=l;R+=r;G+=g;B+=b;const x=i%8,y=i>>3;if(x<2||x>5||y<1){E+=l;ne++}}
+ L/=64;R/=64;G/=64;B/=64;const cast=Math.hypot(R-G,B-G);PF.st[p]={b:Math.max(.85,Math.min(1.15,.42/Math.max(.05,L))),s:Math.max(.8,.95-Math.min(.15,cast*1.2)),v:Math.max(.22,Math.min(.6,(E/ne)*.9))}}
+function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!f||!(f[8]>0))return;if(el.closest('.vsf .fight .ph.bgc,.mp-row'))return;
+ const filt=`brightness(${st.b.toFixed(3)}) saturate(${st.s.toFixed(3)}) contrast(1.04)`;
+ if(el.tagName==='IMG'){el.style.filter=filt;return}
+ if(!el.childElementCount&&!el.textContent.trim())el.style.filter=filt;
+ /* 비네트: 배경 칸에 얼굴 중심 radial-gradient를 사진 위 층으로 */
+ const W=el.clientWidth,H=el.clientHeight;if(W<90||H<90)return;const bs=el.style.backgroundSize,bp=el.style.backgroundPosition;if(!bs||/,/.test(bs))return;
+ const m=/^(-?[\d.]+)px (-?[\d.]+)px$/.exec(bp),z=/^([\d.]+)px ([\d.]+)px$/.exec(bs);if(!m||!z)return;
+ const cx=((+m[1]+(f[2]+f[4]/2)*+z[1])/W*100).toFixed(1),cy=((+m[2]+(f[3]+f[5]*.45)*+z[2])/H*100).toFixed(1);
+ const u=pfSrc(el);if(!u)return;el.style.backgroundImage=`radial-gradient(ellipse 75% 70% at ${cx}% ${cy}%,rgba(0,0,0,0) 45%,rgba(0,0,0,${st.v.toFixed(2)}) 100%),url('${u.replace(/'/g,'%27')}')`;
+ el.style.backgroundSize=`100% 100%,${bs}`;el.style.backgroundPosition=`0 0,${bp}`;el.style.backgroundRepeat='no-repeat';el.dataset.pbs=el.style.backgroundSize}
 /* 동그란 사람 사진 칸 → 3:4 세로 칸 */
 function pfUncircle(box){if(box.dataset.pfc)return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
  const rad=parseFloat(cs.borderTopLeftRadius)||0;if(!(rad>=W/2-1||/50%/.test(cs.borderTopLeftRadius)))return;
@@ -8416,17 +8575,18 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  const ar=(f[0]&&f[1])?f[0]/f[1]:2/3,cs=getComputedStyle(el);
  const ax=parseFloat(cs.getPropertyValue('--fx'))||.5,ay=parseFloat(cs.getPropertyValue('--fy'))||.4,share=parseFloat(cs.getPropertyValue('--fs'))||.4;
  const top=Math.max(0,f[3]-f[5]*.32),bot=Math.min(1,f[3]+f[5]*1.06),left=Math.max(0,f[2]-f[4]*.08),right=Math.min(1,f[2]+f[4]*1.08);
- const s0=Math.max(W/ar,H);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
+ /* --fmin: 칸이 사진보다 훨씬 세로로 길 때(촉 맞대결 반쪽) 사진을 조금 작게 아래에 붙이고 위는 --tc로 이어 칠함 */
+ const fmin=parseFloat(cs.getPropertyValue('--fmin'))||1;const s0=Math.max(W/ar,H*fmin,W/ar);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
  s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
- let oy=ay*H-f[7]*dh;oy=Math.min(0,Math.max(H-dh,oy));if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh);
+ let oy=ay*H-f[7]*dh;oy=dh<H?Math.min(H-dh,Math.max(H*.08,oy)):Math.min(0,Math.max(H-dh,oy));el.style.setProperty('--pfgap',Math.max(0,oy).toFixed(0)+'px');if(dh>=H){if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh)}
  let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
  if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
- else{el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
+ else{if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
  /* 원본이 칸보다 작아 흐려질 사진: 확대하지 않고 블러 확장 */
  if(orig&&orig*1.15<W*dpr*.75&&W>=150){el.classList.add('pf-low')}
  return true}
@@ -8445,11 +8605,11 @@ function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(
  if(!p)return;
  if(el.tagName==='IMG'&&!el.dataset.pbx)el.dataset.pbx=getComputedStyle(el).objectFit!=='cover'&&el.parentElement?'p':'s';
  const box=el.dataset.pbx==='p'?el.parentElement:el;
- const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs))return;
+ const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs)&&!(/,/.test(el.style.backgroundSize)&&!/radial-gradient/.test(el.style.backgroundImage)))return;
  if(!(p in PF.f)){pfAsk(p);return}
  const f=PF.f[p];el.dataset.pf=p;
  if(f&&f[8]>0&&f[5]>0){if(el.tagName==='IMG'){const par=el.parentElement;if(par&&par.offsetWidth<=140)pfUncircle(par)}else pfUncircle(el);
-  if(!pfFit(el,box,f,u))return;pfTint(el,u,p)}
+  if(!pfFit(el,box,f,u))return;pfTint(el,u,p);pfGrade(el,p)}
  else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
  el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
 function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
@@ -8459,6 +8619,121 @@ setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)p
 /* 작품 페이지 머리: 가로 배경 사진이 있으면 화면 폭 전체로 깔고 포스터를 왼쪽 아래에 띄움(시안 "작품 페이지") */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(!th||!t)return;
  const bd=t.work&&t.work.backdrop,ok=bd&&/\.(jpg|png)$/.test(bd)&&tPoster(t);th.classList.toggle('bd',!!ok);if(ok)th.style.setProperty('--hb',`url('${String(bd).replace(/\/t\/p\/w\d+\//,'/t/p/w1280/')}')`)}})();
+
+/* ================= 12/3 작품 탭 여러 포스터 전환 (시안 "작품 탭 여러 포스터") =================
+   1) 마감 임박 큰 카드: 포스터 2~3장 덱. 차례가 오면 흰 빛줄기가 훑고 지나가며 다음 장이 드러남(0.6초), 아래 점이 몇 번째인지
+   2) 모든 판 그리드: 화면에 보이는 카드 중 한 장씩 차례로 뒤집혀 다른 포스터로
+   3) 한 화면에서 동시에 한 장만 움직임. 스크롤 중, 화면 숨김, 줄인 움직임 설정이면 멈춤
+   4) 포스터가 한 장뿐이면 배경 사진 한 장(서버가 "b:"로 표시), 그것도 없으면 지금 그대로
+   데이터: Edge Function tmdb의 pdeck(한국어, 영어 포스터 우선 최대 3장, tmdb_cache 30일) */
+const PD={k:{},ask:new Set(),busy:0,tick:0,lastScroll:0,rr:{big:0,g:0},t:0};
+const PD_IMG=p=>p.startsWith('b:')?'https://image.tmdb.org/t/p/w780'+p.slice(2):'https://image.tmdb.org/t/p/w500'+p;
+const pdRM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pdKey(t){const w=(typeof WORK!=='undefined'&&WORK&&WORK[t.id])||t.work;if(!w||!w.tmdb_id)return '';return (w.media==='movie'||w.media==='tv'?w.media:(w.kind==='영화'?'movie':'tv'))+':'+(+w.tmdb_id)}
+function pdCardTopic(c){const id=decodeURIComponent((c.getAttribute('href')||'').slice(1));return (typeof TOPICS!=='undefined'&&TOPICS||[]).find(t=>t.id===id)}
+function pdFetch(){clearTimeout(PD.t);PD.t=setTimeout(async()=>{const ks=[...PD.ask].slice(0,24);ks.forEach(k=>{PD.ask.delete(k);PD.k[k]=PD.k[k]||null});if(!ks.length)return;
+ try{const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({pdeck:ks})});const d=r.ok?await r.json():{};ks.forEach(k=>PD.k[k]=Array.isArray(d[k])?d[k]:[])}catch(e){ks.forEach(k=>PD.k[k]=[])}
+ pdScan();if(PD.ask.size)pdFetch()},200)}
+/* 카드마다 덱 붙이기: 지금 포스터 + 다른 장(같은 경로는 빼고) */
+function pdScan(){document.querySelectorAll('.c2w .c2c').forEach(c=>{if(c.dataset.pdk)return;const t=pdCardTopic(c);if(!t){c.dataset.pdk='-';return}const k=pdKey(t);if(!k){c.dataset.pdk='-';return}
+  if(!(k in PD.k)){PD.ask.add(k);pdFetch();return}const L=PD.k[k];if(!L)return;c.dataset.pdk=k;
+  const ph=c.querySelector('.ph');if(!ph||!ph.style.backgroundImage)return;const cur=(/\/t\/p\/[a-z0-9]+(\/[^'")]+)/.exec(ph.style.backgroundImage)||[])[1]||'';
+  const rest=L.filter(p=>p.replace(/^b:/,'')!==cur);if(!rest.length)return;
+  c._pd=[ph.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g,''),...rest.map(PD_IMG)];c._pi=0;c.classList.add('pd-on');
+  if(c.classList.contains('big')&&c.closest('.c2hot')){const cap=c.querySelector('.cap');if(cap&&!cap.querySelector('.pd-dots'))cap.insertAdjacentHTML('beforeend',`<span class="pd-dots" aria-hidden="true">${c._pd.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span>`)}})}
+function pdVisible(c){const r=c.getBoundingClientRect(),H=innerHeight,W=innerWidth;return r.top>=-r.height*.2&&r.bottom<=H+r.height*.2&&r.left>=-4&&r.right<=W+4&&r.width>0}
+function pdNext(c){const n=c._pd.length;c._pi=(c._pi+1)%n;const u=c._pd[c._pi];const pre=new Image();pre.src=u;return {u,pre}}
+function pdDots(c){c.querySelectorAll('.pd-dots i').forEach((d,i)=>d.classList.toggle('on',i===c._pi))}
+/* 덱: 빛줄기가 훑고 지나가며 다음 장 */
+function pdSweep(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);PD.busy=1;
+ const go=()=>{const nx=document.createElement('span');nx.className='pd-nx';nx.style.backgroundImage=`url('${u}')`;const sw=document.createElement('span');sw.className='pd-sw';ph.append(nx,sw);
+  requestAnimationFrame(()=>{nx.classList.add('in');sw.classList.add('in')});
+  setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;nx.remove();sw.remove();pdDots(c);PD.busy=0},680)};
+ if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{PD.busy=0}}}
+/* 그리드: 한 장 뒤집기 */
+function pdFlip(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);PD.busy=1;
+ const go=()=>{ph.classList.add('pd-flip');setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;ph.classList.remove('pd-flip');ph.classList.add('pd-flop');setTimeout(()=>{ph.classList.remove('pd-flop');PD.busy=0},280)},260)};
+ if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{PD.busy=0}}}
+addEventListener('scroll',()=>{PD.lastScroll=Date.now()},{passive:true,capture:true});
+setInterval(()=>{if(!document.querySelector('.c2w'))return;pdScan();
+ if(PD.busy||document.hidden||pdRM()||Date.now()-PD.lastScroll<900)return;PD.tick++;
+ /* 3초마다 차례: 덱 카드(약 4~6초 간격으로 돌아옴)와 그리드 카드(6초)를 번갈아 */
+ const big=[...document.querySelectorAll('.c2w .c2hot .c2c.big.pd-on')].filter(pdVisible),grid=[...document.querySelectorAll('.c2w .c2g .c2c.pd-on')].filter(pdVisible);
+ const useBig=big.length&&(PD.tick%2===1||!grid.length);
+ if(useBig){const c=big[PD.rr.big++%big.length];pdSweep(c)}else if(grid.length){const c=grid[PD.rr.g++%grid.length];pdFlip(c)}},3000);
+
+/* ================= 12/3 배우 탭 개편 (시안 "배우 탭 개편") =================
+   배우 탭은 "지금 어떤 배우가 뜨고, 나는 누구를 밀까"에만 답함
+   순서: 머리와 검색 > 내 최애 줄 > 화력 모듈(레이스, 이번 주, 시세 10위 탭) > 발견 줄(지금 화제, 새 장르 칩) > 오늘의 배우 분석 카드 1장
+   한 배우의 배역 유형 분석은 그 배우 페이지의 "연기 결" 칸으로 옮김. 시세 전체는 모듈 안 "전체 보기", 랭킹은 #rank */
+const ACX={f:'race',d:'bz',busy:0};
+function acxPane(box,id,key){const e=box.querySelector('#'+id);if(!e)return null;e.dataset.pane=key;return e}
+function acxMod(id,head,tabs,cur,act){return `<section class="ac-mod" id="${id}"><header class="am-hd">${head}</header><div class="am-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="${act}" data-k="${k}" class="${k===cur?'on':''}" aria-selected="${k===cur}">${l}</button>`).join('')}</div><div class="am-body"></div></section>`}
+function acxShow(mod,cur){mod.querySelectorAll('.am-tabs button').forEach(b=>{const on=b.dataset.k===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});mod.querySelectorAll('.am-body > [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==cur)}
+function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView()!=='actors'||ACX.busy)return;ACX.busy=1;try{
+ const hd=hub.querySelector('.ac-hd');if(!hd)return;
+ const mine=[...hub.querySelectorAll(':scope > .ac-sec')].find(s=>/내 최애 배우/.test((s.querySelector('h3')||{}).textContent||''));
+ /* 화력 모듈 */
+ let F=hub.querySelector('#acFire');if(!F){hd.insertAdjacentHTML('afterend',acxMod('acFire','<div><small>화력</small><h3>지금 뜨는 배우</h3></div><a class="am-all" href="#rank">랭킹 전체 ›</a>',[['race','레이스'],['wk','이번 주'],['mk','시세 10위']],ACX.f,'acxf'));F=hub.querySelector('#acFire')}
+ const FB=F.querySelector('.am-body');[['acRace','race'],['s3Fandom','wk'],['fireBox','mk']].forEach(([id,k])=>{const e=acxPane(hub,id,k);if(e&&e.parentElement!==FB)FB.appendChild(e)});
+ const fb=FB.querySelector('#fireBox');if(fb&&!fb.querySelector('.am-more')){const L=fb.querySelector('.flist');if(L)L.insertAdjacentHTML('afterend','<button class="am-more" data-act="acxall">시세 전체 보기</button>')}
+ acxShow(F,ACX.f);
+ /* 발견 줄 */
+ let D=hub.querySelector('#acDisc');if(!D){F.insertAdjacentHTML('afterend',acxMod('acDisc','<div><small>발견</small><h3>새로 눈여겨볼 배우</h3></div>',[['bz','지금 화제'],['tf','새 장르에서 보고 싶은']],ACX.d,'acxd'));D=hub.querySelector('#acDisc')}
+ const DB=D.querySelector('.am-body');[['bzBoard','bz'],['tfBoard','tf']].forEach(([id,k])=>{const e=acxPane(hub,id,k);if(e&&e.parentElement!==DB)DB.appendChild(e)});
+ D.hidden=!DB.children.length;acxShow(D,ACX.d);
+ /* 오늘의 배우 분석: 카드 한 장만, 누르면 배우 페이지의 연기 결 칸 */
+ const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
+ if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.find(x=>+x.id===+((typeof RTA!=='undefined'&&RTA.cur)||0))||M[0];
+  if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
+   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph" data-i="${esc(nm.slice(0,1))}"${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
+   if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
+ /* 순서 고정 */
+ let at=hd;[mine,F,D,A].forEach(e=>{if(e&&e.parentElement===hub){if(at.nextElementSibling!==e)at.after(e);at=e}});
+ }finally{ACX.busy=0}}
+(function(){const f=acRender;acRender=function(){const r=f.apply(this,arguments);acxReorg();setTimeout(acxReorg,400);setTimeout(acxReorg,1500);return r}})();
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="acxana"]'))ACX.goRt=1},true);
+setInterval(()=>{if(curView()==='actors'&&!document.hidden){const hub=document.getElementById('acHub');if(hub&&[...hub.children].some(e=>['acRace','s3Fandom','fireBox','bzBoard','tfBoard'].includes(e.id)||(e.id==='rtBox'&&!e.hidden)))acxReorg()}},700);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acxf"],[data-act="acxd"],[data-act="acxall"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='acxall'){const fb=b.closest('#fireBox');if(fb){fb.classList.toggle('all');b.textContent=fb.classList.contains('all')?'10위까지만 보기':'시세 전체 보기'}return}
+ const mod=b.closest('.ac-mod');if(b.dataset.act==='acxf')ACX.f=b.dataset.k;else ACX.d=b.dataset.k;acxShow(mod,b.dataset.k);if(typeof track==='function')track('acx_tab',{m:{k:b.dataset.k}})});
+
+/* ================= 12/3 배우 페이지 =================
+   1) 연기 결: 배우 탭에서 옮겨 온 배역 유형 분석(rtHTML)
+   2) 이 배우가 원작 배우였던 배역: 광장에서 누가 추천되고 득표 중인지(orig_roles, 167)
+   3) 수상, 작품상 받은 작품 숫자를 누르면 같은 화면 시트로 해당 작품 목록 */
+function dSheet(title,html){let s=document.getElementById('dSheet');if(!s){document.body.insertAdjacentHTML('beforeend','<div id="dSheet" class="dsh" hidden><div class="dsh-bg" data-act="dshx"></div><section class="dsh-p" role="dialog" aria-modal="true"><span class="dsh-g"></span><header><b></b><button data-act="dshx" aria-label="닫기">✕</button></header><div class="dsh-b"></div></section></div>');s=document.getElementById('dSheet')}
+ s.querySelector('header b').textContent=title;s.querySelector('.dsh-b').innerHTML=html;s.hidden=false;requestAnimationFrame(()=>s.classList.add('in'));document.documentElement.classList.add('dsh-lock')}
+function dSheetClose(){const s=document.getElementById('dSheet');if(!s)return;s.classList.remove('in');document.documentElement.classList.remove('dsh-lock');setTimeout(()=>{s.hidden=true},260)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="dshx"]')){e.preventDefault();dSheetClose();return}if(e.target.closest('#dSheet a,#dSheet [data-act="wk-open"]'))setTimeout(dSheetClose,30)});
+addEventListener('keydown',e=>{if(e.key==='Escape')dSheetClose()});addEventListener('hashchange',dSheetClose);
+/* 수상 시트: 롤링 크레딧의 첫 페이지에서 행을 읽어 만듦 */
+function awSheet(kind){const pg=document.querySelector('#cred .cr-pg');if(!pg)return;const rows=[...pg.querySelectorAll(kind==='me'?'.cr-it.won':'.cr-it.hon')];
+ const it=r=>{const po=r.querySelector('.cr-po'),img=po&&po.querySelector('img'),t=(r.querySelector('.cr-ln.b1')||{}).textContent||'',y=((r.querySelector('.cr-tx em')||{}).firstChild||{}).textContent||'',ch=[...r.querySelectorAll('.cr-ln')].find(x=>/ 역$/.test(x.textContent)),aw=[...r.querySelectorAll(kind==='me'?'.cr-aw.me':'.cr-aw.wk')].map(a=>a.textContent.replace(/^작품 수상: /,'').trim());
+  return `<button class="aw-it" data-act="wk-open" data-m="${esc(po?po.dataset.m:'')}" data-id="${esc(po?po.dataset.id:'')}"${po&&po.dataset.i?` data-i="${esc(po.dataset.i)}"`:''}><span class="aw-po">${img?`<img src="${esc(img.src)}" alt="">`:`<i>${esc(t.slice(0,4))}</i>`}<em aria-hidden="true">${kind==='me'?'🏆':'★'}</em></span><span class="aw-tx"><small>${esc(y)}${ch?', '+esc(ch.textContent):''}</small><b>${esc(t)}</b>${aw.map(a=>`<span>${esc(a)}</span>`).join('')}</span></button>`};
+ let h=rows.map(it).join('');
+ if(kind==='me'){const etc=[...pg.querySelectorAll('.cr-it.aw')];if(etc.length)h+=`<div class="aw-sub">그 밖의 수상</div>`+etc.map(r=>`<div class="aw-etc"><small>${esc((r.querySelector('em')||{}).textContent||'')}</small><b>${esc((r.querySelector('b')||{}).textContent||'')}</b>${r.querySelector('span')?`<span>${esc(r.querySelector('span').textContent)}</span>`:''}</div>`).join('')}
+ const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ dSheet(kind==='me'?`${nm} 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`작품상 받은 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata. 포스터를 누르면 작품 정보</p>`)}
+document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/작품상/.test(s.textContent)?'wk':'me')});
+/* 숫자 칸을 누를 수 있게 표시 */
+function awMark(){document.querySelectorAll('#cred .cr-stat .gold:not([role])').forEach(s=>{s.setAttribute('role','button');s.tabIndex=0;s.insertAdjacentHTML('beforeend','<i class="aw-go" aria-hidden="true">›</i>');s.setAttribute('aria-label',s.textContent.replace('›','').trim()+', 눌러서 목록 보기')})}
+setInterval(()=>{if(PAGE&&PAGE.kind==='a')awMark()},800);
+/* 원작 배역 */
+function origHTML(L,nm){if(!L||!L.length)return '';return `<section class="og-sec" id="ogBox"><header><small>원작 배역</small><h3>${esc(nm)}의 배역, 지금 누가 이어받을까</h3><p>${esc(nm)}가 원작에서 연기한 배역에 광장이 추천하고 표를 준 배우들이에요</p></header>
+ <div class="og-row">${L.map(r=>{const C=r.cands||[],tot=+r.total||0;return `<article class="og-c"><a class="og-h" href="#${esc(r.tid)}"><small>《${esc(r.title)}》${r.open?'':' 결과'}</small><b>${esc(r.ch||'')} 역</b><span class="og-st${r.open?' open':''}">${r.open?'투표 중':'마감'}</span></a>
+  <ol>${C.length?C.map((c,i)=>{const u=typeof ckPhoto==='function'?ckPhoto(c.name,'h632'):'',p=tot?Math.round(+c.votes/tot*100):0;return `<li><a class="og-ph" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(c.name[0])}</i>`}</a><span><b>${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))}</b><em class="og-bar"><i style="width:${Math.max(3,p)}%"></i></em><small>${fmt(+c.votes)}표${tot?`, ${p}%`:''}</small></span></li>`}).join(''):'<li class="og-none">아직 추천된 배우가 없어요</li>'}</ol>
+  <a class="og-go" href="#${esc(r.tid)}">${r.open?'이 배역에 한 표 ›':'결과 보기 ›'}</a></article>`}).join('')}</div></section>`}
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid,name=PAGE&&PAGE.name;if(!pid)return r;const nm=dispName(name||'').replace(/\s*\(.*\)$/,'');
+ /* 원작 배역 */
+ rpc('orig_roles',{pid}).then(async L=>{if(!PAGE||PAGE.pid!==pid||!L||!L.length)return;try{if(typeof loadNames==='function')await loadNames([...new Set(L.flatMap(x=>(x.cands||[]).map(c=>c.name)))])}catch(e){}
+  const pg=document.querySelector('.pg.actor');if(!pg||PAGE.pid!==pid)return;const o=pg.querySelector('#ogBox');if(o)o.remove();const at=pg.querySelector('#cred')||pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',origHTML(L,nm))}).catch(()=>{});
+ /* 연기 결 */
+ if(typeof rtHTML==='function'&&typeof rtLoad==='function'){const paint=()=>{if(!PAGE||PAGE.pid!==pid)return;const pg=document.querySelector('.pg.actor');if(!pg)return;const d=RTA.data[pid];if(d===undefined||d==='x')return;if(!d||!d.n){const o=pg.querySelector('#rtAct');if(o)o.remove();return}
+   const h=`<section class="ac-sec rt rt-act" id="rtAct">${rtHTML({id:pid,name},d)}</section>`;const o=pg.querySelector('#rtAct');if(o){o.outerHTML=h}else{const at=pg.querySelector('#ogBox')||pg.querySelector('#cred')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}
+   const x=pg.querySelector('#rtAct');if(x){x.querySelectorAll('.ck-chips').forEach(c=>c.remove());const hh=x.querySelector('.rt-hd small');if(hh)hh.textContent='연기 결';if(ACX.goRt&&!x.dataset.go){x.dataset.go=1;ACX.goRt=0;setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'start'}),200)}}};
+  if(RTA.data[pid]===undefined)rtLoad(pid).then(paint).catch(()=>{});let n=0;const iv=setInterval(()=>{paint();if(++n>12||(RTA.data[pid]&&RTA.data[pid]!=='x'))clearInterval(iv)},500)}
+ return r}})();
 
 }
 </script>

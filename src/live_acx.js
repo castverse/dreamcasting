@@ -1,0 +1,72 @@
+/* ================= 12/3 배우 탭 개편 (시안 "배우 탭 개편") =================
+   배우 탭은 "지금 어떤 배우가 뜨고, 나는 누구를 밀까"에만 답함
+   순서: 머리와 검색 > 내 최애 줄 > 화력 모듈(레이스, 이번 주, 시세 10위 탭) > 발견 줄(지금 화제, 새 장르 칩) > 오늘의 배우 분석 카드 1장
+   한 배우의 배역 유형 분석은 그 배우 페이지의 "연기 결" 칸으로 옮김. 시세 전체는 모듈 안 "전체 보기", 랭킹은 #rank */
+const ACX={f:'race',d:'bz',busy:0};
+function acxPane(box,id,key){const e=box.querySelector('#'+id);if(!e)return null;e.dataset.pane=key;return e}
+function acxMod(id,head,tabs,cur,act){return `<section class="ac-mod" id="${id}"><header class="am-hd">${head}</header><div class="am-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="${act}" data-k="${k}" class="${k===cur?'on':''}" aria-selected="${k===cur}">${l}</button>`).join('')}</div><div class="am-body"></div></section>`}
+function acxShow(mod,cur){mod.querySelectorAll('.am-tabs button').forEach(b=>{const on=b.dataset.k===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});mod.querySelectorAll('.am-body > [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==cur)}
+function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView()!=='actors'||ACX.busy)return;ACX.busy=1;try{
+ const hd=hub.querySelector('.ac-hd');if(!hd)return;
+ const mine=[...hub.querySelectorAll(':scope > .ac-sec')].find(s=>/내 최애 배우/.test((s.querySelector('h3')||{}).textContent||''));
+ /* 화력 모듈 */
+ let F=hub.querySelector('#acFire');if(!F){hd.insertAdjacentHTML('afterend',acxMod('acFire','<div><small>화력</small><h3>지금 뜨는 배우</h3></div><a class="am-all" href="#rank">랭킹 전체 ›</a>',[['race','레이스'],['wk','이번 주'],['mk','시세 10위']],ACX.f,'acxf'));F=hub.querySelector('#acFire')}
+ const FB=F.querySelector('.am-body');[['acRace','race'],['s3Fandom','wk'],['fireBox','mk']].forEach(([id,k])=>{const e=acxPane(hub,id,k);if(e&&e.parentElement!==FB)FB.appendChild(e)});
+ const fb=FB.querySelector('#fireBox');if(fb&&!fb.querySelector('.am-more')){const L=fb.querySelector('.flist');if(L)L.insertAdjacentHTML('afterend','<button class="am-more" data-act="acxall">시세 전체 보기</button>')}
+ acxShow(F,ACX.f);
+ /* 발견 줄 */
+ let D=hub.querySelector('#acDisc');if(!D){F.insertAdjacentHTML('afterend',acxMod('acDisc','<div><small>발견</small><h3>새로 눈여겨볼 배우</h3></div>',[['bz','지금 화제'],['tf','새 장르에서 보고 싶은']],ACX.d,'acxd'));D=hub.querySelector('#acDisc')}
+ const DB=D.querySelector('.am-body');[['bzBoard','bz'],['tfBoard','tf']].forEach(([id,k])=>{const e=acxPane(hub,id,k);if(e&&e.parentElement!==DB)DB.appendChild(e)});
+ D.hidden=!DB.children.length;acxShow(D,ACX.d);
+ /* 오늘의 배우 분석: 카드 한 장만, 누르면 배우 페이지의 연기 결 칸 */
+ const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
+ if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.find(x=>+x.id===+((typeof RTA!=='undefined'&&RTA.cur)||0))||M[0];
+  if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
+   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph" data-i="${esc(nm.slice(0,1))}"${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
+   if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
+ /* 순서 고정 */
+ let at=hd;[mine,F,D,A].forEach(e=>{if(e&&e.parentElement===hub){if(at.nextElementSibling!==e)at.after(e);at=e}});
+ }finally{ACX.busy=0}}
+(function(){const f=acRender;acRender=function(){const r=f.apply(this,arguments);acxReorg();setTimeout(acxReorg,400);setTimeout(acxReorg,1500);return r}})();
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="acxana"]'))ACX.goRt=1},true);
+setInterval(()=>{if(curView()==='actors'&&!document.hidden){const hub=document.getElementById('acHub');if(hub&&[...hub.children].some(e=>['acRace','s3Fandom','fireBox','bzBoard','tfBoard'].includes(e.id)||(e.id==='rtBox'&&!e.hidden)))acxReorg()}},700);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acxf"],[data-act="acxd"],[data-act="acxall"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='acxall'){const fb=b.closest('#fireBox');if(fb){fb.classList.toggle('all');b.textContent=fb.classList.contains('all')?'10위까지만 보기':'시세 전체 보기'}return}
+ const mod=b.closest('.ac-mod');if(b.dataset.act==='acxf')ACX.f=b.dataset.k;else ACX.d=b.dataset.k;acxShow(mod,b.dataset.k);if(typeof track==='function')track('acx_tab',{m:{k:b.dataset.k}})});
+
+/* ================= 12/3 배우 페이지 =================
+   1) 연기 결: 배우 탭에서 옮겨 온 배역 유형 분석(rtHTML)
+   2) 이 배우가 원작 배우였던 배역: 광장에서 누가 추천되고 득표 중인지(orig_roles, 167)
+   3) 수상, 작품상 받은 작품 숫자를 누르면 같은 화면 시트로 해당 작품 목록 */
+function dSheet(title,html){let s=document.getElementById('dSheet');if(!s){document.body.insertAdjacentHTML('beforeend','<div id="dSheet" class="dsh" hidden><div class="dsh-bg" data-act="dshx"></div><section class="dsh-p" role="dialog" aria-modal="true"><span class="dsh-g"></span><header><b></b><button data-act="dshx" aria-label="닫기">✕</button></header><div class="dsh-b"></div></section></div>');s=document.getElementById('dSheet')}
+ s.querySelector('header b').textContent=title;s.querySelector('.dsh-b').innerHTML=html;s.hidden=false;requestAnimationFrame(()=>s.classList.add('in'));document.documentElement.classList.add('dsh-lock')}
+function dSheetClose(){const s=document.getElementById('dSheet');if(!s)return;s.classList.remove('in');document.documentElement.classList.remove('dsh-lock');setTimeout(()=>{s.hidden=true},260)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="dshx"]')){e.preventDefault();dSheetClose();return}if(e.target.closest('#dSheet a,#dSheet [data-act="wk-open"]'))setTimeout(dSheetClose,30)});
+addEventListener('keydown',e=>{if(e.key==='Escape')dSheetClose()});addEventListener('hashchange',dSheetClose);
+/* 수상 시트: 롤링 크레딧의 첫 페이지에서 행을 읽어 만듦 */
+function awSheet(kind){const pg=document.querySelector('#cred .cr-pg');if(!pg)return;const rows=[...pg.querySelectorAll(kind==='me'?'.cr-it.won':'.cr-it.hon')];
+ const it=r=>{const po=r.querySelector('.cr-po'),img=po&&po.querySelector('img'),t=(r.querySelector('.cr-ln.b1')||{}).textContent||'',y=((r.querySelector('.cr-tx em')||{}).firstChild||{}).textContent||'',ch=[...r.querySelectorAll('.cr-ln')].find(x=>/ 역$/.test(x.textContent)),aw=[...r.querySelectorAll(kind==='me'?'.cr-aw.me':'.cr-aw.wk')].map(a=>a.textContent.replace(/^작품 수상: /,'').trim());
+  return `<button class="aw-it" data-act="wk-open" data-m="${esc(po?po.dataset.m:'')}" data-id="${esc(po?po.dataset.id:'')}"${po&&po.dataset.i?` data-i="${esc(po.dataset.i)}"`:''}><span class="aw-po">${img?`<img src="${esc(img.src)}" alt="">`:`<i>${esc(t.slice(0,4))}</i>`}<em aria-hidden="true">${kind==='me'?'🏆':'★'}</em></span><span class="aw-tx"><small>${esc(y)}${ch?', '+esc(ch.textContent):''}</small><b>${esc(t)}</b>${aw.map(a=>`<span>${esc(a)}</span>`).join('')}</span></button>`};
+ let h=rows.map(it).join('');
+ if(kind==='me'){const etc=[...pg.querySelectorAll('.cr-it.aw')];if(etc.length)h+=`<div class="aw-sub">그 밖의 수상</div>`+etc.map(r=>`<div class="aw-etc"><small>${esc((r.querySelector('em')||{}).textContent||'')}</small><b>${esc((r.querySelector('b')||{}).textContent||'')}</b>${r.querySelector('span')?`<span>${esc(r.querySelector('span').textContent)}</span>`:''}</div>`).join('')}
+ const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ dSheet(kind==='me'?`${nm} 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`작품상 받은 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata. 포스터를 누르면 작품 정보</p>`)}
+document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/작품상/.test(s.textContent)?'wk':'me')});
+/* 숫자 칸을 누를 수 있게 표시 */
+function awMark(){document.querySelectorAll('#cred .cr-stat .gold:not([role])').forEach(s=>{s.setAttribute('role','button');s.tabIndex=0;s.insertAdjacentHTML('beforeend','<i class="aw-go" aria-hidden="true">›</i>');s.setAttribute('aria-label',s.textContent.replace('›','').trim()+', 눌러서 목록 보기')})}
+setInterval(()=>{if(PAGE&&PAGE.kind==='a')awMark()},800);
+/* 원작 배역 */
+function origHTML(L,nm){if(!L||!L.length)return '';return `<section class="og-sec" id="ogBox"><header><small>원작 배역</small><h3>${esc(nm)}의 배역, 지금 누가 이어받을까</h3><p>${esc(nm)}가 원작에서 연기한 배역에 광장이 추천하고 표를 준 배우들이에요</p></header>
+ <div class="og-row">${L.map(r=>{const C=r.cands||[],tot=+r.total||0;return `<article class="og-c"><a class="og-h" href="#${esc(r.tid)}"><small>《${esc(r.title)}》${r.open?'':' 결과'}</small><b>${esc(r.ch||'')} 역</b><span class="og-st${r.open?' open':''}">${r.open?'투표 중':'마감'}</span></a>
+  <ol>${C.length?C.map((c,i)=>{const u=typeof ckPhoto==='function'?ckPhoto(c.name,'h632'):'',p=tot?Math.round(+c.votes/tot*100):0;return `<li><a class="og-ph" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(c.name[0])}</i>`}</a><span><b>${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))}</b><em class="og-bar"><i style="width:${Math.max(3,p)}%"></i></em><small>${fmt(+c.votes)}표${tot?`, ${p}%`:''}</small></span></li>`}).join(''):'<li class="og-none">아직 추천된 배우가 없어요</li>'}</ol>
+  <a class="og-go" href="#${esc(r.tid)}">${r.open?'이 배역에 한 표 ›':'결과 보기 ›'}</a></article>`}).join('')}</div></section>`}
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid,name=PAGE&&PAGE.name;if(!pid)return r;const nm=dispName(name||'').replace(/\s*\(.*\)$/,'');
+ /* 원작 배역 */
+ rpc('orig_roles',{pid}).then(async L=>{if(!PAGE||PAGE.pid!==pid||!L||!L.length)return;try{if(typeof loadNames==='function')await loadNames([...new Set(L.flatMap(x=>(x.cands||[]).map(c=>c.name)))])}catch(e){}
+  const pg=document.querySelector('.pg.actor');if(!pg||PAGE.pid!==pid)return;const o=pg.querySelector('#ogBox');if(o)o.remove();const at=pg.querySelector('#cred')||pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',origHTML(L,nm))}).catch(()=>{});
+ /* 연기 결 */
+ if(typeof rtHTML==='function'&&typeof rtLoad==='function'){const paint=()=>{if(!PAGE||PAGE.pid!==pid)return;const pg=document.querySelector('.pg.actor');if(!pg)return;const d=RTA.data[pid];if(d===undefined||d==='x')return;if(!d||!d.n){const o=pg.querySelector('#rtAct');if(o)o.remove();return}
+   const h=`<section class="ac-sec rt rt-act" id="rtAct">${rtHTML({id:pid,name},d)}</section>`;const o=pg.querySelector('#rtAct');if(o){o.outerHTML=h}else{const at=pg.querySelector('#ogBox')||pg.querySelector('#cred')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}
+   const x=pg.querySelector('#rtAct');if(x){x.querySelectorAll('.ck-chips').forEach(c=>c.remove());const hh=x.querySelector('.rt-hd small');if(hh)hh.textContent='연기 결';if(ACX.goRt&&!x.dataset.go){x.dataset.go=1;ACX.goRt=0;setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'start'}),200)}}};
+  if(RTA.data[pid]===undefined)rtLoad(pid).then(paint).catch(()=>{});let n=0;const iv=setInterval(()=>{paint();if(++n>12||(RTA.data[pid]&&RTA.data[pid]!=='x'))clearInterval(iv)},500)}
+ return r}})();

@@ -22,9 +22,27 @@ function pfSetSrc(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute
 /* 사진 아래쪽 평균색(어둡게) */
 function pfTint(el,u,p){const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
  if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
- im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
-  PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);pfStat(p,x.getImageData(0,0,8,8).data);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
+  PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);pfGrade(e,p);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
  im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w185/')}
+/* 12/3 배우 사진 보정 규칙(시안 "사진 톤과 색"): 원본은 그대로, 화면에서만
+   1) 노출: 평균 밝기를 목표(0.42)에 맞춰 0.85~1.15배  2) 색 기울기: 채도를 0.8~0.95로, 기운 만큼 더 낮춤
+   3) 인물 강조: 얼굴 중심 둥근 어둠(배경이 밝을수록 강하게, 최대 0.6). 포스터, 팬 이미지는 보정하지 않음
+   끄기: PF_GRADE=false 또는 localStorage dc_nograde=1 */
+let PF_GRADE=true;try{if(localStorage.getItem('dc_nograde'))PF_GRADE=false}catch(e){}
+PF.st={};
+function pfStat(p,d){let L=0,R=0,G=0,B=0,E=0,ne=0;for(let i=0;i<64;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,l=.2126*r+.7152*g+.0722*b;L+=l;R+=r;G+=g;B+=b;const x=i%8,y=i>>3;if(x<2||x>5||y<1){E+=l;ne++}}
+ L/=64;R/=64;G/=64;B/=64;const cast=Math.hypot(R-G,B-G);PF.st[p]={b:Math.max(.85,Math.min(1.15,.42/Math.max(.05,L))),s:Math.max(.8,.95-Math.min(.15,cast*1.2)),v:Math.max(.22,Math.min(.6,(E/ne)*.9))}}
+function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!f||!(f[8]>0))return;if(el.closest('.vsf .fight .ph.bgc,.mp-row'))return;
+ const filt=`brightness(${st.b.toFixed(3)}) saturate(${st.s.toFixed(3)}) contrast(1.04)`;
+ if(el.tagName==='IMG'){el.style.filter=filt;return}
+ if(!el.childElementCount&&!el.textContent.trim())el.style.filter=filt;
+ /* 비네트: 배경 칸에 얼굴 중심 radial-gradient를 사진 위 층으로 */
+ const W=el.clientWidth,H=el.clientHeight;if(W<90||H<90)return;const bs=el.style.backgroundSize,bp=el.style.backgroundPosition;if(!bs||/,/.test(bs))return;
+ const m=/^(-?[\d.]+)px (-?[\d.]+)px$/.exec(bp),z=/^([\d.]+)px ([\d.]+)px$/.exec(bs);if(!m||!z)return;
+ const cx=((+m[1]+(f[2]+f[4]/2)*+z[1])/W*100).toFixed(1),cy=((+m[2]+(f[3]+f[5]*.45)*+z[2])/H*100).toFixed(1);
+ const u=pfSrc(el);if(!u)return;el.style.backgroundImage=`radial-gradient(ellipse 75% 70% at ${cx}% ${cy}%,rgba(0,0,0,0) 45%,rgba(0,0,0,${st.v.toFixed(2)}) 100%),url('${u.replace(/'/g,'%27')}')`;
+ el.style.backgroundSize=`100% 100%,${bs}`;el.style.backgroundPosition=`0 0,${bp}`;el.style.backgroundRepeat='no-repeat';el.dataset.pbs=el.style.backgroundSize}
 /* 동그란 사람 사진 칸 → 3:4 세로 칸 */
 function pfUncircle(box){if(box.dataset.pfc)return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
  const rad=parseFloat(cs.borderTopLeftRadius)||0;if(!(rad>=W/2-1||/50%/.test(cs.borderTopLeftRadius)))return;
@@ -35,17 +53,18 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  const ar=(f[0]&&f[1])?f[0]/f[1]:2/3,cs=getComputedStyle(el);
  const ax=parseFloat(cs.getPropertyValue('--fx'))||.5,ay=parseFloat(cs.getPropertyValue('--fy'))||.4,share=parseFloat(cs.getPropertyValue('--fs'))||.4;
  const top=Math.max(0,f[3]-f[5]*.32),bot=Math.min(1,f[3]+f[5]*1.06),left=Math.max(0,f[2]-f[4]*.08),right=Math.min(1,f[2]+f[4]*1.08);
- const s0=Math.max(W/ar,H);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
+ /* --fmin: 칸이 사진보다 훨씬 세로로 길 때(촉 맞대결 반쪽) 사진을 조금 작게 아래에 붙이고 위는 --tc로 이어 칠함 */
+ const fmin=parseFloat(cs.getPropertyValue('--fmin'))||1;const s0=Math.max(W/ar,H*fmin,W/ar);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
  s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
- let oy=ay*H-f[7]*dh;oy=Math.min(0,Math.max(H-dh,oy));if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh);
+ let oy=ay*H-f[7]*dh;oy=dh<H?Math.min(H-dh,Math.max(H*.08,oy)):Math.min(0,Math.max(H-dh,oy));el.style.setProperty('--pfgap',Math.max(0,oy).toFixed(0)+'px');if(dh>=H){if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh)}
  let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
  if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
- else{el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
+ else{if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
  /* 원본이 칸보다 작아 흐려질 사진: 확대하지 않고 블러 확장 */
  if(orig&&orig*1.15<W*dpr*.75&&W>=150){el.classList.add('pf-low')}
  return true}
@@ -64,11 +83,11 @@ function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(
  if(!p)return;
  if(el.tagName==='IMG'&&!el.dataset.pbx)el.dataset.pbx=getComputedStyle(el).objectFit!=='cover'&&el.parentElement?'p':'s';
  const box=el.dataset.pbx==='p'?el.parentElement:el;
- const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs))return;
+ const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs)&&!(/,/.test(el.style.backgroundSize)&&!/radial-gradient/.test(el.style.backgroundImage)))return;
  if(!(p in PF.f)){pfAsk(p);return}
  const f=PF.f[p];el.dataset.pf=p;
  if(f&&f[8]>0&&f[5]>0){if(el.tagName==='IMG'){const par=el.parentElement;if(par&&par.offsetWidth<=140)pfUncircle(par)}else pfUncircle(el);
-  if(!pfFit(el,box,f,u))return;pfTint(el,u,p)}
+  if(!pfFit(el,box,f,u))return;pfTint(el,u,p);pfGrade(el,p)}
  else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
  el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
 function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}

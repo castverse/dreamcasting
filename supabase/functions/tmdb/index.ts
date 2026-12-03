@@ -9,6 +9,7 @@
 // works: ["tv:123", "movie:456"] 를 주면 TMDB 번호로 정확한 포스터를 돌려줌(제목 검색보다 정확)
 // pids: [123, ...] 를 주면 TMDB 인물 번호로 이름(영문), 다른 이름, 출생지, 사진을 돌려줌(최대 40)
 // who: ["이름", ...] 를 주면 인물 검색 상위 3명(연기 분야 우선)의 번호, 이름, 사진, 인지도를 돌려줌(최대 20). 후보 사진 검수용
+// pdeck: ["tv:123"] 을 주면 작품별 포스터 덱(최대 3장) 경로 목록
 // imgs: "tv:123" 을 주면 그 작품의 포스터와 배경 이미지 목록(경로, 크기, 언어, 평점)을 돌려줌. 단체 사진 고르기용
 // tagl: 123, tk: "tv:456" 을 주면 TMDB에서 그 인물이 태그된 그 작품 이미지 경로 목록을 돌려줌(사람이 태그한 정보, 얼굴 인식 아님). 원작 배우들이 함께 나온 단체 사진 찾기용
 // cast, kws, disc: IP 캐릭터와 실사화 데이터 보강용(아래 설명)
@@ -141,6 +142,29 @@ Deno.serve(async (req) => {
       const d = r.ok ? await r.json() : {};
       const pick = (a: Record<string, unknown>[]) => (a || []).slice(0, 30).map((x) => ({ p: x.file_path, w: x.width, h: x.height, l: x.iso_639_1, v: x.vote_average }));
       return j({ posters: pick(d.posters), backdrops: pick(d.backdrops) }, 200, h);
+    } catch (e) { return j({ error: String(e) }, 500, h); }
+  }
+  // pdeck: ["tv:123", ...] 를 주면 작품마다 포스터 덱(한국어, 영어 포스터 우선 최대 3장, 모자라면 배경 사진 "b:" 붙여 1장)을 돌려줌(최대 24). 작품 탭 여러 포스터 전환용, 30일 캐시
+  if (Array.isArray((b as Record<string, unknown>).pdeck)) {
+    const ks = [...new Set(((b as Record<string, unknown>).pdeck as unknown[]).map(String).filter((x) => /^(tv|movie):\d{1,9}$/.test(x)))].slice(0, 24);
+    try {
+      const hit = await cacheGet(ks.map((k) => "pd:" + k)), out: Record<string, string[]> = {}, fresh: { k: string; url: string }[] = [];
+      await Promise.all(ks.map(async (k) => {
+        const c = hit.get("pd:" + k);
+        if (c !== undefined) { out[k] = c ? c.split("|") : []; return; }
+        const [m, id] = k.split(":");
+        const u = new URL(`https://api.themoviedb.org/3/${m}/${id}/images`); u.searchParams.set("include_image_language", "ko,en,null");
+        const r = await fetch(u, { headers: auth(u) });
+        if (r.status === 401) throw new Error("TMDB 401");
+        const d = r.ok ? await r.json() : {};
+        const rk = (l: unknown) => l === "ko" ? 0 : l === "en" ? 1 : 2;
+        const ps = ((d.posters || []) as Record<string, unknown>[]).filter((x) => Number(x.width) >= 500)
+          .sort((a, z) => rk(a.iso_639_1) - rk(z.iso_639_1) || Number(z.vote_average || 0) - Number(a.vote_average || 0)).slice(0, 3).map((x) => String(x.file_path));
+        if (ps.length < 2) { const bd = ((d.backdrops || []) as Record<string, unknown>[]).filter((x) => Number(x.width) >= 1280 && !x.iso_639_1).sort((a, z) => Number(z.vote_average || 0) - Number(a.vote_average || 0))[0]; if (bd) ps.push("b:" + bd.file_path); }
+        out[k] = ps; fresh.push({ k: "pd:" + k, url: ps.join("|") });
+      }));
+      await cachePut(fresh);
+      return j(out, 200, h);
     } catch (e) { return j({ error: String(e) }, 500, h); }
   }
   const tl = Number((b as Record<string, unknown>).tagl), tlk = String((b as Record<string, unknown>).tk || "");

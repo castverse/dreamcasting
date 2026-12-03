@@ -3688,6 +3688,25 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .hb-race .rc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .hb-race .rc-tags span{font-size:12px;font-weight:800;background:#1c1c1c;border-radius:999px;padding:6px 10px}
 .hb-race .rc-tags span.on{background:var(--hi);color:#0A0A0A}
+/* 촉 상세: 관련 페이지 바로 가기 */
+.ck-rel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.ck-rel a{font-size:12.5px;font-weight:800;color:#fff;background:#1c1c1c;border-radius:999px;padding:8px 12px;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ck-rel a::after{content:' ›';color:var(--hi)}
+/* VS 결과 뒤 버튼 세 개 */
+.vsf-bar.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.vsf-bar.three .hb{justify-content:center;text-decoration:none;font-size:14px}
+/* 작품 페이지: 이어진 곳 가로 줄 */
+.tp-more{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}
+.tp-more::-webkit-scrollbar{display:none}
+.tp-more a{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:#161616;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:#fff;min-width:96px}
+.tp-more a b{font-size:13px;font-weight:900}.tp-more a span{font-size:11px;color:#a8a8a8}
+.tp-more a:first-child b{color:var(--hi)}
+.cf-golink{display:block;margin-top:12px;text-align:center;font-size:13px;font-weight:800;color:var(--hi);text-decoration:none;padding:10px;border-radius:12px;background:rgba(212,255,58,.08)}
+.yr-out{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.yr-out a{font-size:13px;font-weight:800;color:#fff;background:#1c1c1c;border-radius:999px;padding:8px 14px;text-decoration:none}
+.ac-race{margin:0 0 18px}
+.ex-props{display:flex;flex-direction:column;gap:4px;margin:18px 16px 8px;padding:16px;border-radius:18px;background:#141414;box-shadow:inset 0 0 0 1px rgba(212,255,58,.25);text-decoration:none;color:#fff}
+.ex-props b{font-size:15px;font-weight:900}.ex-props span{font-size:12.5px;color:#bdbdbd}
 
 </style>
 </head>
@@ -4472,7 +4491,7 @@ function nextTopic(){cardLeave();DI++;const t=curTopic();DR=t?firstOpenRole(t):0
 
 async function deckPick(rid,cid){const t=curTopic(),r=curRole();if(!t||!r||r.id!==rid)return;track('cand_tap',{t:t.id,r:rid,c:cid});
  if(r.mine){toast('이 배역은 이미 투표했어요');nextRole();return}
- if(!USER||!PROF){if(pend().filter(p=>p.rid!==rid).length<3){await guestPick(t,r,cid);return}const a=pend().filter(p=>p.rid!==rid);a.push({tid:t.id,rid,cid,at:Date.now()});setPend(a);track('login_prompt',{t:t.id,r:rid,c:cid});openLoginSheet(true);renderDeck();return}
+ if(!USER||!PROF){if(pend().filter(p=>p.rid!==rid).length<GUEST_MAX){await guestPick(t,r,cid);return}const a=pend().filter(p=>p.rid!==rid);a.push({tid:t.id,rid,cid,at:Date.now()});setPend(a);track('login_prompt',{t:t.id,r:rid,c:cid});openLoginSheet(true);renderDeck();return}
  try{await castPick(rid,cid);castStamp();r.mine=cid;t.seen=true;try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}track('vote_done',{t:t.id,r:rid,c:cid});showUndo(rid,`${r.ch} 역 한 표 반영`);
   const card=$('#dkCard');if(card){card.classList.add('fly-r');await new Promise(o=>setTimeout(o,220))}
   // 결과 공개를 위해 덱을 새로 받아 득표를 채움
@@ -5501,16 +5520,17 @@ function onbMaybe(){if(location.hash==='#welcome'){location.hash='';openOnb();re
 window.addEventListener('hashchange',()=>{if(location.hash==='#welcome')onbMaybe()});
 const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'||(DECK.length&&curView()==='deck'))onbMaybe();else if(Date.now()-ONB_T0<15000)setTimeout(wait,300)},1000);
 
-/* 체험 투표: 비로그인 3표까지는 바로 민심을 보여 주고, 3표째에 로그인 권유 */
+/* 체험 투표: 비로그인도 계속 고를 수 있음(12/3 이탈 점검). 표는 기기에 두고, 3표부터 저장 권유는 하되 막지 않음. GUEST_MAX표에서만 로그인 필요 */
+const GUEST_MAX=20;
 async function guestPick(t,r,cid){const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:cid,m:{n:a.length}});
  const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length)}
 function showPeek(r,me,pk,n){const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
  const msg=!tot?'아직 아무도 고르지 않은 배역이에요. 내 표가 첫 표!':same?`지금 광장 1위도 <b>${dispHTML(me)}</b>예요. 민심과 같은 눈!`:`지금 광장 1위는 <b>${dispHTML(top.name)}</b> ${pct(top.v)}%. 내 픽이 뒤집을 수 있을까요?`;
- const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.innerHTML=`<div class="peek-in"><small>${esc(r.ch)} 역, 체험 투표 ${n}/3</small>
+ const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.innerHTML=`<div class="peek-in"><small>${esc(r.ch)} 역, 체험 투표 ${n}표째</small>
   <div class="peek-me"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div><small>내 픽</small><b>${dispHTML(me)}</b></div></div>
   <p>${msg}</p>${tot?`<div class="peek-bars">${(pk.top||[]).map(x=>`<div class="${x.name===me?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div><small class="sub">지금까지 ${fmt(tot)}표</small>`:''}
-  <div class="peek-dots">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>
-  ${n>=3?`<button class="b buy big" data-act="peek-save">3표 저장하고 결과 받기</button><button class="lk" data-act="peek-x">나중에</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}</div>`;
+  ${n<3?`<div class="peek-dots">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`:''}
+  ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button><button class="lk" data-act="peek-save">${n}표 저장하고 결과 받기</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}</div>`;
  document.body.appendChild(el)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="peek-x"],[data-act="peek-save"]');if(!b)return;const el=$('#dkPeek');if(el)el.remove();
  if(b.dataset.act==='peek-save'){openLoginSheet(true);return}nextRole()});
@@ -5769,7 +5789,7 @@ function vsfPh(n,W,H){const al=vsfAl(n,W,H),a0=AMF[n];if(al)return `<span class=
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
-function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-(DUEL&&DUEL.res?420:340),760)),R=d.res,h=d.hi,ver=verLabel(d.cat);
+function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-340,760)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);
@@ -5777,7 +5797,7 @@ function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.
  box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(String(d.ch).replace(/\s*\(.*\)$/,''))} 역, 둘 중 누구?</b></div>
 <div class="fight${intro?' intro':''}" style="height:${H}px">${half('a',d.a,'l')}${half('b',d.b,'r')}<span class="vsb">VS</span><span class="wl"></span></div>
 ${R&&!R.bad?vsResHTML(dispName(d.a.name),dispName(d.b.name),R.n?Math.round(R.pa*100):null,R.n,R.k==='a'?0:1):''}${vsStreakHTML()}
-<div class="hc-bar vsf-bar${R?' one':''}">${R?(R.bad?'':'<button class="hb main" data-act="vsfGo">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'):'<button class="hb" data-act="vsfBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsfSkip">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
+<div class="hc-bar vsf-bar${R?' three':''}">${R?(R.bad?'':`<a class="hb" href="#a/${encodeURIComponent((R.k==='a'?d.a:d.b).name)}" data-act="vsfAct">배우 보기</a><a class="hb" href="#${esc(d.tid)}" data-act="vsfTopic">이 배역 판</a>`+'<button class="hb main" data-act="vsfGo">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'):'<button class="hb" data-act="vsfBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsfSkip">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
 function vsfNext(d,ms){setTimeout(()=>{if(DUEL===d){DUEL=null;newDuel(false).then(()=>renderDuel())}},ms)}
 async function vsfCast(d,k){const w=k==='a'?d.a:d.b,l=k==='a'?d.b:d.a,guest=!USER||!PROF,ms=performance.now()-d.t0;
  d.res={k,pa:k==='a'?1:0,n:0};STREAK++;renderDuel();
@@ -5820,7 +5840,7 @@ function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTx
  const rc=c.blurb&&c.blurb.recent?`최근작 《${c.blurb.recent.t}》`:'';if(rc)parts.push(rc);return parts.join(', ')}
 async function hcLoadQuote(tid){if(tid in HCQ)return;HCQ[tid]=null;try{const {data}=await sb.from('v_thread').select('body,up').eq('topic_id',tid).order('up',{ascending:false}).limit(1);const q=data&&data[0];if(q&&q.up>0){HCQ[tid]=q;const t=curTopic();if(t&&t.id===tid){const d=$('#hcDock');if(d)d.innerHTML=hcQuote(t)}}}catch(e){}}
 function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc(t.id)}"><span class="lb">공감 1위</span><p>${esc(q.body)}</p><b class="hrt">♥ ${q.up}</b></a>`:''}
-function renderDeckC(box,t,r){const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
+function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 불러오는 중이에요</p>';return}r.cands=r.cands||[];const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
  if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=Math.max(0,cs.findIndex(c=>c.id===picked))}
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dispName(c.name).replace(/\s*\(.*\)$/,''),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
@@ -5869,7 +5889,7 @@ document.addEventListener('pointerup',()=>{const h=$('#hcHex');if(h)setTimeout((
    3) 내 픽과 광장 결과를 비교해 캐스팅 성향 평가(hcType)
    4) 원작 배우와 내 픽 사이 연결고리: 함께 출연한 작품, 나이 차이(cast_links). 소속사는 데이터가 생기면 추가 */
 var HCL={};
-function hcRoleStat(r){const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
+function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
  if(!mine)return null;const rank=1+r.cands.filter(c=>(c.votes||0)>(mine.votes||0)).length;
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}
 /* 성향 평가: 1위와 겹친 비율, 내 픽 평균 득표율, 원작과의 연결고리와 나이 차이로 유형과 한 줄 평을 정함 */
@@ -6819,7 +6839,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk
 /* 12/3 광장 랭킹 카드 시안 B: 일주일 순위 레이스(배우 화력 상위 5명의 7일 순위, fire_race) */
 let RACE=null,RACE_AT=0;
 function raceY(r){return r&&r<=5?18+(r-1)*40:204}
-function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Date.now()-RACE_AT>6e5){RACE_AT=Date.now();rpc('fire_race',{days:7,n:5}).then(r=>{RACE=r;const el=$('#hbRace');if(el)el.innerHTML=raceHTML()}).catch(()=>{})}return '<p class="hb-e">순위를 불러오는 중이에요</p>'}
+function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Date.now()-RACE_AT>6e5){RACE_AT=Date.now();rpc('fire_race',{days:7,n:5}).then(r=>{RACE=r;document.querySelectorAll('.hb-race').forEach(el=>el.innerHTML=raceHTML())}).catch(()=>{})}return '<p class="hb-e">순위를 불러오는 중이에요</p>'}
  const n=d.days.length,X=i=>8+i*(244/(n-1));const rows=d.rows.map(r=>{const rk=r.ranks.map(x=>x==null?99:+x);return {...r,rk,up:rk[0]-rk[n-1]}});
  const top=rows.slice().sort((a,b)=>b.up-a.up)[0],hot=top&&top.up>0?top.pid:null;const grey=['#9a9a9a','#7a7a7a','#5e5e5e','#474747','#3a3a3a'];
  const lines=rows.map((r,i)=>{const pts=r.rk.map((x,j)=>`${X(j).toFixed(1)},${raceY(x)}`).join(' ');const on=r.pid===hot;return `<polyline points="${pts}" fill="none" stroke="${on?'#D4FF3A':grey[i]}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round"/>`+(on?r.rk.map((x,j)=>`<circle cx="${X(j).toFixed(1)}" cy="${raceY(x)}" r="3.2" fill="#D4FF3A"/>`).join(''):'')});
@@ -6830,6 +6850,24 @@ function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Da
  return `<div class="rc-chart"><svg viewBox="0 0 260 222" preserveAspectRatio="none" aria-hidden="true">${[1,2,3,4,5].map(r=>`<line x1="0" x2="260" y1="${raceY(r)}" y2="${raceY(r)}" stroke="#1f1f1f"/>`).join('')}<line x1="0" x2="260" y1="204" y2="204" stroke="#1f1f1f" stroke-dasharray="3 4"/>${ord.map(r=>lines[rows.indexOf(r)]).join('')}</svg>${caps}<span class="rc-out">6위 밖</span></div>
  <div class="rc-days">${d.days.map((x,i)=>`<span>${i===n-1?'오늘':x.slice(3).replace(/^0/,'')+'일'}</span>`).join('')}</div>
  <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dispName(hot1.name).replace(/\s*\(.*\)$/,''))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}
+/* 12/3 이탈 점검: 작품 페이지에서 이 작품의 촉, 상상 CF, 비슷한 판으로 */
+(function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tpMore()}catch(e){}}})();
+function tpMore(){const t=typeof topic==='function'&&topic();const th=document.querySelector('#topicView .th');if(!t||!th)return;
+ const old=document.getElementById('tpMore');if(old)old.remove();
+ const pm=((PM&&PM.list)||[]).filter(m=>m.topic_id===t.id&&m.status!=='settled');
+ const sim=(TOPICS||[]).filter(x=>x.id!==t.id&&!x.closed&&((t.src_medium&&x.src_medium===t.src_medium)||(x.cat===t.cat))).slice(0,3);
+ const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
+ L.push(`<a href="#w/${encodeURIComponent(t.id)}" data-cf-jump="w:${esc(t.id)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`);
+ sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
+ th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);
+
+/* 12/3 외딴 화면 정리: 배우 탭 맨 위에 순위 레이스와 랭킹 전체, 작품 탭 끝에 작품 제안판 */
+function acRaceMount(){const hub=document.getElementById('acHub');if(!hub||curView()!=='actors'||document.getElementById('acRace'))return;
+ hub.insertAdjacentHTML('afterbegin',`<section id="acRace" class="hb-sec hb-rk ac-race"><header><div><h3>배우 화력 순위 레이스</h3><p>일주일 동안 누가 오르고 내렸나</p></div><a class="hb-more" href="#rank">랭킹 전체<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></header><div class="hb-race">${raceHTML()}</div></section>`)}
+function exPropsMount(){if(curView()!=='explore'||document.getElementById('exProps'))return;const gs=document.querySelectorAll('.c2g'),g=gs[gs.length-1];if(!g||!g.offsetParent)return;
+ g.insertAdjacentHTML('afterend',`<a id="exProps" class="ex-props" href="#props"><b>보고 싶은 작품이 없나요?</b><span>작품 제안판에 올리면 표가 모인 작품부터 판이 열려요</span></a>`)}
+setInterval(()=>{if(document.hidden)return;try{acRaceMount();exPropsMount()}catch(e){}},700);
 
 /* ===== 배우 화력 시세판(11/28): 주식 앱처럼 순위 등락, 14일 흐름, 오르내린 이유(광장 신호와 외부 뉴스) =====
    등락 색은 한국 증시 관례대로 오름 빨강, 내림 파랑. 결집 신호는 누가 했는지 밝히지 않고 움직임만 보여 줌 */
@@ -7625,7 +7663,7 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
     <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
     :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
     <p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>
-   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button>${yrNav(true,'')}</div>`}
+   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button><nav class="yr-out"><a href="#">광장으로</a><a href="#vs">VS 한판 하기</a><a href="#u/me">내 기록</a></nav>${yrNav(true,'')}</div>`}
  box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
 function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
  return{year:d.year,nick:me.nick||'',type:ty.t,rate:me.rate,picks:+me.picks||0,pct:me.pct,fast:me.fast?`${shNm(me.fast.ch)} 역, ${shNm(me.fast.name)}`:'',fav:me.fav?shNm(me.fav.name):'',top:a?shNm(a.name):''}}
@@ -7730,6 +7768,7 @@ function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.m
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
+ ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
  ${done?`<section class="ck-box ck-ok"><b>${esc(ckLab(m,m.my))} 쪽에 ${+m.stake}P 예측 완료</b><span>${esc(m.res||K.res)}되면 알림과 포인트로 알려드려요</span><button class="ck-go sec" data-act="pmshare">친구에게 이 촉 물어보기</button><button class="ck-go" data-act="ckback">다른 촉 보기</button></section>`:
@@ -7976,6 +8015,12 @@ document.addEventListener('click',e=>{if(ISL.open&&!e.target.closest('#isl')){co
 (function(){const f=showPage;showPage=function(){islKill();return f.apply(this,arguments)}})();
 setInterval(()=>{if($('#isl')&&(!document.querySelector('.pg.actor')||$('#page').hidden))islKill()},800);
 
+/* 12/3 이탈 점검: 촉 상세에서 관련 배우, 작품 페이지로 바로 */
+function ckRelHTML(m){const t=ckType(m),L=[];const ppl=t==='duel'?[m.a&&m.a.name,m.b&&m.b.name]:[ckPerson(m)];
+ ppl.filter(Boolean).forEach(n=>{const nm=ckNm(n);L.push(`<a href="#a/${encodeURIComponent(n)}">${esc(nm)} 배우 페이지</a>`)});
+ if(m.topic_id)L.push(`<a href="#${esc(m.topic_id)}">${m.kind==='role'||m.kind==='vs'?'이 배역 판':'관련 판'}</a>`);
+ return L.length?`<nav class="ck-rel" aria-label="관련 페이지">${L.join('')}</nav>`:''}
+
 /* ---------- 광장 카드 피드: 섹션마다 카드 한 장. 화면 가운데서 멀어질수록 작아지고 흐려짐(틸트 시프트). 동작 줄이기 설정이면 스냅만 ---------- */
 (function(){const FB=10,RM=matchMedia('(prefers-reduced-motion: reduce)');let on=false,raf=0,cards=[],cur=null;
  ['t','b'].forEach(k=>{const d=document.createElement('div');d.className='fd-lens '+k;d.setAttribute('aria-hidden','true');document.body.appendChild(d)});
@@ -8052,7 +8097,8 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
   ${award}<div class="cf-os">${ops}</div>
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
   ${form}${cards||(form?'':`<p class="cf-empty">첫 광고주가 되어 주세요</p>`)}
-  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}</div>`}
+  ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}
+  ${kind==='p'?`<a class="cf-golink" href="#cf">광고 모델 1:1 대결 하러 가기</a>`:''}</div>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
 let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */

@@ -171,3 +171,26 @@ function acRaceMount(){const hub=document.getElementById('acHub');if(!hub||curVi
 function exPropsMount(){if(curView()!=='explore'||document.getElementById('exProps'))return;const gs=document.querySelectorAll('.c2g'),g=gs[gs.length-1];if(!g||!g.offsetParent)return;
  g.insertAdjacentHTML('afterend',`<a id="exProps" class="ex-props" href="#props"><b>보고 싶은 작품이 없나요?</b><span>작품 제안판에 올리면 표가 모인 작품부터 판이 열려요</span></a>`)}
 setInterval(()=>{if(document.hidden)return;try{acRaceMount();exPropsMount()}catch(e){}},700);
+/* 12/3 작품 페이지 아일랜드: 내려 읽어도 무슨 작품인지 화면 위에 계속(배우 페이지와 같은 방식) */
+const TISL={io:null,on:false,open:false,tid:null};
+function tislKill(){const el=document.getElementById('tisl');if(el)el.remove();if(TISL.io){TISL.io.disconnect();TISL.io=null}TISL.on=false;TISL.open=false;TISL.tid=null}
+function tislSec(){const el=document.getElementById('tisl');if(!el)return;if(curView()!=='topic'){tislKill();return}const s=el.querySelector('.isl-sec');if(!s)return;
+ const tab=document.querySelector('#topicView [data-act="ttab"].on'),role=document.querySelector('#topicView .rtabs .on,#topicView [data-act="rchip"].on');
+ const txt=(role&&role.textContent.trim()?role.textContent.trim().replace(/\s+/g,' ').slice(0,14)+' 역':'')||(tab?tab.textContent.trim():'')||'작품 페이지';
+ if(s.textContent!==txt){s.textContent=txt;s.classList.remove('flip');void s.offsetWidth;s.classList.add('flip')}}
+function tislMount(){const t=typeof topic==='function'&&topic(),th=document.querySelector('#topicView .th');if(!t||!th){tislKill();return}if(TISL.tid===t.id&&document.getElementById('tisl'))return;tislKill();TISL.tid=t.id;
+ const p=(typeof tPoster==='function'&&tPoster(t))||'',src=p?String(p).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'):'',ver=(typeof verLabel==='function'&&verLabel(t.cat))||'';
+ const info=[t.src_medium?t.src_medium+' 원작':'',ver,(t.work&&t.work.year)||''].filter(Boolean).join(', '),ov=(t.work&&(t.work.overview||t.work.desc))||t.info||'';
+ const el=document.createElement('div');el.id='tisl';el.setAttribute('role','navigation');el.setAttribute('aria-label',t.title+' 작품 페이지 바로가기');
+ el.innerHTML=`<button class="isl-pill" aria-expanded="false">${src?`<img src="${esc(src)}" alt="">`:`<span class="isl-ph">${esc(String(t.title)[0]||'')}</span>`}<span class="isl-tx"><b>${esc(t.title)}</b><small class="isl-sec">${esc(info||'작품 페이지')}</small></span></button>
+ <div class="isl-card" hidden>${src?`<img class="isl-big" src="${esc(src)}" alt="${esc(t.title)}">`:''}<div class="isl-in"><span class="sub">${esc(info||'지금 보는 작품')}</span><b class="isl-nm">${esc(t.title)}</b>${ov?`<p class="isl-info">${esc(String(ov).slice(0,140))}</p>`:''}
+ <div class="isl-act"><button class="b sm" data-tisl="top">맨 위로</button><a class="b sm buy" href="#vs" data-act="vsHere">이 작품 VS</a><a class="b sm" href="#w/${encodeURIComponent(t.id)}" data-cf-jump="w:${esc(t.id)}">작품 정보</a></div></div></div>`;
+ document.body.appendChild(el);const pill=el.querySelector('.isl-pill'),card=el.querySelector('.isl-card');
+ const set=o=>{TISL.open=o;el.classList.toggle('open',o);card.hidden=!o;pill.setAttribute('aria-expanded',o)};
+ pill.addEventListener('click',()=>set(!TISL.open));
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-tisl]');if(b&&b.dataset.tisl==='top')scrollTo({top:0,behavior:'smooth'});if(e.target.closest('a,[data-tisl]'))set(false)});
+ TISL.io=new IntersectionObserver(es=>{for(const e of es){TISL.on=!e.isIntersecting&&e.boundingClientRect.top<0;el.classList.toggle('show',TISL.on);if(!TISL.on)set(false);else tislSec()}},{threshold:0});TISL.io.observe(th)}
+(function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tislMount()}catch(e){}}})();
+addEventListener('scroll',()=>{if(document.getElementById('tisl'))requestAnimationFrame(tislSec)},{passive:true});
+addEventListener('hashchange',()=>setTimeout(()=>{if(curView()!=='topic')tislKill();else tislMount()},50));
+document.addEventListener('click',e=>{if(TISL.open&&!e.target.closest('#tisl')){const el=document.getElementById('tisl');if(el){el.classList.remove('open');el.querySelector('.isl-card').hidden=true;TISL.open=false}}});

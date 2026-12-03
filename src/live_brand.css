@@ -110,3 +110,10 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 /* VS 한판: 두 얼굴을 각자 몫(대각선 왼쪽, 오른쪽)의 가운데에, 눈높이와 얼굴 크기를 맞춤 */
 .vsf .fight .l .ph.al{--fx:.3;--fy:.38;--fs:.28}
 .vsf .fight .r .ph.al{--fx:.7;--fy:.38;--fs:.28}
+/* 글씨가 아래에 겹치는 사진 카드(배우 순위, 화력 대항전): 얼굴을 위쪽으로 올려 글씨와 겹치지 않게 */
+.s3fd ol>li .face img,.ac-rail .ac-p .face img,.hb-faces .face img{--fy:.3}
+.s3fd ol>li:nth-child(n+4) .face img{--fy:.27}
+/* 화력 대항전 2~5위: 시안대로 3:4 카드 두 줄 */
+.s3fd ol>li:nth-child(n+2):nth-child(-n+5){grid-column:span 6;height:auto;aspect-ratio:3/4}
+.s3fd ol>li:nth-child(n+2):nth-child(-n+5) .s3fdn b{font-size:16px}
+.s3fd ol>li:nth-child(n+2):nth-child(-n+5)>.num{font-size:34px}

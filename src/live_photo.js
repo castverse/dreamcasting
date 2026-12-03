@@ -39,6 +39,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
+ if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
  let oy=ay*H-f[7]*dh;oy=Math.min(0,Math.max(H-dh,oy));if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh);
  let ox=ax*W-f[6]*dw;ox=Math.min(0,Math.max(W-dw,ox));

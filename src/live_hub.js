@@ -45,7 +45,7 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
  const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 촉이 없어요':'촉을 불러오는 중'}</p>`);
  const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
- const rk=hubSec('hb-rk','랭킹','광장의 순위를 한곳에','#rank','랭킹 전체',`<div class="hb-rkc">${RK_SUBS.filter(x=>x[0]!=='news').map(([k,l,ic])=>`<a href="#rank" data-act="hubrk" data-k="${k}"><span aria-hidden="true">${ic}</span>${l}</a>`).join('')}</div><ol class="hb-lead">${LEAD.slice(0,3).map((l,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(l.nickname)}">${esc(l.nickname)}</a><small>안목 명성 ${fmt(l.fame)}</small></li>`).join('')||'<li class="hb-e">아직 집계 전이에요</li>'}</ol>`);
+ const rk=hubSec('hb-rk','랭킹','일주일 순위 레이스','#rank','랭킹 전체',`<nav class="hb-rkt">${RK_SUBS.filter(x=>x[0]!=='news'&&x[0]!=='perks').map(([k,l])=>`<a href="#rank" data-act="hubrk" data-k="${k}"${k==='fire'?' class="on"':''}>${l}</a>`).join('')}</nav><div id="hbRace" class="hb-race">${raceHTML()}</div>`);
  box.innerHTML=hero+works+vs+pm+ac+rk;hubTick();
  hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubvs"],[data-act="hubpm"]');if(!b)return;
@@ -138,3 +138,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gsgo"
 /* 랭킹은 광장의 하위 화면: 위에 광장으로 돌아가는 줄 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk"]');if(!b)return;try{setRk(b.dataset.k)}catch(x){}track&&track('hub_go',{m:{to:'rank:'+b.dataset.k}})});
 (function(){const side=document.querySelector('.side');if(!side)return;const a=document.createElement('a');a.className='rk-back';a.href='#';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>광장';side.insertBefore(a,side.firstChild)})();
+
+/* 12/3 광장 랭킹 카드 시안 B: 일주일 순위 레이스(배우 화력 상위 5명의 7일 순위, fire_race) */
+let RACE=null,RACE_AT=0;
+function raceY(r){return r&&r<=5?18+(r-1)*40:204}
+function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Date.now()-RACE_AT>6e5){RACE_AT=Date.now();rpc('fire_race',{days:7,n:5}).then(r=>{RACE=r;const el=$('#hbRace');if(el)el.innerHTML=raceHTML()}).catch(()=>{})}return '<p class="hb-e">순위를 불러오는 중이에요</p>'}
+ const n=d.days.length,X=i=>8+i*(244/(n-1));const rows=d.rows.map(r=>{const rk=r.ranks.map(x=>x==null?99:+x);return {...r,rk,up:rk[0]-rk[n-1]}});
+ const top=rows.slice().sort((a,b)=>b.up-a.up)[0],hot=top&&top.up>0?top.pid:null;const grey=['#9a9a9a','#7a7a7a','#5e5e5e','#474747','#3a3a3a'];
+ const lines=rows.map((r,i)=>{const pts=r.rk.map((x,j)=>`${X(j).toFixed(1)},${raceY(x)}`).join(' ');const on=r.pid===hot;return `<polyline points="${pts}" fill="none" stroke="${on?'#D4FF3A':grey[i]}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round"/>`+(on?r.rk.map((x,j)=>`<circle cx="${X(j).toFixed(1)}" cy="${raceY(x)}" r="3.2" fill="#D4FF3A"/>`).join(''):'')});
+ const hot1=rows.find(r=>r.pid===hot);const ord=rows.slice().sort((a,b)=>(b.pid===hot)-(a.pid===hot));
+ const caps=rows.map(r=>{const y=raceY(r.rk[n-1]);const u=r.img?String(r.img).replace(/\/t\/p\/w\d+\//,'/t/p/h632/'):'';const nm=dispName(r.name).replace(/\s*\(.*\)$/,'');
+  return `<a class="rc-cap${r.pid===hot?' on':''}" href="#a/${encodeURIComponent(r.name)}~${+r.pid}" style="top:${(y/222*100).toFixed(2)}%"><span class="rc-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span><b>${r.rk[n-1]}위</b><small>${esc(nm)}</small></span></a>`}).join('');
+ const newIn=rows.filter(r=>r.rk[0]>5).length;
+ return `<div class="rc-chart"><svg viewBox="0 0 260 222" preserveAspectRatio="none" aria-hidden="true">${[1,2,3,4,5].map(r=>`<line x1="0" x2="260" y1="${raceY(r)}" y2="${raceY(r)}" stroke="#1f1f1f"/>`).join('')}<line x1="0" x2="260" y1="204" y2="204" stroke="#1f1f1f" stroke-dasharray="3 4"/>${ord.map(r=>lines[rows.indexOf(r)]).join('')}</svg>${caps}<span class="rc-out">6위 밖</span></div>
+ <div class="rc-days">${d.days.map((x,i)=>`<span>${i===n-1?'오늘':x.slice(3).replace(/^0/,'')+'일'}</span>`).join('')}</div>
+ <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dispName(hot1.name).replace(/\s*\(.*\)$/,''))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}

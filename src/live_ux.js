@@ -9,7 +9,7 @@
  const i=$('#acQ');if(i&&document.activeElement!==i&&i.value!==AC.q)i.value=AC.q||'';return r}})();
 
 /* ---------- 배우 사진과 포스터는 자르지 않고 통째로(남는 자리는 같은 사진을 흐리게). VS 한판, 캐스팅 팀 사진은 예외(지금처럼 꽉 채움) ---------- */
-const NC_SKIP='#duel,#cfDuel,.vsx,.hb-duel,.vsf,.team,.tm,.dk-team,.c2team,.isl-pill,canvas';
+const NC_SKIP='#duel,#cfDuel,.vsx,.hb-duel,.vsf,.team,.tm,.dk-team,.c2team,.isl-pill,.mp-row,canvas';
 const ncPseudo=el=>['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'});
 const ncTmdb=u=>/image\.tmdb\.org\/t\/p\//.test(u||'');
 function ncImg(img){if(img.dataset.nc)return;img.dataset.nc='1';if(img.closest(NC_SKIP))return;if(!ncTmdb(img.currentSrc||img.src))return;
@@ -48,3 +48,12 @@ function devInfo(){const ua=navigator.userAgent||'',uad=navigator.userAgentData;
  return {dev:tab?'tablet':mob?'mobile':'desktop',os,br,w:Math.round(innerWidth),h:Math.round(innerHeight),dpr:Math.round((devicePixelRatio||1)*10)/10,pwa,lang:(navigator.language||'').slice(0,12),tz}}
 let DEV_U='x';function devSend(){const u=USER&&USER.id||'';if(u===DEV_U)return;DEV_U=u;if(!SID)return;try{rpc('log_device',{sid:SID,d:devInfo()}).catch(()=>{})}catch(e){}}
 setTimeout(devSend,2500);setInterval(devSend,15000);
+/* 결과 화면 내 캐스팅 띠: 롤오버(마우스)나 탭하면 그 배우 사진을 칸 전체로 (12/2) */
+(function(){const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const show=(row,s)=>{row.classList.add('fx');row.querySelectorAll('.mp-s').forEach(x=>x.classList.toggle('on',x===s))};
+ const hide=row=>{row.classList.remove('fx');row.querySelectorAll('.mp-s.on').forEach(x=>x.classList.remove('on'))};
+ if(fine){document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');if(s&&!s.classList.contains('on'))show(s.parentElement,s)});
+  document.addEventListener('mouseout',e=>{const row=e.target.closest&&e.target.closest('.mp-row');if(row&&!row.contains(e.relatedTarget))hide(row)})}
+ document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');
+  document.querySelectorAll('.mp-row.fx').forEach(r=>{if(!s||r!==s.parentElement)hide(r)});if(!s||fine)return;
+  const row=s.parentElement;if(s.classList.contains('on')){const all=[...row.querySelectorAll('.mp-s')],nx=all[all.indexOf(s)+1];nx?show(row,nx):hide(row)}else show(row,s)})})();

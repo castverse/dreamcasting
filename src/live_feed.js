@@ -24,7 +24,7 @@
    if(last&&last.parentNode){last.parentNode.after?last.parentNode.after(sp):0}while(c.scrollHeight>c.clientHeight+2){const v=[...c.querySelectorAll('li,.hb-pm')].filter(x=>!x.hasAttribute('data-fdh')&&!x.closest('.yr-ins')).pop();if(!v)break;v.setAttribute('data-fdh','');n++;sp.textContent=sp.textContent.replace(/^\d+/,n)}}}}finally{fitting=false;if(mo)mo.takeRecords()}}
  function tag(){const h=$('#hub');cards.forEach(c=>{if(!h||c.parentNode!==h)clear(c)});cards=h?[...h.children].filter(e=>!e.hidden&&e.offsetHeight>0):[];cards.forEach(c=>c.classList.add('fd'));fit();if(cards[0])document.documentElement.style.scrollPaddingTop=Math.max(0,Math.round(cards[0].getBoundingClientRect().top+scrollY))+'px';req()}
  function setOn(v){if(v===on){if(v)tag();return}on=v;document.documentElement.classList.toggle('feed',v);if(!v){document.documentElement.classList.remove('fd-top','fd-end','fd-snap');document.documentElement.style.scrollPaddingTop=''}if(v)tag();else{cards.forEach(c=>{clear(c);c.classList.remove('cur')});cur=null}}
- const f=applyView;applyView=function(){f.apply(this,arguments);setOn(curView()==='hub')};
+ const f=applyView;applyView=function(){f.apply(this,arguments);setOn(false)} /* 12/3: 이야기 탭은 섞인 피드라 카드 초점 흐림과 스냅을 끔 */;
  const h=$('#hub');let mq=0;if(h){mo=new MutationObserver(rs=>{if(!on||fitting||mq)return;if(rs.every(r=>r.target.closest&&r.target.closest('[data-cd],.fd-more')))return;mq=requestAnimationFrame(()=>{mq=0;tag()})});mo.observe(h,{childList:true,subtree:true})}
  /* 스냅은 첫 손동작 뒤에 켬: 불러오는 동안 화면이 저절로 튀지 않게 */
  const arm=()=>{if(on)document.documentElement.classList.add('fd-snap')};['touchstart','wheel','keydown','pointerdown'].forEach(k=>addEventListener(k,arm,{passive:true}));

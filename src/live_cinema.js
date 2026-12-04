@@ -51,6 +51,14 @@ addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(ne
   if(want!=null&&hnorm(location.hash)===want){e.stopImmediatePropagation();try{renderTabbar()}catch(x){}}}},true);
 function workFw(d){const ws=(PAGE&&PAGE.works)||[];if(d.i!=null&&ws[d.i])return {fw:ws[d.i],i:d.i};const i=ws.findIndex(w=>+w.id===+d.id&&((w.type==='영화')===(d.media==='movie')));return i>=0?{fw:ws[i],i}:{fw:null,i:null}}
 /* 작품 정보 본문: 작품 팝업과 작품 탭 정보 칸이 같이 씀 */
+/* 12/3 배역 이름 표기: 원작 언어 이름을 먼저, 다른 언어를 괄호에. 한국 작품은 "도민준 (Do Min-joon)", 영어 작품은 "Rachel Green (레이철)".
+   한국어 배역 이름은 TMDB에 없을 때가 많아 지금 판의 배역(원작 배우가 같은 배역)에서 가져옴 */
+function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org=String(d.original||d.title||''),norm=x=>String(x||'').replace(/\s*\(.*\)$/,'').replace(/\s+/g,'').toLowerCase();
+ const rs=(typeof D!=='undefined'&&D&&D.roles)||[],m=rs.find(r=>r.orig&&(norm(r.orig)===norm(c.name)||(typeof dispName==='function'&&norm(dispName(r.orig))===norm(c.name))));
+ const kr=HG.test(tm)?tm:(m?String(m.ch||'').replace(/\s*\(.*\)$/,'').trim():'');
+ if(HG.test(org)){if(!kr)return tm;const en=HG.test(tm)?'':tm;return en&&en!==kr?`${kr} (${en})`:kr}
+ if(/^[\x00-\x7F\s]+$/.test(org)&&tm&&!HG.test(tm)){return kr&&kr!==tm?`${tm} (${kr})`:tm}
+ return tm||kr}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'할리우드판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'할리우드판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'할리우드판'};
  return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">광장 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
@@ -58,8 +66,8 @@ function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workF
  ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>광장에서 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
  ${(()=>{const byN={};(d.races||[]).forEach(r=>(byN[r.name]=byN[r.name]||[]).push(r));const inCast=new Set(d.cast.map(c=>c.name)),rest=(d.races||[]).filter(r=>!inCast.has(r.name));
- const rows=d.cast.map((c,i)=>{const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=String(c.ch||'').trim(),rs=byN[c.name]||[],h='#a/'+encodeURIComponent(c.name);
-  return `<div class="wk-cr${i===0?' top':''}"><a class="wk-crph" href="${h}" data-act="wk-go" aria-label="${esc(c.name)} 배우 페이지"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(c.name[0]||'')}</i>`}</a><div class="wk-crt"><a class="wk-crn" href="${h}" data-act="wk-go">${esc(c.name)}</a>${ch?`<small>${esc(ch)} 역</small>`:''}${rs.length?`<div class="wk-crr"><span class="wk-crl">가상 캐스팅 후보 ${rs.length}</span>${rs.map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:''}</div></div>`}).join('');
+ const rows=d.cast.map((c,i)=>{const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=wkChName(d,c),rs=byN[c.name]||[],h='#a/'+encodeURIComponent(c.name);
+  return `<div class="wk-cr"><a class="wk-crph" href="${h}" data-act="wk-go" aria-label="${esc(c.name)} 배우 페이지"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(c.name[0]||'')}</i>`}</a><div class="wk-crt"><a class="wk-crn" href="${h}" data-act="wk-go">${esc(c.name)}</a>${ch?`<small>${esc(ch)} 역</small>`:''}${rs.length?`<div class="wk-crr"><span class="wk-crl">가상 캐스팅 후보 ${rs.length}</span>${rs.map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:''}</div></div>`}).join('');
  return (d.cast.length?`<div class="wk-sec"><b>주요 출연진</b><div class="wk-crs">${rows}</div></div>`:'')+(rest.length?`<div class="wk-sec"><b>이 작품 배우가 후보로 오른 가상 캐스팅</b>${rest.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)}, 《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:'')})()}
  ${aired?`<details class="wk-sec nf"><summary>이 작품 속 연기 점수 주기</summary><input type="range" min="0" max="100" step="5" value="70" id="ps${i}" aria-label="연기 점수"><output id="po${i}">70</output><input type="text" id="pr${i}" maxlength="200" placeholder="한줄평(선택)"><button class="b sm buy" data-act="perf" data-i="${i}">평가</button></details>`:''}`}
 function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');

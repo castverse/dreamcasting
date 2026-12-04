@@ -28,7 +28,8 @@ const fdLab=d=>d.kind==='fan'?`팬 된 지 ${d.n}일`:d.kind==='fanyear'?`팬 �
 const fdDD=d=>+d.dd===0?'오늘':`D-${+d.dd}`;
 async function bdayMount(){const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
  const fd=await fdGet();let L=(fd&&fd.days)||[];const today=L.filter(d=>+d.dd===0&&(d.kind==='birthday'||d.kind==='memorial'));
- if(!UX2.bd){try{UX2.bd=await rpc('birthdays_today',{lim:6})||[]}catch(e){UX2.bd=[]}}
+ /* 12/3: 오늘 생일은 내가 팬인 배우만. 광장 전체 생일 목록은 보여 주지 않음 */
+ UX2.bd=[];
  const glob=(UX2.bd||[]).filter(x=>!today.some(d=>d.pid===x.pid));
  const names=[...today.map(d=>d.name),...glob.map(x=>x.name),...L.map(d=>d.name)];if(names.length&&typeof loadNames==='function')await loadNames(names).catch(()=>{});
  const hero=today[0]||(glob[0]?{pid:glob[0].pid,name:glob[0].name,kind:'birthday',dd:0,glob:1}:null);

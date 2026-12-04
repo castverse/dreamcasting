@@ -3372,14 +3372,14 @@ html.yt-open{overflow:hidden}
 .ck-ynhero{height:260px}
 /* 닫기 X는 카드 크기와 상관없이 항상 오른쪽 위 */
 #hub>.hb-yr>.hbx-x,#hub>.hb-q>.hbx-x{top:8px;transform:none}
-.ck-ov{position:absolute;left:8px;right:8px;top:44px;display:flex;flex-direction:column;gap:8px;align-items:stretch;z-index:3}
+.ck-ov{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:12px;border-radius:18px;background:#141414;box-shadow:inset 0 0 0 2px #D4FF3A}.ck-ov.n{box-shadow:inset 0 0 0 2px #FF4F7B}
+.ck-ovl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:900}.ck-ovl small{font-size:12px;color:#A8A8A8;font-weight:700}
 .ck-ovs{display:flex;gap:6px;justify-content:center}
-.ck-ovs span{flex:1;padding:9px 0;border-radius:99px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-weight:900;font-size:14px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.ck-ovs span.on{background:#D4FF3A;color:#0A0A0A}.ck-pick.n .ck-ovs span.on{background:#FF4F7B;color:#fff}
+.ck-ovs span{flex:1;padding:10px 0;border-radius:99px;background:#222;color:#fff;font-weight:900;font-size:14px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ck-ovs span.on{background:#D4FF3A;color:#0A0A0A}.ck-ov.n .ck-ovs span.on{background:#FF4F7B;color:#fff}
 .ck-ovs span.off{opacity:.35;pointer-events:none}
-.ck-ovt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border-radius:14px;background:rgba(10,10,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center}
+.ck-ovt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .ck-ovt b{font-size:13px}.ck-ovt small{font-size:12px;color:#F4F1E8;font-weight:800}
-.ck-pick.on .ck-mine{top:auto;bottom:auto}
 .ck-det .ck-picks:not(.yn)~.ck-bet{display:none}
 .ck-hint{margin:10px 2px 0;font-size:13px;color:#A8A8A8;text-align:center}
 
@@ -4031,7 +4031,7 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .ch-pick{background:var(--cta);color:#0A0A0A}
 .ch-vs{pointer-events:none}
 .hb.sp-auto{position:relative;overflow:hidden}
-.hb.sp-auto .sp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:spBar 2.4s linear forwards}
+.hb.sp-auto .sp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:spBar 3.5s linear forwards}
 @keyframes spBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .vsf .fight.chem2>.ch-card{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;height:auto!important;width:100%!important;clip-path:none!important;transform:none}
 .vsf .fight.chem2>.ch-card.hi{transform:scale(1.01)}
@@ -4039,6 +4039,31 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .vs-pmc small{font-weight:700;color:#A8A8A8;font-size:11px}
 :is([data-act="pmnext"],[data-act="vsNext"],[data-act="vsfGo"],[data-act="dk-nexttopic"],[data-act="duelNext"]):has(svg)::after{display:none}
 .hb.sp-auto::after{display:none}
+/* VS 로테이션: CF 캐스팅, 작품 광고 */
+.xk .xk-brief{margin:0 14px 12px;padding:12px 14px;border-radius:16px;background:var(--info,#F4F1E8);color:#0A0A0A}
+.xk .xk-brief small{font-size:11px;font-weight:900;opacity:.6}.xk .xk-brief p{margin:2px 0 0;font-size:14px;font-weight:800}
+.xk-pair,.xk-ops{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.xk-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:4px 12px;border-radius:999px;font:900 15px/1.2 Anton,'Black Han Sans',sans-serif;color:#0A0A0A;background:var(--info);box-shadow:0 0 0 5px #0A0A0A;pointer-events:none}
+.xk-c,.xk-o{position:relative;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:opacity .2s,filter .2s,transform .2s}
+.xk-ph{display:block;aspect-ratio:3/4;border-radius:18px;background:#1c1c1c center 22%/cover no-repeat;--fy:.36;--fs:.3;box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.xk-ph i{display:grid;place-items:center;height:100%;font-style:normal;font-size:44px;font-weight:900;color:#444}
+.xk-nm{font-size:16px;font-weight:900;padding:0 4px}
+.xk-c.hi .xk-ph,.xk-c.win .xk-ph{box-shadow:0 0 0 3px var(--cta),0 0 30px rgba(212,255,58,.2)}
+.xk-c.dim,.xk-o.dim{opacity:.5;filter:saturate(.6)}.xk-c.lose,.xk-o.lose{opacity:.45;filter:grayscale(.6)}
+.xk-pc{position:absolute;left:10px;bottom:38px;font:400 40px/1 Anton,'Black Han Sans',sans-serif;color:var(--info);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.xk .ch-ask,.xk .ch-pick{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap}
+.xk-po{position:relative;margin:0 14px 12px;height:min(30vh,240px);border-radius:20px;background:#1c1c1c center 30%/cover no-repeat;overflow:hidden}
+.xk-po::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75))}
+.xk-po span{position:absolute;left:14px;bottom:12px;z-index:1;font-size:16px;font-weight:900}
+.xk-o{min-height:150px;justify-content:center;align-items:center;gap:6px;padding:18px 12px;border-radius:20px;background:#F4F1E8;color:#0A0A0A;text-align:center}
+.xk-o small{font-size:11px;font-weight:900;opacity:.55}.xk-o b{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.xk-o.hi,.xk-o.win{box-shadow:0 0 0 3px var(--cta)}
+.xk-o .xk-pc{position:static;font-size:34px;color:#0A0A0A;text-shadow:none}
+.xk-o .ch-ask,.xk-o .ch-pick{top:-10px}
+.xk-res{margin:12px 14px 0;font-size:14px;color:#A8A8A8;text-align:center}.xk-res a{color:var(--info);font-weight:800;margin-left:6px}
+.vstk-s.nx{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.vstk-s.nx small{font-size:11px;color:#A8A8A8}.vstk-s.nx span{font-size:13px;font-weight:900}
+.xk-c .ch-ask,.xk-c .ch-pick{top:auto;bottom:44px;left:auto;right:10px;transform:none}
+.xk-c .xk-pc{bottom:40px}
 
 </style>
 </head>
@@ -4466,7 +4491,7 @@ function renderWork(){const box=$('#tWork');if(!box)return;const t=topic();if(!t
  if(!w&&!links.length&&!canEdit){box.innerHTML='';return}
  const meta1=w?[w.kind,w.year,(w.networks||[]).join(', '),w.episodes?`${w.episodes}부작`:'',w.runtime?`${w.runtime}분`:'',w.rating?`TMDB 평점 ${w.rating}`:''].filter(Boolean).join(', '):'';
  box.innerHTML=`<details class="work" ${box.dataset.open==='0'?'':'open'}><summary><b>${label}</b>${w?`<span class="sub"> ${esc(meta1)}</span>`:''}</summary>
- ${w?`<div class="wk">${w.poster?`<img src="${esc(w.poster)}" alt="${esc(w.title)} 포스터" loading="lazy">`:''}<div>
+ ${w?`<div class="wk nopo"><div>
   ${w.overview?`<p>${esc(w.overview)}</p>`:''}
   ${(w.genres||[]).length?`<p class="sub">장르 ${esc(w.genres.join(', '))}</p>`:''}
   ${(w.makers||[]).length?`<p class="sub">연출, 극본 ${esc(w.makers.join(', '))}</p>`:''}
@@ -8116,17 +8141,17 @@ function ckListHTML(){const all=(PM.list||[]).filter(m=>new Date(m.closes_at)>Da
 /* ---------- 상세 ---------- */
 /* 12/3: 사진을 한 번 탭하면 고르고 그 위에 걸 포인트 칩, 같은 사진을 한 번 더 탭하면 예측 완료 */
 function ckOvHTML(m,k){const pts=PROF?+PROF.points||0:null,o=pmOdds(m,k,CK.stake);
- return `<span class="ck-ov"><span class="ck-ovs">${[10,30,50].map(v=>`<span role="button" tabindex="0" class="${CK.stake===v?'on':''}${pts!=null&&pts<v?' off':''}" data-act="ckstake" data-v="${v}">${v}P</span>`).join('')}</span><span class="ck-ovt"><b>한 번 더 탭하면 ${CK.stake}P 예측</b>${o?`<small>맞히면 +${Math.round(CK.stake*o)}P</small>`:''}</span></span>`}
+ return `<div class="ck-ov ${k==='a'?'y':'n'}"><span class="ck-ovl">${esc(ckLab(m,k))} 쪽에 걸기${pts!=null?`<small>내 포인트 ${fmt(pts)}</small>`:''}</span><span class="ck-ovs">${[10,30,50].map(v=>`<span role="button" tabindex="0" class="${CK.stake===v?'on':''}${pts!=null&&pts<v?' off':''}" data-act="ckstake" data-v="${v}">${v}P</span>`).join('')}</span><span class="ck-ovt"><b>사진을 한 번 더 탭하면 ${CK.stake}P 예측</b>${o?`<small>맞히면 +${Math.round(CK.stake*o)}P</small>`:''}</span></div>`}
 function ckFind(id){return (PM.list||[]).find(m=>+m.id===+id)||(PM.done&&+PM.done.id===+id?PM.done:null)}
 function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.my:CK.side,K=PMK[m.kind]||PMK.role,pts=PROF?+PROF.points||0:null,ch=ckChart(m);
- const pick=k=>{const p=k==='a'?pa:100-pa,u=t==='yn'?'':ckImg(m,k);return `<button class="ck-pick ${k==='a'?'y':'n'} ${sel===k?'on':''} ${t==='yn'?'yn':''}" data-act="ckside" data-k="${k}" aria-pressed="${sel===k}"${done?' disabled':''}>${t==='yn'?'':ckPh(u,ckLab(m,k),'fill')}<span class="ck-pkb"><b>${esc(ckLab(m,k))}</b>${ckNow(m,k)?`<small>${esc(ckNow(m,k))}</small>`:''}<span class="num">${p}%</span></span>${sel===k?`<span class="ck-mine">${done?'예측 완료':'내 선택'}</span>`:''}${sel===k&&!done&&t!=='yn'?ckOvHTML(m,k):''}</button>`};
+ const pick=k=>{const p=k==='a'?pa:100-pa,u=t==='yn'?'':ckImg(m,k);return `<button class="ck-pick ${k==='a'?'y':'n'} ${sel===k?'on':''} ${t==='yn'?'yn':''}" data-act="ckside" data-k="${k}" aria-pressed="${sel===k}"${done?' disabled':''}>${t==='yn'?'':ckPh(u,ckLab(m,k),'fill')}<span class="ck-pkb"><b>${esc(ckLab(m,k))}</b>${ckNow(m,k)?`<small>${esc(ckNow(m,k))}</small>`:''}<span class="num">${p}%</span></span>${sel===k?`<span class="ck-mine">${done?'예측 완료':'내 선택'}</span>`:''}</button>`};
  const odds=sel&&!done?pmOdds(m,sel,CK.stake):null,rc=CK.recent[m.id];
  const rule=m.kind==='role'?'판이 마감되면 광장 실제 득표로 정산해요. 내 표는 빼고 계산하고, 10표 미만이거나 동점이면 포인트를 돌려드려요.':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요.`:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요.`:m.kind==='award'?'시상식에서 이 부문 수상자가 발표되면 바로 정산해요. 시상식이 미뤄지면 포인트를 돌려드려요.':`${esc(m.res||K.res)}. 동점이면 포인트를 돌려드려요.`;
  return `<div class="ck-det"><div class="ck-dh"><button class="ck-back" data-act="ckback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>촉 목록</button><span data-cd="${esc(m.closes_at)}">${ckLeft(m.closes_at)}</span><button class="ck-share" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button></div>
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
- ${done?'':`<p class="ck-hint">${sel?'같은 쪽을 한 번 더 탭하면 예측돼요. 걸 포인트는 사진 위에서 바꿔요':'이길 것 같은 쪽을 탭하세요. 두 번 탭하면 예측돼요'}${pts!=null?`, 내 포인트 ${fmt(pts)}`:''}</p>`}
+ ${!done&&sel&&t!=='yn'?ckOvHTML(m,sel):''}${done?'':sel&&t!=='yn'?'':`<p class="ck-hint">${sel?'같은 쪽을 한 번 더 탭하면 예측돼요. 걸 포인트는 사진 위에서 바꿔요':'이길 것 같은 쪽을 탭하세요. 두 번 탭하면 예측돼요'}${pts!=null?`, 내 포인트 ${fmt(pts)}`:''}</p>`}
  ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
@@ -9108,17 +9133,53 @@ function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!
   <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}</span>
   ${h===s.key&&!R?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===s.key?'<span class="ch-pick">PICK!</span>':''}</button>`;
  fight.className='fight chem2';fight.style.height='';fight.innerHTML=`${card(L)}<span class="ch-vs">VS</span>${card(Rt)}`}
-/* 12/3: 연속 5, 10, 20판을 채웠거나 다음 판이 특별 대결이면 "다음 대결"을 누르지 않아도 결과를 잠깐 보여 준 뒤 바로 특별 대결로 */
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{vsAutoSp()}catch(e){console.error(e)}return r}})();
-function vsAutoSp(){const d=DUEL;if(!d||!d.res||d.res.bad||d._auto||d.kind)return;
- if(typeof VSM!=='undefined'&&VSM.includes(STREAK)&&(VS_N+1)%3!==0)VS_N+=2-(VS_N%3);
- if((VS_N+1)%3!==0)return;d._auto=1;
- const go=document.querySelector('#duel [data-act="vsfGo"],#duel [data-act="vsNext"]');
- if(go){go.classList.add('sp-auto');go.innerHTML='<i class="sp-bar"></i>특별 대결로 넘어가요'}
- setTimeout(()=>{if(DUEL===d&&curView==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},2400)}
 /* 12/3: 촉에 걸린 대결이면 머리에 "촉 걸린 대결" 표시. 누르면 그 촉으로 */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,hd=document.querySelector('#duel .vsf-hd');
  if(d&&d.vsf&&d.pm&&hd&&!hd.querySelector('.vs-pmc'))hd.insertAdjacentHTML('afterbegin',`<a class="vs-pmc" href="#pm/${+d.pm}">촉 걸린 대결<small>${d.res?'예측하러 가기':'광장 선택으로 정산돼요'}</small></a>`)}catch(e){}return r}})();
+/* ===== 12/3 VS 한판 로테이션: "특별 대결" 개념을 없애고 배역 대결, 커플 대결, CF 캐스팅, 작품 광고를 한 판씩 돌려요 =====
+   CF 캐스팅은 cf_duel_next, cf_duel_vote(159), 작품 광고는 상상 CF 보기 둘을 맞붙이고 고른 쪽을 cf_vote_set으로 작품 표에 더함 */
+const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플 대결',cf:'CF 캐스팅',ad:'작품 광고'};
+let VSAD_DONE=(()=>{try{return JSON.parse(localStorage.getItem('vsAdDone')||'[]')}catch(e){return[]}})();
+vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length];if(k==='role')return false;
+ try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
+   if(s&&s.kind){await duelImgs([s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
+  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();const d=CFDU.q.shift();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
+  if(k==='ad'){const ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
+   for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
+    if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
+    const o1=os.splice(Math.floor(Math.random()*os.length),1)[0],o2=os[Math.floor(Math.random()*os.length)];
+    DUEL={kind:'ad',pk:'ad:'+x.tg,t:x.t,tg:x.tg,a:o1,b:o2,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{t:x.t.id,m:{k:'ad'}});return true}}}catch(e){console.error(e)}
+ return false};
+(function(){const f=vsStreakHTML;vsStreakHTML=function(){const nx=VSROT_L[VSROT[(VS_N+1)%VSROT.length]];
+ return f.apply(this,arguments).replace(/<div class="vstk-s">[\s\S]*?<\/div>/,`<div class="vstk-s nx"><small>다음 판</small><span>${nx}</span></div>`)}})();
+(function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const d=DUEL;if(d&&(d.kind==='cf'||d.kind==='ad'))return xkRender(box,d);return f.apply(this,arguments)}})();
+function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
+ const pct=k=>R&&R.pa!=null?(k==='a'?R.pa:100-R.pa):null;
+ const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${pct(k)}%</span>`:''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
+ let hd,body;
+ if(d.kind==='cf'){const c=d.cf,card=(k,p)=>{const u=cfdPh(p.name);return `<button class="xk-c ${cls(k)}" data-act="xkp" data-v="${k}" aria-label="${esc(cfdNm(p.name))} 고르기"><span class="xk-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(cfdNm(p.name)[0]||'')}</i>`}</span><b class="xk-nm">${esc(cfdNm(p.name))}</b>${tag(k)}</button>`};
+  hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
+  body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
+ else{const t=d.t,po=(typeof tPoster==='function'&&tPoster(t))||c2GenPoster(t),card=(k,o)=>`<button class="xk-o ${cls(k)}" data-act="xkp" data-v="${k}"><small>상상 CF</small><b>${esc(o.label)}</b>${tag(k)}</button>`;
+  hd=`<a href="#${esc(t.id)}">${esc(t.title)}</a><b>이 작품 끝나고 나올 광고는?</b>`;
+  body=`<div class="xk-po" style="background-image:url('${esc(po)}')"><span>《${esc(t.title)}》</span></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
+ const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`광장 ${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
+ box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
+ <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
+document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
+ if(!b){if(d.hi2&&!d.res&&e.target.closest('#duel')&&!e.target.closest('[data-act]')){d.hi2=null;renderDuel()}return}
+ e.preventDefault();if(d.res||d.busy)return;const k=b.dataset.v;if(d.hi2!==k){d.hi2=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}renderDuel();return}
+ d.busy=true;try{if(d.kind==='cf'){const c=d.cf,pick=(k==='a'?c.a:c.b).id;const r=await rpc('cf_duel_vote',{cat:c.cat,a:c.a.id,b:c.b.id,pick,dev:CFD});
+   d.res={pick:k,pa:r&&r.n?+r.a_pct:(k==="a"?100:0),n:r?+r.n||0:0};track&&track('cf_duel_vote',{m:{cat:c.cat,pick,via:'vs'}})}
+  else{const o=k==='a'?d.a:d.b,bd=await rpc('cf_vote_set',{tg:d.tg,cat:o.id,dev:CFD});const os=(bd&&bd.opts)||[],pa=+((os.find(x=>x.id===d.a.id)||{}).pct||0),pb=+((os.find(x=>x.id===d.b.id)||{}).pct||0);
+   d.res={pick:k,pa:pa+pb?Math.round(pa/(pa+pb)*100):(k==='a'?100:0),top:os[0]||null};VSAD_DONE.push(d.tg);VSAD_DONE=VSAD_DONE.slice(-200);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}catch(x){}
+   if(typeof CF!=='undefined'&&CF.b)CF.b[d.tg]=bd;track&&track('cf_vote',{m:{tg:d.tg,cat:o.id,via:'vs'}})}
+  STREAK++;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}renderDuel()}catch(x){toast(errMsg(x))}finally{d.busy=false}});
+/* 결과를 본 뒤 3.5초면 다음 판으로(배역 대결과 같은 방식). 결과 화면을 누르면 멈춤 */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind&&d.res&&!d.res.bad&&!d.stay){
+  if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
+  const g=document.querySelector('#duel [data-act="vsNext"]');if(g&&!g.querySelector('.sp-bar')){g.classList.add('sp-auto');g.insertAdjacentHTML('afterbegin','<i class="sp-bar"></i>');const bar=g.querySelector('.sp-bar');bar.style.animationDelay=-(performance.now()-d._at)+'ms'}}}catch(e){}return r}})();
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
 
 }
 </script>

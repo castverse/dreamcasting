@@ -24,7 +24,7 @@ function renderWork(){const box=$('#tWork');if(!box)return;const t=topic();if(!t
  if(!w&&!links.length&&!canEdit){box.innerHTML='';return}
  const meta1=w?[w.kind,w.year,(w.networks||[]).join(', '),w.episodes?`${w.episodes}부작`:'',w.runtime?`${w.runtime}분`:'',w.rating?`TMDB 평점 ${w.rating}`:''].filter(Boolean).join(', '):'';
  box.innerHTML=`<details class="work" ${box.dataset.open==='0'?'':'open'}><summary><b>${label}</b>${w?`<span class="sub"> ${esc(meta1)}</span>`:''}</summary>
- ${w?`<div class="wk">${w.poster?`<img src="${esc(w.poster)}" alt="${esc(w.title)} 포스터" loading="lazy">`:''}<div>
+ ${w?`<div class="wk nopo"><div>
   ${w.overview?`<p>${esc(w.overview)}</p>`:''}
   ${(w.genres||[]).length?`<p class="sub">장르 ${esc(w.genres.join(', '))}</p>`:''}
   ${(w.makers||[]).length?`<p class="sub">연출, 극본 ${esc(w.makers.join(', '))}</p>`:''}

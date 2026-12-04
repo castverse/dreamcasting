@@ -457,7 +457,7 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .ch-pick{background:var(--cta);color:#0A0A0A}
 .ch-vs{pointer-events:none}
 .hb.sp-auto{position:relative;overflow:hidden}
-.hb.sp-auto .sp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:spBar 2.4s linear forwards}
+.hb.sp-auto .sp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:spBar 3.5s linear forwards}
 @keyframes spBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .vsf .fight.chem2>.ch-card{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;height:auto!important;width:100%!important;clip-path:none!important;transform:none}
 .vsf .fight.chem2>.ch-card.hi{transform:scale(1.01)}
@@ -465,3 +465,28 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .vs-pmc small{font-weight:700;color:#A8A8A8;font-size:11px}
 :is([data-act="pmnext"],[data-act="vsNext"],[data-act="vsfGo"],[data-act="dk-nexttopic"],[data-act="duelNext"]):has(svg)::after{display:none}
 .hb.sp-auto::after{display:none}
+/* VS 로테이션: CF 캐스팅, 작품 광고 */
+.xk .xk-brief{margin:0 14px 12px;padding:12px 14px;border-radius:16px;background:var(--info,#F4F1E8);color:#0A0A0A}
+.xk .xk-brief small{font-size:11px;font-weight:900;opacity:.6}.xk .xk-brief p{margin:2px 0 0;font-size:14px;font-weight:800}
+.xk-pair,.xk-ops{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.xk-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:4px 12px;border-radius:999px;font:900 15px/1.2 Anton,'Black Han Sans',sans-serif;color:#0A0A0A;background:var(--info);box-shadow:0 0 0 5px #0A0A0A;pointer-events:none}
+.xk-c,.xk-o{position:relative;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:#fff;font-family:inherit;text-align:left;cursor:pointer;transition:opacity .2s,filter .2s,transform .2s}
+.xk-ph{display:block;aspect-ratio:3/4;border-radius:18px;background:#1c1c1c center 22%/cover no-repeat;--fy:.36;--fs:.3;box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.xk-ph i{display:grid;place-items:center;height:100%;font-style:normal;font-size:44px;font-weight:900;color:#444}
+.xk-nm{font-size:16px;font-weight:900;padding:0 4px}
+.xk-c.hi .xk-ph,.xk-c.win .xk-ph{box-shadow:0 0 0 3px var(--cta),0 0 30px rgba(212,255,58,.2)}
+.xk-c.dim,.xk-o.dim{opacity:.5;filter:saturate(.6)}.xk-c.lose,.xk-o.lose{opacity:.45;filter:grayscale(.6)}
+.xk-pc{position:absolute;left:10px;bottom:38px;font:400 40px/1 Anton,'Black Han Sans',sans-serif;color:var(--info);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.xk .ch-ask,.xk .ch-pick{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap}
+.xk-po{position:relative;margin:0 14px 12px;height:min(30vh,240px);border-radius:20px;background:#1c1c1c center 30%/cover no-repeat;overflow:hidden}
+.xk-po::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75))}
+.xk-po span{position:absolute;left:14px;bottom:12px;z-index:1;font-size:16px;font-weight:900}
+.xk-o{min-height:150px;justify-content:center;align-items:center;gap:6px;padding:18px 12px;border-radius:20px;background:#F4F1E8;color:#0A0A0A;text-align:center}
+.xk-o small{font-size:11px;font-weight:900;opacity:.55}.xk-o b{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.xk-o.hi,.xk-o.win{box-shadow:0 0 0 3px var(--cta)}
+.xk-o .xk-pc{position:static;font-size:34px;color:#0A0A0A;text-shadow:none}
+.xk-o .ch-ask,.xk-o .ch-pick{top:-10px}
+.xk-res{margin:12px 14px 0;font-size:14px;color:#A8A8A8;text-align:center}.xk-res a{color:var(--info);font-weight:800;margin-left:6px}
+.vstk-s.nx{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.vstk-s.nx small{font-size:11px;color:#A8A8A8}.vstk-s.nx span{font-size:13px;font-weight:900}
+.xk-c .ch-ask,.xk-c .ch-pick{top:auto;bottom:44px;left:auto;right:10px;transform:none}
+.xk-c .xk-pc{bottom:40px}

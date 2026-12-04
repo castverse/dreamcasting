@@ -77,14 +77,50 @@ function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!
   <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}</span>
   ${h===s.key&&!R?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===s.key?'<span class="ch-pick">PICK!</span>':''}</button>`;
  fight.className='fight chem2';fight.style.height='';fight.innerHTML=`${card(L)}<span class="ch-vs">VS</span>${card(Rt)}`}
-/* 12/3: 연속 5, 10, 20판을 채웠거나 다음 판이 특별 대결이면 "다음 대결"을 누르지 않아도 결과를 잠깐 보여 준 뒤 바로 특별 대결로 */
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{vsAutoSp()}catch(e){console.error(e)}return r}})();
-function vsAutoSp(){const d=DUEL;if(!d||!d.res||d.res.bad||d._auto||d.kind)return;
- if(typeof VSM!=='undefined'&&VSM.includes(STREAK)&&(VS_N+1)%3!==0)VS_N+=2-(VS_N%3);
- if((VS_N+1)%3!==0)return;d._auto=1;
- const go=document.querySelector('#duel [data-act="vsfGo"],#duel [data-act="vsNext"]');
- if(go){go.classList.add('sp-auto');go.innerHTML='<i class="sp-bar"></i>특별 대결로 넘어가요'}
- setTimeout(()=>{if(DUEL===d&&curView==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},2400)}
 /* 12/3: 촉에 걸린 대결이면 머리에 "촉 걸린 대결" 표시. 누르면 그 촉으로 */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,hd=document.querySelector('#duel .vsf-hd');
  if(d&&d.vsf&&d.pm&&hd&&!hd.querySelector('.vs-pmc'))hd.insertAdjacentHTML('afterbegin',`<a class="vs-pmc" href="#pm/${+d.pm}">촉 걸린 대결<small>${d.res?'예측하러 가기':'광장 선택으로 정산돼요'}</small></a>`)}catch(e){}return r}})();
+/* ===== 12/3 VS 한판 로테이션: "특별 대결" 개념을 없애고 배역 대결, 커플 대결, CF 캐스팅, 작품 광고를 한 판씩 돌려요 =====
+   CF 캐스팅은 cf_duel_next, cf_duel_vote(159), 작품 광고는 상상 CF 보기 둘을 맞붙이고 고른 쪽을 cf_vote_set으로 작품 표에 더함 */
+const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플 대결',cf:'CF 캐스팅',ad:'작품 광고'};
+let VSAD_DONE=(()=>{try{return JSON.parse(localStorage.getItem('vsAdDone')||'[]')}catch(e){return[]}})();
+vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length];if(k==='role')return false;
+ try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
+   if(s&&s.kind){await duelImgs([s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
+  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();const d=CFDU.q.shift();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
+  if(k==='ad'){const ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
+   for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
+    if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
+    const o1=os.splice(Math.floor(Math.random()*os.length),1)[0],o2=os[Math.floor(Math.random()*os.length)];
+    DUEL={kind:'ad',pk:'ad:'+x.tg,t:x.t,tg:x.tg,a:o1,b:o2,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{t:x.t.id,m:{k:'ad'}});return true}}}catch(e){console.error(e)}
+ return false};
+(function(){const f=vsStreakHTML;vsStreakHTML=function(){const nx=VSROT_L[VSROT[(VS_N+1)%VSROT.length]];
+ return f.apply(this,arguments).replace(/<div class="vstk-s">[\s\S]*?<\/div>/,`<div class="vstk-s nx"><small>다음 판</small><span>${nx}</span></div>`)}})();
+(function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const d=DUEL;if(d&&(d.kind==='cf'||d.kind==='ad'))return xkRender(box,d);return f.apply(this,arguments)}})();
+function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
+ const pct=k=>R&&R.pa!=null?(k==='a'?R.pa:100-R.pa):null;
+ const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${pct(k)}%</span>`:''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
+ let hd,body;
+ if(d.kind==='cf'){const c=d.cf,card=(k,p)=>{const u=cfdPh(p.name);return `<button class="xk-c ${cls(k)}" data-act="xkp" data-v="${k}" aria-label="${esc(cfdNm(p.name))} 고르기"><span class="xk-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(cfdNm(p.name)[0]||'')}</i>`}</span><b class="xk-nm">${esc(cfdNm(p.name))}</b>${tag(k)}</button>`};
+  hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
+  body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
+ else{const t=d.t,po=(typeof tPoster==='function'&&tPoster(t))||c2GenPoster(t),card=(k,o)=>`<button class="xk-o ${cls(k)}" data-act="xkp" data-v="${k}"><small>상상 CF</small><b>${esc(o.label)}</b>${tag(k)}</button>`;
+  hd=`<a href="#${esc(t.id)}">${esc(t.title)}</a><b>이 작품 끝나고 나올 광고는?</b>`;
+  body=`<div class="xk-po" style="background-image:url('${esc(po)}')"><span>《${esc(t.title)}》</span></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
+ const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`광장 ${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
+ box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
+ <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
+document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
+ if(!b){if(d.hi2&&!d.res&&e.target.closest('#duel')&&!e.target.closest('[data-act]')){d.hi2=null;renderDuel()}return}
+ e.preventDefault();if(d.res||d.busy)return;const k=b.dataset.v;if(d.hi2!==k){d.hi2=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}renderDuel();return}
+ d.busy=true;try{if(d.kind==='cf'){const c=d.cf,pick=(k==='a'?c.a:c.b).id;const r=await rpc('cf_duel_vote',{cat:c.cat,a:c.a.id,b:c.b.id,pick,dev:CFD});
+   d.res={pick:k,pa:r&&r.n?+r.a_pct:(k==="a"?100:0),n:r?+r.n||0:0};track&&track('cf_duel_vote',{m:{cat:c.cat,pick,via:'vs'}})}
+  else{const o=k==='a'?d.a:d.b,bd=await rpc('cf_vote_set',{tg:d.tg,cat:o.id,dev:CFD});const os=(bd&&bd.opts)||[],pa=+((os.find(x=>x.id===d.a.id)||{}).pct||0),pb=+((os.find(x=>x.id===d.b.id)||{}).pct||0);
+   d.res={pick:k,pa:pa+pb?Math.round(pa/(pa+pb)*100):(k==='a'?100:0),top:os[0]||null};VSAD_DONE.push(d.tg);VSAD_DONE=VSAD_DONE.slice(-200);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}catch(x){}
+   if(typeof CF!=='undefined'&&CF.b)CF.b[d.tg]=bd;track&&track('cf_vote',{m:{tg:d.tg,cat:o.id,via:'vs'}})}
+  STREAK++;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}renderDuel()}catch(x){toast(errMsg(x))}finally{d.busy=false}});
+/* 결과를 본 뒤 3.5초면 다음 판으로(배역 대결과 같은 방식). 결과 화면을 누르면 멈춤 */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind&&d.res&&!d.res.bad&&!d.stay){
+  if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
+  const g=document.querySelector('#duel [data-act="vsNext"]');if(g&&!g.querySelector('.sp-bar')){g.classList.add('sp-auto');g.insertAdjacentHTML('afterbegin','<i class="sp-bar"></i>');const bar=g.querySelector('.sp-bar');bar.style.animationDelay=-(performance.now()-d._at)+'ms'}}}catch(e){}return r}})();
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);

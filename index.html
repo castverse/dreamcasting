@@ -3930,6 +3930,72 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .tk-more{display:block;width:100%;margin:10px 0 0;border:0;border-radius:14px;padding:12px;background:rgba(255,255,255,.07);color:var(--ink);font:800 13px/1 inherit;font-family:inherit;cursor:pointer}
 #tkFeed>.hbx-x{display:none!important}#tkFeed{box-shadow:none!important;border:0!important;background:none!important}
 
+/* ================= 12/3 구조 개편 뒤 UX/UI ================= */
+/* 1) 노치 탭바: 떠 있는 유리 바, 고른 탭 아이콘이 위로 솟아 라임 원 안에 */
+.tabbar{bottom:calc(10px + env(safe-area-inset-bottom))!important;width:calc(min(100vw,var(--appw,480px)) - 24px)!important;border-radius:24px;border:0!important;overflow:visible;
+ background:linear-gradient(160deg,rgba(44,44,44,.78),rgba(16,16,16,.8))!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.5);padding-bottom:0!important}
+.tabbar a{min-height:62px;overflow:visible}
+.tabbar a svg{transition:transform .32s cubic-bezier(.3,1.5,.5,1),background .25s,box-shadow .25s;border-radius:50%;box-sizing:content-box}
+.tabbar a.on svg{transform:translateY(-20px)!important;background:var(--cta);color:#0A0A0A;padding:13px;margin:-13px;box-shadow:0 0 0 6px #0A0A0A,0 0 26px rgba(212,255,58,.45)}
+.tabbar a.on span{color:var(--cta);font-weight:900;transform:translateY(-2px)}
+.tabbar a:active svg{transform:scale(.9)}.tabbar a.on:active svg{transform:translateY(-20px) scale(.94)!important}
+.tabbar .tb-badge{z-index:2}
+.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+/* 2) 한 표 알갱이 */
+.vburst{position:fixed;z-index:200;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--cta);pointer-events:none;animation:vburst .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes vburst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+/* 3) 원작 vs 내 픽 */
+.cmp{margin:14px 0 6px}.cmp small{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
+.cmp-box{position:relative;aspect-ratio:4/5;max-height:420px;border-radius:20px;overflow:hidden;background:#151515;touch-action:pan-y}
+.cmp-a,.cmp-b{position:absolute;inset:0;background:center 22%/cover no-repeat}
+.cmp-a{clip-path:inset(0 calc(100% - var(--p) * 1%) 0 0)}
+.cmp-line{position:absolute;top:0;bottom:0;left:calc(var(--p) * 1%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.6);pointer-events:none}
+.cmp-h{position:absolute;top:50%;left:calc(var(--p) * 1%);transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;pointer-events:none;
+ background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.45)}
+.cmp-la,.cmp-lb{position:absolute;bottom:10px;font-style:normal;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;pointer-events:none}
+.cmp-la{left:10px;background:rgba(10,10,10,.6);color:#fff;backdrop-filter:blur(10px)}.cmp-lb{right:10px;background:var(--info);color:#0A0A0A}
+.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+/* 4) 이야기 맨 위: 생일, 다가오는 날, 팬아트 벽 */
+.bd-sec{order:-2;margin:6px 0 10px;display:flex;flex-direction:column;gap:14px}
+.bd-hero{display:flex;min-height:180px;border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--tc,#161616);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bd-ph{flex:none;width:42%;aspect-ratio:3/4;background:#222 center 25%/cover no-repeat;--fy:.36}
+.bd-tx{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:16px}
+.bd-tx em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:900;background:var(--tier);color:#0A0A0A;border-radius:999px;padding:5px 10px}
+.bd-hero.mem .bd-tx em{background:#d9d9d9}
+.bd-tx b{font-size:24px;font-weight:900;letter-spacing:-.03em}.bd-tx small{font-size:12px;color:#cfcfcf}.bd-tx i{font-style:normal;font-size:13px;font-weight:800;color:var(--cta);margin-top:6px}
+.bd-more{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bd-more small,.bd-up>small,.fa-wall>small{width:100%;font-size:12px;font-weight:800;color:var(--mute)}
+.bd-more a{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink);text-decoration:none}
+.bd-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.bd-row::-webkit-scrollbar{display:none}
+.bd-c{flex:none;width:112px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.bd-cp{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;background:#1c1c1c center 25%/cover no-repeat;--fy:.36}
+.bd-cp em{position:absolute;left:6px;top:6px;font-style:normal;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:7px;background:rgba(10,10,10,.75);color:var(--info)}.bd-cp em.soon{color:var(--up)}
+.bd-c b{font-size:12.5px;font-weight:900}.bd-c small{font-size:11px;color:var(--mute)}
+.faw{columns:2;column-gap:8px;margin-top:8px}.faw-it{position:relative;display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#1a1a1a;break-inside:avoid;cursor:zoom-in}
+.faw-it img{display:block;width:100%;height:auto}.faw-it em{position:absolute;right:6px;top:6px;font-style:normal;font-size:10px;font-weight:900;background:rgba(10,10,10,.75);color:#fff;border-radius:6px;padding:2px 6px}
+.faw-n{font-size:11px;color:var(--mute);margin:6px 0 0}.faw-big{display:block;width:100%;border-radius:14px}
+/* 이야기 카드 유리 질감 */
+.tk-it{padding:12px;margin:0 0 8px;border:0;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06)}
+/* 5) 나: 단계 막대, 팬 캘린더, 스위치 */
+.me-lad,.me-cal{margin:14px 0;padding:14px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ml-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ml-hd b{font-size:17px;font-weight:900}.ml-hd small{font-size:11.5px;color:var(--mute);text-align:right}
+.ml-bar{display:flex;gap:4px;margin-top:12px}.ml-bar i{flex:1;height:7px;border-radius:4px;background:#333}.ml-bar i.on{background:var(--cta)}
+.ml-lb{display:flex;justify-content:space-between;margin-top:6px}.ml-lb span{font-size:10px;color:var(--mute)}
+.mc-row{display:flex;gap:6px;margin-top:10px}.mc-c{flex:1;min-width:0;text-align:center;border-radius:12px;background:rgba(255,255,255,.06);padding:9px 6px;text-decoration:none;color:var(--ink)}
+.mc-c em{display:block;font-style:normal;font-size:11px;font-weight:900;color:var(--info)}.mc-c em.g{color:var(--tier)}.mc-c b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-c small{font-size:10.5px;color:var(--mute)}
+.mc-e{font-size:12px;color:var(--mute);margin:10px 0 0}
+.mc-sw{display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer}.mc-sw>span{flex:1;display:flex;flex-direction:column}.mc-sw b{font-size:13.5px}.mc-sw small{font-size:11px;color:var(--mute)}
+.mc-sw input{position:absolute;opacity:0;pointer-events:none}
+.mc-sw i{position:relative;flex:none;width:60px;height:34px;border-radius:17px;background:#2b2618;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);transition:background .3s}
+.mc-sw i::after{content:'☀';position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#f3e9c6;color:#7a5b00;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .3s,color .3s}
+.mc-sw input:checked+i{background:#0d1220}.mc-sw input:checked+i::after{content:'☾';transform:translateX(26px) rotate(-30deg);background:#1b2233;color:#9fd0ff}
+/* 6) 작품 머리 사진이 천천히 다가옴 */
+@keyframes kenb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,-1%,0)}}
+#topicView .th.hero.bd::before{animation:kenb 18s ease-in-out infinite alternate;transform-origin:50% 40%}
+@media (prefers-reduced-motion:reduce){#topicView .th.hero.bd::before{animation:none}.vburst{display:none}}
+.hc-bar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+#bdSec>.hbx-x{display:none!important}#bdSec{box-shadow:none!important;border:0!important;background:none!important;min-height:0!important;padding:0!important}
+
 </style>
 </head>
 <body>
@@ -4387,8 +4453,8 @@ function showPage(html){if(typeof showDeck==='function')showDeck(false);$('#page
 /* 배우 페이지 */
 async function openActor(name){name=name.trim();const pm=name.match(/~(\d+)$/),fix=pm?+pm[1]:null;if(pm)name=name.slice(0,pm.index).trim();if(!name)return;PAGE={kind:'a',name};showPage(`<div class="pg"><p class="dl">${esc(name)} 배우 페이지를 여는 중이에요</p></div>`);
  try{let pid=fix;if(!pid){const s=await rpc('people_search',{q:name});const ex=(s||[]).find(x=>x.name===name);if(ex)pid=ex.id;else{const e=await meta({ensure:name});pid=e.id}}
-  if(!pid){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><h1>${esc(name)}</h1><p class="sub">TMDB에서 이 배우를 찾지 못했어요. 이름 표기를 확인해 주세요.</p></div>`);return}
-  PAGE.pid=pid;await renderActor()}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+  if(!pid){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h1>${esc(name)}</h1><p class="sub">TMDB에서 이 배우를 찾지 못했어요. 이름 표기를 확인해 주세요.</p></div>`);return}
+  PAGE.pid=pid;await renderActor()}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
 async function renderActor(){const pid=PAGE.pid;
  const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(200),
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
@@ -4413,7 +4479,7 @@ async function renderActor(){const pid=PAGE.pid;
  const scored=(PERF[pid]||[]).filter(x=>x.n>0),avgAll=scored.length?Math.round(scored.reduce((a,x)=>a+ +x.avg*x.n,0)/scored.reduce((a,x)=>a+x.n,0)):null;
  FT.posts=posts.data||[];if(FT.pid!==pid){FT.open=new Set();FT.pid=pid;FT.f='all'}PAGE.name=name;{const seen=new Set();PAGE.roleOpts=[...open.map(r=>({rid:r.role_id,title:r.title,ch:r.ch})),...(((PAGE.fan||{}).dream)||[]).map(r=>({rid:r.rid,title:r.title,ch:r.ch}))].filter(o=>o.rid&&!seen.has(o.rid)&&seen.add(o.rid))}
  showPage(`<div class="pg actor">
- <button class="b sm" data-act="back">광장으로</button>
+ <button class="b sm" data-act="back">뒤로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
   <div><span class="sub">배우 페이지</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
   <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
@@ -4462,12 +4528,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]
 const badgeOn=b=>(b[3](STATS_CUR)||0)>=b[4];let STATS_CUR={};
 const GENRES=['로맨스','코미디','드라마','사극','판타지','스릴러','범죄','미스터리','액션','가족','의학','법정'];
 async function openUser(nick){PAGE={kind:'u',nick};showPage(`<div class="pg"><p class="dl">${esc(nick)} 님 페이지를 여는 중이에요</p></div>`);
- try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">광장으로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+ try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
 function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[g+1],rate=s.decided?Math.round(s.hits/s.decided*100):null,ts=p.tastes||{};
  const cname=id=>(CATS.find(c=>c.id===id)||{}).name||id;
  const tile=(v,l)=>`<span><b class="num">${v}</b><small>${l}</small></span>`;
  showPage(`<div class="pg user">
- <button class="b sm" data-act="back">광장으로</button>
+ <button class="b sm" data-act="back">뒤로</button>
  <div class="uhero"><div><span class="sub">${d.me?'내 페이지':'캐스팅 디렉터 페이지'}</span><h1>${esc(p.nickname)}</h1>
   <p><b style="color:var(--red)">${GRADES[g][1]}</b> <span class="num">명성 ${fmt(F)}</span>, 포인트 ${fmt(p.points)}P, 랭킹 ${fmt(p.rank)}위${nx?`, 다음 등급 ${GRADES[g+1][1]}까지 명성 ${fmt(nx[0]-F)}`:''}</p>
   <div class="gbar" aria-hidden="true"><i style="width:${nx?clamp((F-GRADES[g][0])/(nx[0]-GRADES[g][0]),0,1)*100:100}%"></i></div>
@@ -7908,7 +7974,7 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
     <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
     :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
     <p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>
-   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button><nav class="yr-out"><a href="#">광장으로</a><a href="#vs">VS 한판 하기</a><a href="#u/me">내 기록</a></nav>${yrNav(true,'')}</div>`}
+   <button class="yr-go" data-act="yrshare">공유 카드 만들기</button><nav class="yr-out"><a href="#">캐스팅으로</a><a href="#vs">VS 한판 하기</a><a href="#u/me">내 기록</a></nav>${yrNav(true,'')}</div>`}
  box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
 function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
  return{year:d.year,nick:me.nick||'',type:ty.t,rate:me.rate,picks:+me.picks||0,pct:me.pct,fast:me.fast?`${shNm(me.fast.ch)} 역, ${shNm(me.fast.name)}`:'',fav:me.fav?shNm(me.fav.name):'',top:a?shNm(a.name):''}}
@@ -8916,6 +8982,74 @@ function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelecto
 document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a');if(a&&track)track('ia_next',{m:{k:a.classList.contains('ia-h')?'h':'v'}})},true);
 setTimeout(()=>{renderTabbar()},0);
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tkmore"]')){e.preventDefault();IATK.n=(IATK.n||6)+8;talkMount()}});
+
+/* ================= 12/3 구조 개편 뒤 UX/UI (시안 "구조 개편 뒤 UX/UI") =================
+   1) 노치 탭바(CSS)  2) 한 표 버튼: 누른 자리에서 라임 알갱이와 짧은 진동  3) 결과: 원작 배우와 내 픽 겹쳐 보기(손잡이, 얼굴을 섞지 않고 나란히 자르기만)
+   4) 이야기 맨 위: 오늘 생일(내 최애 우선, 없으면 오늘 생일인 배우), 다가오는 내 배우의 날, 팬아트 벽
+   5) 나: 단계 막대(관객에서 쇼러너), 팬 캘린더, 기념일 알림 스위치  6) 작품 머리 사진이 천천히 다가옴(켄 번스, CSS) */
+/* ---- 2) 한 표 알갱이 ---- */
+const UX2={x:innerWidth/2,y:innerHeight/2,fd:null,fdAt:0,bd:null};
+addEventListener('pointerdown',e=>{UX2.x=e.clientX;UX2.y=e.clientY},{passive:true,capture:true});
+function voteBurst(x,y){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const n=14;
+ for(let i=0;i<n;i++){const s=document.createElement('i');s.className='vburst';const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3,d=40+Math.random()*60;
+  s.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d).toFixed(0)}px;--s:${(4+Math.random()*5).toFixed(1)}px;animation-delay:${(Math.random()*60)|0}ms`;document.body.appendChild(s);setTimeout(()=>s.remove(),900)}
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+(function(){const f=deckPick;deckPick=async function(rid,cid){voteBurst(UX2.x,UX2.y);return f.apply(this,arguments)}})();
+/* ---- 3) 결과: 원작 배우 vs 내 픽 ---- */
+(function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{cmpMount(box,t)}catch(e){}return r}})();
+function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.cmp'))return;const S=t.roles.map(hcRoleStat).filter(Boolean).filter(s=>s.r.orig&&s.mine&&s.mine.name);if(!S.length)return;
+ const s=S[0],o=String(s.r.orig),m=s.mine.name,io=hcImg(o),im=hcImg(m);
+ if(!io||!im){if(typeof loadNames==='function'&&!cmpMount.tried){cmpMount.tried=1;loadNames([o,m]).then(()=>{cmpMount.tried=0;cmpMount(box,t)}).catch(()=>{})}return}
+ const at=hc.querySelector('.ia-next')||hc.querySelector('.mp-tt');if(!at)return;
+ at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(String(s.r.ch).replace(/\s*\(.*\)$/,''))} 역, 손잡이를 밀어 비교해 봐요</small>
+ <div class="cmp-box"><span class="cmp-b" style="background-image:url('${esc(im)}')"></span><span class="cmp-a" style="background-image:url('${esc(io)}')"></span><span class="cmp-line"></span><span class="cmp-h" aria-hidden="true">‹ ›</span>
+ <em class="cmp-la">원작 ${esc(dispName(o).replace(/\s*\(.*\)$/,''))}</em><em class="cmp-lb">내 픽 ${esc(dispName(m).replace(/\s*\(.*\)$/,''))}${s.tot&&s.rank===1?', 광장 1위':''}</em>
+ <input type="range" min="0" max="100" value="50" aria-label="원작 배우와 내 픽 비교 손잡이"></div></section>`)}
+document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=range]');if(!r)return;r.closest('.cmp').style.setProperty('--p',r.value)});
+/* ---- 4) 이야기 맨 위: 오늘 생일, 다가오는 날, 팬아트 벽 ---- */
+async function fdGet(){if(!USER)return null;if(UX2.fd&&Date.now()-UX2.fdAt<300e3)return UX2.fd;try{UX2.fd=await rpc('fan_days',{days:30});UX2.fdAt=Date.now()}catch(e){}return UX2.fd}
+const FDK={birthday:'생일',memorial:'기억하는 날',fan:'팬 된 지',fanyear:'팬 된 지'};
+const fdLab=d=>d.kind==='fan'?`팬 된 지 ${d.n}일`:d.kind==='fanyear'?`팬 된 지 ${d.n}년`:FDK[d.kind];
+const fdDD=d=>+d.dd===0?'오늘':`D-${+d.dd}`;
+async function bdayMount(){const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
+ const fd=await fdGet();let L=(fd&&fd.days)||[];const today=L.filter(d=>+d.dd===0&&(d.kind==='birthday'||d.kind==='memorial'));
+ if(!UX2.bd){try{UX2.bd=await rpc('birthdays_today',{lim:6})||[]}catch(e){UX2.bd=[]}}
+ const glob=(UX2.bd||[]).filter(x=>!today.some(d=>d.pid===x.pid));
+ const names=[...today.map(d=>d.name),...glob.map(x=>x.name),...L.map(d=>d.name)];if(names.length&&typeof loadNames==='function')await loadNames(names).catch(()=>{});
+ const hero=today[0]||(glob[0]?{pid:glob[0].pid,name:glob[0].name,kind:'birthday',dd:0,glob:1}:null);
+ const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'h632'):'',nm=n=>esc(dispName(n).replace(/\s*\(.*\)$/,''));
+ const href=d=>`#a/${encodeURIComponent(d.name)}~${+d.pid}`;
+ let h='';
+ if(hero){const u=ph(hero.name),mem=hero.kind==='memorial';h+=`<a class="bd-hero pf-card${mem?' mem':''}" href="${href(hero)}"><span class="bd-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="bd-tx"><em>${mem?'기억하는 날':'오늘 생일'}</em><b>${nm(hero.name)}</b><small>${hero.glob?'오늘 생일인 배우예요':mem?'함께 기억해요':'내 최애의 생일이에요'}</small><i>${mem?'배우 페이지 보기 ›':'축하 응원 보내기 ›'}</i></span></a>`;
+  const more=glob.filter(x=>!hero.glob||x.pid!==hero.pid).slice(0,5);if(more.length)h+=`<div class="bd-more"><small>오늘 생일인 배우</small>${more.map(x=>`<a href="${href(x)}">${nm(x.name)}</a>`).join('')}</div>`}
+ const up=L.filter(d=>!(+d.dd===0&&hero&&d.pid===hero.pid&&(d.kind==='birthday'||d.kind==='memorial'))).slice(0,6);
+ if(up.length)h+=`<div class="bd-up"><small>다가오는 내 배우의 날</small><div class="bd-row">${up.map(d=>{const u=ph(d.name);return `<a class="bd-c" href="${href(d)}"><span class="bd-cp"${u?` style="background-image:url('${esc(u)}')"`:''}><em class="${+d.dd<=3?'soon':''}">${fdDD(d)}</em></span><b>${nm(d.name)}</b><small>${fdLab(d)}</small></a>`}).join('')}</div></div>`;
+ /* 팬아트 벽 */
+ let fa=[];try{fa=await rpc('fanart_feed',{tid:null,srt:'hot',lim:12,off:0})||[]}catch(e){}
+ if(Array.isArray(fa)&&fa.length)h+=`<div class="fa-wall"><small>팬아트 벽</small><div class="faw">${fa.map(x=>{const u=x.path?faUrl(x.path):'';return u?`<button class="faw-it" data-act="fawopen" data-u="${esc(u)}" data-c="${esc(x.cap||'')}" data-ai="${x.ai?1:0}"><img src="${esc(u)}" alt="${esc(x.cap||'팬아트')}" loading="lazy">${x.ai?'<em>AI</em>':''}</button>`:''}).join('')}</div><p class="faw-n">실제 캐스팅이 아니에요. 팬이 직접 만든 그림이에요</p></div>`;
+ const sec=`<section class="bd-sec" id="bdSec">${h}</section>`;const o=box.querySelector('#bdSec');
+ if(!h){if(o)o.remove();return}if(o)o.outerHTML=sec;else{const tk=box.querySelector('#tkFeed');if(tk)tk.insertAdjacentHTML('beforebegin',sec);else box.insertAdjacentHTML('afterbegin',sec)}}
+(function(){const f=talkMount;talkMount=async function(){const r=await f.apply(this,arguments);bdayMount().catch(()=>{});return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fawopen"]');if(!b)return;e.preventDefault();
+ dSheet('팬아트',`<img class="faw-big" src="${esc(b.dataset.u)}" alt=""><p class="faw-n">${b.dataset.ai==='1'?'AI로 만든 그림이에요. ':''}실제 캐스팅이 아니에요${b.dataset.c?`<br>${esc(b.dataset.c)}`:''}</p>`)});
+/* ---- 5) 나: 단계 막대, 팬 캘린더, 기념일 알림 ---- */
+const LADDER=[['관객',0],['캐스터',3],['감독',10],['프로듀서','첫 적중'],['쇼러너','적중 10']];
+function ladderIdx(v,h){return h>=10?4:h>=1&&v>=10?3:v>=10?2:v>=3?1:0}
+(function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(d&&d.me)meUx2(d)}catch(e){console.error(e)}}})();
+async function meUx2(d){const fd=await fdGet();const pg=document.querySelector('.pg.user');if(!pg||pg.querySelector('#meLad'))return;
+ const v=(fd&&+fd.votes)||0,hts=(d.stats&&+d.stats.hits)||0,i=ladderIdx(v,hts),nx=LADDER[i+1];
+ const nxt=!nx?'가장 높은 단계예요':i===0?`${3-v}표 더 하면 캐스터`:i===1?`${10-v}표 더 하면 감독`:i===2?'판 결과나 촉이 처음 맞으면 프로듀서':`적중 ${10-hts}번 더 하면 쇼러너`;
+ const L=((fd&&fd.days)||[]).slice(0,3);if(L.length&&typeof loadNames==='function')await loadNames(L.map(x=>x.name)).catch(()=>{});
+ const on=(()=>{try{return localStorage.getItem('dc_fdnotice')!=='0'}catch(e){return true}})();
+ const h=`<section class="me-lad" id="meLad"><div class="ml-hd"><b>${LADDER[i][0]}</b><small>${nxt}</small></div><div class="ml-bar">${LADDER.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="ml-lb">${LADDER.map(x=>`<span>${x[0]}</span>`).join('')}</div></section>
+ <section class="me-cal"><div class="ml-hd"><b>팬 캘린더</b><small>최애 배우의 생일과 기념일</small></div>${L.length?`<div class="mc-row">${L.map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.pid}" class="mc-c"><em class="${x.kind==='birthday'||x.kind==='memorial'?'g':''}">${fdDD(x)}</em><b>${esc(dispName(x.name).replace(/\s*\(.*\)$/,''))}</b><small>${fdLab(x)}</small></a>`).join('')}</div>`:'<p class="mc-e">최애 배우의 팬이 되면 생일과 기념일이 여기 모여요</p>'}
+ <label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일, 사이트를 열면 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label></section>`;
+ const mi=pg.querySelector('#meId');if(mi){mi.insertAdjacentHTML('afterbegin',h);return}const top=pg.querySelector('.c2me')||pg.querySelector('h1');if(top)top.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('afterbegin',h)}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-act="fdsw"]');if(!c)return;try{localStorage.setItem('dc_fdnotice',c.checked?'1':'0')}catch(x){}track&&track('fd_notice',{m:{on:c.checked}});toast(c.checked?'기념일 알림을 켰어요':'기념일 알림을 껐어요')});
+/* 기념일 하루 전과 당일 알림(사이트 안 알림, 하루 한 번) */
+setTimeout(async()=>{try{if(!USER||localStorage.getItem('dc_fdnotice')==='0')return;const k='dc_fdn_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;
+ const fd=await fdGet();const L=((fd&&fd.days)||[]).filter(d=>+d.dd<=1);if(!L.length)return;localStorage.setItem(k,'1');const d=L[0];
+ toast(`${+d.dd===0?'오늘':'내일'}은 ${dispName(d.name).replace(/\s*\(.*\)$/,'')} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
 
 }
 </script>

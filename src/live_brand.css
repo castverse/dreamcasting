@@ -365,3 +365,69 @@ body.ia-talk #hub>.hb-ug,body.ia-talk #hub>#hbSeason,body.ia-talk #hub>#hbQuest,
 body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{order:-1}
 .tk-more{display:block;width:100%;margin:10px 0 0;border:0;border-radius:14px;padding:12px;background:rgba(255,255,255,.07);color:var(--ink);font:800 13px/1 inherit;font-family:inherit;cursor:pointer}
 #tkFeed>.hbx-x{display:none!important}#tkFeed{box-shadow:none!important;border:0!important;background:none!important}
+
+/* ================= 12/3 구조 개편 뒤 UX/UI ================= */
+/* 1) 노치 탭바: 떠 있는 유리 바, 고른 탭 아이콘이 위로 솟아 라임 원 안에 */
+.tabbar{bottom:calc(10px + env(safe-area-inset-bottom))!important;width:calc(min(100vw,var(--appw,480px)) - 24px)!important;border-radius:24px;border:0!important;overflow:visible;
+ background:linear-gradient(160deg,rgba(44,44,44,.78),rgba(16,16,16,.8))!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.5);padding-bottom:0!important}
+.tabbar a{min-height:62px;overflow:visible}
+.tabbar a svg{transition:transform .32s cubic-bezier(.3,1.5,.5,1),background .25s,box-shadow .25s;border-radius:50%;box-sizing:content-box}
+.tabbar a.on svg{transform:translateY(-20px)!important;background:var(--cta);color:#0A0A0A;padding:13px;margin:-13px;box-shadow:0 0 0 6px #0A0A0A,0 0 26px rgba(212,255,58,.45)}
+.tabbar a.on span{color:var(--cta);font-weight:900;transform:translateY(-2px)}
+.tabbar a:active svg{transform:scale(.9)}.tabbar a.on:active svg{transform:translateY(-20px) scale(.94)!important}
+.tabbar .tb-badge{z-index:2}
+.wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+/* 2) 한 표 알갱이 */
+.vburst{position:fixed;z-index:200;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:var(--cta);pointer-events:none;animation:vburst .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes vburst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+/* 3) 원작 vs 내 픽 */
+.cmp{margin:14px 0 6px}.cmp small{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
+.cmp-box{position:relative;aspect-ratio:4/5;max-height:420px;border-radius:20px;overflow:hidden;background:#151515;touch-action:pan-y}
+.cmp-a,.cmp-b{position:absolute;inset:0;background:center 22%/cover no-repeat}
+.cmp-a{clip-path:inset(0 calc(100% - var(--p) * 1%) 0 0)}
+.cmp-line{position:absolute;top:0;bottom:0;left:calc(var(--p) * 1%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.6);pointer-events:none}
+.cmp-h{position:absolute;top:50%;left:calc(var(--p) * 1%);transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;pointer-events:none;
+ background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.45)}
+.cmp-la,.cmp-lb{position:absolute;bottom:10px;font-style:normal;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;pointer-events:none}
+.cmp-la{left:10px;background:rgba(10,10,10,.6);color:#fff;backdrop-filter:blur(10px)}.cmp-lb{right:10px;background:var(--info);color:#0A0A0A}
+.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+/* 4) 이야기 맨 위: 생일, 다가오는 날, 팬아트 벽 */
+.bd-sec{order:-2;margin:6px 0 10px;display:flex;flex-direction:column;gap:14px}
+.bd-hero{display:flex;min-height:180px;border-radius:22px;overflow:hidden;text-decoration:none;color:var(--ink);background:var(--tc,#161616);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bd-ph{flex:none;width:42%;aspect-ratio:3/4;background:#222 center 25%/cover no-repeat;--fy:.36}
+.bd-tx{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:16px}
+.bd-tx em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:900;background:var(--tier);color:#0A0A0A;border-radius:999px;padding:5px 10px}
+.bd-hero.mem .bd-tx em{background:#d9d9d9}
+.bd-tx b{font-size:24px;font-weight:900;letter-spacing:-.03em}.bd-tx small{font-size:12px;color:#cfcfcf}.bd-tx i{font-style:normal;font-size:13px;font-weight:800;color:var(--cta);margin-top:6px}
+.bd-more{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bd-more small,.bd-up>small,.fa-wall>small{width:100%;font-size:12px;font-weight:800;color:var(--mute)}
+.bd-more a{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--ink);text-decoration:none}
+.bd-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.bd-row::-webkit-scrollbar{display:none}
+.bd-c{flex:none;width:112px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.bd-cp{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;background:#1c1c1c center 25%/cover no-repeat;--fy:.36}
+.bd-cp em{position:absolute;left:6px;top:6px;font-style:normal;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:7px;background:rgba(10,10,10,.75);color:var(--info)}.bd-cp em.soon{color:var(--up)}
+.bd-c b{font-size:12.5px;font-weight:900}.bd-c small{font-size:11px;color:var(--mute)}
+.faw{columns:2;column-gap:8px;margin-top:8px}.faw-it{position:relative;display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#1a1a1a;break-inside:avoid;cursor:zoom-in}
+.faw-it img{display:block;width:100%;height:auto}.faw-it em{position:absolute;right:6px;top:6px;font-style:normal;font-size:10px;font-weight:900;background:rgba(10,10,10,.75);color:#fff;border-radius:6px;padding:2px 6px}
+.faw-n{font-size:11px;color:var(--mute);margin:6px 0 0}.faw-big{display:block;width:100%;border-radius:14px}
+/* 이야기 카드 유리 질감 */
+.tk-it{padding:12px;margin:0 0 8px;border:0;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.06)}
+/* 5) 나: 단계 막대, 팬 캘린더, 스위치 */
+.me-lad,.me-cal{margin:14px 0;padding:14px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.06)}
+.ml-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ml-hd b{font-size:17px;font-weight:900}.ml-hd small{font-size:11.5px;color:var(--mute);text-align:right}
+.ml-bar{display:flex;gap:4px;margin-top:12px}.ml-bar i{flex:1;height:7px;border-radius:4px;background:#333}.ml-bar i.on{background:var(--cta)}
+.ml-lb{display:flex;justify-content:space-between;margin-top:6px}.ml-lb span{font-size:10px;color:var(--mute)}
+.mc-row{display:flex;gap:6px;margin-top:10px}.mc-c{flex:1;min-width:0;text-align:center;border-radius:12px;background:rgba(255,255,255,.06);padding:9px 6px;text-decoration:none;color:var(--ink)}
+.mc-c em{display:block;font-style:normal;font-size:11px;font-weight:900;color:var(--info)}.mc-c em.g{color:var(--tier)}.mc-c b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-c small{font-size:10.5px;color:var(--mute)}
+.mc-e{font-size:12px;color:var(--mute);margin:10px 0 0}
+.mc-sw{display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer}.mc-sw>span{flex:1;display:flex;flex-direction:column}.mc-sw b{font-size:13.5px}.mc-sw small{font-size:11px;color:var(--mute)}
+.mc-sw input{position:absolute;opacity:0;pointer-events:none}
+.mc-sw i{position:relative;flex:none;width:60px;height:34px;border-radius:17px;background:#2b2618;box-shadow:inset 0 2px 6px rgba(0,0,0,.6);transition:background .3s}
+.mc-sw i::after{content:'☀';position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#f3e9c6;color:#7a5b00;display:flex;align-items:center;justify-content:center;font-size:14px;font-style:normal;box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .3s,color .3s}
+.mc-sw input:checked+i{background:#0d1220}.mc-sw input:checked+i::after{content:'☾';transform:translateX(26px) rotate(-30deg);background:#1b2233;color:#9fd0ff}
+/* 6) 작품 머리 사진이 천천히 다가옴 */
+@keyframes kenb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,-1%,0)}}
+#topicView .th.hero.bd::before{animation:kenb 18s ease-in-out infinite alternate;transform-origin:50% 40%}
+@media (prefers-reduced-motion:reduce){#topicView .th.hero.bd::before{animation:none}.vburst{display:none}}
+.hc-bar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+#bdSec>.hbx-x{display:none!important}#bdSec{box-shadow:none!important;border:0!important;background:none!important;min-height:0!important;padding:0!important}

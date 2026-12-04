@@ -431,3 +431,11 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 @media (prefers-reduced-motion:reduce){#topicView .th.hero.bd::before{animation:none}.vburst{display:none}}
 .hc-bar{position:static!important;bottom:auto!important;margin-top:10px}
 #bdSec>.hbx-x{display:none!important}#bdSec{box-shadow:none!important;border:0!important;background:none!important;min-height:0!important;padding:0!important}
+/* 12/3 VS 한판: 얼굴은 위쪽, 이름과 화제성은 아래 어두운 띠 안으로, VS 글자는 작게 맨 아래 가운데 */
+.vsf .fight .ph.al{--fy:.3!important;--fs:.24!important}
+.vsf .fight .ph.al{-webkit-mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(180deg,#000 62%,rgba(0,0,0,.35) 100%)}
+.vsf .fight .nm{text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.vsf .fight .nm{bottom:14px!important;top:auto!important;max-width:40%}
+.vsf .fight .nm b{font-size:18px}
+.vsf .vsb{font-size:64px!important;bottom:8px!important}
+.vsf .fight .nm{z-index:4!important;color:#fff;opacity:1}.vsf .fight .nm .hx-b{z-index:4}

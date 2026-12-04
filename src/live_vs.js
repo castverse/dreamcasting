@@ -82,7 +82,7 @@ function vsfPh(n,W,H){const al=vsfAl(n,W,H),a0=AMF[n];if(al)return `<span class=
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
-function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-340,760)),R=d.res,h=d.hi,ver=verLabel(d.cat);
+function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-400,720)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);

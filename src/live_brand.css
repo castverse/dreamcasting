@@ -302,3 +302,5 @@ html.dsh-lock,html.dsh-lock body{overflow:hidden}
 .ck-lm{display:block;margin:16px auto 0;border:0;background:none;color:var(--mute);font:700 12.5px/1 inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:8px}
 .ck-deck .ck-hero .ck-ph.half{--fmin:.78;--fy:.38;--fs:.24;background-color:var(--tc,#151515)}
 .ck-deck .ck-hero .ck-ph.half::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--pfgap,0px) + 48px);background:linear-gradient(180deg,var(--tc,#151515) calc(100% - 48px),rgba(0,0,0,0));pointer-events:none}
+/* 12/3 발견 줄: 지금 화제와 새 장르 카드 크기 통일(같은 폭, 2:3) */
+#acDisc .bz-row>a,#acDisc .s3fd ol>li,#acDisc .s3fd ol>li:first-child,#acDisc .s3fd ol>li:nth-child(n+2){flex:none!important;width:136px!important;aspect-ratio:2/3!important;height:auto!important}

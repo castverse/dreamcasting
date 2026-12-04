@@ -187,7 +187,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   try{const cid=await rpc('add_candidate',{rid,nm,pitch:pitch||null});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{pitch:!!pitch}});toast(`${nm} 후보를 올리고 한 표 반영`);if(r&&r.id===rid&&!r.mine)r.mine=cid;
    const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&t&&fresh.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});const c=$('#dkCard');if(c){c.classList.add('fly-r');await new Promise(o=>setTimeout(o,220))}nextRole()}catch(err){toast(errMsg(err))}return}
  if(a==='dk-skip'){const t=curTopic(),r=curRole();track('skip',{t:t&&t.id,r:r&&r.id});const c=$('#dkCard');if(c){c.classList.add('fly-l');setTimeout(nextRole,200)}else nextRole();return}
- if(a==='dk-goto'){cardLeave();DI=+b.dataset.i;const t=curTopic();DR=t?firstOpenRole(t):0;track('topic_jump',{t:t&&t.id});renderDeck();scrollTo({top:0,behavior:'smooth'});return}
+ if(a==='dk-goto'){e.preventDefault();/* 12/3: href="#"가 광장 첫 화면(연말 결산 배너)으로 보내던 문제. 투표 화면(#cast)에 머물며 그 판을 엶 */cardLeave();DI=+b.dataset.i;const t=curTopic();DR=t?firstOpenRole(t):0;track('topic_jump',{t:t&&t.id});if(!DECKV||location.hash!=='#cast'){if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast'}else renderDeck();scrollTo({top:0,behavior:'smooth'});return}
  if(a==='dk-nexttopic'){const t=curTopic();track('topic_skip',{t:t&&t.id});if(t&&!t.done)markPass(t.id);nextTopic();return}
  if(a==='dk-restart'){DI=0;DR=0;await loadDeck();const t=curTopic();if(t)DR=firstOpenRole(t);renderDeck();return}
  if(a==='sheet-close'){$('#loginSheet').classList.remove('on');return}

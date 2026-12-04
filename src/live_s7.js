@@ -342,3 +342,38 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cknex
 (function(){let x0=null,y0=0,t0=0;document.addEventListener('pointerdown',e=>{const d=e.target.closest('.ck-deck .ck-hero');if(!d||VSMODE!=='pm'){x0=null;return}x0=e.clientX;y0=e.clientY;t0=Date.now()},{passive:true});
  document.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-t0<700){CK.swiped=Date.now();ckGo(dx<0?1:-1)}},{passive:true});
  document.addEventListener('click',e=>{if(CK.swiped&&Date.now()-CK.swiped<300&&e.target.closest('.ck-deck .ck-hero')){e.preventDefault();e.stopImmediatePropagation()}},true)})();
+
+/* ---------- 12/3 배역 탭: 추상 축 대신 유명 배역으로 읽는 4x4 지도 (시안 "배역 탭 개편") ----------
+   세로 줄은 온도와 빛, 가로 줄은 무기와 향하는 곳. 줄 이름도 대표 배역과 작품명, 아래에 쉬운 보조 설명만
+   칸을 누르면 같은 화면 시트로: 그 배역 설명, 옆 칸 배역, 지금 캐스팅 중인 배역 목록 */
+const RTSN={WLMA:'프랭크',CLMA:'셜록'};
+const rtName=c=>RTSN[c]||RTREP[c][1];
+const RTROW=[['WL','WLPG','따뜻하고 밝은'],['WD','WDPA','따뜻한데 상처 있는'],['CL','CLMA','차갑고 당당한'],['CD','CDMA','차갑고 어두운']];
+const RTCOL=[['MG','WDMG','머리 써서 지키는'],['MA','WLMA','머리 써서 차지하는'],['PG','WDPG','몸 던져 지키는'],['PA','CLPA','몸 던져 차지하는']];
+const RTV={mode:'map',open:null};
+const rtPo=(c,w)=>`https://image.tmdb.org/t/p/${w||'w342'}/${RTREP[c][2]}.jpg`;
+function rtHead(c,hint,suf){return `<span class="rm-hp" style="background-image:url('${rtPo(c,'w185')}')"></span><b>${esc(rtName(c))}${suf||''}</b><small>《${esc(RTREP[c][0])}》</small><em>${hint}</em>`}
+function rtSheetHTML(c){const L=RC.data[c],tc=((RC.data['']||{}).tcounts)||{},n=tc[c]||0;
+ const nb=[c.slice(0,3)+(c[3]==='G'?'A':'G'),c.slice(0,2)+(c[2]==='M'?'P':'M')+c[3],c[0]+(c[1]==='L'?'D':'L')+c.slice(2)];
+ const row=RTROW.find(r=>r[0]===c.slice(0,2)),col=RTCOL.find(x=>x[0]===c.slice(2));
+ return `<div class="rs-hd"><img src="${rtPo(c,'w500')}" alt="《${esc(RTREP[c][0])}》 포스터"><div><small>《${esc(RTREP[c][0])}》</small><b>${esc(rtName(c))} 같은 배역</b><p>${esc(row[2])}, ${esc(col[2])} 쪽. ${esc(RTDESC[c])}</p></div></div>
+ <div class="rs-nb"><small>옆 칸</small>${nb.map(k=>`<button data-act="rtcell" data-t="${k}">${esc(rtName(k))}<i>《${esc(RTREP[k][0])}》</i></button>`).join('')}</div>
+ <div class="rt-st"><b>지금 캐스팅 중 <span class="num">${n}</span>개</b><small>마감 가까운 순</small></div>
+ <div class="rr-grid">${L?((L.roles||[]).map(rtCard).join('')||'<p class="hb-e">이 쪽으로 열린 배역이 지금은 없어요. 옆 칸도 둘러보세요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
+function rtOpen(c){RTV.open=c;RC.tag=c;dSheet("배역 지도",rtSheetHTML(c));if(!RC.data[c]){const go=()=>{if(RC.data[c]||RTV.open!==c)return;if(RC.busy){setTimeout(go,300);return}rcLoad(c)};go()}track&&track('rt_cell',{m:{t:c}})}
+rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},R=(all&&all.roles)||[];
+ const mine=new Set(R.filter(r=>r.mine&&r.rtype).map(r=>r.rtype));
+ const head=`<div class="rm-c rm-corner"></div>`+RTCOL.map(([k,a,h])=>`<div class="rm-c rm-ch">${rtHead(a,h,'처럼')}</div>`).join('');
+ const body=RTROW.map(([rk,a,h])=>`<div class="rm-c rm-rh">${rtHead(a,h,'')}</div>`+RTCOL.map(([ck])=>{const c=rk+ck;return `<button class="rm-cell${mine.has(c)?' mine':''}${RTV.open===c?' on':''}" data-act="rtcell" data-t="${c}" aria-label="《${esc(RTREP[c][0])}》 ${esc(rtName(c))} 같은 배역, 열린 배역 ${tc[c]||0}개"><span class="rm-po" style="background-image:url('${rtPo(c)}')">${tc[c]?`<em class="num">${tc[c]}</em>`:''}</span><b>${esc(rtName(c))}</b><small>《${esc(RTREP[c][0])}》</small></button>`}).join('')).join('');
+ const near=R.slice().filter(r=>r.closes_at).sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at));
+ box.innerHTML=`<div class="rt-tab rt-v2"><div class="ac-hd"><h2>배역</h2><p>좋아하는 배역을 하나 고르면, 닮은 배역이 지금 어디서 캐스팅 중인지 보여 줘요</p></div>
+ <div class="rm-tabs" role="tablist"><button role="tab" class="${RTV.mode==='map'?'on':''}" data-act="rtmode" data-m="map">배역 지도</button><button role="tab" class="${RTV.mode==='near'?'on':''}" data-act="rtmode" data-m="near">마감 임박 배역</button></div>
+ ${RTV.mode==='map'?`<div class="rm-grid">${head}${body}</div><div class="rm-leg">${mine.size?'<span><i></i>내가 표를 준 쪽</span>':''}<span class="r">숫자는 지금 열린 배역</span></div>
+ <p class="rm-note">세로 줄은 인물의 온도, 가로 줄은 싸우는 방식이에요. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p>`
+ :`<div class="rt-st"><b>지금 캐스팅 중인 배역 <span class="num">${near.length}</span>개</b><small>마감 가까운 순</small></div><div class="rr-grid">${all?(near.slice(0,40).map(rtCard).join('')||'<p class="hb-e">열린 배역이 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}</div>`;
+ if(!all)rcLoad(null);
+ const s=document.getElementById('dSheet');if(RTV.open&&s&&!s.hidden){const b=s.querySelector('.dsh-b');if(b)b.innerHTML=rtSheetHTML(RTV.open)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtcell"],[data-act="rtmode"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='rtmode'){RTV.mode=b.dataset.m;rcRender();track&&track('rt_mode',{m:{m:RTV.mode}});return}
+ const c=b.dataset.t;if(/^[WC][LD][MP][GA]$/.test(c)){rtOpen(c);document.querySelectorAll('#rcHub .rm-cell').forEach(x=>x.classList.toggle('on',x.dataset.t===c))}});
+addEventListener('hashchange',()=>{RTV.open=null});

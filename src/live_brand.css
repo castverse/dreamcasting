@@ -304,3 +304,33 @@ html.dsh-lock,html.dsh-lock body{overflow:hidden}
 .ck-deck .ck-hero .ck-ph.half::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--pfgap,0px) + 48px);background:linear-gradient(180deg,var(--tc,#151515) calc(100% - 48px),rgba(0,0,0,0));pointer-events:none}
 /* 12/3 발견 줄: 지금 화제와 새 장르 카드 크기 통일(같은 폭, 2:3) */
 #acDisc .bz-row>a,#acDisc .s3fd ol>li,#acDisc .s3fd ol>li:first-child,#acDisc .s3fd ol>li:nth-child(n+2){flex:none!important;width:136px!important;aspect-ratio:2/3!important;height:auto!important}
+
+/* ================= 12/3 배역 탭: 배역으로 읽는 4x4 지도 ================= */
+.rt-v2 .rm-tabs{display:flex;gap:6px;margin:4px 0 14px}
+.rt-v2 .rm-tabs button{border:0;border-radius:999px;padding:9px 14px;font:800 13px/1 inherit;font-family:inherit;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
+.rt-v2 .rm-tabs button.on{background:var(--cta);color:#0A0A0A}
+.rm-grid{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:8px 6px;align-items:start}
+.rm-c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.rm-ch{justify-content:flex-end;padding-bottom:2px}.rm-rh{align-self:center}
+.rm-c .rm-hp{width:26px;height:36px;border-radius:5px;background:#222 center/cover no-repeat;box-shadow:0 0 0 1px rgba(230,199,122,.6);margin-bottom:2px}
+.rm-c b{font-size:11px;font-weight:900;line-height:1.15;word-break:keep-all;max-width:100%}
+.rm-c small{font-size:9.5px;color:var(--mute);line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-rh small{white-space:normal}
+.rm-c em{font-style:normal;font-size:10px;font-weight:800;color:var(--info);line-height:1.2;word-break:keep-all}
+.rm-cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;border:0;background:none;padding:0;color:var(--ink);font-family:inherit;cursor:pointer;text-align:center;transition:transform .15s}
+.rm-cell:active{transform:scale(.95)}
+.rm-po{position:relative;display:block;aspect-ratio:4/5;border-radius:10px;background:#1c1c1c center 20%/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.rm-po em{position:absolute;right:4px;top:4px;font-style:normal;font-size:10.5px;font-weight:900;background:rgba(10,10,10,.75);color:var(--info);border-radius:6px;padding:1px 5px}
+.rm-cell.mine .rm-po{box-shadow:inset 0 0 0 2px var(--tier)}.rm-cell.on .rm-po{box-shadow:inset 0 0 0 2.5px var(--cta)}
+.rm-cell b{font-size:11px;font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-cell small{font-size:9px;color:var(--mute);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
+.rm-leg{display:flex;gap:12px;align-items:center;margin:12px 0 0;font-size:11.5px;color:var(--mute)}
+.rm-leg i{display:inline-block;width:10px;height:13px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--tier);margin-right:5px;vertical-align:-2px}.rm-leg .r{margin-left:auto;color:var(--info)}
+.rm-note{font-size:11.5px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+/* 칸 시트 */
+.rs-hd{display:flex;gap:12px;align-items:flex-start;margin:2px 0 12px}.rs-hd img{width:74px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;flex:none}
+.rs-hd small{font-size:11.5px;color:var(--mute)}.rs-hd b{display:block;font-size:20px;font-weight:900;letter-spacing:-.03em;margin:2px 0 4px}.rs-hd p{margin:0;font-size:12.5px;line-height:1.5;color:#cfcfcf;word-break:keep-all}
+.rs-nb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.rs-nb small{width:100%;font-size:11px;color:var(--mute)}
+.rs-nb button{border:0;border-radius:999px;padding:7px 11px;background:rgba(255,255,255,.08);color:var(--ink);font:800 12px/1.2 inherit;font-family:inherit;cursor:pointer}
+.rs-nb button i{font-style:normal;font-weight:500;color:var(--mute);margin-left:4px;font-size:11px}
+.dsh-b .rr-grid{margin-top:8px}

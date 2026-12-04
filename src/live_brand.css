@@ -429,5 +429,5 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 @keyframes kenb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,-1%,0)}}
 #topicView .th.hero.bd::before{animation:kenb 18s ease-in-out infinite alternate;transform-origin:50% 40%}
 @media (prefers-reduced-motion:reduce){#topicView .th.hero.bd::before{animation:none}.vburst{display:none}}
-.hc-bar{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+.hc-bar{position:static!important;bottom:auto!important;margin-top:10px}
 #bdSec>.hbx-x{display:none!important}#bdSec{box-shadow:none!important;border:0!important;background:none!important;min-height:0!important;padding:0!important}

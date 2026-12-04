@@ -54,15 +54,19 @@ function ckListHTML(){const all=(PM.list||[]).filter(m=>new Date(m.closes_at)>Da
  return `<div class="ck-chips">${chips}</div>${ckHero(hero)}${rest.slice(0,CK.lim).map(ckCard).join('')}${rest.length>CK.lim?`<button class="ck-more" data-act="ckmore">열린 촉 ${rest.length-CK.lim}개 더 보기</button>`:''}<p class="ck-foot">예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`}
 
 /* ---------- 상세 ---------- */
+/* 12/3: 사진을 한 번 탭하면 고르고 그 위에 걸 포인트 칩, 같은 사진을 한 번 더 탭하면 예측 완료 */
+function ckOvHTML(m,k){const pts=PROF?+PROF.points||0:null,o=pmOdds(m,k,CK.stake);
+ return `<span class="ck-ov"><span class="ck-ovs">${[10,30,50].map(v=>`<span role="button" tabindex="0" class="${CK.stake===v?'on':''}${pts!=null&&pts<v?' off':''}" data-act="ckstake" data-v="${v}">${v}P</span>`).join('')}</span><span class="ck-ovt"><b>한 번 더 탭하면 ${CK.stake}P 예측</b>${o?`<small>맞히면 +${Math.round(CK.stake*o)}P</small>`:''}</span></span>`}
 function ckFind(id){return (PM.list||[]).find(m=>+m.id===+id)||(PM.done&&+PM.done.id===+id?PM.done:null)}
 function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.my:CK.side,K=PMK[m.kind]||PMK.role,pts=PROF?+PROF.points||0:null,ch=ckChart(m);
- const pick=k=>{const p=k==='a'?pa:100-pa,u=t==='yn'?'':ckImg(m,k);return `<button class="ck-pick ${k==='a'?'y':'n'} ${sel===k?'on':''} ${t==='yn'?'yn':''}" data-act="ckside" data-k="${k}" aria-pressed="${sel===k}"${done?' disabled':''}>${t==='yn'?'':ckPh(u,ckLab(m,k),'fill')}<span class="ck-pkb"><b>${esc(ckLab(m,k))}</b>${ckNow(m,k)?`<small>${esc(ckNow(m,k))}</small>`:''}<span class="num">${p}%</span></span>${sel===k?`<span class="ck-mine">${done?'예측 완료':'내 선택'}</span>`:''}</button>`};
+ const pick=k=>{const p=k==='a'?pa:100-pa,u=t==='yn'?'':ckImg(m,k);return `<button class="ck-pick ${k==='a'?'y':'n'} ${sel===k?'on':''} ${t==='yn'?'yn':''}" data-act="ckside" data-k="${k}" aria-pressed="${sel===k}"${done?' disabled':''}>${t==='yn'?'':ckPh(u,ckLab(m,k),'fill')}<span class="ck-pkb"><b>${esc(ckLab(m,k))}</b>${ckNow(m,k)?`<small>${esc(ckNow(m,k))}</small>`:''}<span class="num">${p}%</span></span>${sel===k?`<span class="ck-mine">${done?'예측 완료':'내 선택'}</span>`:''}${sel===k&&!done&&t!=='yn'?ckOvHTML(m,k):''}</button>`};
  const odds=sel&&!done?pmOdds(m,sel,CK.stake):null,rc=CK.recent[m.id];
  const rule=m.kind==='role'?'판이 마감되면 광장 실제 득표로 정산해요. 내 표는 빼고 계산하고, 10표 미만이거나 동점이면 포인트를 돌려드려요.':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요.`:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요.`:m.kind==='award'?'시상식에서 이 부문 수상자가 발표되면 바로 정산해요. 시상식이 미뤄지면 포인트를 돌려드려요.':`${esc(m.res||K.res)}. 동점이면 포인트를 돌려드려요.`;
  return `<div class="ck-det"><div class="ck-dh"><button class="ck-back" data-act="ckback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>촉 목록</button><span data-cd="${esc(m.closes_at)}">${ckLeft(m.closes_at)}</span><button class="ck-share" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button></div>
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
+ ${done?'':`<p class="ck-hint">${sel?'같은 쪽을 한 번 더 탭하면 예측돼요. 걸 포인트는 사진 위에서 바꿔요':'이길 것 같은 쪽을 탭하세요. 두 번 탭하면 예측돼요'}${pts!=null?`, 내 포인트 ${fmt(pts)}`:''}</p>`}
  ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
@@ -107,7 +111,7 @@ pmRender=async function(box){if(!box)return;box.innerHTML=`<div class="ck">${ckH
  if(CK.v==='det')ckRecent(CK.cur,box)};
 async function ckRecent(id,box){try{CK.recent[id]=await rpc('pm_recent',{mid:+id})||[]}catch(e){CK.recent[id]=[]}if(CK.v==='det'&&+CK.cur===+id)ckPaint(box)}
 function ckSetIdx(id){const i=(PM.list||[]).findIndex(m=>+m.id===+id);if(i>=0)PM.i=i}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ck"]');if(!b||VSMODE!=='pm')return;const a=b.dataset.act,box=$('#duel');if(!box||!box.contains(b))return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ck"]');if(!b||VSMODE!=='pm')return;let a=b.dataset.act;const box=$('#duel');if(!box||!box.contains(b))return;e.preventDefault();e.stopPropagation();
  if(a==='ckview'){CK.v=b.dataset.v;PM.done=null;track&&track('ck_view',{m:{v:CK.v}});
   if(CK.v==='mine'&&USER&&PROF&&Date.now()-CK.mineAt>15000){CK.mineAt=Date.now();ckPaint(box);try{PM.mine=await rpc('pm_mine',{})}catch(x){}const L=(PM.mine&&PM.mine.bets||[]).filter(x=>CK_DUEL.includes(x.kind)).map(x=>x.pick);if(L.length){try{await loadNames(L.slice(0,30))}catch(x){}}}
   if(CK.v==='rank'){ckPaint(box);try{CK.rank=await rpc('pm_rank',{days:7})}catch(x){CK.rank={top:[],me:null}}}
@@ -117,7 +121,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='ckf'){CK.f=b.dataset.f;CK.lim=12;track&&track('ck_filter',{m:{f:CK.f}});ckPaint(box);return}
  if(a==='ckopen'){const id=+b.dataset.id;if(!id)return;const m=ckFind(id);if(!m)return;CK.v='det';CK.cur=id;PM.done=null;CK.side=b.dataset.k||null;ckSetIdx(id);track&&track('ck_open',{m:{id,k:m.kind,pre:CK.side?1:0}});ckPaint(box);scrollTo({top:0});ckRecent(id,box);return}
  if(a==='ckback'){const was=PM.done;CK.v='list';CK.side=null;PM.done=null;if(was){PM.list=(PM.list||[]).filter(m=>m!==was)}ckPaint(box);scrollTo({top:0});return}
- if(a==='ckside'){if(PM.done)return;CK.side=b.dataset.k;ckPaint(box);return}
+ if(a==='ckside'&&!PM.done&&CK.side===b.dataset.k)a='ckgo';
+ if(a==='ckside'){if(PM.done)return;CK.side=b.dataset.k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}ckPaint(box);return}
  if(a==='ckstake'){CK.stake=+b.dataset.v;ckPaint(box);return}
  if(a==='cklogin'){openLoginSheet();return}
  if(a==='ckgo'){const m=ckFind(CK.cur);if(!m||!CK.side||PM.busy)return;if(!USER||!PROF){track&&track('login_prompt',{m:{pm:true}});openLoginSheet();return}

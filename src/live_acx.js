@@ -22,7 +22,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
  const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
  if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.find(x=>+x.id===+((typeof RTA!=='undefined'&&RTA.cur)||0))||M[0];
   if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
-   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph" data-i="${esc(nm.slice(0,1))}"${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
+   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
  /* 순서 고정 */
  let at=hd;[mine,F,D,A].forEach(e=>{if(e&&e.parentElement===hub){if(at.nextElementSibling!==e)at.after(e);at=e}});

@@ -65,3 +65,26 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-act="fdsw
 setTimeout(async()=>{try{if(!USER||localStorage.getItem('dc_fdnotice')==='0')return;const k='dc_fdn_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;
  const fd=await fdGet();const L=((fd&&fd.days)||[]).filter(d=>+d.dd<=1);if(!L.length)return;localStorage.setItem(k,'1');const d=L[0];
  toast(`${+d.dd===0?'오늘':'내일'}은 ${dispName(d.name).replace(/\s*\(.*\)$/,'')} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
+/* ---- 12/3 케미 대결: 커플끼리 위아래로 맞붙고, 한 커플의 두 사람은 나란히(둥근 사진 카드, 살짝 기울어 마주 봄) ---- */
+(function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind==='chem')chemFight(box,d)}catch(e){console.error(e)}return r}})();
+function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!fight)return;const R=d.res,h=d.hi2,[L,Rt]=vsSides();
+ const cls=s=>R?(R.bad?'lose':R.pick===s.key?'win':'lose'):h?(h===s.key?'hi':'dim'):'idle';
+ const pct=s=>R&&R.tot?Math.round((R.pick===s.key?R.same:R.tot-R.same)/R.tot*100):null;
+ const ph=n=>{const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ch-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(dispName(n)[0]||'')}</i>`}</span>`};
+ const nm=n=>esc(dispName(n).replace(/\s*\(.*\)$/,''));
+ const card=s=>`<button class="ch-card ${cls(s)}" data-act="c2sp" data-v="${s.key}" aria-label="${nm(s.m.name)}와 ${nm(s.f.name)} 커플 고르기">
+  <span class="ch-pair">${ph(s.m.name)}<em class="ch-x" aria-hidden="true">♥</em>${ph(s.f.name)}</span>
+  <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}</span>
+  ${h===s.key&&!R?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===s.key?'<span class="ch-pick">PICK!</span>':''}</button>`;
+ fight.className='fight chem2';fight.style.height='';fight.innerHTML=`${card(L)}<span class="ch-vs">VS</span>${card(Rt)}`}
+/* 12/3: 연속 5, 10, 20판을 채웠거나 다음 판이 특별 대결이면 "다음 대결"을 누르지 않아도 결과를 잠깐 보여 준 뒤 바로 특별 대결로 */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{vsAutoSp()}catch(e){console.error(e)}return r}})();
+function vsAutoSp(){const d=DUEL;if(!d||!d.res||d.res.bad||d._auto||d.kind)return;
+ if(typeof VSM!=='undefined'&&VSM.includes(STREAK)&&(VS_N+1)%3!==0)VS_N+=2-(VS_N%3);
+ if((VS_N+1)%3!==0)return;d._auto=1;
+ const go=document.querySelector('#duel [data-act="vsfGo"],#duel [data-act="vsNext"]');
+ if(go){go.classList.add('sp-auto');go.innerHTML='<i class="sp-bar"></i>특별 대결로 넘어가요'}
+ setTimeout(()=>{if(DUEL===d&&curView==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},2400)}
+/* 12/3: 촉에 걸린 대결이면 머리에 "촉 걸린 대결" 표시. 누르면 그 촉으로 */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,hd=document.querySelector('#duel .vsf-hd');
+ if(d&&d.vsf&&d.pm&&hd&&!hd.querySelector('.vs-pmc'))hd.insertAdjacentHTML('afterbegin',`<a class="vs-pmc" href="#pm/${+d.pm}">촉 걸린 대결<small>${d.res?'예측하러 가기':'광장 선택으로 정산돼요'}</small></a>`)}catch(e){}return r}})();

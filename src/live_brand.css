@@ -280,7 +280,7 @@ html.dsh-lock,html.dsh-lock body{overflow:hidden}
 .rt-act{margin-top:22px}
 #acHub #rtBox[hidden]{display:none!important}
 .ac-mod .am-body>[data-pane]{border:0!important;border-radius:0!important;padding-top:0!important}
-.ac-ana .aa-ph:empty::after{content:attr(data-i);display:grid;place-items:center;height:100%;font:400 64px 'Black Han Sans',sans-serif;color:#444}
+.ac-ana .aa-ph[data-i]:empty::after{content:attr(data-i);display:grid;place-items:center;height:100%;font:400 64px 'Black Han Sans',sans-serif;color:#444}
 .ac-mod .s3fd ol{margin:0!important;padding:0 0 4px!important;scroll-padding-left:0}
 
 /* 12/3 촉 카드 한 장 넘기기, 얼굴 맞춤 */
@@ -439,3 +439,29 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .vsf .fight .nm b{font-size:18px}
 .vsf .vsb{font-size:64px!important;bottom:8px!important}
 .vsf .fight .nm{z-index:4!important;color:#fff;opacity:1}.vsf .fight .nm .hx-b{z-index:4}
+/* 12/3 케미 대결: 위아래 커플 카드 */
+.vsf .fight.chem2{height:auto!important;display:flex;flex-direction:column;gap:0;overflow:visible;background:none;clip-path:none;border-radius:0}
+.ch-card{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 12px 12px;border:0;border-radius:24px;cursor:pointer;color:#fff;font-family:inherit;text-align:left;
+ background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .25s,box-shadow .25s,opacity .25s,filter .25s}
+.ch-pair{position:relative;display:flex;justify-content:center;align-items:flex-end;height:min(22vh,196px)}
+.ch-ph{position:relative;display:block;height:100%;aspect-ratio:3/4;border-radius:18px;background:#1c1c1c center 22%/cover no-repeat;--fy:.36;--fs:.3;box-shadow:0 12px 26px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1)}
+.ch-ph:first-child{transform:rotate(-3deg) translateX(8px);z-index:1}.ch-ph:last-child{transform:rotate(3deg) translateX(-8px);z-index:1}
+.ch-ph i{display:grid;place-items:center;height:100%;font-style:normal;font-size:40px;font-weight:900;color:#444}
+.ch-x{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;color:#fff;background:var(--up);box-shadow:0 0 0 4px #121212,0 6px 16px rgba(255,79,123,.45)}
+.ch-nm{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:wrap}.ch-nm b{font-size:16px;font-weight:900}.ch-nm i{font-style:normal;color:var(--mute)}
+.ch-nm .pct{margin-left:8px;font-size:15px;font-weight:900;color:var(--info)}
+.ch-vs{align-self:center;z-index:3;margin:6px 0;padding:4px 14px;border-radius:999px;font:900 15px/1.2 Anton,'Black Han Sans',sans-serif;letter-spacing:.06em;color:#0A0A0A;background:var(--info);box-shadow:0 0 0 5px #0A0A0A}
+.ch-card.hi{box-shadow:inset 0 0 0 2.5px var(--cta),0 0 30px rgba(212,255,58,.2);transform:scale(1.01)}.ch-card.dim{opacity:.5;filter:saturate(.6)}
+.ch-card.win{box-shadow:inset 0 0 0 2.5px var(--cta)}.ch-card.lose{opacity:.45;filter:grayscale(.6)}
+.ch-ask,.ch-pick{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3;font-size:13px;font-weight:900;padding:7px 14px;border-radius:999px;background:rgba(10,10,10,.8);color:var(--cta);box-shadow:inset 0 0 0 1.5px var(--cta);white-space:nowrap}
+.ch-pick{background:var(--cta);color:#0A0A0A}
+.ch-vs{pointer-events:none}
+.hb.sp-auto{position:relative;overflow:hidden}
+.hb.sp-auto .sp-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:spBar 2.4s linear forwards}
+@keyframes spBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.vsf .fight.chem2>.ch-card{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;height:auto!important;width:100%!important;clip-path:none!important;transform:none}
+.vsf .fight.chem2>.ch-card.hi{transform:scale(1.01)}
+.vs-pmc{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-bottom:6px;padding:5px 10px;border-radius:99px;background:rgba(255,79,123,.14);color:#FF4F7B;font-size:12px;font-weight:900;text-decoration:none}
+.vs-pmc small{font-weight:700;color:#A8A8A8;font-size:11px}
+:is([data-act="pmnext"],[data-act="vsNext"],[data-act="vsfGo"],[data-act="dk-nexttopic"],[data-act="duelNext"]):has(svg)::after{display:none}
+.hb.sp-auto::after{display:none}

@@ -8431,12 +8431,9 @@ rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||
  const mine=new Set(R.filter(r=>r.mine&&r.rtype).map(r=>r.rtype));
  const head=`<div class="rm-c rm-corner"></div>`+RTCOL.map(([k,a,h])=>`<div class="rm-c rm-ch">${rtHead(a,h,'처럼')}</div>`).join('');
  const body=RTROW.map(([rk,a,h])=>`<div class="rm-c rm-rh">${rtHead(a,h,'')}</div>`+RTCOL.map(([ck])=>{const c=rk+ck;return `<button class="rm-cell${mine.has(c)?' mine':''}${RTV.open===c?' on':''}" data-act="rtcell" data-t="${c}" aria-label="《${esc(RTREP[c][0])}》 ${esc(rtName(c))} 같은 배역, 열린 배역 ${tc[c]||0}개"><span class="rm-po" style="background-image:url('${rtPo(c)}')">${tc[c]?`<em class="num">${tc[c]}</em>`:''}</span><b>${esc(rtName(c))}</b><small>《${esc(RTREP[c][0])}》</small></button>`}).join('')).join('');
- const near=R.slice().filter(r=>r.closes_at).sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at));
  box.innerHTML=`<div class="rt-tab rt-v2"><div class="ac-hd"><h2>배역</h2><p>좋아하는 배역을 하나 고르면, 닮은 배역이 지금 어디서 캐스팅 중인지 보여 줘요</p></div>
- <div class="rm-tabs" role="tablist"><button role="tab" class="${RTV.mode==='map'?'on':''}" data-act="rtmode" data-m="map">배역 지도</button><button role="tab" class="${RTV.mode==='near'?'on':''}" data-act="rtmode" data-m="near">마감 임박 배역</button></div>
- ${RTV.mode==='map'?`<div class="rm-grid">${head}${body}</div><div class="rm-leg">${mine.size?'<span><i></i>내가 표를 준 쪽</span>':''}<span class="r">숫자는 지금 열린 배역</span></div>
- <p class="rm-note">세로 줄은 인물의 온도, 가로 줄은 싸우는 방식이에요. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p>`
- :`<div class="rt-st"><b>지금 캐스팅 중인 배역 <span class="num">${near.length}</span>개</b><small>마감 가까운 순</small></div><div class="rr-grid">${all?(near.slice(0,40).map(rtCard).join('')||'<p class="hb-e">열린 배역이 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}</div>`;
+ <div class="rm-grid">${head}${body}</div><div class="rm-leg">${mine.size?'<span><i></i>내가 표를 준 쪽</span>':''}<span class="r">숫자는 지금 열린 배역</span></div>
+ <p class="rm-note">세로 줄은 인물의 온도, 가로 줄은 싸우는 방식이에요. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p></div>`;
  if(!all)rcLoad(null);
  const s=document.getElementById('dSheet');if(RTV.open&&s&&!s.hidden){const b=s.querySelector('.dsh-b');if(b)b.innerHTML=rtSheetHTML(RTV.open)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtcell"],[data-act="rtmode"]');if(!b)return;e.preventDefault();

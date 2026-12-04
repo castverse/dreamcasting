@@ -490,3 +490,10 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .vstk-s.nx{display:flex;flex-direction:column;align-items:flex-end;gap:1px}.vstk-s.nx small{font-size:11px;color:#A8A8A8}.vstk-s.nx span{font-size:13px;font-weight:900}
 .xk-c .ch-ask,.xk-c .ch-pick{top:auto;bottom:44px;left:auto;right:10px;transform:none}
 .xk-c .xk-pc{bottom:40px}
+/* 12/4 작품 광고 대결: 포스터가 주인공. 선택 카드, 연속 막대, 버튼, 탭바까지 한 화면에 들어오는 만큼 최대로 */
+.xk-ad .xk-po{position:relative;display:flex;justify-content:center;height:clamp(240px,calc(100dvh - 500px),640px);margin:0 14px 12px;padding:0;border-radius:22px;background:#111;overflow:hidden;isolation:isolate}
+.xk-ad .xk-po::before{content:'';position:absolute;inset:-30px;z-index:-1;background:var(--po) center/cover no-repeat;filter:blur(26px) brightness(.45) saturate(1.1)}
+.xk-ad .xk-po::after{display:none}
+.xk-ad .xk-po i{display:block;height:100%;aspect-ratio:2/3;max-width:100%;background:var(--po) center/cover no-repeat;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.xk-ad .xk-o{min-height:104px;padding:14px 10px}
+.xk-ad .xk-o b{font-size:21px}

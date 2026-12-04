@@ -124,3 +124,15 @@ body[data-view=cf] .desk,body[data-view=cf] #tabs,body[data-view=cf] #shelf{disp
 /* 배우 탭 검색창(작품 탭과 같은 모양) */
 #as.xsearch{display:none}
 body[data-view=actors] #as.xsearch{display:block}
+/* 12/3 팬이 제안한 광고판 후보 */
+.cf-fan{display:inline-block;font-style:normal;font-size:10px;font-weight:800;color:var(--tier,#E6C77A);border:1px solid rgba(230,199,122,.45);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cf-padd{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:14px;border:1px dashed #3a3a3a;background:none;color:#ddd;font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.cf-padd:active{background:rgba(255,255,255,.05);border-color:#666}
+.cf-pf{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;padding:14px;border-radius:16px;background:#171717;border:1px solid #2c2c2c}
+.cf-pf label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#bbb;font-weight:700}.cf-pf label small{color:#777;font-weight:500}
+.cf-pf input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#fff;font:500 15px 'Noto Sans KR',sans-serif}
+.cf-pf input:focus{outline:none;border-color:var(--cta,#D4FF3A)}
+.cf-fanrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:12px;color:#ccc}
+.cf-fanrow small{width:100%;color:#888;font-size:11px}
+.cf-fanrow span{display:inline-flex;align-items:center;gap:5px;padding:4px 4px 4px 10px;border-radius:999px;background:#1b1b1b}
+.cf-fanrow i{font-style:normal;color:#777;font-size:11px}.cf-fanrow .cf-x{padding:3px 8px;font-size:11px}

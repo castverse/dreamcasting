@@ -3549,6 +3549,18 @@ body[data-view=cf] .desk,body[data-view=cf] #tabs,body[data-view=cf] #shelf{disp
 /* 배우 탭 검색창(작품 탭과 같은 모양) */
 #as.xsearch{display:none}
 body[data-view=actors] #as.xsearch{display:block}
+/* 12/3 팬이 제안한 광고판 후보 */
+.cf-fan{display:inline-block;font-style:normal;font-size:10px;font-weight:800;color:var(--tier,#E6C77A);border:1px solid rgba(230,199,122,.45);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cf-padd{display:block;width:100%;margin:8px 0 0;padding:12px;border-radius:14px;border:1px dashed #3a3a3a;background:none;color:#ddd;font:700 13px 'Noto Sans KR',sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.cf-padd:active{background:rgba(255,255,255,.05);border-color:#666}
+.cf-pf{display:flex;flex-direction:column;gap:10px;margin:8px 0 4px;padding:14px;border-radius:16px;background:#171717;border:1px solid #2c2c2c}
+.cf-pf label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#bbb;font-weight:700}.cf-pf label small{color:#777;font-weight:500}
+.cf-pf input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#fff;font:500 15px 'Noto Sans KR',sans-serif}
+.cf-pf input:focus{outline:none;border-color:var(--cta,#D4FF3A)}
+.cf-fanrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:12px;color:#ccc}
+.cf-fanrow small{width:100%;color:#888;font-size:11px}
+.cf-fanrow span{display:inline-flex;align-items:center;gap:5px;padding:4px 4px 4px 10px;border-radius:999px;background:#1b1b1b}
+.cf-fanrow i{font-style:normal;color:#777;font-size:11px}.cf-fanrow .cf-x{padding:3px 8px;font-size:11px}
 
 /* ================= 12/2 브랜드 가이드와 공통 버튼 (마지막에 불러와 앞의 개별 스타일을 맞춤) =================
    색: 주색 라임 --hi(1위, 선택, 주요 버튼), 보조 핑크 --hi2(상대편, 팬, 알림, 마감 임박), 골드 --gold(수상, 메달),
@@ -8275,7 +8287,7 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
  const voted=!!b.mine,tot=b.total||0,top=(b.opts||[])[0];
  const award=kind==='p'&&tot>=10&&top&&top.pct>=30?`<p class="cf-award"><span>지금 1위</span><b>${esc(top.label)} 광고상</b><small>${fmt(tot)}명 중 ${top.pct}%</small></p>`:'';
  const ops=(b.opts||[]).map(o=>`<button class="cf-o${b.mine===o.id?' on':''}${voted?' res':''}" data-cf="v" data-c="${esc(o.id)}" aria-pressed="${b.mine===o.id}">
-   ${voted?`<i style="width:${Math.max(o.pct,2)}%"></i>`:''}<span class="cf-ol">${esc(o.label)}${o.sponsor?`<em class="cf-sp">${esc(o.sponsor)}</em>`:''}</span>${voted?`<b class="num">${o.pct}%</b>`:''}</button>`).join('');
+   ${voted?`<i style="width:${Math.max(o.pct,2)}%"></i>`:''}<span class="cf-ol">${esc(o.label)}${o.sponsor?`<em class="cf-sp">${esc(o.sponsor)}</em>`:''}${o.fan?`<em class="cf-fan">${o.myp?'내 제안':'팬 제안'}</em>`:''}</span>${voted?`<b class="num">${o.pct}%</b>`:''}</button>`).join('');
  const cps=(b.copies||[]),shown=CF.open[tg]?cps:cps.slice(0,3);
  const cards=shown.map(c=>`<article class="cf-ad${c.mine?' mine':''}">
    <div class="cf-adt"><span class="cf-tag">${esc(c.cat_label||'광고')}</span>${c.mine?'<span class="cf-tag me">내 카피</span>':''}</div>
@@ -8291,11 +8303,20 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
    <div class="cf-fb"><button type="button" class="b sm" data-cf="fx">취소</button><button class="b sm buy">올리기</button></div></form>`:'';
  return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>
   <p class="sub">${voted?`${fmt(tot)}명이 골랐어요`:'골라 보면 다른 팬들 선택도 보여요'}</p>
-  ${award}<div class="cf-os">${ops}</div>
+  ${award}<div class="cf-os">${ops}</div>${cfPropHTML(tg,b)}
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
   ${form}${cards||(form?'':`<p class="cf-empty">첫 광고주가 되어 주세요</p>`)}
   ${cps.length>3&&!CF.open[tg]?`<button class="cf-more" data-cf="more">${cps.length-3}개 더 보기</button>`:''}
   ${kind==='p'?`<a class="cf-golink" href="#cf">광고 모델 1:1 대결 하러 가기</a>`:''}</div>`}
+/* 12/3 팬이 광고판 후보를 직접 제안(서버 168_cf_prop). 판마다 한 사람 1개, 판마다 팬 제안 최대 4개, 신고 3건이면 숨김 */
+function cfPropHTML(tg,b){const fans=(b.opts||[]).filter(o=>o.fan);
+ const row=fans.length?`<p class="cf-fanrow"><small>팬이 제안한 광고</small>${fans.map(o=>`<span>${esc(o.label)}${o.nick?`<i>${esc(o.nick)}</i>`:''}${o.myp?`<button class="cf-x" data-cf="phide" data-c="${esc(o.id)}">지우기</button>`:`<button class="cf-x" data-cf="prep" data-c="${esc(o.id)}">신고</button>`}</span>`).join('')}</p>`:'';
+ if(CF.open['p'+tg])return row+`<form class="cf-pf" data-cf="ppost"><label><span>목록에 없는 광고 제안하기 <small>(12자)</small></span><input name="lb" maxlength="12" required placeholder="예: 달고나 우유, 캠핑 의자" autocomplete="off" enterkeyhint="done"></label>
+  <p class="cf-note">실제 브랜드나 회사 이름 없이 광고 종류로 써 주세요. 올리면 내 표가 이 광고로 들어가요</p>
+  <div class="cf-fb"><button type="button" class="b sm" data-cf="px">취소</button><button class="b sm buy">제안하기</button></div></form>`;
+ if(b.my_prop)return row;
+ if(!(b.fan_left>0))return row+(fans.length?'<p class="cf-note">이 판의 팬 제안 칸이 다 찼어요</p>':'');
+ return row+`<button class="cf-padd" data-cf="po">+ 찾는 광고가 없나요? 직접 제안하기</button>`}
 function cfPaint(el){el.innerHTML=cfHTML(el);if(CF.b[el.dataset.tg]&&CF.b[el.dataset.tg].ok===false)el.hidden=true}
 function cfPaintAll(tg){document.querySelectorAll(`.cfx[data-tg="${CSS.escape(tg)}"]`).forEach(cfPaint)}
 let CFJ=null;/* 다른 화면에서 '상상 CF 보기'로 오면 그 칸으로 바로 */
@@ -8308,14 +8329,22 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-cf]'
  if(k==='post')return;e.preventDefault();
  if(k==='fo'){if(needLogin())return;CF.open['f'+tg]=1;cfPaintAll(tg);const i=el.querySelector('input[name=tx]');if(i)i.focus();return}
  if(k==='fx'){delete CF.open['f'+tg];cfPaintAll(tg);return}
+ if(k==='po'){if(needLogin())return;CF.open['p'+tg]=1;cfPaintAll(tg);const i=el.querySelector('input[name=lb]');if(i)i.focus();track('cf_prop_open',{m:{tg}});return}
+ if(k==='px'){delete CF.open['p'+tg];cfPaintAll(tg);return}
+ if(k==='ppost')return;
  if(k==='more'){CF.open[tg]=1;cfPaintAll(tg);return}
  if(CF.busy[tg])return;CF.busy[tg]=1;
  try{
   if(k==='v'){const prev=CF.b[tg]&&CF.b[tg].mine;CF.b[tg]=await rpc('cf_vote_set',{tg,cat:t.dataset.c,dev:CFD});track('cf_vote',{m:{tg,cat:t.dataset.c,undo:prev===t.dataset.c}});cfPaintAll(tg)}
   else if(k==='up'){if(needLogin())return;const r=await rpc('cf_copy_up',{cid:+t.dataset.id});const c=(CF.b[tg].copies||[]).find(x=>+x.id===+t.dataset.id);if(c){c.liked=r.on;c.up=r.up}cfPaintAll(tg)}
   else if(k==='hide'){if(!confirm('이 카피를 지울까요?'))return;await rpc('cf_copy_hide',{cid:+t.dataset.id});CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});cfPaintAll(tg);toast('지웠어요')}
+  else if(k==='phide'){if(!confirm('내가 제안한 광고를 지울까요? 이 광고에 들어간 표도 함께 빠져요'))return;CF.b[tg]=await rpc('cf_prop_hide',{cat:t.dataset.c});cfPaintAll(tg);toast('지웠어요')}
+  else if(k==='prep'){if(needLogin())return;if(!confirm('이 광고 제안을 신고할까요? 신고가 쌓이면 숨겨져요'))return;const r=await rpc('cf_prop_report',{cat:t.dataset.c});if(r&&r.hidden){CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});cfPaintAll(tg)}toast('신고했어요. 확인해 볼게요')}
   else if(k==='rep'){if(needLogin())return;if(!confirm('이 카피를 신고할까요? 신고가 쌓이면 숨겨져요'))return;await rpc('cf_copy_report',{cid:+t.dataset.id});toast('신고했어요. 확인해 볼게요')}
  }catch(x){toast(errMsg(x))}finally{delete CF.busy[tg]}});
+document.addEventListener('submit',async e=>{const f=e.target.closest('form.cf-pf');if(!f)return;e.preventDefault();const el=f.closest('.cfx'),tg=el.dataset.tg;if(needLogin()||CF.busy[tg])return;
+ const lb=f.lb.value.trim().replace(/\s+/g,' ');if(lb.length<2){toast('광고 이름을 두 글자 이상 써 주세요');return}
+ CF.busy[tg]=1;try{CF.b[tg]=await rpc('cf_prop_add',{tg,label:lb,dev:CFD});delete CF.open['p'+tg];track('cf_prop',{m:{tg}});cfPaintAll(tg);toast('제안한 광고가 후보에 올라갔어요')}catch(x){toast(errMsg(x))}finally{delete CF.busy[tg]}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('form.cf-f');if(!f)return;e.preventDefault();const el=f.closest('.cfx'),tg=el.dataset.tg;if(needLogin()||CF.busy[tg])return;
  const tx=f.tx.value.trim(),pr=f.pr.value.trim(),cat=f.cat.value;if(tx.length<2){toast('카피를 두 글자 이상 써 주세요');return}
  CF.busy[tg]=1;try{CF.b[tg]=await rpc('cf_copy_post',{tg,txt:tx,product:pr||null,cat});delete CF.open['f'+tg];track('cf_copy',{m:{tg,cat}});cfPaintAll(tg);toast('상상 광고를 올렸어요')}catch(x){toast(errMsg(x))}finally{delete CF.busy[tg]}});

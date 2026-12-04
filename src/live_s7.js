@@ -348,11 +348,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="cknex
    칸을 누르면 같은 화면 시트로: 그 배역 설명, 옆 칸 배역, 지금 캐스팅 중인 배역 목록 */
 const RTSN={WLMA:'프랭크',CLMA:'셜록'};
 const rtName=c=>RTSN[c]||RTREP[c][1];
-const RTROW=[['WL','WLPG','따뜻하고 밝은'],['WD','WDPA','따뜻한데 상처 있는'],['CL','CLMA','차갑고 당당한'],['CD','CDMA','차갑고 어두운']];
-const RTCOL=[['MG','WDMG','머리 써서 지키는'],['MA','WLMA','머리 써서 차지하는'],['PG','WDPG','몸 던져 지키는'],['PA','CLPA','몸 던져 차지하는']];
+/* 12/3: 줄 이름 배역은 16칸 배역과 겹치지 않게 따로 고름(줄과 칸에 같은 인물이 나오면 교차점이 말이 안 되므로) */
+const RTROW=[['WL',['덕선','응답하라 1988','lZo7G1kEU70PHP1dCe46I0cUKiF'],'따뜻하고 밝은'],['WD',['동백','동백꽃 필 무렵','HAbVZnRaPu4dm9LkTsIYs6JAnc'],'따뜻한데 상처 있는'],['CL',['미란다','악마는 프라다를 입는다','lxjGbkRnY9d2j8cxIHxX57NNvRH'],'차갑고 당당한'],['CD',['다스 베이더','스타워즈','icaO5w8uLVm4JxMew71JJrQE2YX'],'차갑고 어두운']];
+const RTCOL=[['MG',['김사부','낭만닥터 김사부','dmVgWSrtEj39DUv1QEjT6nGpX3L'],'머리 써서 지키는'],['MA',['대니 오션','오션스 일레븐','hl9dkOnNCR4adxDTVISjkkC0JQj'],'머리 써서 차지하는'],['PG',['마석도','범죄도시','sVwbHA4nhw389PwpDzkJam4WMoB'],'몸 던져 지키는'],['PA',['록키','록키','vpo99XjnIdkM9QDlQRTj5XEuUOH'],'몸 던져 차지하는']];
 const RTV={mode:'map',open:null};
 const rtPo=(c,w)=>`https://image.tmdb.org/t/p/${w||'w342'}/${RTREP[c][2]}.jpg`;
-function rtHead(c,hint,suf){return `<span class="rm-hp" style="background-image:url('${rtPo(c,'w185')}')"></span><b>${esc(rtName(c))}${suf||''}</b><small>《${esc(RTREP[c][0])}》</small><em>${hint}</em>`}
+function rtHead(a,hint,suf){return `<span class="rm-hp" style="background-image:url('https://image.tmdb.org/t/p/w185/${a[2]}.jpg')"></span><b>${esc(a[0])}${suf||''}</b><small>《${esc(a[1])}》</small><em>${hint}</em>`}
 function rtSheetHTML(c){const L=RC.data[c],tc=((RC.data['']||{}).tcounts)||{},n=tc[c]||0;
  const nb=[c.slice(0,3)+(c[3]==='G'?'A':'G'),c.slice(0,2)+(c[2]==='M'?'P':'M')+c[3],c[0]+(c[1]==='L'?'D':'L')+c.slice(2)];
  const row=RTROW.find(r=>r[0]===c.slice(0,2)),col=RTCOL.find(x=>x[0]===c.slice(2));

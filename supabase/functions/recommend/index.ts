@@ -236,6 +236,8 @@ Deno.serve(async (req) => {
       }
       for (const r of roles) {
         const cands = await (await rest(`candidates?select=id,name,pick,in_set,votes(count)&role_id=eq.${r.id}`)).json();
+        // 12/6: rids를 주면 그 배역만 새로 뽑고, 나머지 배역(투표 진행 중)은 건드리지 않음. 기존 후보 이름은 겹치지 않게 막음
+        if (Array.isArray(b.rids) && !b.rids.includes(r.id)) { for (const c of (Array.isArray(cands) ? cands : [])) if (c.in_set) usedTopic.add(c.name); continue; }
         const seedNames = new Set<string>((Array.isArray(cands) ? cands : []).filter((c: { pick: string }) => c.pick === "seed" || c.pick === "user").map((c: { name: string }) => c.name));
         const partnerSlot = r.slot === "male_lead" ? "female_lead" : r.slot === "female_lead" ? "male_lead" : r.slot === "male_sub" ? "male_lead" : r.slot === "female_sub" ? "female_lead" : r.slot === "support" ? "lead" : r.slot === "lead" ? "support" : "";
         const picks = await chooseForRole({ role: r, topic: t, partnerTop: topByRole[partnerSlot] || null, usedWild, seedNames, usedTopic, origs, usage });

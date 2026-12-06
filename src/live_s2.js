@@ -135,6 +135,10 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
   for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 가상 캐스팅 결산',X,SH_H-230)}
+ else if(kind==='cast'){/* 12/6: 배우 재발견 카드. 비교 상대, 득표 없음 */eyebrow(`새로 캐스팅한다면${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,64,800);y=shWrap(c,tt,X,y+6,W,78,2)+70;
+  c.fillStyle='#D4FF3A';c.fillRect(X,y,10,180);c.fillStyle='#ffffff';const s=shFit(c,d.name,W-50,150,900);c.fillText(d.name,X+44,y+s*.9);y+=290;
+  c.fillStyle='#cfcfcf';c.font=`600 44px ${SH_F}`;y=shWrap(c,`이 배역, ${d.name}${(()=>{const ch=d.name.charCodeAt(d.name.length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'})()} 맡으면 어떨까요?`,X,y,W,60,2)+40;
+  c.fillStyle='#8a8a8a';c.font=`500 34px ${SH_F}`;shWrap(c,'당신이 다시 캐스팅하고 싶은 배우도 골라 주세요',X,y,W,46,2)}
  else if(kind==='vs'&&(d.pha||d.phb)){/* 12/5 결정: VS 공유 카드에 두 배우 TMDB 사진(얼굴 위치로 자름, 사진 출처 표기) */
   eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역, 누가 어울려?`;shFit(c,tt,W,56,800);y=shWrap(c,tt,X,y+4,W,68,2)+14;
   const G=24,Ws=(W-G)/2,Hs=Math.min(620,SH_H-190-30-96-(d.pa!=null?110:40)-y);
@@ -160,8 +164,8 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const t=kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
- return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:kind==='vs'&&d.tid?`${url}#${d.tid}`:url}}
+ const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast')&&d.tid?`${url}#${d.tid}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
@@ -177,15 +181,12 @@ async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),
   if(act==='shto'){const k=a.dataset.k,all=`${text} ${url}`;track('share_card',{m:{k:kind,via:k}});
    const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'}),canF=!!(navigator.canShare&&navigator.canShare({files:[f]}));
    const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-   try{if(k==='x'&&kind==='vs'&&typeof xQuotes==='function'){/* 12/5: 누르기만 하면 됨. 배우 본인 글을 인용해 X가 배우 프로필 사진과 글을 카드로 보여 줌. 이미지 첨부, 붙여넣기 없음 */
+   try{if(k==='x'&&kind==='cast'&&typeof xQuotes==='function'){/* 12/6: 고른 배우 한 명. 그 배우 본인의 사진 글을 인용해 X가 배우 사진을 크게 보여 줌 */
      const mb=canF&&matchMedia('(pointer:coarse)').matches;let clp=false;if(!mb&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clp=true}catch(x){}}
-     const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null,raw=D?[D.a.name,D.b.name]:[d.a,d.b];const qs=await xQuotes(raw).catch(()=>['','']),hs=await xHandles(raw).catch(()=>['','']);
-     let i=d.my?(d.my===d.a?0:d.my===d.b?1:-1):-1;if(i<0)i=d.pa!=null&&d.pa<50?1:0;if(!qs[i]&&qs[1-i])i=1-i;
-     if(qs[i]){const o=1-i,xt=`${text}${hs[o]?`\n@${hs[o]}`:''}\n#드림캐스팅 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}\n${qs[i]}`;
-      /* 12/5 결정(1번): 인용 + 우리 카드 이미지 첨부. 휴대폰은 공유 목록으로 이미지와 글을 함께, PC는 카드 이미지를 클립보드에 넣고 글쓰기 창을 열어 붙여넣기 */
-      if(mb){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:xt});return}
-      if(clp)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(⌘V) 하면 이미지가 붙어요');
-      window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_vs_q&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}}
+     const qs=await xQuotes([d.raw||d.name]).catch(()=>['']);const q=qs[0]||'';const xt=`${text}\n#드림캐스팅 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}${q?'\n'+q:''}`;
+     if(mb){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:xt});return}
+     if(clp)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(⌘V) 하면 이미지가 붙어요');
+     window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_cast${q?'_q':''}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     if(k==='x'){let clip=false;if(!(canF&&matchMedia('(pointer:coarse)').matches)&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clip=true}catch(x){}}/* 12/5: X 투표 단계 없이 글+사이트 링크로 유입. VS는 두 배우 공식 계정 @언급, 휴대폰은 카드 이미지까지 붙여 공유 목록으로 */
      let xt=text;if(kind==='vs'&&typeof xHandles==='function'){const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null;const h=await xHandles(D?[D.a.name,D.b.name]:[d.a,d.b]).catch(()=>[]);const at=h.filter(Boolean).map(x=>'@'+x).join(' ');if(at)xt+=`\n${at}`}
      xt+=`\n#드림캐스팅 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;

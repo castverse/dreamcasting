@@ -133,8 +133,8 @@ function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,to
  const d=m.closes_at?new Date(m.closes_at):null;
  return {id:+m.id,tag:K.tag,q,a:nm('a'),b:nm('b'),pa:tot?Math.round(sa/tot*100):50,n:+m.n||0,my:m.my?nm(m.my):(PM.done===m&&PM.side?nm(PM.side):null),close:d?`${d.getMonth()+1}월 ${d.getDate()}일`:''}}
 (function(){const f=pmRender;pmRender=async function(box){const r=await f.apply(this,arguments);try{if(VSMODE!=='pm')return r;const m=PM.done||(PM.list||[])[PM.i];const hd=box.querySelector('.vsf-hd');if(!m||!hd||hd.querySelector('.pm-sh'))return r;
- hd.insertAdjacentHTML('beforeend',`<button class="pm-sh" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>`);
- const ok=box.querySelector('.pm-ok');if(ok&&!ok.querySelector('.pm-sh2'))ok.insertAdjacentHTML('beforeend',`<button class="b sm buy pm-sh2" data-act="pmshare">친구에게 이 촉 물어보기</button>`)}catch(e){}return r}})();
+ if(0)hd.insertAdjacentHTML('beforeend',`<button class="pm-sh" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>`);
+ /* 12/6: 촉(대결 예측)은 외부 공유하지 않음 */const ok=null;if(ok&&!ok.querySelector('.pm-sh2'))ok.insertAdjacentHTML('beforeend',`<button class="b sm buy pm-sh2" data-act="pmshare">친구에게 이 촉 물어보기</button>`)}catch(e){}return r}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmshare"]');if(!b)return;e.preventDefault();e.stopPropagation();const m=PM.done||(PM.list||[])[PM.i];if(!m)return;shOpen('pm',pmShareData(m));track('pm_share_open',{m:{id:+m.id,k:m.kind,done:PM.done===m?1:0}})},true);
 /* ---------- 광장 밖 트렌드(주간 리포트)와 배우 "지금 화제" (149_outside_trend) ---------- */
 const OTR={};

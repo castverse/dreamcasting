@@ -62,7 +62,7 @@ function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.m
  const pick=k=>{const p=k==='a'?pa:100-pa,u=t==='yn'?'':ckImg(m,k);return `<button class="ck-pick ${k==='a'?'y':'n'} ${sel===k?'on':''} ${t==='yn'?'yn':''}" data-act="ckside" data-k="${k}" aria-pressed="${sel===k}"${done?' disabled':''}>${t==='yn'?'':ckPh(u,ckLab(m,k),'fill')}<span class="ck-pkb"><b>${esc(ckLab(m,k))}</b>${ckNow(m,k)?`<small>${esc(ckNow(m,k))}</small>`:''}<span class="num">${p}%</span></span>${sel===k?`<span class="ck-mine">${done?'예측 완료':'내 선택'}</span>`:''}</button>`};
  const odds=sel&&!done?pmOdds(m,sel,CK.stake):null,rc=CK.recent[m.id];
  const rule=m.kind==='role'?'판이 마감되면 광장 실제 득표로 정산해요. 내 표는 빼고 계산하고, 10표 미만이거나 동점이면 포인트를 돌려드려요.':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요.`:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요.`:m.kind==='award'?'시상식에서 이 부문 수상자가 발표되면 바로 정산해요. 시상식이 미뤄지면 포인트를 돌려드려요.':`${esc(m.res||K.res)}. 동점이면 포인트를 돌려드려요.`;
- return `<div class="ck-det"><div class="ck-dh"><button class="ck-back" data-act="ckback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>촉 목록</button><span data-cd="${esc(m.closes_at)}">${ckLeft(m.closes_at)}</span><button class="ck-share" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button></div>
+ return `<div class="ck-det"><div class="ck-dh"><button class="ck-back" data-act="ckback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>촉 목록</button><span data-cd="${esc(m.closes_at)}">${ckLeft(m.closes_at)}</span></div>
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
@@ -70,7 +70,7 @@ function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.m
  ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
- ${done?`<section class="ck-box ck-ok"><b>${esc(ckLab(m,m.my))} 쪽에 ${+m.stake}P 예측 완료</b><span>${esc(m.res||K.res)}되면 알림과 포인트로 알려드려요</span><button class="ck-go sec" data-act="pmshare">친구에게 이 촉 물어보기</button><button class="ck-go" data-act="ckback">다른 촉 보기</button></section>`:
+ ${done?`<section class="ck-box ck-ok"><b>${esc(ckLab(m,m.my))} 쪽에 ${+m.stake}P 예측 완료</b><span>${esc(m.res||K.res)}되면 알림과 포인트로 알려드려요</span><button class="ck-go" data-act="ckback">다른 촉 보기</button></section>`:
  `<section class="ck-box ck-bet ${sel?'on':''}"><div class="ck-bh"><b>${sel?`${esc(ckLab(m,sel))} 쪽에 걸기`:'어느 쪽이 맞을까요?'}</b><span>${pts!=null?`내 포인트 ${fmt(pts)}`:'로그인 후 예측'}</span></div>
  <div class="ck-amt"><span class="num">${CK.stake}</span><small>P</small></div>
  <div class="ck-stk">${[10,30,50].map(v=>`<button class="${CK.stake===v?'on':''}" data-act="ckstake" data-v="${v}"${pts!=null&&pts<v?' disabled':''}>${v}P</button>`).join('')}</div>

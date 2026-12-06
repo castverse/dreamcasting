@@ -56,7 +56,7 @@ function cfShareData(el){const tg=el.dataset.tg,b=CF.b[tg]||{},kind=el.dataset.k
  return h.replace('<div class="cf-os">',`<button class="cf-sh" data-cf="share">카드로 공유</button><div class="cf-os">`)}})();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cf="share"]');if(!t)return;const el=t.closest('.cfx');if(!el)return;e.preventDefault();e.stopPropagation();
  shOpen(el.dataset.kind==='p'?'cfp':'cfw',cfShareData(el));track('cf_share',{m:{tg:el.dataset.tg}})},true);
-(function(){const f=cfdHTML;cfdHTML=function(){const h=f.apply(this,arguments);if(!CFDU.res)return h;return h.replace('<div class="cfd-btn">','<button class="cf-sh cfd-sh" data-cfd-share="1">카드로 공유</button><div class="cfd-btn">')}})();
+(function(){const f=cfdHTML;cfdHTML=function(){const h=f.apply(this,arguments);if(!CFDU.res)return h;return h/* 12/6: CF 캐스팅 대결(두 배우 비교)은 외부 공유하지 않음 */}})();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cfd-share]');if(!t)return;e.preventDefault();const d=CFDU.cur,r=CFDU.res;if(!d||!r)return;
  const a=cfdNm(d.a.name),b=cfdNm(d.b.name),top=(r.rank||[])[0];
  shOpen('cfd',{cat:d.cat_label,brief:cfdBrief(d),a,b,pa:r.a_pct,n:r.n,my:r.pick===d.a.id?a:b,top:top?`${cfdNm(top.name)} ${top.pct}%`:null,hash:'#cf'});track('cf_share',{m:{cat:d.cat,duel:1}})});

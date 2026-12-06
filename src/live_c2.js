@@ -543,7 +543,7 @@ async function xSum(d,force){const k=`${d.rid}:${d.a.candidate_id}:${d.b.candida
 function xSumPaint(d,s){const el=$('#xsum');if(!el||DUEL!==d)return;if(!s||!(s.a+s.b)){el.innerHTML=s&&s.pending?'X 투표 결과를 기다리는 중':'';return}const t=s.a+s.b,pa=Math.round(s.a/t*100);el.innerHTML=`X 민심 <b>${pa}%</b> 대 <b>${100-pa}%</b> <small>(${fmt(t)}표, 게시물 ${s.polls}개)</small>`}
 (function(){const f=vsResHTML;vsResHTML=function(){const h=f.apply(this,arguments);if(!(DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id))return h;setTimeout(()=>xSum(DUEL),0);return h+`<div class="xask"><span id="xsum"></span></div>`}})();
 /* 고르기 전에도 보이게: VS 제목 줄 오른쪽에 X 버튼 */
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const hd=document.querySelector('#duel .vsf-hd');if(hd&&DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id&&!hd.querySelector('.xhd'))hd.insertAdjacentHTML('beforeend','<button class="xhd" data-act="vsshare" aria-label="이 대결 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유</button>')}catch(e){}return r}})();
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const hd=document.querySelector('#duel .vsf-hd');if(hd&&DUEL&&DUEL.vsf&&DUEL.a&&DUEL.a.candidate_id&&!hd.querySelector('.xhd'))hd.insertAdjacentHTML('beforeend','<button class="xhd" data-act="vsshare" aria-label="내가 고른 배우로 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유</button>')}catch(e){}return r}})();
 
 /* VS 결과 화면: 이 조합이 민심 대결(예측)에 걸려 있으면 바로 예측하러 가기 */
 const PMVS={};
@@ -641,8 +641,11 @@ document.addEventListener('click',e=>{if(USER&&PROF)return;const b=e.target.clos
  e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
 
 /* VS 한판 공유: 다른 탭과 같은 공유 카드(1080x1350, 초대 코드, 공유하기/이미지 저장/링크 복사). X 투표 묻기는 카드 아래 버튼으로 */
+/* 12/6 결정: 외부 공유는 배우를 재발견하는 목적으로만. 두 배우 비교, 득표 경쟁은 공유하지 않음.
+   VS의 공유는 내가 고른 배우 한 명으로 "이 배역을 이 배우가 새로 맡는다면" 카드(kind cast) */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="vsshare"]');if(!b)return;e.preventDefault();const d=DUEL;if(!d||!d.a||!d.b)return;
  const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),R=d.res&&!d.res.bad?d.res:null;
- const pa=R&&R.n?Math.round(R.pa*100):null,my=R&&R.k?cl(R.k==='a'?d.a.name:d.b.name):'';
- shOpen('vs',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),a:cl(d.a.name),b:cl(d.b.name),pa,n:R?+R.n||0:0,my,x:!!(d.vsf&&d.a.candidate_id)});
+ if(!R||!R.k){toast('먼저 한 명을 고르면 그 배우로 공유할 수 있어요');return}
+ const raw=R.k==='a'?d.a.name:d.b.name;
+ shOpen('cast',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),name:cl(raw),raw});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});

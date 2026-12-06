@@ -85,3 +85,25 @@ function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||h
  /* 장면 사진 바꿔 끼우기(앞에서부터 차례로) */
  (async()=>{for(const el of sl){const k=el.dataset.k,ck=name+'|'+k;try{let u=RTS[ck];if(u===undefined){const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({tagged:String(name).replace(/\s*\(.*\)$/,'').slice(0,40),tk:k})}).then(x=>x.json());u=RTS[ck]=(r&&r.u)||''}
   if(u&&document.body.contains(el)){const im=new Image();im.onload=()=>{el.style.backgroundImage=`url('${big(u)}')`;el.classList.add('still')};im.src=big(u)}}catch(e){}}})()}
+
+/* 12/6: 사이트 글 속 작품명《…》과 배우 이름에 자동 링크. 이미 버튼, 링크, 입력칸 안에 있는 글은 건드리지 않음
+   배우: 화면에 사진을 불러온 배우 이름(IMG p:, AMF)을 사전으로 씀 → #a/이름. 작품: 누르면 work_search로 같은 제목의 판(#판) 또는 작품 상세(openWork)로 */
+const XL={done:new WeakSet(),re:null,n:-1,busy:false,t:0};
+const XL_SKIP='[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header';
+function xlNames(){const s=new Set();for(const k in IMG){if(k.startsWith('p:')&&IMG[k]){const n=k.slice(2).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}}if(typeof AMF==='object')for(const k in AMF){const n=String(k).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}return [...s]}
+function xlRe(){const ns=xlNames();if(ns.length===XL.n&&XL.re)return XL.re;XL.n=ns.length;const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const nm=ns.sort((a,b)=>b.length-a.length).map(esc2).join('|');XL.re=new RegExp(`《([^《》\\n]{1,60})》${nm?`|(^|[^가-힣A-Za-z])(${nm})(?=$|[^가-힣A-Za-z]|[은는이가을를의와과도로에께]|에게|께서|처럼|보다|까지|부터)`:''}`,'g');return XL.re}
+function xlRun(root){const re=xlRe();const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>{if(XL.done.has(t)||!t.nodeValue||t.nodeValue.length<2)return NodeFilter.FILTER_REJECT;const p=t.parentElement;if(!p||p.closest(XL_SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+ const list=[];while(w.nextNode())list.push(w.currentNode);
+ for(const t of list){XL.done.add(t);const s=t.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+  while((m=re.exec(s))){if(m[1]){f.append(s.slice(last,m.index));const a=document.createElement('a');a.className='xl xl-w';a.href='#';a.dataset.act='xl-w';a.dataset.t=m[1];a.textContent=m[0];f.append(a);last=m.index+m[0].length}
+   else if(m[3]){const st=m.index+m[2].length;f.append(s.slice(last,st));const a=document.createElement('a');a.className='xl xl-a';a.href='#a/'+encodeURIComponent(m[3]);a.textContent=m[3];a.title=m[3]+' 배우 페이지';f.append(a);last=st+m[3].length}}
+  if(!last)continue;f.append(s.slice(last));const p=t.parentNode;if(p)p.replaceChild(f,t)}}
+function xlSoon(){clearTimeout(XL.t);XL.t=setTimeout(()=>{if(XL.busy)return;XL.busy=true;try{XL.obs&&XL.obs.disconnect();xlRun(document.querySelector('#app')||document.body)}catch(e){}finally{XL.busy=false;XL.obs&&XL.obs.observe(document.body,{childList:true,subtree:true,characterData:false})}},450)}
+XL.obs=new MutationObserver(xlSoon);XL.obs.observe(document.body,{childList:true,subtree:true});xlSoon();
+document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[data-act="xl-w"]');if(!a)return;e.preventDefault();const t=a.dataset.t||'';const nt=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+ try{track&&track('xl_work',{m:{t}})}catch(x){}
+ try{const r=await rpc('work_search',{q:t});const tp=(r&&r.topics||[]).find(x=>nt(x.title)===nt(t));if(tp){location.hash=tp.id;return}
+  const w=(r&&r.works||[]).find(x=>nt(x.title)===nt(t))||((r&&r.works||[])[0]&&+(r.works[0].sc)>=.8?r.works[0]:null);
+  if(w&&w.key&&typeof openWork==='function'){const[m,id]=w.key.split(':');openWork(m,+id);return}
+  if(typeof toast==='function')toast(`《${t}》 작품 정보를 아직 찾지 못했어요`)}catch(x){}});

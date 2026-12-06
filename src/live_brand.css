@@ -563,3 +563,6 @@ button[aria-label="닫기"]::before,a[aria-label="닫기"]::before{display:block
 /* 12/6: 수상 칸 오른쪽 위 › 표시를 작은 원 정중앙에 */
 #cred .cr-stat .gold .aw-go{position:absolute!important;right:8px!important;top:8px!important;left:auto!important;width:22px!important;height:22px!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(230,199,122,.14)!important;border:1px solid rgba(230,199,122,.4)!important;color:var(--tier)!important;font:700 14px/1 system-ui,sans-serif!important;box-shadow:none!important}
 #cred .cr-stat .gold .aw-go::before,#cred .cr-stat .gold .aw-go::after{content:none!important}
+/* 12/6 글 속 자동 링크(작품명, 배우 이름) */
+a.xl{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(212,255,58,.45);text-underline-offset:3px;cursor:pointer}
+a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}

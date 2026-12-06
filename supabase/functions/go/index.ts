@@ -1,6 +1,6 @@
 // 바깥 링크 이동 + 클릭 기록 Edge Function (JWT 검증 끔: 일반 링크로 열리기 때문. 대신 허용된 주소로만 보냄)
 // GET /functions/v1/go?t=작품id&p=파트너id&k=종류&u=이동할주소&pl=노출자리id&s=브라우저id&pg=페이지(&nr=1이면 기록만)
-// 허용 주소: partners.domains에 등록된 도메인, 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 노출 자리(placements.url)
+// 허용 주소: partners.domains에 등록된 도메인, 지금 소식 원문(news_item.url), 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 노출 자리(placements.url)
 // partners.utm이 켜진 곳은 utm_source=dreamcasting 등을 붙여 보냄(제작사, 플랫폼이 우리 유입을 직접 확인할 수 있게)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -26,10 +26,12 @@ Deno.serve(async (req) => {
   const ok = !!byDomain || !!pl ||
     (t.work && t.work.homepage && hostOf(t.work.homepage) === host) ||
     ((t.links || []) as { url: string }[]).some((l) => hostOf(l.url) === host);
-  if (!ok) return Response.redirect(HOME, 302);
+  // 12/6: 이야기 탭 "지금 소식"에 실린 기사, 영상 원문(news_item.url)도 허용
+  const okNews = !ok && (await get(`news_item?select=id&url=eq.${encodeURIComponent(raw)}&limit=1`)).length > 0;
+  if (!ok && !okNews) return Response.redirect(HOME, 302);
   const named = (partners as { id: string; utm: boolean }[]).find((p) => p.id === pid);
   // 시청처 버튼은 TMDB 시청 페이지로 가더라도 클릭은 그 플랫폼(p) 몫으로 기록
-  const partner = named || byDomain || { id: "official", utm: true };
+  const partner = named || byDomain || { id: "official", utm: !okNews };
   const utm = byDomain ? byDomain.utm : partner.utm;
   if (utm && !to.searchParams.has("utm_source")) {
     to.searchParams.set("utm_source", "dreamcasting");

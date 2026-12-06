@@ -165,7 +165,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
  const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
- return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast')&&d.tid?`${url}#${d.tid}`:url}}
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast'||kind==='team'||kind==='poster')&&d.tid?`${url}#${d.tid}`:kind==='actor'&&d.raw?`${url}#a/${encodeURIComponent(d.raw)}`:d.hash?`${url}${d.hash}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
@@ -206,7 +206,7 @@ addEventListener('hashchange',()=>{const el=$('#shSheet');if(el)el.classList.rem
 /* 카드 데이터 만들기 */
 function shSeasonData(s){const me=s.me||{};return {no:+s.no,picked:+me.picked||0,roles:+me.roles||0,hits:s.phase==='result'?(+me.hits||0):null,
  topics:(s.topics||[]).map(t=>{const rs=t.roles||[],m=rs.filter(r=>r.mine).length,h=rs.filter(r=>r.mine&&r.win&&r.mine.cid===r.win.cid).length;return {title:t.title,v:s.phase==='result'?`${h}/${m} 적중`:`${m}/${rs.length}`}})}}
-function shTeamData(t){return {title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:String(r.ch||'').replace(/\s*\(.*\)$/,''),name:shNm(r.mine.name)}))}}
+function shTeamData(t){return {tid:t.id||t.tid||t.topic_id,title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:String(r.ch||'').replace(/\s*\(.*\)$/,''),name:shNm(r.mine.name)}))}}
 let SN_CUR=null;
 (function(){const f=snRender;snRender=async function(n){await f.apply(this,arguments);try{const box=$('#snView');if(!box)return;const cur=SEASON&&(!n||n===SEASON.no)?SEASON:SEASON_PAST[n];if(!cur)return;SN_CUR=cur;
  const hd=box.querySelector('.ac-hd');if(hd&&+((cur.me||{}).picked)>0)hd.insertAdjacentHTML('beforeend',`<button class="b sm buy sh-btn" data-act="shseason">내 시즌 카드 공유</button>`);
@@ -214,7 +214,7 @@ let SN_CUR=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shseason"],[data-act="shteam"],[data-act="shactor"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='shseason'&&SN_CUR)shOpen('season',shSeasonData(SN_CUR));
  else if(a==='shteam'&&SN_CUR){const t=(SN_CUR.topics||[])[+b.dataset.i];if(t)shOpen('team',shTeamData(t))}
- else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
+ else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{raw:x.name,name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
 /* 대표 로스터 줄마다 내 배우 카드 */
 (function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="최애 배우 카드 만들기">카드</button>`)}})();
 

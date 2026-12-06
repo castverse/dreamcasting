@@ -4220,6 +4220,37 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .hx-ice .hx-fill{animation:none}
 .hxi svg path.hx-fl{fill:#FFD43A!important;stroke:none!important}
 .hx-b .hxi{background:rgba(0,0,0,.5)!important;border-radius:10px!important;--hs:32px;padding:2px}
+/* 이야기 탭 지금 소식(12/6) */
+.nw-feed{margin:8px 0 22px;padding:0 2px}
+.nw-feed header{margin:6px 0 10px}.nw-feed header small{font-size:11px;font-weight:800;color:var(--info);opacity:.7}.nw-feed h2{margin:2px 0 4px;font-size:26px;font-weight:900;letter-spacing:-.03em}.nw-feed header p{margin:0;font-size:12.5px;color:var(--mute)}
+.nw-chips{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 10px;padding:2px;scrollbar-width:none}.nw-chips::-webkit-scrollbar{display:none}
+.nw-chips button{flex:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--ink,#fff);border-radius:999px;padding:7px 12px;font:700 12.5px/1 inherit}
+.nw-chips button.on{background:var(--cta);color:#111;border-color:transparent}
+.nw-list{display:flex;flex-direction:column;gap:8px}
+.nw-it{display:flex;gap:12px;align-items:stretch;width:100%;text-align:left;border:0;border-radius:16px;padding:10px;background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+.nw-th{flex:none;width:112px;aspect-ratio:16/10;border-radius:10px;background:#222 center/cover no-repeat;position:relative}
+.nw-th i{position:absolute;inset:auto 6px 6px auto;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:normal 11px/24px inherit;text-align:center}
+.nw-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nw-tx em{font-style:normal;font-size:11px;font-weight:800;color:var(--info)}
+.nw-incident .nw-tx em{color:var(--up)}
+.nw-tx b{font-size:14.5px;line-height:1.35;font-weight:800;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nw-tx small{font-size:11.5px;color:var(--mute)}
+.nw-sheet{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.nw-bd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}
+.nw-pan{position:relative;width:min(100%,var(--appw,480px));max-height:88vh;overflow:auto;background:#141416;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);opacity:0;transition:.22s}
+.nw-sheet.on .nw-bd{opacity:1}.nw-sheet.on .nw-pan{transform:none;opacity:1}
+.nw-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:20px;z-index:2}
+.nw-hero{margin:-20px -18px 14px;aspect-ratio:16/9;background:#222 center/cover no-repeat;border-radius:22px 22px 0 0}
+.nw-k{font-style:normal;font-size:12px;font-weight:800;color:var(--info)}
+.nw-pan h3{-webkit-text-stroke:0;text-shadow:none;font-family:inherit;color:#fff;margin:4px 0 6px;font-size:20px;line-height:1.35;font-weight:900;letter-spacing:-.02em}
+.nw-src{font-size:12px;color:var(--mute)}
+.nw-sum{margin:14px 0 0;font-size:15px;line-height:1.65}
+.nw-note{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,79,123,.1);font-size:12.5px;color:var(--mute)}
+.nw-acts{margin-top:16px;display:flex;flex-direction:column;gap:8px}.nw-acts>small{font-size:11.5px;font-weight:800;color:var(--mute)}
+.nw-b{display:inline-block;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.07);color:inherit;text-decoration:none;font-weight:800;font-size:14px}
+.nw-b1{background:var(--cta);color:#111}
+.nw-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.nw-orig{display:block;margin-top:20px;text-align:center;font-size:12px;color:var(--mute);text-decoration:underline}
 
 </style>
 </head>
@@ -7822,7 +7853,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
  const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
- return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast')&&d.tid?`${url}#${d.tid}`:url}}
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast'||kind==='team'||kind==='poster')&&d.tid?`${url}#${d.tid}`:kind==='actor'&&d.raw?`${url}#a/${encodeURIComponent(d.raw)}`:d.hash?`${url}${d.hash}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
@@ -7863,7 +7894,7 @@ addEventListener('hashchange',()=>{const el=$('#shSheet');if(el)el.classList.rem
 /* 카드 데이터 만들기 */
 function shSeasonData(s){const me=s.me||{};return {no:+s.no,picked:+me.picked||0,roles:+me.roles||0,hits:s.phase==='result'?(+me.hits||0):null,
  topics:(s.topics||[]).map(t=>{const rs=t.roles||[],m=rs.filter(r=>r.mine).length,h=rs.filter(r=>r.mine&&r.win&&r.mine.cid===r.win.cid).length;return {title:t.title,v:s.phase==='result'?`${h}/${m} 적중`:`${m}/${rs.length}`}})}}
-function shTeamData(t){return {title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:String(r.ch||'').replace(/\s*\(.*\)$/,''),name:shNm(r.mine.name)}))}}
+function shTeamData(t){return {tid:t.id||t.tid||t.topic_id,title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:String(r.ch||'').replace(/\s*\(.*\)$/,''),name:shNm(r.mine.name)}))}}
 let SN_CUR=null;
 (function(){const f=snRender;snRender=async function(n){await f.apply(this,arguments);try{const box=$('#snView');if(!box)return;const cur=SEASON&&(!n||n===SEASON.no)?SEASON:SEASON_PAST[n];if(!cur)return;SN_CUR=cur;
  const hd=box.querySelector('.ac-hd');if(hd&&+((cur.me||{}).picked)>0)hd.insertAdjacentHTML('beforeend',`<button class="b sm buy sh-btn" data-act="shseason">내 시즌 카드 공유</button>`);
@@ -7871,7 +7902,7 @@ let SN_CUR=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shseason"],[data-act="shteam"],[data-act="shactor"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='shseason'&&SN_CUR)shOpen('season',shSeasonData(SN_CUR));
  else if(a==='shteam'&&SN_CUR){const t=(SN_CUR.topics||[])[+b.dataset.i];if(t)shOpen('team',shTeamData(t))}
- else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
+ else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{raw:x.name,name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
 /* 대표 로스터 줄마다 내 배우 카드 */
 (function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="최애 배우 카드 만들기">카드</button>`)}})();
 
@@ -7962,7 +7993,7 @@ async function s4PosterCanvas(svg){let x=new XMLSerializer().serializeToString(s
  const W=1080,H=1620,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(img,0,0,W,H);return cv}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="s4pshare"]');if(!b)return;e.preventDefault();e.stopPropagation();
  const svg=document.querySelector('#poster .pfig svg');if(!svg){toast('포스터를 찾지 못했어요');return}
- try{const cv=await s4PosterCanvas(svg);const t=typeof topic==='function'?topic():null;shOpen('poster',{canvas:cv,title:t?t.title:''});track('poster_share_open',{m:{st:typeof PSTYLE!=='undefined'?PSTYLE:''}})}
+ try{const cv=await s4PosterCanvas(svg);const t=typeof topic==='function'?topic():null;shOpen('poster',{canvas:cv,title:t?t.title:'',tid:t?t.id:''});track('poster_share_open',{m:{st:typeof PSTYLE!=='undefined'?PSTYLE:''}})}
  catch(x){console.error(x);toast('포스터 이미지를 만들지 못했어요')}},true);
 /* 포스터 버튼은 시트(팀 칸)에 있고 포스터는 정보 칸에 그려져서 눌러도 안 보이던 문제: 정보 칸으로 옮겨 보여 줌 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="poster"]');if(!b)return;setTimeout(()=>{if(typeof setTTab==='function'&&$('#poster')&&$('#poster').closest('.tpane'))setTTab('info');const p=$('#poster');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},0)});
@@ -9416,6 +9447,45 @@ function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelecto
 document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a');if(a&&track)track('ia_next',{m:{k:a.classList.contains('ia-h')?'h':'v'}})},true);
 setTimeout(()=>{renderTabbar()},0);
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tkmore"]')){e.preventDefault();IATK.n=(IATK.n||6)+8;talkMount()}});
+/* ---- 이야기 탭 "지금 소식"(12/6): newsfeed가 모은 캐스팅, 고사, 교체, 제작 공개, 예능 영상, 사건 사고를 요약으로. 밖으로 나가지 않고 시트에서 판과 배우로 안내, 원문은 작게 go 경유 ---- */
+const NWK={cast:'캐스팅',decline:'출연 고사',replace:'배우 교체',press:'제작 공개',shoot:'촬영 소식',release:'공개 소식',award:'수상',variety:'예능 영상',incident:'사건 사고',etc:'소식'};
+const NWF=[['','전체'],['fav','내 최애'],['cast','캐스팅'],['press','제작 공개'],['variety','예능 영상'],['incident','사건 사고']];
+const NW={d:null,at:0,f:'',fav:null};
+const nwDec=t=>String(t||'').replace(/&#(\d+);/g,(m,n)=>n==='183'?', ':String.fromCharCode(+n)).replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/[·—]/g,', ');
+const nwBg=t=>{const s=nwDec(t).replace(/[^가-힣a-zA-Z0-9]/g,''),o=new Set();for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o};
+function nwUniq(L){const out=[],bs=[];for(const x of L){x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary);const b=nwBg(x.title);if(bs.some(c=>{let n=0;b.forEach(g=>{if(c.has(g))n++});return n/Math.max(1,Math.min(b.size,c.size))>.4}))continue;bs.push(b);out.push(x)}return out}
+const nwGroup=k=>k==='decline'||k==='replace'?'cast':k==='shoot'||k==='release'?'press':k;
+async function newsMount(){const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
+ if(!NW.d||Date.now()-NW.at>120e3){try{NW.d=nwUniq(await rpc('news_feed',{lim:40})||[]);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}
+ if(NW.f==='fav'&&NW.fav===null){NW.fav=[];if(typeof USER!=='undefined'&&USER){try{NW.fav=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name)}catch(e){}}}
+ if(!document.body.classList.contains('ia-talk'))return;
+ const all=NW.d||[];if(!all.length){const o=box.querySelector('#nwFeed');if(o)o.remove();return}
+ const L=all.filter(x=>!NW.f?true:NW.f==='fav'?(x.names||[]).some(n=>NW.fav.includes(n)):nwGroup(x.kind)===NW.f);
+ const ago=a=>{const m=(Date.now()-new Date(a))/6e4;return m<60?Math.max(1,Math.round(m))+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+ const h=`<section class="nw-feed" id="nwFeed"><header><small>이야기</small><h2>지금 소식</h2><p>캐스팅, 제작 공개, 배우 소식을 짧게 모았어요</p></header>
+ <div class="nw-chips">${NWF.map(([k,l])=>`<button data-act="nwf" data-k="${k}" class="${NW.f===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="nw-list">${L.length?L.slice(0,NW.n||5).map(x=>`<button class="nw-it nw-${esc(nwGroup(x.kind))}" data-act="nwopen" data-id="${x.id}">${x.thumb?`<span class="nw-th" style="background-image:url('${esc(x.thumb)}')">${x.media==='yt'?'<i>▶</i>':''}</span>`:''}<span class="nw-tx"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><small>${esc(x.source||'')}${x.pub?` ${ago(x.pub)}`:''}</small></span></button>`).join(''):`<p class="hb-e">${NW.f==='fav'?(typeof USER!=='undefined'&&USER?'내 최애 배우 소식이 아직 없어요':'로그인하고 최애 배우를 고르면 그 배우 소식만 모아 볼 수 있어요'):'이 종류 소식은 아직 없어요'}</p>`}</div>
+ ${L.length>(NW.n||5)?`<button class="tk-more" data-act="nwmore">소식 더 보기</button>`:''}</section>`;
+ const o=box.querySelector('#nwFeed');if(o)o.outerHTML=h;else{const t=box.querySelector('#tkFeed');if(t)t.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('afterbegin',h)}}
+function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
+ const tps=(x.topics||[]),nms=(x.names||[]).slice(0,4),go=`${SB_URL}/functions/v1/go?p=news&k=news&u=${encodeURIComponent(x.url)}&s=${encodeURIComponent(SID)}&pg=talk`;
+ const d=document.createElement('div');d.className='nw-sheet';d.innerHTML=`<div class="nw-bd" data-act="nwclose"></div><div class="nw-pan" role="dialog" aria-label="소식 요약">
+ <button class="nw-x" data-act="nwclose" aria-label="닫기">×</button>
+ ${x.thumb?`<div class="nw-hero" style="background-image:url('${esc(x.thumb)}')"></div>`:''}
+ <em class="nw-k">${esc(NWK[x.kind]||'소식')}</em><h3>${esc(x.title)}</h3><small class="nw-src">${esc(x.source||'')}${x.pub?`, ${new Date(x.pub).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}`:''}</small>
+ ${x.summary?`<p class="nw-sum">${esc(x.summary)}</p>`:''}
+ ${x.kind==='incident'?'<p class="nw-note">보도 내용 기준이에요. 확인되지 않은 내용은 단정하지 않아요</p>':''}
+ ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${tps.map(t=>`<a class="nw-b nw-b1" href="#${esc(t.id)}" data-act="nwclose">《${esc(t.title)}》 ${t.open?'투표하러 가기':'결과 보기'} ›</a>`).join('')}</div>`:''}
+ ${nms.length?`<div class="nw-acts"><small>배우 페이지</small><div class="nw-ppl">${nms.map(n=>`<a class="nw-b" href="#a/${encodeURIComponent(n)}" data-act="nwclose">${esc(typeof dispName==='function'?dispName(n):n)}</a>`).join('')}</div></div>`:''}
+ <a class="nw-orig" href="${esc(go)}" target="_blank" rel="noopener">원문 보기 (${esc(x.source||'외부 사이트')})</a></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));track&&track('news_open',{m:{id:x.id,k:x.kind}})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]');if(!a)return;const k=a.dataset.act;
+ if(k==='nwf'){e.preventDefault();NW.f=a.dataset.k;NW.n=5;newsMount()}
+ else if(k==='nwmore'){e.preventDefault();NW.n=(NW.n||5)+8;newsMount()}
+ else if(k==='nwopen'){e.preventDefault();const x=(NW.d||[]).find(y=>String(y.id)===a.dataset.id);if(x)nwSheet(x)}
+ else if(k==='nwclose'){if(a.tagName!=='A')e.preventDefault();document.querySelector('.nw-sheet')?.remove()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.nw-sheet')?.remove()});
+(function(){const f=talkMount;talkMount=async function(){const r=await f.apply(this,arguments);try{await newsMount()}catch(e){}return r}})();
 
 /* ================= 12/3 구조 개편 뒤 UX/UI (시안 "구조 개편 뒤 UX/UI") =================
    1) 노치 탭바(CSS)  2) 한 표 버튼: 누른 자리에서 라임 알갱이와 짧은 진동  3) 결과: 원작 배우와 내 픽 겹쳐 보기(손잡이, 얼굴을 섞지 않고 나란히 자르기만)

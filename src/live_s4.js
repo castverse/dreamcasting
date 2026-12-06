@@ -10,7 +10,7 @@ async function s4PosterCanvas(svg){let x=new XMLSerializer().serializeToString(s
  const W=1080,H=1620,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.drawImage(img,0,0,W,H);return cv}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="s4pshare"]');if(!b)return;e.preventDefault();e.stopPropagation();
  const svg=document.querySelector('#poster .pfig svg');if(!svg){toast('포스터를 찾지 못했어요');return}
- try{const cv=await s4PosterCanvas(svg);const t=typeof topic==='function'?topic():null;shOpen('poster',{canvas:cv,title:t?t.title:''});track('poster_share_open',{m:{st:typeof PSTYLE!=='undefined'?PSTYLE:''}})}
+ try{const cv=await s4PosterCanvas(svg);const t=typeof topic==='function'?topic():null;shOpen('poster',{canvas:cv,title:t?t.title:'',tid:t?t.id:''});track('poster_share_open',{m:{st:typeof PSTYLE!=='undefined'?PSTYLE:''}})}
  catch(x){console.error(x);toast('포스터 이미지를 만들지 못했어요')}},true);
 /* 포스터 버튼은 시트(팀 칸)에 있고 포스터는 정보 칸에 그려져서 눌러도 안 보이던 문제: 정보 칸으로 옮겨 보여 줌 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="poster"]');if(!b)return;setTimeout(()=>{if(typeof setTTab==='function'&&$('#poster')&&$('#poster').closest('.tpane'))setTTab('info');const p=$('#poster');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},0)});

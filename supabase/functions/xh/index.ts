@@ -1,7 +1,7 @@
 // 배우 공식 X 계정 찾기 Edge Function (12/5)
 // 요청: POST { names: ["배우 이름", ...] } (최대 4명). Wikidata P2002(X username)를 TMDB 인물 id(P4985) 또는 Wikidata id로 찾음
 // 찾은 결과는 people.xh에 30일 저장. 공개 정보(공식 계정 이름)만 다룸
-// 12/5: quote:true면 배우 본인이 올린 최근 글(사진 있는 글 우선, 답글과 재게시 제외) 주소를 q로 돌려줌. X API(비밀값 X_BEARER, 없으면 생략)로 찾아 people.xq에 3일 캐시
+// 12/5: quote:true면 배우 본인이 올린 최근 원글 20건 중 사진이 있는 글(답글과 재게시 제외, 사진 글이 없으면 인용하지 않음) 주소를 q로 돌려줌. X API(비밀값 X_BEARER, 없으면 생략)로 찾아 people.xq에 3일 캐시
 // 우리는 사진을 받거나 저장하지 않음. X가 인용 카드로 배우 프로필 사진과 글을 직접 보여 줌
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -50,8 +50,9 @@ Deno.serve(async (req) => {
         if (!xid) { const u = await fetch(`https://api.x.com/2/users/by/username/${hd}`, { headers: XA }); if (u.ok) xid = ((await u.json()).data || {}).id || null; }
         let url: string | null = null;
         if (xid) {
-          const t = await fetch(`https://api.x.com/2/users/${xid}/tweets?max_results=5&exclude=retweets,replies&tweet.fields=attachments`, { headers: XA });
-          if (t.ok) { const ts: { id: string; attachments?: { media_keys?: string[] } }[] = (await t.json()).data || []; const pick = ts.find((x) => x.attachments && x.attachments.media_keys && x.attachments.media_keys.length) || ts[0]; if (pick) url = `https://x.com/${hd}/status/${pick.id}`; }
+          // 사진이 있는 글만 인용(사진 없는 글은 인용 카드에 작은 프로필 사진만 나와 의미가 없음). 최근 원글 20건에서 고름
+          const t = await fetch(`https://api.x.com/2/users/${xid}/tweets?max_results=20&exclude=retweets,replies&expansions=attachments.media_keys&media.fields=type`, { headers: XA });
+          if (t.ok) { const jj = await t.json(); const photo = new Set(((jj.includes || {}).media || []).filter((m: { type: string }) => m.type === "photo").map((m: { media_key: string }) => m.media_key)); const ts: { id: string; attachments?: { media_keys?: string[] } }[] = jj.data || []; const pick = ts.find((x) => (x.attachments?.media_keys || []).some((k) => photo.has(k))); if (pick) url = `https://x.com/${hd}/status/${pick.id}`; }
           else if (t.status === 429 || t.status >= 500 || t.status === 402) continue;
         }
         if (url) qs[p.name] = url;

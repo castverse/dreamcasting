@@ -512,3 +512,4 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .pp-lk small{font-size:9.5px;line-height:1.15;text-align:center;word-break:keep-all}
 .pp-lk.on{background:rgba(212,255,58,.12)}
 .pp-po{flex:none;width:48px;aspect-ratio:2/3;border-radius:8px;border:0;padding:0;background:#1c1c1c center/cover no-repeat;cursor:pointer;color:#A8A8A8;font-size:10px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.c2rs-k{display:block;font-size:10.5px;font-weight:700;color:#A8A8A8;margin-top:1px}.c2rs .on .c2rs-k{color:var(--info)}

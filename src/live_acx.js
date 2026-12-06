@@ -107,3 +107,5 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
   const w=(r&&r.works||[]).find(x=>nt(x.title)===nt(t))||((r&&r.works||[])[0]&&+(r.works[0].sc)>=.8?r.works[0]:null);
   if(w&&w.key&&typeof openWork==='function'){const[m,id]=w.key.split(':');openWork(m,+id);return}
   if(typeof toast==='function')toast(`《${t}》 작품 정보를 아직 찾지 못했어요`)}catch(x){}});
+/* 12/6: 외국 배우 페이지는 원어 이름이 먼저(영어명, 그 아래 한글명). 원어 이름을 아직 안 불러왔으면 먼저 불러옴 */
+(function(){const f=renderActor;renderActor=async function(){const n=PAGE&&PAGE.kind==='a'&&PAGE.name;if(n&&/[가-힣]/.test(n)&&!(n in ORIG)&&!NM[n]){try{await loadOrig([n])}catch(e){}}return f.apply(this,arguments)}})();

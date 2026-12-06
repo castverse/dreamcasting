@@ -1,6 +1,7 @@
 // IGDB 수집 (비밀값 TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, 초당 4회 한도)
 // POST { ping: true }  : 토큰 발급과 1회 조회 확인
 // POST { link: true }  : ip_work의 game_live 작품마다 원작 게임을 찾아 game, game_link에 저장(이미 연결된 작품은 건너뜀)
+// POST { covers: true } : (12/6) 게임 원작 판(topics id aug<IGDB id>) 중 포스터가 없는 판에 IGDB 표지(cover, t_cover_big_2x)를 work.poster로 넣음. David 요청으로 게임 판도 원작 표지를 씀
 // POST { chars: true } : 연결된 게임과 인기 게임(평가 수 상위)의 캐릭터를 game_char에 저장
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const CID = (Deno.env.get("TWITCH_CLIENT_ID") || "").trim(), CS = (Deno.env.get("TWITCH_CLIENT_SECRET") || "").trim();
@@ -31,11 +32,26 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 Deno.serve(async (req) => {
   if (!CID || !CS) return j({ error: "TWITCH 비밀값 없음" }, 500);
-  const b = await req.json().catch(() => ({})) as { ping?: boolean; link?: boolean; chars?: boolean; top?: number };
+  const b = await req.json().catch(() => ({})) as { ping?: boolean; link?: boolean; chars?: boolean; top?: number; covers?: boolean };
   try {
     await token();
     if (b.ping) { const g = await q("games", `${GF} search "The Last of Us"; limit 1;`); return j({ ok: true, sample: g[0]?.name }); }
     const out: Record<string, unknown> = {};
+    if (b.covers) {
+      const ts = await (await fetch(`${SB}/rest/v1/topics?select=id,work&src_medium=eq.${encodeURIComponent("게임")}&id=like.aug*`, { headers: H })).json() as { id: string; work: Record<string, unknown> | null }[];
+      const need = ts.filter((t) => !(t.work && t.work.poster)).map((t) => ({ t, gid: Number(t.id.slice(3)) })).filter((x) => x.gid > 0);
+      const done: string[] = [];
+      if (need.length) {
+        const cs = await q("covers", `fields game,image_id; where game = (${need.map((x) => x.gid).join(",")}); limit 500;`) as { game: number; image_id: string }[];
+        for (const x of need) {
+          const c = cs.find((y) => y.game === x.gid); if (!c) continue;
+          const work = { ...(x.t.work || {}), poster: `https://images.igdb.com/igdb/image/upload/t_cover_big_2x/${c.image_id}.jpg`, poster_src: "IGDB" };
+          const r = await fetch(`${SB}/rest/v1/topics?id=eq.${encodeURIComponent(x.t.id)}`, { method: "PATCH", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ work }) });
+          if (r.ok) done.push(x.t.id);
+        }
+      }
+      out.covers = { need: need.length, done };
+    }
     if (b.link) {
       const works = await (await fetch(`${SB}/rest/v1/ip_work?grp=cs.{game_live}&select=key,title_en,year`, { headers: H })).json() as { key: string; title_en: string; year: number }[];
       const done = new Set((await (await fetch(`${SB}/rest/v1/game_link?select=work_key`, { headers: H })).json()).map((x: { work_key: string }) => x.work_key));

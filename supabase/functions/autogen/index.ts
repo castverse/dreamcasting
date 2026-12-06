@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
     const tl = (b.titles || []).map((t) => `"${String(t).replace(/["()]/g, "")}"`).join(",");
     const tk = tl ? (await get(`ip_work?select=key&or=${encodeURIComponent(`(title.in.(${tl}),title_en.in.(${tl}))`)}&order=pop.desc.nullslast&limit=50`) as { key: string }[]).map((x) => x.key) : null;
-    const keys = tk ? tk.filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1])) : [...new Set(b.remake ? [...ytv.keys()] : [...(b.bio ? [] : buzz.map((x) => x.key)), ...pop.map((x) => x.key)])].filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1]));
+    const keys = tk ? tk.filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1])) : [...new Set(b.remake ? [...ytv.keys()] : (b.jp ? [...pop.map((x) => x.key), ...buzz.map((x) => x.key)] : [...(b.bio ? [] : buzz.map((x) => x.key)), ...pop.map((x) => x.key)]))].filter((k) => !seenKey.has(k) && !seenId.has(k.split(":")[1]));
     const made: unknown[] = [], skip: string[] = [];
     for (let i = 0; i < keys.length && made.length < n; i += 40) {
       const part = keys.slice(i, i + 40);
@@ -96,6 +96,7 @@ Deno.serve(async (req) => {
         const kr = w.lang === "ko" && (w.countries || []).includes("KR"), us = w.lang === "en" && (w.countries || []).some((c) => c === "US" || c === "GB"), jp = w.lang === "ja" && (w.countries || []).includes("JP");
         if (b.bio) { const r = await bioDraft(w, b.dry); if (r.ok) { made.push(r.ok); seenTitle.add(w.title); } else skip.push(w.title + ": " + r.why); continue; }
         if (!kr && !us && !jp) { skip.push(w.title + ": 국가"); continue; }
+        if (b.jp && us) { skip.push(w.title + ": 일본 모드"); continue; }
         if (b.remake && (w.year || 9999) > 2016) { skip.push(w.title + ": 연도"); continue; }
         if ((w.genres || []).some((g) => NO_GENRE.test(g))) { skip.push(w.title + ": 장르"); continue; }
         const cast = await get(`ip_cast?select=name,character,ord,gender&key=eq.${encodeURIComponent(key)}&order=ord.asc&limit=20`) as C[];

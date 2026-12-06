@@ -498,3 +498,11 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .xk-ad .xk-o{min-height:104px;padding:14px 10px}
 .xk-ad .xk-o b{font-size:21px}
 .cr-ep{display:inline-block;margin-left:6px;font-size:11px;color:#A8A8A8;font-weight:700}
+/* 12/5 이야기 탭 연말 결산 카드: 피드 효과(.fd)를 끈 뒤 가로 줄 배치로 글자가 세로로 쪼개지던 문제. 세로 쌓기로 고정 */
+#hub>.hb-yr{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 20px 20px!important;margin-bottom:12px}
+#hub>.hb-yr>b{font:400 64px/0.95 Anton,sans-serif;letter-spacing:-.01em}
+#hub>.hb-yr>span{flex:none;width:100%;display:flex;flex-direction:column;gap:4px;min-width:0}
+#hub>.hb-yr>span b{font-size:22px;font-weight:900;word-break:keep-all}
+#hub>.hb-yr>span small{font-size:13px;opacity:1;color:rgba(10,10,10,.72);word-break:keep-all}
+#hub>.hb-yr>.yr-ins{width:100%;margin:6px 0 0;padding:12px 0 0;border-top:1px solid rgba(10,10,10,.18);list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;word-break:keep-all}
+#hub>.hb-yr>i{position:absolute;right:18px;bottom:16px;font-size:26px;font-style:normal}

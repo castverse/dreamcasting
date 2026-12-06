@@ -9148,7 +9148,7 @@ function voteBurst(x,y){if(window.matchMedia&&matchMedia('(prefers-reduced-motio
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
 (function(){const f=deckPick;deckPick=async function(rid,cid){voteBurst(UX2.x,UX2.y);return f.apply(this,arguments)}})();
 /* ---- 3) 결과: 원작 배우 vs 내 픽 ---- */
-(function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{cmpMount(box,t)}catch(e){}return r}})();
+(function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);/* 12/5: 원작 vs 내 픽 비교 손잡이는 숨김(전달 가치 재검토 중). 다시 켜려면 cmpMount(box,t) 호출을 되살림 */return r}})();
 function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.cmp'))return;const S=t.roles.map(hcRoleStat).filter(Boolean).filter(s=>s.r.orig&&s.mine&&s.mine.name);if(!S.length)return;
  const s=S[0],o=String(s.r.orig),m=s.mine.name,io=hcImg(o),im=hcImg(m);
  if(!io||!im){if(typeof loadNames==='function'&&!cmpMount.tried){cmpMount.tried=1;loadNames([o,m]).then(()=>{cmpMount.tried=0;cmpMount(box,t)}).catch(()=>{})}return}

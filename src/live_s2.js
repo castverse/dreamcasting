@@ -187,6 +187,10 @@ async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),
      xt+=`\n#드림캐스팅 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;
      if(canF&&matchMedia('(pointer:coarse)').matches){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:`${xt}\n${url}`});return}
      if(clip)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(Ctrl+V, ⌘V) 하면 이미지가 붙어요');window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_${kind}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt)+'&url='+encodeURIComponent(url))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
+    const mob=matchMedia('(pointer:coarse)').matches;
+    /* 12/5: PC의 시스템 공유 창(맥 공유 메뉴)에는 인스타그램, 카카오톡이 없음. PC는 이미지 저장+링크 복사 후 인스타그램 웹을 열거나 카카오톡 PC에 붙여넣기 안내 */
+    if(k==='ig'&&!mob){dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 글과 링크를 복사했어요. 인스타그램에서 + 를 눌러 올려 주세요');window.open(`${SB_URL}/functions/v1/go?p=instagram&k=share_${kind}&u=${encodeURIComponent('https://www.instagram.com/')}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
+    if(k==='kk'&&!mob){try{await navigator.clipboard.writeText(all)}catch(x){}toast('글과 링크를 복사했어요. 카카오톡 PC 대화창에 붙여넣기(⌘V) 하면 미리보기 카드가 붙어요');return}
     if(k==='ig'){if(canF){toast('공유 목록에서 인스타그램을 골라 주세요');await navigator.share({files:[f]})}else{dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 링크를 복사했어요. 인스타그램 스토리에 올려 주세요')}return}
     if(k==='kk'){if(navigator.share){toast('공유 목록에서 카카오톡을 골라 주세요');if(canF)await navigator.share({files:[f],text:all});else await navigator.share({text,url})}else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요')}return}
     if(canF)await navigator.share({files:[f],text:all});else if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 이미지는 저장해서 올려 주세요')}}catch(x){}return}

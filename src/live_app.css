@@ -972,3 +972,8 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 /* 12/1 QA: 수상 연도 줄바꿈 방지, 기본 링크 색 제거 */
 .cr-aw small{white-space:nowrap;flex:0 0 auto}
 .race a,.foot a{color:inherit}
+/* 12/6 결과 발표: 여러 개 넘겨 보기, 머리 사진은 위쪽(얼굴)을 살림 */
+.rres header{padding-top:110px;background-position:center,center 12%!important}
+.rres-pg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 16px 4px}
+.rres-pg button{flex:1;min-height:44px;border-radius:12px;border:1px solid #333;background:#141414;color:#F2F2F0;font-weight:800}
+.rres-pg button:disabled{opacity:.35}.rres-pg span{color:#F3EEE0;font-weight:800;font-size:13px;white-space:nowrap}

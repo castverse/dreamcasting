@@ -210,16 +210,19 @@ function roundBanner(){const rs=(RB.results||[]).filter(r=>Date.now()-new Date(r
  if(!rs.length){const c=RB.closing||[];return c.length?`<p class="rbn-line">오늘 자정 마감: ${c.map(x=>`<a href="#${esc(x.tid)}">${esc(x.title)}</a>`).join(', ')}</p>`:''}
  return `<section class="rbn" aria-label="결과 발표"><div class="rbn-h"><b>📣 결과 발표</b><small>7일 투표가 끝난 판이에요</small></div><div class="rbn-row">${rs.map(r=>{const mine=(r.roles||[]).filter(x=>x.mine),hit=mine.filter(x=>x.mine===x.win).length;
   return `<button class="rbn-c" data-act="rres" data-t="${esc(r.tid)}" data-s="${r.season}"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><small>${r.season>1?`시즌 ${r.season}`:'결과'}</small><b>${esc(r.title)}</b><span>${mine.length?(hit?`🎯 ${hit}/${mine.length} 적중${r.pts?`, +${r.pts}P`:''}`:`내 픽 ${mine.length}개, 적중 없음`):'결과 보기'}</span></button>`}).join('')}</div></section>`}
-function openResult(tid,season){try{const a=JSON.parse(localStorage.getItem('dcResSeen')||'[]');if(!a.includes(tid+':'+season)){a.push(tid+':'+season);localStorage.setItem('dcResSeen',JSON.stringify(a.slice(-60)))}}catch(e){}const r=(RB.results||[]).find(x=>x.tid===tid&&String(x.season)===String(season));if(!r)return;
+function openResult(tid,season){document.querySelectorAll('.rres-ov').forEach(o=>o.remove());try{const a=JSON.parse(localStorage.getItem('dcResSeen')||'[]');if(!a.includes(tid+':'+season)){a.push(tid+':'+season);localStorage.setItem('dcResSeen',JSON.stringify(a.slice(-60)))}}catch(e){}const r=(RB.results||[]).find(x=>x.tid===tid&&String(x.season)===String(season));if(!r)return;
  const mine=r.roles.filter(x=>x.mine),hit=mine.filter(x=>x.mine===x.win).length;
+ /* 12/6: 결과 발표가 여러 개면 이전, 다음으로 넘겨 봄(옆으로 밀어도 됨) */
+ const RL=(RB.results||[]).filter(x=>Date.now()-new Date(x.at)<2*864e5);if(!RL.includes(r))RL.unshift(r);const RI=RL.indexOf(r);
  const ov=document.createElement('div');ov.className='rres-ov';ov.innerHTML=`<div class="rres" role="dialog" aria-label="${esc(r.title)} 결과"><button class="x" data-act="rres-x" aria-label="닫기">×</button>
   <header${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><small>${r.season>1?`시즌 ${r.season} `:''}최종 결과, ${fmt(r.voters||0)}명 참여</small><h3>${esc(r.title)}</h3>
   ${mine.length?`<p class="sc"><b>${hit}</b><span>/ ${mine.length} 적중</span>${r.pts?`<em>+${r.pts}P</em>`:''}</p>`:''}</header>
   <ol>${r.roles.map(x=>{const pct=x.total?Math.round(x.v/x.total*100):0,ok=x.mine&&x.mine===x.win,u=x.win&&IMG['p:'+x.win];return `<li class="${ok?'ok':x.mine?'no':''}"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((x.win||'?')[0])}</span>
    <div><small>${esc(x.ch)}</small><b>${x.win?`<a href="#a/${encodeURIComponent(x.win)}">${dispHTML(x.win)}</a>`:'투표 없음'}</b><i style="--p:${pct}%"></i><span>${pct}%${x.mine?(ok?' 🎯 내 픽 적중':`, 내 픽 ${dispHTML(x.mine)}`):''}</span></div></li>`}).join('')}</ol>
   <p class="nx">언더독 보너스: 내가 골랐을 때 1위가 아니던 배우가 최종 1위면 +10P를 더 드려요. 이 작품은 이틀 뒤 새 시즌으로 다시 열려요.</p>
-  <a class="b buy" href="#${esc(tid)}" data-act="rres-x">작품 페이지에서 자세히</a></div>`;
- document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-act="rres-x"]'))ov.remove()})}
+  <a class="b buy" href="#${esc(tid)}" data-act="rres-x">작품 페이지에서 자세히</a>${RL.length>1?`<nav class="rres-pg"><button data-act="rres-go" data-i="${RI-1}"${RI>0?'':' disabled'} aria-label="이전 결과">‹ 이전</button><span>${RI+1} / ${RL.length}</span><button data-act="rres-go" data-i="${RI+1}"${RI<RL.length-1?'':' disabled'} aria-label="다음 결과">다음 결과 ›</button></nav>`:''}</div>`;
+ document.body.appendChild(ov);const go=i=>{const x=RL[i];if(x)openResult(x.tid,x.season)};ov.addEventListener('click',e=>{const g=e.target.closest('[data-act="rres-go"]');if(g){go(+g.dataset.i);return}if(e.target===ov||e.target.closest('[data-act="rres-x"]'))ov.remove()});
+ let sx=null;ov.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ov.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)go(RI+(dx<0?1:-1))},{passive:true})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rres"]');if(!b)return;openResult(b.dataset.t,b.dataset.s);try{track('round_result',{t:b.dataset.t})}catch(err){}});
 
 /* 작품을 다 고른 뒤: 같은 작품의 다른 판, 원작 배우나 내 픽이 후보인 배역으로 이어 주기 */

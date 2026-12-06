@@ -3,8 +3,9 @@
 // 배역: 원작 출연 순서대로 남녀 주연, 조연 최대 4개(이름 있는 배역만). 후보는 recommend 함수가 채움
 // POST { remake: true, n: 5 } : 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 작품으로 리메이크 초안(한국 작품은 리메이크 2.0, 해외 작품은 한국판)
 // POST { bio: true, n: 5 } : 실화 영화, 드라마(ip_work grp biopic)에서 실존 인물 배역만 골라 "실화 캐스팅"(cat bio) 초안. 배역명이 TMDB 인물로 확인될 때만 실존 인물로 봄
+// POST { jp: true, n: 5 } : 12/5 일본 작품 우선. 일본 드라마, 영화(애니 제외)는 한국판(jp2k), 한국 작품은 일본판(k2jp, 후보는 일본 배우)
 // 초안은 opens_at을 먼 미래로 두어 공개되지 않음. 운영자가 admin.html에서 승인하면 공개
-import { rr } from "./rr.ts";
+import { jr, rr } from "./rr.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TK = (Deno.env.get("TMDB_TOKEN") || "").trim();
 async function tmdb(path: string, q: Record<string, string> = {}) {
   const u = new URL("https://api.themoviedb.org/3/" + path); for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v);
@@ -68,7 +69,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean; titles?: string[]; src?: string };
+  const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean; jp?: boolean; titles?: string[]; src?: string };
   const n = Math.min(10, Math.max(1, Number(b.n) || 5));
   try {
     // 이미 있는 판(초안, 반려 포함)은 건너뜀
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
     // 후보 작품: 화제 점수 순(buzz_cards), 그다음 해외 인기작 인기순
     const buzz = await (await fetch(`${SB}/rest/v1/rpc/buzz_cards`, { method: "POST", headers: H, body: JSON.stringify({ n: 30 }) })).json() as { key: string; kr: number | null; gl: number | null; tt: number | null }[];
     const sig = new Map(buzz.map((x) => [x.key, { kr: x.kr, gl: x.gl, tt: x.tt }]));
-    const pop = await get(b.bio ? "ip_work?select=key&grp=cs.{biopic}&order=pop.desc.nullslast&limit=300" : "ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film}&order=pop.desc.nullslast&limit=200") as { key: string }[];
+    const pop = await get(b.bio ? "ip_work?select=key&grp=cs.{biopic}&order=pop.desc.nullslast&limit=300" : (b.jp ? "ip_work?select=key&grp=ov.{jp_tv,jp_film}&order=pop.desc.nullslast&limit=200" : "ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film,jp_tv,jp_film}&order=pop.desc.nullslast&limit=200")) as { key: string }[];
     // remake: 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 순(yt_signal). 한국 작품은 리메이크 2.0(k2), 해외 작품은 한국판(us2k)
     const ytv = new Map<string, number>(b.remake ? (await get("yt_signal?select=key,views30&views30=gt.50000&order=views30.desc&limit=150") as { key: string; views30: number }[]).map((x) => [x.key, x.views30]) : []);
     // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
@@ -92,9 +93,9 @@ Deno.serve(async (req) => {
       for (const key of part) {
         if (made.length >= n) break;
         const w = byKey.get(key); if (!w || seenTitle.has(w.title)) continue;
-        const kr = w.lang === "ko" && (w.countries || []).includes("KR"), us = w.lang === "en" && (w.countries || []).some((c) => c === "US" || c === "GB");
+        const kr = w.lang === "ko" && (w.countries || []).includes("KR"), us = w.lang === "en" && (w.countries || []).some((c) => c === "US" || c === "GB"), jp = w.lang === "ja" && (w.countries || []).includes("JP");
         if (b.bio) { const r = await bioDraft(w, b.dry); if (r.ok) { made.push(r.ok); seenTitle.add(w.title); } else skip.push(w.title + ": " + r.why); continue; }
-        if (!kr && !us) { skip.push(w.title + ": 국가"); continue; }
+        if (!kr && !us && !jp) { skip.push(w.title + ": 국가"); continue; }
         if (b.remake && (w.year || 9999) > 2016) { skip.push(w.title + ": 연도"); continue; }
         if ((w.genres || []).some((g) => NO_GENRE.test(g))) { skip.push(w.title + ": 장르"); continue; }
         const cast = await get(`ip_cast?select=name,character,ord,gender&key=eq.${encodeURIComponent(key)}&order=ord.asc&limit=20`) as C[];
@@ -102,8 +103,8 @@ Deno.serve(async (req) => {
         const want = [["male_lead", 2], ["female_lead", 1], ["male_sub", 2], ["female_sub", 1]] as const;
         const used = new Set<string>();
         for (const [slot, g] of want) {
-          // 한국 작품은 로마자 배역명을 한글로 바꿀 수 있는 이름 있는 배역만 씀
-          const nm = (x: C) => { const ch = x.character.split("/")[0].replace(/\s*\(.*?\)\s*/g, "").trim(); if (!kr) return ch.slice(0, 40); if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); const ws = ch.split(/\s+/); return rr(ch) || rr(ws.slice(-3).join(" ")) || rr(ws.slice(-2).join(" ")); };
+          // 한국 작품은 로마자 배역명을 한글로 바꿀 수 있는 이름 있는 배역만 씀. 일본 작품은 로마자를 외래어 표기법 한글로(jr)
+          const nm = (x: C) => { const ch = x.character.split("/")[0].replace(/\s*\(.*?\)\s*/g, "").trim(); if (jp) { if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); return jr(ch); } if (!kr) return ch.slice(0, 40); if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); const ws = ch.split(/\s+/); return rr(ch) || rr(ws.slice(-3).join(" ")) || rr(ws.slice(-2).join(" ")); };
           const c = cast.find((x) => x.gender === g && x.character && !NO_CH.test(x.character) && !used.has(x.name) && x.ord <= (slot.endsWith("lead") ? 4 : 12) && nm(x) && !roles.some((r) => r.ch === nm(x)));
           if (c) { used.add(c.name); roles.push({ ch: nm(c)!, orig: c.name, slot, gender: g }); }
         }
@@ -111,8 +112,8 @@ Deno.serve(async (req) => {
         const [m, id] = key.split(":");
         const medium = m === "tv" ? "드라마" : "영화";
         const tid = "au" + m[0] + id;
-        const cat = kr ? (b.remake ? "k2" : "k2us") : "us2k";
-        const ctry = kr ? "한국" : CTRY[(w.countries || []).find((c) => c === "US" || c === "GB") || "US"];
+        const cat = kr ? (b.remake ? "k2" : b.jp ? "k2jp" : "k2us") : jp ? "jp2k" : "us2k";
+        const ctry = kr ? "한국" : jp ? "일본" : CTRY[(w.countries || []).find((c) => c === "US" || c === "GB") || "US"];
         const topic = {
           id: tid, cat, title: w.title, info: `${w.year}년 ${ctry} ${medium}`, fact: "", user_made: false,
           tags: (w.genres || []).slice(0, 3), src_medium: medium, dst_medium: medium,

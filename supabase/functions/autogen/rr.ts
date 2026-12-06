@@ -34,3 +34,35 @@ export function rr(name: string): string | null {
   if (given.length < 1 || given.length > 3) return null;
   return sur + given;
 }
+
+// 12/5: 일본어 로마자(헵번식) 이름을 한글(외래어 표기법)로. 예: Hideki Noguchi -> 히데키 노구치. 읽히지 않으면 null
+const JV: Record<string, string> = { a: "ㅏ", i: "ㅣ", u: "ㅜ", e: "ㅔ", o: "ㅗ" };
+const JC: [string, string, string][] = [ // 로마자 자음, 낱말 첫소리, 가운데 소리
+  ["ky", "ㄱ", "ㅋ"], ["gy", "ㄱ", "ㄱ"], ["sh", "ㅅ", "ㅅ"], ["ch", "ㅈ", "ㅊ"], ["ts", "ㅆ", "ㅆ"], ["ny", "ㄴ", "ㄴ"], ["hy", "ㅎ", "ㅎ"], ["my", "ㅁ", "ㅁ"], ["ry", "ㄹ", "ㄹ"], ["by", "ㅂ", "ㅂ"], ["py", "ㅍ", "ㅍ"], ["j", "ㅈ", "ㅈ"],
+  ["k", "ㄱ", "ㅋ"], ["g", "ㄱ", "ㄱ"], ["s", "ㅅ", "ㅅ"], ["z", "ㅈ", "ㅈ"], ["t", "ㄷ", "ㅌ"], ["d", "ㄷ", "ㄷ"], ["n", "ㄴ", "ㄴ"], ["h", "ㅎ", "ㅎ"], ["f", "ㅎ", "ㅎ"], ["b", "ㅂ", "ㅂ"], ["p", "ㅍ", "ㅍ"], ["m", "ㅁ", "ㅁ"], ["y", "", ""], ["r", "ㄹ", "ㄹ"], ["w", "", ""], ["", "ㅇ", "ㅇ"]];
+const L = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", V = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const jamo = (l: string, v: string, t = 0) => String.fromCharCode(0xac00 + (L.indexOf(l) * 21 + V.indexOf(v)) * 28 + t);
+function jword(w0: string): string | null {
+  const w = w0.toLowerCase().replace(/[āâ]/g, "a").replace(/[ūû]/g, "u").replace(/[ōô]/g, "o").replace(/oh(?=[^aeiou]|$)/g, "o").replace(/ou(?=[^aeiou]|$)/g, "o").replace(/uu/g, "u").replace(/oo/g, "o");
+  let out = "", i = 0;
+  while (i < w.length) {
+    const c = w[i];
+    if (c === "n" && (i === w.length - 1 || !/[aeiouy]/.test(w[i + 1]))) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 4); i++; if (w[i] === "'") i++; continue; }
+    if (i + 1 < w.length && c === w[i + 1] && !/[aeioun]/.test(c)) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 19); i++; continue; }
+    const m = JC.find(([r]) => w.startsWith(r, i) && /[aeiou]/.test(w[i + r.length] || "")); if (!m) return null;
+    const [r, ini, mid] = m; let l = out ? mid : ini; const vv = w[i + r.length]; let v = JV[vv];
+    const yg = r.endsWith("y") && r.length === 2 || r === "y";
+    if (yg || r === "sh") v = vv === "a" ? "ㅑ" : vv === "u" ? "ㅠ" : vv === "o" ? "ㅛ" : v; // 샤 슈 쇼, 갸 큐 료
+    if (r === "ts") v = "ㅡ";
+    if (r === "w") { l = "ㅇ"; v = vv === "a" ? "ㅘ" : vv === "o" ? "ㅗ" : v; }
+    if (r === "y") l = "ㅇ";
+    if (r === "f" && vv === "u") v = "ㅜ";
+    if (!l) l = "ㅇ";
+    out += jamo(l, v); i += r.length + 1;
+  }
+  return out || null;
+}
+export function jr(name: string): string | null {
+  const ws = name.trim().split(/\s+/).filter(Boolean); if (!ws.length || ws.length > 3 || ws.some((x) => /[^a-zA-Zāâūûōô'-]/.test(x))) return null;
+  const hs = ws.map((x) => jword(x.replace(/-/g, ""))); return hs.every(Boolean) ? hs.join(" ") : null;
+}

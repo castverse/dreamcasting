@@ -1,5 +1,5 @@
 /* ================= 온보딩: 한 화면 훅, 취향 3개 고르기, 체험 3표 후 로그인 ================= */
-const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉']];
+const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉'],['jp2k','일드 한국판','🗾'],['k2jp','일본판','🎌']];
 function onbGet(){try{return JSON.parse(localStorage.getItem(ONB_K)||'null')}catch(e){return null}}
 function onbSet(o){try{localStorage.setItem(ONB_K,JSON.stringify(o))}catch(e){}}
 /* 비로그인일 때 고른 배우와 분류로 덱 순서를 다시 매김(로그인 뒤에는 서버 취향이 순서를 정함) */

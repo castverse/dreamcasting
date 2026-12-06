@@ -253,7 +253,7 @@ function propRows(list){const box=$('#pRoles');if(!box)return;const row=r=>`<div
 let PCAT_LAST=null;
 const PRESET={game:[{ch:'장르',kind:'option'},{ch:'개발사',kind:'option'},{ch:'플랫폼',kind:'option'},{ch:'주인공 목소리',kind:'actor'}],
  '애니메이션':[{ch:'제작 스튜디오',kind:'option'},{ch:'그림체',kind:'option'},{ch:'주인공 성우',kind:'actor'}],'웹툰':[{ch:'연재 플랫폼',kind:'option'},{ch:'작가',kind:'option'},{ch:'장르',kind:'option'}]};
-const MED_DEF={wn:['웹소설','드라마'],k2:['드라마','드라마'],us2k:['드라마','드라마'],k2us:['드라마','드라마'],k2cn:['드라마','드라마'],k2tw:['드라마','드라마'],k2hk:['드라마','드라마'],ip2live:['웹툰','드라마'],live2x:['드라마','게임']};
+const MED_DEF={wn:['웹소설','드라마'],k2:['드라마','드라마'],us2k:['드라마','드라마'],k2us:['드라마','드라마'],k2cn:['드라마','드라마'],k2tw:['드라마','드라마'],k2hk:['드라마','드라마'],k2jp:['드라마','드라마'],jp2k:['드라마','드라마'],ip2live:['웹툰','드라마'],live2x:['드라마','게임']};
 function propMode(){const c=$('#pCat').value;if(PCAT_LAST!==c){PCAT_LAST=c;const d=MED_DEF[c]||['드라마','드라마'];$('#pSrc').value=d[0];$('#pDst').value=d[1]}
  $('#pHint').textContent=c==='live2x'?'드라마나 영화 제목을 넣고, 게임이면 장르, 개발사, 플랫폼처럼 고를 항목을 배역 대신 적어요. 연극, 뮤지컬로 옮기는 것도 원작 매체와 만들 매체에서 고를 수 있어요':c==='ip2live'?'웹툰, 소설, 만화, 게임 원작의 주요 인물을 배역으로 적어요':'리메이크 분류는 작품명을 넣으면 원작 배역과 배우를 자동으로 채워요';
  if(['게임','애니메이션','웹툰'].includes($('#pDst').value)&&![...document.querySelectorAll('#pRoles .pc')].some(x=>x.value.trim())){const d=$('#pDst').value;propRows(PRESET[d==='게임'?'game':d]||[])}}

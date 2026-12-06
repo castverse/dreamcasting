@@ -2,7 +2,7 @@
 // action:
 //  kr     : TMDB 인기 한국 드라마, 영화(페이지 범위) 주요 출연진 12명씩 → cast_pool(region kr)
 //  intl   : (사용 안 함, 영문 이름이 한글로 들어가는 문제) 해외 배우는 actors 함수의 intl을 씀
-//  sinic  : 중화권 드라마, 영화 출연진 {country:CN|TW|HK, region:cn|tw|hk}
+//  sinic  : 중화권과 일본 드라마, 영화 출연진 {country:CN|TW|HK|JP, region:cn|tw|hk|jp} (일본은 애니메이션 제외)
 //  names  : 한국어 이름, 생일, 대표작이 비어 있는 행을 TMDB 상세로 채움(한 번에 limit명)
 //  wd     : 위키데이터에서 한국 국적 개그맨, 가수, 아이돌, 뮤지컬과 연극 배우, 유튜버, 인플루언서 → cast_pool(kind별)
 // 호출 예: {action:"kr", from:1, to:5}
@@ -72,7 +72,7 @@ async function sinic(country: string, region: string, from: number, to: number) 
   const seen = new Map<number, Row>();
   for (const kind of ["tv", "movie"]) {
     for (let page = from; page <= to; page++) {
-      const d = await tm(`/discover/${kind}`, { with_origin_country: country, sort_by: "popularity.desc", "vote_count.gte": "20", page: String(page), language: "ko-KR" });
+      const d = await tm(`/discover/${kind}`, { with_origin_country: country, sort_by: "popularity.desc", "vote_count.gte": "20", page: String(page), language: "ko-KR", ...(country === "JP" ? { without_genres: "16" } : {}) }); // 일본은 애니(성우) 제외
       for (const w of d?.results || []) {
         const c = await tm(`/${kind}/${w.id}/${kind === "tv" ? "aggregate_credits" : "credits"}`, { language: "ko-KR" });
         for (const p of (c?.cast || []).slice(0, 10)) {

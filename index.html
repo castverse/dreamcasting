@@ -4182,7 +4182,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const STAGES=[['dream','가상 캐스팅'],['rumor','실사화 발표'],['cast','캐스팅 확정'],['airing','공개 중']];
 const SNAME=Object.fromEntries(STAGES);
-const CATS=[{id:'wn',name:'소설 실사화',sub:'소설, 웹소설 원작의 가상 캐스팅에서 공개 후 평가까지',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 한국 드라마를 지금 다시 만든다면',col:'#FF4F7B'},{id:'us2k',name:'한국판 리메이크',sub:'미드와 할리우드 영화를 한국에서',col:'#E6C77A'},{id:'k2us',name:'할리우드판',sub:'한국 드라마를 할리우드에서',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'한국 드라마를 중국에서',col:'#A8A8A8'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
+const CATS=[{id:'wn',name:'소설 실사화',sub:'소설, 웹소설 원작의 가상 캐스팅에서 공개 후 평가까지',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 한국 드라마를 지금 다시 만든다면',col:'#FF4F7B'},{id:'us2k',name:'한국판 리메이크',sub:'미드와 할리우드 영화를 한국에서',col:'#E6C77A'},{id:'k2us',name:'할리우드판',sub:'한국 드라마를 할리우드에서',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'한국 드라마를 중국에서',col:'#A8A8A8'},{id:'jp2k',name:'일드 한국판',sub:'일본 드라마와 영화를 한국에서',col:'#D9D9D9'},{id:'k2jp',name:'일본판',sub:'한국 드라마를 일본에서',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
 const isOpt=r=>r&&r.kind==='option';
 const GRADES=[[0,'관객'],[300,'캐스팅 덕후'],[1000,'캐스팅 평론가'],[3000,'캐스팅 디렉터'],[8000,'전설의 안목']];
 const PERKS=['투표, VS 한판, 토론, 캐스팅 시트, 후보 추가 하루 10명','새 작품 판 제안, 댓글 등급 배지, 후보 추가 하루 15명','내 한 표가 두 표로 집계돼요, 후보 추가 하루 20명','배역마다 디렉터스 픽, 포스터에 캐스팅 디렉터 크레딧, 후보 추가 하루 30명','적중한 배역에 명예 캐스팅 디렉터 크레딧, 후보 추가 하루 50명'];
@@ -4286,7 +4286,7 @@ function rolePie(r,cs,tot,mv){const ord=[...cs].sort((a,b)=>b.votes-a.votes),top
  const lead=top[0];return `<div class="rpie"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(r.ch)} 역 득표율"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="18"/>${arcs}<text x="60" y="57" text-anchor="middle" font-size="9" fill="var(--mute)">1위</text><text x="60" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${Math.round(lead.votes/tot*100)}%</text></svg>
  <ul>${segs.map(s=>`<li class="${s.mine?'mine':''}"><i style="background:${s.col}"></i><span>${esc(s.n)}${s.mine?' <em>내 픽</em>':''}</span><b>${Math.round(s.v/tot*100)}%</b></li>`).join('')}<li class="tot">총 ${fmt(tot)}표</li></ul></div>`}
 /* 리메이크, 실사화 버전 이름: VS 한판 질문에 어느 판 캐스팅인지 붙임 */
-function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2us:'할리우드판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
+function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2jp:'일본판',jp2k:'한국판',k2us:'할리우드판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
 /* VS 한판 토너먼트: 이긴 배우가 남고 새 도전자와 붙음. 한 배역이 끝나면 다른 작품의 배역으로 */
 let DUEL_SKIP=(()=>{try{return JSON.parse(localStorage.getItem('duelDone')||'[]')}catch(e){return[]}})();
 function duelSaveSkip(){DUEL_SKIP=DUEL_SKIP.slice(-60);try{localStorage.setItem('duelDone',JSON.stringify(DUEL_SKIP))}catch(e){}}
@@ -4727,7 +4727,7 @@ function propRows(list){const box=$('#pRoles');if(!box)return;const row=r=>`<div
 let PCAT_LAST=null;
 const PRESET={game:[{ch:'장르',kind:'option'},{ch:'개발사',kind:'option'},{ch:'플랫폼',kind:'option'},{ch:'주인공 목소리',kind:'actor'}],
  '애니메이션':[{ch:'제작 스튜디오',kind:'option'},{ch:'그림체',kind:'option'},{ch:'주인공 성우',kind:'actor'}],'웹툰':[{ch:'연재 플랫폼',kind:'option'},{ch:'작가',kind:'option'},{ch:'장르',kind:'option'}]};
-const MED_DEF={wn:['웹소설','드라마'],k2:['드라마','드라마'],us2k:['드라마','드라마'],k2us:['드라마','드라마'],k2cn:['드라마','드라마'],k2tw:['드라마','드라마'],k2hk:['드라마','드라마'],ip2live:['웹툰','드라마'],live2x:['드라마','게임']};
+const MED_DEF={wn:['웹소설','드라마'],k2:['드라마','드라마'],us2k:['드라마','드라마'],k2us:['드라마','드라마'],k2cn:['드라마','드라마'],k2tw:['드라마','드라마'],k2hk:['드라마','드라마'],k2jp:['드라마','드라마'],jp2k:['드라마','드라마'],ip2live:['웹툰','드라마'],live2x:['드라마','게임']};
 function propMode(){const c=$('#pCat').value;if(PCAT_LAST!==c){PCAT_LAST=c;const d=MED_DEF[c]||['드라마','드라마'];$('#pSrc').value=d[0];$('#pDst').value=d[1]}
  $('#pHint').textContent=c==='live2x'?'드라마나 영화 제목을 넣고, 게임이면 장르, 개발사, 플랫폼처럼 고를 항목을 배역 대신 적어요. 연극, 뮤지컬로 옮기는 것도 원작 매체와 만들 매체에서 고를 수 있어요':c==='ip2live'?'웹툰, 소설, 만화, 게임 원작의 주요 인물을 배역으로 적어요':'리메이크 분류는 작품명을 넣으면 원작 배역과 배우를 자동으로 채워요';
  if(['게임','애니메이션','웹툰'].includes($('#pDst').value)&&![...document.querySelectorAll('#pRoles .pc')].some(x=>x.value.trim())){const d=$('#pDst').value;propRows(PRESET[d==='게임'?'game':d]||[])}}
@@ -5403,13 +5403,49 @@ addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(ne
   if(want!=null&&hnorm(location.hash)===want){e.stopImmediatePropagation();try{renderTabbar()}catch(x){}}}},true);
 function workFw(d){const ws=(PAGE&&PAGE.works)||[];if(d.i!=null&&ws[d.i])return {fw:ws[d.i],i:d.i};const i=ws.findIndex(w=>+w.id===+d.id&&((w.type==='영화')===(d.media==='movie')));return i>=0?{fw:ws[i],i}:{fw:null,i:null}}
 /* 작품 정보 본문: 작품 팝업과 작품 탭 정보 칸이 같이 씀 */
+/* 12/5 일본어 로마자 이름 한글 표기(autogen/rr.ts jr와 같은 규칙) */
+// 12/5: 일본어 로마자(헵번식) 이름을 한글(외래어 표기법)로. 예: Hideki Noguchi -> 히데키 노구치. 읽히지 않으면 null
+const JRV = { a: "ㅏ", i: "ㅣ", u: "ㅜ", e: "ㅔ", o: "ㅗ" };
+const JRC = [ // 로마자 자음, 낱말 첫소리, 가운데 소리
+  ["ky", "ㄱ", "ㅋ"], ["gy", "ㄱ", "ㄱ"], ["sh", "ㅅ", "ㅅ"], ["ch", "ㅈ", "ㅊ"], ["ts", "ㅆ", "ㅆ"], ["ny", "ㄴ", "ㄴ"], ["hy", "ㅎ", "ㅎ"], ["my", "ㅁ", "ㅁ"], ["ry", "ㄹ", "ㄹ"], ["by", "ㅂ", "ㅂ"], ["py", "ㅍ", "ㅍ"], ["j", "ㅈ", "ㅈ"],
+  ["k", "ㄱ", "ㅋ"], ["g", "ㄱ", "ㄱ"], ["s", "ㅅ", "ㅅ"], ["z", "ㅈ", "ㅈ"], ["t", "ㄷ", "ㅌ"], ["d", "ㄷ", "ㄷ"], ["n", "ㄴ", "ㄴ"], ["h", "ㅎ", "ㅎ"], ["f", "ㅎ", "ㅎ"], ["b", "ㅂ", "ㅂ"], ["p", "ㅍ", "ㅍ"], ["m", "ㅁ", "ㅁ"], ["y", "", ""], ["r", "ㄹ", "ㄹ"], ["w", "", ""], ["", "ㅇ", "ㅇ"]];
+const JRL = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JRVV = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const jrJamo = (l, v, t = 0) => String.fromCharCode(0xac00 + (JRL.indexOf(l) * 21 + JRVV.indexOf(v)) * 28 + t);
+function jrWord(w0) {
+  const w = w0.toLowerCase().replace(/[āâ]/g, "a").replace(/[ūû]/g, "u").replace(/[ōô]/g, "o").replace(/oh(?=[^aeiou]|$)/g, "o").replace(/ou(?=[^aeiou]|$)/g, "o").replace(/uu/g, "u").replace(/oo/g, "o");
+  let out = "", i = 0;
+  while (i < w.length) {
+    const c = w[i];
+    if (c === "n" && (i === w.length - 1 || !/[aeiouy]/.test(w[i + 1]))) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 4); i++; if (w[i] === "'") i++; continue; }
+    if (i + 1 < w.length && c === w[i + 1] && !/[aeioun]/.test(c)) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 19); i++; continue; }
+    const m = JRC.find(([r]) => w.startsWith(r, i) && /[aeiou]/.test(w[i + r.length] || "")); if (!m) return null;
+    const [r, ini, mid] = m; let l = out ? mid : ini; const vv = w[i + r.length]; let v = JRV[vv];
+    const yg = r.endsWith("y") && r.length === 2 || r === "y";
+    if (yg || r === "sh") v = vv === "a" ? "ㅑ" : vv === "u" ? "ㅠ" : vv === "o" ? "ㅛ" : v; // 샤 슈 쇼, 갸 큐 료
+    if (r === "ts") v = "ㅡ";
+    if (r === "w") { l = "ㅇ"; v = vv === "a" ? "ㅘ" : vv === "o" ? "ㅗ" : v; }
+    if (r === "y") l = "ㅇ";
+    if (r === "f" && vv === "u") v = "ㅜ";
+    if (!l) l = "ㅇ";
+    out += jrJamo(l, v); i += r.length + 1;
+  }
+  return out || null;
+}
+function jrName(name) {
+  const ws = name.trim().split(/\s+/).filter(Boolean); if (!ws.length || ws.length > 3 || ws.some(x=> /[^a-zA-Zāâūûōô'-]/.test(x))) return null;
+  const hs = ws.map(x=> jrWord(x.replace(/-/g, ""))); return hs.every(Boolean) ? hs.join(" ") : null;
+}
+
 /* 12/3 배역 이름 표기: 원작 언어 이름을 먼저, 다른 언어를 괄호에. 한국 작품은 "도민준 (Do Min-joon)", 영어 작품은 "Rachel Green (레이철)".
    한국어 배역 이름은 TMDB에 없을 때가 많아 지금 판의 배역(원작 배우가 같은 배역)에서 가져옴 */
 function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org=String(d.original||d.title||''),norm=x=>String(x||'').replace(/\s*\(.*\)$/,'').replace(/\s+/g,'').toLowerCase();
  const rs=(typeof D!=='undefined'&&D&&D.roles)||[],m=rs.find(r=>r.orig&&(norm(r.orig)===norm(c.name)||(typeof dispName==='function'&&norm(dispName(r.orig))===norm(c.name))));
  const kr=HG.test(tm)?tm:(m?String(m.ch||'').replace(/\s*\(.*\)$/,'').trim():'');
  if(HG.test(org)){if(!kr)return tm;const en=HG.test(tm)?'':tm;return en&&en!==kr?`${kr} (${en})`:kr}
- if(/^[\x00-\x7F\s]+$/.test(org)&&tm&&!HG.test(tm)){return kr&&kr!==tm?`${tm} (${kr})`:tm}
+ /* 한국 작품이 아니면 원작 쪽 이름(TMDB)을 먼저, 한국어 발음을 괄호에. 일본 작품은 판 배역이 없으면 로마자를 외래어 표기법으로 읽음 */
+ const JP=/[\u3040-\u30ff]/.test(org);
+ const k2=kr||(JP&&tm&&!HG.test(tm)?(jrName(tm)||''):'');
+ if(tm&&!HG.test(tm))return k2&&k2!==tm?`${tm} (${k2})`:tm;
  return tm||kr}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'할리우드판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'할리우드판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'할리우드판'};
@@ -5852,7 +5888,7 @@ async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canv
  const t=`내가 본 ${d.name}${d.title?`, "${d.title}"`:''}. 너의 덕심 배합은?`;return {text:code?`${t} 초대 코드 ${code}`:t,url}}})();
 
 /* ================= 온보딩: 한 화면 훅, 취향 3개 고르기, 체험 3표 후 로그인 ================= */
-const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉']];
+const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉'],['jp2k','일드 한국판','🗾'],['k2jp','일본판','🎌']];
 function onbGet(){try{return JSON.parse(localStorage.getItem(ONB_K)||'null')}catch(e){return null}}
 function onbSet(o){try{localStorage.setItem(ONB_K,JSON.stringify(o))}catch(e){}}
 /* 비로그인일 때 고른 배우와 분류로 덱 순서를 다시 매김(로그인 뒤에는 서버 취향이 순서를 정함) */

@@ -51,13 +51,49 @@ addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(ne
   if(want!=null&&hnorm(location.hash)===want){e.stopImmediatePropagation();try{renderTabbar()}catch(x){}}}},true);
 function workFw(d){const ws=(PAGE&&PAGE.works)||[];if(d.i!=null&&ws[d.i])return {fw:ws[d.i],i:d.i};const i=ws.findIndex(w=>+w.id===+d.id&&((w.type==='영화')===(d.media==='movie')));return i>=0?{fw:ws[i],i}:{fw:null,i:null}}
 /* 작품 정보 본문: 작품 팝업과 작품 탭 정보 칸이 같이 씀 */
+/* 12/5 일본어 로마자 이름 한글 표기(autogen/rr.ts jr와 같은 규칙) */
+// 12/5: 일본어 로마자(헵번식) 이름을 한글(외래어 표기법)로. 예: Hideki Noguchi -> 히데키 노구치. 읽히지 않으면 null
+const JRV = { a: "ㅏ", i: "ㅣ", u: "ㅜ", e: "ㅔ", o: "ㅗ" };
+const JRC = [ // 로마자 자음, 낱말 첫소리, 가운데 소리
+  ["ky", "ㄱ", "ㅋ"], ["gy", "ㄱ", "ㄱ"], ["sh", "ㅅ", "ㅅ"], ["ch", "ㅈ", "ㅊ"], ["ts", "ㅆ", "ㅆ"], ["ny", "ㄴ", "ㄴ"], ["hy", "ㅎ", "ㅎ"], ["my", "ㅁ", "ㅁ"], ["ry", "ㄹ", "ㄹ"], ["by", "ㅂ", "ㅂ"], ["py", "ㅍ", "ㅍ"], ["j", "ㅈ", "ㅈ"],
+  ["k", "ㄱ", "ㅋ"], ["g", "ㄱ", "ㄱ"], ["s", "ㅅ", "ㅅ"], ["z", "ㅈ", "ㅈ"], ["t", "ㄷ", "ㅌ"], ["d", "ㄷ", "ㄷ"], ["n", "ㄴ", "ㄴ"], ["h", "ㅎ", "ㅎ"], ["f", "ㅎ", "ㅎ"], ["b", "ㅂ", "ㅂ"], ["p", "ㅍ", "ㅍ"], ["m", "ㅁ", "ㅁ"], ["y", "", ""], ["r", "ㄹ", "ㄹ"], ["w", "", ""], ["", "ㅇ", "ㅇ"]];
+const JRL = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JRVV = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const jrJamo = (l, v, t = 0) => String.fromCharCode(0xac00 + (JRL.indexOf(l) * 21 + JRVV.indexOf(v)) * 28 + t);
+function jrWord(w0) {
+  const w = w0.toLowerCase().replace(/[āâ]/g, "a").replace(/[ūû]/g, "u").replace(/[ōô]/g, "o").replace(/oh(?=[^aeiou]|$)/g, "o").replace(/ou(?=[^aeiou]|$)/g, "o").replace(/uu/g, "u").replace(/oo/g, "o");
+  let out = "", i = 0;
+  while (i < w.length) {
+    const c = w[i];
+    if (c === "n" && (i === w.length - 1 || !/[aeiouy]/.test(w[i + 1]))) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 4); i++; if (w[i] === "'") i++; continue; }
+    if (i + 1 < w.length && c === w[i + 1] && !/[aeioun]/.test(c)) { if (!out) return null; const k = out.charCodeAt(out.length - 1) - 0xac00; out = out.slice(0, -1) + String.fromCharCode(0xac00 + k - (k % 28) + 19); i++; continue; }
+    const m = JRC.find(([r]) => w.startsWith(r, i) && /[aeiou]/.test(w[i + r.length] || "")); if (!m) return null;
+    const [r, ini, mid] = m; let l = out ? mid : ini; const vv = w[i + r.length]; let v = JRV[vv];
+    const yg = r.endsWith("y") && r.length === 2 || r === "y";
+    if (yg || r === "sh") v = vv === "a" ? "ㅑ" : vv === "u" ? "ㅠ" : vv === "o" ? "ㅛ" : v; // 샤 슈 쇼, 갸 큐 료
+    if (r === "ts") v = "ㅡ";
+    if (r === "w") { l = "ㅇ"; v = vv === "a" ? "ㅘ" : vv === "o" ? "ㅗ" : v; }
+    if (r === "y") l = "ㅇ";
+    if (r === "f" && vv === "u") v = "ㅜ";
+    if (!l) l = "ㅇ";
+    out += jrJamo(l, v); i += r.length + 1;
+  }
+  return out || null;
+}
+function jrName(name) {
+  const ws = name.trim().split(/\s+/).filter(Boolean); if (!ws.length || ws.length > 3 || ws.some(x=> /[^a-zA-Zāâūûōô'-]/.test(x))) return null;
+  const hs = ws.map(x=> jrWord(x.replace(/-/g, ""))); return hs.every(Boolean) ? hs.join(" ") : null;
+}
+
 /* 12/3 배역 이름 표기: 원작 언어 이름을 먼저, 다른 언어를 괄호에. 한국 작품은 "도민준 (Do Min-joon)", 영어 작품은 "Rachel Green (레이철)".
    한국어 배역 이름은 TMDB에 없을 때가 많아 지금 판의 배역(원작 배우가 같은 배역)에서 가져옴 */
 function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org=String(d.original||d.title||''),norm=x=>String(x||'').replace(/\s*\(.*\)$/,'').replace(/\s+/g,'').toLowerCase();
  const rs=(typeof D!=='undefined'&&D&&D.roles)||[],m=rs.find(r=>r.orig&&(norm(r.orig)===norm(c.name)||(typeof dispName==='function'&&norm(dispName(r.orig))===norm(c.name))));
  const kr=HG.test(tm)?tm:(m?String(m.ch||'').replace(/\s*\(.*\)$/,'').trim():'');
  if(HG.test(org)){if(!kr)return tm;const en=HG.test(tm)?'':tm;return en&&en!==kr?`${kr} (${en})`:kr}
- if(/^[\x00-\x7F\s]+$/.test(org)&&tm&&!HG.test(tm)){return kr&&kr!==tm?`${tm} (${kr})`:tm}
+ /* 한국 작품이 아니면 원작 쪽 이름(TMDB)을 먼저, 한국어 발음을 괄호에. 일본 작품은 판 배역이 없으면 로마자를 외래어 표기법으로 읽음 */
+ const JP=/[\u3040-\u30ff]/.test(org);
+ const k2=kr||(JP&&tm&&!HG.test(tm)?(jrName(tm)||''):'');
+ if(tm&&!HG.test(tm))return k2&&k2!==tm?`${tm} (${k2})`:tm;
  return tm||kr}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'할리우드판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'할리우드판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'할리우드판'};

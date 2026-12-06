@@ -4080,6 +4080,12 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 #hub>.hb-yr>span small{font-size:13px;opacity:1;color:rgba(10,10,10,.72);word-break:keep-all}
 #hub>.hb-yr>.yr-ins{width:100%;margin:6px 0 0;padding:12px 0 0;border-top:1px solid rgba(10,10,10,.18);list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;word-break:keep-all}
 #hub>.hb-yr>i{position:absolute;right:18px;bottom:16px;font-size:26px;font-style:normal}
+/* 12/5 작품 제안판: 공감 버튼을 "나도 보고 싶어"로 분명하게, 제안 작품 포스터(누르면 작품 정보) */
+.pp-lk{width:64px;min-height:64px;gap:1px;border-color:rgba(212,255,58,.45)}
+.pp-lk i{font-style:normal;font-size:15px;line-height:1;color:var(--cta)}
+.pp-lk small{font-size:9.5px;line-height:1.15;text-align:center;word-break:keep-all}
+.pp-lk.on{background:rgba(212,255,58,.12)}
+.pp-po{flex:none;width:48px;aspect-ratio:2/3;border-radius:8px;border:0;padding:0;background:#1c1c1c center/cover no-repeat;cursor:pointer;color:#A8A8A8;font-size:10px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 
 </style>
 </head>
@@ -7902,8 +7908,19 @@ const s6Nm=n=>esc(dispName(n||'').replace(/\s*\(.*\)$/,''));
 /* ---------- 제안판(#props): 보고 싶은 작품을 제안하고 공감을 모음. 공감이 많은 제안부터 판으로 열어요 ---------- */
 let PROPS=null,PROPS_SRT='hot',PROPS_AT=0;
 const PROP_K={remake:'리메이크',ip:'웹소설, 웹툰 실사화',hot:'화제작',etc:'기타'};
+/* 12/5: 제안한 작품을 작품 DB(work)에서 찾아 포스터와 작품 정보 열기를 붙임. 리메이크 제안은 원작(가장 이른 해), 그 밖은 최근 작품 */
+const PPW={};
+function ppWkHTML(p){const w=PPW[p.title];if(!w)return '';return `<button class="pp-po" data-act="wk-open" data-m="${w.m}" data-id="${w.id}" aria-label="${esc(p.title)} 작품 정보"${w.po?` style="background-image:url('${esc(w.po)}')"`:''}>${w.po?'':`<span>${esc(p.title.slice(0,4))}</span>`}</button>`}
+async function ppWorks(L){const need=[...new Set((L||[]).filter(p=>!p.tid&&!(p.title in PPW)).map(p=>p.title))].slice(0,30);if(!need.length)return false;need.forEach(t=>PPW[t]=null);
+ try{const {data}=await sb.from('work').select('title,tmdb_id,media,year').in('title',need).limit(200);const kindOf=t=>((L.find(p=>p.title===t)||{}).kind);
+  for(const t of need){const ws=(data||[]).filter(w=>w.title===t&&w.tmdb_id).sort((a,b)=>(+a.year||9999)-(+b.year||9999));if(!ws.length)continue;const w=kindOf(t)==='remake'?ws[0]:ws[ws.length-1];PPW[t]={m:w.media==='movie'?'movie':'tv',id:+w.tmdb_id,y:w.year}}
+  /* 작품 DB에 없는 제목(예: 옛 외화)은 TMDB 검색 결과(meta work)로 */
+  await Promise.all(need.filter(t=>!PPW[t]).slice(0,8).map(async t=>{try{const r=await fetch(SB_URL+'/functions/v1/meta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({work:t})});if(!r.ok)return;const d=await r.json(),k=d&&d.pick;if(k&&k.id)PPW[t]={m:k.type==='영화'?'movie':'tv',id:+k.id,y:k.year,po:k.poster?String(k.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'):''}}catch(e){}}));
+  const tks=need.filter(t=>PPW[t]&&!PPW[t].po).map(t=>PPW[t].m+':'+PPW[t].id);
+  if(tks.length){const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({works:tks})});if(r.ok){const d=await r.json();for(const t of need){const w=PPW[t];if(w&&d.k&&d.k[w.m+':'+w.id])w.po=String(d.k[w.m+':'+w.id]).replace(/\/t\/p\/w\d+\//,'/t/p/w342/')}}}
+  return true}catch(e){return false}}
 async function propsLoad(force){if(PROPS&&!force&&Date.now()-PROPS_AT<60000)return PROPS;try{PROPS=await rpc('prop_feed',{srt:PROPS_SRT,lim:40})||[];PROPS_AT=Date.now()}catch(e){PROPS=PROPS||[]}return PROPS}
-function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><button class="pp-lk${p.liked?' on':''}" data-act="pplike" data-id="${+p.id}" aria-pressed="${!!p.liked}" aria-label="${esc(p.title)} 공감, 지금 ${+p.likes}"><b>${+p.likes}</b><small>공감</small></button>
+function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><button class="pp-lk${p.liked?' on':''}" data-act="pplike" data-id="${+p.id}" aria-pressed="${!!p.liked}" aria-label="${esc(p.title)} 공감, 지금 ${+p.likes}"><i aria-hidden="true">${p.liked?'♥':'♡'}</i><b>${+p.likes}</b><small>${p.liked?'공감함':'나도 보고 싶어'}</small></button>${ppWkHTML(p)}
  <span class="pp-t"><b>${esc(p.title)}</b><small>${esc(PROP_K[p.kind]||'기타')}, ${esc(p.nick)}${p.status==='accepted'?', 판으로 열렸어요':''}</small>${p.note?`<span class="pp-n">${esc(p.note)}</span>`:''}</span>
  ${p.status==='accepted'&&p.tid?`<a class="b sm buy" href="#${esc(p.tid)}">판 보기</a>`:p.mine?'':`<button class="pp-rp" data-act="pprep" data-id="${+p.id}" aria-label="신고">신고</button>`}</li>`}
 (function(){const d=$('#deck');if(!d)return;for(const [id,lb] of [['ppView','작품 제안판'],['rpView','주간 광장 리포트']]){const s=document.createElement('section');s.id=id;s.className='s6view';s.setAttribute('aria-label',lb);d.parentNode.insertBefore(s,d)}})();
@@ -7927,7 +7944,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  if(needLogin())return;const id=+b.dataset.id;
  if(a==='pprep'){if(!confirmSoft(b,'이 제안을 신고할까요? 3건이 쌓이면 숨겨져요','한 번 더 누르면 신고해요'))return;b.disabled=true;try{await rpc('prop_report',{pid:id,why:''});toast('신고했어요');b.textContent='신고함'}catch(x){toast(s6Err(x));b.disabled=false}return}
  b.disabled=true;try{const r=await rpc('prop_like',{pid:id});(PROPS||[]).forEach(p=>{if(+p.id===id){p.liked=r.liked;p.likes=r.likes}});
-  document.querySelectorAll(`[data-act="pplike"][data-id="${id}"]`).forEach(x=>{x.classList.toggle('on',r.liked);x.setAttribute('aria-pressed',r.liked);x.querySelector('b').textContent=+r.likes});track('prop_like',{m:{on:r.liked?1:0}})}catch(x){toast(s6Err(x))}b.disabled=false});
+  document.querySelectorAll(`[data-act="pplike"][data-id="${id}"]`).forEach(x=>{x.classList.toggle('on',r.liked);x.setAttribute('aria-pressed',r.liked);x.querySelector('b').textContent=+r.likes;const i=x.querySelector('i'),sm=x.querySelector('small');if(i)i.textContent=r.liked?'♥':'♡';if(sm)sm.textContent=r.liked?'공감함':'나도 보고 싶어'});if(r.liked)toast('공감했어요. 공감이 모이면 판으로 열려요');track('prop_like',{m:{on:r.liked?1:0}})}catch(x){toast(s6Err(x))}b.disabled=false});
 /* 광장: 제안판 미리보기(공감 많은 3개) */
 function hubPpPaint(force){if(curView()!=='hub')return;const box=$('#hub');if(!box)return;const L=(PROPS||[]).filter(p=>p.status==='open').slice(0,3);
  const h=hubSec('hb-pp','작품 제안판','보고 싶은 작품을 올리고 공감을 모아요','#props','제안하러 가기',L.length?`<ul class="pp-ls mini">${L.map(propRow).join('')}</ul>`:'<p class="hb-e">아직 제안이 없어요. 첫 제안을 남겨 주세요</p>').replace('class="hb-sec hb-pp"','class="hb-sec hb-pp" id="hbPp"');
@@ -8144,6 +8161,7 @@ function hb2Paint(){if(curView()!=='hub')return;const box=$('#hub');if(!box)retu
 /* 광장 규칙은 작품 탭이 아니라 광장 맨 아래로(12/1 David) */
 function hbRulesPaint(){if(curView()!=='hub')return;const box=$('#hub'),src=$('#rulesBox');if(!box||!src||$('#hbRules'))return;const c=src.cloneNode(true);c.id='hbRules';c.open=false;c.classList.add('hb-rules');box.appendChild(c)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hbRulesPaint()}})();
+(function(){const f=propsLoad;propsLoad=async function(){const r=await f.apply(this,arguments);ppWorks(r).then(ch=>{if(ch){try{ppRender()}catch(e){}try{hubPpPaint(true)}catch(e){}}});return r}})();
 
 /* ===== 촉 탭 v2 (12/1 시안 반영): 예측 시장형 목록, 마켓 상세, 내 촉, 촉 순위 =====
    VS 한판처럼 한 대결을 크게 보여주는 대신, 여러 질문을 카드 목록으로 훑고 확률 숫자와 그래프로 흐름을 읽게 함

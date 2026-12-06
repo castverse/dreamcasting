@@ -506,3 +506,9 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 #hub>.hb-yr>span small{font-size:13px;opacity:1;color:rgba(10,10,10,.72);word-break:keep-all}
 #hub>.hb-yr>.yr-ins{width:100%;margin:6px 0 0;padding:12px 0 0;border-top:1px solid rgba(10,10,10,.18);list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;word-break:keep-all}
 #hub>.hb-yr>i{position:absolute;right:18px;bottom:16px;font-size:26px;font-style:normal}
+/* 12/5 작품 제안판: 공감 버튼을 "나도 보고 싶어"로 분명하게, 제안 작품 포스터(누르면 작품 정보) */
+.pp-lk{width:64px;min-height:64px;gap:1px;border-color:rgba(212,255,58,.45)}
+.pp-lk i{font-style:normal;font-size:15px;line-height:1;color:var(--cta)}
+.pp-lk small{font-size:9.5px;line-height:1.15;text-align:center;word-break:keep-all}
+.pp-lk.on{background:rgba(212,255,58,.12)}
+.pp-po{flex:none;width:48px;aspect-ratio:2/3;border-radius:8px;border:0;padding:0;background:#1c1c1c center/cover no-repeat;cursor:pointer;color:#A8A8A8;font-size:10px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}

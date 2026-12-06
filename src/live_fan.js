@@ -98,7 +98,7 @@ function credRoll(name,awards,works,prof){
  const row=w=>{const m=mOf(w),ch=crClean(w.ch),tp=crTopic(w),pi=(PAGE&&PAGE.works||[]).indexOf(w),wb=`data-act="wk-open" data-m="${m}" data-id="${w.id}"${pi>=0?` data-i="${pi}"`:''}`,i=ws.indexOf(w),my=mine[w.id]||[],hw=hon(w);
   return `<div class="cr-it cw${my.length?' won':''}${hw.length?' hon':''}">
   <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히${my.length?', 수상작':''}">${my.length?`<span class="cr-po-aw" aria-hidden="true">${lau}</span>`:''}${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
-  <div class="cr-tx"><em>${esc(w.year||'공개 예정')}${w.year&&+w.year<=NOW_Y?`<button class="cr-rate" ${wb}>☆ 연기 평가</button>`:''}</em><button class="cr-ln b1" ${wb}>${esc(w.title)}</button>
+  <div class="cr-tx"><em>${esc(w.year||(+w.votes>0?'':'공개 예정'))}${(w.year?+w.year<=NOW_Y:+w.votes>0)?`<button class="cr-rate" ${wb}>☆ 연기 평가</button>`:''}</em><button class="cr-ln b1" ${wb}>${esc(w.title)}</button>
    ${ch?(tp?`<a class="cr-ln" href="#${esc(tp.id)}" title="광장의 ${esc(tp.title)} 가상 캐스팅">${esc(ch)} 역</a>`:`<button class="cr-ln" ${wb}>${esc(ch)} 역</button>`):''}${w.type==='드라마'&&w.ep>0&&w.ep<3?`<small class="cr-ep">${w.ep}화 출연</small>`:''}
    ${my.map(a=>`<span class="cr-aw me">${lau}${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}
    ${hw.map(a=>`<span class="cr-aw wk">${star}작품 수상: ${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}

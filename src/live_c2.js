@@ -512,7 +512,9 @@ function xArt(d){const W=1200,H=675,F="-apple-system,'Apple SD Gothic Neo','Noto
  <text x="1140" y="600" font-family="${F}" font-size="${fs(B)}" font-weight="900" fill="#fff" text-anchor="end">${esc(B)}</text><rect x="1020" y="616" width="120" height="8" rx="4" fill="#FF4F7B"/>
  <text x="600" y="652" font-family="${F}" font-size="20" font-weight="800" fill="#D4FF3A" text-anchor="middle" letter-spacing="4">DREAMCASTING</text></svg>`}
 function xSvgPng(svg){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=675;c.getContext('2d').drawImage(img,0,0);c.toBlob(b=>b?ok(b):no(new Error('png')),'image/png')};img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
-function xText(d){const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),ch=String(d.ch).replace(/\s*\(.*\)$/,'');return `《${d.title}》 ${verLabel(d.cat)||''} ${ch} 역, 누가 어울려?\n\n투표로 골라 주세요\n#드림캐스팅 #가상캐스팅 #${String(d.title).replace(/\s+/g,'')}`}
+/* 12/5: 두 배우의 공식 X 계정을 글에 언급(@). 사진은 넣지 않음. 계정은 Edge Function xh가 Wikidata 공개 정보로 찾음 */
+const XHC={};async function xHandles(ns){const need=ns.filter(n=>!(n in XHC));if(need.length){try{const r=await fetch(SB_URL+'/functions/v1/xh',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names:need})});const j=r.ok?await r.json():{};need.forEach(n=>XHC[n]=(j.x||{})[n]||'')}catch(e){}}return ns.map(n=>XHC[n]||'')}
+function xText(d,h){const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),ch=String(d.ch).replace(/\s*\(.*\)$/,''),hh=h||[],who=[0,1].map(i=>{const n=cl(i?d.b.name:d.a.name);return hh[i]?`${n} @${hh[i]}`:n}).join(' vs ');return `《${d.title}》 ${verLabel(d.cat)||''} ${ch} 역, 누가 어울려?\n${who}\n\n투표로 골라 주세요\n#드림캐스팅 #가상캐스팅 #${String(d.title).replace(/\s+/g,'')}`}
 function xGo(u){return `${SB_URL}/functions/v1/go?p=xcom&k=x_ask&u=${encodeURIComponent(u)}&s=${encodeURIComponent(SID)}&pg=vs`}
 let XS=null;
 function xOpen(){const d=DUEL;if(!d||!d.a||!d.b)return;XS={d};const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),A=cl(d.a.name),B=cl(d.b.name),svg=xArt(d),txt=xText(d);
@@ -521,9 +523,9 @@ function xOpen(){const d=DUEL;if(!d||!d.a||!d.b)return;XS={d};const cl=n=>dispNa
  m.innerHTML=`<div class="xs-bg" data-act="xclose"></div><div class="xs" role="dialog" aria-label="X에 물어보기"><button class="xs-x" data-act="xclose" aria-label="닫기">✕</button>
  <b class="xs-t">X에 물어보기</b><div class="xs-art">${svg}</div>
  <ol class="xs-step"><li><b>삽화 저장</b><span>사진 없이 만든 대결 삽화예요</span><button class="hb" data-act="xsave">이미지 저장</button></li>
- <li><b>X에 글 쓰기</b><span>삽화를 첨부하고 투표 기능으로 선택지를 넣어 주세요</span><div class="xs-poll"><em>${esc(A)}</em><em>${esc(B)}</em><em>둘 다 별로</em></div><button class="hb main" data-act="xpost">X 열기</button></li>
+ <li><b>X에 글 쓰기</b><span>삽화를 첨부하고 투표 기능으로 선택지를 넣어 주세요</span><small class="xs-men"></small><div class="xs-poll"><em>${esc(A)}</em><em>${esc(B)}</em><em>둘 다 별로</em></div><button class="hb main" data-act="xpost">X 열기</button></li>
  <li><b>올린 게시물 주소 붙이기</b><span>투표 결과를 광장으로 가져와 광장 민심과 나란히 보여줘요</span><div class="xs-in"><input id="xurl" placeholder="https://x.com/아이디/status/숫자" inputmode="url"><button class="hb" data-act="xlink">연결</button></div><small id="xmsg"></small></li></ol></div>`;
- m.classList.add('on');XS.svg=svg;XS.txt=txt+'\n'+link;try{track('x_ask_open',{t:d.tid,r:d.rid})}catch(e){}}
+ m.classList.add('on');XS.svg=svg;XS.txt=txt+'\n'+link;const xs=XS;xHandles([d.a.name,d.b.name]).then(h=>{if(XS!==xs)return;XS.txt=xText(d,h)+'\n'+link;const el=m.querySelector('.xs-men');if(el&&(h[0]||h[1]))el.innerHTML='공식 계정을 함께 불러요 '+h.filter(Boolean).map(x=>`<em>@${esc(x)}</em>`).join('')});try{track('x_ask_open',{t:d.tid,r:d.rid})}catch(e){}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="xask"],[data-act="xclose"],[data-act="xsave"],[data-act="xpost"],[data-act="xlink"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='xask'){const sh=$('#shSheet');if(sh)sh.classList.remove('on');return xOpen()}if(a==='xclose'){const m=$('#xsheet');if(m)m.classList.remove('on');return}if(!XS)return;const d=XS.d;
  if(a==='xsave'){try{const blob=await xSvgPng(XS.svg),f=new File([blob],`dreamcasting-vs-${d.rid}.png`,{type:'image/png'});

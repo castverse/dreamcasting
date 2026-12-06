@@ -2831,6 +2831,15 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sn-win{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px}.sn-win>span{display:flex;flex-direction:column;min-width:0}.sn-win small{font-size:11px;color:var(--mute)}
 .sn-win b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-win .face{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}.sn-win .face img{width:100%;height:100%;object-fit:cover}
 .sh-x{width:100%;margin-top:8px}
+.sh-to{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}
+.sh-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--ink);font:600 12px inherit;cursor:pointer}
+.sh-t i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1d1d1d;border:1px solid #2c2c2c}
+.sh-t i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sh-t i b{font:900 22px/1 Arial,sans-serif}
+.sh-t.t-ig i{background:linear-gradient(135deg,#f9a03f,#e1306c 55%,#833ab4);border:0;color:#fff}
+.sh-t.t-x i{background:#000;border-color:#444;color:#fff}
+.sh-t.t-kk i{background:#fee500;border:0;color:#191919}.sh-t.t-kk i svg{fill:#191919;stroke:none}
+.sh-btns.two{grid-template-columns:1fr 1fr}
 
 /* 3단계: 안목 팔로우, 친구 리그, 팬덤 대항전 */
 .s3fol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
@@ -7691,12 +7700,20 @@ async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
  <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 광장 주소만 넣었어요'}</p>
- <div class="sh-btns"><button class="b buy" data-act="shgo">공유하기</button><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>${kind==='vs'&&d.x?`<button class="b sh-x" data-act="xask">X 투표로 물어보기</button>`:''}</div>`;
+ <div class="sh-to">${[['ig','인스타그램','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>'],['x',kind==='vs'&&d.x?'X 투표':'X','<b>X</b>'],['kk','카카오톡','<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.3c.6.1 1.3.2 2 .2 5 0 9-3.1 9-7s-4-7-9-7Z"/></svg>'],['more','더보기','<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>']].map(([k,l,ic])=>`<button class="sh-t t-${k}" data-act="shto" data-k="${k}"><i>${ic}</i><span>${l}</span></button>`).join('')}</div>
+ <div class="sh-btns two"><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>`;
  el.classList.add('on');track('share_card_open',{m:{k:kind}});
  el.onclick=async e=>{const a=e.target.closest('[data-act]');if(e.target===el){el.classList.remove('on');return}if(!a)return;const act=a.dataset.act;
   if(act==='shx'){el.classList.remove('on');return}
   if(act==='shsave'){track('share_card',{m:{k:kind,via:'save'}});return}
   if(act==='shcopy'){try{await navigator.clipboard.writeText(`${text} ${url}`);toast('링크를 복사했어요');track('share_card',{m:{k:kind,via:'copy'}})}catch(x){toast('복사하지 못했어요')}return}
+  if(act==='shto'){const k=a.dataset.k,all=`${text} ${url}`;track('share_card',{m:{k:kind,via:k}});
+   const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'}),canF=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+   const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+   try{if(k==='x'){if(kind==='vs'&&d.x){el.classList.remove('on');return xOpen()}window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_${kind}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(all))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
+    if(k==='ig'){if(canF){toast('공유 목록에서 인스타그램을 골라 주세요');await navigator.share({files:[f]})}else{dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 링크를 복사했어요. 인스타그램 스토리에 올려 주세요')}return}
+    if(k==='kk'){if(navigator.share){toast('공유 목록에서 카카오톡을 골라 주세요');if(canF)await navigator.share({files:[f],text:all});else await navigator.share({text,url})}else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요')}return}
+    if(canF)await navigator.share({files:[f],text:all});else if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 이미지는 저장해서 올려 주세요')}}catch(x){}return}
   if(act==='shgo'){try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'});
    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`${text} ${url}`});else if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(`${text} ${url}`);toast('링크를 복사했어요. 이미지는 저장해서 올려 주세요')}
    track('share_card',{m:{k:kind,via:'share'}})}catch(x){}}}}

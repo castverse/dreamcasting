@@ -93,3 +93,12 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sn-win{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px}.sn-win>span{display:flex;flex-direction:column;min-width:0}.sn-win small{font-size:11px;color:var(--mute)}
 .sn-win b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sn-win .face{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--panel)}.sn-win .face img{width:100%;height:100%;object-fit:cover}
 .sh-x{width:100%;margin-top:8px}
+.sh-to{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 12px}
+.sh-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;color:var(--ink);font:600 12px inherit;cursor:pointer}
+.sh-t i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1d1d1d;border:1px solid #2c2c2c}
+.sh-t i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sh-t i b{font:900 22px/1 Arial,sans-serif}
+.sh-t.t-ig i{background:linear-gradient(135deg,#f9a03f,#e1306c 55%,#833ab4);border:0;color:#fff}
+.sh-t.t-x i{background:#000;border-color:#444;color:#fff}
+.sh-t.t-kk i{background:#fee500;border:0;color:#191919}.sh-t.t-kk i svg{fill:#191919;stroke:none}
+.sh-btns.two{grid-template-columns:1fr 1fr}

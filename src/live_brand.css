@@ -497,3 +497,4 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 .xk-ad .xk-po i{display:block;height:100%;aspect-ratio:2/3;max-width:100%;background:var(--po) center/cover no-repeat;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .xk-ad .xk-o{min-height:104px;padding:14px 10px}
 .xk-ad .xk-o b{font-size:21px}
+.cr-ep{display:inline-block;margin-left:6px;font-size:11px;color:#A8A8A8;font-weight:700}

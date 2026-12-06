@@ -76,7 +76,7 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile.v === 2 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  if (row.profile && row.profile.v === 3 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
@@ -90,6 +90,8 @@ async function person(id: number, token: string) {
       year: String(x.release_date || x.first_air_date || "").slice(0, 4), ch: String(x.character || ""),
       rating: Math.round((+x.vote_average || 0) * 10) / 10, votes: +x.vote_count || 0,
       poster: x.poster_path ? "https://image.tmdb.org/t/p/w185" + x.poster_path : "",
+      // 12/5: 단역 구분용. 드라마는 출연 회차 수, 영화는 크레딧 순서
+      ...(x.media_type === "tv" ? { ep: +x.episode_count || 0 } : { ord: x.order == null ? null : +x.order }),
     }));
   // 최근 작품만 자르면 대표작과 수상작(예전 작품)이 빠지므로, 최근 45편과 많이 본 작품 35편을 합침
   type Wk = { id: number; type: string; year: string; votes: number; ch: string };
@@ -109,7 +111,7 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 2, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 3, awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);

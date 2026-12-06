@@ -15,14 +15,13 @@ const HX={p:{},w:{},ask:new Set(),t:0};
 (function(){if(typeof vsFace!=='function')return;const f=vsFace;vsFace=function(n){return f.apply(this,arguments).replace('<span class="face">',`<span class="face" data-hn="${esc(n||'')}">`)}})();
 /* 12/6 결정(시안 "드림캐스팅 화제성 아이콘 시안" E): 화제성은 숫자 대신 5단계 아이콘만(글자 없음, 화면 읽기용 aria-label만). 숫자는 내부 집계와 순위에만 씀
    0~19 얼음(눈꽃), 20~44 휴화산, 45~69 연기, 70~89 용암, 90~100 폭발. 목록에서는 still로 멈춤 */
-const HXT=[[20,'ice','얼음'],[45,'dor','휴화산'],[70,'smk','연기 나는 화산'],[90,'lava','용암 흐르는 화산'],[1e9,'boom','폭발하는 화산']];
-const HXS={ice:'<g class="a-spin"><path stroke="#5CE1FF" d="M48 16V80M20 32L76 64M20 64L76 32"/><path stroke="#5CE1FF" d="M40 21L48 29L56 21M40 75L48 67L56 75M22 42L30 38L26 29M74 54L66 58L70 67M22 54L30 58L26 67M74 42L66 38L70 29"/></g>',
- dor:'<path stroke="#A39B8F" d="M10 78L36 34H60L86 78Z"/><path stroke="#A39B8F" d="M36 34Q48 41 60 34"/><path class="a-shim" stroke="#F3E8D2" stroke-width="7" d="M42 25Q48 21 54 25"/>',
- smk:'<path stroke="#B8AE9C" d="M10 80L36 40H60L86 80Z"/><path stroke="#B8AE9C" d="M36 40Q48 47 60 40"/><path class="a-rise" stroke="#F3E8D2" stroke-dasharray="40" d="M48 34C42 28 54 24 48 18C43 13 52 10 49 4"/><path class="a-rise d2" stroke="#F3E8D2" stroke-dasharray="40" d="M39 34C34 29 41 24 37 19"/>',
- lava:'<path stroke="#7A5246" d="M10 80L36 40H60L86 80Z"/><path class="a-flare" stroke="#FFB23D" d="M36 40Q48 47 60 40"/><path class="a-run" stroke="#FF7A3D" stroke-dasharray="7 6" d="M41 45C39 56 32 63 29 80"/><path class="a-run d2" stroke="#FFB23D" stroke-dasharray="7 6" d="M55 45C58 56 63 64 67 80"/>',
- boom:'<path stroke="#FF2D55" d="M10 82L36 46H60L86 82Z"/><path stroke="#FF2D55" d="M42 50C40 60 34 68 31 82M55 50C57 60 62 68 66 82"/><g class="a-ray"><path stroke="#D4FF3A" d="M48 36V10M37 38L24 16M59 38L72 16M33 44L12 34M63 44L84 34"/></g>'};
+/* 12/6 David 결정(시안 C): 화제성은 온도 막대 아이콘 5단계. 숫자와 글자 없이 막대가 차오르고 색이 차가운 하늘색에서 주황, 빨강, 핑크로. 맨 위 단계는 막대 끝에 불꽃 */
+const HXT=[[20,'ice','차가움'],[45,'dor','미지근함'],[70,'smk','따뜻함'],[90,'lava','뜨거움'],[1e9,'boom','펄펄 끓음']];
+const HXC={ice:'#9FD8FF',dor:'#FFB067',smk:'#FF8A3D',lava:'#FF4F2B',boom:'#FF4F7B'},HXF={ice:4,dor:9,smk:14,lava:19,boom:20};
+function hxSvg(k){const c=HXC[k],h=HXF[k],top=29-h;return `<rect x="16" y="6" width="8" height="22" rx="4" class="hx-tube"/>${k==='boom'?`<rect x="16" y="8" width="8" height="20" rx="4" fill="${c}"/>`:`<rect x="18" y="${top}" width="4" height="${h}" rx="2" fill="${c}" class="hx-fill"/>`}<circle cx="20" cy="30" r="6" fill="${c}"/>${k==='boom'?`<path class="hx-fl" d="M20 0.5c-2 2-3.5 3.6-3.5 5.6a3.5 3.5 0 0 0 7 0c0-2-1.5-3.6-3.5-5.6z" fill="#FFD43A"/>`:''}`}
+const HXS={};
 function hxTier(i){const v=+i;if(!isFinite(v))return null;return HXT.find(t=>v<t[0])}
-function hxIcon(i,still,sz){const t=hxTier(i);if(!t)return '';return `<span class="hxi hx-${t[1]}${still?' still':''}"${sz?` style="--hs:${sz}px"`:''} role="img" aria-label="화제성 ${t[2]}"><svg viewBox="0 0 96 96" aria-hidden="true">${HXS[t[1]]}</svg></span>`}
+function hxIcon(i,still,sz){const t=hxTier(i);if(!t)return '';return `<span class="hxi hx-${t[1]}${still?' still':''}"${sz?` style="--hs:${sz}px"`:''} role="img" aria-label="화제성 ${t[2]}"><svg viewBox="0 0 40 40" aria-hidden="true">${hxSvg(t[1])}</svg></span>`}
 function hxBadge(n){const h=HX.p[n];if(!h||h.i==null)return '';return `<span class="hx-b">${hxIcon(h.i)}</span>`}
 function hxPaint(){document.querySelectorAll('#duel .face[data-hn]').forEach(f=>{const n=f.dataset.hn;if(!(n in HX.p)){HX.ask.add(n);return}if(f.querySelector('.hx-b'))return;const b=hxBadge(n);if(b){if(getComputedStyle(f).position==='static')f.style.position='relative';f.insertAdjacentHTML('beforeend',b)}});
  /* 1:1 대결 큰 화면(.fight): 이름 바로 위에 작은 알약으로 */

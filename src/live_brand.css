@@ -566,3 +566,16 @@ button[aria-label="닫기"]::before,a[aria-label="닫기"]::before{display:block
 /* 12/6 글 속 자동 링크(작품명, 배우 이름) */
 a.xl{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(212,255,58,.45);text-underline-offset:3px;cursor:pointer}
 a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
+/* 12/6 화제성 시안 C: 온도 막대. 원형 칩과 네온 선을 걷고 꽉 찬 색 막대만 크게 */
+.hxi{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;--hs:28px}
+.hxi svg{width:100%!important;height:100%!important;filter:none!important}
+.hxi .hx-tube{fill:#1f1f1f;stroke:#4a4a4a;stroke-width:1.5}
+.hx-boom{animation:none!important}
+.hxi .hx-fill{transform-origin:20px 29px;animation:hxBar 2.4s ease-in-out infinite}
+.hx-lava .hx-fill{animation-duration:1.4s}
+.hxi .hx-fl{transform-origin:20px 7px;animation:hxFl .7s ease-in-out infinite}
+@keyframes hxBar{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.9)}}
+@keyframes hxFl{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.hx-ice .hx-fill{animation:none}
+.hxi svg path.hx-fl{fill:#FFD43A!important;stroke:none!important}
+.hx-b .hxi{background:rgba(0,0,0,.5)!important;border-radius:10px!important;--hs:32px;padding:2px}

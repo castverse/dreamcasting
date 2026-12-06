@@ -73,7 +73,9 @@ Deno.serve(async (req) => {
   const n = Math.min(10, Math.max(1, Number(b.n) || 5));
   try {
     // 이미 있는 판(초안, 반려 포함)은 건너뜀
-    const ex = await get("topics?select=title,auto,work->>tmdb_id&limit=5000") as { title: string; auto: { key?: string } | null; tmdb_id: string | null }[];
+    const exAll = await get("topics?select=id,cat,title,auto,work->>tmdb_id&limit=5000") as { id: string; cat: string; title: string; auto: { key?: string } | null; tmdb_id: string | null }[];
+    // 12/6: 일본 모드는 같은 작품의 다른 판(할리우드판, 리메이크 2.0 등)이 있어도 일본판이 없으면 새로 만듦
+    const exIds = new Set(exAll.map((t) => t.id)), ex = b.jp ? exAll.filter((t) => t.cat === "k2jp" || t.cat === "jp2k") : exAll;
     const seenKey = new Set(ex.map((t) => t.auto?.key).filter(Boolean)), seenId = new Set(ex.map((t) => t.tmdb_id).filter(Boolean)), seenTitle = new Set(ex.map((t) => t.title));
     // 후보 작품: 화제 점수 순(buzz_cards), 그다음 해외 인기작 인기순
     const buzz = await (await fetch(`${SB}/rest/v1/rpc/buzz_cards`, { method: "POST", headers: H, body: JSON.stringify({ n: 30 }) })).json() as { key: string; kr: number | null; gl: number | null; tt: number | null }[];
@@ -112,7 +114,7 @@ Deno.serve(async (req) => {
         if (roles.filter((r) => r.slot.endsWith("lead")).length < 1 || roles.length < 2) { skip.push(w.title + ": 배역"); continue; }
         const [m, id] = key.split(":");
         const medium = m === "tv" ? "드라마" : "영화";
-        const tid = "au" + m[0] + id;
+        const tid0 = "au" + m[0] + id, tid = exIds.has(tid0) ? tid0 + "jp" : tid0;
         const cat = kr ? (b.remake ? "k2" : b.jp ? "k2jp" : "k2us") : jp ? "jp2k" : "us2k";
         const ctry = kr ? "한국" : jp ? "일본" : CTRY[(w.countries || []).find((c) => c === "US" || c === "GB") || "US"];
         const topic = {

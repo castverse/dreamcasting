@@ -238,3 +238,17 @@ html.yt-open{overflow:hidden}
 .rt-now{position:relative;z-index:2;margin:0 0 -6px;padding:0 16px;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .rt-hero>.rt-hb{z-index:2}
 @media (prefers-reduced-motion:reduce){.rt-sl{transition:none;transform:none}}
+/* 12/6 지난 촉 복기 */
+button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #222;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.ck-pr .ck-mb span{color:#9A9A9A}.ck-pr .ck-wn{color:#F3EEE0}
+.ck-chev{flex:none;width:16px;height:16px;fill:none;stroke:#666;stroke-width:2}
+.ck-ms h4 small{margin-left:6px;font-size:11px;font-weight:600;color:#777}
+.ck-res.r{background:#222;color:#C9C9C9}
+.ck-past .ck-pp{cursor:default;opacity:.55}.ck-past .ck-pp.won,.ck-past .ck-pp.on{opacity:1}
+.ck-past .ck-pp.won{box-shadow:0 0 0 2px #F3EEE0 inset}
+.ck-win-b{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:99px;background:#F3EEE0;color:#0A0A0A;font-size:11px;font-weight:900}
+.ck-verdict{display:flex;flex-direction:column;gap:6px}.ck-verdict>b{font-size:18px}
+.ck-verdict.w>b{color:#F3EEE0}.ck-verdict.l>b{color:#FF4F7B}.ck-verdict.r>b{color:#C9C9C9}
+.ck-verdict .ck-mute{margin:0}.ck-verdict a.ck-go{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.ck-past .ck-pp .ck-pkb .num{font-size:22px;color:#F3EEE0;white-space:nowrap}
+.ck-past .ck-pp.on:not(.won) .ck-pkb .num{color:#C9C9C9}

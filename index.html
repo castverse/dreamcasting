@@ -3412,6 +3412,20 @@ html.yt-open{overflow:hidden}
 .rt-now{position:relative;z-index:2;margin:0 0 -6px;padding:0 16px;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .rt-hero>.rt-hb{z-index:2}
 @media (prefers-reduced-motion:reduce){.rt-sl{transition:none;transform:none}}
+/* 12/6 지난 촉 복기 */
+button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #222;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.ck-pr .ck-mb span{color:#9A9A9A}.ck-pr .ck-wn{color:#F3EEE0}
+.ck-chev{flex:none;width:16px;height:16px;fill:none;stroke:#666;stroke-width:2}
+.ck-ms h4 small{margin-left:6px;font-size:11px;font-weight:600;color:#777}
+.ck-res.r{background:#222;color:#C9C9C9}
+.ck-past .ck-pp{cursor:default;opacity:.55}.ck-past .ck-pp.won,.ck-past .ck-pp.on{opacity:1}
+.ck-past .ck-pp.won{box-shadow:0 0 0 2px #F3EEE0 inset}
+.ck-win-b{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:99px;background:#F3EEE0;color:#0A0A0A;font-size:11px;font-weight:900}
+.ck-verdict{display:flex;flex-direction:column;gap:6px}.ck-verdict>b{font-size:18px}
+.ck-verdict.w>b{color:#F3EEE0}.ck-verdict.l>b{color:#FF4F7B}.ck-verdict.r>b{color:#C9C9C9}
+.ck-verdict .ck-mute{margin:0}.ck-verdict a.ck-go{display:block;text-align:center;text-decoration:none;margin-top:8px}
+.ck-past .ck-pp .ck-pkb .num{font-size:22px;color:#F3EEE0;white-space:nowrap}
+.ck-past .ck-pp.on:not(.won) .ck-pkb .num{color:#C9C9C9}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
@@ -8392,10 +8406,30 @@ function ckMineHTML(){if(!USER||!PROF)return `<div class="ck-empty"><b>로그인
  const th=b=>{const u=b.img?ckSz(b.img,'w342'):CK_DUEL.includes(b.kind)?ckPhoto(b.pick,'w342'):'';return ckPh(u,b.pick,'th')};
  const lv=b=>{const est=Math.round(+b.stake*Math.min(5,Math.max(1.2,100/Math.max(1,+b.pa_now||50))));const up=+b.pa_now>=+b.pa_then;
   return `<div class="ck-mr">${th(b)}<div class="ck-mb"><small>${esc((PMK[b.kind]||PMK.role).tag)}, ${new Date(b.closes_at)>Date.now()?pmLeft(b.closes_at)+' 마감':pmEnd(b.resolve_at)+' 정산'}</small><b>${esc(b.title?`《${b.title}》 `:'')}${esc(ckNm(b.pick))} 쪽 ${+b.stake}P</b><span>걸 때 ${+b.pa_then}%, 지금 <b class="${up?'up':'dn'}">${+b.pa_now}%</b></span></div><span class="ck-mv ${up?'up':''}" title="지금 배당으로 맞히면 돌려받는 포인트(건 포인트 포함). 마감 때 배당으로 확정돼요"><small>맞히면</small><b class="num">${est}P</b></span></div>`};
- const ps=b=>{const w=b.result==='win',r=b.result==='refund';return `<div class="ck-mr">${`<span class="ck-res ${w?'w':r?'r':'l'}">${w?'적중':r?'환불':'빗나감'}</span>`}<div class="ck-mb"><b>${esc(b.q||(b.title?`《${b.title}》 ${String(b.ch||'').replace(/\s*\(.*\)$/,'')} 역`:''))}</b><span>${esc(ckNm(b.pick))} 쪽 ${+b.stake}P</span></div><span class="num ck-mv ${w?'up':''}">${w?'+'+(+b.payout||0):r?'±0':'0'}</span></div>`};
+  const ps=b=>{b.pick=b.pick||(b.side==='a'?b.na:b.nb);const w=b.result==='win',r=b.result==='refund'||b.result==='void',wn=b.win?(b.win==='a'?b.na:b.nb):null;
+  const why=w?`${esc(ckNm(b.pick))} 쪽에 ${+b.stake}P, 맞혔어요`:r?`${ckVoidWhy(b)}, ${+b.stake}P 돌려받음`:`결과는 <b class="ck-wn">${esc(ckNm(wn)||'상대 쪽')}</b>, 내 픽은 ${esc(ckNm(b.pick))}`;
+  return `<button class="ck-mr ck-pr" data-act="ckpast" data-id="${+b.id}"><span class="ck-res ${w?'w':r?'r':'l'}">${w?'적중':r?'무효':'빗나감'}</span><div class="ck-mb"><b>${esc(ckPastQ(b))}</b><span>${why}</span></div><span class="num ck-mv ${w?'up':''}">${w?'+'+(+b.payout||0):r?'±0':'-'+(+b.stake)}</span><svg class="ck-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`};
  return `<section class="ck-stats"><div><b class="num y">${rate!=null?rate+'%':'-'}</b><small>적중률</small></div><div><b class="num">${+M.hit}/${+M.done}</b><small>맞힌 촉</small></div><div><b class="num">+${fmt(+M.won||0)}</b><small>받은 포인트</small></div></section>
  <section class="ck-ms"><h4>진행 중 ${live.length}개</h4>${live.length?live.map(lv).join(''):'<p class="ck-mute">진행 중인 촉이 없어요. 열린 촉에서 골라 보세요</p>'}</section>
- ${past.length?`<section class="ck-ms"><h4>지난 결과</h4>${past.map(ps).join('')}</section>`:''}<p class="ck-foot">지금 비율로 계산한 예상 포인트예요</p>`}
+ ${past.length?`<section class="ck-ms"><h4>지난 결과 <small>눌러서 다시 보기</small></h4>${past.map(ps).join('')}</section>`:''}<p class="ck-foot">지금 비율로 계산한 예상 포인트예요</p>`}
+function ckPastQ(b){return b.q||(b.title?`《${b.title}》 ${String(b.ch||'').replace(/\s*\(.*\)$/,'')} 역`:'')}
+function ckVoidWhy(b){return b.va!=null&&b.vb!=null&&+b.va===+b.vb?'동점이라 무효':b.kind==='role'?'10표가 모이지 않아 무효':b.kind==='vs'?'선택이 모자라 무효':'결과를 확정하지 못해 무효'}
+function ckVal(b,v){if(v==null||v==='')return '';v=+v;const k=b.kind;
+ if(k==='role'||k==='vs')return `${fmt(v)}표`;if(k==='box')return `관객 ${fmt(v)}명`;if(k==='nf_kr'||k==='nf_gl')return -v>=11?'10위 밖':`${-v}위`;
+ if(k==='pv'||k==='yt')return `조회 ${fmt(v)}`;if(k==='hx'&&typeof hxIcon==='function')return hxIcon(v,true,26);return ''}
+function ckPastHTML(b){b.pick=b.pick||(b.side==='a'?b.na:b.nb);const t=ckType(b),w=b.result==='win',r=b.result==='refund'||b.result==='void',duel=CK_DUEL.includes(b.kind);
+ const lab=k=>{const n=k==='a'?b.na:b.nb;return t==='yn'?String(n||(k==='a'?'예':'아니오')):ckNm(n)};
+ const img=k=>{const u=k==='a'?b.ia:b.ib;return u?ckSz(u,'w500'):duel?ckPhoto(k==='a'?b.na:b.nb,'w500'):''};
+ const card=k=>{const won=b.win===k&&!r,mine=b.side===k;return `<div class="ck-pick ck-pp ${k==='a'?'y':'n'} ${won?'won':''} ${mine?'on':''} ${t==='yn'?'yn':''}">${t==='yn'?'':ckPh(img(k),lab(k),'fill')}<span class="ck-pkb"><b>${esc(lab(k))}</b>${ckVal(b,k==='a'?b.va:b.vb)?`<span class="num">${ckVal(b,k==='a'?b.va:b.vb)}</span>`:''}</span>${won?'<span class="ck-win-b">결과</span>':''}${mine?'<span class="ck-mine">내 픽</span>':''}</div>`};
+ const head=r?`${ckVoidWhy(b)}였어요`:w?'맞혔어요':'빗나갔어요';
+ const sub=r?`건 ${+b.stake}P는 그대로 돌려드렸어요`:w?`${+b.stake}P를 걸어 ${+b.payout||0}P를 받았어요${b.odds?` (${(+b.odds).toFixed(1)}배)`:''}`:`${esc(ckNm(b.pick))} 쪽에 건 ${+b.stake}P를 잃었어요. 결과는 ${esc(lab(b.win))} 쪽이었어요`;
+ const then=`<p class="ck-mute">걸 때 내 쪽 예측 비율 ${+b.pa_then}%, 마감 때 ${+b.pa_now}%${b.settled_at?`, ${new Date(b.settled_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})} 정산`:''}</p>`;
+ const note=b.kind==='role'?'<p class="ck-mute">배역 촉은 내 표를 빼고 정산해요. 위 숫자는 지금 광장 전체 득표예요</p>':'';
+ const go=b.topic_id&&(b.kind==='role'||b.kind==='vs')?`<a class="ck-go" href="#${esc(b.topic_id)}">이 판 투표 결과 보러 가기</a>`:'';
+ return `<div class="ck-det ck-past"><div class="ck-dh"><button class="ck-back" data-act="ckview" data-v="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>내 촉</button><span>정산 끝</span></div>
+ <div class="ck-dt"><small>${b.kind==='role'||b.kind==='vs'?esc(ckSub(b)):esc((PMK[b.kind]||PMK.role).tag)}</small><h3>${esc(ckQ(b))}</h3></div>
+ <div class="ck-picks ${t==='yn'?'yn':''}">${card('a')}${card('b')}</div>
+ <section class="ck-box ck-verdict ${w?'w':r?'r':'l'}"><b>${head}</b><span>${sub}</span>${then}${note}${go}</section></div>`}
 function ckRankHTML(){const R=CK.rank;if(!R)return '<p class="ck-mute pad">불러오는 중</p>';
  return `<section class="ck-box ck-rank"><div class="ck-bh"><b>이번 주 촉 순위</b><span>${R.me?`나는 ${+R.me.rk}위`:'2개 이상 정산되면 순위에 올라요'}</span></div>
  ${R.top.length?R.top.map(r=>`<div class="ck-rr ${+r.rk===1?'first':''}"><b class="num">${+r.rk}</b><span>${esc(r.nick||'익명')}</span><small>${+r.done}개 중 ${+r.hit}개</small></div>`).join(''):'<p class="ck-mute">이번 주 정산된 촉이 쌓이면 순위가 나와요</p>'}</section>
@@ -8404,6 +8438,7 @@ function ckRankHTML(){const R=CK.rank;if(!R)return '<p class="ck-mute pad">불�
 /* ---------- 그리기 ---------- */
 async function ckPaint(box){if(VSMODE!=='pm')return;let body='';
  if(CK.v==='det'){const m=ckFind(CK.cur);if(!m){CK.v='list';return ckPaint(box)}body=ckDetHTML(m)}
+ else if(CK.v==='past'){const b=(PM.mine&&PM.mine.bets||[]).find(x=>+x.id===+CK.cur);if(!b){CK.v='mine';return ckPaint(box)}body=ckPastHTML(b)}
  else if(CK.v==='mine')body=ckMineHTML();else if(CK.v==='rank')body=ckRankHTML();else body=ckListHTML();
  box.innerHTML=`<div class="ck">${ckHead()}${body}</div>`;ckTick()}
 function ckTick(){clearInterval(CK.tick);CK.tick=setInterval(()=>{const els=document.querySelectorAll('#duel [data-cd]');if(!els.length||VSMODE!=='pm'){clearInterval(CK.tick);return}els.forEach(e=>{e.textContent=ckLeft(e.dataset.cd)})},1000)}
@@ -8421,6 +8456,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   if(CK.v==='rank'){ckPaint(box);try{CK.rank=await rpc('pm_rank',{days:7})}catch(x){CK.rank={top:[],me:null}}}
   if(CK.v==='list'&&PM.done){PM.list=null;await pmLoad(true)}
   ckPaint(box);scrollTo({top:0});return}
+ if(a==='ckpast'){CK.v='past';CK.cur=+b.dataset.id;track&&track('ck_past',{m:{id:CK.cur}});const x=(PM.mine&&PM.mine.bets||[]).find(y=>+y.id===CK.cur);if(x&&CK_DUEL.includes(x.kind)){try{await loadNames([x.na,x.nb].filter(Boolean))}catch(y){}}ckPaint(box);scrollTo({top:0});return}
  if(a==='ckmore'){CK.lim+=12;ckPaint(box);return}
  if(a==='ckf'){CK.f=b.dataset.f;CK.lim=12;track&&track('ck_filter',{m:{f:CK.f}});ckPaint(box);return}
  if(a==='ckopen'){const id=+b.dataset.id;if(!id)return;const m=ckFind(id);if(!m)return;CK.v='det';CK.cur=id;PM.done=null;CK.side=b.dataset.k||null;ckSetIdx(id);track&&track('ck_open',{m:{id,k:m.kind,pre:CK.side?1:0}});ckPaint(box);scrollTo({top:0});ckRecent(id,box);return}

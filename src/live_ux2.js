@@ -125,3 +125,31 @@ document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&
   if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
   const g=document.querySelector('#duel [data-act="vsNext"]');if(g&&!g.querySelector('.sp-bar')){g.classList.add('sp-auto');g.insertAdjacentHTML('afterbegin','<i class="sp-bar"></i>');const bar=g.querySelector('.sp-bar');bar.style.animationDelay=-(performance.now()-d._at)+'ms'}}}catch(e){}return r}})();
 document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
+/* ===== 12/5 나 탭 "내 캐스팅 성향": 내 표로 성향을 글로 풀어 주고, 아직 안 고른 판 중 나에게 맞는 판을 이유와 함께 추천(my_taste 176) ===== */
+(function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(d&&d.me)tasteMount()}catch(e){console.error(e)}}})();
+const TCAT=id=>((typeof CATS!=='undefined'&&CATS.find(c=>c.id===id))||{}).name||'';
+async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||pg.querySelector('#meTaste'))return;
+ const box=document.createElement('section');box.id='meTaste';box.className='me-taste';box.innerHTML='<p class="mt-ld">내 표를 읽는 중이에요</p>';
+ const lad=pg.querySelector('#meLad');(lad&&lad.parentNode?lad.parentNode.insertBefore(box,lad.nextSibling):(pg.querySelector('#meId')||pg).prepend(box));
+ let T=null;try{T=await rpc('my_taste',{lim:3})}catch(e){}
+ if(!T||!(+T.votes)){box.innerHTML=`<div class="mt-hd"><small>내 캐스팅 성향</small><b>아직 읽을 표가 없어요</b></div><p class="mt-p">배역 투표를 3번만 해도 내가 어떤 캐스팅을 좋아하는지 여기서 풀어 드려요.</p><a class="mt-go" href="#cast">배역 투표하러 가기</a>`;return}
+ const n=+T.votes,fav=T.fav||[],gen=(T.genres||[]).map(x=>x.g).filter(g=>!/&/.test(g)),cats=T.cats||[];
+ const subP=Math.round(+T.sub/Math.max(1,+T.lead+ +T.sub)*100),top1P=Math.round(+T.top1/n*100),explore=Math.round(+T.actors/n*100);
+ const origP=+T.orig_n?Math.round(+T.orig_same/+T.orig_n*100):null;
+ /* 성향 이름: 민심 일치와 탐험 정도 두 축 */
+ const type=top1P>=60?(explore>=80?['민심 사냥꾼','광장이 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','광장 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
+ const lines=[];
+ if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <b>${esc(dispName(fav[0].name).replace(/\s*\(.*\)$/,''))}</b>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
+ lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 광장 1위와 같아요.`);
+ if(gen.length)lines.push(`<b>${esc(gen.slice(0,2).join(', '))}</b> 작품에 표가 가장 많아요.`);
+ if(cats.length&&TCAT(cats[0].cat)){const c=TCAT(cats[0].cat),cc=c.charCodeAt(c.length-1),jg=cc>=0xac00&&cc<=0xd7a3&&(cc-0xac00)%28?'을':'를';lines.push(`판 종류로는 <b>${esc(c)}</b>${jg} 제일 즐겨요.`)}
+ lines.push(subP>=45?`서브 배역에도 표의 <b>${subP}%</b>를 줘요. 서브병이 살짝 있는 편.`:`표의 <b>${100-subP}%</b>가 주연에 몰려요. 주인공에 진심인 편.`);
+ if(origP!=null&&+T.orig_n>=3)lines.push(origP>=30?`원작 배우를 다시 고른 비율이 ${origP}%, 원작 존중파예요.`:`원작 배우 대신 새 얼굴을 고른 게 ${100-origP}%, 재해석을 즐겨요.`);
+ const often=nm=>fav.some(f=>f.name===nm&&+f.n>=2);const why=x=>x.favs?`내가 ${String(x.favs).split(', ').some(often)?'자주 ':''}고른 ${esc(String(x.favs).split(', ').slice(0,2).map(s=>dispName(s).replace(/\s*\(.*\)$/,'')).join(', '))} 후보가 있어요`:x.gn>0?`내가 좋아하는 ${esc(gen.slice(0,2).join(', ')||'장르')} 작품이에요`:x.samecat?`즐겨 하는 ${esc(TCAT(x.cat)||'판')}이에요`:'아직 안 해 본 새 판이에요';
+ const nx=(T.next||[]).map(x=>`<a class="mt-nx" href="#${esc(x.tid)}"><span class="mt-po"${x.poster?` style="background-image:url('${esc(String(x.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}')"`:''}>${x.poster?'':esc(x.title.slice(0,6))}</span><b>${esc(x.title)}</b><small>${why(x)}</small></a>`).join('');
+ box.innerHTML=`<div class="mt-hd"><small>내 캐스팅 성향</small><b>${type[0]}</b><span>${type[1]}</span></div>
+ <div class="mt-st"><div><b>${top1P}%</b><small>광장 1위와 일치</small></div><div><b>${explore}%</b><small>매번 다른 배우</small></div><div><b>${subP}%</b><small>서브 배역 표</small></div></div>
+ <ul class="mt-ls">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+ ${nx?`<div class="mt-sub">나에게 맞는 다음 판</div><div class="mt-row">${nx}</div>`:''}
+ <button class="mt-more" data-act="upg" data-k="report">자세한 리포트 보기</button>`;
+ try{track('me_taste',{m:{n}})}catch(e){}}

@@ -162,6 +162,7 @@ Deno.serve(async (req) => {
         await up("topics", [topic]);
         await up("roles", roles.map((r, pos) => ({ topic_id: tid, pos, ch: r.ch, orig: null, descr: "", stage: "dream", kind: "actor", slot: r.slot, gender: r.gender })));
         const rc = await fetch(`${SB}/functions/v1/recommend`, { method: "POST", headers: H, body: JSON.stringify({ tid, limit: 1 }) });
+        await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ tid }) }).catch(() => null); // 12/6 이미 실사화된 IP면 그 배역 배우를 후보에
         made.push({ tid, title, roles: roles.map((r) => r.ch), why: why[g.id] || [], rec: rc.status }); seenKey.add(key); seenTitle.add(title);
       }
       out.trend = { made, skip: skip.slice(0, 20), checked: games.length };
@@ -209,6 +210,7 @@ Deno.serve(async (req) => {
         // 기사에 나온 배우는 첫 배역 후보로 먼저 넣음
         if (hintActors.length) await up("candidates", hintActors.slice(0, 2).map((nm) => ({ role_id: rs[0].id, name: nm, kind: "actor", pick: "seed", in_set: true })));
         const rc = await fetch(`${SB}/functions/v1/recommend`, { method: "POST", headers: H, body: JSON.stringify({ tid, limit: 1 }) });
+        await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ tid }) }).catch(() => null); // 12/6 이미 실사화된 IP면 그 배역 배우를 후보에
         if (q.hint) await fetch(`${SB}/rest/v1/news_hint?id=eq.${q.hint.id}`, { method: "PATCH", headers: H, body: JSON.stringify({ topic_id: tid }) });
         made.push({ tid, title, cat, roles: roles.length, rec: rc.status }); seenKey.add(key); seenTitle.add(title);
       }

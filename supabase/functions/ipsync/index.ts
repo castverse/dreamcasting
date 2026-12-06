@@ -1,5 +1,5 @@
 // 해외 인기작 기초 데이터(TMDB): 할리우드 영화, 미국 드라마, 넷플릭스와 주요 OTT 오리지널을 ip_work, ip_cast에 적재
-// POST { grp: "us_film" | "us_tv" | "netflix_tv" | "netflix_film" | "ott_tv" | "buzz" | "biopic" | "kr_classic" | "jp_tv" | "jp_film" } (buzz: 넷플릭스 Top 10과 스트리밍 방영작, work_buzz 기준) : 그 묶음의 목록을 받고, 아직 없는 작품의 상세와 출연진(상위 20명)을 한 번에 최대 MAX편 채움
+// POST { grp: "us_film" | "us_tv" | "netflix_tv" | "netflix_film" | "ott_tv" | "buzz" | "biopic" | "kr_classic" | "us_classic" | "jp_tv" | "jp_film" } (buzz: 넷플릭스 Top 10과 스트리밍 방영작, work_buzz 기준) : 그 묶음의 목록을 받고, 아직 없는 작품의 상세와 출연진(상위 20명)을 한 번에 최대 MAX편 채움
 // 같은 묶음을 다시 부르면 이어서 채움. 공개 TMDB 정보만 저장하고, 묶음별 목록 갱신은 20시간에 한 번
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TK = (Deno.env.get("TMDB_TOKEN") || "").trim();
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -17,6 +17,9 @@ const P: Record<string, { m: "movie" | "tv"; q: Record<string, string>; pages: n
   // 일본 드라마와 실사 영화(애니메이션 제외). 일본 작품은 평가 수가 적어 기준을 20표로 낮춤
   jp_tv: [{ m: "tv", q: { with_origin_country: "JP", without_genres: "16", sort_by: "vote_count.desc", "vote_count.gte": "20" }, pages: 10 }],
   jp_film: [{ m: "movie", q: { with_origin_country: "JP", without_genres: "16", sort_by: "vote_count.desc", "vote_count.gte": "50" }, pages: 8 }],
+  // 12/6: 7080, 90년대 미국 고전 드라마와 영화(에어울프, A 특공대, 맥가이버 등). 한국판(us2k) 리메이크 후보
+  us_classic: [{ m: "tv", q: { with_origin_country: "US", "first_air_date.lte": "1999-12-31", sort_by: "vote_count.desc", "vote_count.gte": "30", without_genres: "16,10762,10763,10764,10767,99" }, pages: 8 },
+    { m: "movie", q: { with_origin_country: "US", "primary_release_date.lte": "1999-12-31", sort_by: "vote_count.desc", "vote_count.gte": "500", without_genres: "16,99" }, pages: 4 }],
   // 리메이크 2.0 후보: 2016년 이전 한국 드라마와 영화(TMDB 평가 수가 적어 기준을 20표로 낮춤)
   kr_classic: [{ m: "tv", q: { with_origin_country: "KR", "first_air_date.lte": "2016-12-31", sort_by: "vote_count.desc", "vote_count.gte": "20" }, pages: 8 },
     { m: "movie", q: { with_origin_country: "KR", "primary_release_date.lte": "2016-12-31", sort_by: "vote_count.desc", "vote_count.gte": "20" }, pages: 5 }],

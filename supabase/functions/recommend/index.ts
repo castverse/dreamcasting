@@ -3,6 +3,8 @@ const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_RO
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
 const TOKEN = Deno.env.get("TMDB_TOKEN") || "";
+// 12/6: 후보 권역은 국적이 아니라 그 나라 작품에 나온 적이 있는지(cast_pool.regions, 182)
+const inR = (p: { region: string; regions?: string[] | null }, r: string) => p.region === r || (p.regions || []).includes(r);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function tm(path: string, q: Record<string, string> = {}) {
   const u = new URL("https://api.themoviedb.org/3" + path);
@@ -49,12 +51,12 @@ const KIND_LINE: Record<string, string[]> = {
   influencer: ["화면 장악력은 방송으로 이미 증명. 연기 변신 한 번 볼까요?", "예능에서 보여준 캐릭터, 드라마에서 다시 보고 싶다면 이 사람."],
 };
 
-type Pool = { died?: string | null; blocked?: boolean; pob?: string | null; src?: string; id: number; tmdb_id: number | null; name: string; kind: string; region: string; gender: number; birth: string | null; pop: number; acted: boolean; known: { t: string; y: string | null; ch: string | null }[] | null };
+type Pool = { regions?: string[] | null; died?: string | null; blocked?: boolean; pob?: string | null; src?: string; id: number; tmdb_id: number | null; name: string; kind: string; region: string; gender: number; birth: string | null; pop: number; acted: boolean; known: { t: string; y: string | null; ch: string | null }[] | null };
 let POOL: Pool[] = [];
 async function loadPool() {
   const all: Pool[] = [];
   for (let off = 0; ; off += 1000) {
-    const r = await (await rest(`cast_pool?select=id,tmdb_id,name,kind,region,gender,birth,pop,acted,known,pob,src,died,blocked&order=id&offset=${off}&limit=1000`)).json();
+    const r = await (await rest(`cast_pool?select=id,tmdb_id,name,kind,region,regions,gender,birth,pop,acted,known,pob,src,died,blocked&order=id&offset=${off}&limit=1000`)).json();
     if (!Array.isArray(r) || !r.length) break; all.push(...r); if (r.length < 1000) break;
   }
   // 11/29: 단어 경계를 둬 Fukuoka, Fukushima가 UK로 잡히던 문제를 막음
@@ -96,8 +98,9 @@ type Pick = { pool: Pool; pick: string; why: string; src?: { t: string; u: strin
 async function chooseForRole(o: { role: Record<string, any>; topic: Record<string, any>; partnerTop: Pool | null; usedWild: Set<number>; seedNames: Set<string>; usedTopic: Set<string>; origs: Set<string>; usage: Map<string, number> }) {
   const { role, topic } = o;
   const work = topic.work || {};
-  // 국적권: 할리우드판은 영미권(intl), 중국판 cn, 대만판 tw, 홍콩판 hk, 일본판 jp, 나머지(일본 작품의 한국판 jp2k 포함)는 한국(kr)
-  const region = ({ k2us: "intl", k2cn: "cn", k2tw: "tw", k2hk: "hk", k2jp: "jp" } as Record<string, string>)[topic.cat] || (topic.work && topic.work.region) || "kr"; // 실화(bio) 판은 work.region으로 후보 지역을 정함
+  // 권역(12/6 재정의): 미국판(k2us)은 미국 작품에 나온 배우(intl), 중국판 cn, 대만판 tw, 홍콩판 hk, 일본판 jp, 한국판(us2k)과 나머지는 한국 작품에 나온 배우(kr). 국적과 상관없음(inR)
+  // 리메이크 2.0(k2)은 원작과 같은 권역 배우: work.region(없으면 kr)
+  const region = ({ k2us: "intl", k2cn: "cn", k2tw: "tw", k2hk: "hk", k2jp: "jp", us2k: "kr", jp2k: "kr" } as Record<string, string>)[topic.cat] || (topic.work && topic.work.region) || "kr"; // 실화(bio) 판은 work.region으로 후보 지역을 정함
   const slot: string = role.slot || "";
   const orig = role.orig ? await findPerson(role.orig) : null;
   let gender = (role.gender as number) || (slot.startsWith("male") ? 2 : slot.startsWith("female") ? 1 : (orig?.gender || 0));
@@ -117,11 +120,11 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
   const exclude = new Set<string>([role.orig || "", ...o.origs, ...((work.cast || []) as { name: string }[]).map((c) => c.name)]);
   const picks: Pick[] = [];
   const okName = (n: string) => region === "kr" ? /^[가-힣]{2,5}$/.test(n) : /[가-힣]/.test(n) && !/[()]/.test(n);
-  const ok = (p: Pool) => !exclude.has(p.name) && (!orig?.tmdb_id || p.tmdb_id !== orig.tmdb_id) && !o.usedTopic.has(p.name) && !picks.some((x) => x.pool.name === p.name) && p.region === region && (!gender || p.gender === gender);
+  const ok = (p: Pool) => !exclude.has(p.name) && (!orig?.tmdb_id || p.tmdb_id !== orig.tmdb_id) && !o.usedTopic.has(p.name) && !picks.some((x) => x.pool.name === p.name) && inR(p, region) && (!gender || p.gender === gender);
   const use = (n: string) => o.usage.get(n) || 0;
-  const maxPop = Math.max(1, ...POOL.filter((p) => p.kind === "actor" && p.region === region).map((p) => p.pop));
+  const maxPop = Math.max(1, ...POOL.filter((p) => p.kind === "actor" && inR(p, region)).map((p) => p.pop));
 
-  const base = POOL.filter((p) => p.kind === "actor" && p.region === region && p.tmdb_id && okName(p.name) && ok(p)).map((p) => {
+  const base = POOL.filter((p) => p.kind === "actor" && inR(p, region) && p.tmdb_id && okName(p.name) && ok(p)).map((p) => {
     const a = ageNow(p.birth); const gap = a == null ? 8 : Math.abs(a - target);
     const s = 0.5 * Math.log1p(p.pop) / Math.log1p(maxPop) + 0.35 * Math.max(0, 1 - gap / 10) + (o.seedNames.has(p.name) ? 0.15 : 0) - 0.12 * use(p.name);
     return { p, s, a };
@@ -164,7 +167,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     for (const e of ranked) { const p = POOL.find((x) => x.name === e[0]); if (!p) continue; if (p.tmdb_id && work.tmdb_id && (await creds(p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue; bestOk = e; break; }
     if (bestOk) { const best = bestOk; const p = POOL.find((x) => x.name === best[0])!; picks.push({ pool: p, pick: "buzz", src: best[1].src, why: best[1].n >= 2 ? `최근 1년 ${T(topic.title)} 캐스팅 기사에 이름이 ${best[1].n}번 올랐어요. 여론이 먼저 고른 사람.` : `${T(topic.title)} 관련 기사 제목에 이름이 걸린 적 있어요. 아니 땐 굴뚝에 연기 날까요?` }); }
     else {
-      const hot = POOL.filter((p) => p.kind === "actor" && p.tmdb_id && p.region === region && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= 6; }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
+      const hot = POOL.filter((p) => p.kind === "actor" && p.tmdb_id && inR(p, region) && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= 6; }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
       if (hot) picks.push({ pool: hot, pick: "buzz", why: `이 배역 나이대에서 요즘 TMDB 인기 지수가 가장 높은 배우예요. 지금 제일 핫한 얼굴로 한 칸.` });
     }
   }
@@ -195,7 +198,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
   for (const x of scored.slice(3)) { if (picks.length >= 6) break; if (!picks.some((p) => p.pool.name === x.p.name)) picks.push({ pool: x.p, pick: "classic", why: x.why }); }
   // 후보가 5명보다 적으면(비슷한 나이대 배역이 많아 앞 배역이 후보를 다 가져간 경우) 나이 범위를 넓혀 채우고, 그래도 모자라면 같은 판 다른 배역 후보도 허용(11/30)
   if (picks.length < 5) {
-    const more = (relax: boolean) => POOL.filter((p) => p.kind === "actor" && p.region === region && p.tmdb_id && okName(p.name) && !exclude.has(p.name)
+    const more = (relax: boolean) => POOL.filter((p) => p.kind === "actor" && inR(p, region) && p.tmdb_id && okName(p.name) && !exclude.has(p.name)
       && (!orig?.tmdb_id || p.tmdb_id !== orig.tmdb_id) && (!gender || p.gender === gender) && !picks.some((x) => x.pool.name === p.name) && (relax || !o.usedTopic.has(p.name)))
       .map((p) => { const a = ageNow(p.birth); return { p, gap: a == null ? 12 : Math.abs(a - target) }; })
       .filter((x) => x.gap <= 15).sort((a, b) => a.gap - b.gap || b.p.pop - a.p.pop);

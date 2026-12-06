@@ -1,5 +1,5 @@
 <header class="mast">
-  <div><a class="logo" href="#" style="text-decoration:none">드림캐스팅 <b>광장</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 할리우드판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
+  <div><a class="logo" href="#" style="text-decoration:none">드림캐스팅 <b>광장</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 미국판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
   <form class="gsearch" id="gs" role="search"><label><span style="position:absolute;left:-9999px">작품, 배우 검색</span><input type="search" id="gq" maxlength="20" placeholder="작품, 배우 검색" autocomplete="off"></label></form>
   <div class="worth" id="who"></div>
 </header>
@@ -105,7 +105,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const STAGES=[['dream','가상 캐스팅'],['rumor','실사화 발표'],['cast','캐스팅 확정'],['airing','공개 중']];
 const SNAME=Object.fromEntries(STAGES);
-const CATS=[{id:'wn',name:'소설 실사화',sub:'소설, 웹소설 원작의 가상 캐스팅에서 공개 후 평가까지',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 한국 드라마를 지금 다시 만든다면',col:'#FF4F7B'},{id:'us2k',name:'한국판 리메이크',sub:'미드와 할리우드 영화를 한국에서',col:'#E6C77A'},{id:'k2us',name:'할리우드판',sub:'한국 드라마를 할리우드에서',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'한국 드라마를 중국에서',col:'#A8A8A8'},{id:'jp2k',name:'일드 한국판',sub:'일본 드라마와 영화를 한국에서',col:'#D9D9D9'},{id:'k2jp',name:'일본판',sub:'한국 드라마를 일본에서',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
+const CATS=[{id:'wn',name:'소설 실사화',sub:'한국 소설과 웹소설 원작을 실사로. 외국 소설은 곧 열려요',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 작품을 원작과 같은 나라 배우로 지금 다시',col:'#FF4F7B'},{id:'us2k',name:'한국판',sub:'한국 밖 작품을 한국 작품에 나온 배우로(국적 무관)',col:'#E6C77A'},{id:'k2us',name:'미국판',sub:'미국 밖 작품을 미국 작품에 나온 배우로(국적 무관)',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'중국 밖 작품을 중국 작품에 나온 배우로(국적 무관)',col:'#A8A8A8'},{id:'k2jp',name:'일본판',sub:'일본 밖 작품을 일본 작품에 나온 배우로(국적 무관)',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
 const isOpt=r=>r&&r.kind==='option';
 const GRADES=[[0,'관객'],[300,'캐스팅 덕후'],[1000,'캐스팅 평론가'],[3000,'캐스팅 디렉터'],[8000,'전설의 안목']];
 const PERKS=['투표, VS 한판, 토론, 캐스팅 시트, 후보 추가 하루 10명','새 작품 판 제안, 댓글 등급 배지, 후보 추가 하루 15명','내 한 표가 두 표로 집계돼요, 후보 추가 하루 20명','배역마다 디렉터스 픽, 포스터에 캐스팅 디렉터 크레딧, 후보 추가 하루 30명','적중한 배역에 명예 캐스팅 디렉터 크레딧, 후보 추가 하루 50명'];
@@ -209,7 +209,7 @@ function rolePie(r,cs,tot,mv){const ord=[...cs].sort((a,b)=>b.votes-a.votes),top
  const lead=top[0];return `<div class="rpie"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(r.ch)} 역 득표율"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="18"/>${arcs}<text x="60" y="57" text-anchor="middle" font-size="9" fill="var(--mute)">1위</text><text x="60" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${Math.round(lead.votes/tot*100)}%</text></svg>
  <ul>${segs.map(s=>`<li class="${s.mine?'mine':''}"><i style="background:${s.col}"></i><span>${esc(s.n)}${s.mine?' <em>내 픽</em>':''}</span><b>${Math.round(s.v/tot*100)}%</b></li>`).join('')}<li class="tot">총 ${fmt(tot)}표</li></ul></div>`}
 /* 리메이크, 실사화 버전 이름: VS 한판 질문에 어느 판 캐스팅인지 붙임 */
-function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2jp:'일본판',jp2k:'한국판',k2us:'할리우드판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
+function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2jp:'일본판',jp2k:'한국판',k2us:'미국판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
 /* VS 한판 토너먼트: 이긴 배우가 남고 새 도전자와 붙음. 한 배역이 끝나면 다른 작품의 배역으로 */
 let DUEL_SKIP=(()=>{try{return JSON.parse(localStorage.getItem('duelDone')||'[]')}catch(e){return[]}})();
 function duelSaveSkip(){DUEL_SKIP=DUEL_SKIP.slice(-60);try{localStorage.setItem('duelDone',JSON.stringify(DUEL_SKIP))}catch(e){}}

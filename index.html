@@ -3448,6 +3448,7 @@ button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #
 .rt-ev ul{list-style:none;margin:10px 0 6px;padding:0}.rt-ev li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #1d1d1d;font-size:13px}
 .rt-ev li span{display:flex;flex-direction:column;gap:2px}.rt-ev li small{color:#888}.rt-ev li b{color:#F3EEE0;white-space:nowrap}
 .rt-ev p{margin:6px 0 0;font-size:12px;color:#888}
+.pg.actor .as-go{cursor:pointer;border-radius:12px;transition:background .15s}.pg.actor .as-go:active{background:#1d1d1d}.pg.actor .as-go small{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#555}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
@@ -4211,7 +4212,7 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 </head>
 <body>
 <header class="mast">
-  <div><a class="logo" href="#" style="text-decoration:none">드림캐스팅 <b>광장</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 할리우드판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
+  <div><a class="logo" href="#" style="text-decoration:none">드림캐스팅 <b>광장</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 미국판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
   <form class="gsearch" id="gs" role="search"><label><span style="position:absolute;left:-9999px">작품, 배우 검색</span><input type="search" id="gq" maxlength="20" placeholder="작품, 배우 검색" autocomplete="off"></label></form>
   <div class="worth" id="who"></div>
 </header>
@@ -4317,7 +4318,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const STAGES=[['dream','가상 캐스팅'],['rumor','실사화 발표'],['cast','캐스팅 확정'],['airing','공개 중']];
 const SNAME=Object.fromEntries(STAGES);
-const CATS=[{id:'wn',name:'소설 실사화',sub:'소설, 웹소설 원작의 가상 캐스팅에서 공개 후 평가까지',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 한국 드라마를 지금 다시 만든다면',col:'#FF4F7B'},{id:'us2k',name:'한국판 리메이크',sub:'미드와 할리우드 영화를 한국에서',col:'#E6C77A'},{id:'k2us',name:'할리우드판',sub:'한국 드라마를 할리우드에서',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'한국 드라마를 중국에서',col:'#A8A8A8'},{id:'jp2k',name:'일드 한국판',sub:'일본 드라마와 영화를 한국에서',col:'#D9D9D9'},{id:'k2jp',name:'일본판',sub:'한국 드라마를 일본에서',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
+const CATS=[{id:'wn',name:'소설 실사화',sub:'한국 소설과 웹소설 원작을 실사로. 외국 소설은 곧 열려요',col:'#D4FF3A'},{id:'k2',name:'리메이크 2.0',sub:'옛 작품을 원작과 같은 나라 배우로 지금 다시',col:'#FF4F7B'},{id:'us2k',name:'한국판',sub:'한국 밖 작품을 한국 작품에 나온 배우로(국적 무관)',col:'#E6C77A'},{id:'k2us',name:'미국판',sub:'미국 밖 작품을 미국 작품에 나온 배우로(국적 무관)',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'중국 밖 작품을 중국 작품에 나온 배우로(국적 무관)',col:'#A8A8A8'},{id:'k2jp',name:'일본판',sub:'일본 밖 작품을 일본 작품에 나온 배우로(국적 무관)',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
 const isOpt=r=>r&&r.kind==='option';
 const GRADES=[[0,'관객'],[300,'캐스팅 덕후'],[1000,'캐스팅 평론가'],[3000,'캐스팅 디렉터'],[8000,'전설의 안목']];
 const PERKS=['투표, VS 한판, 토론, 캐스팅 시트, 후보 추가 하루 10명','새 작품 판 제안, 댓글 등급 배지, 후보 추가 하루 15명','내 한 표가 두 표로 집계돼요, 후보 추가 하루 20명','배역마다 디렉터스 픽, 포스터에 캐스팅 디렉터 크레딧, 후보 추가 하루 30명','적중한 배역에 명예 캐스팅 디렉터 크레딧, 후보 추가 하루 50명'];
@@ -4421,7 +4422,7 @@ function rolePie(r,cs,tot,mv){const ord=[...cs].sort((a,b)=>b.votes-a.votes),top
  const lead=top[0];return `<div class="rpie"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(r.ch)} 역 득표율"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="18"/>${arcs}<text x="60" y="57" text-anchor="middle" font-size="9" fill="var(--mute)">1위</text><text x="60" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${Math.round(lead.votes/tot*100)}%</text></svg>
  <ul>${segs.map(s=>`<li class="${s.mine?'mine':''}"><i style="background:${s.col}"></i><span>${esc(s.n)}${s.mine?' <em>내 픽</em>':''}</span><b>${Math.round(s.v/tot*100)}%</b></li>`).join('')}<li class="tot">총 ${fmt(tot)}표</li></ul></div>`}
 /* 리메이크, 실사화 버전 이름: VS 한판 질문에 어느 판 캐스팅인지 붙임 */
-function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2jp:'일본판',jp2k:'한국판',k2us:'할리우드판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
+function verLabel(cat){return ({k2cn:'중국판',k2tw:'대만판',k2hk:'홍콩판',k2jp:'일본판',jp2k:'한국판',k2us:'미국판',us2k:'한국판',k2:'리메이크판',wn:'실사판',ip2live:'실사판',bio:'실화 캐스팅'})[cat]||''}
 /* VS 한판 토너먼트: 이긴 배우가 남고 새 도전자와 붙음. 한 배역이 끝나면 다른 작품의 배역으로 */
 let DUEL_SKIP=(()=>{try{return JSON.parse(localStorage.getItem('duelDone')||'[]')}catch(e){return[]}})();
 function duelSaveSkip(){DUEL_SKIP=DUEL_SKIP.slice(-60);try{localStorage.setItem('duelDone',JSON.stringify(DUEL_SKIP))}catch(e){}}
@@ -4693,7 +4694,7 @@ async function renderActor(){const pid=PAGE.pid;
  <button class="b sm" data-act="back">뒤로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
   <div><span class="sub">배우 페이지</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
-  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
+  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span${open.length?' role="button" tabindex="0" class="as-go" data-go="races" aria-label="물망 중인 배역 보기"':''}><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
   <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 그만하기':'팬 되기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
   <p class="dl">팬이 되면 ${esc(name)} 님이 새 작품 후보에 오르거나 캐스팅이 확정될 때 알려 드려요. 투표는 배역마다 한 사람 한 표예요. 화력은 더 많은 팬이 투표하러 오게 만드는 데서 나와요.</p></div></div>
 
@@ -5588,7 +5589,7 @@ function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org
  if(tm&&!HG.test(tm))return k2&&k2!==tm?`${tm} (${k2})`:tm;
  return tm||kr}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
- const DIR={kr2us:'할리우드판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'할리우드판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'할리우드판'};
+ const DIR={kr2us:'미국판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'미국판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'미국판'};
  return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">광장 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
  ${d.overview&&!o.noOverview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
  ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>광장에서 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
@@ -6030,7 +6031,7 @@ async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canv
  const t=`내가 본 ${d.name}${d.title?`, "${d.title}"`:''}. 너의 덕심 배합은?`;return {text:code?`${t} 초대 코드 ${code}`:t,url}}})();
 
 /* ================= 온보딩: 한 화면 훅, 취향 3개 고르기, 체험 3표 후 로그인 ================= */
-const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','한국 드라마 리메이크','🇰🇷'],['k2us','할리우드판','🎬'],['us2k','해외 명작 한국판','🌏'],['k2cn','중국판','🐉'],['jp2k','일드 한국판','🗾'],['k2jp','일본판','🎌']];
+const ONB_K='dc_onb',ONB_CATS=[['wn','소설 실사화','📖'],['k2','리메이크 2.0','🔁'],['us2k','한국판','🇰🇷'],['k2us','미국판','🎬'],['k2cn','중국판','🐉'],['k2jp','일본판','🎌']];
 function onbGet(){try{return JSON.parse(localStorage.getItem(ONB_K)||'null')}catch(e){return null}}
 function onbSet(o){try{localStorage.setItem(ONB_K,JSON.stringify(o))}catch(e){}}
 /* 비로그인일 때 고른 배우와 분류로 덱 순서를 다시 매김(로그인 뒤에는 서버 취향이 순서를 정함) */
@@ -6943,7 +6944,7 @@ const TOUR={
   {s:'#tabbar',h:'다른 탭도 둘러보세요',b:'광장, 작품, 배우, VS 한판, 촉, 나 탭이 있어요. 랭킹은 광장 안에 있어요. 탭마다 처음 들어가면 짧게 안내해 드려요.'}],
  explore:[
   {s:'#gs',h:'이건 뭐예요?',b:'작품이나 배우 이름으로 바로 찾는 검색창이에요.'},
-  {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판 리메이크처럼 종류별로 걸러 볼 수 있어요.',tap:1},
+  {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판, 미국판처럼 종류별로 걸러 볼 수 있어요.',tap:1},
   {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 팀 순위, 토론, 심화 분석이 모여 있어요.'},
   {s:'#propBox',h:'원하는 작품이 없다면',b:'캐스팅 덕후 등급부터 새 작품 판을 직접 제안할 수 있어요.'}],
  vs:[
@@ -9325,7 +9326,7 @@ function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||h
 /* 12/6: 사이트 글 속 작품명《…》과 배우 이름에 자동 링크. 이미 버튼, 링크, 입력칸 안에 있는 글은 건드리지 않음
    배우: 화면에 사진을 불러온 배우 이름(IMG p:, AMF)을 사전으로 씀 → #a/이름. 작품: 누르면 work_search로 같은 제목의 판(#판) 또는 작품 상세(openWork)로 */
 const XL={done:new WeakSet(),re:null,n:-1,busy:false,t:0};
-const XL_SKIP='[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header';
+const XL_SKIP='[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header,h1,h2,h3,.rt-cta,.rt-hd,.ahero';
 function xlNames(){const s=new Set();for(const k in IMG){if(k.startsWith('p:')&&IMG[k]){const n=k.slice(2).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}}if(typeof AMF==='object')for(const k in AMF){const n=String(k).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}return [...s]}
 function xlRe(){const ns=xlNames();if(ns.length===XL.n&&XL.re)return XL.re;XL.n=ns.length;const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const nm=ns.sort((a,b)=>b.length-a.length).map(esc2).join('|');XL.re=new RegExp(`《([^《》\\n]{1,60})》${nm?`|(^|[^가-힣A-Za-z])(${nm})(?=$|[^가-힣A-Za-z]|[은는이가을를의와과도로에께]|에게|께서|처럼|보다|까지|부터)`:''}`,'g');return XL.re}
@@ -9333,7 +9334,7 @@ function xlRun(root){const re=xlRe();const w=document.createTreeWalker(root||doc
  const list=[];while(w.nextNode())list.push(w.currentNode);
  for(const t of list){XL.done.add(t);const s=t.nodeValue;re.lastIndex=0;if(!re.test(s))continue;re.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
   while((m=re.exec(s))){if(m[1]){f.append(s.slice(last,m.index));const a=document.createElement('a');a.className='xl xl-w';a.href='#';a.dataset.act='xl-w';a.dataset.t=m[1];a.textContent=m[0];f.append(a);last=m.index+m[0].length}
-   else if(m[3]){const st=m.index+m[2].length;f.append(s.slice(last,st));const a=document.createElement('a');a.className='xl xl-a';a.href='#a/'+encodeURIComponent(m[3]);a.textContent=m[3];a.title=m[3]+' 배우 페이지';f.append(a);last=st+m[3].length}}
+   else if(m[3]&&!(PAGE&&PAGE.kind==='a'&&location.hash.startsWith('#a/')&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'')===m[3])){const st=m.index+m[2].length;f.append(s.slice(last,st));const a=document.createElement('a');a.className='xl xl-a';a.href='#a/'+encodeURIComponent(m[3]);a.textContent=m[3];a.title=m[3]+' 배우 페이지';f.append(a);last=st+m[3].length}}
   if(!last)continue;f.append(s.slice(last));const p=t.parentNode;if(p)p.replaceChild(f,t)}}
 function xlSoon(){clearTimeout(XL.t);XL.t=setTimeout(()=>{if(XL.busy)return;XL.busy=true;try{XL.obs&&XL.obs.disconnect();xlRun(document.querySelector('#app')||document.body)}catch(e){}finally{XL.busy=false;XL.obs&&XL.obs.observe(document.body,{childList:true,subtree:true,characterData:false})}},450)}
 XL.obs=new MutationObserver(xlSoon);XL.obs.observe(document.body,{childList:true,subtree:true});xlSoon();
@@ -9345,6 +9346,10 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
   if(typeof toast==='function')toast(`《${t}》 작품 정보를 아직 찾지 못했어요`)}catch(x){}});
 /* 12/6: 외국 배우 페이지는 원어 이름이 먼저(영어명, 그 아래 한글명). 원어 이름을 아직 안 불러왔으면 먼저 불러옴 */
 (function(){const f=renderActor;renderActor=async function(){const n=PAGE&&PAGE.kind==='a'&&PAGE.name;if(n&&/[가-힣]/.test(n)&&!(n in ORIG)&&!NM[n]){try{await loadOrig([n])}catch(e){}}return f.apply(this,arguments)}})();
+/* 12/6: 배우 페이지 "물망 중" 숫자를 누르면 그 배우가 후보로 올라 있는 배역 투표 칸(#dream, 투표 중 탭)으로 */
+document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
+ const tab=document.querySelector('#dream [data-act="rhtab"][data-k="race"]');if(tab&&!tab.classList.contains('on'))tab.click();
+ const el=document.querySelector('#dream');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}});
 
 /* ================= 12/3 사이트 구조 개편 (시안 "사이트 구조 개편") =================
    1) 탭 7개를 "하는 일" 4개로: 캐스팅(홈, 배역 카드 투표 + VS 한판 + 촉), 탐색(작품, 배우, 배역 지도, 랭킹), 이야기(토론, 상상 CF, 작품 제안판, 결산), 나

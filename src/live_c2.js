@@ -639,8 +639,8 @@ document.addEventListener('click',e=>{if(USER&&PROF)return;const b=e.target.clos
  e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
 
 /* VS 한판 공유: 다른 탭과 같은 공유 카드(1080x1350, 초대 코드, 공유하기/이미지 저장/링크 복사). X 투표 묻기는 카드 아래 버튼으로 */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsshare"]');if(!b)return;e.preventDefault();const d=DUEL;if(!d||!d.a||!d.b)return;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="vsshare"]');if(!b)return;e.preventDefault();const d=DUEL;if(!d||!d.a||!d.b)return;let ph=[null,null];try{ph=await shVsPhotos([d.a.name,d.b.name])}catch(x){}
  const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),R=d.res&&!d.res.bad?d.res:null;
  const pa=R&&R.n?Math.round(R.pa*100):null,my=R&&R.k?cl(R.k==='a'?d.a.name:d.b.name):'';
- shOpen('vs',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),a:cl(d.a.name),b:cl(d.b.name),pa,n:R?+R.n||0:0,my,x:!!(d.vsf&&d.a.candidate_id)});
+ shOpen('vs',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),a:cl(d.a.name),b:cl(d.b.name),pa,n:R?+R.n||0:0,my,x:!!(d.vsf&&d.a.candidate_id),pha:ph[0],phb:ph[1]});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});

@@ -97,7 +97,7 @@ function meApply(){const pg=document.querySelector('.pg.user');if(!pg)return;con
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="metab"]');if(!b)return;e.preventDefault();try{localStorage.setItem('meTab',b.dataset.t)}catch(x){}meApply();track('me_tab',{m:{t:b.dataset.t}})});
 
 /* ===== 2단계: 공유 카드 3종(드림팀, 시즌, 내 배우)과 초대 연결 =====
-   배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
+   배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 예외: VS 카드는 12/5 결정으로 두 배우 TMDB 사진을 넣음(shVsPhotos). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
 let INV_CODE=null;
 async function shInvite(){if(INV_CODE!==null)return INV_CODE;try{const d=await rpc('my_invites',{});INV_CODE=((d.codes||[]).find(x=>!x.used)||{}).code||''}catch(e){INV_CODE=''}return INV_CODE}
 const SH_W=1080,SH_H=1350,SH_F="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
@@ -135,6 +135,20 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
   for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 가상 캐스팅 결산',X,SH_H-230)}
+ else if(kind==='vs'&&(d.pha||d.phb)){/* 12/5 결정: VS 공유 카드에 두 배우 TMDB 사진(얼굴 위치로 자름, 사진 출처 표기) */
+  eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역, 누가 어울려?`;shFit(c,tt,W,56,800);y=shWrap(c,tt,X,y+4,W,68,2)+14;
+  const G=24,Ws=(W-G)/2,Hs=Math.min(620,SH_H-190-30-96-(d.pa!=null?110:40)-y);
+  [[d.pha,d.a,'#D4FF3A',d.pa],[d.phb,d.b,'#FF4F7B',d.pa!=null?100-d.pa:null]].forEach(([im,nm,col,p],i)=>{const x0=X+i*(Ws+G);c.save();c.beginPath();c.roundRect?c.roundRect(x0,y,Ws,Hs,18):c.rect(x0,y,Ws,Hs);c.clip();c.fillStyle='#1a1a1a';c.fillRect(x0,y,Ws,Hs);
+    if(im){const iw=im.naturalWidth,ih=im.naturalHeight,f=im._f;let sc=Math.max(Ws/iw,Hs/ih),cx=iw/2,cy=ih*.3,ay=.3;
+     if(f&&f[8]>0&&f[5]>0){sc=Math.max(sc,.42*Hs/(f[5]*ih));cx=(f[6]||f[2]+f[4]/2)*iw;cy=(f[7]||f[3]+f[5]*.45)*ih;ay=.4}
+     let dx=x0+Ws/2-cx*sc,dy=y+Hs*ay-cy*sc;dx=Math.min(x0,Math.max(x0+Ws-iw*sc,dx));dy=Math.min(y,Math.max(y+Hs-ih*sc,dy));c.drawImage(im,dx,dy,iw*sc,ih*sc)}
+    const g=c.createLinearGradient(0,y+Hs*.6,0,y+Hs);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(x0,y,Ws,Hs);c.restore();
+    c.fillStyle=col;c.fillRect(x0,y+Hs-10,Ws,10);c.fillStyle='#ffffff';shFit(c,nm,Ws-40,50,900);c.fillText(nm,x0+22,y+Hs-34);
+    if(p!=null){c.font=`900 64px ${SH_F}`;c.fillStyle=col;const t=`${p}%`;c.fillText(t,x0+Ws-22-c.measureText(t).width,y+Hs+80)}});
+  c.fillStyle='#0b0b0b';c.beginPath();c.arc(SH_W/2,y+Hs/2,58,0,7);c.fill();c.fillStyle='#D4FF3A';c.font=`italic 900 54px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+Hs/2+19);
+  y+=Hs+(d.pa!=null?110:40);
+  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';const by=Math.min(y,SH_H-320);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,96);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,44,800);c.fillText(mt,X+40,by+62);
+  c.fillStyle='#6f6f6f';c.font=`500 22px ${SH_F}`;const cr='사진 TMDB';c.fillText(cr,SH_W-X-c.measureText(cr).width,SH_H-30)}
  else if(kind==='vs'){eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y+10,W,74,2)+10;
   c.fillStyle='#a8a8a8';c.font=`700 44px ${SH_F}`;c.fillText('둘 중 누가 어울려?',X,y);y+=110;
   const bx=(nm,top,col,p)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);c.fillStyle='#ffffff';shFit(c,nm,W-(p!=null?260:80),76,900);c.fillText(nm,X+44,top+100);
@@ -189,3 +203,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shsea
  else if(a==='shactor'&&MEID){const x=((MEID.manager||{}).actors||[]).find(z=>+z.pid===+b.dataset.pid);if(x)shOpen('actor',{name:shNm(x.name),rank:x.rank,races:+x.races||0,leading:+x.leading||0,best:x.best})}});
 /* 대표 로스터 줄마다 내 배우 카드 */
 (function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="최애 배우 카드 만들기">카드</button>`)}})();
+
+/* 12/5: VS 공유 카드용 배우 사진 불러오기(CORS 허용 TMDB, 얼굴 위치 face_get) */
+async function shVsPhotos(names){const ld=u=>new Promise(ok=>{if(!u)return ok(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w780/')});
+ const us=names.map(n=>{try{return c2Ph(n)}catch(e){return ''}}),ps=us.map(u=>{const m=/\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');return m&&m[1]});
+ let F={};const need=ps.filter(p=>p&&!(typeof PF!=='undefined'&&PF.f[p]));if(need.length){try{F=await rpc('face_get',{paths:need})||{}}catch(e){}}
+ const ims=await Promise.all(us.map(ld));ims.forEach((im,i)=>{if(im&&ps[i])im._f=F[ps[i]]||(typeof PF!=='undefined'&&PF.f[ps[i]])||null});return ims}

@@ -5,7 +5,7 @@
 - 사이트는 index.html 한 파일(supabase-js만 CDN으로 로드). 원본 조각은 src/(live_body.html, live_ext.js, live_extra.css, live_ext.css)이고 index.html은 이 조각을 합쳐 만든 결과물
 - 백엔드: Supabase 테이블과 RPC는 supabase/migrations, Edge Function은 supabase/functions(tmdb, chem, meta, poster, go, metrics). 쓰기는 모두 RPC로만
 - 바깥 링크는 반드시 Edge Function go를 거쳐 클릭을 기록(광고 상품 근거 데이터)
-- 비밀값: TMDB_TOKEN(필수), FAL_KEY(AI 포스터, 선택). 키를 채팅에 받지 않음
+- 비밀값: TMDB_TOKEN(필수), FAL_KEY(AI 포스터, 선택), X_BEARER(X API, 선택. VS 공유 때 배우 본인 글 인용). 키를 채팅에 받지 않음
 - 이미지: Supabase 프로젝트 dreamcasting(dnzcvbidppzaogtmwamc)의 Edge Function tmdb가 TMDB를 중계. 키는 비밀값 TMDB_TOKEN에만 있음. 결과는 tmdb_cache 테이블에 30일 캐시. 페이지 하단의 TMDB 출처 문구는 지우지 말 것
 - 실존 배우 얼굴을 합성한 이미지는 만들지 않음. 포스터는 실루엣과 크레딧 방식 유지
 - 팬 콘텐츠(11/30 결정): 우리가 실존 배우 얼굴 이미지를 생성하지 않음. 유저가 직접 만든 팬아트 업로드와 SNS 글 링크 붙이기는 허용하되, "실제 캐스팅 아님" 표시, AI 표시, 신고 숨김(AI 2건, 그 외 3건), 배우 측 요청 시 일괄 숨김(likeness_optout_set)을 유지. SNS 링크 미리보기(글쓴이, 글 요약, 썸네일)는 Edge Function linkmeta가 공개 og 태그에서 읽고, 썸네일은 우리 서버에 저장하지 않고 원래 SNS 주소에서 바로 불러옴
@@ -35,3 +35,4 @@
 - 나 탭 내 캐스팅 성향(12/5): 단계 막대 바로 아래 카드(src/live_ux2.js tasteMount, RPC my_taste 176). 성향 이름(광장 1위 일치율 x 매번 다른 배우 비율), 숫자 3개, 글로 푼 성향 5~6줄, 아직 안 고른 판 중 나에게 맞는 판 3개(최애 후보, 장르, 즐겨 하는 판 종류)와 이유, 자세한 리포트 버튼. 외부 AI에 맡기지 않고 우리가 직접 제공
 - X에 물어보기(12/5): 저장 이미지는 지금처럼 사진 없는 삽화. 글에는 두 배우의 공식 X 계정을 @로 함께 부름(Edge Function xh가 Wikidata P2002로 찾아 people.xh에 30일 저장, 없으면 이름만)
 - 공유 카드(12/5): 받는 곳 줄(인스타그램, X, 카카오톡, 더보기) + 이미지 저장, 링크 복사. X는 X 투표 없이 글+사이트 링크로 유입이 목적(12/5 결정, VS는 두 배우 공식 계정 @, 휴대폰은 카드 이미지를 붙여 공유 목록, PC는 x.com 글쓰기). 링크 미리보기는 index.html head의 og/twitter 태그와 og2.png(사진 없는 글자 카드, X가 제목을 덮는 왼쪽 아래는 비움). 인스타는 시스템 공유(파일)나 저장+링크 복사, 카카오는 시스템 공유나 링크 복사(카카오 SDK 키 없음)
+- X 인용 공유(12/5 결정): 유저는 공유 카드에서 X만 누름. VS 카드는 Edge Function xh {quote:true}가 배우 본인 최근 글(사진 있는 글 우선, 답글 재게시 제외)을 X API로 찾아 people.xq에 3일 캐시, 글 끝에 그 주소를 넣어 X가 배우 프로필 사진과 글을 인용 카드로 보여 줌. 인용 대상은 내 픽, 없으면 광장 우세 쪽, 다른 배우는 @. 사진을 받거나 저장하지 않음. 인용 글이 없으면 예전 방식(카드 이미지, 링크)

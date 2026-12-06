@@ -177,7 +177,12 @@ async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),
   if(act==='shto'){const k=a.dataset.k,all=`${text} ${url}`;track('share_card',{m:{k:kind,via:k}});
    const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'}),canF=!!(navigator.canShare&&navigator.canShare({files:[f]}));
    const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-   try{if(k==='x'){let clip=false;if(!(canF&&matchMedia('(pointer:coarse)').matches)&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clip=true}catch(x){}}/* 12/5: X 투표 단계 없이 글+사이트 링크로 유입. VS는 두 배우 공식 계정 @언급, 휴대폰은 카드 이미지까지 붙여 공유 목록으로 */
+   try{if(k==='x'&&kind==='vs'&&typeof xQuotes==='function'){/* 12/5: 누르기만 하면 됨. 배우 본인 글을 인용해 X가 배우 프로필 사진과 글을 카드로 보여 줌. 이미지 첨부, 붙여넣기 없음 */
+     const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null,raw=D?[D.a.name,D.b.name]:[d.a,d.b];const qs=await xQuotes(raw).catch(()=>['','']),hs=await xHandles(raw).catch(()=>['','']);
+     let i=d.my?(d.my===d.a?0:d.my===d.b?1:-1):-1;if(i<0)i=d.pa!=null&&d.pa<50?1:0;if(!qs[i]&&qs[1-i])i=1-i;
+     if(qs[i]){const o=1-i,xt=`${text}${hs[o]?`\n@${hs[o]}`:''}\n#드림캐스팅 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}\n${qs[i]}`;
+      window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_vs_q&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}}
+    if(k==='x'){let clip=false;if(!(canF&&matchMedia('(pointer:coarse)').matches)&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clip=true}catch(x){}}/* 12/5: X 투표 단계 없이 글+사이트 링크로 유입. VS는 두 배우 공식 계정 @언급, 휴대폰은 카드 이미지까지 붙여 공유 목록으로 */
      let xt=text;if(kind==='vs'&&typeof xHandles==='function'){const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null;const h=await xHandles(D?[D.a.name,D.b.name]:[d.a,d.b]).catch(()=>[]);const at=h.filter(Boolean).map(x=>'@'+x).join(' ');if(at)xt+=`\n${at}`}
      xt+=`\n#드림캐스팅 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;
      if(canF&&matchMedia('(pointer:coarse)').matches){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:`${xt}\n${url}`});return}

@@ -18,7 +18,7 @@ function ckQ(m){return m.kind==='role'?'광장은 누구를 더 고를까?':m.ki
 function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역`:(PMK[m.kind]||PMK.role).tag}
 function ckLab(m,k){return ckType(m)==='yn'?String(m[k].name):ckNm(m[k].name)}
 function ckLeft(t){const ms=new Date(t)-Date.now();if(ms<=0)return '마감';if(ms<864e5){const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return `마감 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`}return pmLeft(t)}
-function ckNow(m,k){const i=k==='a'?0:1;if(!m.now||!Array.isArray(m.now))return '';if(m.kind==='yt')return `지금 ${fmt(Math.round(+m.now[i]/10000))}만 회`;if(m.kind==='hx')return m.now[i]!=null?`지금 화제성 ${(+m.now[i]).toFixed(1)}`:'';if(m.kind==='nf_kr'||m.kind==='nf_gl')return m.now[i]?`이번 주 ${m.now[i]}위`:'';return ''}
+function ckNow(m,k){const i=k==='a'?0:1;if(!m.now||!Array.isArray(m.now))return '';if(m.kind==='yt')return `지금 ${fmt(Math.round(+m.now[i]/10000))}만 회`;if(m.kind==='hx'){/* 12/6: 화제성 숫자는 보이지 않음. 진행 중에는 앞섬, 뒤짐, 박빙만 */const a=+m.now[0],b=+m.now[1];if(!isFinite(a)||!isFinite(b))return '';const d=i?b-a:a-b;return Math.abs(d)<2?'지금 박빙':d>0?'지금 앞섬':'지금 뒤짐'}if(m.kind==='nf_kr'||m.kind==='nf_gl')return m.now[i]?`이번 주 ${m.now[i]}위`:'';return ''}
 function ckPool(m){return (+m.sa||0)+(+m.sb||0)}
 function ckList(){const L=(PM.list||[]).filter(m=>new Date(m.closes_at)>Date.now());const f=CK_F.find(x=>x[0]===CK.f);return f&&f[2]?L.filter(m=>f[2].includes(m.kind)):L}
 /* 확률 흐름: A쪽 선(라임)과 B쪽 선(핑크) */

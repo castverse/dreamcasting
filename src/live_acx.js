@@ -37,7 +37,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acxf"
 /* ================= 12/3 배우 페이지 =================
    1) 연기 결: 배우 탭에서 옮겨 온 배역 유형 분석(rtHTML)
    2) 이 배우가 원작 배우였던 배역: 광장에서 누가 추천되고 득표 중인지(orig_roles, 167)
-   3) 수상, 작품상 받은 작품 숫자를 누르면 같은 화면 시트로 해당 작품 목록 */
+   3) 개인 수상(배우 본인), 수상한 출연작(배우가 나온 작품이 받은 상, 12/6 이름 변경) 숫자를 누르면 같은 화면 시트로 해당 작품 목록 */
 function dSheet(title,html){let s=document.getElementById('dSheet');if(!s){document.body.insertAdjacentHTML('beforeend','<div id="dSheet" class="dsh" hidden><div class="dsh-bg" data-act="dshx"></div><section class="dsh-p" role="dialog" aria-modal="true"><span class="dsh-g"></span><header><b></b><button data-act="dshx" aria-label="닫기">✕</button></header><div class="dsh-b"></div></section></div>');s=document.getElementById('dSheet')}
  s.querySelector('header b').textContent=title;s.querySelector('.dsh-b').innerHTML=html;s.hidden=false;requestAnimationFrame(()=>s.classList.add('in'));document.documentElement.classList.add('dsh-lock')}
 function dSheetClose(){const s=document.getElementById('dSheet');if(!s)return;s.classList.remove('in');document.documentElement.classList.remove('dsh-lock');setTimeout(()=>{s.hidden=true},260)}
@@ -50,8 +50,8 @@ function awSheet(kind){const pg=document.querySelector('#cred .cr-pg');if(!pg)re
  let h=rows.map(it).join('');
  if(kind==='me'){const etc=[...pg.querySelectorAll('.cr-it.aw')];if(etc.length)h+=`<div class="aw-sub">그 밖의 수상</div>`+etc.map(r=>`<div class="aw-etc"><small>${esc((r.querySelector('em')||{}).textContent||'')}</small><b>${esc((r.querySelector('b')||{}).textContent||'')}</b>${r.querySelector('span')?`<span>${esc(r.querySelector('span').textContent)}</span>`:''}</div>`).join('')}
  const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
- dSheet(kind==='me'?`${nm} 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`작품상 받은 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata. 포스터를 누르면 작품 정보</p>`)}
-document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/작품상/.test(s.textContent)?'wk':'me')});
+ dSheet(kind==='me'?`${nm} 개인 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`수상한 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata. 포스터를 누르면 작품 정보</p>`)}
+document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/출연작/.test(s.textContent)?'wk':'me')});
 /* 숫자 칸을 누를 수 있게 표시 */
 function awMark(){document.querySelectorAll('#cred .cr-stat .gold:not([role])').forEach(s=>{s.setAttribute('role','button');s.tabIndex=0;s.insertAdjacentHTML('beforeend','<i class="aw-go" aria-hidden="true">›</i>');s.setAttribute('aria-label',s.textContent.replace('›','').trim()+', 눌러서 목록 보기')})}
 setInterval(()=>{if(PAGE&&PAGE.kind==='a')awMark()},800);

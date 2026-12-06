@@ -233,19 +233,21 @@ function renderStats(){const box=$('#tStats');if(!box)return;const t=topic();if(
  if(g('netflix:weekly_views'))cells.push(['넷플릭스 주간 시청 수',big(+g('netflix:weekly_views').v)+'회',`${g('netflix:weekly_views').day} 주, 글로벌`]);
  if(g('netflix:weekly_rank'))cells.push(['넷플릭스 글로벌 순위',g('netflix:weekly_rank').v+'위',`Top 10 ${g('netflix:weeks_in_top10')?g('netflix:weeks_in_top10').v+'주째':''}`]);
  if(g('tmdb:rating')&&+g('tmdb:votes')?.v>=10)cells.push(['TMDB 평점',(+g('tmdb:rating').v).toFixed(1),fmt(+g('tmdb:votes').v)+'명 평가']);
- if(g('tmdb:popularity'))cells.push(['화제성 지수',(+g('tmdb:popularity').v).toFixed(0),'TMDB 인기도, 매일 갱신']);
+ /* 12/6: 화제성은 숫자 대신 아이콘(hype_get 작품 지수). 아이콘은 아래 innerHTML 뒤에 채움 */
  const aw=s.awards||[];
  box.innerHTML=(cells.length||aw.length||PROF)?`<div class="stats2">${cells.map(c=>`<span><small>${c[0]}</small><b class="num">${esc(c[1])}</b><small>${esc(c[2])}</small></span>`).join('')}</div>
+ ${t.work&&/themoviedb\.org\/(tv|movie)\/\d+/.test(t.work.tmdb||'')?`<p class="sub hxrow" data-hk="${esc((t.work.tmdb.match(/(tv|movie)\/(\d+)/)||[]).slice(1).join(':'))}"></p>`:''}
  ${aw.length?`<p class="sub">수상 ${aw.slice(0,6).map(a=>esc((a.year?a.year+' ':'')+a.name)).join(', ')}${aw.length>6?` 외 ${aw.length-6}개`:''} <small class="dl">Wikidata</small></p>`:''}
  <details class="nf"><summary>시청률 제보하기${s.pending?` (검토 중 ${s.pending}건)`:''}</summary><p class="dl">기사나 공식 발표 링크가 있어야 해요. 운영자 확인 후 반영되고 20P를 드려요.</p>
  <div class="row2"><input type="date" id="mDay" max="${new Date().toISOString().slice(0,10)}"><select id="mSrc"><option value="nielsen">닐슨코리아</option><option value="tnms">TNMS</option><option value="other">기타</option></select><select id="mMet"><option value="household_rating">전국 가구 시청률(%)</option><option value="metro_rating">수도권 시청률(%)</option><option value="viewers">시청자 수(명)</option></select><input type="number" id="mVal" step="0.1" min="0" placeholder="값"></div>
- <input type="url" id="mUrl" placeholder="출처 링크(https://)"><input type="text" id="mNote" maxlength="100" placeholder="메모(선택, 예: 12회)"><button class="b sm" data-act="mreport">제보</button></details>`:'';}
+ <input type="url" id="mUrl" placeholder="출처 링크(https://)"><input type="text" id="mNote" maxlength="100" placeholder="메모(선택, 예: 12회)"><button class="b sm" data-act="mreport">제보</button></details>`:'';
+ const hr=box.querySelector('.hxrow');if(hr&&hr.dataset.hk){const k=hr.dataset.hk;(async()=>{try{const r=await rpc('hype_get',{names:[],keys:[k]});const w=r&&r.w&&r.w[k];if(w&&w.i!=null)hr.innerHTML=`<span style="display:inline-flex;align-items:center;gap:8px">화제성 ${hxIcon(w.i,false,30)}</span>`}catch(e){}})()}}
 
 /* ---------- 연기 점수와 연간 메타 지수 ---------- */
 let PERF={};
 async function loadPerf(pid){try{PERF[pid]=await rpc('perf_board',{pid})||[]}catch(e){PERF[pid]=[]}}
 function perfOf(pid,w){return (PERF[pid]||[]).find(p=>p.tmdb_id===w.id&&p.media===(w.type==='영화'?'movie':'tv'))}
-async function loadYearIndex(){const y=+($('#yIdx')?.value||NOW_Y);try{const d=await rpc('actor_year_index',{yr:y,lim:10});const b=$('#yIdxList');if(b)b.innerHTML=(d||[]).map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}<small>연기 ${r.acting}, 화제성 ${r.buzz}, 평가 ${fmt(r.ratings)}</small></span><b class="num">${r.meta}</b></div>`).join('')||`<p class="empty3">${y}년에 나온 작품의 연기 평가가 쌓이면 지수가 나와요. 배우 페이지 크레딧에서 ☆ 연기 평가를 눌러 점수를 줄 수 있어요.</p>`}catch(e){}}
+async function loadYearIndex(){const y=+($('#yIdx')?.value||NOW_Y);try{const d=await rpc('actor_year_index',{yr:y,lim:10});const b=$('#yIdxList');if(b)b.innerHTML=(d||[]).map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}${hxIcon(r.buzz,true,22)}<small>연기 ${r.acting}, 평가 ${fmt(r.ratings)}</small></span><b class="num">${r.meta}</b></div>`).join('')||`<p class="empty3">${y}년에 나온 작품의 연기 평가가 쌓이면 지수가 나와요. 배우 페이지 크레딧에서 ☆ 연기 평가를 눌러 점수를 줄 수 있어요.</p>`}catch(e){}}
 
 /* 새 주제 제안: 배역 줄 */
 function propRows(list){const box=$('#pRoles');if(!box)return;const row=r=>`<div class="prow"><select class="pk" aria-label="종류"><option value="actor" ${r.kind!=='option'?'selected':''}>인물(배우, 성우)</option><option value="option" ${r.kind==='option'?'selected':''}>선택지(장르, 개발사 등)</option></select><input class="pc" type="text" maxlength="20" placeholder="배역 또는 항목 이름" value="${esc(r.ch||'')}"><input class="po" type="text" maxlength="20" placeholder="원작 배우 (선택)" value="${esc(r.orig||'')}"><input class="pa" type="text" maxlength="20" placeholder="배역 나이 (선택)" value="${esc(r.age||'')}"><button class="lk" data-act="pdel" aria-label="지우기">지우기</button></div>`;

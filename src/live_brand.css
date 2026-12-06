@@ -536,3 +536,30 @@ body.ia-talk #hub{display:flex;flex-direction:column}body.ia-talk #hub>#tkFeed{o
 /* 12/5 닫기 버튼: 어떤 화면의 min-height, padding 규칙에도 늘어나지 않는 정원형, X는 정중앙 */
 button[aria-label="닫기"],a[aria-label="닫기"],.hbx-x{min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;aspect-ratio:1/1;box-sizing:border-box!important;place-items:center!important;place-content:center!important;align-self:center;vertical-align:middle}
 button[aria-label="닫기"]::before,a[aria-label="닫기"]::before{display:block;margin:0!important;flex:none}
+/* 12/6 화제성 아이콘(시안 E): 원형 칩 + 네온 선, 글자 없음 */
+.hxi{--hs:26px;--c:#5CE1FF;width:var(--hs);height:var(--hs);flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 15%,rgba(10,10,12,.55));vertical-align:middle;box-sizing:border-box}
+.hxi svg{width:68%;height:68%;overflow:visible;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
+.hxi svg path{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.hx-dor{--c:#A39B8F}.hx-dor svg{filter:none}.hx-smk{--c:#F3E8D2}.hx-lava{--c:#FF7A3D}.hx-boom{--c:#FF2D55;animation:hxRing 1s ease-in-out infinite}
+.hxi .a-spin{transform-origin:48px 48px;animation:hxSpin 14s linear infinite}
+.hxi .a-shim{animation:hxShim 3.2s ease-in-out infinite}
+.hxi .a-rise{animation:hxRise 2.4s ease-out infinite}.hxi .a-rise.d2{animation-delay:1.1s}
+.hxi .a-flare{animation:hxFlare 1.2s ease-in-out infinite}
+.hxi .a-run{animation:hxRun 1s linear infinite}.hxi .a-run.d2{animation-duration:1.3s}
+.hxi .a-ray{transform-origin:48px 42px;animation:hxRay .8s ease-out infinite}
+.hxi.still,.hxi.still *{animation:none!important}
+@keyframes hxSpin{to{transform:rotate(360deg)}}
+@keyframes hxShim{0%,100%{opacity:.25}50%{opacity:.8}}
+@keyframes hxRise{0%{stroke-dashoffset:40;opacity:0}30%{opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes hxFlare{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes hxRun{to{stroke-dashoffset:-26}}
+@keyframes hxRay{0%{transform:scale(.6);opacity:0}40%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes hxRing{0%,100%{box-shadow:0 0 0 0 rgba(255,45,85,.45)}50%{box-shadow:0 0 0 5px rgba(255,45,85,0)}}
+@media (prefers-reduced-motion:reduce){.hxi,.hxi *{animation:none!important}}
+.hx-b{padding:0!important;background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.rk .hxi{margin-left:6px}
+.stats2 .hxc{display:flex;align-items:center;min-height:30px}
+/* 12/6: 고르기 전 흑백은 사진에만(화제성 아이콘 색은 살림) */.vsf .fight button.idle{filter:none!important}.vsf .fight button.idle>.ph{filter:grayscale(1) contrast(1.05) brightness(.9)!important}
+/* 12/6: 수상 칸 오른쪽 위 › 표시를 작은 원 정중앙에 */
+#cred .cr-stat .gold .aw-go{position:absolute!important;right:8px!important;top:8px!important;left:auto!important;width:22px!important;height:22px!important;min-width:0!important;padding:0!important;margin:0!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:rgba(230,199,122,.14)!important;border:1px solid rgba(230,199,122,.4)!important;color:var(--tier)!important;font:700 14px/1 system-ui,sans-serif!important;box-shadow:none!important}
+#cred .cr-stat .gold .aw-go::before,#cred .cr-stat .gold .aw-go::after{content:none!important}

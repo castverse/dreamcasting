@@ -259,3 +259,19 @@ function hb2Paint(){if(curView()!=='hub')return;const box=$('#hub');if(!box)retu
 function hbRulesPaint(){if(curView()!=='hub')return;const box=$('#hub'),src=$('#rulesBox');if(!box||!src||$('#hbRules'))return;const c=src.cloneNode(true);c.id='hbRules';c.open=false;c.classList.add('hb-rules');box.appendChild(c)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hbRulesPaint()}})();
 (function(){const f=propsLoad;propsLoad=async function(){const r=await f.apply(this,arguments);ppWorks(r).then(ch=>{if(ch){try{ppRender()}catch(e){}try{hubPpPaint(true)}catch(e){}}});return r}})();
+/* 12/6: 작품 제안판 이름 미리보기. 한국판 제목, 원제, 영어 제목 어느 것으로 쳐도 가장 가까운 작품을 보여 줌
+   이미 열린 판이면 그 판으로, 아니면 TMDB 다국어 검색(Edge Function wsearch) 1순위를 크게, 2~3순위를 작게. 고르면 제목칸을 그 작품의 한국어 제목으로 채움 */
+const PPS={t:null,seq:0,pick:null};
+async function ppSearch(q){q=(q||'').trim();const n=++PPS.seq;let box=$('#ppPrev');if(!box){const i=$('#ppT');if(!i)return;i.insertAdjacentHTML('afterend','<div id="ppPrev" class="pp-prev" aria-live="polite"></div>');box=$('#ppPrev')}
+ if(q.length<2){box.innerHTML='';return}box.innerHTML='<p class="pp-pv-m">찾는 중</p>';
+ const [ws,tm]=await Promise.all([rpc('work_search',{q}).catch(()=>null),fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+ if(n!==PPS.seq)return;const T=((ws&&ws.topics)||[]).filter(t=>t.sc>=.6),L=Array.isArray(tm)?tm:[];
+ const nt=x=>String(x||'').toLowerCase().replace(/[\s:\-'".,!?]/g,''),big0=L[0];
+ const open=T.find(t=>!t.closed&&(t.sc>=1||(big0&&nt(t.title)===nt(big0.title))))||(big0&&typeof TOPICS!=='undefined'?TOPICS.find(t=>isOpen(t)&&nt(t.title)===nt(big0.title)):null);
+ if(!open&&!L.length){box.innerHTML=`<p class="pp-pv-m">"${esc(q)}"와 비슷한 작품을 못 찾았어요. 그대로 제안해도 돼요</p>`;return}
+ const big=L[0],more=L.slice(1,3);
+ box.innerHTML=`${open?`<a class="pp-pv-open" href="#${esc(open.id)}"><span class="ph"${open.poster?` style="background-image:url('${esc(/^https?:/.test(open.poster)?open.poster:'https://image.tmdb.org/t/p/w342'+open.poster)}')"`:''}></span><span><small>이미 판이 열려 있어요</small><b>${esc(open.title)}</b><em>투표하러 가기</em></span></a>`:''}
+ ${big&&!(open&&open.title===big.title)?`<div class="pp-pv-big"><span class="ph"${big.poster?` style="background-image:url('${esc(big.poster)}')"`:''}></span><div><small>가장 가까운 작품</small><b>${esc(big.title)}</b><span>${big.orig&&big.orig!==big.title?esc(big.orig)+', ':''}${esc(big.kind)} ${esc(big.year||'')}</span><div class="pp-pv-b"><button type="button" class="b buy sm" data-act="pppick" data-t="${esc(big.title)}">이 작품으로 제안</button><button type="button" class="b sm" data-act="wk-open" data-m="${esc(big.m)}" data-id="${+big.id}">작품 정보</button></div></div></div>`:''}
+ ${more.length?`<div class="pp-pv-more"><small>이 작품일 수도 있어요</small>${more.map(x=>`<button type="button" data-act="pppick" data-t="${esc(x.title)}"><span class="ph"${x.poster?` style="background-image:url('${esc(x.poster)}')"`:''}></span><span><b>${esc(x.title)}</b><small>${x.orig&&x.orig!==x.title?esc(x.orig)+', ':''}${esc(x.kind)} ${esc(x.year||'')}</small></span></button>`).join('')}</div>`:''}`}
+document.addEventListener('input',e=>{if(e.target.id!=='ppT')return;clearTimeout(PPS.t);const v=e.target.value;PPS.t=setTimeout(()=>ppSearch(v),350)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pppick"]');if(!b)return;e.preventDefault();const i=$('#ppT');if(!i)return;i.value=b.dataset.t.slice(0,40);const p=$('#ppPrev');if(p)p.innerHTML=`<p class="pp-pv-m">《${esc(i.value)}》로 제안해요. 아래에서 종류를 고르고 제안하기를 눌러 주세요</p>`;try{track('prop_pick')}catch(x){}});

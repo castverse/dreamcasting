@@ -192,12 +192,14 @@ const TBI={x:null};
 function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)return;const a=bar.querySelector('a.on');let ind=bar.querySelector('.tb-ind');
  if(!ind){ind=document.createElement('i');ind.className='tb-ind';ind.setAttribute('aria-hidden','true');bar.prepend(ind)}
  if(!a){ind.style.opacity='0';return}
- const go=()=>{const br=bar.getBoundingClientRect(),ar=a.getBoundingClientRect(),x=ar.left-br.left+ar.width/2;
+ /* 탭바가 연달아 다시 그려지면 앞선 예약이 떨어져 나간 요소(좌표 0)를 재서 원이 맨 왼쪽에서 출발했음. 실행 때 지금 붙어 있는 요소를 다시 찾고, 예약은 하나만 */
+ if(TBI.raf)cancelAnimationFrame(TBI.raf);
+ const go=()=>{TBI.raf=0;const a=bar.querySelector('a.on'),ind=bar.querySelector('.tb-ind');if(!a||!ind||!a.isConnected)return;const br=bar.getBoundingClientRect(),ar=a.getBoundingClientRect();if(!ar.width)return;const x=ar.left-br.left+ar.width/2;
   if(TBI.x==null||matchMedia('(prefers-reduced-motion: reduce)').matches){ind.style.transition='none';ind.style.setProperty('--x',x+'px');ind.style.opacity='1';TBI.x=x;return}
   ind.style.transition='none';ind.style.setProperty('--x',TBI.x+'px');ind.style.opacity='1';void ind.offsetWidth;
   ind.style.transition='';ind.style.setProperty('--x',x+'px');TBI.x=x;
   a.classList.add('tb-rise');requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.remove('tb-rise')))};
- requestAnimationFrame(go)}
+ TBI.raf=requestAnimationFrame(go)}
 (function(){const f=renderTabbar;renderTabbar=function(){const r=f.apply(this,arguments);try{tbIndicator()}catch(e){}return r}})();
 addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 /* 닉네임 창이 열리면 지금 로그인한 계정 이메일을 보여 줌(다른 계정으로 바꾸려는 사람이 확인하게) */

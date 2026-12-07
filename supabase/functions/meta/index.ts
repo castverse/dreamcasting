@@ -6,6 +6,12 @@
 //   { topic: "작품 id" }            작품 상세(TMDB: 줄거리, 방송사, 장르, 감독/작가, 공식 사이트, 국내 시청처)를 topics.work에 7일 캐시
 //   { ensure: "배우 이름" }          TMDB에서 인물을 찾아 people에 등록하고 id를 돌려줌(배우 페이지 진입용)
 // 수상 정보는 Wikidata에 기록된 것만 보여주고, 없는 정보는 만들지 않음
+// 12/6 비용 계측(187): 이 함수가 부르는 바깥 API(AI, 유튜브, X, fal)를 api_usage에 하루 단위로 기록. 관리자 화면 "비용" 탭에서 봄
+const __FN = "meta", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true }
+  : /googleapis\.com\/youtube\/v3\/search/.test(u) ? { s: "youtube", n: 100 } : /googleapis\.com\/youtube\//.test(u) ? { s: "youtube", n: 1 } : /api\.(x|twitter)\.com/.test(u) ? { s: "x", n: 1 } : /fal\.run|queue\.fal\.run/.test(u) ? { s: "fal", n: 1 } : null;
+const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const m = __svc(url); if (m) { if (m.ai && r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(m.s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(m.s, true, 0, 0)); else __rec(m.s, r.ok, m.n || 1, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TTL = 30 * 864e5, PTTL = 7 * 864e5;
 const cors = (o: string | null) => ({
@@ -76,7 +82,7 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile.v === 3 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  if (row.profile && row.profile.v === 4 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
@@ -89,7 +95,7 @@ async function person(id: number, token: string) {
       id: x.id, type: x.media_type === "movie" ? "영화" : "드라마", title: String(x.title || x.name || ""),
       year: String(x.release_date || x.first_air_date || "").slice(0, 4), ch: String(x.character || ""),
       rating: Math.round((+x.vote_average || 0) * 10) / 10, votes: +x.vote_count || 0,
-      poster: x.poster_path ? "https://image.tmdb.org/t/p/w185" + x.poster_path : "",
+      poster: x.poster_path ? "https://image.tmdb.org/t/p/w185" + x.poster_path : "", ol: String(x.original_language || ""),
       // 12/5: 단역 구분용. 드라마는 출연 회차 수, 영화는 크레딧 순서
       ...(x.media_type === "tv" ? { ep: +x.episode_count || 0 } : { ord: x.order == null ? null : +x.order }),
     }));
@@ -101,6 +107,7 @@ async function person(id: number, token: string) {
   for (const w of allW.slice(0, 45)) pick.set(w.type + w.id, w);
   for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
   const works = [...pick.values()].sort(byYear);
+  try { await koChars(works as unknown as KW[]); } catch (_) { /* 이름은 그대로 */ }
   const real = allW.filter((w) => !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
   const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
@@ -111,11 +118,45 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 3, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 4, awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);
   return { profile };
+}
+
+// 12/6 David 요청: 한국 작품의 배역 이름은 한국어로. TMDB는 배역 이름을 로마자로 적은 경우가 많아(예: Kim Sook-hee)
+// 원어가 한국어(ol=ko)인 작품의 로마자 배역명을 AI로 한글 이름으로 바꾸고, 영어는 che에 남김. 결과는 tmdb_cache(chko:)에 영구 저장해 한 번만 부름
+type KW = { id: number; type: string; title: string; ch: string; che?: string; ol?: string };
+const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL_LITE") || Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
+async function koChars(ws: KW[]) {
+  const need = ws.filter((w) => w.ol === "ko" && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
+  if (!need.length) return;
+  const key = (w: KW) => `chko:${w.type}:${w.id}:${w.ch.slice(0, 60)}`;
+  const keys = [...new Set(need.map(key))], hit: Record<string, string> = {};
+  for (let i = 0; i < keys.length; i += 60) {
+    const r = await fetch(`${SB}/rest/v1/tmdb_cache?select=k,url&k=in.(${keys.slice(i, i + 60).map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`, { headers: H });
+    for (const x of (r.ok ? await r.json() : []) as { k: string; url: string }[]) hit[x.k] = x.url;
+  }
+  const miss = need.filter((w) => hit[key(w)] === undefined);
+  if (miss.length && GEM) {
+    const prompt = `아래는 한국 드라마와 영화의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
+- 사람 이름이면 한국어 이름으로(성 다음 이름, 예: Kim Sook-hee는 김숙희).
+- 직함이나 호칭이 붙은 이름은 작품 속 한국어 표현으로(예: Lady Jeong은 정씨 부인처럼). 작품 속 표현을 확실히 모르면 빈 문자열.
+- 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.
+JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
+${miss.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(40000),
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
+      const o = await r.json(); const t = o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "[]";
+      const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
+      const rows: { k: string; url: string; updated_at: string }[] = [];
+      for (const x of a) { const w = miss[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣][가-힣\s()]{0,20}$/.test(v) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
+      if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
+    } catch (_) { /* 다음에 다시 */ }
+  }
+  for (const w of need) { const v = hit[key(w)]; if (v) { w.che = w.ch; w.ch = v; } }
 }
 
 async function work(title: string, token: string) {

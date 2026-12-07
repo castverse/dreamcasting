@@ -68,7 +68,7 @@ async function renderActor(){const pid=PAGE.pid;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
  const photo=hiRes((prof&&prof.photo)||IMG['p:'+name]||'');
  const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
- const lead=open.filter(r=>r.rank===1&&r.votes>0).length;
+ const lead=open.filter(r=>r.rank===1&&r.votes>0).length;PAGE.open=open;
  const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
   /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */
   const pimg=po?(tw?`<button class="race-po" data-act="wk-open" data-m="${tw.kind==='영화'?'movie':'tv'}" data-id="${+tw.tmdb_id}" aria-label="${esc(r.title)} 작품 정보"><img src="${esc(po)}" alt="" loading="lazy"></button>`:`<a class="race-po" href="#${esc(r.topic_id)}"><img src="${esc(po)}" alt="" loading="lazy"></a>`):'';
@@ -84,7 +84,7 @@ async function renderActor(){const pid=PAGE.pid;
  <button class="b sm" data-act="back">뒤로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
   <div><span class="sub">배우 페이지</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
-  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span${open.length?' role="button" tabindex="0" class="as-go" data-go="races" aria-label="물망 중인 배역 보기"':''}><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
+  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span${open.length?' role="button" tabindex="0" class="as-go" data-go="races" aria-label="물망 중인 배역 보기"':''}><b class="num">${open.length}</b><small>물망 중</small></span><span${lead?' role="button" tabindex="0" class="as-go" data-go="lead" aria-label="1위 배역 보기"':''}><b class="num">${lead}</b><small>1위 배역</small></span><span${pg.sheet_mentions?' role="button" tabindex="0" class="as-go" data-go="sheets" aria-label="이 배우를 넣은 캐스팅 시트 보기"':''}><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
   <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 그만하기':'팬 되기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
   <p class="dl">팬이 되면 ${esc(name)} 님이 새 작품 후보에 오르거나 캐스팅이 확정될 때 알려 드려요. 투표는 배역마다 한 사람 한 표예요. 화력은 더 많은 팬이 투표하러 오게 만드는 데서 나와요.</p></div></div>
 

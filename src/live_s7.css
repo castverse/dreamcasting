@@ -262,3 +262,5 @@ button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #
 /* 12/6: 링크로 만든 버튼도 글자를 위아래, 좌우 정가운데로 */
 a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .rt-st .rt-sub{display:block;margin-top:2px;font-size:12px;color:var(--mute);font-weight:500}
+.dsh .ld-it{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.dsh .ld-it i{margin-left:auto;color:var(--mute);font-style:normal}
+.rt-roles>div[data-act]{cursor:pointer}

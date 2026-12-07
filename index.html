@@ -3458,6 +3458,8 @@ button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #
 /* 12/6: 링크로 만든 버튼도 글자를 위아래, 좌우 정가운데로 */
 a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .rt-st .rt-sub{display:block;margin-top:2px;font-size:12px;color:var(--mute);font-weight:500}
+.dsh .ld-it{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.dsh .ld-it i{margin-left:auto;color:var(--mute);font-style:normal}
+.rt-roles>div[data-act]{cursor:pointer}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
@@ -4755,7 +4757,7 @@ async function renderActor(){const pid=PAGE.pid;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
  const photo=hiRes((prof&&prof.photo)||IMG['p:'+name]||'');
  const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
- const lead=open.filter(r=>r.rank===1&&r.votes>0).length;
+ const lead=open.filter(r=>r.rank===1&&r.votes>0).length;PAGE.open=open;
  const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
   /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */
   const pimg=po?(tw?`<button class="race-po" data-act="wk-open" data-m="${tw.kind==='영화'?'movie':'tv'}" data-id="${+tw.tmdb_id}" aria-label="${esc(r.title)} 작품 정보"><img src="${esc(po)}" alt="" loading="lazy"></button>`:`<a class="race-po" href="#${esc(r.topic_id)}"><img src="${esc(po)}" alt="" loading="lazy"></a>`):'';
@@ -4771,7 +4773,7 @@ async function renderActor(){const pid=PAGE.pid;
  <button class="b sm" data-act="back">뒤로</button>
  <div class="ahero">${photo?`<img class="aph" src="${esc(photo)}" alt="${esc(name)}">`:`<span class="aph ph0">${esc(name[0])}</span>`}
   <div><span class="sub">배우 페이지</span><h1>${esc(ORIG[name]||name)}</h1>${ORIG[name]?`<p class="sub" style="margin:-4px 0 6px">${esc(name)}</p>`:''}${p.ig&&/^[A-Za-z0-9._]{1,30}$/.test(p.ig)?`<a class="aig" href="${SB_URL}/functions/v1/go?p=instagram&k=actor_ig&u=${encodeURIComponent('https://www.instagram.com/'+p.ig+'/')}&s=${encodeURIComponent(SID)}&pg=actor" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>@${esc(p.ig)}<small>공식 인스타그램</small></a>`:''}
-  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span${open.length?' role="button" tabindex="0" class="as-go" data-go="races" aria-label="물망 중인 배역 보기"':''}><b class="num">${open.length}</b><small>물망 중</small></span><span><b class="num">${lead}</b><small>1위 배역</small></span><span><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
+  <div class="astats"><span><b class="num">${avgAll==null?'-':avgAll}</b><small>연기 점수</small></span><span><b class="num">${fmt(p.fans)}</b><small>팬</small></span><span${open.length?' role="button" tabindex="0" class="as-go" data-go="races" aria-label="물망 중인 배역 보기"':''}><b class="num">${open.length}</b><small>물망 중</small></span><span${lead?' role="button" tabindex="0" class="as-go" data-go="lead" aria-label="1위 배역 보기"':''}><b class="num">${lead}</b><small>1위 배역</small></span><span${pg.sheet_mentions?' role="button" tabindex="0" class="as-go" data-go="sheets" aria-label="이 배우를 넣은 캐스팅 시트 보기"':''}><b class="num">${fmt(pg.sheet_mentions)}</b><small>시트 언급</small></span></div>
   <div class="row2"><button class="b ${fan?'':'buy'}" data-act="follow" data-pid="${p.id}">${fan?'팬 그만하기':'팬 되기'}</button><button class="b" data-act="rally" data-pid="${p.id}">화력 요청 문구 복사</button></div>
   <p class="dl">팬이 되면 ${esc(name)} 님이 새 작품 후보에 오르거나 캐스팅이 확정될 때 알려 드려요. 투표는 배역마다 한 사람 한 표예요. 화력은 더 많은 팬이 투표하러 오게 만드는 데서 나와요.</p></div></div>
 
@@ -8704,8 +8706,8 @@ function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=
  return head+`<div class="rt-hero"${ph?` style="background-image:url('${esc(ph)}')"`:''}>${ph?'':`<span class="ck-ini"><b>${nm.slice(0,1)}</b></span>`}<div class="rt-hb">${rtEmb(top,96)}${weak?`<div><small>아직 한 유형으로 기울지 않았어요</small><b>${d.tie?'여러 유형이 비슷해요':RT16[top]}</b><small>분석한 출연작 ${+d.n}편${d.tie?', 유형마다 '+tn+'편씩':' 중 '+tn+'편'}이라 단정하기 일러요</small></div>`:`<div><small>가장 많이 한 유형</small><b>${RT16[top]}</b><span class="num">${pct}%</span><small>분석한 출연작 ${+d.n}편 중 ${tn}편</small></div>`}</div></div>
  <section class="rt-box"><b>네 가지 축으로 본 연기 결</b>${AX.map(([l,a,b,ca,cb],i)=>{const p=+ax[i]||0;return `<div class="rt-ax"><div><span class="${p>=50?'on':''}">${a} ${p}%</span><small>${l}</small><span class="${p<50?'on':''}">${100-p}% ${b}</span></div><i><em style="width:${p}%;background:${ca}"></em><em style="width:${100-p}%;background:${cb}"></em></i></div>`}).join('')}</section>
  <section><div class="rt-st"><b>유형 분포</b><small>숫자는 그 유형으로 나눈 필모 편수</small></div><div class="rt-grid">${Object.keys(RT16).map(c=>`<div class="${by[c]?(c===top?'top':''):'z'}">${rtEmb(c,40)}<small>${RT16[c]}</small><b class="num">${by[c]||''}</b></div>`).join('')}</div></section>
- ${(d.roles||[]).length&&!weak?`<section><div class="rt-st"><b>${esc(nm)}${typeof jg==='function'?'':''} 배우가 "${RT16[top]}"로 연기한 작품</b><small class="rt-sub">지난 출연작 가운데 이 유형으로 나뉜 배역이에요</small></div><div class="rt-roles">${d.roles.slice(0,8).map(r=>`<div>${r.poster?`<span style="background-image:url('${esc(r.poster)}')"></span>`:`<span class="ck-ini"><b>${esc(String(r.title||'?').slice(0,1))}</b></span>`}<small>《${esc(r.title||'')}》${r.year?' '+(+r.year):''}</small><b>${esc(r.ch||'')} 역</b></div>`).join('')}</div></section>`:''}
- ${(d.all||[]).length?`<details class="rt-ev"${weak?' open':''}><summary>근거: 분석한 출연작 ${(d.all||[]).length}편과 나뉜 유형</summary><ul>${d.all.map(r=>`<li><span>《${esc(r.title||'')}》${r.year?' '+(+r.year):''}<small>${esc(r.ch||'')} 역</small></span><b>${RT16[r.code]||''}</b></li>`).join('')}</ul><p>출연작 줄거리와 배역 소개를 보고 나눴어요. 소개가 부족한 출연작은 세지 않았어요</p></details>`:''}
+ ${(d.roles||[]).length&&!weak?`<section><div class="rt-st"><b>${esc(nm)}${typeof jg==='function'?'':''} 배우가 "${RT16[top]}"로 연기한 작품</b><small class="rt-sub">지난 출연작 가운데 이 유형으로 나뉜 배역이에요</small></div><div class="rt-roles">${d.roles.slice(0,8).map(r=>{const w=rtWk(r);return `<div role="button" tabindex="0" ${w?`data-act="wk-open" data-m="${w.type==='영화'?'movie':'tv'}" data-id="${+w.id}"`:`data-act="rt-wk" data-t="${esc(r.title||'')}"`} aria-label="${esc(r.title||'')} 작품 정보">${r.poster?`<span style="background-image:url('${esc(r.poster)}')"></span>`:`<span class="ck-ini"><b>${esc(String(r.title||'?').slice(0,1))}</b></span>`}<small>《${esc(r.title||'')}》${r.year?' '+(+r.year):''}</small><b>${esc(rtCh(r,w))} 역</b></div>`}).join('')}</div></section>`:''}
+ ${(d.all||[]).length?`<details class="rt-ev"${weak?' open':''}><summary>근거: 분석한 출연작 ${(d.all||[]).length}편과 나뉜 유형</summary><ul>${d.all.map(r=>`<li><span>《${esc(r.title||'')}》${r.year?' '+(+r.year):''}<small>${esc(rtCh(r,rtWk(r)))} 역</small></span><b>${RT16[r.code]||''}</b></li>`).join('')}</ul><p>출연작 줄거리와 배역 소개를 보고 나눴어요. 소개가 부족한 출연작은 세지 않았어요</p></details>`:''}
  ${pick?`<section class="rt-cta"><small>아직 안 해 본 유형</small><b>${nm}의 ${RT16[pick]}, 보고 싶지 않나요?</b><span>지금 캐스팅 중인 배역에 이 배우를 후보로 올려 보세요</span><a href="#types">배역 보러 가기</a></section>`:''}
  <p class="ck-foot">출연작 줄거리를 보고 AI가 나눈 결과예요. 정보가 부족한 배역은 빼고 셌어요</p>`}
 function rtPaint(){const box=$('#acHub');if(!box||curView()!=='actors')return;const M=AC.mine||[];const o=box.querySelector('#rtBox');if(!M.length){if(o)o.remove();return}
@@ -8847,6 +8849,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtcel
  if(b.dataset.act==='rtmode'){RTV.mode=b.dataset.m;rcRender();track&&track('rt_mode',{m:{m:RTV.mode}});return}
  const c=b.dataset.t;if(/^[WC][LD][MP][GA]$/.test(c)){rtOpen(c);document.querySelectorAll('#rcHub .rm-cell').forEach(x=>x.classList.toggle('on',x.dataset.t===c))}});
 addEventListener('hashchange',()=>{RTV.open=null});
+
+/* 12/6: 연기 결 작품 포스터를 누르면 작품 상세로. 배역 이름은 필모(meta가 한국 작품은 한글로 바꿔 둠)에서 가져와 원작 언어로 */
+function rtWk(r){const ws=(typeof PAGE!=='undefined'&&PAGE&&PAGE.works)||[];if(r&&r.id){const w=ws.find(x=>+x.id===+r.id);if(w)return w}return typeof crFind==='function'?crFind(ws,r&&r.title):null}
+function rtCh(r,w){const c=String((r&&r.ch)||'');if(w&&/[가-힣]/.test(w.ch||'')&&!/[가-힣]/.test(c))return w.ch;return c}
+/* 필모 목록에 없는 작품이면 제목으로 TMDB에서 같은 제목 작품을 찾아 작품 상세를 엶 */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rt-wk"]');if(!b)return;e.preventDefault();const q=b.dataset.t||'',nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,'');
+ try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
+  const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
+  if(w&&typeof openWork==='function'){openWork(w.m,+w.id);return}toast&&toast(`《${q}》 작품 정보를 찾지 못했어요`)}catch(x){}});
 
 /* ---------- 광장 카드 피드: 섹션마다 카드 한 장. 화면 가운데서 멀어질수록 작아지고 흐려짐(틸트 시프트). 동작 줄이기 설정이면 스냅만 ---------- */
 (function(){const FB=10,RM=matchMedia('(prefers-reduced-motion: reduce)');let on=false,raf=0,cards=[],cur=null;
@@ -9438,6 +9449,14 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
 document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
  const tab=document.querySelector('#dream [data-act="rhtab"][data-k="race"]');if(tab&&!tab.classList.contains('on'))tab.click();
  const el=document.querySelector('#dream');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}});
+/* 12/6: "1위 배역", "시트 언급" 숫자도 누르면 같은 화면 시트로 목록, 항목을 누르면 그 판으로 */
+document.addEventListener('click',async e=>{const b=e.target.closest('.pg.actor .as-go[data-go="lead"],.pg.actor .as-go[data-go="sheets"]');if(!b)return;e.preventDefault();
+ const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ const row=(id,t,sub)=>`<a class="aw-it ld-it" href="#${esc(id)}"><span class="aw-tx"><b>《${esc(t)}》</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></a>`;
+ if(b.dataset.go==='lead'){const L=((PAGE&&PAGE.open)||[]).filter(r=>r.rank===1&&r.votes>0);
+  dSheet(`${nm} 1위 배역 ${L.length}`,L.map(r=>row(r.topic_id,r.title,`${r.ch} 역, 지금 1위${r.total?`, ${Math.round(r.votes/r.total*100)}%`:''}`)).join('')+'<p class="aw-src">투표 중인 판에서 지금 1위인 배역이에요. 누르면 그 판으로</p>');return}
+ dSheet(`${nm} 시트 언급`,'<p class="aw-none">불러오는 중이에요</p>');
+ try{const L=await rpc('person_sheet_topics',{pid:PAGE.pid})||[];dSheet(`${nm} 시트 언급 ${L.reduce((s,x)=>s+x.n,0)}`,(L.length?L.map(x=>row(x.topic_id,x.title,`캐스팅 시트 ${x.n}장에 이름이 올랐어요`)).join(''):'<p class="aw-none">아직 없어요</p>')+'<p class="aw-src">유저가 만든 캐스팅 시트에 이 배우를 넣은 판이에요. 누르면 그 판의 시트로</p>')}catch(x){dSheet(`${nm} 시트 언급`,`<p class="aw-none">${esc(errMsg(x))}</p>`)}});
 
 /* ================= 12/3 사이트 구조 개편 (시안 "사이트 구조 개편") =================
    1) 탭 7개를 "하는 일" 4개로: 캐스팅(홈, 배역 카드 투표 + VS 한판 + 촉), 탐색(작품, 배우, 배역 지도, 랭킹), 이야기(토론, 상상 CF, 작품 제안판, 결산), 나

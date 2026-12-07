@@ -116,3 +116,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
 document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
  const tab=document.querySelector('#dream [data-act="rhtab"][data-k="race"]');if(tab&&!tab.classList.contains('on'))tab.click();
  const el=document.querySelector('#dream');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}});
+/* 12/6: "1위 배역", "시트 언급" 숫자도 누르면 같은 화면 시트로 목록, 항목을 누르면 그 판으로 */
+document.addEventListener('click',async e=>{const b=e.target.closest('.pg.actor .as-go[data-go="lead"],.pg.actor .as-go[data-go="sheets"]');if(!b)return;e.preventDefault();
+ const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ const row=(id,t,sub)=>`<a class="aw-it ld-it" href="#${esc(id)}"><span class="aw-tx"><b>《${esc(t)}》</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></a>`;
+ if(b.dataset.go==='lead'){const L=((PAGE&&PAGE.open)||[]).filter(r=>r.rank===1&&r.votes>0);
+  dSheet(`${nm} 1위 배역 ${L.length}`,L.map(r=>row(r.topic_id,r.title,`${r.ch} 역, 지금 1위${r.total?`, ${Math.round(r.votes/r.total*100)}%`:''}`)).join('')+'<p class="aw-src">투표 중인 판에서 지금 1위인 배역이에요. 누르면 그 판으로</p>');return}
+ dSheet(`${nm} 시트 언급`,'<p class="aw-none">불러오는 중이에요</p>');
+ try{const L=await rpc('person_sheet_topics',{pid:PAGE.pid})||[];dSheet(`${nm} 시트 언급 ${L.reduce((s,x)=>s+x.n,0)}`,(L.length?L.map(x=>row(x.topic_id,x.title,`캐스팅 시트 ${x.n}장에 이름이 올랐어요`)).join(''):'<p class="aw-none">아직 없어요</p>')+'<p class="aw-src">유저가 만든 캐스팅 시트에 이 배우를 넣은 판이에요. 누르면 그 판의 시트로</p>')}catch(x){dSheet(`${nm} 시트 언급`,`<p class="aw-none">${esc(errMsg(x))}</p>`)}});

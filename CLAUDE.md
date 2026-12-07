@@ -1,4 +1,4 @@
-# 드림캐스팅 광장 작업 규칙
+# 캐스트버스(Castverse, 옛 이름 드림캐스팅) 작업 규칙
 
 - 공개 주소: https://pdavid97.github.io/dreamcasting/ (GitHub Pages, main 브랜치 루트)
 - 배포: `bash tools/deploy.sh "메시지"` 로 커밋, 푸시, 공개 주소 반영까지 확인
@@ -91,4 +91,6 @@
 - 테스트 데이터(12/7 David): 출시 전 실제 계정은 David gmail뿐. QA 더미 계정은 .test 도메인(qa_session이 dummyNN@dummy.dreamcasting.test를 만들고 프로필 "QA 더미 NN")이라 프로필에 test_tag 'qa'가 자동으로 붙음, 비로그인 QA는 sid가 qa_로 시작(QA 봇 qa.py가 dcSid를 qa_로 설정). 출시 직전과 필요할 때 select purge_test_data()로 일괄 삭제(작성한 판, 배역, 후보는 남기고 작성자만 비움, tally_daily와 wants, fans 다시 계산). 12/7 한 번 실행(더미 40명)
 - 판매용 집계 층(12/7, 202): schema mart(role_pref_daily, actor_weekly, cf_fit, segment_role_pref, catalog). 테스트 계정 제외, 관리자 mart_export(ds, k=50)는 집계 인원 k명 미만 칸 제외
 - 데이터 상품(12/7 David: 가장 중요한 수익원, 계속 고도화): mart 데이터 세트 18개(203: ip_demand, irreplaceable_index, actor_archetype_fit, couple_chemistry, cross_region_demand, casting_forecast, fan_alignment, hype_fan_panel, hype_lag_corr, watch_intent, fandom_overlap, league_market, fan_copy, taste_segment_pref + 202의 4개). 새 기능을 만들면 그 행동이 어느 데이터 세트에 들어갈지 같이 정하고 catalog에 등록. 관리자 화면 "데이터 상품" 탭에서 미리보기와 CSV
-- 로그인 전 첫 화면(12/7 David, 시안 "드림캐스팅 첫 화면 시안" D안): src/live_onb.js onbHero. 장면 5개(캐스팅 ?, VS, 촉, 상상 CF, 리포트 DNA)가 5초마다 넘어가고 탭하면 다음, 아래 서비스 글자 한 줄로 바로 이동. 배경 포스터 월(투명 14%, 밝기 70%)과 배우 사진(onbFaces, 투명 20%, 켄 번스)은 보일락 말락. 강조는 장면당 큰 기호 하나와 두 줄 제목, 주 버튼은 "캐스팅 시작하기" 하나
+- 로그인 전 첫 화면(12/7 David, 시안 "드림캐스팅 첫 화면 시안" D안): src/live_onb.js onbHero. 장면 5개(캐스팅 ?, VS, 촉, 상상 CF, 리포트 DNA)가 5초마다 넘어가고 탭하면 다음, 아래 서비스 글자 한 줄로 바로 이동. 배경 포스터 월(투명 26%, 밝기 90%)과 배우 사진(onbFaces, 투명 45%, 켄 번스)은 위쪽은 잘 보이고 글자 있는 아래만 어둡게(12/7 David "너무 어둡다"). 강조는 장면당 큰 기호 하나와 두 줄 제목, 주 버튼은 "캐스팅 시작하기" 하나
+- 앱 이름(12/7 David 결정): 캐스트버스(CASTVERSE). 화면, 공유 카드, og 태그, 서버 문구 모두 이 이름. "광장"이라는 말은 쓰지 않음(어색함): 전체 1위, 전체 평균, 민심, 팬 투표, 모두의 선택처럼 씀. 기능 이름(VS 한판, 촉, 상상 CF, 판, 영입 시장)과 하단 탭(캐스팅, 탐색, 이야기, 나)은 그대로. 주소와 저장소 이름은 플랫폼 이전 때 바꿈(castverse.com은 GoDaddy에서 판매 중 2,800달러, .app은 등록 기록 없음, KIPRIS와 USPTO에 같은 상표 없음 12/7 확인)
+- 내 캐스팅 공유(12/7 David): 캐스팅 결과 화면 제목 아래 "내 캐스팅 공유"(live_ia.js hcShareBtn, kind team, 득표 없이 내가 고른 배우만)

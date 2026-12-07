@@ -20,14 +20,14 @@ Deno.serve(async (req) => {
     if (!x) return Response.redirect(HOME, 302);
     fetch(`${SB}/rest/v1/rpc/share_hit`, { method: "POST", headers: H, body: JSON.stringify({ c }) }).catch(() => {});
     const to = HOME + (x.dest || "");
-    const t = esc(x.title || "드림캐스팅 광장"), d = esc(x.descr || "다시 캐스팅한다면, 당신의 선택은?"), im = esc(x.img || HOME + "og2.png");
+    const t = esc(x.title || "캐스트버스"), d = esc(x.descr || "다시 캐스팅한다면, 당신의 선택은?"), im = esc(x.img || HOME + "og2.png");
     const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${t}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:type" content="website"><meta property="og:site_name" content="드림캐스팅 광장"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="캐스트버스"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}">
 <meta property="og:image" content="${im}"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350"><meta property="og:url" content="${esc(u.origin + u.pathname + "?c=" + c)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${t}"><meta name="twitter:description" content="${d}"><meta name="twitter:image" content="${im}">
 <meta http-equiv="refresh" content="0;url=${esc(to)}"><link rel="canonical" href="${esc(to)}">
-</head><body style="background:#0d0d0f;color:#fff;font-family:sans-serif;text-align:center;padding:40px"><p><a style="color:#d9ff3f" href="${esc(to)}">드림캐스팅 광장으로 이동</a></p><script>location.replace(${JSON.stringify(to)})</script></body></html>`;
+</head><body style="background:#0d0d0f;color:#fff;font-family:sans-serif;text-align:center;padding:40px"><p><a style="color:#d9ff3f" href="${esc(to)}">캐스트버스로 이동</a></p><script>location.replace(${JSON.stringify(to)})</script></body></html>`;
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   }
   if (req.method !== "POST") return j({ error: "method" }, 405);

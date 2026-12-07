@@ -43,12 +43,12 @@ function snRole(r,shown,open){const nm=chS(r.ch||''),mine=r.mine,win=r.win,hit=s
  <div class="sn-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<span class="sn-in">${mine?esc((dispName(mine.name)||'?')[0]):'?'}</span>`}
   <span class="sn-ch">${esc(nm)} 역</span>${badge}
   <div class="sn-nm"><small>내 픽</small><b>${mine?nmOf(mine.name):(open?'아직 안 골랐어요':'고르지 않았어요')}</b></div></div>
- ${shown?(win?`<div class="sn-win">${vsFace(win.name)}<span><small>광장 1위 ${+win.share||0}%</small><b>${nmOf(win.name)}</b></span></div>`:'<div class="sn-win"><small>표가 없어요</small></div>'):''}</li>`}
+ ${shown?(win?`<div class="sn-win">${vsFace(win.name)}<span><small>전체 1위 ${+win.share||0}%</small><b>${nmOf(win.name)}</b></span></div>`:'<div class="sn-win"><small>표가 없어요</small></div>'):''}</li>`}
 async function snRender(n){const box=$('#snView');if(!box)return;box.innerHTML='<p class="hb-e">시즌을 불러오는 중</p>';
  let s;try{const cur=await seasonLoad(true);s=!n||(cur&&n===cur.no)?cur:await snPast(n)}catch(e){s=null}
  if(curView()!=='season')return;if(!s){box.innerHTML='<p class="hb-e">시즌 정보를 불러오지 못했어요</p>';return}
  const open=s.phase==='open',shown=!open,me=s.me||{},no=+s.no;
- box.innerHTML=`<div class="ac-hd"><h2>시즌 ${no}${open?'':' 결과'}</h2><p>${open?`목요일 밤 12시에 마감하고 금요일에 1위를 발표해요. 남은 시간 <b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b>`:`광장 1위와 내 픽이 같으면 적중이에요`}</p></div>
+ box.innerHTML=`<div class="ac-hd"><h2>시즌 ${no}${open?'':' 결과'}</h2><p>${open?`목요일 밤 12시에 마감하고 금요일에 1위를 발표해요. 남은 시간 <b data-snleft="${esc(s.closes)}">${snLeft(s.closes)}</b>`:`전체 1위와 내 픽이 같으면 적중이에요`}</p></div>
  <div class="sn-sum"><div><b>${+me.picked||0}<small>/${+me.roles||0}</small></b><span>고른 배역</span></div><div><b>${shown?(+me.hits||0):'?'}</b><span>적중</span></div><div><b>${shown&&me.picked?Math.round((+me.hits||0)/me.picked*100)+'%':'?'}</b><span>적중률</span></div></div>
  ${(s.topics||[]).map(t=>{const u=snPoster(t);return `<article class="sn-t"><a class="sn-th" href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||'')}</small></span></a>
   <ul>${(t.roles||[]).map(r=>snRole(r,shown,open)).join('')}</ul>${open&&(t.roles||[]).some(r=>!r.mine)?`<button class="b sm buy" data-act="s1go" data-tid="${esc(t.id)}" data-rid="${+((t.roles||[]).find(r=>!r.mine)||{}).id||''}" data-from="season">이 판 고르기</button>`:''}</article>`}).join('')||'<p class="hb-e">이 시즌에는 판이 없어요</p>'}
@@ -106,7 +106,7 @@ function shFit(c,t,w,size,weight){let s=size;c.font=`${weight||800} ${s}px ${SH_
 const shNm=n=>dnS(n||'');
 function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');
  c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);
- c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('DREAMCASTING 광장',72,110);
+ c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);
  const X=72,W=SH_W-144;let y=210;
  const eyebrow=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=78};
  if(kind==='team'){eyebrow('내 캐스팅 팀');c.fillStyle='#ffffff';const s=shFit(c,`《${d.title}》`,W,84);y+=s*.55;y=shWrap(c,`《${d.title}》`,X,y,W,s+16,2)+50;
@@ -115,26 +115,26 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
   if(d.hits!=null){c.font=`900 200px ${SH_F}`;c.fillText(`${d.hits}`,X,y+150);const w0=c.measureText(`${d.hits}`).width;c.fillStyle='#ffffff';c.font=`800 72px ${SH_F}`;c.fillText(`/ ${d.picked} 적중`,X+w0+24,y+150);y+=240;
    if(d.picked){c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText(`적중률 ${Math.round(d.hits/d.picked*100)}%`,X,y);y+=90}}
   else{c.font=`900 160px ${SH_F}`;c.fillText(`${d.picked}`,X,y+130);const w0=c.measureText(`${d.picked}`).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`/ ${d.roles} 배역 골랐어요`,X+w0+24,y+130);y+=210;
-   c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 광장 1위와 맞춰 봐요',X,y);y+=90}
+   c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 전체 1위와 맞춰 봐요',X,y);y+=90}
   for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#D4FF3A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
  else if(kind==='actor'){eyebrow('최애 배우 화력 카드');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
   const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
   st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
   if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${chS(d.best.ch||'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 팬 투표 순위',X,SH_H-250)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('캐스트버스 팬 투표 순위',X,SH_H-250)}
  else if(kind==='pm'){eyebrow(`촉, ${d.tag}`);c.fillStyle='#ffffff';c.font=`800 56px ${SH_F}`;y+=6;y=shWrap(c,d.q,X,y,W,74,3)+56;
   [['a',d.pa,'#D4FF3A'],['b',100-d.pa,'#ffffff']].forEach(([k,p,col])=>{c.fillStyle=col;const nm=d[k];shFit(c,nm,W-200,48,800);c.fillText(nm,X,y);
    c.font=`900 54px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-c.measureText(t).width,y);y+=26;c.fillStyle='#242424';c.fillRect(X,y,W,14);c.fillStyle=col;c.fillRect(X,y,Math.max(8,W*p/100),14);y+=80});
   c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율, ${d.n?`${d.n}명 예측`:'첫 예측을 기다려요'}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
   const by=Math.min(y,SH_H-410);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
-  c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('드림캐스팅 광장 촉, 맞히면 포인트',X,SH_H-230)}
+  c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('캐스트버스 촉, 맞히면 포인트',X,SH_H-230)}
  else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#D4FF3A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);
   c.fillStyle='#ffffff';shFit(c,d.type,W,104,900);c.fillText(d.type,X,y);y+=118;c.font=`900 104px ${SH_F}`;c.fillText('감독',X,y);y+=90;
   const st=[[d.rate!=null?`${d.rate}%`:'-','적중률'],[`${d.picks}`,'투표'],[d.pct!=null?`${d.pct}%`:'-','안목 상위']];const cw=(W-40)/3;
   st.forEach(([v,l],i)=>{const bx=X+i*(cw+20);c.strokeStyle='#2a2a2a';c.lineWidth=2;c.strokeRect(bx,y,cw,170);c.fillStyle=i?'#ffffff':'#D4FF3A';c.font=`900 72px ${SH_F}`;c.fillText(v,bx+28,y+96);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(l,bx+28,y+144)});y+=230;
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
-  for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(광장)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('드림캐스팅 광장 가상 캐스팅 결산',X,SH_H-230)}
+  for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(팬 투표)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('캐스트버스 가상 캐스팅 결산',X,SH_H-230)}
  else if(kind==='cast'){/* 12/6: 배우 재발견 카드. 비교 상대, 득표 없음 */eyebrow(`새로 캐스팅한다면${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,64,800);y=shWrap(c,tt,X,y+6,W,78,2)+70;
   c.fillStyle='#D4FF3A';c.fillRect(X,y,10,180);c.fillStyle='#ffffff';const s=shFit(c,d.name,W-50,150,900);c.fillText(d.name,X+44,y+s*.9);y+=290;
   c.fillStyle='#cfcfcf';c.font=`600 44px ${SH_F}`;y=shWrap(c,`이 배역, ${d.name}${(()=>{const ch=d.name.charCodeAt(d.name.length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'})()} 맡으면 어떨까요?`,X,y,W,60,2)+40;
@@ -159,18 +159,18 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
    if(p!=null){c.fillStyle=col;c.font=`900 80px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+104)}};
   bx(d.a,y,'#D4FF3A',d.pa);c.fillStyle='#D4FF3A';c.font=`900 64px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+218);bx(d.b,y+250,'#FF4F7B',d.pa!=null?100-d.pa:null);y+=440;
   const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';c.fillStyle='#D4FF3A';c.fillRect(X,Math.min(y,SH_H-420),W,110);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,46,800);c.fillText(mt,X+40,Math.min(y,SH_H-420)+70);
-  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`광장 ${fmt(d.n)}명이 고른 가상 캐스팅`:'드림캐스팅 광장 가상 캐스팅',X,SH_H-230)}
+  c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`${fmt(d.n)}명이 고른 가상 캐스팅`:'캐스트버스 가상 캐스팅',X,SH_H-230)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
- c.fillText(code?`초대 코드 ${code}`:'지금 광장에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
+ c.fillText(code?`초대 코드 ${code}`:'지금 캐스트버스에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);
  return cv}
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
- const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`드림캐스팅 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
+ const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`캐스트버스 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast'||kind==='team'||kind==='poster')&&d.tid?`${url}#${d.tid}`:kind==='actor'&&d.raw?`${url}#a/${encodeURIComponent(d.raw)}`:d.hash?`${url}${d.hash}`:url}}
 async function shOpen(kind,d){if(needLogin())return;const h0=location.hash,code=await shInvite();if(location.hash!==h0)return;/* 12/7: 초대 코드를 받는 사이 다른 화면으로 옮겼으면 열지 않음 */const cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
- <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 광장 주소만 넣었어요'}</p>
+ <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 사이트 주소만 넣었어요'}</p>
  <div class="sh-to">${[['ig','인스타그램','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>'],['x','X','<b>X</b>'],['kk','카카오톡','<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.3c.6.1 1.3.2 2 .2 5 0 9-3.1 9-7s-4-7-9-7Z"/></svg>'],['more','더보기','<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>']].map(([k,l,ic])=>`<button class="sh-t t-${k}" data-act="shto" data-k="${k}"><i>${ic}</i><span>${l}</span></button>`).join('')}</div>
  <div class="sh-btns two"><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>`;
  el.classList.add('on');track('share_card_open',{m:{k:kind}});
@@ -183,13 +183,13 @@ async function shOpen(kind,d){if(needLogin())return;const h0=location.hash,code=
    const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
    try{if(k==='x'&&kind==='cast'&&typeof xQuotes==='function'){/* 12/6: 고른 배우 한 명. 그 배우 본인의 사진 글을 인용해 X가 배우 사진을 크게 보여 줌 */
      const mb=canF&&matchMedia('(pointer:coarse)').matches;let clp=false;if(!mb&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clp=true}catch(x){}}
-     const qs=await xQuotes([d.raw||d.name]).catch(()=>['']);const q=qs[0]||'';const xt=`${text}\n#드림캐스팅 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}${q?'\n'+q:''}`;
+     const qs=await xQuotes([d.raw||d.name]).catch(()=>['']);const q=qs[0]||'';const xt=`${text}\n#캐스트버스 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}${q?'\n'+q:''}`;
      if(mb){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:xt});return}
      if(clp)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(⌘V) 하면 이미지가 붙어요');
      window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_cast${q?'_q':''}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     if(k==='x'){let clip=false;if(!(canF&&matchMedia('(pointer:coarse)').matches)&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clip=true}catch(x){}}/* 12/5: X 투표 단계 없이 글+사이트 링크로 유입. VS는 두 배우 공식 계정 @언급, 휴대폰은 카드 이미지까지 붙여 공유 목록으로 */
      let xt=text;if(kind==='vs'&&typeof xHandles==='function'){const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null;const h=await xHandles(D?[D.a.name,D.b.name]:[d.a,d.b]).catch(()=>[]);const at=h.filter(Boolean).map(x=>'@'+x).join(' ');if(at)xt+=`\n${at}`}
-     xt+=`\n#드림캐스팅 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;
+     xt+=`\n#캐스트버스 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;
      if(canF&&matchMedia('(pointer:coarse)').matches){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:`${xt}\n${url}`});return}
      if(clip)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(Ctrl+V, ⌘V) 하면 이미지가 붙어요');window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_${kind}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt)+'&url='+encodeURIComponent(url))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     const mob=matchMedia('(pointer:coarse)').matches;

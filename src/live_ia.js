@@ -15,7 +15,7 @@ navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nick
  return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)||(pg&&PAGE.kind==='cfv')],['#explore','탐색',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=renderTabbar;renderTabbar=function(){f.apply(this,arguments);const n=iaVotes();
  ['#tabbar','#gnav'].forEach(sel=>document.querySelectorAll(sel+' a').forEach((a,i)=>a.classList.toggle('ia-dim',n<3&&i>=2&&!a.classList.contains('on'))));iaSeg()}})();
-/* 주소: 홈은 캐스팅(배역 카드), #talk은 이야기(광장에서 이야기 칸만) */
+/* 주소: 홈은 캐스팅(배역 카드), #talk은 이야기(캐스트버스에서 이야기 칸만) */
 (function(){const f=navSpecial;navSpecial=function(h){
  document.body.classList.toggle('ia-talk',h==='talk'||h==='hub');
  if(!h||h==='home')return f('cast');
@@ -41,7 +41,11 @@ async function talkMount(){if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await
 (function(){const f=hubRender;hubRender=function(){const r=f.apply(this,arguments);if(document.body.classList.contains('ia-talk'))talkMount();return r}})();
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);document.body.classList.toggle('ia-talk',h==='talk'||h==='hub');setTimeout(iaSeg,30)});
 /* ---- 결과 화면: 다음 한 걸음, 딱 두 개 ---- */
-(function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{iaNext(box,t)}catch(e){}return r}})();
+(function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{iaNext(box,t)}catch(e){}try{hcShareBtn(box,t)}catch(e){}return r}})();
+/* 12/7 David: 내 캐스팅 결과에서 바로 공유(팀 카드, 득표 없이 내가 고른 배우만) */
+let HCSH=null;
+function hcShareBtn(box,t){const tt=box.querySelector('.hc .mp-tt');if(!tt||tt.querySelector('.hc-sh'))return;const S=t.roles.map(hcRoleStat).filter(Boolean);if(!S.length)return;HCSH={tid:t.id,title:t.title,rows:S.map(s=>({ch:chS(s.r.ch||''),name:shNm(s.mine.name)}))};tt.insertAdjacentHTML('beforeend',`<button class="hc-sh" data-act="hcshare" aria-label="내 캐스팅 공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>내 캐스팅 공유</button>`)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="hcshare"]')&&HCSH){e.preventDefault();e.stopPropagation();track&&track('hc_share',{t:HCSH.tid});shOpen('team',HCSH)}},true);
 function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.ia-next'))return;const at=hc.querySelector('.mp-type')||hc.querySelector('.mp-tt');if(!at)return;
  const rl=hc.querySelector('#hcRel .rl[data-i]'),nm=rl?(rl.querySelector('b')||{}).textContent||'':'';
  at.insertAdjacentHTML('afterend',`<div class="ia-next"><small>다음 한 걸음</small><div class="ia-nb">

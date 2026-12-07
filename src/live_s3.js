@@ -1,5 +1,5 @@
 /* ===== 3단계: 교류(플랫폼 설계 리뷰) =====
-   안목 팔로우(남의 페이지), 내가 따르는 안목과 나와 닮은 안목(감독 칸), 친구 리그(크루 대신, 순위만), 팬덤 대항전(광장과 배우 탭) */
+   안목 팔로우(남의 페이지), 내가 따르는 안목과 나와 닮은 안목(감독 칸), 친구 리그(크루 대신, 순위만), 팬덤 대항전(모두와 배우 탭) */
 let MYEYES=null,MYLG=null,FANDOM=null,FANDOM_AT=0;
 async function s3Eyes(){try{MYEYES=await rpc('my_eyes',{lim:10})}catch(e){}return MYEYES}
 async function s3Lg(){try{MYLG=await rpc('my_leagues')}catch(e){MYLG=MYLG||[]}return MYLG}
@@ -42,7 +42,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  try{if(a==='s3lgnew'){const n=($('#s3LgName').value||'').trim();if(n.length<2){toast('리그 이름을 2자 이상 적어 주세요');return}const r=await rpc('league_create',{nm:n});toast(`${r.name} 리그를 만들었어요. 친구 부르기로 코드를 보내 보세요`);track('league_create',{})}
   else if(a==='s3lgjoin'){const c=($('#s3LgCode').value||'').trim();if(!c){toast('리그 코드를 적어 주세요');return}const r=await rpc('league_join',{c});toast(r.already?`이미 ${r.name} 리그에 있어요`:`${r.name} 리그에 들어왔어요`);track('league_join',{})}
   else if(a==='s3lgleave'){if(!confirmSoft(b,`${b.dataset.n} 리그에서 나갈까요?`))return;await rpc('league_leave',{lid:+b.dataset.id});toast('리그에서 나왔어요');track('league_leave',{})}
-  else if(a==='s3lgshare'){const c=b.dataset.c,u=s3LgUrl(c),tx=`드림캐스팅 광장 "${b.dataset.n}" 리그에서 이번 주 캐스팅 적중을 겨뤄요. 리그 코드 ${c}`;
+  else if(a==='s3lgshare'){const c=b.dataset.c,u=s3LgUrl(c),tx=`캐스트버스 "${b.dataset.n}" 리그에서 이번 주 캐스팅 적중을 겨뤄요. 리그 코드 ${c}`;
    try{if(navigator.share)await navigator.share({text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('리그 링크를 복사했어요')}}catch(x){}track('league_share',{});return}
   await s3Lg();s3Paint()}catch(x){toast(errMsg?errMsg(x):x.message)}});
 /* 두 번 눌러 확인(브라우저 확인 창 대신) */

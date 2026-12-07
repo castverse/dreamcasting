@@ -22,7 +22,7 @@ function cfdHTML(){const d=CFDU.cur;
  if(!d)return head+`<p class="dl cfd-e">${CFDU.busy?'다음 광고를 준비하는 중이에요':'지금 준비된 광고가 없어요. 잠시 후 다시 와 주세요'}</p>`;
  const r=CFDU.res;
  const rank=r?((r.rank||[]).length?`<div class="cfd-rk"><h4>${esc(d.cat_label)} CF 캐스팅 순위</h4><ol>${r.rank.map((x,i)=>`<li><span class="num">${i+1}</span>${cfdPh(x.name)?`<img class="cfd-rkph" src="${esc(cfdPh(x.name).replace('/h632/','/w342/'))}" alt="">`:''}<a href="#a/${encodeURIComponent(x.name)}~${+x.id}">${esc(cfdNm(x.name))}</a><b class="num">${x.pct}%</b><small>${fmt(x.n)}번 대결</small></li>`).join('')}</ol></div>`:`<p class="cfd-rk0">${esc(d.cat_label)} 순위는 대결이 조금 더 쌓이면 보여요</p>`):'';
- const win=r?(r.a_pct===r.b_pct?'반반으로 갈렸어요':`광장 ${fmt(r.n)}명 중 ${Math.max(r.a_pct,r.b_pct)}%가 ${esc(cfdNm((r.a_pct>r.b_pct?d.a:d.b).name))}`):'';
+ const win=r?(r.a_pct===r.b_pct?'반반으로 갈렸어요':`${fmt(r.n)}명 중 ${Math.max(r.a_pct,r.b_pct)}%가 ${esc(cfdNm((r.a_pct>r.b_pct?d.a:d.b).name))}`):'';
  return `${head}<article class="cfd">
   <div class="cfd-brief"><small>광고주 브리프 ${CFDU.n+1}</small><h3>${esc(d.cat_label)} 광고</h3><p>${esc(cfdBrief(d))}</p></div>
   <div class="cfd-pair">${cfdCard('a',d.a,d,r)}<i class="cfd-vs" aria-hidden="true">VS</i>${cfdCard('b',d.b,d,r)}</div>

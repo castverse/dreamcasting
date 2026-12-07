@@ -1,4 +1,4 @@
-/* ===== 4단계: 제안판, 주간 광장 리포트, 배우 변신 지수 / 3단계 마무리: 토론 입장, 촉 순위 팔로우, 리그 배지 ===== */
+/* ===== 4단계: 제안판, 주간 캐스트버스 리포트, 배우 변신 지수 / 3단계 마무리: 토론 입장, 촉 순위 팔로우, 리그 배지 ===== */
 const s6Err=x=>(typeof errMsg==='function'?errMsg(x):(x&&x.message)||'잠시 뒤 다시 해 주세요');
 const s6Nm=n=>esc(dnS(n||''));
 
@@ -20,14 +20,14 @@ async function propsLoad(force){if(PROPS&&!force&&Date.now()-PROPS_AT<60000)retu
 function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><button class="pp-lk${p.liked?' on':''}" data-act="pplike" data-id="${+p.id}" aria-pressed="${!!p.liked}" aria-label="${esc(p.title)} 공감, 지금 ${+p.likes}"><i aria-hidden="true">${p.liked?'♥':'♡'}</i><b>${+p.likes}</b><small>${p.liked?'공감함':'나도 보고 싶어'}</small></button>${ppWkHTML(p)}
  <span class="pp-t"><b>${esc(p.title)}</b><small>${esc(PROP_K[p.kind]||'기타')}, ${esc(p.nick)}${p.status==='accepted'?', 판으로 열렸어요':''}</small>${p.note?`<span class="pp-n">${esc(p.note)}</span>`:''}</span>
  ${p.status==='accepted'&&p.tid?`<a class="b sm buy" href="#${esc(p.tid)}">판 보기</a>`:p.mine?'':`<button class="pp-rp" data-act="pprep" data-id="${+p.id}" aria-label="신고">신고</button>`}</li>`}
-(function(){const d=$('#deck');if(!d)return;for(const [id,lb] of [['ppView','작품 제안판'],['rpView','주간 광장 리포트']]){const s=document.createElement('section');s.id=id;s.className='s6view';s.setAttribute('aria-label',lb);d.parentNode.insertBefore(s,d)}})();
+(function(){const d=$('#deck');if(!d)return;for(const [id,lb] of [['ppView','작품 제안판'],['rpView','주간 캐스트버스 리포트']]){const s=document.createElement('section');s.id=id;s.className='s6view';s.setAttribute('aria-label',lb);d.parentNode.insertBefore(s,d)}})();
 (function(){const f=navSpecial;navSpecial=function(h){
  if(h==='props'){VIEWX=null;showDeck(false);showHome(false);VIEWX='props';renderTabbar();scrollTo({top:0});ppRender();propsLoad(true).then(ppRender);track('props_view');return}
  const m=/^report(?:\/(-?\d+))?$/.exec(h||'');if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='report';renderTabbar();scrollTo({top:0});rpRender(m[1]!=null?+m[1]:null);track('report_view',{m:{no:m[1]||''}});return}
  f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if((curView()==='props'||curView()==='report')&&a[0])a[0][3]=true;return a}})();
 function ppRender(){const box=$('#ppView');if(!box||curView()!=='props')return;const L=PROPS;
- box.innerHTML=`<div class="ac-hd"><h2>작품 제안판</h2><p>광장에서 가상 캐스팅을 해 보고 싶은 작품을 제안해 주세요. 공감이 많이 모인 제안부터 판으로 열어요</p></div>
+ box.innerHTML=`<div class="ac-hd"><h2>작품 제안판</h2><p>캐스트버스에서 가상 캐스팅을 해 보고 싶은 작품을 제안해 주세요. 공감이 많이 모인 제안부터 판으로 열어요</p></div>
  <form class="pp-f" id="ppForm"><input id="ppT" maxlength="40" placeholder="작품 이름 (예: 원작 웹소설, 리메이크하고 싶은 영화)" aria-label="작품 이름" required>
  <div class="pp-r"><select id="ppK" aria-label="종류">${Object.entries(PROP_K).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><input id="ppN" maxlength="140" placeholder="한마디 (선택)" aria-label="한마디"></div>
  <button class="b buy" type="submit">제안하기</button><p class="fl-note">하루 3개까지 제안할 수 있어요. 이미 있는 제안이면 공감 1개로 합쳐져요. 신고가 3건 쌓이면 숨겨져요</p></form>
@@ -48,7 +48,7 @@ function hubPpPaint(force){if(curView()!=='hub')return;const box=$('#hub');if(!b
  const o=$('#hbPp');if(o){o.outerHTML=h;return}const at=box.querySelector('.hb-pm-s')||box.querySelector('.hb-vs');if(at)at.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('beforeend',h)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;hubPpPaint();propsLoad(!(PROPS&&PROPS.length)).then(()=>hubPpPaint())}})();
 
-/* ---------- 주간 광장 리포트(#report/N): 시즌마다 숫자 몇 개와 이야기 두 개 ---------- */
+/* ---------- 주간 캐스트버스 리포트(#report/N): 시즌마다 숫자 몇 개와 이야기 두 개 ---------- */
 const RPT={};
 async function rpLoad(n){if(RPT[n]&&Date.now()-RPT[n].at<120000)return RPT[n].d;const d=await rpc('season_report',{n});RPT[n]={d,at:Date.now()};return d}
 async function rpRender(n){const box=$('#rpView');if(!box)return;box.innerHTML='<p class="hb-e">리포트를 불러오는 중</p>';
@@ -59,7 +59,7 @@ async function rpRender(n){const box=$('#rpView');if(!box)return;box.innerHTML='
  if(r.landslide)story.push(`<article class="rp-s"><small>가장 압도적인 배역</small><h3>《${nm(r.landslide.title)}》 ${nm(r.landslide.ch)} 역</h3><p><b>${s6Nm(r.landslide.name)}</b> 배우가 표의 <b>${+r.landslide.share}%</b>를 가져갔어요</p><a href="#${esc(r.landslide.tid)}">판 보기</a></article>`);
  if(r.close)story.push(`<article class="rp-s"><small>가장 치열했던 배역</small><h3>《${nm(r.close.title)}》 ${nm(r.close.ch)} 역</h3><p><b>${s6Nm(r.close.a)}</b> 대 <b>${s6Nm(r.close.b)}</b>, ${+r.close.gap?`차이 <b>${+r.close.gap}%p</b>`:'<b>동점</b>'}</p><a href="#${esc(r.close.tid)}">판 보기</a></article>`);
  const roles=r.roles||[];
- box.innerHTML=`<div class="ac-hd"><h2>${lb} 광장 리포트</h2><p>${live?'아직 진행 중인 주예요. 숫자는 지금까지 모인 것이에요':'한 주 동안 광장에서 있었던 일을 모았어요'}</p></div>
+ box.innerHTML=`<div class="ac-hd"><h2>${lb} 캐스트버스 리포트</h2><p>${live?'아직 진행 중인 주예요. 숫자는 지금까지 모인 것이에요':'한 주 동안 캐스트버스에서 있었던 일을 모았어요'}</p></div>
  <div class="sn-sum rp-sum"><div><b>${fmt(+r.votes)}</b><span>시즌 표</span></div><div><b>${fmt(+r.voters)}</b><span>참여한 감독</span></div><div><b>${fmt(+r.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+r.new_fans)}</b><span>새 팬</span></div></div>
  ${story.join('')||'<p class="hb-e">시즌 판에 표가 3개 넘게 모인 배역이 생기면 이야기가 생겨요</p>'}
  ${roles.length?`<section class="hb-sec"><header><div><h3>배역별 1위</h3><p>배역 전체 표가 많은 순. 막대는 그 배역 안에서 1위가 가져간 몫</p></div></header><ol class="rp-rl">${roles.map(x=>`<li><a href="#${esc(x.tid)}"><span><small>《${nm(x.title)}》 ${nm(x.ch)} 역</small><b>${s6Nm(x.name)}</b></span><span class="rp-b"><i style="width:${Math.max(2,+x.share||0)}%"></i></span><em>${+x.share||0}%<small>${fmt(Math.round((+x.share||0)*(+x.tot||0)/100))}/${fmt(+x.tot||0)}표</small></em></a></li>`).join('')}</ol></section>`:''}
@@ -67,13 +67,13 @@ async function rpRender(n){const box=$('#rpView');if(!box)return;box.innerHTML='
  <nav class="rp-nav">${no>1?`<a class="hb-line" href="#report/${no-1}">지난 리포트</a>`:''}${cur&&no<+cur.no?`<a class="hb-line" href="#report/${no+1}">다음 리포트</a>`:''}<a class="hb-line" href="#season${no>=1?'/'+no:''}">시즌 ${no>=1?no:''} 결과 보기</a></nav>`}
 /* 시즌 화면 아래에 리포트 링크 */
 (function(){const f=snRender;snRender=async function(n){const r=await f.apply(this,arguments);try{const box=$('#snView');if(!box||curView()!=='season'||box.querySelector('.rp-lnk'))return r;const h=box.querySelector('.ac-hd h2');const m=h&&/시즌 (\d+)/.exec(h.textContent);if(!m)return r;
- box.insertAdjacentHTML('beforeend',`<a class="hb-line rp-lnk" href="#report/${+m[1]}">시즌 ${+m[1]} 광장 리포트 보기</a>`)}catch(e){}return r}})();
+ box.insertAdjacentHTML('beforeend',`<a class="hb-line rp-lnk" href="#report/${+m[1]}">시즌 ${+m[1]} 캐스트버스 리포트 보기</a>`)}catch(e){}return r}})();
 addEventListener('hashchange',()=>{const v=$('#snView');if(v&&curView()!=='season')v.querySelectorAll('.rp-lnk').forEach(x=>x.remove())});
 
 /* ---------- 배우 변신 지수: 팬이 이 배우를 원래 잘하던 장르 밖 배역에 얼마나 부르는지 ---------- */
 function tfLine(x,name){if(!x||x.index==null)return '';const main=(x.main||[]).join(', ');
  return `<section class="tf-c" id="tfBox"><header><small>변신 지수</small><b>${+x.index}<i>%</i></b></header><span class="tf-b"><i style="width:${Math.max(2,+x.index)}%"></i></span>
- <p>주로 <b>${esc(main)}</b>에서 활약한 배우예요. 광장의 표와 대결 승리 ${fmt(+x.n)}개 중 ${+x.index}%가 이 장르 밖 배역이었어요${x.want?`. 팬들은 <b>${esc(x.want)}</b> 장르에서 보고 싶어 해요`:''}</p></section>`}
+ <p>주로 <b>${esc(main)}</b>에서 활약한 배우예요. 팬들의 표와 대결 승리 ${fmt(+x.n)}개 중 ${+x.index}%가 이 장르 밖 배역이었어요${x.want?`. 팬들은 <b>${esc(x.want)}</b> 장르에서 보고 싶어 해요`:''}</p></section>`}
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid;if(!pid)return r;
  try{const x=await rpc('actor_transform',{pid});if(!PAGE||PAGE.pid!==pid)return r;const pg=document.querySelector('.pg.actor');if(!pg)return r;const o=pg.querySelector('#tfBox');if(o)o.remove();const h=tfLine(x);if(!h)return r;
   const at=pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
@@ -83,7 +83,7 @@ async function tfbLoad(){if(TFB&&Date.now()-TFB_AT<300000)return TFB;try{TFB=awa
 function tfbHTML(L){if(!L||!L.length)return '';
  return `<section class="s3fd" id="tfBoard" aria-label="변신 기대 배우"><header><div><small>변신 지수</small><h3>팬들이 새 장르에서 보고 싶어 하는 배우</h3></div></header>
  <ol>${L.map((x,i)=>`<li><b class="num">${i+1}</b><a class="s3fdn" href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${esc((x.main||[]).join(', '))}에서 ${x.want?esc(x.want)+'(으)로':'다른 장르로'}</small></span></a><span class="s3bar"><i style="width:${Math.max(2,+x.index)}%"></i></span></li>`).join('')}</ol>
- <p class="s3note">최근 60일 광장의 표와 1:1 대결 승리 가운데, 그 배우의 대표 장르 밖 배역에 들어간 비율이에요</p></section>`}
+ <p class="s3note">최근 60일 팬들의 표와 1:1 대결 승리 가운데, 그 배우의 대표 장르 밖 배역에 들어간 비율이에요</p></section>`}
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);const box=$('#acHub');if(!box)return;
  const put=()=>{if(curView()!=='actors')return;const o=box.querySelector('#tfBoard');if(o)o.remove();const h=tfbHTML(TFB);if(!h)return;const fd=box.querySelector('#s3Fandom'),hd=box.querySelector('.ac-hd');
   if(fd)fd.insertAdjacentHTML('afterend',h);else if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)};
@@ -129,22 +129,22 @@ const FLH_K={win:['우승','win'],top:['상위 10%','top'],finish:['완주','fin
 /* ---------- 촉 공유: 예측 카드(질문, 양쪽 확률, 내 선택)와 그 예측으로 바로 가는 링크 #pm/ID ---------- */
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^pm\/(\d+)$/.exec(h||'');if(m){PM.want=+m[1];PM.list=null;PM.done=null;PM.side=null;track('pm_link_open',{m:{id:+m[1]}});return f('pm')}return f(h)}})();
 function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,nm=k=>m.kind==='role'||m.kind==='pv'||m.kind==='vs'?dnS(m[k].name):String(m[k].name);
- const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}`:String(m.q||'');
+ const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'누가 더 많은 표를 받을까?'}`:String(m.q||'');
  const d=m.closes_at?new Date(m.closes_at):null;
  return {id:+m.id,tag:K.tag,q,a:nm('a'),b:nm('b'),pa:tot?Math.round(sa/tot*100):50,n:+m.n||0,my:m.my?nm(m.my):(PM.done===m&&PM.side?nm(PM.side):null),close:d?`${d.getMonth()+1}월 ${d.getDate()}일`:''}}
 (function(){const f=pmRender;pmRender=async function(box){const r=await f.apply(this,arguments);try{if(VSMODE!=='pm')return r;const m=PM.done||(PM.list||[])[PM.i];const hd=box.querySelector('.vsf-hd');if(!m||!hd||hd.querySelector('.pm-sh'))return r;
  if(0)hd.insertAdjacentHTML('beforeend',`<button class="pm-sh" data-act="pmshare" aria-label="이 촉 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>공유</button>`);
  /* 12/6: 촉(대결 예측)은 외부 공유하지 않음 */const ok=null;if(ok&&!ok.querySelector('.pm-sh2'))ok.insertAdjacentHTML('beforeend',`<button class="b sm buy pm-sh2" data-act="pmshare">친구에게 이 촉 물어보기</button>`)}catch(e){}return r}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmshare"]');if(!b)return;e.preventDefault();e.stopPropagation();const m=PM.done||(PM.list||[])[PM.i];if(!m)return;shOpen('pm',pmShareData(m));track('pm_share_open',{m:{id:+m.id,k:m.kind,done:PM.done===m?1:0}})},true);
-/* ---------- 광장 밖 트렌드(주간 리포트)와 배우 "지금 화제" (149_outside_trend) ---------- */
+/* ---------- 바깥 트렌드(주간 리포트)와 배우 "지금 화제" (149_outside_trend) ---------- */
 const OTR={};
 async function otLoad(n){if(OTR[n]&&Date.now()-OTR[n].at<300000)return OTR[n].d;const d=await rpc('outside_trend',{n})||[];OTR[n]={d,at:Date.now()};return d}
 function otHTML(L){if(!L||!L.length)return '';const nm=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
  const yt=v=>v>=10000?Math.round(v/1000)/10+'만':fmt(v);
  const src=x=>[x.kr?`넷플릭스 한국 ${+x.kr}위`:'',x.gl?`넷플릭스 세계 ${+x.gl}위`:'',x.tt&&+x.tt<=30?`Trakt 급상승 ${+x.tt}위`:'',+x.yt>=10000?`유튜브 30일 ${yt(+x.yt)}회`:''].filter(Boolean).slice(0,2).join(', ');
- const pl=x=>x.tid&&+x.votes>0?`<em class="ot-on">광장 표 ${fmt(+x.votes)}${x.prank?`, ${+x.prank}위`:''}</em>`:x.tid?`<em>이번 주 표 0</em>`:x.draft?`<em>판 준비 중</em>`:`<em class="ot-no">아직 판 없음</em>`;
+ const pl=x=>x.tid&&+x.votes>0?`<em class="ot-on">전체 표 ${fmt(+x.votes)}${x.prank?`, ${+x.prank}위`:''}</em>`:x.tid?`<em>이번 주 표 0</em>`:x.draft?`<em>판 준비 중</em>`:`<em class="ot-no">아직 판 없음</em>`;
  const has=L.filter(x=>x.tid).length,hot=L.filter(x=>x.tid&&+x.votes>0).length;
- return `<section class="hb-sec" id="otBox"><header><div><h3>광장 밖 트렌드</h3><p>넷플릭스 Top 10, 유튜브, Trakt에서 지금 뜨는 작품과 광장의 반응이에요. 바깥 상위 ${L.length}편 중 판이 있는 작품 ${has}편, 이번 주 표가 모인 작품 ${hot}편</p></div></header>
+ return `<section class="hb-sec" id="otBox"><header><div><h3>바깥 트렌드</h3><p>넷플릭스 Top 10, 유튜브, Trakt에서 지금 뜨는 작품과 캐스트버스의 반응이에요. 바깥 상위 ${L.length}편 중 판이 있는 작품 ${has}편, 이번 주 표가 모인 작품 ${hot}편</p></div></header>
  <ol class="ot-l">${L.map(x=>{const inner=`<b class="num">${+x.rank}</b>${x.poster?`<img src="https://image.tmdb.org/t/p/w342${esc(x.poster)}" alt="" loading="lazy">`:'<i class="ot-ph"></i>'}<span><b>${nm(x.title)}</b><small>${src(x)}</small></span>${pl(x)}`;
   return `<li>${x.tid?`<a href="#${esc(x.tid)}">${inner}</a>`:`<div>${inner}</div>`}</li>`}).join('')}</ol>
  <p class="s3note">바깥 순위는 지금 기준이에요. 판이 없는 작품은 매주 수요일 판 초안으로 만들어져 운영자 확인 뒤 열려요</p></section>`}
@@ -163,7 +163,7 @@ function bzpHTML(L){if(!L||!L.length)return '';
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);const box=$('#acHub');if(!box)return;
  const put=()=>{if(curView()!=='actors')return;const o=box.querySelector('#bzBoard');if(o)o.remove();const h=bzpHTML(BZP);if(!h)return;const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)};
  put();bzpLoad().then(()=>loadNames((BZP||[]).map(x=>x.name)).catch(()=>{})).then(()=>setTimeout(put,60))}})();
-/* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 광장의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
+/* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 캐스트버스의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
 const YRC={d:null,y:null,i:0,at:0};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='yrView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');
@@ -174,32 +174,32 @@ function yrSeason(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()
 async function yrOpen(y){y=y||yrYear();const box=$('#yrView');if(!box)return;if(YRC.y!==y||!YRC.d||Date.now()-YRC.at>120000){YRC.y=y;YRC.i=0;YRC.d=null;box.innerHTML='<p class="hb-e">결산을 불러오는 중</p>';
   try{YRC.d=await rpc('year_recap',{y});YRC.at=Date.now();const p=YRC.d.plaza||{},me=YRC.d.me||{};await loadNames([...(p.actors||[]).map(x=>x.name),me.fav&&me.fav.name,me.fast&&me.fast.name,p.close&&p.close.a,p.close&&p.close.b].filter(Boolean)).catch(()=>{})}catch(e){YRC.d=null}}
  yrRender()}
-function yrType(me){if(!me||+me.picks<3)return{t:'첫걸음',s:'감독',d:'올해 광장에서 첫 캐스팅을 시작했어요. 내년엔 더 많은 판에서 만나요'};
+function yrType(me){if(!me||+me.picks<3)return{t:'첫걸음',s:'감독',d:'올해 캐스트버스에서 첫 캐스팅을 시작했어요. 내년엔 더 많은 판에서 만나요'};
  if(+me.early>=2)return{t:'원석 발굴형',s:'감독',d:'남들보다 먼저 고른 배우가 나중에 1위로 올라온 일이 많았어요'};
  if(+me.tf>=40)return{t:'변신 연출형',s:'감독',d:'배우를 대표 장르 밖 배역에 자주 불렀어요'};
- if(+me.rate>=60)return{t:'대세 감별형',s:'감독',d:'광장이 고른 1위를 잘 맞혔어요'};
+ if(+me.rate>=60)return{t:'대세 감별형',s:'감독',d:'모두가 고른 1위를 잘 맞혔어요'};
  if(+me.fresh>=40)return{t:'새 얼굴 발굴형',s:'감독',d:'출연작이 많지 않은 배우를 자주 골랐어요'};
  if(+me.intl>=50)return{t:'할리우드 지향형',s:'감독',d:'해외 배우를 즐겨 불렀어요'};
- return{t:'뚝심 캐스팅형',s:'감독',d:'광장 흐름과 다른 나만의 캐스팅을 지켰어요'}}
+ return{t:'뚝심 캐스팅형',s:'감독',d:'전체 흐름과 다른 나만의 캐스팅을 지켰어요'}}
 const yrCut=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
 function yrBar(i,n){return `<div class="yr-pg" role="tablist" aria-label="결산 ${n}장 중 ${i+1}장">${Array.from({length:n},(_,k)=>`<button role="tab" aria-selected="${k===i}" aria-label="${k+1}장" data-act="yrgo" data-i="${k}" class="${k<=i?'on':''}"></button>`).join('')}</div>`}
 function yrNav(prev,next){return `<nav class="yr-nv">${prev?`<button class="yr-pv" data-act="yrgo" data-i="${YRC.i-1}">이전</button>`:'<span></span>'}${next?`<button class="yr-nx" data-act="yrgo" data-i="${YRC.i+1}">${next}</button>`:''}</nav>`}
 function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;const d=YRC.d;
  if(!d||!d.plaza){box.innerHTML='<p class="hb-e">결산을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요</p>';return}
  const p=d.plaza,me=d.me,y=d.year,N=5,i=Math.max(0,Math.min(N-1,YRC.i));YRC.i=i;const ty=yrType(me);let h='';
- if(i===0)h=`<div class="yr-cv"><div class="yr-hd"><span>드림캐스팅 광장</span></div><div class="yr-big"><b class="yr-y">${y}</b><h2>드림캐스팅<br>연말 결산</h2>
-   <p>올해 광장에서 가장 많이 불린 배우, 가장 치열했던 배역, 그리고 당신의 안목까지. 1년을 다섯 장으로 정리했어요.</p></div>
+ if(i===0)h=`<div class="yr-cv"><div class="yr-hd"><span>캐스트버스</span></div><div class="yr-big"><b class="yr-y">${y}</b><h2>캐스트버스<br>연말 결산</h2>
+   <p>올해 캐스트버스에서 가장 많이 불린 배우, 가장 치열했던 배역, 그리고 당신의 안목까지. 1년을 다섯 장으로 정리했어요.</p></div>
    <div class="yr-chips"><span>투표 ${fmt(+p.votes)}표</span><span>판 ${fmt(+p.topics)}개</span><span>감독 ${fmt(+p.voters)}명</span></div>
-   <button class="yr-go" data-act="yrgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>`;
+   <button class="yr-go" data-act="yrgo" data-i="1">${me?'내 결산 시작하기':'결산 보기'}</button><p class="yr-disc">팬 투표로 뽑은 결과</p></div>`;
  else if(i===1){const hot=p.hot||[],mx=Math.max(1,...hot.map(x=>+x.n));const c=p.close;
-  h=`<div class="yr-s"><small class="yr-ey">${y} 광장의 1년</small><h2>올해 광장에서<br>가장 많이 한 일은 <em>투표</em></h2>
+  h=`<div class="yr-s"><small class="yr-ey">${y} 캐스트버스의 1년</small><h2>올해 캐스트버스에서<br>가장 많이 한 일은 <em>투표</em></h2>
    <div class="yr-g2"><div><b class="ac">${fmt(+p.votes)}</b><span>투표</span></div><div><b>${fmt(+p.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+p.topics)}</b><span>열린 판</span></div><div><b>${fmt(+p.posters)}</b><span>팬 포스터</span></div></div>
    ${hot.length?`<section class="yr-card"><small>가장 뜨거웠던 판</small><ol class="yr-hot">${hot.map((x,k)=>`<li><a href="#${esc(x.tid)}"><b class="num${k?'':' ac'}">${k+1}</b><span>${esc(x.title)}</span><i><u style="width:${Math.round(100*x.n/mx)}%"></u></i><em>${fmt(+x.n)}표</em></a></li>`).join('')}</ol></section>`:''}
    ${c?`<section class="yr-card hot"><small>가장 치열했던 배역</small><h3>《${yrCut(c.title)}》 ${yrCut(c.ch)} 역</h3><div class="yr-vs"><b>${s6Nm(c.a)}</b><span class="num">${+c.sa}</span><small>대</small><span class="num">${+c.sb}</span><b>${s6Nm(c.b)}</b></div>
     <div class="yr-sp"><i style="width:${+c.sa}%"></i><i style="width:${+c.sb}%"></i></div><p>${+c.gap?`표 ${+c.gap}개 차이, 모두 ${fmt(+c.tot)}표`:`모두 ${fmt(+c.tot)}표, 동점이에요`}</p></section>`:''}
    ${yrNav(true,'올해의 배우 보기')}</div>`}
  else if(i===2){const A=p.actors||[],a=A[0];
-  h=`<div class="yr-s"><small class="yr-ey">올해의 배우</small><h2>광장이 가장 많이<br>불러낸 배우</h2>
+  h=`<div class="yr-s"><small class="yr-ey">올해의 배우</small><h2>모두가 가장 많이<br>불러낸 배우</h2>
    ${a?`<a class="yr-no1" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span class="yr-n1">NO. 1</span><b>${s6Nm(a.name)}</b><small>${+a.won?`${+a.won}개 배역에서 1위, `:''}표 ${fmt(+a.w)}</small>
     <span class="yr-tags">${a.tf!=null?`<i>변신 지수 ${+a.tf}%</i>`:''}${+a.fans?`<i>새 팬 ${fmt(+a.fans)}</i>`:''}${a.lead?`<i>《${yrCut(a.lead.title)}》 ${yrCut(a.lead.ch)} 역</i>`:''}</span></a>
    <ol class="yr-ls">${A.slice(1).map((x,k)=>`<li><a href="#a/${encodeURIComponent(x.name)}~${+x.pid}"><b class="num">${k+2}</b>${vsFace(x.name)}<span><b>${s6Nm(x.name)}</b><small>${x.lead?`《${yrCut(x.lead.title)}》 ${yrCut(x.lead.ch)} 역 1위`:`새 팬 ${fmt(+x.fans)}`}</small></span><em>${fmt(+x.w)}표</em></a></li>`).join('')}</ol>`:'<p class="hb-e">아직 표가 모인 배우가 없어요</p>'}
@@ -214,11 +214,11 @@ function yrRender(){const box=$('#yrView');if(!box||curView()!=='recap')return;c
     ${yrNav(true,'결산 카드 공유')}</div>`}}
  else{const a=(p.actors||[])[0];
   h=`<div class="yr-s"><small class="yr-ey">결산 카드</small><h2>${y} 결산을<br>친구에게 보내 보세요</h2>
-   <div class="yr-sc"><div class="yr-sc-h"><span>드림캐스팅 광장</span><b class="ac">${y}</b></div>${me?`<small>${esc(me.nick||'')} 감독의 올해</small><h3>${ty.t}<br>${ty.s}</h3>
+   <div class="yr-sc"><div class="yr-sc-h"><span>캐스트버스</span><b class="ac">${y}</b></div>${me?`<small>${esc(me.nick||'')} 감독의 올해</small><h3>${ty.t}<br>${ty.s}</h3>
     <div class="yr-g3"><div><b class="ac">${me.rate!=null?+me.rate+'%':'-'}</b><span>적중률</span></div><div><b>${fmt(+me.picks)}</b><span>투표</span></div><div><b>${me.pct!=null?+me.pct+'%':'-'}</b><span>안목 상위</span></div></div>
-    <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(광장)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
-    :`<h3>광장의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
-    <p class="yr-disc">광장 팬 투표로 뽑은 결과</p></div>
+    <dl>${me.fast?`<div><dt>가장 빨랐던 촉</dt><dd>${yrCut(me.fast.ch)} 역, ${s6Nm(me.fast.name)}</dd></div>`:''}${me.fav?`<div><dt>가장 많이 고른 배우</dt><dd>${s6Nm(me.fav.name)}</dd></div>`:''}${a?`<div><dt>올해의 배우(팬 투표)</dt><dd>${s6Nm(a.name)}</dd></div>`:''}</dl>`
+    :`<h3>캐스트버스의 ${y}</h3><dl><div><dt>투표</dt><dd>${fmt(+p.votes)}표</dd></div>${a?`<div><dt>올해의 배우</dt><dd>${s6Nm(a.name)}</dd></div>`:''}${(p.hot||[])[0]?`<div><dt>가장 뜨거웠던 판</dt><dd>${esc(p.hot[0].title)}</dd></div>`:''}</dl>`}
+    <p class="yr-disc">팬 투표로 뽑은 결과</p></div>
    <button class="yr-go" data-act="yrshare">공유 카드 만들기</button><nav class="yr-out"><a href="#">캐스팅으로</a><a href="#vs">VS 한판 하기</a><a href="#u/me">내 기록</a></nav>${yrNav(true,'')}</div>`}
  box.innerHTML=`<div class="yr-wrap">${yrBar(i,N)}${h}</div>`}
 function yrShareData(){const d=YRC.d,me=d.me||{},p=d.plaza||{},a=(p.actors||[])[0],ty=yrType(d.me);
@@ -229,8 +229,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="yrgo"
  if(a==='yrshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',yrShareData());track('recap_share')}});
 /* 광장: 12월 1일부터 1월 15일까지 결산 배너 */
 function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbYr');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=yrYear();
- const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 광장에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dnS(f.name))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
- box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span>${ins.length?`<ul class="yr-ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<i aria-hidden="true">›</i></a>`)}
+ const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 캐스트버스에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dnS(f.name))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
+ box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>캐스트버스 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span>${ins.length?`<ul class="yr-ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();
 /* ---------- 광장: 모든 탭의 대표 콘텐츠(12/1 David). 배역 탭(지금 뜨거운 배역)과 나 탭(내 기록) 추가, 팬덤 대항전 큰 보드는 배우 탭에만 ---------- */
@@ -255,7 +255,7 @@ function hb2Paint(){if(curView()!=='hub')return;const box=$('#hub');if(!box)retu
  const rl=hbRoleHTML();if(rl){const o=$('#hbRl');if(o)o.outerHTML=rl;else{const at=box.querySelector('.hb-works');if(at)at.insertAdjacentHTML('afterend',rl);else box.insertAdjacentHTML('beforeend',rl)}}
  const me=hbMeHTML();const o2=$('#hbMe');if(o2)o2.outerHTML=me;else{const at=box.querySelector('.hb-rk');if(at)at.insertAdjacentHTML('beforebegin',me);else box.insertAdjacentHTML('beforeend',me)}}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;hb2Paint();hb2Load().then(hb2Paint)}})();
-/* 광장 규칙은 작품 탭이 아니라 광장 맨 아래로(12/1 David) */
+/* 커뮤니티 규칙은 작품 탭이 아니라 광장 맨 아래로(12/1 David) */
 function hbRulesPaint(){if(curView()!=='hub')return;const box=$('#hub'),src=$('#rulesBox');if(!box||!src||$('#hbRules'))return;const c=src.cloneNode(true);c.id='hbRules';c.open=false;c.classList.add('hb-rules');box.appendChild(c)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hbRulesPaint()}})();
 (function(){const f=propsLoad;propsLoad=async function(){const r=await f.apply(this,arguments);ppWorks(r).then(ch=>{if(ch){try{ppRender()}catch(e){}try{hubPpPaint(true)}catch(e){}}});return r}})();

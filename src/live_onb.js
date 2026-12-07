@@ -14,19 +14,19 @@ function closeOnb(done){const o=$('#onb');if(o)o.remove();const cur=onbGet()||{}
 function onbFaces(){const seen=new Set(),out=[];const rank=['classic','buzz','chem','seed','user','wild'];
  const cs=DECK.flatMap(d=>d.roles.flatMap(r=>r.cands)).sort((a,b)=>rank.indexOf(a.pick)-rank.indexOf(b.pick));
  for(const c of cs){if(seen.has(c.name)||!IMG['p:'+c.name])continue;seen.add(c.name);out.push(c.name);if(out.length>=12)break}return out}
-/* 12/7 David 결정(시안 "드림캐스팅 첫 화면 시안" D안): 로그인 전 첫 화면. 장면 다섯 개(캐스팅, VS, 촉, 상상 CF, 리포트)가 5초마다 넘어가고,
+/* 12/7 David 결정(시안 "캐스트버스 첫 화면 시안" D안): 로그인 전 첫 화면. 장면 다섯 개(캐스팅, VS, 촉, 상상 CF, 리포트)가 5초마다 넘어가고,
    장면마다 큰 기호 하나와 두 줄 제목만 크게. 포스터 월과 배우 사진은 배경에 보일락 말락하게(명도와 채도를 낮춤). 서비스는 아래 글자 한 줄 */
 const OH_S=[{m:'캐스팅',k:'CASTING',big:'?',h:'그 역,\n누가 맡아야 할까',s:'실사화와 리메이크, 배역마다 한 표',a:'#D4FF3A'},
- {m:'VS',k:'VS 한판',big:'VS',h:'둘 중 한 명,\n3초면 충분',s:'고르는 순간 광장의 비율이 열려요',a:'#D4FF3A'},
- {m:'촉',k:'PREDICT',big:'촉',h:'광장의 선택을\n맞혀 보세요',s:'맞히면 포인트, 결과는 자동 정산',a:'#FF5C8A'},
+ {m:'VS',k:'VS 한판',big:'VS',h:'둘 중 한 명,\n3초면 충분',s:'고르는 순간 모두의 비율이 열려요',a:'#D4FF3A'},
+ {m:'촉',k:'PREDICT',big:'촉',h:'모두의 선택을\n맞혀 보세요',s:'맞히면 포인트, 결과는 자동 정산',a:'#FF5C8A'},
  {m:'상상 CF',k:'IMAGINARY CF',big:'CF',h:'내 배우에게\n어울리는 광고',s:'제품을 고르고 카피를 써요',a:'#F5E6C8'},
- {m:'리포트',k:'MY TASTE',big:'DNA',h:'고를수록 보이는\n내 캐스팅 취향',s:'광장 1위와 얼마나 같은지, 나만 아는 배우까지',a:'#E8C25A'}];
+ {m:'리포트',k:'MY TASTE',big:'DNA',h:'고를수록 보이는\n내 캐스팅 취향',s:'전체 1위와 얼마나 같은지, 나만 아는 배우까지',a:'#E8C25A'}];
 let OH={i:0,t:0,tm:null,faces:[]};
 function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filter(Boolean))].slice(0,12);OH.faces=onbFaces().slice(0,5);
  const col=(k,sp)=>{const a=ps.filter((_,n)=>n%3===k);const L=a.length?a.concat(a):[];return `<div class="oh-col"><div style="animation-duration:${sp}s;animation-direction:${k===1?'reverse':'normal'}">${L.map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div></div>`};
  ov.innerHTML=`<div class="onb-in oh"><div class="oh-wall" aria-hidden="true">${col(0,60)}${col(1,75)}${col(2,52)}</div><div class="oh-face" aria-hidden="true"><span></span></div><div class="oh-dim" aria-hidden="true"></div>
   <div class="oh-bars">${OH_S.map(()=>'<i><b></b></i>').join('')}</div>
-  <div class="oh-top"><b>DREAMCASTING</b><button class="oh-login" data-act="onb-login">로그인</button></div>
+  <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
   <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
   <div class="oh-foot"><button class="b buy big" data-act="onb-next">캐스팅 시작하기</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div>`;
@@ -67,7 +67,7 @@ const GUEST_MAX=20;
 async function guestPick(t,r,cid){const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:cid,m:{n:a.length}});
  const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length)}
 function showPeek(r,me,pk,n){const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
- const msg=!tot?'아직 아무도 고르지 않은 배역이에요. 내 표가 첫 표!':same?`지금 광장 1위도 <b>${dispHTML(me)}</b>예요. 민심과 같은 눈!`:`지금 광장 1위는 <b>${dispHTML(top.name)}</b> ${pct(top.v)}%. 내 픽이 뒤집을 수 있을까요?`;
+ const msg=!tot?'아직 아무도 고르지 않은 배역이에요. 내 표가 첫 표!':same?`지금 전체 1위도 <b>${dispHTML(me)}</b>예요. 민심과 같은 눈!`:`지금 전체 1위는 <b>${dispHTML(top.name)}</b> ${pct(top.v)}%. 내 픽이 뒤집을 수 있을까요?`;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.innerHTML=`<div class="peek-in"><small>${esc(r.ch)} 역, 체험 투표 ${n}표째</small>
   <div class="peek-me"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div><small>내 픽</small><b>${dispHTML(me)}</b></div></div>
   <p>${msg}</p>${tot?`<div class="peek-bars">${(pk.top||[]).map(x=>`<div class="${x.name===me?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div><small class="sub">지금까지 ${fmt(tot)}표</small>`:''}

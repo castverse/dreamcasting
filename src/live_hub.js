@@ -6,7 +6,7 @@ const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 let WMODE='cast';try{WMODE=localStorage.getItem('wMode')||'cast'}catch(e){}
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
  const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','광장',IC.home,v==='hub'||v==='rank'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','홈',IC.home,v==='hub'||v==='rank'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=navSpecial;navSpecial=function(h){
  if(!h||h==='home'){VIEWX='hub';showDeck(false);showHome(false);renderTabbar();scrollTo({top:0});hubRender();track('hub_view');return}
  if(h==='cast'){f('home');setW('cast');return}
@@ -18,10 +18,10 @@ function setW(m){WMODE=m;try{localStorage.setItem('wMode',m)}catch(e){}renderTab
 /* 작품 탭 위의 전환 막대: 캐스팅 투표(카드) / 작품 찾기(목록, 검색) */
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('nav');s.id='wseg';s.className='wseg';s.setAttribute('aria-label','작품 탭 보기');
  s.innerHTML=`<a href="#cast" data-m="cast" class="${WMODE==='cast'?'on':''}"><b>캐스팅 투표</b><small>카드로 한 배역씩</small></a><a href="#explore" data-m="explore" class="${WMODE==='explore'?'on':''}"><b>작품 찾기</b><small>전체 판과 검색</small></a>`;
- d.parentNode.insertBefore(s,d);const h=document.createElement('section');h.id='hub';h.className='hub';h.setAttribute('aria-label','광장 하이라이트');s.parentNode.insertBefore(h,s);
+ d.parentNode.insertBefore(s,d);const h=document.createElement('section');h.id='hub';h.className='hub';h.setAttribute('aria-label','하이라이트');s.parentNode.insertBefore(h,s);
  const a=document.createElement('section');a.id='acHub';a.className='achub';a.setAttribute('aria-label','배우 페이지');s.parentNode.insertBefore(a,s)})();
 /* VS 한판 탭에는 내 픽만. 촉 탭 머리말 */
-vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>광장의 선택과 화제의 결과를 먼저 맞히면 포인트를 받아요</p></div>`:''};
+vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>모두의 선택과 화제의 결과를 먼저 맞히면 포인트를 받아요</p></div>`:''};
 
 /* ---------- 광장(허브) ---------- */
 const HUB={at:0,pm:null,vs:null,fb:null,busy:false};
@@ -96,7 +96,7 @@ function hubUrgent(){const now=Date.now(),H=36e5,it=[];
   it.push({at:d.closes_at,tag:'투표 마감',href:'#'+d.id,t:`《${d.title}》`,s:m?`배역 ${rs.length-m}개 남았어요. 내 팀을 완성해요`:`배역 ${rs.length}개, 아직 한 표도 안 했어요`,img:d.vposter||d.poster||''})});
  (HUB.pm||[]).forEach(m=>{const left=new Date(m.closes_at)-now;if(left<=0||left>24*H||m.my)return;
   it.push({at:m.closes_at,tag:'촉 마감',href:'#pm',act:`data-act="hubpm" data-id="${+m.id}"`,t:m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역`:m.q,s:m.n?`${m.n}명이 예측했어요. 맞히면 포인트`:'첫 예측을 남기면 포인트를 크게 받아요'})});
- TOPICS.filter(t=>t.closed_at&&now-new Date(t.closed_at)<48*H).forEach(t=>it.push({at:null,res:1,tag:'결과 발표',href:'#'+t.id,t:`《${t.title}》`,s:'광장이 고른 캐스팅이 나왔어요. 내 픽과 비교해요',img:hubPoster(t)}));
+ TOPICS.filter(t=>t.closed_at&&now-new Date(t.closed_at)<48*H).forEach(t=>it.push({at:null,res:1,tag:'결과 발표',href:'#'+t.id,t:`《${t.title}》`,s:'모두가 고른 캐스팅이 나왔어요. 내 픽과 비교해요',img:hubPoster(t)}));
  TOPICS.filter(t=>hubOpen(t)&&t.opens_at&&now-new Date(t.opens_at)<24*H).forEach(t=>it.push({at:null,tag:'오늘 열림',href:'#'+t.id,t:`《${t.title}》`,s:'새로 열린 판이에요. 첫 표의 주인공이 되어 보세요',img:hubPoster(t)}));
  it.sort((a,b)=>(a.at?new Date(a.at):9e15)-(b.at?new Date(b.at):9e15)||(b.res||0)-(a.res||0));
  const top=it.slice(0,5),hi=PROF?`<b>${esc(PROF.nickname)}</b>님, 오늘 놓치면 안 돼요`:'오늘 놓치면 안 돼요';
@@ -138,12 +138,12 @@ document.addEventListener('input',e=>{if(e.target.id!=='gq')return;clearTimeout(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="gsgo"],[data-act="gsclose"],[data-act="gsactor"],#gsRes [data-act="wk-open"]');if(!b)return;const a=b.dataset.act;
  if(a==='gsactor'){AC.q=b.dataset.q;AC.res=null;setTimeout(()=>{const f=document.querySelector('#acHub [data-act="acq"]');if(f){$('#acQ').value=AC.q;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true}))}},400)}
  if(a!=='wk-open'){WS.r=null;WS.seq++;const box=$('#gsRes');if(box)box.innerHTML='';$('#gq').value=''}if(a==='gsclose')e.preventDefault()});
-/* 작품 정보 시트가 공개 전 초안 판을 "광장에서 투표 중"으로 보여 주지 않게 */
+/* 작품 정보 시트가 공개 전 초안 판을 "팬 투표 중"으로 보여 주지 않게 */
 (function(){const f=renderWorkSheet;renderWorkSheet=function(){if(WK&&Array.isArray(WK.topics))WK.topics=WK.topics.filter(t=>{const x=TOPICS.find(y=>y.id===t.id);return x&&hubOpen(x)});return f.apply(this,arguments)}})();
 
-/* 랭킹은 광장의 하위 화면: 위에 광장으로 돌아가는 줄 */
+/* 랭킹은 캐스트버스의 하위 화면: 위에 캐스트버스로 돌아가는 줄 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hubrk"]');if(!b)return;try{setRk(b.dataset.k)}catch(x){}track&&track('hub_go',{m:{to:'rank:'+b.dataset.k}})});
-(function(){const side=document.querySelector('.side');if(!side)return;const a=document.createElement('a');a.className='rk-back';a.href='#';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>광장';side.insertBefore(a,side.firstChild)})();
+(function(){const side=document.querySelector('.side');if(!side)return;const a=document.createElement('a');a.className='rk-back';a.href='#';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>홈';side.insertBefore(a,side.firstChild)})();
 
 /* 12/3 광장 랭킹 카드 시안 B: 일주일 순위 레이스(배우 화력 상위 5명의 7일 순위, fire_race) */
 let RACE=null,RACE_AT=0;

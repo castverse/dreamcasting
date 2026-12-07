@@ -28,7 +28,7 @@ function roleHub(pid,name,open,done,raceCard,cast){const F=PAGE.fan||{},pt=F.pta
  <nav class="rh-tabs" role="tablist"><button role="tab" data-act="rhtab" data-k="race" class="${k0==='race'?'on':''}">투표 중 <b>${open.length}</b></button><button role="tab" data-act="rhtab" data-k="fit" class="${k0==='fit'?'on':''}">맞춤 추천 <b>${nd}</b></button></nav>
  <div class="rh-p${k0==='race'?' on':''}" data-k="race"><div class="races">${open.map(raceCard).join('')||`<p class="empty3">아직 투표가 열린 배역 후보가 아니에요. 맞춤 추천에서 ${esc(name)} 님을 후보로 올려 보세요.</p>`}</div>
   ${done.length?`<details class="talk"><summary>지난 레이스 ${done.length}개</summary><div class="races">${done.map(raceCard).join('')}</div></details>`:''}
-  ${cast.length?`<p class="sub" style="margin-top:8px">광장에서 확정된 캐스팅: ${cast.map(c=>`<a href="#${esc(c.topic_id)}">${esc(c.title)} ${esc(c.ch)}</a>`).join(', ')}</p>`:''}</div>
+  ${cast.length?`<p class="sub" style="margin-top:8px">캐스트버스에서 확정된 캐스팅: ${cast.map(c=>`<a href="#${esc(c.topic_id)}">${esc(c.title)} ${esc(c.ch)}</a>`).join(', ')}</p>`:''}</div>
  <div class="rh-p${k0==='fit'?' on':''}" data-k="fit">${dreamRoles(pid,name)}</div></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rhtab"]');if(!b)return;e.preventDefault();const box=b.closest('.rh');
  box.querySelectorAll('.rh-tabs button').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll('.rh-p').forEach(p=>p.classList.toggle('on',p.dataset.k===b.dataset.k));try{track('actor_rh_tab',{m:{k:b.dataset.k}})}catch(x){}});
@@ -99,7 +99,7 @@ function credRoll(name,awards,works,prof){
   return `<div class="cr-it cw${my.length?' won':''}${hw.length?' hon':''}">
   <button class="cr-po" ${wb} aria-label="${esc(w.title)} 자세히${my.length?', 수상작':''}">${my.length?`<span class="cr-po-aw" aria-hidden="true">${lau}</span>`:''}${w.poster?`<img src="${esc(String(w.poster).replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'))}" alt="" loading="lazy">`:`<span>${esc(w.title.slice(0,6))}</span>`}</button>
   <div class="cr-tx"><em>${esc(w.year||(+w.votes>0?'':'공개 예정'))}${(w.year?+w.year<=NOW_Y:+w.votes>0)?`<button class="cr-rate" ${wb}>☆ 연기 평가</button>`:''}</em><button class="cr-ln b1" ${wb}>${esc(w.title)}</button>
-   ${ch?(tp?`<a class="cr-ln" href="#${esc(tp.id)}" title="광장의 ${esc(tp.title)} 가상 캐스팅">${esc(ch)} 역</a>`:`<button class="cr-ln" ${wb}>${esc(ch)} 역</button>`):''}${w.type==='드라마'&&w.ep>0&&w.ep<3?`<small class="cr-ep">${w.ep}화 출연</small>`:''}
+   ${ch?(tp?`<a class="cr-ln" href="#${esc(tp.id)}" title="캐스트버스의 ${esc(tp.title)} 가상 캐스팅">${esc(ch)} 역</a>`:`<button class="cr-ln" ${wb}>${esc(ch)} 역</button>`):''}${w.type==='드라마'&&w.ep>0&&w.ep<3?`<small class="cr-ep">${w.ep}화 출연</small>`:''}
    ${my.map(a=>`<span class="cr-aw me">${lau}${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}
    ${hw.map(a=>`<span class="cr-aw wk">${star}작품 수상: ${esc(a.n)}${a.y?` <small>${esc(a.y)}</small>`:''}</span>`).join('')}
    <span class="cr-act">${heartBtn(m,w.id,w.title,w.year,w.poster,'person:'+pid)}<button class="fc-best${PAGE&&PAGE.fan&&+PAGE.fan.my_best===+w.id?' on':''}" data-act="best" data-i="${i}" aria-label="${esc(w.title)} 대표작으로 뽑기" title="대표작으로 뽑기">${IC.crown}</button></span>
@@ -114,7 +114,7 @@ function credRoll(name,awards,works,prof){
   <span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>
   ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>수상한 출연작</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
-  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 광장 판이나 작품 상세로. 수상: Wikidata와 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
+  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 판이나 작품 상세로. 수상: Wikidata와 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}
 async function loadHonors(pid,prof){const tp=prof&&prof.tmdb&&(String(prof.tmdb).match(/person\/(\d+)/)||[])[1];const ws=(PAGE&&PAGE.works)||[];
  if(!tp&&!ws.length)return;
@@ -277,7 +277,7 @@ async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canv
  [[0,W0*.2,300],[1,W0*.85,520],[2,W0*.3,900]].forEach(([i,x,y])=>{if(!L[i])return;const g=c.createRadialGradient(x,y,10,x,y,560);g.addColorStop(0,dkCol(i)+'40');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W0,H0)});
  c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,W0,H0);
  c.textAlign='center';c.textBaseline='alphabetic';
- c.fillStyle='#D4FF3A';c.font=`800 30px ${SH_F}`;c.fillText('DREAMCASTING 광장',W0/2,96);
+ c.fillStyle='#D4FF3A';c.font=`800 30px ${SH_F}`;c.fillText('CASTVERSE',W0/2,96);
  c.fillStyle='rgba(255,255,255,.7)';c.font=`600 34px ${SH_F}`;c.fillText('덕심 배합표',W0/2,150);
  const cx=W0/2,cy=560,R=330,SW=64,PR=R-SW/2-22;
  c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.lineWidth=SW;c.strokeStyle='rgba(255,255,255,.07)';c.stroke();

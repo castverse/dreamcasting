@@ -1,4 +1,4 @@
-/* ================= 광장 투표 화면 확정 디자인(C안, 11/24) =================
+/* ================= 팬 투표 화면 확정 디자인(C안, 11/24) =================
    네온 라임과 검정. 위쪽 한 줄 소식 레일(마감, 뉴스, 토론, VS, 누르면 바로 이동), 한 줄 제목 "OO 역은 누구?",
    후보 카드를 부채꼴(아크)로 펼쳐 가운데 카드가 살짝 올라옴. 옆으로 넘겨 고르고, 가운데 카드를 탭하면 "한 표 확정?",
    한 번 더 탭하면 CAST 도장과 함께 나머지 카드가 흩어지고 표가 들어감. 맨 아래에 토론 공감 1위 한 줄 */
@@ -69,22 +69,22 @@ document.addEventListener('pointerup',()=>{const h=$('#hcHex');if(h)setTimeout((
 
 /* ================= 내 캐스팅 완성 리포트(11/24) =================
    1) 원작 포스터처럼 내 픽 배우들을 한 장에 나란히(사진을 나란히 놓을 뿐, 얼굴 합성 없음)
-   2) 배역마다 내 픽 득표율, 광장 1위와 득표율
-   3) 내 픽과 광장 결과를 비교해 캐스팅 성향 평가(hcType)
+   2) 배역마다 내 픽 득표율, 전체 1위와 득표율
+   3) 내 픽과 팬 투표 결과를 비교해 캐스팅 성향 평가(hcType)
    4) 원작 배우와 내 픽 사이 연결고리: 함께 출연한 작품, 나이 차이(cast_links). 소속사는 데이터가 생기면 추가 */
 var HCL={};
 function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
  if(!mine)return null;const rank=1+r.cands.filter(c=>(c.votes||0)>(mine.votes||0)).length;
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}
 /* 성향 평가: 1위와 겹친 비율, 내 픽 평균 득표율, 원작과의 연결고리와 나이 차이로 유형과 한 줄 평을 정함 */
-function hcType(S0,links){if(S0.length<2)return null;/* 성향 평가는 2개 이상 배역을 고른 팀 캐스팅에서만 */const S=S0.filter(s=>s.tot>=3),k=S.length;if(!k)return {tag:'선발대 감독',say:'이 판에 거의 처음 표를 던졌어요. 광장 표가 쌓이면 내 픽이 대중픽인지 소신픽인지 드러나요.',badges:[],m1:0,k:0};const m1=S.filter(s=>s.rank===1).length,avg=S.reduce((a,s)=>a+s.share,0)/k,low=S.filter(s=>s.share<.1).length;
+function hcType(S0,links){if(S0.length<2)return null;/* 성향 평가는 2개 이상 배역을 고른 팀 캐스팅에서만 */const S=S0.filter(s=>s.tot>=3),k=S.length;if(!k)return {tag:'선발대 감독',say:'이 판에 거의 처음 표를 던졌어요. 전체 표가 쌓이면 내 픽이 대중픽인지 소신픽인지 드러나요.',badges:[],m1:0,k:0};const m1=S.filter(s=>s.rank===1).length,avg=S.reduce((a,s)=>a+s.share,0)/k,low=S.filter(s=>s.share<.1).length;
  const solo=S.filter(s=>s.rank!==1).map(s=>chS(s.r.ch));
  let t;
- if(m1===k)t={tag:'광장 대표 감독',say:k>1?`고른 ${k}개 배역 모두 광장 1위와 같아요. 대중의 마음을 정확히 읽는 흥행 감각이에요.`:'광장 1위와 같은 선택이에요. 대중의 마음을 정확히 읽었어요.'};
- else if(m1===0&&avg<.12)t={tag:'실험실 감독',say:'광장이 거의 고르지 않은 얼굴로만 채웠어요. 아무도 생각 못 한 조합을 밀어붙이는 실험파예요.'};
+ if(m1===k)t={tag:'민심 대표 감독',say:k>1?`고른 ${k}개 배역 모두 전체 1위와 같아요. 대중의 마음을 정확히 읽는 흥행 감각이에요.`:'전체 1위와 같은 선택이에요. 대중의 마음을 정확히 읽었어요.'};
+ else if(m1===0&&avg<.12)t={tag:'실험실 감독',say:'모두가 거의 고르지 않은 얼굴로만 채웠어요. 아무도 생각 못 한 조합을 밀어붙이는 실험파예요.'};
  else if(m1===0)t={tag:'소신파 감독',say:'1위와 한 번도 겹치지 않았어요. 남의 표보다 내 눈을 믿는 타입이에요.'};
- else if(m1/k>=.5)t={tag:'밸런스 감독',say:`큰 줄기는 광장과 같고, ${solo.slice(0,2).join(', ')} 역만 내 소신대로 골랐어요.`};
- else t={tag:'반전 기획자',say:`광장과 같은 건 ${m1}개뿐이에요. ${solo.slice(0,2).join(', ')} 역에서 판을 뒤집을 카드를 쥐고 있어요.`};
+ else if(m1/k>=.5)t={tag:'밸런스 감독',say:`큰 줄기는 모두와 같고, ${solo.slice(0,2).join(', ')} 역만 내 소신대로 골랐어요.`};
+ else t={tag:'반전 기획자',say:`모두와 같은 건 ${m1}개뿐이에요. ${solo.slice(0,2).join(', ')} 역에서 판을 뒤집을 카드를 쥐고 있어요.`};
  const badges=[];if(low&&m1)badges.push(`숨은 진주 ${low}명`);
  const L=S.map(s=>links.find(x=>x.cid===s.mine.id)).filter(Boolean);
  const L0=S0.map(s=>links.find(x=>x.cid===s.mine.id)).filter(Boolean),co=L0.filter(x=>(x.works||[]).length).length;if(co)badges.push(`원작 연결고리 ${co}개`);
@@ -112,7 +112,7 @@ async function renderDoneC(box,t){track('result_view',{t:t.id});
 <div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dnS(s.mine.name))).join(', ')}</span></div>
 ${ty?`<div class="mp-type"><span class="tg">${esc(ty.tag)}</span><p>${esc(ty.say)}</p>${ty.badges.length?`<div class="bd">${ty.badges.map(b=>`<i>${esc(b)}</i>`).join('')}</div>`:''}</div>`:''}
 <div class="mp-roles">${t.roles.map(r=>{const s=S.find(x=>x.r===r);if(!s)return `<div class="mr skip"><span class="ch">${esc(chS(r.ch))}</span><span class="pk">건너뜀</span></div>`;
- const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dnS(s.top.name))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
+ const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 전체 표가 없어요':same?'전체 1위와 같은 선택':`전체 1위 ${esc(dnS(s.top.name))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
 ${ll.length?`<div class="mp-links"><b>원작과의 연결고리</b>${ll.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
 <div class="mp-n">${S.some(s=>s.tot)?`배역별 총 ${S.map(s=>s.tot).join(', ')}표 기준`:''}</div>
 ${S.length&&S.length===t.roles.length?`<div class="fa-cta"><b>내 캐스팅으로 포스터를 만들었다면</b><p>직접 만든 팬 포스터를 올리고 공감을 나눠 보세요.</p><div class="fa-cta-b"><button class="hb main" data-act="fa-up" data-tid="${esc(t.id)}">팬 포스터 올리기</button><button class="hb" data-act="fa-see" data-tid="${esc(t.id)}">다른 팬 포스터 보기</button></div></div>`:''}<div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>결과와 토론방</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}

@@ -13,7 +13,7 @@
 /* ---------- 12/2 화제성 지수 배지: VS 한판 1:1 대결 사진 왼쪽 위에 "화제성 87 ▲5" (서버 161_hype, hype_get) ---------- */
 const HX={p:{},w:{},ask:new Set(),t:0};
 (function(){if(typeof vsFace!=='function')return;const f=vsFace;vsFace=function(n){return f.apply(this,arguments).replace('<span class="face">',`<span class="face" data-hn="${esc(n||'')}">`)}})();
-/* 12/6 결정(시안 "드림캐스팅 화제성 아이콘 시안" E): 화제성은 숫자 대신 5단계 아이콘만(글자 없음, 화면 읽기용 aria-label만). 숫자는 내부 집계와 순위에만 씀
+/* 12/6 결정(시안 "캐스트버스 화제성 아이콘 시안" E): 화제성은 숫자 대신 5단계 아이콘만(글자 없음, 화면 읽기용 aria-label만). 숫자는 내부 집계와 순위에만 씀
    0~19 얼음(눈꽃), 20~44 휴화산, 45~69 연기, 70~89 용암, 90~100 폭발. 목록에서는 still로 멈춤 */
 /* 12/6 David 결정(시안 C): 화제성은 온도 막대 아이콘 5단계. 숫자와 글자 없이 막대가 차오르고 색이 차가운 하늘색에서 주황, 빨강, 핑크로. 맨 위 단계는 막대 끝에 불꽃 */
 const HXT=[[20,'ice','차가움'],[45,'dor','미지근함'],[70,'smk','따뜻함'],[90,'lava','뜨거움'],[1e9,'boom','펄펄 끓음']];

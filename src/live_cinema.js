@@ -97,9 +97,9 @@ function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org
  return tm||kr}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'미국판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'미국판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'미국판'};
- return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">광장 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
+ return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">팬 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
  ${d.overview&&!o.noOverview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
- ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>광장에서 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
+ ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>팬 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
  ${(()=>{const byN={};(d.races||[]).forEach(r=>(byN[r.name]=byN[r.name]||[]).push(r));const inCast=new Set(d.cast.map(c=>c.name)),rest=(d.races||[]).filter(r=>!inCast.has(r.name));
  const rows=d.cast.map((c,i)=>{const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=wkChName(d,c),rs=byN[c.name]||[],h='#a/'+encodeURIComponent(c.name);
@@ -114,7 +114,7 @@ function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');
   <div class="wk-acts">${loveBar({m:d.media,id:d.id,title:d.title,y:d.year,p:d.poster&&/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.poster)?d.poster:''},'work')}<button class="wk-sh" data-act="wk-share" aria-label="이 작품 링크 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div></div></div>
  ${workInfoHTML(d)}
  <p class="dl" style="padding:0 18px 16px">작품 정보와 사진: TMDB</p>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="wk-share"]');if(!b||!WK)return;e.preventDefault();const u=location.origin+location.pathname+wkHash(WK.media,WK.id),tx=`《${WK.title}》 드림캐스팅 광장에서 보기`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="wk-share"]');if(!b||!WK)return;e.preventDefault();const u=location.origin+location.pathname+wkHash(WK.media,WK.id),tx=`《${WK.title}》 캐스트버스에서 보기`;
  try{if(navigator.share)await navigator.share({text:tx,url:u});else{await navigator.clipboard.writeText(u);toast('작품 링크를 복사했어요')}}catch(x){}try{track('work_share',{m:{k:WK.media+':'+WK.id}})}catch(x){}});
 /* 링크로 바로 들어온 경우: 광장을 띄운 뒤 시트를 엶 */
 (function(){const w=wkParse(location.hash);if(!w)return;const t0=Date.now();(function wait(){if((typeof TOPICS!=='undefined'&&TOPICS.length)||Date.now()-t0>6000){WK_NAV=null;openWork(w.m,w.id,null,{fromHash:true})}else setTimeout(wait,200)})()})();

@@ -108,15 +108,15 @@ async function renderActor(){const pid=PAGE.pid;
 /* 유저 페이지 */
 /* 업적: 팬 언어로, 어떻게 얻는지와 진행도를 함께 */
 const BADGES=[
- ['🗳️','첫 한 표','처음으로 드림캐스팅에 한 표',s=>s.votes,1],
- ['☕','광장 단골','캐스팅 한 표 30번',s=>s.votes,30],
+ ['🗳️','첫 한 표','처음으로 캐스트버스에 한 표',s=>s.votes,1],
+ ['☕','캐스트버스 단골','캐스팅 한 표 30번',s=>s.votes,30],
  ['✨','촉이 왔다','내 픽이 실제 캐스팅으로',s=>s.hits,1],
  ['🔮','캐스팅 예언가','내 픽이 실제 캐스팅으로 5번',s=>s.hits,5],
  ['🔍','원석 감별사','내가 직접 후보를 추천',s=>s.proposals,1],
  ['🌱','떡잎부터 알아봤다','내가 추천한 배우가 실제로 캐스팅',s=>s.proposal_hits,1],
- ['🥇','원석을 알아본 눈','내가 추천한 후보가 광장 1위로 마감',s=>s.proposal_wins||0,1],
- ['🎬','드림캐스팅 감독','내 캐스팅 시트 3장 완성',s=>s.sheets,3],
- ['💖','광장의 인기인','시트, 댓글, 팬 토론 글로 공감 50개',s=>s.sheet_likes+s.comment_likes+s.fan_likes,50],
+ ['🥇','원석을 알아본 눈','내가 추천한 후보가 전체 1위로 마감',s=>s.proposal_wins||0,1],
+ ['🎬','캐스트버스 감독','내 캐스팅 시트 3장 완성',s=>s.sheets,3],
+ ['💖','캐스트버스 인기인','시트, 댓글, 팬 토론 글로 공감 50개',s=>s.sheet_likes+s.comment_likes+s.fan_likes,50],
  ['💬','과몰입 토론러','토론방에 의견 20개',s=>s.comments,20],
  ['⚡','VS 한판 고인물','VS 한판 50번',s=>s.duels,50],
  ['🎭','싱크로 심사위원','원작 싱크로율 평가 5번',s=>s.syncs,5],
@@ -144,7 +144,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
   
   ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
   <p class="sub">${[...(ts.cats||[]).map(cname),...(ts.genres||[]),...(ts.makers||[])].map(x=>`<span class="chip2">${esc(x)}</span>`).join(' ')}</p></div>
-  <div class="astats">${tile(rate==null?'-':rate+'%','내 촉 적중률')}${tile(fmt(s.hits)+'/'+fmt(s.decided),'실제 캐스팅과 일치')}${tile(fmt(s.proposal_hits)+'/'+fmt(s.proposals),'내 추천이 캐스팅됨')}${tile(fmt(s.sheet_likes+s.comment_likes+s.fan_likes),'받은 공감')}${tile(fmt(s.votes),'던진 표')}${tile(fmt(s.sheets),'내 드림캐스팅')}</div></div>
+  <div class="astats">${tile(rate==null?'-':rate+'%','내 촉 적중률')}${tile(fmt(s.hits)+'/'+fmt(s.decided),'실제 캐스팅과 일치')}${tile(fmt(s.proposal_hits)+'/'+fmt(s.proposals),'내 추천이 캐스팅됨')}${tile(fmt(s.sheet_likes+s.comment_likes+s.fan_likes),'받은 공감')}${tile(fmt(s.votes),'던진 표')}${tile(fmt(s.sheets),'내 캐스트버스')}</div></div>
 
  <nav class="dindex" aria-label="내 다이어리 목차">${UPGS(d).map(([k,ic,l,n])=>`<button data-act="upg" data-k="${k}" class="${k===upgCur(d)?'on':''}"><span class="di" aria-hidden="true">${ic}</span><b>${l}</b>${n?`<i>${n}</i>`:''}</button>`).join('')}</nav>
  <div class="diary">

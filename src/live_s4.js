@@ -1,5 +1,5 @@
 /* ===== 화제 캐스팅과 콘셉트 포스터 =====
-   SNS에서 화제가 된 가상 캐스팅(예: AI 이미지)을 광장 판으로 받아 투표로 이어 감. 실존 배우 얼굴 합성은 하지 않고, 포스터는 실루엣과 크레딧만.
+   SNS에서 화제가 된 가상 캐스팅(예: AI 이미지)을 판으로 받아 투표로 이어 감. 실존 배우 얼굴 합성은 하지 않고, 포스터는 실루엣과 크레딧만.
    포스터 공유: 화면의 SVG 포스터를 PNG로 바꿔 공유 시트(2단계)로 보냄. 하단에 "실제 캐스팅 소식이 아니에요" 문구 고정 */
 async function s4DataUrl(u){try{const r=await fetch(u,{mode:'cors'});if(!r.ok)return '';const b=await r.blob();return await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b)})}catch(e){return ''}}
 async function s4PosterCanvas(svg){let x=new XMLSerializer().serializeToString(svg);
@@ -29,7 +29,7 @@ async function lkLoad(tid){let box=$('#lkBox');const fa=$('#faBox');if(!box&&fa)
    ${l.thumb?`<span class="lk-th"><img src="${esc(l.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lkid="${+l.id}" onerror="lkThumbErr(this)">${l.ai?'<em>AI</em>':''}</span>`:''}
    <span class="lk-t"><span class="lk-top"><span class="lk-site">${esc(LK_SITE[l.site]||l.site)}</span>${l.title?`<b>${esc(l.title)}</b>`:''}</span>
    ${l.summary?`<span class="lk-sum">${esc(l.summary)}</span>`:`<span class="lk-sum">${esc(LK_SITE[l.site]||'SNS')} 글 보기</span>`}
-   <small>${l.note?`"${esc(l.note)}" `:''}${l.pick?'광장 추천':esc(l.nick)+' 님이 붙임'}${l.ai?', AI 콘텐츠':''}</small></span></a>
+   <small>${l.note?`"${esc(l.note)}" `:''}${l.pick?'팬 추천':esc(l.nick)+' 님이 붙임'}${l.ai?', AI 콘텐츠':''}</small></span></a>
    ${l.mine?`<button class="lk-x" data-act="lk-del" data-i="${i}" aria-label="내 링크 내리기">내리기</button>`:`<button class="lk-x" data-act="lk-rep" data-i="${i}" aria-label="이 링크 신고">신고</button>`}</li>`).join('')}</ul><p class="lk-note">바깥 글은 그 글쓴이의 콘텐츠예요. 실제 캐스팅 소식이 아닐 수 있어요. 미리보기 이미지는 원래 SNS에서 바로 불러와요</p>`:'<p class="fa-empty">아직 붙은 글이 없어요. SNS에서 이 작품 가상 캐스팅을 봤다면 붙여 주세요.</p>'}`;
  /* 미리보기가 없거나 오래된 링크는 서버에서 다시 읽음(이미지 주소는 며칠 뒤 만료) */
  const stale=LK.list.filter(l=>!l.title&&!l.summary);if(USER&&stale.length)lkMeta(stale.map(l=>l.id)).then(n=>{if(n&&LK.tid===tid)lkLoad(tid)})}

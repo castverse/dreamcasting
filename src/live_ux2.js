@@ -18,7 +18,7 @@ function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelec
  const at=hc.querySelector('.ia-next')||hc.querySelector('.mp-tt');if(!at)return;
  at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(chS(s.r.ch))} 역, 손잡이를 밀어 비교해 봐요</small>
  <div class="cmp-box"><span class="cmp-b" style="background-image:url('${esc(im)}')"></span><span class="cmp-a" style="background-image:url('${esc(io)}')"></span><span class="cmp-line"></span><span class="cmp-h" aria-hidden="true">‹ ›</span>
- <em class="cmp-la">원작 ${esc(dnS(o))}</em><em class="cmp-lb">내 픽 ${esc(dnS(m))}${s.tot&&s.rank===1?', 광장 1위':''}</em>
+ <em class="cmp-la">원작 ${esc(dnS(o))}</em><em class="cmp-lb">내 픽 ${esc(dnS(m))}${s.tot&&s.rank===1?', 전체 1위':''}</em>
  <input type="range" min="0" max="100" value="50" aria-label="원작 배우와 내 픽 비교 손잡이"></div></section>`)}
 document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=range]');if(!r)return;r.closest('.cmp').style.setProperty('--p',r.value)});
 /* ---- 4) 이야기 맨 위: 오늘 생일, 다가오는 날, 팬아트 벽 ---- */
@@ -28,7 +28,7 @@ const fdLab=d=>d.kind==='fan'?`팬 된 지 ${d.n}일`:d.kind==='fanyear'?`팬 �
 const fdDD=d=>+d.dd===0?'오늘':`D-${+d.dd}`;
 async function bdayMount(){const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
  const fd=await fdGet();let L=(fd&&fd.days)||[];const today=L.filter(d=>+d.dd===0&&(d.kind==='birthday'||d.kind==='memorial'));
- /* 12/3: 오늘 생일은 내가 팬인 배우만. 광장 전체 생일 목록은 보여 주지 않음 */
+ /* 12/3: 오늘 생일은 내가 팬인 배우만. 전체 생일 목록은 보여 주지 않음 */
  UX2.bd=[];
  const glob=(UX2.bd||[]).filter(x=>!today.some(d=>d.pid===x.pid));
  const names=[...today.map(d=>d.name),...glob.map(x=>x.name),...L.map(d=>d.name)];if(names.length&&typeof loadNames==='function')await loadNames(names).catch(()=>{});
@@ -80,7 +80,7 @@ function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!
  fight.className='fight chem2';fight.style.height='';fight.innerHTML=`${card(L)}<span class="ch-vs">VS</span>${card(Rt)}`}
 /* 12/3: 촉에 걸린 대결이면 머리에 "촉 걸린 대결" 표시. 누르면 그 촉으로 */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,hd=document.querySelector('#duel .vsf-hd');
- if(d&&d.vsf&&d.pm&&hd&&!hd.querySelector('.vs-pmc'))hd.insertAdjacentHTML('afterbegin',`<a class="vs-pmc" href="#pm/${+d.pm}">촉 걸린 대결<small>${d.res?'예측하러 가기':'광장 선택으로 정산돼요'}</small></a>`)}catch(e){}return r}})();
+ if(d&&d.vsf&&d.pm&&hd&&!hd.querySelector('.vs-pmc'))hd.insertAdjacentHTML('afterbegin',`<a class="vs-pmc" href="#pm/${+d.pm}">촉 걸린 대결<small>${d.res?'예측하러 가기':'전체 투표 결과로 정산돼요'}</small></a>`)}catch(e){}return r}})();
 /* ===== 12/3 VS 한판 로테이션: "특별 대결" 개념을 없애고 배역 대결, 커플 대결, CF 캐스팅, 작품 광고를 한 판씩 돌려요 =====
    CF 캐스팅은 cf_duel_next, cf_duel_vote(159), 작품 광고는 상상 CF 보기 둘을 맞붙이고 고른 쪽을 cf_vote_set으로 작품 표에 더함 */
 const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플 대결',cf:'CF 캐스팅',ad:'작품 광고'};
@@ -108,7 +108,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
  else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>`<button class="xk-o ${cls(k)}" data-act="xkp" data-v="${k}"><small>상상 CF</small><b>${esc(o.label)}</b>${tag(k)}</button>`;
   hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품과 가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
- const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`광장 ${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
+ const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
  <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
 document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
@@ -137,10 +137,10 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  const subP=Math.round(+T.sub/Math.max(1,+T.lead+ +T.sub)*100),top1P=Math.round(+T.top1/n*100),explore=Math.round(+T.actors/n*100);
  const origP=+T.orig_n?Math.round(+T.orig_same/+T.orig_n*100):null;
  /* 성향 이름: 민심 일치와 탐험 정도 두 축 */
- const type=top1P>=60?(explore>=80?['민심 사냥꾼','광장이 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','광장 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
+ const type=top1P>=60?(explore>=80?['민심 사냥꾼','모두가 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','전체 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
  const lines=[];
  if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <a class="tst-a" href="#a/${encodeURIComponent(fav[0].name)}"><b>${esc(dnS(fav[0].name))}</b></a>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
- lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 광장 1위와 같아요.`);
+ lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 전체 1위와 같아요.`);
  if(gen.length)lines.push(`<b>${esc(gen.slice(0,2).join(', '))}</b> 작품에 표가 가장 많아요.`);
  if(cats.length&&TCAT(cats[0].cat)){const c=TCAT(cats[0].cat),cc=c.charCodeAt(c.length-1),jg=cc>=0xac00&&cc<=0xd7a3&&(cc-0xac00)%28?'을':'를';lines.push(`판 종류로는 <b>${esc(c)}</b>${jg} 제일 즐겨요.`)}
  lines.push(subP>=45?`서브 배역에도 표의 <b>${subP}%</b>를 줘요. 서브병이 살짝 있는 편.`:`표의 <b>${100-subP}%</b>가 주연에 몰려요. 주인공에 진심인 편.`);
@@ -148,7 +148,7 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  const often=nm=>fav.some(f=>f.name===nm&&+f.n>=2);const why=x=>x.favs?`내가 ${String(x.favs).split(', ').some(often)?'자주 ':''}고른 ${esc(String(x.favs).split(', ').slice(0,2).map(s=>dnS(s)).join(', '))} 후보가 있어요`:x.gn>0?`내가 좋아하는 ${esc(gen.slice(0,2).join(', ')||'장르')} 작품이에요`:x.samecat?`즐겨 하는 ${esc(TCAT(x.cat)||'판')}이에요`:'아직 안 해 본 새 판이에요';
  const nx=(T.next||[]).map(x=>`<a class="mt-nx" href="#${esc(x.tid)}"><span class="mt-po"${x.poster?` style="background-image:url('${esc(String(x.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}')"`:''}>${x.poster?'':esc(x.title.slice(0,6))}</span><b>${esc(x.title)}</b><small>${why(x)}</small></a>`).join('');
  box.innerHTML=`<div class="mt-hd"><small>내 캐스팅 성향</small><b>${type[0]}</b><span>${type[1]}</span></div>
- <div class="mt-st"><div><b>${top1P}%</b><small>광장 1위와 일치</small></div><div><b>${explore}%</b><small>매번 다른 배우</small></div><div><b>${subP}%</b><small>서브 배역 표</small></div></div>
+ <div class="mt-st"><div><b>${top1P}%</b><small>전체 1위와 일치</small></div><div><b>${explore}%</b><small>매번 다른 배우</small></div><div><b>${subP}%</b><small>서브 배역 표</small></div></div>
  <ul class="mt-ls">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
  ${nx?`<div class="mt-sub">나에게 맞는 다음 판</div><div class="mt-row">${nx}</div>`:''}
  <button class="mt-more" data-act="upg" data-k="report">자세한 리포트 보기</button>`;
@@ -292,7 +292,7 @@ function avMount(d){const top=document.querySelector('.pg.user .c2me .top');if(!
   else if(me)h1.insertAdjacentHTML('afterend',`<a class="c2bio add" data-act="tasteGo" href="#u/${encodeURIComponent(p.nickname)}">+ 한 줄 소개 쓰기</a>`)}
  document.querySelectorAll('.pg.user p.bio').forEach(x=>{if(!x.closest('.c2me'))x.hidden=true})}
 function avSheet(){const cur=AVD&&AVD.profile&&AVD.profile.avatar;
- dSheet('아바타 고르기',`<div class="av-sheet"><p class="av-note">명함 링 안에 보여요. 캐스팅 광장의 캐릭터를 고르거나 내 사진을 올려 주세요. 배우나 다른 사람 사진은 올리지 말아 주세요</p>
+ dSheet('아바타 고르기',`<div class="av-sheet"><p class="av-note">명함 링 안에 보여요. 캐스트버스 캐릭터를 고르거나 내 사진을 올려 주세요. 배우나 다른 사람 사진은 올리지 말아 주세요</p>
  <label class="b av-up">사진 올리기<input type="file" accept="image/*" id="avFile" hidden></label>
  <div class="av-grid">${AV_P.map((x,i)=>`<button type="button" data-act="avSet" data-a="p:${i+1}" class="${cur==='p:'+(i+1)?'on':''}" aria-label="${x[0]}">${avHTML('p:'+(i+1))}<small>${x[0]}</small></button>`).join('')}</div>
  ${cur?'<button type="button" class="b sm av-clear" data-act="avSet" data-a="">아바타 지우기</button>':''}</div>`)}
@@ -336,7 +336,7 @@ function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1
  const y=Math.min(1920-300,150+h+70);c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.75)';c.lineWidth=5;
  const r=36,x0=170,x1=910,y0=y,y1=y+170;c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();c.stroke();c.restore();
  c.fillStyle='#D4FF3A';c.textAlign='center';c.font=`800 44px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('링크 스티커를 여기에',540,y+75);
- c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('누르면 드림캐스팅 광장으로 가요',540,y+128);return cv}
+ c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('누르면 캐스트버스로 가요',540,y+128);return cv}
 function shQR(url){return new Promise(res=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();res(q.createSvgTag({cellSize:5,margin:2,scalable:true}))}catch(e){res('')}};
  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>res('');document.head.appendChild(s)})}
 document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [data-act="shto"][data-k="ig"]');if(!b)return;e.stopPropagation();e.preventDefault();
@@ -348,7 +348,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [
  const guide=(h,body)=>{el.querySelector('.sh-guide')?.remove();el.querySelector('.sh-to').insertAdjacentHTML('afterend',`<div class="sh-guide"><b>${h}</b>${body}</div>`);el.querySelector('.sh-guide').scrollIntoView({block:'nearest',behavior:'smooth'})};
  const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
  if(mob&&navigator.canShare&&navigator.canShare({files:[f]})){
-  guide('인스타그램 스토리로 올리기',`<ol><li>공유 목록에서 <b>인스타그램</b>, 그다음 <b>스토리</b>를 골라요</li><li>위쪽 스티커 버튼에서 <b>링크</b>를 누르고 붙여넣기 하세요. 주소는 ${cp?'복사해 두었어요':'아래 "링크 복사"로 복사해 주세요'}</li><li>스티커를 카드 아래 점선 칸에 놓으면 끝이에요. 보는 사람이 누르면 광장으로 와요</li></ol>`);
+  guide('인스타그램 스토리로 올리기',`<ol><li>공유 목록에서 <b>인스타그램</b>, 그다음 <b>스토리</b>를 골라요</li><li>위쪽 스티커 버튼에서 <b>링크</b>를 누르고 붙여넣기 하세요. 주소는 ${cp?'복사해 두었어요':'아래 "링크 복사"로 복사해 주세요'}</li><li>스티커를 카드 아래 점선 칸에 놓으면 끝이에요. 보는 사람이 누르면 캐스트버스로 와요</li></ol>`);
   try{await navigator.share({files:[f]})}catch(x){}return}
  if(mob){dl();guide('인스타그램 스토리로 올리기',`<ol><li>스토리 크기 카드를 사진첩에 저장했어요</li><li>인스타그램 스토리에서 그 카드를 고르고, 스티커의 <b>링크</b>에 붙여넣기 하세요(주소는 복사해 두었어요)</li></ol>`);return}
  const svg=await shQR(url);
@@ -358,7 +358,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [
 /* ===== 12/7 David: 커뮤니티 규칙과 페이지마다 오류 신고(myCast 참고) =====
    규칙은 글 쓰는 칸마다 한 줄과 시트, 오류 신고는 화면 주소를 붙여 report_bug(201)로. 관리자 화면 "신고와 점검" 탭에서 봄 */
 const RULES=[['혐오 표현 금지','국적, 인종, 성별, 장애, 종교, 성적 지향 등으로 사람을 깎아내리는 글'],['성적 콘텐츠 금지','배우와 인물을 성적으로 표현하는 글, 이미지, 링크'],['욕설과 인신공격 금지','배우, 다른 팬, 제작진을 향한 욕설과 조롱'],['사생활과 루머 금지','열애, 가족, 건강 같은 사생활 추측과 확인되지 않은 소문'],['실제 캐스팅처럼 속이지 않기','가상 캐스팅을 공식 발표처럼 올리거나 AI 이미지를 실제처럼 올리는 것. AI로 만든 이미지는 AI 표시'],['남의 저작물은 출처와 함께','남이 만든 팬아트, 글을 올릴 때는 원래 주소를 붙이기']];
-function rulesSheet(){dSheet('커뮤니티 규칙',`<div class="rl-sh"><p class="rl-in">드림캐스팅은 배우와 작품을 아끼는 팬들의 가상 캐스팅 광장이에요. 아래 글은 보이는 즉시 숨기고, 반복하면 이용을 막아요.</p><ol>${RULES.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join('')}</ol><p class="rl-in">신고가 쌓인 글과 팬아트는 자동으로 숨겨지고, 배우 측 요청이 오면 바로 내려요. 잘못된 정보나 고장은 <a href="#" data-act="bugOpen">오류 신고</a>로 알려 주세요.</p></div>`)}
+function rulesSheet(){dSheet('커뮤니티 규칙',`<div class="rl-sh"><p class="rl-in">캐스트버스는 배우와 작품을 아끼는 팬들의 가상 캐스팅 모두가에요. 아래 글은 보이는 즉시 숨기고, 반복하면 이용을 막아요.</p><ol>${RULES.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join('')}</ol><p class="rl-in">신고가 쌓인 글과 팬아트는 자동으로 숨겨지고, 배우 측 요청이 오면 바로 내려요. 잘못된 정보나 고장은 <a href="#" data-act="bugOpen">오류 신고</a>로 알려 주세요.</p></div>`)}
 function bugSheet(){const pg=location.hash||'#';dSheet('오류 신고',`<div class="bug-sh"><p class="rl-in">지금 보고 있는 화면 주소가 함께 전달돼요: <code>${esc(decodeURIComponent(pg).slice(0,80))}</code></p>
 <div class="bug-k" role="radiogroup" aria-label="종류">${[['bug','화면이 이상해요'],['data','정보가 틀려요'],['content','부적절한 내용'],['other','기타']].map(([k,l],i)=>`<label><input type="radio" name="bugK" value="${k}"${i?'':' checked'}><span>${l}</span></label>`).join('')}</div>
 <textarea id="bugMsg" maxlength="1000" rows="4" placeholder="무엇이 어떻게 이상한지 적어 주세요. 예: 배역 이름이 틀려요, 버튼을 눌러도 반응이 없어요"></textarea>

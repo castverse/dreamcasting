@@ -27,7 +27,7 @@ function vsRenderSpecial(box){const d=DUEL,R=d.res,ver=verLabel(d.cat),[L,Rt]=vs
  const side=(cls,s)=>d.kind==='chem'
   ?`<button class="${cls} vsx-c${R&&R.pick===s.key?' on':''}" data-act="vsPick" data-v="${s.key}"${R?' disabled':''}><span class="fc2">${vsFace(s.m.name)}${vsFace(s.f.name)}</span><b class="cn2"><span>${dispHTML(s.m.name)}</span><i>×</i><span>${dispHTML(s.f.name)}</span></b>${res(s)}</button>`
   :`<button class="${cls}${R&&R.pick===s.key?' on':''}" data-act="vsPick" data-v="${s.key}"${R?' disabled':''}><small class="vsx-lab">${s.lab}</small>${vsFace(s.n)}<b>${dispHTML(s.n)}</b>${res(s)}</button>`;
- const msg=R?(R.bad?'둘 다 별로라고 남겼어요. 후보를 바꿀 때 참고할게요':`광장에서 ${R.tot}명이 이 대결을 골랐어요. 1:1 대결은 내 취향 기록에 쌓이고, 공식 결과는 배역 투표로 정해져요`):(d.kind==='chem'?'두 사람 조합만 보고 골라 주세요. 커플 리포트에 반영돼요':'원작 그대로가 좋은지, 새 얼굴이 좋은지 골라 주세요');
+ const msg=R?(R.bad?'둘 다 별로라고 남겼어요. 후보를 바꿀 때 참고할게요':`캐스트버스에서 ${R.tot}명이 이 대결을 골랐어요. 1:1 대결은 내 취향 기록에 쌓이고, 공식 결과는 배역 투표로 정해져요`):(d.kind==='chem'?'두 사람 조합만 보고 골라 주세요. 커플 리포트에 반영돼요':'원작 그대로가 좋은지, 새 얼굴이 좋은지 골라 주세요');
  box.innerHTML=`<div class="duel vsx">${head}<div class="vs">${side('side-a',L)}<div class="vsmid">VS<small class="dround">${d.kind==='chem'?'케미':'원작'}</small></div>${side('side-b',Rt)}</div><div class="dft"><span>${msg}</span><span style="display:flex;gap:6px;align-items:center">${STREAK?`<span class="num">연속 ${STREAK}판</span>`:''}${R?'':'<button class="chip" data-act="vsBad">둘 다 별로</button>'}<button class="chip" data-act="vsNext">${R?'다음 대결':'건너뛰기'}</button></span></div></div>`}
 
 async function vsNext(){if(DUEL&&DUEL.kind&&!DUEL.res){VS_SKIP.push(DUEL.pk);vsSaveSkip()}DUEL=null;await newDuel(false);renderDuel()}

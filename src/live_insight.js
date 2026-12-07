@@ -129,7 +129,7 @@ function igBind(){const box=$('#insight');if(!box)return;
   const t=e.target.closest('[data-tip]');if(t&&tipEl){card.querySelectorAll('.tipon').forEach(x=>x.classList.remove('tipon'));t.classList.add('tipon');tipEl.textContent=t.dataset.tip}}}
 function igDot(i){const d=$('#igDots');if(!d)return;[...d.children].forEach((x,k)=>x.classList.toggle('on',k===i))}
 
-/* ===== 나도 모르는 내 취향(광장 데이터) + 최애 배우 소식(외부 데이터) ===== */
+/* ===== 나도 모르는 내 취향(팬 데이터) + 최애 배우 소식(외부 데이터) ===== */
 const IG_ARCH=[['재벌, 후계자',/재벌|회장|본부장|후계자|대표|ceo|heir/i],['왕족, 귀족',/황제|황후|왕자|공주|황태자|왕비|대공|공작|영애|귀족|emperor|queen|prince/i],['기사, 무사',/기사|무사|검객|무림|장군|knight|sword/i],['형사, 검사, 변호사',/형사|경찰|검사|변호사|detective|lawyer/i],['의사',/의사|외과|doctor/i],['헌터, 각성자',/헌터|각성|레벨|hunter/i],['킬러, 요원',/킬러|암살|요원|스파이|killer|agent/i],['아이돌, 가수',/아이돌|가수|idol|singer/i],['학생, 청춘',/학생|고등|대학|청춘|student/i],['복수극 주인공',/복수|가해자|피해자|revenge/i],['초월적 존재',/도깨비|저승|신|요괴|뱀파이어|구미호|vampire/i]];
 const goExt=(p,k,u)=>goURL('',p,k,u);
 function dday(t){const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
@@ -148,21 +148,21 @@ function igHidden(H){if(!H.length)return igCard('숨은 최애','',igEmpty('투�
  return igCard('숨은 최애',line,`<div class="hb">${H.slice(0,6).map(h=>{const u=IMG['p:'+h.name];return `<div class="hb-r" data-tip="${esc(h.name)}: 투표 ${h.votes}, VS 승리 ${h.duels}, 응원 ${h.cheers}일, 인생작 ${h.best}, 오래 본 카드 ${h.taps}"><a class="av" href="#a/${encodeURIComponent(h.name)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(h.name[0])}</a><span class="nm">${esc(h.name)}${h.followed?'':' <em>최애 아님</em>'}</span><span class="hb-bar" style="--w:${Math.round(h.score/mx*100)}%">${seg.map(([k,w,_,c])=>h[k]?`<i style="flex:${h[k]*w};background:${c}"></i>`:'').join('')}</span><b>${h.score}</b></div>`}).join('')}</div>
  <div class="hb-lg">${seg.map(([,w,l,c])=>`<span><i style="background:${c}"></i>${l} ${w}점</span>`).join('')}</div>`)}
 function igArch(I){const R=I.roles||[],cnt={};R.forEach(r=>{const t=`${r.ch} ${r.descr}`;IG_ARCH.forEach(([k,re])=>{if(re.test(t))cnt[k]=(cnt[k]||0)+1})});const L=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const mx=L.length?L[0][1]:1;
- const me=I.sub_me??0,all=I.sub_all??0,d=me-all;const type=d>=10?['서브병 지수 높음','서브 배역에 광장 평균보다 마음을 많이 줘요']:d<=-10?['주연 직진파','주연 배역에 표가 몰려요']:['주연, 서브 균형형','광장 평균과 비슷하게 골고루 골라요'];
+ const me=I.sub_me??0,all=I.sub_all??0,d=me-all;const type=d>=10?['서브병 지수 높음','서브 배역에 전체 평균보다 마음을 많이 줘요']:d<=-10?['주연 직진파','주연 배역에 표가 몰려요']:['주연, 서브 균형형','전체 평균과 비슷하게 골고루 골라요'];
  return igCard('내가 끌리는 배역 타입',L.length?`<b>${esc(L[0][0])}</b> 배역에 제일 자주 표를 던졌어요. ${esc(type[0])}.`:esc(type[1]),
  `${L.length?`<div class="arch">${L.slice(0,8).map(([k,n])=>`<span style="--s:${(.8+.7*n/mx).toFixed(2)}" data-tip="${esc(k)} 배역에 ${n}표">${esc(k)} <b>${n}</b></span>`).join('')}</div>`:''}
- <div class="dual"><div data-tip="내 표 중 서브 배역 ${me}%"><small>나</small><span><i style="width:${me}%"></i></span><b>${me}%</b></div><div data-tip="광장 전체 표 중 서브 배역 ${all}%"><small>광장 평균</small><span><i class="g" style="width:${all}%"></i></span><b>${all}%</b></div><p class="ig-cap">서브 배역에 던진 표의 비중</p></div>`)}
+ <div class="dual"><div data-tip="내 표 중 서브 배역 ${me}%"><small>나</small><span><i style="width:${me}%"></i></span><b>${me}%</b></div><div data-tip="전체 표 중 서브 배역 ${all}%"><small>전체 평균</small><span><i class="g" style="width:${all}%"></i></span><b>${all}%</b></div><p class="ig-cap">서브 배역에 던진 표의 비중</p></div>`)}
 function igAge(A){if(!A.length)return igCard('원작 충실파 vs 재해석파','',igEmpty('원작 배우가 있는 배역에 투표하면 나이 결을 비교해 드려요.'));
  const g=A.map(a=>({...a,d:a.pick_age-a.orig_age})),avg=Math.round(g.reduce((s,x)=>s+x.d,0)/g.length);const ty=avg<=-3?'젊게 재해석파':avg>=3?'성숙하게 재해석파':'원작 충실파';
  const X=d=>Math.max(-25,Math.min(25,d)),W=300,cx=150,sc=5.4;
  const dots=g.map((x,i)=>`<circle class="e" cx="${cx+X(x.d)*sc}" cy="${40+((i%4)-1.5)*11}" r="7" fill="${x.d<0?'var(--acc)':'var(--hot)'}" fill-opacity=".85" stroke="var(--card)" data-tip="${esc(x.title)} ${esc(x.ch)}: 원작 ${esc(x.orig)} ${x.orig_age}살 때, 내 픽 ${esc(x.pick)} 지금 ${x.pick_age}살 (${x.d>0?'+':''}${x.d})"><title>${esc(x.pick)}</title></circle>`).join('');
  return igCard('원작 충실파 vs 재해석파',`평균 <b>${avg>0?'+':''}${avg}살</b>, <b>${ty}</b>. 원작 배우가 그 역을 맡았을 때 나이와 내 픽의 지금 나이를 비교했어요.`,
  `<svg class="ig-svg" viewBox="0 0 ${W} 92" role="img" aria-label="나이 차 분포"><line x1="10" x2="290" y1="40" y2="40" stroke="var(--line)" stroke-width="2"/><line x1="${cx}" x2="${cx}" y1="8" y2="72" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${cx}" y="88" text-anchor="middle" font-size="10" fill="var(--mute)">원작 나이 그대로</text><text x="12" y="88" font-size="10" fill="var(--mute)">더 젊게</text><text x="288" y="88" font-size="10" text-anchor="end" fill="var(--mute)">더 성숙하게</text><line x1="${cx+X(avg)*sc}" x2="${cx+X(avg)*sc}" y1="14" y2="66" stroke="var(--ink)" stroke-width="3"/>${dots}</svg>`)}
-function igCrowd(C){if(!C.length)return igCard('광장 민심 일치율','',igEmpty('투표가 쌓이면 보여드려요.'));
+function igCrowd(C){if(!C.length)return igCard('민심 일치율','',igEmpty('투표가 쌓이면 보여드려요.'));
  const agree=C.filter(c=>c.now_mine>=c.now_top&&c.now_top>0).length,pct=Math.round(agree/C.length*100);
  const fore=C.filter(c=>c.then_top>0&&c.then_mine<c.then_top&&c.now_mine>=c.now_top),first=C.filter(c=>c.then_top===0);
  const R=34,L=2*Math.PI*R;
- return igCard('광장 민심 일치율과 선견지명',pct>=70?`<b>${pct}%</b> 일치, 광장 민심을 정확히 읽는 타입.`:pct<=30?`<b>${pct}%</b>만 일치, 나만의 길을 가는 소신파.`:`<b>${pct}%</b> 일치, 민심과 소신 사이 균형.`,
+ return igCard('민심 일치율과 선견지명',pct>=70?`<b>${pct}%</b> 일치, 민심을 정확히 읽는 타입.`:pct<=30?`<b>${pct}%</b>만 일치, 나만의 길을 가는 소신파.`:`<b>${pct}%</b> 일치, 민심과 소신 사이 균형.`,
  `<div class="crowd"><svg viewBox="0 0 90 90" class="donut" role="img" aria-label="일치율 ${pct}%"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 45 45)" class="dn"/><text x="45" y="50" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">${pct}%</text></svg>
  <div><p><b>선견지명 ${fore.length}번</b><small>내가 골랐을 땐 1위가 아니었는데 지금은 1위</small></p>${fore.slice(0,3).map(c=>`<a class="chip" href="#${esc(c.tid)}">${esc(c.title)} ${esc(c.ch)}: ${esc(c.pick)}</a>`).join('')}
  <p><b>1호 지지자 ${first.length}번</b><small>그 배역에서 처음으로 표를 던진 사람이 나</small></p></div></div>`)}
@@ -206,7 +206,7 @@ async function openWeekStory(){if(!USER){openLoginSheet&&openLoginSheet();return
  if(w.fav)try{await loadNames([w.fav.name])}catch(e){}
  const fu=w.fav&&IMG['p:'+w.fav.name],d=w.n-w.n_prev;
  const slides=[
-  {bg:'radial-gradient(120% 80% at 20% 10%,#FF4F7B 0%,#6A1F8C 55%,#1A0F2E 100%)',h:`<span class="ws-tag">이번 주 결산</span><h1>나의 한 주<br>캐스팅</h1><p>최근 7일 동안 광장에서 남긴 기록이에요</p><small class="ws-tip">화면을 탭해서 넘겨요</small>`},
+  {bg:'radial-gradient(120% 80% at 20% 10%,#FF4F7B 0%,#6A1F8C 55%,#1A0F2E 100%)',h:`<span class="ws-tag">이번 주 결산</span><h1>나의 한 주<br>캐스팅</h1><p>최근 7일 동안 캐스트버스에서 남긴 기록이에요</p><small class="ws-tip">화면을 탭해서 넘겨요</small>`},
   {bg:'radial-gradient(120% 80% at 80% 10%,#FF4F7B 0%,#2B1D6B 55%,#0F0B22 100%)',h:`<p class="ws-k">던진 표</p><b class="ws-big">${w.n}</b><p>${d>0?`지난주보다 ${d}표 더 던졌어요`:d<0?`지난주보다 ${-d}표 적어요`:'지난주와 같은 페이스'}</p><p>${w.works}개 작품, ${w.actors}명의 배우, 그중 새 얼굴 ${w.new_actors}명</p>`},
   {bg:'radial-gradient(120% 80% at 50% 30%,#FF4F7B 0%,#B0244F 55%,#2A0B1A 100%)',h:w.fav?`<p class="ws-k">이번 주 최애</p><span class="ws-av"${fu?` style="background-image:url('${esc(fu)}')"`:''}></span><b class="ws-nm">${dispHTML(w.fav.name)}</b><p>${w.fav_prev&&w.fav_prev.name===w.fav.name?'2주 연속 최애 자리를 지켰어요':w.fav_prev?`지난주 최애 ${esc(w.fav_prev.name)}에서 갈아탔어요`:`${w.fav.k}번 이 배우를 불렀어요`}</p>`:`<p class="ws-k">이번 주 최애</p><h1>아직<br>비어 있어요</h1><p>한 표만 던져도 채워져요</p>`},
   {bg:'radial-gradient(120% 80% at 30% 20%,#00C2A8 0%,#14507A 55%,#0A1424 100%)',h:`<p class="ws-k">적중과 포인트</p><b class="ws-big">${w.hits}</b><p>개 판에서 1위를 맞혔어요${w.hitp?`, +${w.hitp}P`:''}</p><span class="ws-pts">+${fmt(w.pts)}P</span><p>${w.closing?`7일 안에 내 판 ${w.closing}개의 결과가 나와요`:''}</p><button class="ws-share" data-act="ws-share">결산 공유하기</button>`}
@@ -215,21 +215,21 @@ async function openWeekStory(){if(!USER){openLoginSheet&&openLoginSheet();return
  const draw=()=>{const s=slides[i];el.innerHTML=`<div class="ws-card" style="background:${s.bg}"><div class="ws-bars">${slides.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button class="ws-x" data-act="ws-close" aria-label="닫기">×</button><div class="ws-body">${s.h}</div><button class="ws-prev" data-act="ws-prev" aria-label="이전 장"></button><button class="ws-next" data-act="ws-next" aria-label="다음 장"></button></div>`};
  el.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
   if(k==='ws-close'){el.remove();return}if(k==='ws-next'){if(i<slides.length-1){i++;draw()}else el.remove();return}if(k==='ws-prev'){if(i>0){i--;draw()}return}
-  if(k==='ws-share'){const txt=`드림캐스팅 이번 주 결산: ${w.n}표, 최애 ${w.fav?w.fav.name:'아직 없음'}, 적중 ${w.hits}판 ${location.origin+location.pathname}`;try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('공유 문구를 복사했어요')}}catch(err){}track('week_share',{})}});
+  if(k==='ws-share'){const txt=`캐스트버스 이번 주 결산: ${w.n}표, 최애 ${w.fav?w.fav.name:'아직 없음'}, 적중 ${w.hits}판 ${location.origin+location.pathname}`;try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('공유 문구를 복사했어요')}}catch(err){}track('week_share',{})}});
  draw();track('week_story',{})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="week-story"]');if(!b)return;e.preventDefault();e.stopPropagation();openWeekStory()},true);
 
 /* C2 나와 광장 비교, C3 내 캐스팅 성향 */
 function igPct(a,b){return b?Math.round(a/b*100):null}
-function igDual(lab,me,all,tip){return `<div data-tip="${esc(tip)}"><small>${esc(lab)}</small><span><i style="width:${me||0}%"></i></span><b>${me==null?'-':me+'%'}</b></div><div data-tip="광장 전체 기준"><small>광장 평균</small><span><i class="g" style="width:${all||0}%"></i></span><b>${all==null?'-':all+'%'}</b></div>`}
+function igDual(lab,me,all,tip){return `<div data-tip="${esc(tip)}"><small>${esc(lab)}</small><span><i style="width:${me||0}%"></i></span><b>${me==null?'-':me+'%'}</b></div><div data-tip="전체 기준"><small>전체 평균</small><span><i class="g" style="width:${all||0}%"></i></span><b>${all==null?'-':all+'%'}</b></div>`}
 function igVsCrowd(S){const V=(S&&S.votes)||[],A=(S&&S.all)||{};
- if(V.length<3)return igCard('나와 광장, 얼마나 닮았나','',igEmpty('표를 3개 이상 던지면 광장 평균과 비교해 드려요.'));
+ if(V.length<3)return igCard('나와 다른 팬들, 얼마나 닮았나','',igEmpty('표를 3개 이상 던지면 전체 평균과 비교해 드려요.'));
  const top=igPct(V.filter(v=>v.top).length,V.length),m5=V.filter(v=>v.tot>=5),minor=igPct(m5.filter(v=>v.n/v.tot<.2).length,m5.length),m3=V.filter(v=>v.tot>=3),solo=igPct(m3.filter(v=>v.n===1).length,m3.length);
- const d=(top||0)-(A.top||0),line=d>=15?`내 픽의 <b>${top}%</b>가 지금 1위. 광장 평균보다 <b>${d}%p</b> 높은 민심 저격수.`:d<=-15?`내 픽의 <b>${top}%</b>만 지금 1위. 광장 평균보다 <b>${-d}%p</b> 낮은 소신파.`:`내 픽의 <b>${top}%</b>가 지금 1위. 광장 평균과 비슷한 결이에요.`;
+ const d=(top||0)-(A.top||0),line=d>=15?`내 픽의 <b>${top}%</b>가 지금 1위. 전체 평균보다 <b>${d}%p</b> 높은 민심 저격수.`:d<=-15?`내 픽의 <b>${top}%</b>만 지금 1위. 전체 평균보다 <b>${-d}%p</b> 낮은 소신파.`:`내 픽의 <b>${top}%</b>가 지금 1위. 전체 평균과 비슷한 결이에요.`;
  const bc={};V.forEach(v=>{const k=v.cat||'etc';(bc[k]=bc[k]||[0,0]);bc[k][0]++;if(v.top)bc[k][1]++});
  const cats=Object.entries(bc).filter(x=>x[1][0]>=2).sort((a,b)=>b[1][1]/b[1][0]-a[1][1]/a[1][0]).slice(0,6);
  const cn=k=>((typeof CATS!=='undefined'&&CATS.find(c=>c.id===k))||{}).name||k;
- return igCard('나와 광장, 얼마나 닮았나',line,`<div class="dual">${igDual('다수 픽',top,A.top,`내 표 ${V.length}개 중 지금 1위인 배우를 고른 비율`)}<p class="ig-cap">고른 배우가 지금 그 배역 1위인 비율</p></div>
+ return igCard('나와 다른 팬들, 얼마나 닮았나',line,`<div class="dual">${igDual('다수 픽',top,A.top,`내 표 ${V.length}개 중 지금 1위인 배우를 고른 비율`)}<p class="ig-cap">고른 배우가 지금 그 배역 1위인 비율</p></div>
  <div class="dual">${igDual('소수 의견',minor,A.minor,'표가 5개 이상 모인 배역에서 득표율 20% 미만 배우를 고른 비율')}<p class="ig-cap">득표율 20% 미만 배우를 고른 비율 (표 5개 이상 배역)</p></div>
  <div class="dual">${igDual('나만 고름',solo,A.solo,'표가 3개 이상 모인 배역에서 그 배우에게 표를 준 사람이 나 혼자인 비율')}<p class="ig-cap">그 배우에게 표를 준 사람이 나 혼자 (표 3개 이상 배역)</p></div>
  ${cats.length?`<div class="arch">${cats.map(([k,[n,t]])=>`<span style="--s:1" data-tip="${esc(cn(k))} ${n}표 중 ${t}표가 지금 1위">${esc(cn(k))} <b>${Math.round(t/n*100)}%</b></span>`).join('')}</div><p class="ig-cap">판 종류별 다수 픽 비율</p>`:''}`)}

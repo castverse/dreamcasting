@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>드림캐스팅 운영 대시보드</title>
+<title>캐스트버스 운영 대시보드</title>
 <meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <section class="pane rv" data-pane="auto"><h1>판 승인 대기열</h1>
 <div class="sub">자동으로 만든 판 초안이에요. 승인하면 바로 공개돼요.</div>
 <div class="card" id="ppDue"><div class="i">작품 제안판에서 공감 3개 이상 받은 제안(12/3 파이프라인). "초안 만들기"를 누르면 아래 칸에 제목이 들어가고 초안을 만들어요</div><div id="ppDueL" class="sm" style="margin-top:6px">불러오는 중</div></div>
-<div class="card"><div class="i">작품 제목으로 판 초안 만들기(유튜브 연말 결산, 광장 밖 트렌드 등). 한 줄에 한 작품, 한글 제목이나 영어 원제. 한국, 미국, 영국 작품만 초안이 돼요</div><textarea id="agT" rows="3" style="width:100%;margin-top:6px" placeholder="예: 폭싹 속았수다"></textarea><div class="row2" style="margin-top:6px"><select id="agS"><option value="yt_year">유튜브 결산</option><option value="trend">바깥 트렌드</option><option value="pick">운영자 선택</option></select><button data-agmake>초안 만들기</button></div><div id="agR" class="i"></div></div>
+<div class="card"><div class="i">작품 제목으로 판 초안 만들기(유튜브 연말 결산, 바깥 트렌드 등). 한 줄에 한 작품, 한글 제목이나 영어 원제. 한국, 미국, 영국 작품만 초안이 돼요</div><textarea id="agT" rows="3" style="width:100%;margin-top:6px" placeholder="예: 폭싹 속았수다"></textarea><div class="row2" style="margin-top:6px"><select id="agS"><option value="yt_year">유튜브 결산</option><option value="trend">바깥 트렌드</option><option value="pick">운영자 선택</option></select><button data-agmake>초안 만들기</button></div><div id="agR" class="i"></div></div>
 <div id="list"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="award"><h1>시상식</h1>
@@ -94,7 +94,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="faAdm"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="ext"><h1>바깥 화제 링크</h1>
-<div class="sub">유튜브 등에서 판과 관련된 실사화, 가상 캐스팅 영상을 매일 모아요. 실제 배우가 나오는 것만 남기고 게임 플레이, 그래픽 패치, 밈, 배우 없는 AI 영상은 자동으로 걸러요(거절함 탭에 이유). 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 광장 추천으로 붙어요. 원작자 게시물만 승인해 주세요. 커뮤니티 글이면 원 게시물 주소를 넣고 승인해요.</div>
+<div class="sub">유튜브 등에서 판과 관련된 실사화, 가상 캐스팅 영상을 매일 모아요. 실제 배우가 나오는 것만 남기고 게임 플레이, 그래픽 패치, 밈, 배우 없는 AI 영상은 자동으로 걸러요(거절함 탭에 이유). 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 팬 추천으로 붙어요. 원작자 게시물만 승인해 주세요. 커뮤니티 글이면 원 게시물 주소를 넣고 승인해요.</div>
 <div class="card"><div class="row2"><select id="exSt"><option value="pending">검수 대기</option><option value="approved">승인함</option><option value="rejected">거절함</option></select><span id="exCnt" class="i"></span></div>
  <details style="margin-top:8px"><summary>추가 검색어</summary><div id="exTerms" class="i"></div>
  <div class="row2" style="margin-top:6px"><select id="exTT"></select><input id="exTQ" placeholder="예: GTA 6 Ryan Gosling"><button data-exterm>추가</button></div></details></div>
@@ -144,7 +144,7 @@ function sig(a){const s=a&&a.signal||{},o=[];if(s.kr)o.push('넷플릭스 한국
 function news(t){const n=t.auto&&t.auto.news;if(!n||!n.u)return'';const u=SB_URL+'/functions/v1/go?t='+encodeURIComponent(t.id)+'&k=news&u='+encodeURIComponent(n.u)+'&pg=admin';return `<div class="i" style="margin-top:6px">관련 기사: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.t)}</a>${n.s?' ('+esc(n.s)+')':''}</div>`}
 async function load(){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){$('#list').innerHTML='<div class="msg">먼저 <a href="./">드림캐스팅</a>에 로그인해 주세요.</div>';return}
+  if(!session){$('#list').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 로그인해 주세요.</div>';return}
   const {data,error}=await sb.rpc('auto_queue');
   if(error){$('#list').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
   if(!data.length){$('#list').innerHTML='<div class="msg">대기 중인 판이 없어요.</div>';return}
@@ -277,12 +277,12 @@ let AWE=[];
 async function awLoad(){const {data,error}=await sb.rpc('award_admin');if(error){$('#awList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}AWE=data||[];
  $('#awList').innerHTML=AWE.length?AWE.map(e=>`<div class="card"><b>${esc(e.name_ko||e.name)}</b> <span class="i">${new Date(e.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}</span>
  ${(e.cats||[]).map(c=>`<div style="margin-top:10px"><b>${esc(c.name)}</b>${c.decided?' <span class="i">결과 반영됨</span>':''}<div class="act wrap" style="margin-top:4px">${(c.noms||[]).map(n=>`<button class="${n.won?'ok':''}" data-awwin="${c.id}" data-n="${n.id}" ${c.decided?'disabled':''}>${esc(n.nominee)}${n.work?' ('+esc(n.work)+')':''}${n.pid?'':' *'}</button>`).join('')}</div></div>`).join('')}
- <details style="margin-top:10px"><summary>부문과 후보 넣기</summary><input data-awcat="${e.id}" placeholder="부문, 예: 여우주연상" style="width:100%;margin-top:6px"><textarea data-awnoms="${e.id}" rows="5" style="width:100%;margin-top:6px" placeholder="한 줄에 한 명: 이름, 작품&#10;예: 전도연, 가능한 사랑"></textarea><button data-awput="${e.id}" style="margin-top:6px">후보 넣기</button><div class="i">* 표시는 광장 배우와 연결되지 않은 후보예요. 연결된 후보만 촉이 열려요</div></details></div>`).join(''):'<div class="msg">최근 120일 시상식이 없어요</div>'}
+ <details style="margin-top:10px"><summary>부문과 후보 넣기</summary><input data-awcat="${e.id}" placeholder="부문, 예: 여우주연상" style="width:100%;margin-top:6px"><textarea data-awnoms="${e.id}" rows="5" style="width:100%;margin-top:6px" placeholder="한 줄에 한 명: 이름, 작품&#10;예: 전도연, 가능한 사랑"></textarea><button data-awput="${e.id}" style="margin-top:6px">후보 넣기</button><div class="i">* 표시는 등록 배우와 연결되지 않은 후보예요. 연결된 후보만 촉이 열려요</div></details></div>`).join(''):'<div class="msg">최근 120일 시상식이 없어요</div>'}
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-awev]')){const nm=$('#awN').value.trim(),at=$('#awAt').value;if(!nm||!at){alert('이름과 시각을 넣어 주세요');return}
   const {error}=await sb.rpc('award_event_put',{nm,nm_ko:$('#awK').value.trim(),at:new Date(at+':00+09:00').toISOString(),k:$('#awKd').value,u:$('#awU').value.trim()||null});if(error){alert(error.message);return}awLoad();return}
  const p=e.target.closest('[data-awput]');if(p){const id=p.dataset.awput,cat=document.querySelector(`[data-awcat="${id}"]`).value.trim(),rows=document.querySelector(`[data-awnoms="${id}"]`).value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...w]=l.split(/[,，]/);return {nominee:a.trim(),work:w.join(',').trim()}});
-  if(!cat||!rows.length){alert('부문과 후보를 넣어 주세요');return}const {data,error}=await sb.rpc('award_nom_put',{eid:+id,cat,rows});if(error){alert(error.message);return}alert(`후보 ${data.added}명, 광장 배우 연결 ${data.matched}명`);awLoad();return}
+  if(!cat||!rows.length){alert('부문과 후보를 넣어 주세요');return}const {data,error}=await sb.rpc('award_nom_put',{eid:+id,cat,rows});if(error){alert(error.message);return}alert(`후보 ${data.added}명, 등록 배우 연결 ${data.matched}명`);awLoad();return}
  const w=e.target.closest('[data-awwin]');if(w){if(!confirm(`${w.textContent.replace(/ \*$/,'')} 수상으로 반영할까요? 이 부문 촉이 바로 정산되고 되돌릴 수 없어요`))return;const {error}=await sb.rpc('award_result',{cid:+w.dataset.awwin,nid:+w.dataset.n});if(error){alert(error.message);return}awLoad();return}
 });
 
@@ -362,7 +362,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
 document.addEventListener('change',async e=>{const b=e.target.closest('[data-cb]');if(!b)return;const {error}=await sb.rpc('cost_set',{kind:'budget',payload:{svc:b.dataset.cb,usd:b.value}});if(error)alert(error.message);else costLoad()});
 
 tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(location.hash==='#cfr')setTimeout(cfrLoad,800);if(location.hash==='#cost')setTimeout(costLoad,800);
-sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">드림캐스팅</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 
 /* 12/3 작품 제안판 → 판 초안 */

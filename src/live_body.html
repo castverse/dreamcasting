@@ -1,9 +1,9 @@
 <header class="mast">
-  <div><a class="logo" href="#" style="text-decoration:none">드림캐스팅 <b>광장</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 미국판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
+  <div><a class="logo" href="#" style="text-decoration:none"><b>CASTVERSE</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 미국판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
   <form class="gsearch" id="gs" role="search"><label><span style="position:absolute;left:-9999px">작품, 배우 검색</span><input type="search" id="gq" maxlength="20" placeholder="작품, 배우 검색" autocomplete="off"></label></form>
   <div class="worth" id="who"></div>
 </header>
-<div class="chy"><span class="lab">광장</span><div class="track"><div id="chy"></div></div></div>
+<div class="chy"><span class="lab">전체</span><div class="track"><div id="chy"></div></div></div>
 
 <main class="wrap">
   <section id="deck" hidden aria-label="오늘의 캐스팅 카드"></section>
@@ -29,7 +29,7 @@
       <section><div class="sh"><h2>배우 화력 랭킹</h2><span class="sub">팬과 득표</span></div><div id="fanb"></div></section>
       <section><div class="sh"><h2>올해의 배우 메타 지수</h2><select id="yIdx" aria-label="연도"></select></div><p class="dl">작품 연도 기준 연기 점수 70%, 화제성 30%</p><div id="yIdxList"></div></section>
       <section><div class="sh"><h2>크로스 미디어 수요</h2><span class="sub">어떤 IP가 어떤 매체로</span></div><div id="mmx"></div></section>
-      <section><div class="sh"><h2>광장 소식</h2></div><ul class="feed" id="feed"></ul></section>
+      <section><div class="sh"><h2>새 소식</h2></div><ul class="feed" id="feed"></ul></section>
       <section><div class="sh"><h2>등급과 디렉팅 권한</h2><span class="sub">캐스팅 디렉팅 권한의 민주화</span></div><div id="perks"></div></section>
       <section><div class="sh"><h2>안목 랭킹</h2><span class="sub">촉 적중률</span></div><div id="rank"></div></section>
     </aside>
@@ -38,7 +38,7 @@
   <nav id="tabbar" class="tabbar" aria-label="하단 메뉴"></nav>
   <details class="rules" id="propBox">
     <summary>새 주제 제안하기</summary>
-    <p class="sub">보고 싶은 리메이크나 실사화가 있나요? 작품과 배역만 올리면 후보와 토론은 광장이 채웁니다. 캐스팅 덕후(300P)부터 열 수 있어요.</p>
+    <p class="sub">보고 싶은 리메이크나 실사화가 있나요? 작품과 배역만 올리면 후보와 토론은 팬들이 채웁니다. 캐스팅 덕후(300P)부터 열 수 있어요.</p>
     <div class="prop">
       <label>분류<select id="pCat"></select></label>
       <label>작품명<input type="text" id="pTitle" maxlength="30" placeholder="예: 궁"></label>
@@ -59,7 +59,7 @@
   </details>
 
   <details class="rules" id="rulesBox">
-    <summary>광장 규칙</summary>
+    <summary>커뮤니티 규칙</summary>
     <ul>
       <li>구경은 누구나, 투표와 글쓰기는 구글 계정으로 로그인한 뒤 닉네임을 정하면 할 수 있어요.</li>
       <li>배역마다 한 표, 고르고 나면 바꿀 수 없어요. 원하는 배우가 없으면 직접 올려 첫 표를 주세요.</li>
@@ -78,9 +78,9 @@
 </main>
 
 <div class="sheetm" id="loginSheet" role="dialog" aria-modal="true" aria-labelledby="lsH"><div><h2 id="lsH">로그인하면 이 표가 바로 반영돼요</h2><p>고른 후보는 저장해 뒀어요. 구글 계정으로 3초면 끝나요.</p><button class="lg g big" data-act="google">구글로 계속하기</button><button class="lk" data-act="sheet-close">나중에</button></div></div>
-<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginH"><div class="loginbox"><h3 id="loginH">드림캐스팅 광장에 들어가기</h3><p class="dl">투표, 응원, 나의 시네마 서재, 캐스팅 리포트는 로그인 후에 쓸 수 있어요.</p><button class="lg g" data-act="google"><span class="gdot"></span>구글로 시작하기</button><button class="b sm" data-act="loginClose">나중에 할게요</button></div></div>
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginH"><div class="loginbox"><h3 id="loginH">캐스트버스에 들어가기</h3><p class="dl">투표, 응원, 나의 시네마 서재, 캐스팅 리포트는 로그인 후에 쓸 수 있어요.</p><button class="lg g" data-act="google"><span class="gdot"></span>구글로 시작하기</button><button class="b sm" data-act="loginClose">나중에 할게요</button></div></div>
 <div class="modal" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickH"><div>
-  <h3 id="nickH">광장에서 쓸 닉네임</h3>
+  <h3 id="nickH">캐스트버스에서 쓸 닉네임</h3>
   <p class="sub" style="margin-bottom:10px">2~16자. 투표, 글, 캐스팅 시트에 이 이름이 표시돼요. 나중에 바꿀 수 있어요.</p>
   <input type="text" id="nickIn" maxlength="16" placeholder="예: 캐스팅요정" style="margin-bottom:10px">
   <div class="cns" id="cnsBox" hidden>
@@ -235,7 +235,7 @@ function renderDuel(){const box=$('#duel');if(!box)return;if(DUEL&&DUEL.kind){vs
   box.innerHTML=`<div class="duel">${head}<div class="vs dchamp"><button class="side-a" disabled>${face(c)}<b>${dispHTML(c.name)}</b><span class="res">후보 ${n}명 중 내 최종 픽</span></button></div>
   <p class="dsum">${bads?`도전자 ${bads}명은 둘 다 별로라고 넘겼어요. `:''}${direct===n-1?`모든 도전자 ${n-1}명을 혼자 다 이겼어요. 압도적인 최종 픽.`:`직접 이긴 배우 ${direct}명${beaten?`, 그리고 앞서 왕좌를 지키던 배우를 꺾어서 그 배우가 이긴 ${beaten}명보다도 앞섰어요`:''}. 마지막까지 남은 한 명이 최종 픽이에요.`}</p>${path}<div class="dft"><span>${esc(DUEL.title)} ${esc(DUEL.ch)} 역 토너먼트 완료. 공식 표는 따로 던져야 반영돼요.</span><span style="display:flex;gap:6px;align-items:center">${STREAK?`<span class="num">연속 ${STREAK}판</span>`:''}${DUEL.cast==='done'?'<span class="chip hot">정식 한 표 완료</span>':DUEL.cast==='already'?'<span class="chip">이 배역엔 이미 정식 투표했어요</span>':'<button class="chip hot" data-act="duelCast">'+(DUEL.cast==='guest'?'로그인하고 이 배우에게 공식 투표':'이 배우로 공식 투표할까요?')+'</button>'}<a class="chip" href="#${esc(DUEL.tid)}">작품 보러 가기</a><button class="chip" data-act="duelNext">다음 토너먼트</button></span></div></div>`;return}
  const side=(s,c)=>`<button class="side-${s}" data-act="duel" data-v="${s}">${face(c)}<b>${dispHTML(c.name)}</b><span class="res num">${R?Math.round((s==='a'?R.pa:R.pb)*100)+'%':(s==='a'&&DUEL.round>1?`${DUEL.wins[c.candidate_id]||0}연승 중`:'')}</span></button>`;
- box.innerHTML=`<div class="duel">${head}<div class="vs">${side('a',DUEL.a)}<div class="vsmid">VS<small class="dround">${DUEL.round}/${DUEL.total}</small></div>${side('b',DUEL.b)}</div><div class="dft"><span>${R?(R.guest?(GUEST>=3?`광장 ${R.n||1}명의 선택이에요. 로그인하면 포인트도 쌓여요`:`광장 ${R.n||1}명의 선택이에요. 고른 배우가 남아 다음 도전자와 붙어요`):`광장 ${R.n||1}명의 선택이에요. 고른 배우가 남아 다음 도전자와 붙어요`):'고른 배우는 남고, 새 도전자가 올라와요. 끝까지 남는 배우가 내 픽이에요'}</span><span style="display:flex;gap:6px;align-items:center">${STREAK?`<span class="num">연속 ${STREAK}판</span>`:''}${R&&R.guest&&GUEST>=3&&!USER?'<button class="lg g" data-act="google" style="min-height:36px"><span class="gdot"></span>로그인</button>':''}${R?'':'<button class="chip" data-act="duelBad">둘 다 별로</button>'}<button class="chip" data-act="duelNext">다른 배역</button></span></div></div>`}
+ box.innerHTML=`<div class="duel">${head}<div class="vs">${side('a',DUEL.a)}<div class="vsmid">VS<small class="dround">${DUEL.round}/${DUEL.total}</small></div>${side('b',DUEL.b)}</div><div class="dft"><span>${R?(R.guest?(GUEST>=3?`${R.n||1}명의 선택이에요. 로그인하면 포인트도 쌓여요`:`${R.n||1}명의 선택이에요. 고른 배우가 남아 다음 도전자와 붙어요`):`${R.n||1}명의 선택이에요. 고른 배우가 남아 다음 도전자와 붙어요`):'고른 배우는 남고, 새 도전자가 올라와요. 끝까지 남는 배우가 내 픽이에요'}</span><span style="display:flex;gap:6px;align-items:center">${STREAK?`<span class="num">연속 ${STREAK}판</span>`:''}${R&&R.guest&&GUEST>=3&&!USER?'<button class="lg g" data-act="google" style="min-height:36px"><span class="gdot"></span>로그인</button>':''}${R?'':'<button class="chip" data-act="duelBad">둘 다 별로</button>'}<button class="chip" data-act="duelNext">다른 배역</button></span></div></div>`}
 function duelAdvance(){if(!DUEL)return;const winner=DUEL.lastWin;DUEL.res=null;
  if(!DUEL.queue.length){DUEL.a=winner;DUEL.done=true;DUEL.cast=(USER&&PROF)?null:'guest';DUEL_SKIP.push(DUEL.rid);duelSaveSkip();track&&track('duel_champion',{t:DUEL.tid,r:DUEL.rid,c:winner.candidate_id,m:{wins:DUEL.wins[winner.candidate_id]||0,of:DUEL.total}});renderDuel();return}
  DUEL.a=winner;DUEL.b=DUEL.queue.shift();DUEL.round++;DUEL.t0=performance.now();renderDuel()}
@@ -267,7 +267,7 @@ function talkHTML(r){const cms=D.comments.filter(c=>c.role_id===r.id&&!c.parent_
 function roleHTML(r,i){const t=topic(),open=isOpen(t),g=PROF?grade(fm(PROF)):0;
  const head=`<div class="top"><h3 class="cn">${isSync(r)?avatar(r.actor):''}<span>${esc(r.ch)}${isSync(r)?` <span style="font-family:'Noto Sans KR';font-size:17px;font-weight:700">${esc(r.actor)}</span>`:''}</span></h3><span class="sub">${r.age_hint?`배역 나이 ${esc(r.age_hint)} `:''}${r.orig?`원작 ${actorLink(r.orig,undefined,r.orig_pid)}${ageTxt(r.orig)?` (지금 ${ageTxt(r.orig)})`:''} `:''}${t.cat==='wn'?`<span class="st ${r.stage}">${SNAME[r.stage]}</span>`:''}</span></div>${r.descr?`<p class="sub">${esc(r.descr)}</p>`:''}`;
  if(isSync(r)){const s=D.sync[r.id]||{avg:0,n:0},mine=D.mySync[r.id];
-  return `<article class="role${i===SROLE?' sel':''}" data-act="role" data-i="${i}">${head}${r.final_share!=null?`<div class="banner">캐스팅 확정 당시 광장 민심 ${Math.round(r.final_share*100)}%</div>`:''}
+  return `<article class="role${i===SROLE?' sel':''}" data-act="role" data-i="${i}">${head}${r.final_share!=null?`<div class="banner">캐스팅 확정 당시 민심 ${Math.round(r.final_share*100)}%</div>`:''}
   <div class="sync"><div><div class="ix"><b class="num">${!mine&&open?'?':s.n?s.avg.toFixed(2):'-'}</b><small> / 10 싱크로율, ${!mine&&open?'투표하면 평균 공개':fmt(s.n)+'표'}</small></div>
   ${mine?`<p class="dl" style="margin-top:8px">내 점수 ${mine}점으로 투표했어요</p>`:open?`<div class="vote"><input type="range" min="1" max="10" step="1" value="7" id="vt${r.id}" aria-label="${esc(r.ch)} 싱크로율 점수"><output id="vo${r.id}">7</output><button class="b sm buy" data-act="svote" data-rid="${r.id}">투표</button></div>`:'<p class="dl">투표가 마감됐어요</p>'}
   <ol class="tl">${(r.events||[]).map(e=>`<li>${esc(e.d)} ${esc(e.t)}</li>`).join('')}</ol></div><div></div></div>${talkHTML(r)}</article>`}
@@ -300,8 +300,8 @@ function renderSide(){const box=$('#sideTop'),dream=D.roles.filter(r=>!isSync(r)
  const nf=D.names.slice(0,8);
  box.innerHTML=`<div class="sh"><h2>꾸민 팀 자랑</h2><span class="sub">작품 속 모습, 드림 픽, 한 줄 이유를 더한 팀들. 공감은 같은 팀 공감으로 모여요</span></div>${builder}${nf.length?`<p class="newface"><b>시트에서 나온 새 얼굴</b><br>${nf.map(n=>{const r=D.roles.find(x=>x.id===n.role_id);return `<span>${esc(r?r.ch:'')} ${esc(n.name)} ${n.cnt}</span>`}).join('')}</p>`:''}${mine?sheetHTML(mine):''}${others.map(sheetHTML).join('')||(isOpen(topic())&&!D.roles.some(r=>D.myVote[r.id]||D.mySync[r.id])?'<p class="empty3">다른 사람들의 팀은 배역 하나만 투표해도 열려요.</p>':'<p class="empty3">아직 게시된 시트가 없어요. 첫 시트의 주인공이 되어 보세요.</p>')}${shareText?`<textarea class="shared" readonly aria-label="공유 문구">${esc(shareText)}</textarea>`:''}`;
  renderChemBuild.pending=true;dream.forEach(r=>eraLoad(r.id,keep['sy'+r.id]));for(const id in keep){const e=document.getElementById(id);if(e&&id==='sReason'){e.value=keep[id]}else if(e&&id.startsWith('sn')){e.value=keep[id]}else if(e&&id.startsWith('sp')){e.value=keep[id];const n=document.getElementById('sn'+id.slice(2));if(n)n.hidden=keep[id]!=='__n'}}renderChemBuild();try{reelAll(box);slotStage(box)}catch(e){}if(wasOpen){const d=box.querySelector('details.sheetd');if(d)d.open=true;scrollTo({top:sy0})}}
-function renderFeed(){$('#feed').innerHTML=FEED.map(f=>`<li class="${f.kind==='hot'?'hot':''}"><small class="num">${new Date(f.created_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>${esc(f.body)}</li>`).join('')||'<li class="empty3">광장이 막 열렸어요. 첫 소식의 주인공이 되어 보세요.</li>';
- const txt=FEED.slice(0,8).map(f=>f.body).join('     ■     ')||'드림캐스팅 광장이 열렸어요. 구글로 로그인하고 첫 표를 던져 보세요';if($('#chy').textContent!==txt)$('#chy').textContent=txt}
+function renderFeed(){$('#feed').innerHTML=FEED.map(f=>`<li class="${f.kind==='hot'?'hot':''}"><small class="num">${new Date(f.created_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small>${esc(f.body)}</li>`).join('')||'<li class="empty3">캐스트버스가 막 열렸어요. 첫 소식의 주인공이 되어 보세요.</li>';
+ const txt=FEED.slice(0,8).map(f=>f.body).join('     ■     ')||'캐스트버스가 열렸어요. 구글로 로그인하고 첫 표를 던져 보세요';if($('#chy').textContent!==txt)$('#chy').textContent=txt}
 function renderPerks(){const g=PROF?grade(fm(PROF)):-1;$('#perks').innerHTML=GRADES.map((x,i)=>`<div class="perk${i<=g?' on':''}${i===g?' cur':''}"><b>${x[1]}${x[0]?` <small class="num">명성 ${fmt(x[0])}</small>`:''}</b><span>${PERKS[i]}</span></div>`).join('')}
 function renderRank(){$('#rank').innerHTML=LEAD.slice(0,10).map((r,i)=>`<div class="rk${PROF&&r.id===PROF.id?' me':''}"><b>${i+1}</b><span><b>${esc(r.nickname)}</b><small>${GRADES[grade(fm(r))][1]}</small></span><b class="num">${fmt(fm(r))}</b></div>`).join('')||'<p class="empty3">첫 랭커를 기다리고 있어요.</p>'}
 function renderOps(){const box=$('#opsBox');box.hidden=!(PROF&&PROF.is_admin);if(box.hidden)return;const t=topic(),rows=[];
@@ -336,7 +336,7 @@ document.addEventListener('click',async e=>{
  if(a==='logout'){{const nm=$('#nickModal');if(nm)nm.classList.remove('on')}USER=null;PROF=null;NOTICES=[];WANTS=new Set();render();try{await sb.auth.signOut({scope:'local'})}catch(err){}if(PAGE&&PAGE.kind==='u')location.hash='';toast('로그아웃했어요');refresh();return}
  if(a==='nickOpen'){$('#nickIn').value=PROF?PROF.nickname:'';fillConsent();$('#nickModal').classList.add('on');$('#nickIn').focus();return}
  if(a==='nickClose'){if(USER&&!PROF)return;$('#nickModal').classList.remove('on');return}
- if(a==='nick'){const n=$('#nickIn').value.trim();if(CONSENT_ON&&!$('#cTerms').checked&&!(PRIV&&PRIV.terms_ver===TERMS_VER))return toast('필수 동의 항목에 체크해 주세요');try{if(CONSENT_ON){const st=$('#cStats').checked;await rpc('set_consent',{terms:$('#cTerms').checked,stats:st,share:false,ver:TERMS_VER,age_band:st?($('#cAge').value||null):null,gender_self:st?($('#cGen').value||null):null,region_self:st?($('#cReg').value||null):null})}await rpc('set_nickname',{nick:n});$('#nickModal').classList.remove('on');toast(`${n} 님, 광장에 오신 걸 환영해요`);await refresh()}catch(err){toast(errMsg(err))}return}
+ if(a==='nick'){const n=$('#nickIn').value.trim();if(CONSENT_ON&&!$('#cTerms').checked&&!(PRIV&&PRIV.terms_ver===TERMS_VER))return toast('필수 동의 항목에 체크해 주세요');try{if(CONSENT_ON){const st=$('#cStats').checked;await rpc('set_consent',{terms:$('#cTerms').checked,stats:st,share:false,ver:TERMS_VER,age_band:st?($('#cAge').value||null):null,gender_self:st?($('#cGen').value||null):null,region_self:st?($('#cReg').value||null):null})}await rpc('set_nickname',{nick:n});$('#nickModal').classList.remove('on');toast(`${n} 님, 캐스트버스에 오신 걸 환영해요`);await refresh()}catch(err){toast(errMsg(err))}return}
  if(a==='cat'){CAT=b.dataset.id;const f=TOPICS.find(t=>t.cat===CAT);if(f)selectTopic(f.id);else render();return}
  if(a==='topic'){selectTopic(b.dataset.id);return}
  if(a==='openprop'){location.hash='#make';return}
@@ -356,16 +356,16 @@ document.addEventListener('click',async e=>{
  if(a==='poster'){POSTER={tid:SEL,sid:+b.dataset.sid};renderPoster();$('#poster').scrollIntoView({behavior:'smooth'});return}
  if(a==='pstyle'){PSTYLE=b.dataset.v;renderPoster();return}
  if(a==='pclose'){POSTER=null;renderPoster();return}
- if(a==='share'){const s=D.sheets.find(x=>x.id===+b.dataset.sid);if(!s)return;const t=topic();shareText=`[드림캐스팅 광장] ${s.nickname} 님의 '${t.title}' ${CATS.find(c=>c.id===t.cat).name} 캐스팅\n`+D.roles.filter(r=>s.picks[r.id]).map(r=>`${r.ch}: ${pickLabel(r,s.picks[r.id])}`).join('\n')+(s.reason?`\n캐스팅 이유: ${s.reason}`:'')+`\n너의 캐스팅은? ${location.origin}${location.pathname}#${t.id}`;try{await navigator.clipboard.writeText(shareText);toast('공유 문구를 복사했어요')}catch(err){toast('아래 문구를 길게 눌러 복사하세요')}renderSide();return}
+ if(a==='share'){const s=D.sheets.find(x=>x.id===+b.dataset.sid);if(!s)return;const t=topic();shareText=`[캐스트버스] ${s.nickname} 님의 '${t.title}' ${CATS.find(c=>c.id===t.cat).name} 캐스팅\n`+D.roles.filter(r=>s.picks[r.id]).map(r=>`${r.ch}: ${pickLabel(r,s.picks[r.id])}`).join('\n')+(s.reason?`\n캐스팅 이유: ${s.reason}`:'')+`\n너의 캐스팅은? ${location.origin}${location.pathname}#${t.id}`;try{await navigator.clipboard.writeText(shareText);toast('공유 문구를 복사했어요')}catch(err){toast('아래 문구를 길게 눌러 복사하세요')}renderSide();return}
  if(a==='propose'){if(needLogin())return;const rs=[...document.querySelectorAll('#pRoles .prow')].map(r=>({ch:r.querySelector('.pc').value.trim(),orig:r.querySelector('.po').value.trim(),age:r.querySelector('.pa').value.trim(),kind:r.querySelector('.pk').value})).filter(r=>r.ch);const ct=$('#pCat').value,MED=[$('#pSrc').value,$('#pDst').value];if(!rs.length)return toast('배역을 하나 이상 적어 주세요');const tid=await act('propose_topic3',{ttl:$('#pTitle').value.trim(),ct,inf:$('#pInfo').value.trim(),rs,src:MED[0],dst:MED[1]},'주제를 올렸어요. 첫 후보를 올려 보세요');if(tid){['pTitle','pInfo'].forEach(id=>$('#'+id).value='');propRows([]);$('#propBox').open=false;await refresh(true);selectTopic(tid)}return}
  if(a==='want'){if(needLogin())return;try{const on=await rpc('want_topic',{tid:SEL});on?WANTS.add(SEL):WANTS.delete(SEL);toast(on?'보고 싶어요를 눌렀어요. 이런 수요가 쌓이면 제작사에 좋은 신호가 돼요':'취소했어요');await refresh(true);loadMatrix()}catch(err){toast(errMsg(err))}return}
  if(a==='back'){location.hash='';closePage();return}
  if(a==='hlike'){if(needLogin())return;try{await rpc('like_sheet_team',{sid:+b.dataset.sid});toast('공감했어요');loadHome(true)}catch(err){toast(errMsg(err))}return}
- if(a==='hshare'){const p=HOME.posts.find(x=>x.s.id===+b.dataset.sid);if(!p)return;const txt=`[드림캐스팅 광장] ${p.s.nickname} 님의 '${p.t.title}' 캐스팅\n`+p.cast.map(c=>`${c.ch}: ${c.name}${c.w?` (《${c.w}》 속 모습)`:c.y?` (${c.y}년)`:''}`).join('\n')+(p.s.reason?`\n캐스팅 이유: ${p.s.reason}`:'')+`\n너의 캐스팅은? ${location.origin}${location.pathname}#${p.t.id}`;try{await navigator.clipboard.writeText(txt);toast('공유 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
+ if(a==='hshare'){const p=HOME.posts.find(x=>x.s.id===+b.dataset.sid);if(!p)return;const txt=`[캐스트버스] ${p.s.nickname} 님의 '${p.t.title}' 캐스팅\n`+p.cast.map(c=>`${c.ch}: ${c.name}${c.w?` (《${c.w}》 속 모습)`:c.y?` (${c.y}년)`:''}`).join('\n')+(p.s.reason?`\n캐스팅 이유: ${p.s.reason}`:'')+`\n너의 캐스팅은? ${location.origin}${location.pathname}#${p.t.id}`;try{await navigator.clipboard.writeText(txt);toast('공유 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
  if(a==='readall'){try{await rpc('read_notices',{});await loadNotices();renderWho()}catch(err){}return}
  if(a==='asearch'){const n=($('#aSearch')||{value:''}).value.trim();if(n)location.hash='a/'+encodeURIComponent(n);return}
  if(a==='follow'){if(needLogin())return;try{const on=await rpc('follow_person',{pid:+b.dataset.pid});toast(on?'팬이 됐어요. 새 소식을 알려 드릴게요':'팬을 그만했어요');await renderActor();loadFanBoard().then(renderFanBoard)}catch(err){toast(errMsg(err))}return}
- if(a==='rally'){const r=PAGE&&PAGE.name;const lines=[...document.querySelectorAll('.race')].slice(0,3).map(x=>x.innerText.split('\n').slice(0,2).join(' ')).join('\n');try{await navigator.clipboard.writeText(`[드림캐스팅 광장] ${r} 팬 여러분, 한 표씩 모아 주세요\n${lines}\n${location.origin}${location.pathname}#a/${encodeURIComponent(r)}`);toast('화력 요청 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
+ if(a==='rally'){const r=PAGE&&PAGE.name;const lines=[...document.querySelectorAll('.race')].slice(0,3).map(x=>x.innerText.split('\n').slice(0,2).join(' ')).join('\n');try{await navigator.clipboard.writeText(`[캐스트버스] ${r} 팬 여러분, 한 표씩 모아 주세요\n${lines}\n${location.origin}${location.pathname}#a/${encodeURIComponent(r)}`);toast('화력 요청 문구를 복사했어요')}catch(err){toast('복사하지 못했어요')}return}
  if(a==='avote'){if(needLogin())return;try{await rpc('cast_vote_src',{rid,cid,src:'actor'});showUndo(rid,'한 표를 던졌어요');await renderActor()}catch(err){toast(errMsg(err))}return}
  if(a==='fanpost'){if(needLogin())return;const tx=$('#fanTx').value.trim();if(!tx)return toast('내용을 적어 주세요');const rr=$('#fanRole'),rid=rr&&rr.value?+rr.value:null;try{await rpc('post_fan',{pid:+b.dataset.pid,txt:tx,parent:null,rid});toast('팬 토론에 올렸어요');await renderActor()}catch(err){toast(errMsg(err))}return}
  if(a==='fanreply'){if(needLogin())return;const id=+b.dataset.id,i=$('#fr'+id),tx=i?i.value.trim():'';if(!tx)return toast('답글을 적어 주세요');try{await rpc('post_fan',{pid:+b.dataset.pid,txt:tx,parent:id,rid:null});toast('답글을 달았어요');const keep=new Set(FT.open);await renderActor();FT.open=keep;ftPaint()}catch(err){toast(errMsg(err))}return}

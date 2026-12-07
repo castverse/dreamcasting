@@ -1,13 +1,13 @@
 /* ===== 1단계 기준선(12/1, 플랫폼 설계 리뷰) =====
    1) 도감 탭(작품, 배우, 배역)은 탐색만. 표는 VS 한판의 '배역 투표'에서만 받음. 도감에서 후보를 누르면 그 배역 카드로 이동
-   2) 하단 7칸: 광장, 작품, 배우, 배역, VS 한판, 촉, 나. VS 한판 안에 배역 투표(공식 결과)와 1:1 대결
+   2) 하단 7칸: 홈, 작품, 배우, 배역, VS 한판, 촉, 나. VS 한판 안에 배역 투표(공식 결과)와 1:1 대결
    3) 배역 탭: 캐릭터 유형 16, 서사 10, 세계 10 태그로 지금 열린 배역 둘러보기
    4) 포인트(촉에 거는 화폐), 명성(등급 점수), 안목(촉 적중률) 한 화면 설명 */
 const S1IC={mask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3 1.3 5.7 1.3 8 0 2.3 1.3 5 1.3 8 0v6c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/><path d="M8.5 10.5h1.5M14 10.5h1.5M9 14.5c1.8 1.4 4.2 1.4 6 0"/></svg>'};
 WMODE='explore';try{localStorage.setItem('wMode','explore')}catch(e){}
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
  const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','광장',IC.home,v==='hub'||v==='rank'],['#explore','작품',HIC.film,v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#types','배역',S1IC.mask,v==='types'],['#vs','VS 한판',IC.vs,v==='vs'||v==='deck'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','홈',IC.home,v==='hub'||v==='rank'],['#explore','작품',HIC.film,v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#types','배역',S1IC.mask,v==='types'],['#vs','VS 한판',IC.vs,v==='vs'||v==='deck'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 
 /* VS 한판 안의 두 모드 */
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('nav');s.id='vsSeg';s.className='vsseg';s.setAttribute('aria-label','VS 한판 모드');
@@ -87,7 +87,7 @@ renderRank=function(){const b=$('#rank');if(!b)return;if(!EYE){b.innerHTML='<p c
  b.innerHTML=(L.length?`<div class="c2rk">${L.map(r=>`<a class="c2rr${PROF&&r.nickname===PROF.nickname?' me':''}" href="#u/${encodeURIComponent(r.nickname)}"><span class="n">${r.rank}</span><span class="av ini">${esc(String(r.nickname).slice(0,1))}</span><span class="nm"><b>${esc(r.nickname)}</b><small>촉 ${fmt(r.n)}개 중 ${fmt(r.hits)}개 적중</small></span><span class="v">${r.rate}<small>%</small></span></a>`).join('')}</div>`:'<p class="empty3">촉 예측이 정산되면 적중률 순위가 생겨요.</p>')
   +`<button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button>`};
 const PTS_INFO=[['포인트','촉에 거는 화폐','투표, VS 연속 보너스, 토론, 받은 공감, 촉 적중으로 쌓여요. 촉 예측, 심화 분석, AI 포스터에 써요. 충전하거나 현금, 상품으로 바꿀 수 없어요.'],
- ['명성','회원 등급을 올리는 기여 점수','광장에 기여한 만큼만 쌓이고 줄지 않아요. 촉에서 딴 포인트는 명성에 들어가지 않아요. 등급이 오르면 두 표, 판 제안, 후보 한도 같은 권한이 열려요.'],
+ ['명성','회원 등급을 올리는 기여 점수','캐스트버스에 기여한 만큼만 쌓이고 줄지 않아요. 촉에서 딴 포인트는 명성에 들어가지 않아요. 등급이 오르면 두 표, 판 제안, 후보 한도 같은 권한이 열려요.'],
  ['안목','촉을 맞히는 실력','정산된 촉 예측 중 맞힌 비율로 안목 랭킹을 매겨요. 예측이 적을 때 한두 번의 적중으로 1위가 되지 않게 보정해요. 포인트를 많이 모아도 안목 순위는 살 수 없어요.']];
 function s1Pts(){let el=$('#s1Sheet');if(!el){el=document.createElement('div');el.id='s1Sheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','포인트, 명성, 안목');document.body.appendChild(el)}
  const me=EYE&&EYE.me,p=PROF;
@@ -99,7 +99,7 @@ function s1PtsClose(){const el=$('#s1Sheet');if(el)el.classList.remove('on')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="s1pts"]')){e.preventDefault();s1Pts();return}if(e.target.closest('[data-act="s1x"]')||e.target.id==='s1Sheet')s1PtsClose()});
 addEventListener('hashchange',s1PtsClose);addEventListener('keydown',e=>{if(e.key==='Escape')s1PtsClose()});
 /* 촉 머리말에 설명 링크 */
-vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>광장의 선택과 화제의 결과를 먼저 맞히면 포인트를 받고, 맞힌 비율이 안목이 돼요</p><button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button></div>`:''};
+vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>모두의 선택과 화제의 결과를 먼저 맞히면 포인트를 받고, 맞힌 비율이 안목이 돼요</p><button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button></div>`:''};
 /* 나 페이지: 명성 막대 아래에 안목 한 줄, 배역 결과 적중 타일 이름 구분 */
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{const pg=document.querySelector('.pg.user');if(!pg)return;
  pg.querySelectorAll('.c2me .st small').forEach(s=>{if(s.textContent==='적중률')s.textContent='배역 적중'});

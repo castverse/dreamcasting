@@ -208,7 +208,7 @@ const goURL=(tid,p,k,u,pl)=>`${SB_URL}/functions/v1/go?t=${encodeURIComponent(ti
 let PLACE={},STATS={},impSent=new Set();
 async function loadPlace(tid){if(tid in PLACE)return;PLACE[tid]=[];try{PLACE[tid]=await rpc('active_placements',{tid})||[]}catch(e){}if(SEL===tid)renderWatch()}
 async function loadStats(tid){if(tid in STATS)return;STATS[tid]=null;try{STATS[tid]=await rpc('work_stats',{tid})}catch(e){}if(SEL===tid){renderStats();renderWatch()}}
-function renderWatch(){const box=$('#tWatch');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}loadPlace(t.id);loadStats(t.id);const w=WORK[t.id],pl=PLACE[t.id]||[];
+const OFFV={};function renderWatch(){const box=$('#tWatch');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}loadPlace(t.id);loadStats(t.id);const w=WORK[t.id],pl=PLACE[t.id]||[];
  const items=[];// [partner, label, url, kind, sponsored, placementId, logo]
  /* 순서(12/1): 공식 스트리밍(작품 직링크 먼저) > 광고 자리 > 공식 사이트 > 유튜브 */
  const st=[],q=encodeURIComponent((w&&w.title)||t.title);
@@ -222,8 +222,10 @@ function renderWatch(){const box=$('#tWatch');if(!box)return;const t=topic();if(
  items.push(['youtube','유튜브에서 찾기','https://www.youtube.com/results?search_query='+encodeURIComponent(t.title+(w&&w.year?' '+w.year:'')+' 예고편'),'youtube',false,0,'']);
  {const seen=new Set();for(let k=items.length-1;k>=0;k--){}const u=[];items.forEach(i=>{const key=i[0]+'|'+i[3];if(!seen.has(key)){seen.add(key);u.push(i)}});items.length=0;items.push(...u)}
  const vids=(w&&w.videos)||[];
+ /* 12/6: 예고편(TMDB)이 없으면 방송사, OTT, 배급사 공식 유튜브 영상을 한 번 찾아 붙임(Edge Function offvid, 판마다 30일에 한 번) */
+ if(!vids.length&&w&&!OFFV[t.id]){OFFV[t.id]=1;fetch(SB_URL+'/functions/v1/offvid',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({tid:t.id})}).then(r=>r.ok?r.json():null).then(d=>{if(d&&(d.videos||[]).length&&WORK[t.id]){WORK[t.id].videos=d.videos;if(topic()&&topic().id===t.id)renderWatch()}}).catch(()=>{})}
  box.innerHTML=`<div class="watchbox"><div class="sh"><h3>감상하러 가기</h3><span class="sub">${w&&(w.watch||[]).length?'국내 시청처 정보 JustWatch 제공':st.length?'넷플릭스 Top 10에 오른 작품이에요':'시청처 정보가 생기면 여기에 떠요'}</span></div>
- ${vids.length?`<div class="vids">${vids.slice(0,2).map(v=>`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.key)}" title="${esc(v.name)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><small>${esc(v.name)}</small></div>`).join('')}</div>`:''}
+ ${vids.length?`<div class="vids">${vids.slice(0,2).map(v=>`<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.key)}" title="${esc(v.name)}" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><small>${esc(v.name)}${v.ch?` <em class="vid-ch">${esc(v.ch)} 공식</em>`:''}</small></div>`).join('')}</div>`:''}
  <div class="wlinks">${items.map((i,k)=>`<a class="b sm${i[4]?' spon':(i[3]==='stream'&&k===0)||(i[3]==='official'&&!items.some(x=>x[3]==='stream'))?' buy':''}" href="${esc(goURL(t.id,i[0],i[3],i[2],i[5]))}" target="_blank" rel="noopener sponsored">${i[6]?`<img src="${esc(i[6])}" alt="">`:''}${esc(i[1])}${i[4]?' <em>광고</em>':''}</a>`).join('')}</div></div>`;
  const key=t.id+':'+items.map(i=>i[0]).join(',');if(!impSent.has(key)&&items.length){impSent.add(key);const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();rpc('log_impressions',{tid:t.id,ps:items.map(i=>i[0]),sp:items.map(i=>!!i[4])}).catch(()=>{})}});io.observe(box)}}
 const big=v=>v>=1e8?(v/1e8).toFixed(1)+'억':v>=1e4?Math.round(v/1e4).toLocaleString('ko-KR')+'만':fmt(v);

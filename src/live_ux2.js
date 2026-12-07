@@ -354,3 +354,21 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [
  const svg=await shQR(url);
  guide('인스타그램 스토리는 휴대폰에서 올려요',`<p class="shq-t">인스타그램 웹에는 스토리 올리기가 없어요. 휴대폰 카메라로 아래 QR을 찍으면 이 페이지가 열려요. 거기서 공유, 인스타그램을 누르면 스토리 카드와 링크가 한 번에 준비돼요</p>${svg?`<div class="shq">${svg}</div>`:''}<button class="b" data-act="shstorysave">스토리 크기 카드 저장</button>`);
  el.querySelector('[data-act="shstorysave"]').onclick=ev=>{ev.stopPropagation();dl();toast('스토리 크기 카드를 저장했어요')}},true);
+
+/* ===== 12/7 David: 커뮤니티 규칙과 페이지마다 오류 신고(myCast 참고) =====
+   규칙은 글 쓰는 칸마다 한 줄과 시트, 오류 신고는 화면 주소를 붙여 report_bug(201)로. 관리자 화면 "신고와 점검" 탭에서 봄 */
+const RULES=[['혐오 표현 금지','국적, 인종, 성별, 장애, 종교, 성적 지향 등으로 사람을 깎아내리는 글'],['성적 콘텐츠 금지','배우와 인물을 성적으로 표현하는 글, 이미지, 링크'],['욕설과 인신공격 금지','배우, 다른 팬, 제작진을 향한 욕설과 조롱'],['사생활과 루머 금지','열애, 가족, 건강 같은 사생활 추측과 확인되지 않은 소문'],['실제 캐스팅처럼 속이지 않기','가상 캐스팅을 공식 발표처럼 올리거나 AI 이미지를 실제처럼 올리는 것. AI로 만든 이미지는 AI 표시'],['남의 저작물은 출처와 함께','남이 만든 팬아트, 글을 올릴 때는 원래 주소를 붙이기']];
+function rulesSheet(){dSheet('커뮤니티 규칙',`<div class="rl-sh"><p class="rl-in">드림캐스팅은 배우와 작품을 아끼는 팬들의 가상 캐스팅 광장이에요. 아래 글은 보이는 즉시 숨기고, 반복하면 이용을 막아요.</p><ol>${RULES.map(([h,d])=>`<li><b>${esc(h)}</b><span>${esc(d)}</span></li>`).join('')}</ol><p class="rl-in">신고가 쌓인 글과 팬아트는 자동으로 숨겨지고, 배우 측 요청이 오면 바로 내려요. 잘못된 정보나 고장은 <a href="#" data-act="bugOpen">오류 신고</a>로 알려 주세요.</p></div>`)}
+function bugSheet(){const pg=location.hash||'#';dSheet('오류 신고',`<div class="bug-sh"><p class="rl-in">지금 보고 있는 화면 주소가 함께 전달돼요: <code>${esc(decodeURIComponent(pg).slice(0,80))}</code></p>
+<div class="bug-k" role="radiogroup" aria-label="종류">${[['bug','화면이 이상해요'],['data','정보가 틀려요'],['content','부적절한 내용'],['other','기타']].map(([k,l],i)=>`<label><input type="radio" name="bugK" value="${k}"${i?'':' checked'}><span>${l}</span></label>`).join('')}</div>
+<textarea id="bugMsg" maxlength="1000" rows="4" placeholder="무엇이 어떻게 이상한지 적어 주세요. 예: 배역 이름이 틀려요, 버튼을 눌러도 반응이 없어요"></textarea>
+<button class="b buy" data-act="bugSend">보내기</button></div>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rulesOpen"],[data-act="bugOpen"],[data-act="bugSend"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='rulesOpen'){rulesSheet();return}if(a==='bugOpen'){bugSheet();setTimeout(()=>{const t=document.getElementById('bugMsg');if(t)t.focus()},300);return}
+ const m=(document.getElementById('bugMsg')||{}).value||'',k=(document.querySelector('input[name="bugK"]:checked')||{}).value||'bug';if(m.trim().length<2){toast('내용을 적어 주세요');return}
+ b.disabled=true;try{await rpc('report_bug',{p:location.hash||'#',m,k,ua:navigator.userAgent.slice(0,300)});dSheetClose();toast('알려 주셔서 고마워요. 확인하고 고칠게요')}catch(x){toast(errMsg(x));b.disabled=false}});
+/* 글 쓰는 칸 아래 규칙 한 줄 */
+(function(){let q=0;const SEL='.tf-form,.lk-form,.fa-in.up,.pp-f';const add=()=>{q=0;document.querySelectorAll(SEL).forEach(f=>{if(f.querySelector('.rule-ln'))return;f.insertAdjacentHTML('beforeend','<p class="rule-ln">혐오 표현, 성적 콘텐츠, 욕설, 사생활 루머는 올릴 수 없어요. <a href="#" data-act="rulesOpen">커뮤니티 규칙</a></p>')})};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(add)}).observe(document.body,{childList:true,subtree:true});add()})();
+/* 설정 시트에 규칙과 오류 신고 */
+(function(){const f=dSheet;dSheet=function(t,h){if(t==='설정'&&typeof h==='string'&&!h.includes('bugOpen'))h=h.replace('<button class="b" data-act="logout">','<button class="b" data-act="rulesOpen">커뮤니티 규칙</button><button class="b" data-act="bugOpen">오류 신고</button><button class="b" data-act="logout">');return f.call(this,t,h)}})();

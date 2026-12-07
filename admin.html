@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -119,6 +119,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="evList"><div class="msg">불러오는 중</div></div>
 <details class="card"><summary>최근 영상화, 캐스팅 기사</summary><div id="evIdeas" class="i"></div></details>
 </section>
+<section class="pane rv" data-pane="bug"><h1>오류 신고와 서버 점검</h1><div class="card"><div class="row2"><select id="bugD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select><label class="chk"><input type="checkbox" id="bugAll"> 처리한 것도 보기</label><button data-bugload>불러오기</button></div></div><div id="bugBox"></div></section>
 <section class="pane rv" data-pane="cost"><h1>API, AI 비용</h1>
 <div class="sub">외부 API와 AI를 부를 때마다 서버 함수가 사용량을 기록해요(187). 비용 = 사용량 x 단가이고, 단가는 아래 단가표에 공식 가격표를 보고 입력해요(입력 전에는 0으로 셈). 고정비(서버 요금제, 도메인, 앱스토어 등록비)는 따로 입력해요. 이번 달 추정이 예산의 80%를 넘으면 빨갛게 표시해요. 계측 중: newsfeed(AI, 유튜브), vision(AI), xh(X). 다음 차례: rtype(AI), watch, yt(유튜브), poster(fal), xpoll(X)</div>
 <div class="bihd"><select id="costD"><option value="30">최근 30일</option><option value="7">최근 7일</option><option value="90">최근 90일</option></select><button data-costload>새로고침</button></div>
@@ -368,5 +369,15 @@ async function ppDueLoad(){const el=document.getElementById('ppDueL');if(!el)ret
  const L=(data||[]).filter(x=>x.status==='open'&&(+x.likes||0)>=3);el.innerHTML=L.length?L.map(x=>`<div class="row2" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid #1f1f1f"><span><b>${esc(x.title)}</b> <span class="sm">공감 ${+x.likes}, ${esc(x.nick||'')}</span></span><button data-ppdraft="${esc(x.title)}">초안 만들기</button></div>`).join(''):'기준을 넘은 제안이 아직 없어요'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ppdraft]');if(!b)return;document.getElementById('agT').value=b.dataset.ppdraft;document.getElementById('agS').value='pick';const m=document.querySelector('[data-agmake]');if(m)m.click()});
 setTimeout(ppDueLoad,1500);
+
+/* 12/7 오류 신고와 서버 점검(201, 198) */
+let BUG=null;const BUGK={bug:'화면',data:'정보',content:'내용',other:'기타'};
+async function bugLoad(){$('#bugBox').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('admin_bug_list',{days:+$('#bugD').value||14});if(error){$('#bugBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}BUG=data;bugPaint()}
+function bugPaint(){const all=$('#bugAll').checked,B=(BUG.bugs||[]).filter(x=>all||!x.done),H=BUG.health||[];
+ $('#bugBox').innerHTML=`<h2>오류 신고 ${B.length}건</h2>`+(B.length?B.map(x=>`<div class="card"><div class="row2" style="justify-content:space-between"><b>${esc(BUGK[x.kind]||x.kind)}</b><small>${new Date(x.at).toLocaleString('ko-KR')} ${esc(x.nick||'비로그인')}</small></div><p style="white-space:pre-wrap;margin:6px 0">${esc(x.msg)}</p><div class="row2"><a href="index.html${esc(x.page)}" target="_blank" rel="noopener">${esc(decodeURIComponent(x.page).slice(0,60))}</a><button data-bugdone="${x.id}" data-v="${!x.done}">${x.done?'다시 열기':'처리함'}</button></div><small style="color:#888">${esc(x.ua||'')}</small></div>`).join(''):'<div class="msg">새 신고 없음</div>')
+ +`<h2>서버 점검 실패 ${H.length}건</h2>`+(H.length?H.map(h=>`<div class="card"><b>${esc(h.fn)}</b> <small>${new Date(h.at).toLocaleString('ko-KR')}</small><p style="margin:4px 0;color:#bbb">${esc(h.err)}</p></div>`).join(''):'<div class="msg">실패 없음</div>')}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="bug"]')&&!BUG)bugLoad();if(t.closest('[data-bugload]'))bugLoad();
+ const d=t.closest('[data-bugdone]');if(d){const {error}=await sb.rpc('admin_bug_done',{bid:+d.dataset.bugdone,d:d.dataset.v==='true'});if(error)alert(error.message);else bugLoad()}});
+document.addEventListener('change',e=>{if(e.target.id==='bugAll'&&BUG)bugPaint()});
 </script>
 </body></html>

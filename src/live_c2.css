@@ -559,7 +559,7 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2av .av.pre svg{width:56%;height:56%;fill:none;stroke:#0A0A0A;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .c2av .av-add{position:absolute;inset:12px;border-radius:50%;border:1px dashed #3a3a3a;display:grid;place-content:center;justify-items:center;gap:2px;color:#8A8A8A}
 .c2av .av-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.c2av .av-add small{font-size:10px;font-weight:700}
-.c2me .c2bio{margin:-2px 0 6px;font-size:13px;line-height:1.45;color:#D6D6D6;word-break:keep-all}.c2me a.c2bio.add{display:inline-block;color:#8A8A8A;text-decoration:none;font-weight:700}
+.c2me .c2bio{margin:-2px 0 6px;font-size:13px;line-height:1.45;color:#D6D6D6;word-break:keep-all}.c2me a.c2bio.add{display:block;width:max-content;color:#8A8A8A;text-decoration:none;font-weight:700}
 .av-sheet{display:grid;gap:12px}.av-note{margin:0;font-size:12px;color:#8A8A8A;line-height:1.5}.av-up{text-align:center;cursor:pointer}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.av-grid button{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:50%;padding:0;background:none;cursor:pointer}
 .av-grid button.on{border-color:var(--cta)}.av-grid .av{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center}

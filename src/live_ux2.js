@@ -153,3 +153,37 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  ${nx?`<div class="mt-sub">나에게 맞는 다음 판</div><div class="mt-row">${nx}</div>`:''}
  <button class="mt-more" data-act="upg" data-k="report">자세한 리포트 보기</button>`;
  try{track('me_taste',{m:{n}})}catch(e){}}
+/* ================= 12/6 David 결정: 나 탭 개편 =================
+   나 탭에 들어올 이유 순서대로: 1) 명함(작게, 단계 한 줄, 톱니에 설정, 초대, 로그아웃) 2) 새로 온 것 줄(지난 방문 뒤 생긴 것만)
+   3) 세 탭(캐스팅 감독, 매니지먼트 대표, 기록)을 바로 아래에, 스크롤해도 위에 붙음. 처음엔 마지막으로 본 탭
+   캐스팅 감독: 내 캐스팅 성향, 감독 등급과 퀘스트, 이어서 고르기, 내 캐스팅 팀 / 매니지먼트 대표: 판타지 리그, 최애 배우 로스터, 팬 캘린더 / 기록: 주간 결산, 업적, 메뉴 */
+const MEN={seen:null,html:null,pg:null};
+function meLayout(){const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me'),id=pg.querySelector('#meId');if(!card||!id)return;
+ /* 1) 명함: 톱니, 단계 막대는 명함 안으로 */
+ const top=card.querySelector('.top');if(top&&!top.querySelector('.me-gear'))top.insertAdjacentHTML('beforeend','<button class="me-gear" data-act="megear" aria-label="설정, 친구 초대, 로그아웃"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>');
+ const lad=pg.querySelector('#meLad');if(lad&&lad.parentNode!==card){lad.classList.add('in-card');card.appendChild(lad)}
+ /* 2) 새로 온 것 줄 */
+ let nw=pg.querySelector('#meNew');if(!nw){nw=document.createElement('section');nw.id='meNew';nw.className='me-new';card.after(nw);if(MEN.pg===pg&&MEN.html)nw.innerHTML=MEN.html;else{MEN.pg=pg;meNewLoad(nw)}}
+ if(nw.nextElementSibling!==id)nw.after(id);
+ /* 3) 세 탭을 맨 위로, 성향 카드는 캐스팅 감독, 팬 캘린더는 매니지먼트 대표 */
+ const sw=id.querySelector('.me-sw');if(sw&&id.firstElementChild!==sw)id.prepend(sw);
+ const tst=id.querySelector('#meTaste');if(tst){tst.dataset.mt='dir';if(sw&&sw.nextElementSibling!==tst)sw.after(tst)}
+ const cal=id.querySelector('.me-cal'),mgr=id.querySelector('#meMgr');if(cal){cal.dataset.mt='mgr';if(mgr&&mgr.nextElementSibling!==cal)mgr.after(cal)}}
+async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_seen')||0}catch(e){}if(!seen)seen=Date.now()-7*864e5;
+ try{localStorage.setItem('dc_me_seen',String(Date.now()))}catch(e){}
+ const chips=[],un=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
+ try{const m=await rpc('pm_mine',{});if(typeof PM!=='undefined')PM.mine=m;const n=((m&&m.bets)||[]).filter(b=>b.settled_at&&new Date(b.settled_at)>seen).length;if(n)chips.push(['ck',`정산된 촉 ${n}`,'결과 보기'])}catch(e){}
+ try{const fav=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name);if(fav.length){const L=await rpc('news_feed',{lim:20,who:fav})||[];const n=L.filter(x=>x.pub&&new Date(x.pub)>seen).length;if(n)chips.push(['nw',`내 배우 소식 ${n}`,'지금 소식'])}}catch(e){}
+ if(un)chips.push(['bell',`새 알림 ${un}`,'알림 보기']);
+ const h=chips.length?`<b class="mn-h">지난 방문 뒤 새로 온 것</b><div class="mn-row">${chips.map(([k,t,s])=>`<button class="mn-c" data-act="menew" data-k="${k}"><b>${esc(t)}</b><small>${s} ›</small></button>`).join('')}</div>`:`<p class="mn-e">지난 방문 뒤 새로 온 소식은 없어요</p>`;
+ MEN.html=h;if(box.isConnected)box.innerHTML=h}
+function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megear"]');if(g){e.preventDefault();
+  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><a class="b" href="#welcome">처음 안내 다시 보기</a><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
+ const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
+ if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
+ const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
+ if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}location.hash='pm';return}
+ if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}location.hash='talk';return}
+ if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);

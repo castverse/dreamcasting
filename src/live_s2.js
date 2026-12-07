@@ -90,7 +90,7 @@ function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const 
  const a=$('#meDir'),b=$('#meMgr');if(a)a.innerHTML=meDirHTML(MEID);if(b)b.innerHTML=meMgrHTML(MEID)}catch(e){console.error(e)}}})();
 function meClassify(pg){const top=pg.querySelector('.c2me');let cur='rec';for(const el of [...pg.children]){if(el===top||el.id==='meId'||el.classList.contains('b')||el.classList.contains('acct-bottom'))continue;/* 로그아웃 칸은 어느 탭에서나 보임 */
  if(el.classList.contains('c2sh'))cur=/내 취향|내 캐스팅 팀/.test(el.textContent)?'dir':'rec';
- if(el.classList.contains('dindex')||el.classList.contains('diary')||el.id==='invBox'||el.classList.contains('c2merel')){el.dataset.mt='rec';continue}
+ if(el.classList.contains('c2merel')){el.dataset.mt='dir';continue}if(el.classList.contains('dindex')||el.classList.contains('diary')||el.id==='invBox'){el.dataset.mt='rec';continue}
  if(!el.dataset.mt)el.dataset.mt=(el.id==='c2taste'||el.id==='c2fl')?'dir':cur}}
 function meApply(){const pg=document.querySelector('.pg.user');if(!pg)return;const t=meTab();pg.dataset.metab=t;
  document.querySelectorAll('#meId .me-sw button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}

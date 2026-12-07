@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -118,6 +118,11 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 </div>
 <div id="evList"><div class="msg">불러오는 중</div></div>
 <details class="card"><summary>최근 영상화, 캐스팅 기사</summary><div id="evIdeas" class="i"></div></details>
+</section>
+<section class="pane rv" data-pane="cost"><h1>API, AI 비용</h1>
+<div class="sub">외부 API와 AI를 부를 때마다 서버 함수가 사용량을 기록해요(187). 비용 = 사용량 x 단가이고, 단가는 아래 단가표에 공식 가격표를 보고 입력해요(입력 전에는 0으로 셈). 고정비(서버 요금제, 도메인, 앱스토어 등록비)는 따로 입력해요. 이번 달 추정이 예산의 80%를 넘으면 빨갛게 표시해요. 계측 중: newsfeed(AI, 유튜브), vision(AI), xh(X). 다음 차례: rtype(AI), watch, yt(유튜브), poster(fal), xpoll(X)</div>
+<div class="bihd"><select id="costD"><option value="30">최근 30일</option><option value="7">최근 7일</option><option value="90">최근 90일</option></select><button data-costload>새로고침</button></div>
+<div id="costBox"><div class="msg">탭을 열면 불러와요</div></div>
 </section>
 <section class="pane rv" data-pane="cfr"><h1>광고 모델 순위</h1>
 <div class="sub">상상 CF에서 "이 배우, 어떤 광고 모델이 어울릴까?"로 고른 표와 광고 모델 1:1 대결 승리를 광고 제품별로 모은 배우 순위예요. 점수는 고른 수 + 대결 승리 수, 동점이면 대결 승리, 팬 카피 수 순이에요. 광고 상품 제안 근거로 써요.</div>
@@ -327,7 +332,34 @@ $('#cfrD').addEventListener('change',cfrLoad);$('#cfrQ').addEventListener('input
 function tab(k){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab(t.dataset.tab);return}const g=e.target.closest('[data-go]');if(g){tab(g.dataset.go);return}if(e.target.closest('[data-biload]'))biLoad()});
 $('#biD').addEventListener('change',biLoad);
-tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(location.hash==='#cfr')setTimeout(cfrLoad,800);
+
+/* ===== 비용(12/6, 187) ===== */
+let COST=null;const usd=v=>'$'+(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function costLoad(){$('#costBox').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('cost_admin',{days:+$('#costD').value||30});if(error){$('#costBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}COST=data;costPaint()}
+function costPaint(){const d=COST;if(!d)return;const P={};(d.prices||[]).forEach(p=>P[p.svc]=p);
+ const fixed=(d.fixed||[]).filter(f=>f.active).reduce((a,f)=>a+(+f.usd||0),0),var_=(d.mtd||[]).reduce((a,m)=>a+(+m.usd||0),0),fc=(d.mtd||[]).reduce((a,m)=>a+(+m.forecast||0),0),tb=(d.budget||{}).total;
+ const warn=(v,b)=>b&&v>b*.8?' class="bad"':'';
+ const days=[...new Set((d.daily||[]).map(x=>x.day))],svcs=[...new Set((d.daily||[]).map(x=>x.svc))];
+ $('#costBox').innerHTML=`<div class="card"><h2>${esc(d.month)} 이번 달 (${d.day_of_month}/${d.days_in_month}일)</h2><table class="tb"><tr><th>구분</th><th class="n">지금까지</th><th class="n">월말 추정</th><th class="n">예산</th></tr>
+ <tr><td>사용량 비용</td><td class="n">${usd(var_)}</td><td class="n">${usd(fc)}</td><td class="n">-</td></tr>
+ <tr><td>고정비</td><td class="n">${usd(fixed)}</td><td class="n">${usd(fixed)}</td><td class="n">-</td></tr>
+ <tr><td><b>합계</b></td><td class="n"><b>${usd(var_+fixed)}</b></td><td class="n"${warn(fc+fixed,tb)}><b>${usd(fc+fixed)}</b></td><td class="n"><input data-cb="total" value="${tb??''}" placeholder="월 예산 $" style="width:90px"></td></tr></table>
+ <p class="sm">유튜브 오늘 사용 할당량 ${(+d.yt_today||0).toLocaleString()} / 10,000 단위${+d.yt_today>8000?' <span class="bad">한도 임박</span>':''}</p></div>
+ <div class="card"><h2>서비스별 이번 달</h2><table class="tb"><tr><th>서비스</th><th class="n">호출</th><th class="n">사용량</th><th class="n">비용</th><th class="n">월말 추정</th><th class="n">예산</th></tr>
+ ${(d.mtd||[]).map(m=>{const p=P[m.svc]||{};return `<tr><td>${esc(p.label||m.svc)}${m.noprice?' <span class="sm">단가 미입력</span>':''}</td><td class="n">${(+m.calls).toLocaleString()}${+m.errs?` <span class="bad">오류 ${m.errs}</span>`:''}</td><td class="n">${(+m.u_in).toLocaleString()} ${esc(p.unit_in||'')}${+m.u_out?`<br>${(+m.u_out).toLocaleString()} ${esc(p.unit_out||'')}`:''}</td><td class="n">${usd(m.usd)}</td><td class="n"${warn(m.forecast,m.budget)}>${usd(m.forecast)}</td><td class="n"><input data-cb="${esc(m.svc)}" value="${m.budget??''}" placeholder="$" style="width:70px"></td></tr>`}).join('')||'<tr><td colspan="6" class="sm">아직 기록이 없어요</td></tr>'}</table></div>
+ <div class="card"><h2>함수별 이번 달</h2><table class="tb"><tr><th>함수</th><th>서비스</th><th class="n">호출</th><th class="n">비용</th></tr>${(d.by_fn||[]).map(f=>`<tr><td>${esc(f.fn)}</td><td>${esc(f.svc)}</td><td class="n">${(+f.calls).toLocaleString()}</td><td class="n">${usd(f.usd)}</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>일별 (${esc(String(days.length))}일)</h2><table class="tb"><tr><th>날짜</th>${svcs.map(s=>`<th class="n">${esc(s)}</th>`).join('')}</tr>${days.slice().reverse().map(dy=>`<tr><td>${esc(dy)}</td>${svcs.map(s=>{const x=(d.daily||[]).find(r=>r.day===dy&&r.svc===s);return `<td class="n">${x?usd(x.usd)+'<br><span class="sm">'+x.calls+'회</span>':'-'}</td>`}).join('')}</tr>`).join('')}</table></div>
+ <div class="card"><h2>고정비(월)</h2><table class="tb">${(d.fixed||[]).map(f=>`<tr><td>${esc(f.item)}${f.note?` <span class="sm">${esc(f.note)}</span>`:''}</td><td class="n">${usd(f.usd)}</td><td><button data-cfoff="${f.id}">${f.active?'끄기':'켜기'}</button></td></tr>`).join('')}</table>
+ <div class="bihd" style="margin-top:8px"><input id="cfItem" placeholder="항목(예: Supabase Pro)"><input id="cfUsd" placeholder="월 $" style="width:80px"><input id="cfNote" placeholder="메모"><button data-cfadd>추가</button></div></div>
+ <div class="card"><h2>단가표</h2><div class="sm">공식 가격표의 100만 단위당 달러 또는 호출 1회당 달러. 무료 등급이면 비워 둬요</div><table class="tb"><tr><th>서비스</th><th>입력 단위</th><th>출력 단위</th><th>호출당</th><th>메모</th><th></th></tr>
+ ${(d.prices||[]).map(p=>`<tr data-pr="${esc(p.svc)}"><td>${esc(p.label)}</td><td><input data-k="in" value="${p.usd_per_m_in??''}" placeholder="$/100만 ${esc(p.unit_in||'')}" style="width:120px"></td><td>${p.unit_out?`<input data-k="out" value="${p.usd_per_m_out??''}" placeholder="$/100만 ${esc(p.unit_out)}" style="width:120px">`:'-'}</td><td><input data-k="call" value="${p.usd_per_call??''}" placeholder="$" style="width:70px"></td><td class="sm">${esc(p.free_note||'')}</td><td><button data-prsave="${esc(p.svc)}">저장</button></td></tr>`).join('')}</table></div>`}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="cost"]')&&!COST)costLoad();if(t.closest('[data-costload]'))costLoad();
+ const ps=t.closest('[data-prsave]');if(ps){const tr=ps.closest('tr'),g=k=>(tr.querySelector(`[data-k="${k}"]`)||{}).value||'';const {error}=await sb.rpc('cost_set',{kind:'price',payload:{svc:ps.dataset.prsave,in:g('in'),out:g('out'),call:g('call')}});if(error)alert(error.message);else costLoad()}
+ if(t.closest('[data-cfadd]')){const {error}=await sb.rpc('cost_set',{kind:'fixed_add',payload:{item:$('#cfItem').value,usd:$('#cfUsd').value,note:$('#cfNote').value}});if(error)alert(error.message);else costLoad()}
+ const off=t.closest('[data-cfoff]');if(off){await sb.rpc('cost_set',{kind:'fixed_off',payload:{id:off.dataset.cfoff}});costLoad()}});
+document.addEventListener('change',async e=>{const b=e.target.closest('[data-cb]');if(!b)return;const {error}=await sb.rpc('cost_set',{kind:'budget',payload:{svc:b.dataset.cb,usd:b.value}});if(error)alert(error.message);else costLoad()});
+
+tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(location.hash==='#cfr')setTimeout(cfrLoad,800);if(location.hash==='#cost')setTimeout(costLoad,800);
 sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">드림캐스팅</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 

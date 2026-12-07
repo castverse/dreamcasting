@@ -202,3 +202,8 @@ function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)retur
 addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 /* 닉네임 창이 열리면 지금 로그인한 계정 이메일을 보여 줌(다른 계정으로 바꾸려는 사람이 확인하게) */
 new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&USER.email?USER.email+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+/* 12/6 David 결정: 첫 로그인 뒤에는 닉네임과 필수 동의를 마쳐야 넘어감("나중에" 없음). 빠져나가는 길은 "로그아웃하고 다른 계정으로"뿐.
+   로그인했는데 프로필이 없으면 어느 화면에서든 닉네임 창을 다시 띄움 */
+setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;const must=!!(USER&&!PROF);
+ m.classList.toggle('must',must);if(must&&!m.classList.contains('on')){try{if(typeof fillConsent==='function')fillConsent()}catch(e){}m.classList.add('on');const i=document.getElementById('nickIn');if(i&&!i.value)i.focus()}
+ if(must&&!m.querySelector('.nick-must')){const h=m.querySelector('#nickH');if(h)h.insertAdjacentHTML('afterend','<p class="nick-must">처음 오셨네요. 닉네임과 필수 동의를 마치면 투표, VS 한판, 촉을 모두 할 수 있어요</p>')}},800);

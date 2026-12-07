@@ -335,7 +335,7 @@ document.addEventListener('click',async e=>{
  if(a==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(errMsg(error));return}
  if(a==='logout'){{const nm=$('#nickModal');if(nm)nm.classList.remove('on')}USER=null;PROF=null;NOTICES=[];WANTS=new Set();render();try{await sb.auth.signOut({scope:'local'})}catch(err){}if(PAGE&&PAGE.kind==='u')location.hash='';toast('로그아웃했어요');refresh();return}
  if(a==='nickOpen'){$('#nickIn').value=PROF?PROF.nickname:'';fillConsent();$('#nickModal').classList.add('on');$('#nickIn').focus();return}
- if(a==='nickClose'){$('#nickModal').classList.remove('on');return}
+ if(a==='nickClose'){if(USER&&!PROF)return;$('#nickModal').classList.remove('on');return}
  if(a==='nick'){const n=$('#nickIn').value.trim();if(CONSENT_ON&&!$('#cTerms').checked&&!(PRIV&&PRIV.terms_ver===TERMS_VER))return toast('필수 동의 항목에 체크해 주세요');try{if(CONSENT_ON){const st=$('#cStats').checked;await rpc('set_consent',{terms:$('#cTerms').checked,stats:st,share:false,ver:TERMS_VER,age_band:st?($('#cAge').value||null):null,gender_self:st?($('#cGen').value||null):null,region_self:st?($('#cReg').value||null):null})}await rpc('set_nickname',{nick:n});$('#nickModal').classList.remove('on');toast(`${n} 님, 광장에 오신 걸 환영해요`);await refresh()}catch(err){toast(errMsg(err))}return}
  if(a==='cat'){CAT=b.dataset.id;const f=TOPICS.find(t=>t.cat===CAT);if(f)selectTopic(f.id);else render();return}
  if(a==='topic'){selectTopic(b.dataset.id);return}

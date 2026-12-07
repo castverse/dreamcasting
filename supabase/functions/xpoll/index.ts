@@ -5,8 +5,8 @@
 // 요청: POST { id?: number }  id가 있으면 그 게시물만, 없으면 다시 읽을 차례인 게시물 최대 100개
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/];
-const cors = (o: string | null) => ({ "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://pdavid97.github.io", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info", Vary: "Origin" });
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/];
+const cors = (o: string | null) => ({ "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info", Vary: "Origin" });
 const j = (o: unknown, s: number, h: Record<string, string>) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 const norm = (s: string) => (s || "").replace(/\s*\(.*?\)\s*/g, "").replace(/[\s._-]/g, "").toLowerCase();
 const match = (label: string, name: string) => { const a = norm(label), b = norm(name); return !!a && !!b && (a === b || a.includes(b) || b.includes(a)); };

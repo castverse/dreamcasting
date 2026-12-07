@@ -4,7 +4,7 @@ U='https://dnzcvbidppzaogtmwamc.supabase.co/functions/v1/tmdb'
 def call(b):
     for i in range(3):
         try:
-            r=urllib.request.Request(U,data=json.dumps(b).encode(),headers={'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON,'Origin':'https://pdavid97.github.io'})
+            r=urllib.request.Request(U,data=json.dumps(b).encode(),headers={'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON,'Origin':'https://castverse.app'})
             return json.load(urllib.request.urlopen(r,timeout=60))
         except Exception as e: print('retry',e,file=sys.stderr);time.sleep(2)
     return {}

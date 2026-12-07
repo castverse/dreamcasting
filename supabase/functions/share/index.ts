@@ -3,7 +3,7 @@
 // GET ?c=코드 → X, 카카오가 읽는 미리보기(og, twitter 태그에 그 카드 이미지)와 함께 사이트의 해당 배우나 판으로 바로 이동
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const HOME = "https://pdavid97.github.io/dreamcasting/";
+const HOME = "https://castverse.app/";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const esc = (s: string) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));

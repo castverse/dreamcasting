@@ -1,10 +1,10 @@
 // 작품 상세 Edge Function: 필모그래피 카드를 누르면 줄거리, 주요 출연진, 광장 안 연결(투표 주제, 배우 페이지)을 돌려줌
 // 요청: { media: "movie" | "tv", id: TMDB id }. 결과는 tmdb_cache에 7일 캐시
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TTL = 7 * 864e5;
 const TOKEN = Deno.env.get("TMDB_TOKEN") || "";
 const cors = (o: string | null) => ({
-  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://pdavid97.github.io",
+  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
   "Vary": "Origin",

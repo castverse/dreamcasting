@@ -3,10 +3,10 @@
 // 응답: { people: { 이름: { id, known } }, pairs: [ { a, b, works: [ { title, year, type, a_role, b_role, rating, votes, revenue } ] } ] }
 // 수상, 인터뷰 같은 이야기는 여기서 만들지 않음(유저의 출처 링크 제보로만 받음)
 // 캐시: tmdb_cache 테이블(인물 id, 출연 목록, 영화 흥행 수익) 30일
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TTL = 30 * 864e5;
 const cors = (o: string | null) => ({
-  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://pdavid97.github.io",
+  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
   "Vary": "Origin",

@@ -3,12 +3,12 @@
 // 응답: { p: [{ n: 상 이름, y: 연도, m, id }] 배우 본인 수상(어느 작품으로 받았는지 TMDB id로),
 //         w: { "movie:155": [{ n, y }] } 작품이 받은 작품상, 대상 같은 작품 단위 상 }
 // 결과는 tmdb_cache에 7일 캐시. 기록이 없으면 비워 두고 지어내지 않음
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TTL = 7 * 864e5;
 const H = { apikey: SR, Authorization: `Bearer ${SR}` };
 const UA = { accept: "application/sparql-results+json", "User-Agent": "dreamcasting/1.0 (https://pdavid97.github.io/dreamcasting/)" };
 const cors = (o: string | null) => ({
-  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://pdavid97.github.io",
+  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
   "Vary": "Origin",

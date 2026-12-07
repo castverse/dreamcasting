@@ -1,10 +1,10 @@
 // 바깥 링크 이동 + 클릭 기록 Edge Function (JWT 검증 끔: 일반 링크로 열리기 때문. 대신 허용된 주소로만 보냄)
 // GET /functions/v1/go?t=작품id&p=파트너id&k=종류&u=이동할주소&pl=노출자리id&s=브라우저id&pg=페이지(&nr=1이면 기록만)
 // 허용 주소: partners.domains에 등록된 도메인, 지금 소식 원문(news_item.url), 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 노출 자리(placements.url)
-// partners.utm이 켜진 곳은 utm_source=dreamcasting 등을 붙여 보냄(제작사, 플랫폼이 우리 유입을 직접 확인할 수 있게)
+// partners.utm이 켜진 곳은 utm_source=castverse 등을 붙여 보냄(제작사, 플랫폼이 우리 유입을 직접 확인할 수 있게)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const HOME = "https://pdavid97.github.io/dreamcasting/";
+const HOME = "https://castverse.app/";
 const get = async (path: string) => { const r = await fetch(`${SB}/rest/v1/${path}`, { headers: H }); return r.ok ? await r.json() : []; };
 
 Deno.serve(async (req) => {
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const partner = named || byDomain || { id: "official", utm: !okNews };
   const utm = byDomain ? byDomain.utm : partner.utm;
   if (utm && !to.searchParams.has("utm_source")) {
-    to.searchParams.set("utm_source", "dreamcasting");
+    to.searchParams.set("utm_source", "castverse");
     to.searchParams.set("utm_medium", pl && pl.sponsored ? "sponsored" : "referral");
     if (tid) to.searchParams.set("utm_campaign", tid);
   }

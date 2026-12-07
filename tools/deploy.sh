@@ -67,7 +67,7 @@ done
 
 WANT=$(sha1sum index.html | cut -d' ' -f1)
 for i in $(seq 1 30); do sleep 10
-  GOT=$(curl -s "https://pdavid97.github.io/dreamcasting/?t=$RANDOM" | sha1sum | cut -d' ' -f1)
+  GOT=$( (curl -sfL --max-time 20 "https://castverse.app/?t=$RANDOM" || curl -sL --max-time 20 "http://castverse.app/?t=$RANDOM") | sha1sum | cut -d' ' -f1)
   if [ "$GOT" = "$WANT" ]; then echo "공개 주소 반영 확인"; exit 0; fi
 done
 echo "푸시는 됐지만 5분 안에 공개 주소에 반영되지 않음 (Pages 빌드 대기 중일 수 있음)"

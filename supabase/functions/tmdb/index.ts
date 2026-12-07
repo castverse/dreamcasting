@@ -15,14 +15,14 @@
 // cast, kws, disc: IP 캐릭터와 실사화 데이터 보강용(아래 설명)
 // tmdb_cache의 updated_at이 먼 미래인 항목은 검수 끝난 값이라 다시 검색하지 않음
 // 결과는 tmdb_cache 테이블에 30일 보관해 TMDB 호출을 줄임
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const TTL = 30 * 864e5;
 
 function cors(origin: string | null) {
   const ok = origin && ORIGINS.some((r) => r.test(origin));
   return {
-    "Access-Control-Allow-Origin": ok ? origin! : "https://pdavid97.github.io",
+    "Access-Control-Allow-Origin": ok ? origin! : "https://castverse.app",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
     "Vary": "Origin",

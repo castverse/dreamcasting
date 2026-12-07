@@ -3,10 +3,10 @@
 // 동작: 한도 확인(app_config.poster_ai, 하루 1인 3장, 전체 200장)과 포인트 50 차감 > fal.ai FLUX 호출(실패하면 포인트 돌려줌) > Storage posters에 저장 > 시트에 연결
 // 비밀값: FAL_KEY 또는 FAL_API_KEY (David가 Supabase 대시보드에 직접 넣음). 없거나 poster_ai.on=false면 503으로 꺼진 상태를 알림
 // 원칙: 프롬프트에 배우 이름, 작품명, 유저 자유 문구를 넣지 않음. 얼굴 없는 실루엣 배경만 만들고 이름과 제목은 화면에서 얹음
-const ORIGINS = [/^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
+const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const cors = (o: string | null) => ({
-  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://pdavid97.github.io",
+  "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
   "Vary": "Origin",

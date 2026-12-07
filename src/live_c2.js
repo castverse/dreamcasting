@@ -520,7 +520,7 @@ function xText(d,h){const cl=n=>dnS(n),ch=chS(d.ch),hh=h||[],who=[0,1].map(i=>{c
 function xGo(u){return `${SB_URL}/functions/v1/go?p=xcom&k=x_ask&u=${encodeURIComponent(u)}&s=${encodeURIComponent(SID)}&pg=vs`}
 let XS=null;
 function xOpen(){const d=DUEL;if(!d||!d.a||!d.b)return;XS={d};const cl=n=>dnS(n),A=cl(d.a.name),B=cl(d.b.name),svg=xArt(d),txt=xText(d);
- const link=`https://pdavid97.github.io/dreamcasting/#${d.tid}`;
+ const link=`https://castverse.app/#${d.tid}`;
  let m=$('#xsheet');if(!m){m=document.createElement('div');m.id='xsheet';document.body.appendChild(m)}
  m.innerHTML=`<div class="xs-bg" data-act="xclose"></div><div class="xs" role="dialog" aria-label="X에 물어보기"><button class="xs-x" data-act="xclose" aria-label="닫기">✕</button>
  <b class="xs-t">X에 물어보기</b><div class="xs-art">${svg}</div>

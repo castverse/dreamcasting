@@ -1,5 +1,5 @@
 /* ================= 12/2 상상 CF 공유용 글자 카드 (1080x1350, 사진 없음) =================
-   cfw: 작품 "끝나고 나올 광고" 순위, cfp: 배우 "CF 캐스팅" 순위와 광고상, cfd: CF 캐스팅 대결
+   cfw: 작품 "가장 어울리는 광고" 순위, cfp: 배우 "CF 캐스팅" 순위와 광고상, cfd: CF 캐스팅 대결
    기존 공유 시트(shOpen)에 kind만 더함. 카드 아래 초대 코드와 주소는 기존 카드와 같은 모양 */
 const CF_CREAM='#F4F1E8',CF_LIME='#D4FF3A';
 function cfShTape(c){c.save();c.fillStyle=CF_LIME;c.fillRect(0,0,SH_W,64);c.fillStyle='#0b0b0b';c.font=`900 26px ${SH_F}`;
@@ -32,7 +32,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
   cfShFoot(c,code,d.pa!=null?`드림캐스팅 광장 ${fmt(d.n)}명의 상상 CF 캐스팅`:'드림캐스팅 광장의 상상 CF 캐스팅');return cv}
  const isP=kind==='cfp';c.fillStyle='#a8a8a8';c.font=`700 38px ${SH_F}`;c.fillText(isP?'상상 CF 캐스팅':'상상 CF',X,y);y+=118;
  c.fillStyle='#ffffff';const t1=isP?d.name:`《${d.name}》`;const s=shFit(c,t1,W,96,900);c.fillText(t1,X,y);y+=s+18;
- c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'끝나고 나올 광고는?',X,y);y+=60;
+ c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'가장 어울리는 광고는?',X,y);y+=60;
  if(isP&&d.award){c.fillStyle='#2a2410';c.fillRect(X,y,W,110);c.fillStyle='#E6C77A';shFit(c,`${d.award} 광고상`,W-80,58,900);c.fillText(`${d.award} 광고상`,X+36,y+76);y+=136}else y+=16;
  y=cfShRows(c,X,W,y,d.rows||[],d.mine)+14;
  const myl=d.mineLabel?`나는 ${d.mineLabel}. 당신이 고른 광고는?`:'당신이 고른 광고는?';
@@ -45,7 +45,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
  const top=(d.rows||[])[0];
  const t=kind==='cfd'?`${d.cat} 광고, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}누가 더 어울려요?`
   :kind==='cfp'?`${d.name} CF 캐스팅${top&&d.n?`, 지금 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}어떤 광고가 어울릴까요?`
-  :`《${d.name}》 끝나고 나올 광고${top&&d.n?` 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}당신이 고른 광고는?`;
+  :`《${d.name}》${cfWa(d.name)} 가장 어울리는 광고${top&&d.n?` 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}당신이 고른 광고는?`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url:`${url}${d.hash||''}`}}})();
 /* 공유 버튼: 상상 CF 칸(고른 뒤)과 CF 캐스팅 대결 결과 */
 function cfShareData(el){const tg=el.dataset.tg,b=CF.b[tg]||{},kind=el.dataset.kind,name=el.dataset.name,rows=(b.opts||[]).slice(0,3);

@@ -19,8 +19,8 @@ async function cfhLoad(){if(CFH.busy||Date.now()-CFH.at<120000)return false;CFH.
 function cfhImg(p){if(p.kind==='p'){const u=(typeof c2Ph==='function'?c2Ph(p.name):'')||IMG['p:'+p.name]||'';return String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/h632/')}return String(CFH.img[p.tg.slice(2)]||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/')}
 function cfhHref(p){return p.kind==='p'?`#a/${encodeURIComponent(p.name)}~${+p.tg.slice(2)}`:`#w/${p.tg.slice(2)}`}
 function cfhCard(p){const b=CF.b[p.tg]||{},voted=!!b.mine,tot=b.total||0,ops=(b.opts||[]).slice(0,4),top=(b.opts||[])[0],u=cfhImg(p),cp=(b.copies||[])[0];
- const lead=tot>=10&&top?`<p class="cfh-lead"><span>${p.kind==='p'?'CF 캐스팅 1위':'끝나고 나올 광고 1위'}</span><b>${esc(top.label)}</b><i class="num">${top.pct}%</i></p>`:'';
- const q=p.kind==='p'?`${esc(p.name)}에게 어울리는 광고는?`:`《${esc(p.name)}》 끝나고 나올 광고는?`;
+ const lead=tot>=10&&top?`<p class="cfh-lead"><span>${p.kind==='p'?'CF 캐스팅 1위':'어울리는 광고 1위'}</span><b>${esc(top.label)}</b><i class="num">${top.pct}%</i></p>`:'';
+ const q=p.kind==='p'?`${esc(p.name)}에게 가장 어울리는 광고는?`:`《${esc(p.name)}》${cfWa(p.name)} 가장 어울리는 광고는?`;
  return `<section class="hb-sec hb-cf" data-tg="${esc(p.tg)}">${CF_TAPE}
   <div class="cfh-top"><a class="cfh-ph${p.kind==='w'?' po':''}" href="${esc(cfhHref(p))}" aria-label="${esc(p.name)} 보기">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:`<span>${esc((p.name||'?')[0])}</span>`}</a>
    <div class="cfh-tx"><h3>상상 CF 광고판</h3><p class="cfh-q">${q}</p>${lead}

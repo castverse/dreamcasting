@@ -162,7 +162,7 @@ function tpMore(){const t=typeof topic==='function'&&topic();const th=document.q
  const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
  /* 12/6: 상상 CF는 캐스팅 탭의 상상 CF 판으로(예전 #w/판 주소는 없는 주소라 작품 탭 첫 화면이 열렸음) */
  {const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null,m=w&&w.tmdb_id?(w.kind==='영화'?'movie':'tv'):null;
-  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`)}
+  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>어울리는 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>어울리는 광고</span></a>`)}
  sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
  th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);

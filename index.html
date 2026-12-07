@@ -3657,6 +3657,7 @@ body[data-view=actors] #as.xsearch{display:block}
 .pg.cfv .cfv-h{margin:12px 0 6px}.pg.cfv .cfv-h small{font-size:12px;color:var(--mute)}.pg.cfv .cfv-h h1{font-size:24px;line-height:1.25;margin:4px 0 6px}
 .pg.cfv .cfv-to{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .cfh-ro .cf-o{cursor:default}
+.cf-where{margin:-2px 0 10px;font-size:12px;color:var(--mute);line-height:1.45}
 
 /* ================= 12/2 브랜드 가이드와 공통 버튼 (마지막에 불러와 앞의 개별 스타일을 맞춤) =================
    색: 주색 라임 --hi(1위, 선택, 주요 버튼), 보조 핑크 --hi2(상대편, 팬, 알림, 마감 임박), 골드 --gold(수상, 메달),
@@ -7528,7 +7529,7 @@ function tpMore(){const t=typeof topic==='function'&&topic();const th=document.q
  const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
  /* 12/6: 상상 CF는 캐스팅 탭의 상상 CF 판으로(예전 #w/판 주소는 없는 주소라 작품 탭 첫 화면이 열렸음) */
  {const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null,m=w&&w.tmdb_id?(w.kind==='영화'?'movie':'tv'):null;
-  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`)}
+  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>어울리는 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>어울리는 광고</span></a>`)}
  sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
  th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);
@@ -8941,15 +8942,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  setOn(curView()==='hub')})();
 
 /* ================= 12/2 상상 CF 2단계: 작품 정보와 배우 페이지의 광고 투표, 가짜 상품과 한 줄 카피 (서버 158_cf) =================
-   작품: "《제목》 끝나고 나올 광고는?"  배우: "OOO, 어떤 광고 모델이 어울릴까?"
+   작품: "《제목》과 가장 어울리는 광고는?"(12/6, 예전 "끝나고 나올 광고는?")  배우: "OOO에게 가장 어울리는 광고는?"
    표는 비로그인도 기기 기준으로, 카피와 공감은 로그인. 실제 브랜드 없음, 항상 "광고 아님, 팬 상상" 표시 */
 const CFD=(()=>{try{let v=localStorage.getItem('dc_dev');if(!v||!/^[A-Za-z0-9_-]{16,64}$/.test(v)){v='d'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,22);localStorage.setItem('dc_dev',v)}return v}catch(e){return 'd'+Math.random().toString(36).slice(2,14)+Date.now().toString(36)}})();
 const CF={b:{},busy:{},open:{}};
 const cfHolder=(tg,kind,name)=>`<section class="cfx" data-tg="${esc(tg)}" data-kind="${kind}" data-name="${esc(name||'')}"></section>`;
 const CF_TAPE='<div class="cf-tape" aria-hidden="true"><span>상상 CF</span><span>팬이 고른 광고판</span><span>상상 CF</span><span>팬이 고른 광고판</span><span>상상 CF</span><span>팬이 고른 광고판</span></div>';
-function cfQ(kind,name){return kind==='p'?`${esc(name)}, 어떤 광고 모델이 어울릴까?`:`《${esc(name)}》 끝나고 나올 광고는?`}
+/* 받침에 따라 와/과(한글이 아닌 끝 글자는 와(과)) */
+function cfWa(t){const c=String(t||'').trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'과':'와'):/[0-9a-zA-Z]/.test(String.fromCharCode(c))?'와(과)':'와'}
+function cfQ(kind,name){return kind==='p'?`${esc(name)}에게 가장 어울리는 광고는?`:`《${esc(name)}》${cfWa(name)} 가장 어울리는 광고는?`}
+/* 12/6 David 요청: 작품에 실제로 광고가 붙는 자리로 설명. 영화는 극장 본편 전 광고, 극중 PPL, 스트리밍 광고형 요금제의 시작 전과 중간 광고.
+   드라마는 방송 앞뒤 광고, 중간광고(한국 지상파도 2021년 7월부터 허용), 극중 PPL, 스트리밍 광고형 요금제 광고 */
+function cfWhere(tg){const m=String(tg||'').split(':')[1];return m==='movie'?'극장 본편 전 광고, 극중 PPL, 스트리밍 중간 광고로 붙는다면':m==='tv'?'방송 앞뒤 광고, 중간광고, 극중 PPL로 붙는다면':''}
 function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.name,b=CF.b[tg];
- if(!b)return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3><p class="dl">불러오는 중이에요</p></div>`;
+ if(!b)return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>${kind==='w'&&cfWhere(tg)?`<p class="cf-where">${esc(cfWhere(tg))}</p>`:''}<p class="dl">불러오는 중이에요</p></div>`;
  const voted=!!b.mine,tot=b.total||0,top=(b.opts||[])[0];
  const award=kind==='p'&&tot>=10&&top&&top.pct>=30?`<p class="cf-award"><span>지금 1위</span><b>${esc(top.label)} 광고상</b><small>${fmt(tot)}명 중 ${top.pct}%</small></p>`:'';
  const ops=(b.opts||[]).map(o=>`<button class="cf-o${b.mine===o.id?' on':''}${voted?' res':''}" data-cf="v" data-c="${esc(o.id)}" aria-pressed="${b.mine===o.id}">
@@ -8967,7 +8973,7 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
    <label><span>한 줄 카피 <small>(30자)</small></span><input name="tx" maxlength="30" required placeholder="${kind==='p'?'예: 싫다면서 매일 마시는 맛':'예: 끝까지 보셨다면 손부터 씻으세요'}" autocomplete="off"></label>
    <p class="cf-note">실제 브랜드 이름은 빼고 상상으로 지어 주세요</p>
    <div class="cf-fb"><button type="button" class="b sm" data-cf="fx">취소</button><button class="b sm buy">올리기</button></div></form>`:'';
- return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>
+ return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>${kind==='w'&&cfWhere(tg)?`<p class="cf-where">${esc(cfWhere(tg))}</p>`:''}
   <p class="sub">${voted?`${fmt(tot)}명이 골랐어요`:'골라 보면 다른 팬들 선택도 보여요'}</p>
   ${award}<div class="cf-os">${ops}</div>${cfPropHTML(tg,b)}
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
@@ -9028,14 +9034,14 @@ let CF_U=null;setInterval(()=>{const u=USER&&USER.id||null;if(u!==CF_U){CF_U=u;C
 /* 12/6 David 결정: 상상 CF 고르기는 캐스팅 탭이 본거지. 배우 페이지와 작품 정보에는 한 줄(지금 1위)만 두고,
    누르면 캐스팅 탭의 상상 CF 판(#cf/대상/이름)에서 고르고 카피를 씀. 이야기 탭 광고판은 결과와 카피만 */
 const cfHref=(tg,name)=>`#cf/${tg}/${encodeURIComponent(name||'')}`;
-function cfLine(tg,kind,name){return `<a class="cf-line" data-tg="${esc(tg)}" href="${esc(cfHref(tg,name))}"><span class="cf-lk">상상 CF</span><span class="cf-lt">${kind==='p'?`${esc(name)}에게 어울리는 광고는?`:'이 작품 끝나고 나올 광고는?'}</span><span class="cf-lr">고르러 가기 ›</span></a>`}
+function cfLine(tg,kind,name){return `<a class="cf-line" data-tg="${esc(tg)}" href="${esc(cfHref(tg,name))}"><span class="cf-lk">상상 CF</span><span class="cf-lt">${kind==='p'?`${esc(name)}에게 가장 어울리는 광고는?`:'이 작품과 가장 어울리는 광고는?'}</span><span class="cf-lr">고르러 가기 ›</span></a>`}
 async function cfLineFill(){for(const a of document.querySelectorAll('.cf-line:not([data-f])')){a.dataset.f='1';const tg=a.dataset.tg;
  try{if(!CF.b[tg])CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});const b=CF.b[tg];if(b&&b.ok===false){a.hidden=true;continue}
   const top=(b&&b.opts||[])[0],tot=b&&b.total||0;if(tot&&top){const r=a.querySelector('.cf-lt');if(r)r.innerHTML=`지금 1위 <b>${esc(top.label)}</b> ${top.pct}%<small>${fmt(tot)}명 참여</small>`}}catch(e){}}}
 new MutationObserver(()=>{if(document.querySelector('.cf-line:not([data-f])'))cfLineFill()}).observe(document.body,{childList:true,subtree:true});
 (function(){const f=navSpecial;navSpecial=function(h){const m=String(h||'').match(/^cf\/([pw]:[\w:]+)(?:\/(.*))?$/);if(!m)return f(h);
  const tg=m[1],kind=tg[0],name=m[2]||'';VIEWX=null;PAGE={kind:'cfv',tg};
- showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 어울리는 광고':'《'+esc(name)+'》 끝나고 나올 광고'}</h1><p class="sub">광고 종류를 고르고, 어울리는 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
+ showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 가장 어울리는 광고':'《'+esc(name)+'》'+cfWa(name)+' 가장 어울리는 광고'}</h1><p class="sub">${kind==='w'?esc(cfWhere(tg))+', 어떤 광고가 가장 잘 맞을까요? ':''}광고 종류를 고르고 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
   ${kind==='p'?`<a class="cfv-to" href="#a/${encodeURIComponent(name)}">${esc(name)} 배우 페이지 ›</a>`:`<button class="cfv-to" data-act="wk-open" data-m="${esc(tg.split(':')[1])}" data-id="${+tg.split(':')[2]}">작품 정보 ›</button>`}</header>${cfHolder(tg,kind,name)}</div>`);
  renderTabbar();scrollTo({top:0});try{track('cf_page',{m:{tg}})}catch(e){}}})();
 
@@ -9060,8 +9066,8 @@ async function cfhLoad(){if(CFH.busy||Date.now()-CFH.at<120000)return false;CFH.
 function cfhImg(p){if(p.kind==='p'){const u=(typeof c2Ph==='function'?c2Ph(p.name):'')||IMG['p:'+p.name]||'';return String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/h632/')}return String(CFH.img[p.tg.slice(2)]||'').replace(/\/t\/p\/w\d+\//,'/t/p/w500/')}
 function cfhHref(p){return p.kind==='p'?`#a/${encodeURIComponent(p.name)}~${+p.tg.slice(2)}`:`#w/${p.tg.slice(2)}`}
 function cfhCard(p){const b=CF.b[p.tg]||{},voted=!!b.mine,tot=b.total||0,ops=(b.opts||[]).slice(0,4),top=(b.opts||[])[0],u=cfhImg(p),cp=(b.copies||[])[0];
- const lead=tot>=10&&top?`<p class="cfh-lead"><span>${p.kind==='p'?'CF 캐스팅 1위':'끝나고 나올 광고 1위'}</span><b>${esc(top.label)}</b><i class="num">${top.pct}%</i></p>`:'';
- const q=p.kind==='p'?`${esc(p.name)}에게 어울리는 광고는?`:`《${esc(p.name)}》 끝나고 나올 광고는?`;
+ const lead=tot>=10&&top?`<p class="cfh-lead"><span>${p.kind==='p'?'CF 캐스팅 1위':'어울리는 광고 1위'}</span><b>${esc(top.label)}</b><i class="num">${top.pct}%</i></p>`:'';
+ const q=p.kind==='p'?`${esc(p.name)}에게 가장 어울리는 광고는?`:`《${esc(p.name)}》${cfWa(p.name)} 가장 어울리는 광고는?`;
  return `<section class="hb-sec hb-cf" data-tg="${esc(p.tg)}">${CF_TAPE}
   <div class="cfh-top"><a class="cfh-ph${p.kind==='w'?' po':''}" href="${esc(cfhHref(p))}" aria-label="${esc(p.name)} 보기">${u?`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`:`<span>${esc((p.name||'?')[0])}</span>`}</a>
    <div class="cfh-tx"><h3>상상 CF 광고판</h3><p class="cfh-q">${q}</p>${lead}
@@ -9123,7 +9129,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-cfd]
   try{const r=await rpc('cf_duel_vote',{cat:d.cat,a:d.a.id,b:d.b.id,pick,dev:CFD});if(CFDU.cur!==d)return;CFDU.res={...r,pick};track('cf_duel_vote',{m:{cat:d.cat,pick}});cfdPaint()}catch(x){toast(errMsg(x))}finally{CFDU.vbusy=false}}});
 
 /* ================= 12/2 상상 CF 공유용 글자 카드 (1080x1350, 사진 없음) =================
-   cfw: 작품 "끝나고 나올 광고" 순위, cfp: 배우 "CF 캐스팅" 순위와 광고상, cfd: CF 캐스팅 대결
+   cfw: 작품 "가장 어울리는 광고" 순위, cfp: 배우 "CF 캐스팅" 순위와 광고상, cfd: CF 캐스팅 대결
    기존 공유 시트(shOpen)에 kind만 더함. 카드 아래 초대 코드와 주소는 기존 카드와 같은 모양 */
 const CF_CREAM='#F4F1E8',CF_LIME='#D4FF3A';
 function cfShTape(c){c.save();c.fillStyle=CF_LIME;c.fillRect(0,0,SH_W,64);c.fillStyle='#0b0b0b';c.font=`900 26px ${SH_F}`;
@@ -9156,7 +9162,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
   cfShFoot(c,code,d.pa!=null?`드림캐스팅 광장 ${fmt(d.n)}명의 상상 CF 캐스팅`:'드림캐스팅 광장의 상상 CF 캐스팅');return cv}
  const isP=kind==='cfp';c.fillStyle='#a8a8a8';c.font=`700 38px ${SH_F}`;c.fillText(isP?'상상 CF 캐스팅':'상상 CF',X,y);y+=118;
  c.fillStyle='#ffffff';const t1=isP?d.name:`《${d.name}》`;const s=shFit(c,t1,W,96,900);c.fillText(t1,X,y);y+=s+18;
- c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'끝나고 나올 광고는?',X,y);y+=60;
+ c.font=`900 ${Math.min(s,80)}px ${SH_F}`;c.fillStyle='#ffffff';c.fillText(isP?'어떤 광고가 어울려?':'가장 어울리는 광고는?',X,y);y+=60;
  if(isP&&d.award){c.fillStyle='#2a2410';c.fillRect(X,y,W,110);c.fillStyle='#E6C77A';shFit(c,`${d.award} 광고상`,W-80,58,900);c.fillText(`${d.award} 광고상`,X+36,y+76);y+=136}else y+=16;
  y=cfShRows(c,X,W,y,d.rows||[],d.mine)+14;
  const myl=d.mineLabel?`나는 ${d.mineLabel}. 당신이 고른 광고는?`:'당신이 고른 광고는?';
@@ -9169,7 +9175,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
  const top=(d.rows||[])[0];
  const t=kind==='cfd'?`${d.cat} 광고, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}누가 더 어울려요?`
   :kind==='cfp'?`${d.name} CF 캐스팅${top&&d.n?`, 지금 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}어떤 광고가 어울릴까요?`
-  :`《${d.name}》 끝나고 나올 광고${top&&d.n?` 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}당신이 고른 광고는?`;
+  :`《${d.name}》${cfWa(d.name)} 가장 어울리는 광고${top&&d.n?` 1위는 ${top.label}(${top.pct}%)`:''}. ${d.mineLabel?`나는 ${d.mineLabel}. `:''}당신이 고른 광고는?`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url:`${url}${d.hash||''}`}}})();
 /* 공유 버튼: 상상 CF 칸(고른 뒤)과 CF 캐스팅 대결 결과 */
 function cfShareData(el){const tg=el.dataset.tg,b=CF.b[tg]||{},kind=el.dataset.kind,name=el.dataset.name,rows=(b.opts||[]).slice(0,3);
@@ -9774,7 +9780,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
   body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
  else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>`<button class="xk-o ${cls(k)}" data-act="xkp" data-v="${k}"><small>상상 CF</small><b>${esc(o.label)}</b>${tag(k)}</button>`;
-  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품 끝나고 나올 광고는?</b>`;
+  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품과 가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
  const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`광장 ${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}

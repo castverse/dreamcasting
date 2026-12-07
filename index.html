@@ -2504,6 +2504,12 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.av-grid button{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:50%;padding:0;background:none;cursor:pointer}
 .av-grid button.on{border-color:var(--cta)}.av-grid .av{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center}
 .av-grid .av svg{width:56%;height:56%;fill:none;stroke:#0A0A0A;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.av-clear{justify-self:center}
+/* 12/6 David: 작품 종류 칩 오른쪽에 칩이 더 있다는 표시. 오른쪽 끝을 어둡게 흐리고 다음 화살표 버튼 */
+.c2cw{position:relative}
+.c2cw .c2chips{padding-right:64px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px));mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px))}
+.c2c-nx{position:absolute;right:12px;bottom:2px;width:36px;height:34px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.c2c-nx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.c2c-nx:active{transform:scale(.92)}
 
 /* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
 .tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
@@ -10005,6 +10011,10 @@ addEventListener('resize',()=>{try{hcFit()}catch(e){}});
    오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
 const C2CH={x:0};
 function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEach(el=>{el.dataset.loop='1';
+ if(!el.parentNode.classList.contains('c2cw')){const w=document.createElement('div');w.className='c2cw';el.replaceWith(w);w.appendChild(el);
+  w.insertAdjacentHTML('beforeend','<button type="button" class="c2c-nx" aria-label="다른 작품 종류 더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>');
+  w.querySelector('.c2c-nx').addEventListener('click',()=>{el.style.scrollBehavior='smooth';el.scrollLeft+=Math.round(el.clientWidth*.6);setTimeout(()=>el.style.scrollBehavior='auto',500)})}
+ if(!C2CH.nudged&&!C2CH.x){C2CH.nudged=1;setTimeout(()=>{el.style.scrollBehavior='smooth';el.scrollLeft=56;setTimeout(()=>{el.scrollLeft=0;setTimeout(()=>el.style.scrollBehavior='auto',500)},650)},900)}
  const orig=[...el.children];if(orig.length<3)return;
  orig.forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;k.classList.add('c2-dup');el.appendChild(k)});
  const span=()=>{const d=el.querySelector('.c2-dup');return d?d.offsetLeft-orig[0].offsetLeft:0};

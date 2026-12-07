@@ -229,6 +229,10 @@ addEventListener('resize',()=>{try{hcFit()}catch(e){}});
    오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
 const C2CH={x:0};
 function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEach(el=>{el.dataset.loop='1';
+ if(!el.parentNode.classList.contains('c2cw')){const w=document.createElement('div');w.className='c2cw';el.replaceWith(w);w.appendChild(el);
+  w.insertAdjacentHTML('beforeend','<button type="button" class="c2c-nx" aria-label="다른 작품 종류 더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>');
+  w.querySelector('.c2c-nx').addEventListener('click',()=>{el.style.scrollBehavior='smooth';el.scrollLeft+=Math.round(el.clientWidth*.6);setTimeout(()=>el.style.scrollBehavior='auto',500)})}
+ if(!C2CH.nudged&&!C2CH.x){C2CH.nudged=1;setTimeout(()=>{el.style.scrollBehavior='smooth';el.scrollLeft=56;setTimeout(()=>{el.scrollLeft=0;setTimeout(()=>el.style.scrollBehavior='auto',500)},650)},900)}
  const orig=[...el.children];if(orig.length<3)return;
  orig.forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;k.classList.add('c2-dup');el.appendChild(k)});
  const span=()=>{const d=el.querySelector('.c2-dup');return d?d.offsetLeft-orig[0].offsetLeft:0};

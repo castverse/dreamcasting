@@ -62,7 +62,7 @@ async function renderActor(){const pid=PAGE.pid;
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
  try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}
  try{await loadOrig([name])}catch(e){}
- let prof=pg.person.profile;if(!prof||prof.v!==2){try{prof=(await meta({person:pid})).profile}catch(e){prof=null}}
+ let prof=pg.person.profile;if(!prof||prof.v!==4){try{prof=(await meta({person:pid})).profile||prof}catch(e){prof=null}}
  if(!PAGE||PAGE.pid!==pid)return;
  const p=pg.person,fan=(mine.data||[]).length>0,name=p.name;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}

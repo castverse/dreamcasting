@@ -24,3 +24,6 @@ grant execute on function public.set_avatar(text) to authenticated;
 -- user_page 프로필에 avatar 추가(서버의 지금 정의를 기준으로 고침)
 do $$ declare d text := pg_get_functiondef('public.user_page'::regproc); begin
  if position('''avatar''' in d)=0 then d := replace(d, '''bio'', p.bio,', '''bio'', p.bio, ''avatar'', p.avatar,'); execute d; end if; end $$;
+-- 193b: 지난 사진 지우기(remove)에 필요한 내 폴더 읽기
+drop policy if exists "avatar own select" on storage.objects;
+create policy "avatar own select" on storage.objects for select to authenticated using (bucket_id='avatars' and (storage.foldername(name))[1]=auth.uid()::text);

@@ -10059,7 +10059,7 @@ async function avUpload(file){if(!file||!USER)return;if(!/^image\//.test(file.ty
   c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,320,320);
   const blob=await new Promise(r=>c.toBlob(r,'image/webp',.86))||await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
   const ext=blob.type==='image/webp'?'webp':'jpg',path=`${USER.id}/a${Date.now().toString(36)}.${ext}`;
-  toast('올리는 중이에요');const {error}=await sb.storage.from('avatars').upload(path,blob,{contentType:blob.type,upsert:true});if(error)throw error;
+  toast('올리는 중이에요');const {error}=await sb.storage.from('avatars').upload(path,blob,{contentType:blob.type,upsert:false});if(error)throw error;
   const old=AVD&&AVD.profile&&AVD.profile.avatar;await avSave(path);if(old&&!/^p:/.test(old))sb.storage.from('avatars').remove([old]).catch(()=>{})}catch(e){toast('사진을 올리지 못했어요')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="avPick"],[data-act="avSet"]');if(!b)return;e.preventDefault();
  if(b.dataset.act==='avPick')avSheet();else avSave(b.dataset.a)});

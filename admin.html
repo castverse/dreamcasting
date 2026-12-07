@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -119,6 +119,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="evList"><div class="msg">불러오는 중</div></div>
 <details class="card"><summary>최근 영상화, 캐스팅 기사</summary><div id="evIdeas" class="i"></div></details>
 </section>
+<section class="pane rv" data-pane="mart"><h1>판매용 데이터 세트</h1><p class="msg">테스트 계정은 빠져 있어요. k는 집계 인원 하한(개인정보처리방침 기준 50, 팬덤 겹침은 100 이상 권장). 내부 검토는 k=1로.</p><div class="card"><div class="row2"><select id="mtDs"></select><label>k <input id="mtK" type="number" value="50" min="1" style="width:70px"></label><button data-mtload>미리보기</button><button data-mtcsv>CSV 받기</button></div><p id="mtInfo" class="msg"></p></div><div id="mtBox" style="overflow:auto"></div></section>
 <section class="pane rv" data-pane="bug"><h1>오류 신고와 서버 점검</h1><div class="card"><div class="row2"><select id="bugD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select><label class="chk"><input type="checkbox" id="bugAll"> 처리한 것도 보기</label><button data-bugload>불러오기</button></div></div><div id="bugBox"></div></section>
 <section class="pane rv" data-pane="cost"><h1>API, AI 비용</h1>
 <div class="sub">외부 API와 AI를 부를 때마다 서버 함수가 사용량을 기록해요(187). 비용 = 사용량 x 단가이고, 단가는 아래 단가표에 공식 가격표를 보고 입력해요(입력 전에는 0으로 셈). 고정비(서버 요금제, 도메인, 앱스토어 등록비)는 따로 입력해요. 이번 달 추정이 예산의 80%를 넘으면 빨갛게 표시해요. 계측 중: newsfeed(AI, 유튜브), vision(AI), xh(X). 다음 차례: rtype(AI), watch, yt(유튜브), poster(fal), xpoll(X)</div>
@@ -379,5 +380,17 @@ function bugPaint(){const all=$('#bugAll').checked,B=(BUG.bugs||[]).filter(x=>al
 document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="bug"]')&&!BUG)bugLoad();if(t.closest('[data-bugload]'))bugLoad();
  const d=t.closest('[data-bugdone]');if(d){const {error}=await sb.rpc('admin_bug_done',{bid:+d.dataset.bugdone,d:d.dataset.v==='true'});if(error)alert(error.message);else bugLoad()}});
 document.addEventListener('change',e=>{if(e.target.id==='bugAll'&&BUG)bugPaint()});
+
+/* 12/7 판매용 데이터 세트(mart, 202/203) */
+let MT=null,MTR=null;
+async function mtCat(){const {data,error}=await sb.rpc('mart_catalog');if(error){$('#mtInfo').textContent=error.message;return}MT=data||[];$('#mtDs').innerHTML=MT.map(c=>`<option value="${esc(c.name)}">${esc(c.title)} (${esc(c.name)})</option>`).join('');mtInfo()}
+function mtInfo(){const c=(MT||[]).find(x=>x.name===$('#mtDs').value);$('#mtInfo').textContent=c?`단위: ${c.grain}. 지표: ${c.measures}. ${c.k_col?'k 기준: '+c.k_col:'k 거르기 없음'}${c.note?'. '+c.note:''}`:''}
+async function mtLoad(){$('#mtBox').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('mart_export',{ds:$('#mtDs').value,k:+$('#mtK').value||50,lim:5000});if(error){$('#mtBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}MTR=data.rows||[];
+ if(!MTR.length){$('#mtBox').innerHTML='<div class="msg">k 기준을 넘는 행이 없어요(지금은 유저가 적어 k=1로 보면 보여요)</div>';return}const cols=Object.keys(MTR[0]);
+ $('#mtBox').innerHTML=`<p class="msg">${MTR.length}행 (미리보기 100행)</p><table class="tb"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${MTR.slice(0,100).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]==null?'':String(r[c]))}</td>`).join('')}</tr>`).join('')}</table>`}
+function mtCsv(){if(!MTR||!MTR.length){alert('먼저 미리보기를 불러 주세요');return}const cols=Object.keys(MTR[0]),q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const csv='\ufeff'+[cols.join(','),...MTR.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${$('#mtDs').value}_k${$('#mtK').value}_${new Date().toISOString().slice(0,10)}.csv`;a.click()}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-tab="mart"]')&&!MT)mtCat();if(t.closest('[data-mtload]'))mtLoad();if(t.closest('[data-mtcsv]'))mtCsv()});
+document.addEventListener('change',e=>{if(e.target.id==='mtDs')mtInfo()});
 </script>
 </body></html>

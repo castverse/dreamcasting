@@ -121,19 +121,23 @@ function ckRankHTML(){const R=CK.rank;if(!R)return '<p class="ck-mute pad">불�
 async function ckPaint(box){if(VSMODE!=='pm')return;let body='';
  if(CK.v==='det'){const m=ckFind(CK.cur);if(!m){CK.v='list';return ckPaint(box)}body=ckDetHTML(m)}
  else if(CK.v==='past'){const b=(PM.mine&&PM.mine.bets||[]).find(x=>+x.id===+CK.cur);if(!b){CK.v='mine';return ckPaint(box)}body=ckPastHTML(b)}
- else if(CK.v==='mine')body=ckMineHTML();else if(CK.v==='rank')body=ckRankHTML();else body=ckListHTML();
+ else if(CK.v==='mine')body=(CK.auto?'<p class="ck-auto">열린 촉을 모두 예측해서 내 촉을 먼저 보여 드려요. 새 촉이 열리면 열린 촉으로 돌아가요</p>':'')+ckMineHTML();else if(CK.v==='rank')body=ckRankHTML();else body=ckListHTML();
  box.innerHTML=`<div class="ck">${ckHead()}${body}</div>`;ckTick()}
 function ckTick(){clearInterval(CK.tick);CK.tick=setInterval(()=>{const els=document.querySelectorAll('#duel [data-cd]');if(!els.length||VSMODE!=='pm'){clearInterval(CK.tick);return}els.forEach(e=>{e.textContent=ckLeft(e.dataset.cd)})},1000)}
 async function ckNames(L){const n=[];L.forEach(m=>{if(CK_DUEL.includes(m.kind))n.push(m.a.name,m.b.name);const p=ckPerson(m);if(p)n.push(p)});if(n.length){try{await loadNames(n.slice(0,60))}catch(e){}}}
 pmRender=async function(box){if(!box)return;box.innerHTML=`<div class="ck">${ckHead()}<p class="ck-mute pad">촉을 불러오는 중</p></div>`;
  const want=PM.want;await pmLoad();if(VSMODE!=='pm')return;
  if(want){const m=ckFind(want);if(m){CK.v='det';CK.cur=+m.id;CK.side=null}}
+ /* 12/6 David: 열린 촉을 모두 예측했으면 새 촉이 열릴 때까지 기본 화면은 내 촉(열린 촉 탭을 직접 누르면 그대로 열린 촉) */
+ else if(CK.v==='list'&&!CK.pinList&&USER&&PROF&&!(PM.list||[]).some(m=>new Date(m.closes_at)>Date.now())){CK.v='mine';CK.auto=1;
+  if(Date.now()-CK.mineAt>15000){CK.mineAt=Date.now();try{PM.mine=await rpc('pm_mine',{})}catch(x){}const L=(PM.mine&&PM.mine.bets||[]).filter(x=>CK_DUEL.includes(x.kind)).map(x=>x.pick);if(L.length){try{await loadNames(L.slice(0,30))}catch(x){}}}
+  if(VSMODE!=='pm')return}
  await ckPaint(box);ckNames((PM.list||[]).slice(0,24)).then(()=>{if(VSMODE==='pm')ckPaint(box)});
  if(CK.v==='det')ckRecent(CK.cur,box)};
 async function ckRecent(id,box){try{CK.recent[id]=await rpc('pm_recent',{mid:+id})||[]}catch(e){CK.recent[id]=[]}if(CK.v==='det'&&+CK.cur===+id)ckPaint(box)}
 function ckSetIdx(id){const i=(PM.list||[]).findIndex(m=>+m.id===+id);if(i>=0)PM.i=i}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ck"]');if(!b||VSMODE!=='pm')return;let a=b.dataset.act;const box=$('#duel');if(!box||!box.contains(b))return;e.preventDefault();e.stopPropagation();
- if(a==='ckview'){CK.v=b.dataset.v;PM.done=null;track&&track('ck_view',{m:{v:CK.v}});
+ if(a==='ckview'){CK.v=b.dataset.v;CK.auto=0;if(CK.v==='list')CK.pinList=1;PM.done=null;track&&track('ck_view',{m:{v:CK.v}});
   if(CK.v==='mine'&&USER&&PROF&&Date.now()-CK.mineAt>15000){CK.mineAt=Date.now();ckPaint(box);try{PM.mine=await rpc('pm_mine',{})}catch(x){}const L=(PM.mine&&PM.mine.bets||[]).filter(x=>CK_DUEL.includes(x.kind)).map(x=>x.pick);if(L.length){try{await loadNames(L.slice(0,30))}catch(x){}}}
   if(CK.v==='rank'){ckPaint(box);try{CK.rank=await rpc('pm_rank',{days:7})}catch(x){CK.rank={top:[],me:null}}}
   if(CK.v==='list'&&PM.done){PM.list=null;await pmLoad(true)}

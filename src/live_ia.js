@@ -105,3 +105,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]
  else if(k==='nwclose'){if(a.tagName!=='A')e.preventDefault();document.querySelector('.nw-sheet')?.remove()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.nw-sheet')?.remove()});
 (function(){const f=talkMount;talkMount=async function(){const r=await f.apply(this,arguments);try{await newsMount()}catch(e){}return r}})();
+/* 12/6 David 결정: 배우 페이지에는 그 배우 소식 제목만 보여 주고(인지), 요약은 이야기 탭 "지금 소식"에서 읽음(소비).
+   VS 한판처럼 보여 주는 곳과 즐기는 곳을 나눔. 누르면 #talk로 옮기고 그 소식 시트를 바로 엶 */
+async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'');if(!nm)return;
+ const hero=document.querySelector('.pg.actor .ahero, .ahero');if(!hero)return;
+ let D=[];try{D=nwUniq(await rpc('news_feed',{lim:6,who:[nm]})||[])}catch(e){}
+ if(!(PAGE&&PAGE.kind==='a'&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'')===nm))return;
+ NW.ac=D;const L=D.slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
+ hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dispName(nm).replace(/\s*\(.*\)$/,''))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
+ NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}location.hash='talk'});
+(function(){const f=newsMount;newsMount=async function(){const r=await f.apply(this,arguments);if(NW.open){const id=NW.open;NW.open=null;const x=(NW.d||[]).find(y=>String(y.id)===String(id))||(NW.ac||[]).find(y=>String(y.id)===String(id));const el=document.getElementById('nwFeed');if(el)el.scrollIntoView({block:'start'});if(x)nwSheet(x)}return r}})();
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{acNewsMount()}catch(e){}return r}})();

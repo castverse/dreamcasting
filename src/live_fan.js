@@ -219,7 +219,7 @@ function dkEdMix(){const m={};DK.ed.order.forEach((k,i)=>m[k]=DK.ed.v[i]);return
 function dkSpreadV(n){const base=Math.floor(100/n/5)*5,v=Array(n).fill(base);let r=100-base*n;for(let i=0;r>0;i++,r-=5)v[i%n]+=5;return v}
 function dkWheel(){const e=DK.ed,n=e.order.length,L=e.order.map((k,i)=>[k,e.v[i]]);if(n<2)return `<div class="dk-wheel z"><p>재료를 2개 이상 골라 주세요</p></div>`;
  const c=DK_SZ/2,sw=DK_SZ*.13,r=c-sw/2-2;let acc=0,kn='';
- for(let i=0;i<n;i++){const a=acc/100,x=c+r*Math.sin(a*2*Math.PI),y=c-r*Math.cos(a*2*Math.PI);if(i>0)kn+=`<circle class="dk-knob" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" data-b="${i}" tabindex="0" role="slider" aria-label="${esc(dkLab(e.order[i-1]))}와 ${esc(dkLab(e.order[i]))} 사이 경계" aria-valuenow="${acc}"/>`;acc+=e.v[i]}
+ for(let i=0;i<n;i++){const a=acc/100,x=c+r*Math.sin(a*2*Math.PI),y=c-r*Math.cos(a*2*Math.PI);if(i>0)kn+=`<circle class="dk-knob" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" data-b="${i}" tabindex="0" role="slider" aria-label="${esc(jj(dkLab(e.order[i-1]),'과','와'))} ${esc(dkLab(e.order[i]))} 사이 경계" aria-valuenow="${acc}"/>`;acc+=e.v[i]}
  const s=Math.min(DK.sel,n-1),k=e.order[s];
  return `<div class="dk-wheel">${dkDonut(L,DK_SZ,{sel:s,knobs:kn})}
   <div class="dk-mid"><i style="background:${dkCol(s)}"></i><b>${esc(dkLab(k))}</b><strong>${e.v[s]}%</strong>

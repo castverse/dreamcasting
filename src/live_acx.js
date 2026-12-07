@@ -66,7 +66,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .
 function awMark(){document.querySelectorAll('#cred .cr-stat .gold:not([role])').forEach(s=>{s.setAttribute('role','button');s.tabIndex=0;s.insertAdjacentHTML('beforeend','<i class="aw-go" aria-hidden="true">›</i>');s.setAttribute('aria-label',s.textContent.replace('›','').trim()+', 눌러서 목록 보기')})}
 setInterval(()=>{if(PAGE&&PAGE.kind==='a')awMark()},800);
 /* 원작 배역 */
-function origHTML(L,nm){if(!L||!L.length)return '';return `<section class="og-sec" id="ogBox"><header><small>원작 배역</small><h3>${esc(nm)}의 배역, 지금 누가 이어받을까</h3><p>${esc(nm)}가 원작에서 연기한 배역에 광장이 추천하고 표를 준 배우들이에요</p></header>
+function origHTML(L,nm){if(!L||!L.length)return '';return `<section class="og-sec" id="ogBox"><header><small>원작 배역</small><h3>${esc(nm)}의 배역, 지금 누가 이어받을까</h3><p>${esc(jj(nm,'이','가'))} 원작에서 연기한 배역에 광장이 추천하고 표를 준 배우들이에요</p></header>
  <div class="og-row">${L.map(r=>{const C=r.cands||[],tot=+r.total||0;return `<article class="og-c"><a class="og-h" href="#${esc(r.tid)}"><small>《${esc(r.title)}》${r.open?'':' 결과'}</small><b>${esc(r.ch||'')} 역</b><span class="og-st${r.open?' open':''}">${r.open?'투표 중':'마감'}</span></a>
   <ol>${C.length?C.map((c,i)=>{const u=typeof ckPhoto==='function'?ckPhoto(c.name,'h632'):'',p=tot?Math.round(+c.votes/tot*100):0;return `<li><a class="og-ph" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(c.name[0])}</i>`}</a><span><b>${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))}</b><em class="og-bar"><i style="width:${Math.max(3,p)}%"></i></em><small>${fmt(+c.votes)}표${tot?`, ${p}%`:''}</small></span></li>`}).join(''):'<li class="og-none">아직 추천된 배우가 없어요</li>'}</ol>
   <a class="og-go" href="#${esc(r.tid)}">${r.open?'이 배역에 한 표 ›':'결과 보기 ›'}</a></article>`}).join('')}</div></section>`}
@@ -89,7 +89,7 @@ function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||h
  const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,8);if(L.length<2)return;hero.dataset.sl=1;
  const big=u=>String(u).replace(/\/t\/p\/w\d+\//,'/t/p/w780/');
  hero.insertAdjacentHTML('afterbegin',`<div class="rt-sls" aria-hidden="true">${L.map((w,i)=>`<div class="rt-sl${i?'':' on'}" data-k="${w.type==='드라마'?'tv':'movie'}:${+w.id}" data-cap="${esc(`《${w.title}》 ${crClean(w.ch)} 역`)}" style="background-image:url('${esc(big(w.poster))}')"></div>`).join('')}</div>`);
- hero.style.backgroundImage='none';hero.setAttribute('aria-label',`${dispName(name)}이 분한 배역 장면: `+L.map(w=>`《${w.title}》 ${w.ch}`).join(', '));
+ hero.style.backgroundImage='none';hero.setAttribute('aria-label',`${jj(dispName(name),'이','가')} 분한 배역 장면: `+L.map(w=>`《${w.title}》 ${w.ch}`).join(', '));
  const sl=[...hero.querySelectorAll('.rt-sl')];let i=0;const hb=hero.querySelector('.rt-hb');if(hb)hb.insertAdjacentHTML('beforebegin','<p class="rt-now" aria-live="off"></p>');const cap=hero.querySelector('.rt-now'),setCap=()=>{if(cap)cap.textContent=sl[i].dataset.cap};setCap();
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const iv=setInterval(()=>{if(!document.body.contains(hero)){clearInterval(iv);return}if(document.hidden)return;sl[i].classList.remove('on');i=(i+1)%sl.length;sl[i].classList.add('on');setCap()},3800)}
  /* 장면 사진 바꿔 끼우기(앞에서부터 차례로) */

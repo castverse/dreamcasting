@@ -163,8 +163,8 @@ function meLayout(){const pg=document.querySelector('.pg.user');if(!pg)return;co
  const top=card.querySelector('.top');if(top&&!top.querySelector('.me-gear'))top.insertAdjacentHTML('beforeend','<button class="me-gear" data-act="megear" aria-label="설정, 친구 초대, 로그아웃"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>');
  const lad=pg.querySelector('#meLad');if(lad&&lad.parentNode!==card){lad.classList.add('in-card');card.appendChild(lad)}
  /* 2) 새로 온 것 줄 */
- let nw=pg.querySelector('#meNew');if(!nw){nw=document.createElement('section');nw.id='meNew';nw.className='me-new';card.after(nw);if(MEN.pg===pg&&MEN.html)nw.innerHTML=MEN.html;else{MEN.pg=pg;meNewLoad(nw)}}
- if(nw.nextElementSibling!==id)nw.after(id);
+ let nw=pg.querySelector('#meNew');if(!nw){nw=document.createElement('section');nw.id='meNew';delete nw.dataset.mt;nw.className='me-new';card.after(nw);if(MEN.pg===pg&&MEN.html)nw.innerHTML=MEN.html;else{MEN.pg=pg;meNewLoad(nw)}}
+ if(nw.dataset.mt)delete nw.dataset.mt;if(nw.nextElementSibling!==id)nw.after(id);
  /* 3) 세 탭을 맨 위로, 성향 카드는 캐스팅 감독, 팬 캘린더는 매니지먼트 대표 */
  const sw=id.querySelector('.me-sw');if(sw&&id.firstElementChild!==sw)id.prepend(sw);
  const tst=id.querySelector('#meTaste');if(tst){tst.dataset.mt='dir';if(sw&&sw.nextElementSibling!==tst)sw.after(tst)}

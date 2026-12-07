@@ -82,7 +82,7 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile.v === 4 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  if (row.profile && row.profile.v === 5 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
@@ -107,7 +107,7 @@ async function person(id: number, token: string) {
   for (const w of allW.slice(0, 45)) pick.set(w.type + w.id, w);
   for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
   const works = [...pick.values()].sort(byYear);
-  try { await koChars(works as unknown as KW[]); } catch (_) { /* 이름은 그대로 */ }
+  try { await Promise.all([koChars(works as unknown as KW[]), koChars(works as unknown as KW[], true)]); } catch (_) { /* 이름은 그대로 */ }
   const real = allW.filter((w) => !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
   const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
@@ -118,7 +118,7 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 4, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 5, awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);
@@ -127,12 +127,12 @@ async function person(id: number, token: string) {
 
 // 12/6 David 요청: 한국 작품의 배역 이름은 한국어로. TMDB는 배역 이름을 로마자로 적은 경우가 많아(예: Kim Sook-hee)
 // 원어가 한국어(ol=ko)인 작품의 로마자 배역명을 AI로 한글 이름으로 바꾸고, 영어는 che에 남김. 결과는 tmdb_cache(chko:)에 영구 저장해 한 번만 부름
-type KW = { id: number; type: string; title: string; ch: string; che?: string; ol?: string };
+type KW = { id: number; type: string; title: string; ch: string; che?: string; chk?: string; ol?: string };
 const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL_LITE") || Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
-async function koChars(ws: KW[]) {
-  const need = ws.filter((w) => w.ol === "ko" && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
+async function koChars(ws: KW[], read = false) {
+  const need = ws.filter((w) => (read ? w.ol !== "ko" : w.ol === "ko") && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
   if (!need.length) return;
-  const key = (w: KW) => `chko:${w.type}:${w.id}:${w.ch.slice(0, 60)}`;
+  const key = (w: KW) => `${read ? "chrd" : "chko"}:${w.type}:${w.id}:${w.ch.slice(0, 60)}`;
   const keys = [...new Set(need.map(key))], hit: Record<string, string> = {};
   for (let i = 0; i < keys.length; i += 60) {
     const r = await fetch(`${SB}/rest/v1/tmdb_cache?select=k,url&k=in.(${keys.slice(i, i + 60).map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`, { headers: H });
@@ -141,10 +141,13 @@ async function koChars(ws: KW[]) {
   const miss = need.filter((w) => hit[key(w)] === undefined);
   // 12/6: 출연작이 많은 배우(53편 등)는 한 번에 보내면 시간 초과로 하나도 안 바뀌어서 15개씩 나눠 보냄
   const one = async (part: KW[]) => {
-    const prompt = `아래는 한국 드라마와 영화의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
+    const head = read ? `아래는 영화와 드라마의 배역 이름이야(작품명 함께). 한국에서 흔히 쓰는 한국어 읽기(한글)를 적어 줘.
+- 사람 이름은 외래어 표기법에 맞게(예: Paul Atreides는 폴 아트레이드). 일본 이름은 성 이름 순서로.
+- 한국 개봉판, 한국어 자막에서 자리 잡은 표기가 있으면 그것(예: James Bond는 제임스 본드). 확실하지 않으면 소리대로.` : `아래는 한국 드라마와 영화의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
 - 사람 이름이면 한국어 이름으로(성 다음 이름, 예: Kim Sook-hee는 김숙희).
 - 직함이나 호칭이 붙은 이름은 작품 속 한국어 표현으로(예: Lady Jeong은 정씨 부인처럼). 작품 속 표현을 확실히 모르면 빈 문자열.
-- 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.
+- 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.`;
+    const prompt = `${head}
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
 ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
     try {
@@ -153,12 +156,12 @@ ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
       const o = await r.json(); const t = o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "[]";
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
-      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣][가-힣\s()]{0,20}$/.test(v) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
+      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣\s()]{0,20}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   };
   if (miss.length && GEM) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
-  for (const w of need) { const v = hit[key(w)]; if (v) { w.che = w.ch; w.ch = v; } }
+  for (const w of need) { const v = hit[key(w)]; if (v) { if (read) w.chk = v; else { w.che = w.ch; w.ch = v; } } }
 }
 
 async function work(title: string, token: string) {

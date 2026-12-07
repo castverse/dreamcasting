@@ -67,6 +67,18 @@ async function rss(q: string, bq: string) {
     return fresh(a);
   } catch (e) { if (DBG.length < 5) DBG.push("g err " + String(e).slice(0, 100)); return []; }
 }
+// 12/6: 곧 개봉하거나 막 공개된 화제작(TMDB 인기 순). 판이 없어도 소식을 모으려고(예: 듄: 파트 3)
+const TMDB = (Deno.env.get("TMDB_TOKEN") || "").trim();
+async function upcoming(): Promise<string[]> {
+  if (!TMDB) return [];
+  const g = async (path: string, q: Record<string, string>) => { const u = new URL("https://api.themoviedb.org/3" + path); for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v); const h: Record<string, string> = { accept: "application/json" }; if (TMDB.length > 60) h.Authorization = "Bearer " + TMDB; else u.searchParams.set("api_key", TMDB); try { const r = await fetch(u, { headers: h }); return r.ok ? (await r.json()).results || [] : []; } catch (_) { return []; } };
+  const now = Date.now(), d = (x: string) => x ? (new Date(x).getTime() - now) / 864e5 : NaN;
+  const [mu, mn, tv] = await Promise.all([g("/movie/upcoming", { language: "ko-KR", region: "KR" }), g("/movie/now_playing", { language: "ko-KR", region: "KR" }), g("/tv/on_the_air", { language: "ko-KR" })]);
+  const xs = [...mu, ...mn].filter((x: any) => { const k = d(x.release_date); return k > -21 && k < 75; }).concat(tv.filter((x: any) => (x.popularity || 0) > 40));
+  const seen = new Set<string>(); const out: { t: string; p: number }[] = [];
+  for (const x of xs as any[]) { const t = String(x.title || x.name || "").trim(); if (t.length < 2 || seen.has(t) || !/[가-힣]/.test(t)) continue; seen.add(t); out.push({ t, p: x.popularity || 0 }); }
+  return out.sort((a, b) => b.p - a.p).slice(0, 12).map((x) => x.t);
+}
 async function ytSearch(q: string) {
   if (!YT) return [];
   const u = new URL("https://www.googleapis.com/youtube/v3/search");
@@ -142,6 +154,10 @@ Deno.serve(async (req) => {
     for (const t of T) for (const it of await rss(`"${t.title}" ${WORK}`, `"${t.title}"`)) raw.push({ ...it, media: "news", q: t.title });
     for (const p of [...P, ...F]) for (const it of await rss(`"${p}" (배우 OR 드라마 OR 영화 OR 예능 OR 캐스팅)`, `${p} 배우`)) raw.push({ ...it, media: "news", q: p });
     for (const p of shuffle(F.length ? F : P).slice(0, ny)) for (const it of await ytSearch(`${p} 인터뷰 예능 작품`)) raw.push({ ...it, media: "yt", q: p });
+    // 개봉 예정, 막 공개된 화제작: 인기 상위 12편 중 무작위 4편은 기사, 1편은 공식 예고편 영상
+    const U = shuffle(await upcoming()).slice(0, 4);
+    for (const u of U) for (const it of await rss(`"${u}" (개봉 OR 예고편 OR 공개 OR 시사회 OR 캐스팅 OR 출연 OR 내한)`, `"${u}" 영화`)) raw.push({ ...it, media: "news", q: u });
+    for (const u of U.slice(0, Math.min(1, ny))) for (const it of await ytSearch(`${u} 공식 예고편`)) raw.push({ ...it, media: "yt", q: u });
     // 걸러내기: 처음 보는 주소, 비슷한 제목 중복 제거, 사생활 제외, 작품명이나 배우 이름이 실제로 제목에 들어 있는 것만
     const fresh: typeof raw = [], fb: Set<string>[] = recentB.map(bi);
     for (const it of raw) {
@@ -178,6 +194,6 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
     await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
     if (!b.dry && rows.length) { const r = await rest("news_item?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) }); if (!r.ok) return j({ error: await r.text() }, 502); }
     let aw = 0; if (!b.dry) { try { aw = await awardsFrom(rows.filter((r) => r.kind === "award") as AwIn[]); } catch (_) { /* 다음 수집 때 */ } }
-    return j({ awards: aw, topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
+    return j({ awards: aw, upcoming: U, topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
   } catch (e) { return j({ error: String(e) }, 502); }
 });

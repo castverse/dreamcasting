@@ -114,7 +114,13 @@ const WS={q:'',r:null,t:null,seq:0};
 (function(){const f=$('#gs');if(!f)return;const i=$('#gq');if(i){i.placeholder='작품 이름으로 찾기';i.maxLength=40;const l=f.querySelector('label span');if(l)l.textContent='작품 이름으로 찾기'}
  const box=document.createElement('div');box.id='gsRes';box.className='gsres';f.insertAdjacentElement('afterend',box)})();
 async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRes');if(!box)return;if(q.length<2){WS.r=null;box.innerHTML='';return}
- let r=null;try{r=await rpc('work_search',{q})}catch(e){r={topics:[],works:[],actor:null}}if(n!==WS.seq)return;WS.r=r;
+ const tq=fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(x=>x.ok?x.json():[]).catch(()=>[]);
+ let r=null;try{r=await rpc('work_search',{q})}catch(e){r={topics:[],works:[],actor:null}}
+ /* 12/6: 우리 작품 목록에 아직 없는 작품(개봉 예정 신작 등)도 TMDB 검색으로 함께 보여 줌. 예: 듄: 파트 3 */
+ try{const tm=await tq;if(Array.isArray(tm)&&tm.length){r.works=r.works||[];const have=new Set(r.works.map(w=>String(w.key)));const nz=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?]/g,''),qq=nz(q);
+  tm.forEach(x=>{const k=(x.m==='movie'?'movie':'tv')+':'+x.id;if(have.has(k))return;const ex=nz(x.title)===qq||nz(x.orig)===qq;r.works.push({key:k,title:x.title,year:x.year,poster:x.poster,sc:ex?1:.65})});
+  r.works.sort((a,b)=>(b.sc||0)-(a.sc||0))}}catch(e){}
+ if(n!==WS.seq)return;WS.r=r;
  if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}
 function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHTML='';return}const T=r.topics||[],strong=T.some(t=>t.sc>=.6),W=(r.works||[]).filter(w=>!strong||w.sc>=.6);

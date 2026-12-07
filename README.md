@@ -1,8 +1,9 @@
-# 드림캐스팅 광장
+# 캐스트버스 (Castverse)
 
 웹소설 실사화, 옛 드라마 리메이크, 한국판과 할리우드판 리메이크의 가상 캐스팅을 제안하고, 토론하고, 투표하는 비상업 팬 커뮤니티 프로토타입입니다.
 
-- 공개 주소: https://pdavid97.github.io/dreamcasting/
+- 공개 주소: https://castverse.app/
+- 저장소: https://github.com/castverse/dreamcasting
 - 배포: `main` 브랜치에 올리면 GitHub Pages가 자동으로 반영합니다.
 - 현재 단계: 단일 페이지(index.html). 투표와 게시글은 각자의 브라우저에 저장되며, 함께 활동하는 참가자는 예시 봇입니다.
 

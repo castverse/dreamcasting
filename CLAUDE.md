@@ -1,6 +1,6 @@
 # 캐스트버스(Castverse, 옛 이름 드림캐스팅) 작업 규칙
 
-- 공개 주소: https://castverse.app/ (12/7부터. GitHub Pages, main 브랜치 루트, 저장소 CNAME 파일. 옛 주소 pdavid97.github.io/dreamcasting은 GitHub가 새 주소로 넘김). 도메인과 DNS, 메일 전달(hello@, support@castverse.app을 castverse.app@gmail.com으로)은 Cloudflare 계정 castverse.app@gmail.com. Edge Function 13개(tmdb, meta, chem, poster, wdetail, rtype, honors, offvid, xh, xpoll, linkmeta, go, share)는 ORIGINS에 castverse.app 추가됨. 새 함수를 만들 때도 ORIGINS에 castverse.app을 넣을 것
+- 공개 주소: https://castverse.app/ (12/7부터. GitHub Pages, main 브랜치 루트, 저장소 CNAME 파일). 저장소는 12/7 GitHub 조직 castverse로 옮김(castverse/dreamcasting, Claude GitHub 앱 설치됨, Cloudflare www CNAME은 castverse.github.io). 옛 주소 pdavid97/dreamcasting은 GitHub가 새 저장소로 넘겨 주므로 기존 세션의 git origin과 배포는 그대로 동작. 새 작업 세션은 castverse/dreamcasting을 소스로 붙일 것. 옛 페이지 주소 pdavid97.github.io/dreamcasting은 더 이상 열리지 않음. 도메인과 DNS, 메일 전달(hello@, support@castverse.app을 castverse.app@gmail.com으로)은 Cloudflare 계정 castverse.app@gmail.com. Edge Function 13개(tmdb, meta, chem, poster, wdetail, rtype, honors, offvid, xh, xpoll, linkmeta, go, share)는 ORIGINS에 castverse.app 추가됨. 새 함수를 만들 때도 ORIGINS에 castverse.app을 넣을 것
 - 배포: `bash tools/deploy.sh "메시지"` 로 커밋, 푸시, 공개 주소 반영까지 확인
 - 사이트는 index.html 한 파일(supabase-js만 CDN으로 로드). 원본 조각은 src/(live_body.html, live_ext.js, live_extra.css, live_ext.css)이고 index.html은 이 조각을 합쳐 만든 결과물
 - 백엔드: Supabase 테이블과 RPC는 supabase/migrations, Edge Function은 supabase/functions(tmdb, chem, meta, poster, go, metrics). 쓰기는 모두 RPC로만

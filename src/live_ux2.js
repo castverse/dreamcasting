@@ -320,7 +320,7 @@ addEventListener('hashchange',()=>{try{const s=document.getElementById('dSheet')
 addEventListener('hashchange',()=>{try{const b=document.getElementById('gsRes');if(b&&b.innerHTML){b.innerHTML='';if(typeof WS!=='undefined'){WS.r=null;WS.q='';WS.seq++}const q=document.getElementById('gq');if(q)q.value=''}}catch(e){}});
 /* 12/6 David: 작품 찾기도 배우 찾기와 같게. 입력하는 동안 본문 아래 목록을 띄우지 않고, 찾기(엔터)를 누르면 결과를 같은 화면 시트로. 누르면 바로 판이나 작품 페이지 */
 (function(){window.__wsd={a:typeof wsRun,b:typeof wsRender};if(typeof wsRun!=='function'||typeof wsRender!=='function')return;
- const fr=wsRun;wsRun=function(q,go){WS.go=!!go;return fr.apply(this,arguments)};
+ const fr=wsRun;wsRun=function(q,go){WS.go=!!go;window.__wsd.r=(window.__wsd.r||0)+1;return Promise.resolve(fr.apply(this,arguments)).catch(e=>{window.__wsd.err=String(e&&e.stack||e).slice(0,300)})};
  const fw=wsRender;wsRender=function(){const r=fw.apply(this,arguments);try{const box=document.getElementById('gsRes');if(!box)return r;const html=box.innerHTML;box.innerHTML='';window.__wsd.c=(window.__wsd.c||0)+1;window.__wsd.go=WS.go;window.__wsd.len=html.length;
   if(WS.go&&WS.r&&html){WS.go=false;dSheet(`"${esc(WS.q)}" 찾은 작품`,`<div class="wss">${html}</div>`);const g=document.getElementById('gq');if(g)g.blur()}}catch(e){console.error(e)}return r}})();
 document.addEventListener('click',e=>{const it=e.target.closest('#dSheet .wss .gs-it,#dSheet .wss [data-act="gsactor"]');if(!it)return;setTimeout(()=>{try{dSheetClose()}catch(x){}},0)});

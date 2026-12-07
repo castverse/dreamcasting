@@ -81,8 +81,23 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
  ${x.kind==='incident'?'<p class="nw-note">보도 내용 기준이에요. 확인되지 않은 내용은 단정하지 않아요</p>':''}
  ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${tps.map(t=>`<a class="nw-b nw-b1" href="#${esc(t.id)}" data-act="nwclose">《${esc(t.title)}》 ${t.open?'투표하러 가기':'결과 보기'} ›</a>`).join('')}</div>`:''}
  ${nms.length?`<div class="nw-acts"><small>배우 페이지</small><div class="nw-ppl">${nms.map(n=>`<a class="nw-b" href="#a/${encodeURIComponent(n)}" data-act="nwclose">${esc(typeof dispName==='function'?dispName(n):n)}</a>`).join('')}</div></div>`:''}
+ <div class="nw-acts nw-wk" hidden></div>
  <a class="nw-orig" href="${esc(go)}" target="_blank" rel="noopener">원문 보기 (${esc(x.source||'외부 사이트')})</a></div>`;
- document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));track&&track('news_open',{m:{id:x.id,k:x.kind}})}
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));track&&track('news_open',{m:{id:x.id,k:x.kind}});nwWorks(x,d,tps)}
+/* 12/6: 기사 속 작품('제목', 《제목》)을 찾아 작품 버튼을 붙임. 열린 판이 있으면 판으로, 없으면 작품 상세(TMDB). 제목이 정확히 같은 것만(비슷한 다른 작품을 잇지 않음) */
+async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)return;
+ const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
+ const nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,''),have=new Set((tps||[]).map(t=>nt(t.title)));
+ const found=[];
+ for(const q of qs){if(have.has(nt(q)))continue;
+  try{const [ws,tm]=await Promise.all([rpc('work_search',{q}).catch(()=>null),fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+   const tp=((ws&&ws.topics)||[]).find(t=>nt(t.title)===nt(q));
+   const w=((ws&&ws.works)||[]).find(v=>nt(v.title)===nt(q)),L=(Array.isArray(tm)?tm:[]).find(v=>nt(v.title)===nt(q)||nt(v.orig)===nt(q));
+   const key=w&&w.key?w.key.split(':'):L?[L.m,L.id]:null;
+   if(tp||key)found.push({q,tp,key})}catch(e){}}
+ if(!found.length||!d.isConnected)return;
+ box.innerHTML=`<small>작품</small>${found.map(f=>f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 캐스팅 판 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
+document.addEventListener('click',e=>{if(e.target.closest('.nw-sheet [data-act="wk-open"]'))setTimeout(()=>document.querySelector('.nw-sheet')?.remove(),30)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]');if(!a)return;const k=a.dataset.act;
  if(k==='nwf'){e.preventDefault();NW.f=a.dataset.k;NW.n=5;newsMount()}
  else if(k==='nwmore'){e.preventDefault();NW.n=(NW.n||5)+8;newsMount()}

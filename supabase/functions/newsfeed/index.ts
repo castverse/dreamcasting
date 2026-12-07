@@ -92,10 +92,41 @@ async function ai(prompt: string): Promise<string> {
 }
 const KINDS = "cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
 
+// 12/6: 수상 기사에서 "배우 본인이 실제로 받은 상"만 뽑아 award_news에 넣음. honors가 Wikidata 기록과 합쳐 배우 페이지 수상 칸에 보여 줌
+type AwIn = { id?: number; url: string; title: string; summary: string | null; names: string[]; pub?: string | null };
+async function awardsFrom(list: AwIn[]) {
+  const xs = list.filter((x) => x.names?.length);
+  if (!xs.length) return 0;
+  const prompt = `다음은 연예 수상 기사 제목과 요약이야. 각 기사에서 배우 본인이 실제로 받은 개인 상만 뽑아.
+- 후보 지명, 노미네이트, 수상 예정, 작품이 받은 작품상, 감독상, 각본상은 빼.
+- 그 배우가 직접 받은 대상, 연기상, 신인상, 인기상은 넣어.
+- name은 기사에 함께 적은 배우 목록 안의 이름 그대로.
+- award는 시상식과 부문을 한국어로 짧게(예: "LA비평가협회상 여우주연상", "AAA 2026 대상").
+- work는 그 상을 받은 작품명(기사에 없으면 빈 문자열), year는 시상 연도 숫자.
+- 확실하지 않으면 넣지 마.
+JSON 배열로만 답해: [{"i":번호,"name":"","award":"","work":"","year":2026}]
+${xs.map((x, i) => `${i}. 배우 목록: ${x.names.join(", ")} / 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
+  let a: { i: number; name: string; award: string; work?: string; year?: number }[] = [];
+  try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
+  const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name)).map((o) => {
+    const x = xs[+o.i]; const y = +(o.year || 0) || (x.pub ? new Date(x.pub).getFullYear() : new Date().getFullYear());
+    return { name: o.name, award: String(o.award).replace(/[—·]/g, ", ").slice(0, 120), work: (o.work || "").replace(/^[《'"‘“]|[》'"’”]$/g, "").slice(0, 80) || null, year: y, url: x.url, news_id: x.id ?? null };
+  });
+  if (!rows.length) return 0;
+  await rest("award_news?on_conflict=name,award,year", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+  return rows.length;
+}
+
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean };
   const n = Math.min(20, Math.max(4, Number(b.n) || 12)), ny = Math.min(4, Math.max(0, b.yt ?? 2));
   try {
+    // 지난 수상 소식 다시 읽기: { awards: true }
+    if (b.awards) {
+      const xs = await (await rest(`news_item?select=id,url,title,summary,names,pub&kind=eq.award&hidden=not.is.true&created_at=gt.${new Date(Date.now() - 30 * 864e5).toISOString()}&limit=200`)).json() as AwIn[];
+      let k = 0; for (let i = 0; i < xs.length; i += 15) k += await awardsFrom(xs.slice(i, i + 15));
+      return j({ awards: k, from: xs.length });
+    }
     const now = new Date().toISOString();
     // 열린 판(표가 많은 순 40개 중 무작위 n개), 그 판의 후보 배우(표 많은 순 60명 중 n명), 팬이 많은 배우(상위 20명 중 n명)
     const topics = await (await rest(`topics?select=id,title&closed_at=is.null&opens_at=lte.${now}&closes_at=gt.${now}&limit=400`)).json() as { id: string; title: string }[];
@@ -143,7 +174,10 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
     }
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);
     const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[—·]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names }));
+    // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
+    await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
     if (!b.dry && rows.length) { const r = await rest("news_item?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) }); if (!r.ok) return j({ error: await r.text() }, 502); }
-    return j({ topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
+    let aw = 0; if (!b.dry) { try { aw = await awardsFrom(rows.filter((r) => r.kind === "award") as AwIn[]); } catch (_) { /* 다음 수집 때 */ } }
+    return j({ awards: aw, topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
   } catch (e) { return j({ error: String(e) }, 502); }
 });

@@ -88,7 +88,7 @@ function credRoll(name,awards,works,prof){
  const mOf=w=>w.type==='영화'?'movie':'tv';
  /* 본인 수상: 수상 정보를 받았으면 작품 id로, 아직이면 작품명으로 붙임. 작품과 이어지지 않는 상은 맨 끝에 따로 */
  const mine={},etc=[];
- if(H&&H.p){H.p.forEach(a=>{const w=a.id?ws.find(x=>+x.id===+a.id&&mOf(x)===a.m):null;if(w)(mine[w.id]=mine[w.id]||[]).push(a);else etc.push(a)})}
+ if(H&&H.p){H.p.forEach(a=>{const w=a.id?ws.find(x=>+x.id===+a.id&&mOf(x)===a.m):(a.wk?crFind(ws,a.wk):null);if(w)(mine[w.id]=mine[w.id]||[]).push(a);else etc.push(a)})}
  else (awards||[]).filter(a=>a&&a.name).forEach(a=>{const w=a.work?crFind(ws,a.work):null;const x={n:a.name,y:a.year||''};if(w)(mine[w.id]=mine[w.id]||[]).push(x);else etc.push(Object.assign(x,a.work?{wk:a.work}:{}))});
  /* 12/5: 작품상은 주요 출연작만 셈. 드라마 1~2화 게스트, 영화 크레딧 16번째 아래 단역은 그 작품의 작품상을 배우 기록으로 올리지 않음 */
  const major=w=>w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15);
@@ -114,11 +114,11 @@ function credRoll(name,awards,works,prof){
   <span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>
   ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>수상한 출연작</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
-  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 광장 판이나 작품 상세로. 수상: Wikidata, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
+  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 광장 판이나 작품 상세로. 수상: Wikidata와 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}
 async function loadHonors(pid,prof){const tp=prof&&prof.tmdb&&(String(prof.tmdb).match(/person\/(\d+)/)||[])[1];const ws=(PAGE&&PAGE.works)||[];
  if(!tp&&!ws.length)return;
- try{const r=await fetch(SB_URL+'/functions/v1/honors',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({person:tp?+tp:null,works:ws.slice(0,120).map(w=>[w.type==='영화'?'movie':'tv',+w.id])})});
+ try{const r=await fetch(SB_URL+'/functions/v1/honors',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({person:tp?+tp:null,name:(PAGE&&PAGE.name)||'',works:ws.slice(0,120).map(w=>[w.type==='영화'?'movie':'tv',+w.id])})});
   const d=await r.json();if(!r.ok||d.error||!PAGE||PAGE.pid!==pid)return;if(!d.p_ok&&!Object.keys(d.w||{}).length)return;
   PAGE.hon={p:d.p_ok?d.p:null,w:d.w||{}};if(!PAGE.hon.p)delete PAGE.hon.p;
   const c=$('#cred');if(!c)return;const keep=c.querySelector('.cr-win.hold');c.outerHTML=credRoll(PAGE.name||'',PAGE.awards||[],ws,PAGE.prof);if(keep){const w=document.querySelector('#cred .cr-win');if(w)w.classList.add('hold')}bindCred()}catch(e){}}

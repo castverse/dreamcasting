@@ -53,7 +53,7 @@ function awSheet(kind){const pg=document.querySelector('#cred .cr-pg');if(!pg)re
  let h=rows.map(it).join('');
  if(kind==='me'){const etc=[...pg.querySelectorAll('.cr-it.aw')];if(etc.length)h+=`<div class="aw-sub">그 밖의 수상</div>`+etc.map(r=>`<div class="aw-etc"><small>${esc((r.querySelector('em')||{}).textContent||'')}</small><b>${esc((r.querySelector('b')||{}).textContent||'')}</b>${r.querySelector('span')?`<span>${esc(r.querySelector('span').textContent)}</span>`:''}</div>`).join('')}
  const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
- dSheet(kind==='me'?`${nm} 개인 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`수상한 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata. 포스터를 누르면 작품 정보</p>`)}
+ dSheet(kind==='me'?`${nm} 개인 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`수상한 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata${kind==='me'?'와 수상 보도':''}. 포스터를 누르면 작품 정보</p>`)}
 document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/출연작/.test(s.textContent)?'wk':'me')});
 /* 숫자 칸을 누를 수 있게 표시 */
 function awMark(){document.querySelectorAll('#cred .cr-stat .gold:not([role])').forEach(s=>{s.setAttribute('role','button');s.tabIndex=0;s.insertAdjacentHTML('beforeend','<i class="aw-go" aria-hidden="true">›</i>');s.setAttribute('aria-label',s.textContent.replace('›','').trim()+', 눌러서 목록 보기')})}

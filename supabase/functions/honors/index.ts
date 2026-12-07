@@ -80,12 +80,22 @@ Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
   const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
-  let b: { person?: unknown; works?: unknown };
+  let b: { person?: unknown; works?: unknown; name?: unknown };
   try { b = await req.json(); } catch { return out({ error: "bad json" }, 400); }
   const tp = Number(b.person);
   const works = (Array.isArray(b.works) ? b.works : []).filter((x): x is [string, number] => Array.isArray(x) && (x[0] === "movie" || x[0] === "tv") && Number.isInteger(+x[1]) && +x[1] > 0).map((x) => [x[0], +x[1]] as [string, number]).slice(0, 120);
   try {
     const [p, w] = await Promise.all([Number.isInteger(tp) && tp > 0 ? personAwards(tp) : Promise.resolve([]), workHonors(works)]);
-    return out({ p: p || [], w, p_ok: p !== null });
+    // 12/6: 지금 소식이 모은 수상 기사(award_news, 189)를 Wikidata 기록 앞에 합침. 시상 직후 Wikidata에 아직 없는 상을 바로 보여 주려는 것
+    const nm = typeof b.name === "string" ? b.name.replace(/\s*\(.*\)$/, "").trim().slice(0, 40) : "";
+    let pn: { n: string; y: string; wk?: string; src: string }[] = [];
+    if (nm) {
+      const r = await fetch(`${SB}/rest/v1/award_news?select=award,year,work&ok=is.true&name=eq.${encodeURIComponent(nm)}&order=year.desc&limit=20`, { headers: H });
+      const d = r.ok ? await r.json() as { award: string; year: number | null; work: string | null }[] : [];
+      const have = new Set((p || []).map((x: { y: string; n: string }) => x.y + "|" + x.n));
+      pn = d.filter((x) => !have.has((x.year || "") + "|" + x.award)).map((x) => ({ n: x.award, y: x.year ? String(x.year) : "", ...(x.work ? { wk: x.work } : {}), src: "news" }));
+    }
+    const pp = [...pn, ...(p || [])];
+    return out({ p: pp, w, p_ok: p !== null || pn.length > 0 });
   } catch (e) { return out({ error: String(e) }, 500); }
 });

@@ -54,3 +54,5 @@
 - 결과 발표(12/6): 최근 결과가 여러 개면 결과 시트 아래 이전, 다음(옆으로 밀기)으로 넘겨 봄. 머리 사진은 위쪽 12% 기준
 - 지금 소식(12/6): 이야기 탭 맨 위 "지금 소식"(src/live_ia.js newsMount). Edge Function newsfeed가 표 많은 열린 판, 후보 배우, 팬 많은 배우로 Bing 뉴스 RSS(실패 시 Google)와 유튜브를 찾아 news_item(183)에 저장(연예 필터, 비슷한 제목 중복 제거, 열애, 이혼 등 사생활 제외, AI 요약). 종류 cast, decline, replace, press, shoot, release, award, variety, incident. 화면은 칩(전체, 내 최애, 캐스팅, 제작 공개, 예능 영상, 사건 사고), 누르면 시트에서 요약과 판, 배우 페이지 버튼, 원문은 작게 go(p=news) 경유. 사건 사고는 "보도 내용 기준" 표시. 숨김은 news_hide(관리자)
 - 공유 링크(12/6): shText가 배우 카드는 #a/배우, 팀과 포스터는 #판 주소로 보냄(예전엔 기본 주소라 홈 덱의 다른 판이 열렸음)
+- 지금 소식 배우와 작품 잇기(12/6): news_names(188)가 후보 풀, 판 후보, 배우 사전에서 기사 제목과 요약에 나온 배우를 모두 찾아 names에 넣음(흔한 낱말과 같은 이름은 제외). 시트의 작품 버튼은 기사 속 '제목'을 work_search와 wsearch로 정확히 같은 제목만 찾아 판 또는 작품 상세로
+- 수상 자동 반영(12/6): newsfeed가 수상 기사(kind award)에서 AI로 배우 본인이 받은 상만 뽑아 award_news(189, 같은 시상식 중복은 트리거로 막음)에 넣고, honors가 {name}으로 받아 Wikidata 기록 앞에 합침(src news). 지난 기사 다시 읽기는 newsfeed {awards:true}. 잘못 뽑힌 줄은 award_news.ok=false

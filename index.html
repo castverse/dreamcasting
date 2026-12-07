@@ -1183,9 +1183,10 @@ a.dl-ol{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor
 .onb-taste h2,.onb-go h2{font-size:24px;margin:0 0 6px}.onb-taste h3{font-size:15px;margin:18px 0 8px}
 .onb-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .onb-faces .fc{position:relative;background:none;border:0;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0}
-.onb-faces .fc span{width:100%;aspect-ratio:1;border-radius:50%;background:#333 center 20%/cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
-.onb-faces .fc.on span{box-shadow:0 0 0 3px var(--hot);transform:scale(.94)}
+.onb-faces .fc>span{width:100%;aspect-ratio:1;border-radius:50%;background:#333 center 20%/cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
+.onb-faces .fc.on>span{box-shadow:0 0 0 3px var(--hot);transform:scale(.94)}
 .onb-faces .fc b{font-size:11px;font-weight:600;line-height:1.2;text-align:center;word-break:keep-all}
+.onb-faces .fc b .nmp{display:block;font-size:10px;font-weight:500;opacity:.55;margin-top:1px}
 .onb-faces .fc i{position:absolute;top:0;right:2px;width:22px;height:22px;border-radius:50%;background:var(--hot);color:#141414;font-style:normal;font-weight:900;display:grid;place-items:center;font-size:12px}
 .onb-cats{display:flex;flex-wrap:wrap;gap:8px}
 .onb-cats .ct{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:inherit;font-size:13px;padding:8px 12px;border-radius:20px;cursor:pointer;display:flex;gap:6px;align-items:center}
@@ -1981,15 +1982,15 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .bug-sh textarea{width:100%;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px}
 /* 12/7 로그인 전 첫 화면(시안 D): 큰 기호 하나와 두 줄 제목, 배경 포스터 월과 배우 사진은 보일락 말락 */
 .oh{position:relative;padding:0;overflow:hidden;min-height:100%;--oa:#D4FF3A;background:#0A0A0B}
-.oh-wall{position:absolute;inset:-40px -30px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;opacity:.14;filter:brightness(.7) saturate(.6);transform:rotate(-8deg);pointer-events:none}
+.oh-wall{position:absolute;inset:-40px -30px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;opacity:.26;filter:brightness(.9) saturate(.8);transform:rotate(-8deg);pointer-events:none}
 .oh-col{overflow:hidden}.oh-col>div{display:flex;flex-direction:column;gap:12px;animation:ohDrift 60s linear infinite}
 .oh-col span{display:block;aspect-ratio:2/3;border-radius:14px;background:#222 center/cover}
 @keyframes ohDrift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-.oh-face{position:absolute;inset:40px 0 30% 0;overflow:hidden;opacity:.2;filter:brightness(.75) saturate(.5);pointer-events:none}
+.oh-face{position:absolute;inset:40px 0 30% 0;overflow:hidden;opacity:.45;filter:brightness(1) saturate(.85);pointer-events:none}
 .oh-face span{position:absolute;inset:0;background:center 22%/cover no-repeat;-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000 40%,transparent 85%);mask-image:radial-gradient(70% 60% at 50% 40%,#000 40%,transparent 85%)}
 .oh-face span.kb{animation:ohKb 9s ease-in-out both}
 @keyframes ohKb{from{transform:scale(1.05)}to{transform:scale(1.16) translate(-12px,-8px)}}
-.oh-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.45) 0%,rgba(10,10,11,.7) 45%,#0A0A0B 80%);pointer-events:none}
+.oh-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.1) 0%,rgba(10,10,11,.25) 36%,rgba(10,10,11,.82) 60%,#0A0A0B 80%);pointer-events:none}
 .oh-bars{position:absolute;left:20px;right:20px;top:14px;display:flex;gap:5px;z-index:2}.oh-bars i{flex:1;height:3px;border-radius:3px;background:rgba(245,243,238,.2);overflow:hidden}.oh-bars b{display:block;height:100%;width:0;background:#F5F3EE}
 .oh-top{position:absolute;left:20px;right:20px;top:28px;display:flex;align-items:center;justify-content:space-between;z-index:2}.oh-top b{font-size:14px;font-weight:900;letter-spacing:.02em}
 .oh-login{background:none;border:0;color:#F5F3EE;font:inherit;font-size:13px;padding:10px 0;cursor:pointer}

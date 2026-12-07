@@ -1979,6 +1979,32 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .bug-sh{display:grid;gap:10px}.bug-k{display:flex;flex-wrap:wrap;gap:6px}.bug-k label{cursor:pointer}.bug-k input{position:absolute;opacity:0;pointer-events:none}
 .bug-k span{display:inline-block;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px}.bug-k input:checked+span{background:var(--cta);color:#0A0A0A;border-color:var(--cta)}
 .bug-sh textarea{width:100%;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px}
+/* 12/7 로그인 전 첫 화면(시안 D): 큰 기호 하나와 두 줄 제목, 배경 포스터 월과 배우 사진은 보일락 말락 */
+.oh{position:relative;padding:0;overflow:hidden;min-height:100%;--oa:#D4FF3A;background:#0A0A0B}
+.oh-wall{position:absolute;inset:-40px -30px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;opacity:.14;filter:brightness(.7) saturate(.6);transform:rotate(-8deg);pointer-events:none}
+.oh-col{overflow:hidden}.oh-col>div{display:flex;flex-direction:column;gap:12px;animation:ohDrift 60s linear infinite}
+.oh-col span{display:block;aspect-ratio:2/3;border-radius:14px;background:#222 center/cover}
+@keyframes ohDrift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.oh-face{position:absolute;inset:40px 0 30% 0;overflow:hidden;opacity:.2;filter:brightness(.75) saturate(.5);pointer-events:none}
+.oh-face span{position:absolute;inset:0;background:center 22%/cover no-repeat;-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000 40%,transparent 85%);mask-image:radial-gradient(70% 60% at 50% 40%,#000 40%,transparent 85%)}
+.oh-face span.kb{animation:ohKb 9s ease-in-out both}
+@keyframes ohKb{from{transform:scale(1.05)}to{transform:scale(1.16) translate(-12px,-8px)}}
+.oh-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.45) 0%,rgba(10,10,11,.7) 45%,#0A0A0B 80%);pointer-events:none}
+.oh-bars{position:absolute;left:20px;right:20px;top:14px;display:flex;gap:5px;z-index:2}.oh-bars i{flex:1;height:3px;border-radius:3px;background:rgba(245,243,238,.2);overflow:hidden}.oh-bars b{display:block;height:100%;width:0;background:#F5F3EE}
+.oh-top{position:absolute;left:20px;right:20px;top:28px;display:flex;align-items:center;justify-content:space-between;z-index:2}.oh-top b{font-size:14px;font-weight:900;letter-spacing:.02em}
+.oh-login{background:none;border:0;color:#F5F3EE;font:inherit;font-size:13px;padding:10px 0;cursor:pointer}
+.oh-scene{position:absolute;left:0;right:0;top:86px;bottom:236px;background:none;border:0;padding:0 20px;color:#F5F3EE;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
+.oh-scene.in>*{animation:ohIn .5s ease both}.oh-scene.in>*:nth-child(2){animation-delay:.05s}.oh-scene.in>*:nth-child(3){animation-delay:.1s}.oh-scene.in>*:nth-child(4){animation-delay:.15s}
+@keyframes ohIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.oh-scene small{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--oa);margin-bottom:14px;white-space:pre}
+.oh-scene strong{font-size:min(120px,30vw);line-height:.9;font-weight:900;letter-spacing:-.06em;color:var(--oa);margin-bottom:18px}
+.oh-h{font-size:34px;line-height:1.14;font-weight:900;letter-spacing:-.04em;white-space:pre-line}
+.oh-s{font-size:15px;line-height:1.55;color:#A8A8AE;margin-top:12px}
+.oh-nav{position:absolute;left:20px;right:20px;bottom:150px;display:flex;justify-content:space-between;border-top:1px solid #26262B;padding-top:10px;z-index:2}
+.oh-nav button{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:#8E8E94;cursor:pointer}.oh-nav button.on{color:#F5F3EE;font-weight:900}
+.oh-foot{position:absolute;left:20px;right:20px;bottom:22px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.oh-foot .b.big{margin-top:0;padding:17px;font-size:17px;font-weight:900;border-radius:16px}
+@media (max-height:700px){.oh-scene strong{font-size:84px;margin-bottom:10px}.oh-h{font-size:28px}.oh-scene{bottom:220px}}
 
 /* ================= C 디자인 통일 ================= */
 :root{--lime:#D4FF3A}
@@ -6276,11 +6302,31 @@ function closeOnb(done){const o=$('#onb');if(o)o.remove();const cur=onbGet()||{}
 function onbFaces(){const seen=new Set(),out=[];const rank=['classic','buzz','chem','seed','user','wild'];
  const cs=DECK.flatMap(d=>d.roles.flatMap(r=>r.cands)).sort((a,b)=>rank.indexOf(a.pick)-rank.indexOf(b.pick));
  for(const c of cs){if(seen.has(c.name)||!IMG['p:'+c.name])continue;seen.add(c.name);out.push(c.name);if(out.length>=12)break}return out}
+/* 12/7 David 결정(시안 "드림캐스팅 첫 화면 시안" D안): 로그인 전 첫 화면. 장면 다섯 개(캐스팅, VS, 촉, 상상 CF, 리포트)가 5초마다 넘어가고,
+   장면마다 큰 기호 하나와 두 줄 제목만 크게. 포스터 월과 배우 사진은 배경에 보일락 말락하게(명도와 채도를 낮춤). 서비스는 아래 글자 한 줄 */
+const OH_S=[{m:'캐스팅',k:'CASTING',big:'?',h:'그 역,\n누가 맡아야 할까',s:'실사화와 리메이크, 배역마다 한 표',a:'#D4FF3A'},
+ {m:'VS',k:'VS 한판',big:'VS',h:'둘 중 한 명,\n3초면 충분',s:'고르는 순간 광장의 비율이 열려요',a:'#D4FF3A'},
+ {m:'촉',k:'PREDICT',big:'촉',h:'광장의 선택을\n맞혀 보세요',s:'맞히면 포인트, 결과는 자동 정산',a:'#FF5C8A'},
+ {m:'상상 CF',k:'IMAGINARY CF',big:'CF',h:'내 배우에게\n어울리는 광고',s:'제품을 고르고 카피를 써요',a:'#F5E6C8'},
+ {m:'리포트',k:'MY TASTE',big:'DNA',h:'고를수록 보이는\n내 캐스팅 취향',s:'광장 1위와 얼마나 같은지, 나만 아는 배우까지',a:'#E8C25A'}];
+let OH={i:0,t:0,tm:null,faces:[]};
+function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filter(Boolean))].slice(0,12);OH.faces=onbFaces().slice(0,5);
+ const col=(k,sp)=>{const a=ps.filter((_,n)=>n%3===k);const L=a.length?a.concat(a):[];return `<div class="oh-col"><div style="animation-duration:${sp}s;animation-direction:${k===1?'reverse':'normal'}">${L.map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div></div>`};
+ ov.innerHTML=`<div class="onb-in oh"><div class="oh-wall" aria-hidden="true">${col(0,60)}${col(1,75)}${col(2,52)}</div><div class="oh-face" aria-hidden="true"><span></span></div><div class="oh-dim" aria-hidden="true"></div>
+  <div class="oh-bars">${OH_S.map(()=>'<i><b></b></i>').join('')}</div>
+  <div class="oh-top"><b>DREAMCASTING</b><button class="oh-login" data-act="onb-login">로그인</button></div>
+  <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
+  <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
+  <div class="oh-foot"><button class="b buy big" data-act="onb-next">캐스팅 시작하기</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div>`;
+ onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
+function onbHeroBar(){document.querySelectorAll('#onb .oh-bars i').forEach((e,k)=>{e.firstChild.style.width=k<OH.i?'100%':k>OH.i?'0%':Math.round(OH.t/50)+'%'})}
+function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;OH.i=i;OH.t=0;const x=OH_S[i];r.style.setProperty('--oa',x.a);
+ r.querySelector('.oh-scene small').textContent=`0${i+1}  ${x.k}`;r.querySelector('.oh-scene strong').textContent=x.big;r.querySelector('.oh-h').textContent=x.h;r.querySelector('.oh-s').textContent=x.s;
+ r.querySelectorAll('.oh-nav button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-current',k===i?'true':'false')});
+ const n=OH.faces.length?OH.faces[i%OH.faces.length]:null,f=r.querySelector('.oh-face span');if(f&&n){f.style.backgroundImage=`url('${esc(IMG['p:'+n])}')`;f.classList.remove('kb');void f.offsetWidth;f.classList.add('kb')}
+ const sc=r.querySelector('.oh-scene');sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in');onbHeroBar()}
 function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<div class="onb-dots">${[0,1,2].map(i=>`<i class="${i===s?'on':''}"></i>`).join('')}</div>`;
- if(s===0){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filter(Boolean))].slice(0,9);
-  ov.innerHTML=`<div class="onb-in onb-hook"><div class="onb-wall" aria-hidden="true">${ps.map((u,i)=>`<span style="background-image:url('${esc(u)}');--d:${i*70}ms"></span>`).join('')}</div>
-   <div class="onb-copy">${dots}<small>드림캐스팅 광장</small><h1>그 역,<br><em>누가</em> 맡아야<br>할까요?</h1><p>실사화와 리메이크, 내 손으로 캐스팅</p>
-   <button class="b buy big" data-act="onb-next">캐스팅 시작하기</button><button class="lk" data-act="onb-skip">그냥 둘러볼게요</button></div></div>`;return}
+ if(s===0){onbHero(ov);return}
  if(s===1){const fs=onbFaces();
   ov.innerHTML=`<div class="onb-in onb-taste">${dots}<h2>좋아하는 배우를 골라 주세요</h2>
    <div class="onb-faces">${fs.map(n=>{const on=ONB.actors.includes(n);return `<button class="fc${on?' on':''}" data-act="onb-actor" data-n="${esc(n)}" aria-pressed="${on}"><span style="background-image:url('${esc(IMG['p:'+n])}')"></span><b>${dispHTML(n)}</b>${on?'<i>✓</i>':''}</button>`}).join('')||'<p class="sub">후보를 불러오는 중이에요</p>'}</div>
@@ -6292,6 +6338,9 @@ function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<di
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-"]');if(!b)return;const a=b.dataset.act;
  if(a==='onb-next'){ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
  if(a==='onb-skip'){closeOnb(false);return}
+ if(a==='onb-hnext'){onbHeroSet((OH.i+1)%OH_S.length);return}
+ if(a==='onb-hgo'){onbHeroSet(+b.dataset.i);return}
+ if(a==='onb-login'){closeOnb(false);setTimeout(()=>{try{needLogin()}catch(x){}},50);return}
  if(a==='onb-done'){closeOnb(true);return}
  if(a==='onb-actor'){const n=b.dataset.n,i=ONB.actors.indexOf(n);if(i>=0)ONB.actors.splice(i,1);else if(ONB.actors.length<5)ONB.actors.push(n);else toast('5명까지 고를 수 있어요');renderOnb();return}
  if(a==='onb-cat'){const k=b.dataset.k,i=ONB.cats.indexOf(k);if(i>=0)ONB.cats.splice(i,1);else ONB.cats.push(k);renderOnb();return}});

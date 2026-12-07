@@ -2538,6 +2538,12 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .av-sheet{display:grid;gap:12px}.av-note{margin:0;font-size:12px;color:#8A8A8A;line-height:1.5}.av-up{text-align:center;cursor:pointer}
 .av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}.av-grid button{display:grid;justify-items:center;gap:4px;border:0;padding:0;background:none;color:#BDBDBD;cursor:pointer}
 .av-grid .uav{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid transparent}.av-grid button.on .uav{border-color:var(--cta)}.av-grid small{font-size:11px;font-weight:700}.av-grid button.on small{color:var(--cta)}.av-clear{justify-self:center}
+/* 12/6 David: 작품 종류 칩 오른쪽에 칩이 더 있다는 표시. 오른쪽 끝을 어둡게 흐리고 다음 화살표 버튼 (12/7 아바타 수정 때 빠진 것을 되살림) */
+.c2cw{position:relative}
+.c2cw .c2chips{padding-right:64px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px));mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px))}
+.c2c-nx{position:absolute;right:12px;bottom:2px;width:36px;height:34px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.c2c-nx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.c2c-nx:active{transform:scale(.92)}
 
 /* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
 .tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
@@ -2881,7 +2887,8 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .me-ros .b{flex:none;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
 
 /* 공유 카드 */
-.sh-img{display:block;width:100%;max-width:360px;margin:8px auto 10px;border-radius:12px;border:1px solid var(--line)}
+.sh-img{display:block;width:auto;max-width:min(100%,360px);max-height:calc(86vh - 270px);margin:8px auto 10px;border-radius:12px;border:1px solid var(--line)}
+/* 12/7: 작은 화면(375x667)에서 받는 곳 줄이 접힘 아래로 밀리지 않게 카드 미리보기 높이를 시트에 맞춤 */
 .sh-cap{font-size:12.5px;line-height:1.5;color:var(--mute);margin:0 0 12px}.sh-cap b{color:var(--ink)}
 .sh-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.sh-btns .b{display:flex;justify-content:center;align-items:center;min-height:44px;text-decoration:none}
 .sh-btn{margin-top:10px}

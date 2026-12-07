@@ -25,7 +25,14 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
  const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
  if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.length?M[Math.floor((Date.now()+324e5)/864e5)%M.length]:null;/* 12/6: 내 최애 배우 중 날마다 한 명씩 돌아가며(한국 날짜 기준) */
   if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
-   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
+   const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}${(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는')(nm.charCodeAt(nm.length-1))} 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
+   if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}
+  else{/* 12/6 David: 최애 배우가 없으면 카드 대신 최애 배우 정하는 법 안내. 지금 팬 많은 배우 3명을 사진으로 바로 보여 줌 */
+   const P=((typeof AC!=='undefined'&&AC.fb)||[]).slice(0,3),ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'w342'):'';
+   const h=`<section class="ac-ana-g" id="acAna"><small>오늘의 배우 분석</small><b>최애 배우를 정하면 날마다 한 명씩 분석해 드려요</b>
+    <ol><li>아래 배우나 찾은 배우 사진을 눌러 배우 페이지로 가요</li><li>이름 아래 <em>팬 되기</em>를 눌러요</li><li>다음부터 이 자리에 최애 배우가 날마다 한 명씩, 어떤 배역을 많이 했는지 나와요</li></ol>
+    ${USER?'':'<p class="aag-n">팬 되기는 로그인하면 쓸 수 있어요</p>'}
+    ${P.length?`<div class="aag-p">${P.map(x=>{const u=ph(x.name),n=dispName(x.name).replace(/\s*\(.*\)$/,'');return `<a href="#a/${encodeURIComponent(x.name)}~${+x.id}"><span style="${u?`background-image:url('${esc(u)}')`:''}"></span><b>${esc(n)}</b></a>`}).join('')}</div><p class="aag-n">지금 팬이 많은 배우예요</p>`:''}</section>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
  /* 순서 고정 */
  let at=hd;[mine,F,D,A].forEach(e=>{if(e&&e.parentElement===hub){if(at.nextElementSibling!==e)at.after(e);at=e}});

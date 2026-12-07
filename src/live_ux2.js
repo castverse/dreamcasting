@@ -318,3 +318,38 @@ document.addEventListener('click',e=>{const d=e.target.closest('#igDots i');if(!
 addEventListener('hashchange',()=>{try{const s=document.getElementById('dSheet');if(s&&!s.hidden&&s.querySelector('.acs-grid'))dSheetClose()}catch(e){}});
 /* 12/6 David: 다른 화면으로 옮기면 작품 찾기 결과 칸(#gsRes)과 검색어를 비움(배우 페이지로 가도 듄: 파트 3 결과가 남아 있던 문제) */
 addEventListener('hashchange',()=>{try{const b=document.getElementById('gsRes');if(b&&b.innerHTML){b.innerHTML='';if(typeof WS!=='undefined'){WS.r=null;WS.q='';WS.seq++}const q=document.getElementById('gq');if(q)q.value=''}}catch(e){}});
+/* 12/6 David: 작품 찾기도 배우 찾기와 같게. 입력하는 동안 본문 아래 목록을 띄우지 않고, 찾기(엔터)를 누르면 결과를 같은 화면 시트로. 누르면 바로 판이나 작품 페이지 */
+(function(){if(typeof wsRun!=='function'||typeof wsRender!=='function')return;
+ const fr=wsRun;wsRun=function(q,go){WS.go=!!go;return fr.apply(this,arguments)};
+ const fw=wsRender;wsRender=function(){const r=fw.apply(this,arguments);try{const box=document.getElementById('gsRes');if(!box)return r;const html=box.innerHTML;box.innerHTML='';
+  if(WS.go&&WS.r&&html){WS.go=false;dSheet(`"${esc(WS.q)}" 찾은 작품`,`<div class="wss">${html}</div>`);const g=document.getElementById('gq');if(g)g.blur()}}catch(e){console.error(e)}return r}})();
+document.addEventListener('click',e=>{const it=e.target.closest('#dSheet .wss .gs-it,#dSheet .wss [data-act="gsactor"]');if(!it)return;setTimeout(()=>{try{dSheetClose()}catch(x){}},0)});
+/* 12/6 David: 인스타그램 공유를 스토리 카드로. 링크를 누를 수 있는 곳은 스토리 링크 스티커뿐이라
+   휴대폰: 스토리 크기(1080x1920) 카드 + 주소 자동 복사 + 공유 목록, 유저는 링크 스티커에 붙여넣기만.
+   PC: 인스타그램 웹은 스토리 올리기가 없어 휴대폰으로 이 페이지를 여는 QR과 스토리 카드 저장 */
+const SHX={};
+(function(){if(typeof shOpen!=='function')return;const f=shOpen;shOpen=async function(kind,d){SHX.kind=kind;SHX.d=d;return f.apply(this,arguments)}})();
+function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
+ const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
+ const y=Math.min(1920-300,150+h+70);c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.75)';c.lineWidth=5;
+ const r=36,x0=170,x1=910,y0=y,y1=y+170;c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();c.stroke();c.restore();
+ c.fillStyle='#D4FF3A';c.textAlign='center';c.font=`800 44px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('링크 스티커를 여기에',540,y+75);
+ c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('누르면 드림캐스팅 광장으로 가요',540,y+128);return cv}
+function shQR(url){return new Promise(res=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();res(q.createSvgTag({cellSize:5,margin:2,scalable:true}))}catch(e){res('')}};
+ if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>res('');document.head.appendChild(s)})}
+document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [data-act="shto"][data-k="ig"]');if(!b)return;e.stopPropagation();e.preventDefault();
+ const el=document.getElementById('shSheet');let url=location.href;try{url=shText(SHX.kind,SHX.d,typeof INV_CODE!=='undefined'?INV_CODE:'').url||url}catch(x){}
+ let cp=false;try{navigator.clipboard.writeText(url).then(()=>{},()=>{});cp=true}catch(x){}
+ const mob=matchMedia('(pointer:coarse)').matches;track&&track('share_card',{m:{k:SHX.kind,via:'ig_story'}});
+ const img=new Image();img.src=el.querySelector('.sh-img').src;await img.decode().catch(()=>{});const cv=shStoryCanvas(img);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-story-${SHX.kind||'card'}.png`,{type:'image/png'});
+ const guide=(h,body)=>{el.querySelector('.sh-guide')?.remove();el.querySelector('.sh-to').insertAdjacentHTML('afterend',`<div class="sh-guide"><b>${h}</b>${body}</div>`);el.querySelector('.sh-guide').scrollIntoView({block:'nearest',behavior:'smooth'})};
+ const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+ if(mob&&navigator.canShare&&navigator.canShare({files:[f]})){
+  guide('인스타그램 스토리로 올리기',`<ol><li>공유 목록에서 <b>인스타그램</b>, 그다음 <b>스토리</b>를 골라요</li><li>위쪽 스티커 버튼에서 <b>링크</b>를 누르고 붙여넣기 하세요. 주소는 ${cp?'복사해 두었어요':'아래 "링크 복사"로 복사해 주세요'}</li><li>스티커를 카드 아래 점선 칸에 놓으면 끝이에요. 보는 사람이 누르면 광장으로 와요</li></ol>`);
+  try{await navigator.share({files:[f]})}catch(x){}return}
+ if(mob){dl();guide('인스타그램 스토리로 올리기',`<ol><li>스토리 크기 카드를 사진첩에 저장했어요</li><li>인스타그램 스토리에서 그 카드를 고르고, 스티커의 <b>링크</b>에 붙여넣기 하세요(주소는 복사해 두었어요)</li></ol>`);return}
+ const svg=await shQR(url);
+ guide('인스타그램 스토리는 휴대폰에서 올려요',`<p class="shq-t">인스타그램 웹에는 스토리 올리기가 없어요. 휴대폰 카메라로 아래 QR을 찍으면 이 페이지가 열려요. 거기서 공유, 인스타그램을 누르면 스토리 카드와 링크가 한 번에 준비돼요</p>${svg?`<div class="shq">${svg}</div>`:''}<button class="b" data-act="shstorysave">스토리 크기 카드 저장</button>`);
+ el.querySelector('[data-act="shstorysave"]').onclick=ev=>{ev.stopPropagation();dl();toast('스토리 크기 카드를 저장했어요')}},true);

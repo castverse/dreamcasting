@@ -989,3 +989,15 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}
 /* 12/6 배우 찾기 결과 시트 */
 .acs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.acs-note{margin:10px 0 0;font-size:12px;color:#8A8A8A;text-align:center}
+/* 12/6 작품 찾기 결과 시트 */
+.wss .gs-in{border:0;padding:0;margin:0;background:none}.wss .gs-x{display:none}
+/* 12/6 최애 배우가 없을 때 오늘의 배우 분석 자리 안내 */
+.ac-ana-g{margin:14px 0;padding:16px;border-radius:18px;background:#141414;border:1px solid #232323}
+.ac-ana-g small{font-size:11px;color:#8A8A8A;font-weight:700}.ac-ana-g>b{display:block;margin:4px 0 10px;font-size:17px;line-height:1.35;color:#fff;word-break:keep-all}
+.ac-ana-g ol{margin:0 0 12px;padding-left:18px;display:grid;gap:5px;font-size:13px;color:#CFCFCF;line-height:1.45}.ac-ana-g ol em{font-style:normal;font-weight:800;color:var(--cta)}
+.aag-p{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.aag-p a{position:relative;display:block;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#222;color:#fff;text-decoration:none}
+.aag-p span{position:absolute;inset:0;background:#2a2a2a center 18%/cover}.aag-p a::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.aag-p b{position:absolute;left:8px;right:8px;bottom:7px;z-index:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aag-n{margin:8px 0 0;font-size:11px;color:#8A8A8A}
+/* 12/6 인스타그램 스토리 공유 QR */
+.shq{width:180px;height:180px;margin:10px auto;padding:8px;background:#fff;border-radius:12px}.shq svg{width:100%;height:100%;display:block}
+.shq-t{margin:6px 0 0;font-size:13px;line-height:1.5;color:#CFCFCF}

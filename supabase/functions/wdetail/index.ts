@@ -44,7 +44,7 @@ async function detail(media: string, id: number) {
     await rest("tmdb_cache?on_conflict=k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify([{ k: ck, url: JSON.stringify(base), updated_at: new Date().toISOString() }]) });
   }
   // 12/6 David: 한국 작품인데 TMDB 배역 이름이 로마자(Cha Eun-kyung)면 한글 이름으로(meta와 같은 chko 캐시를 함께 씀)
-  try { if ((base.ol || (/[가-힣]/.test(String(base.original || "")) ? "ko" : "")) === "ko") await koCast(media, id, String(base.title || ""), base.cast as { ch: string; che?: string }[]); } catch (_) { /* 그대로 */ }
+  try { if ((base.ol || (/[가-힣]/.test(String(base.original || "")) ? "ko" : "")) === "ko") await koCast(media, id, String(base.title || ""), base.cast as { ch: string; che?: string }[]); else await koCast(media, id, String(base.title || ""), base.cast as { ch: string; che?: string; chk?: string }[], true); } catch (_) { /* 그대로 */ }
   // 광장 안 연결: 이 작품을 다루는 투표 주제, 출연 배우의 광장 페이지(people id)와 지금 후보로 오른 가상 캐스팅
   const cast = base.cast as { tmdb_id: number; name: string }[];
   const ids = cast.map((m) => m.tmdb_id).join(",");
@@ -67,20 +67,23 @@ async function detail(media: string, id: number) {
 }
 
 const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
-async function koCast(media: string, id: number, title: string, cast: { ch: string; che?: string }[]) {
+async function koCast(media: string, id: number, title: string, cast: { ch: string; che?: string; chk?: string }[], read = false) {
   const type = media === "tv" ? "드라마" : "영화";
   const need = cast.filter((c) => c.ch && !/[가-힣]/.test(c.ch) && /[A-Za-z]/.test(c.ch) && !/self|narrator|himself|herself|voice/i.test(c.ch));
   if (!need.length) return;
-  const key = (c: { ch: string }) => `chko:${type}:${id}:${c.ch.slice(0, 60)}`;
+  const key = (c: { ch: string }) => `${read ? "chrd" : "chko"}:${type}:${id}:${c.ch.slice(0, 60)}`;
   const hit: Record<string, string> = {};
   const r = await rest(`tmdb_cache?select=k,url&k=in.(${[...new Set(need.map(key))].map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`);
   for (const x of (r.ok ? await r.json() : []) as { k: string; url: string }[]) hit[x.k] = x.url;
   const miss = need.filter((c) => hit[key(c)] === undefined);
   if (miss.length && GEM) {
-    const prompt = `아래는 한국 ${type} 《${title}》의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
+    const head = read ? `아래는 ${type} 《${title}》의 배역 이름이야. 한국에서 흔히 쓰는 한국어 읽기(한글)를 적어 줘.
+- 사람 이름은 외래어 표기법에 맞게(예: Paul Atreides는 폴 아트레이드). 일본 이름은 성 이름 순서로.
+- 한국 개봉판, 한국어 자막에서 자리 잡은 표기가 있으면 그것. 확실하지 않으면 소리대로.` : `아래는 한국 ${type} 《${title}》의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
 - 사람 이름이면 한국어 이름으로(성 다음 이름, 예: Kim Sook-hee는 김숙희).
 - 직함이나 호칭이 붙은 이름은 작품 속 한국어 표현으로. 확실히 모르면 빈 문자열.
-- 별명, 영어 단어 그대로인 이름은 소리대로 한글로.
+- 별명, 영어 단어 그대로인 이름은 소리대로 한글로.`;
+    const prompt = `${head}
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
 ${miss.map((c, i) => `${i}. ${c.ch}`).join("\n")}`;
     try {
@@ -89,11 +92,11 @@ ${miss.map((c, i) => `${i}. ${c.ch}`).join("\n")}`;
       const o = await rr.json(); const t = o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "[]";
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
-      for (const x of a) { const c = miss[+x.i]; if (!c) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣][가-힣\s()]{0,20}$/.test(v) ? v : ""; hit[key(c)] = ok; rows.push({ k: key(c), url: ok, updated_at: new Date().toISOString() }); }
+      for (const x of a) { const c = miss[+x.i]; if (!c) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) ? v : ""; hit[key(c)] = ok; rows.push({ k: key(c), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await rest("tmdb_cache?on_conflict=k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   }
-  for (const c of need) { const v = hit[key(c)]; if (v) { c.che = c.ch; c.ch = v; } }
+  for (const c of need) { const v = hit[key(c)]; if (v) { if (read) c.chk = v; else { c.che = c.ch; c.ch = v; } } }
 }
 
 Deno.serve(async (req) => {

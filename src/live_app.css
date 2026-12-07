@@ -212,7 +212,7 @@ a.dl-ol{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor
 .onb-taste h2,.onb-go h2{font-size:24px;margin:0 0 6px}.onb-taste h3{font-size:15px;margin:18px 0 8px}
 .onb-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .onb-faces .fc{position:relative;background:none;border:0;color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0}
-.onb-faces .fc>span{width:100%;aspect-ratio:1;border-radius:50%;background:#333 center 20%/cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
+.onb-faces .fc>span{width:100%;aspect-ratio:3/4;border-radius:14px;background:#333 center 20%/cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
 .onb-faces .fc.on>span{box-shadow:0 0 0 3px var(--hot);transform:scale(.94)}
 .onb-faces .fc b{font-size:11px;font-weight:600;line-height:1.2;text-align:center;word-break:keep-all}
 .onb-faces .fc b .nmp{display:block;font-size:10px;font-weight:500;opacity:.55;margin-top:1px}

@@ -57,13 +57,16 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  const fmin=parseFloat(cs.getPropertyValue('--fmin'))||1;const s0=Math.max(W/ar,H*fmin,W/ar);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
  s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
  /* 12/6 --nocover:1(VS 반반): 칸 전체 폭을 덮느라 클로즈업 사진만 크게 확대되던 문제. 폭은 덮지 않고 두 얼굴이 같은 크기(칸 높이의 --fs)가 되게 맞춤 */
- if(cs.getPropertyValue('--nocover').trim()==='1')s=Math.min(H*2.6,Math.max(H,share*H/f[5]));
+ const nc=cs.getPropertyValue('--nocover').trim()==='1',c0=parseFloat(cs.getPropertyValue('--cov0')),c1=parseFloat(cs.getPropertyValue('--cov1')),hasC=nc&&!isNaN(c0)&&!isNaN(c1);
+ if(nc)s=Math.min(H*2.6,Math.max(H,share*H/f[5],hasC?(c1-c0)*W/ar:0));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
  let oy=ay*H-f[7]*dh;oy=dh<H?Math.min(H-dh,Math.max(H*.08,oy)):Math.min(0,Math.max(H-dh,oy));el.style.setProperty('--pfgap',Math.max(0,oy).toFixed(0)+'px');if(dh>=H){if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh)}
  let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
+ /* 12/6 VS: 한쪽을 골라 칸이 넓어져도 사진이 --cov0~--cov1(칸 폭 비율) 구간을 덮게 해서 사진 옆이 검게 갈라지지 않게 */
+ if(hasC){ox=Math.min(ox,c0*W);ox=Math.max(ox,c1*W-dw)}
  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
  if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
  else{if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}

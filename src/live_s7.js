@@ -8,7 +8,7 @@ const CK_DUEL=['role','vs','pv','hx'],CK_WORK=['nf_kr','nf_gl','yt','box'];
 const CK_F=[['all','전체',null],['plaza','광장 투표',['role','vs']],['buzz','화제성',['hx','pv','pvb']],['award','시상식',['award']],['nf','넷플릭스',['nf_kr','nf_gl','nfin']],['yt','유튜브',['yt']],['box','극장',['box']],['ev','사건',['ev']]];
 function ckType(m){return CK_DUEL.includes(m.kind)?'duel':CK_WORK.includes(m.kind)?'work':'yn'}
 function ckSz(u,s){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+|original)\//,'/t/p/'+(s||'w500')+'/'):''}
-function ckNm(n){return dispName(String(n||'')).replace(/\s*\(.*\)$/,'')}
+function ckNm(n){return dnS(String(n||''))}
 function ckPerson(m){if(m.kind==='award')return typeof m.now==='string'?m.now:null;if(m.kind==='pvb'){const x=/^(.+?),/.exec(m.q||'');return x?x[1].trim():null}return null}
 function ckPhoto(n,s){if(!n)return '';const a=AMF[n];return a&&a.p?'https://image.tmdb.org/t/p/'+(s||'w500')+a.p:ckSz(IMG['p:'+n],s)}
 function ckImg(m,k){if(ckType(m)==='duel')return ckPhoto(m[k].name);if(ckType(m)==='work')return ckSz(m[k].img);if(m.a&&m.a.img)return ckSz(m.a.img);return ckPhoto(ckPerson(m))}
@@ -253,8 +253,8 @@ async function rtLoad(pid){if(RTA.data[pid]!==undefined)return;RTA.data[pid]='x'
    if(r&&r.error==='no_key')d.wait='key';else if(r&&+r.n>0)d=await rpc('actor_types',{pid})||d;else d.wait='none'}catch(e){d.wait='key'}}
   RTA.data[pid]=d}catch(e){RTA.data[pid]={n:0,wait:'err'}}if(curView()==='actors')rtPaint()}
 function rtJ(n){const c=String(n).charCodeAt(String(n).length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는'}
-function rtHTML(a,d){const nm=esc(dispName(a.name).replace(/\s*\(.*\)$/,'')),ph=ckPhoto(a.name,'h632');
- const chips=(AC.mine||[]).length>1?`<div class="ck-chips">${AC.mine.map(x=>`<button class="${+x.id===+a.id?'on':''}" data-act="rtpick" data-id="${+x.id}">${esc(dispName(x.name).replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>`:'';
+function rtHTML(a,d){const nm=esc(dnS(a.name)),ph=ckPhoto(a.name,'h632');
+ const chips=(AC.mine||[]).length>1?`<div class="ck-chips">${AC.mine.map(x=>`<button class="${+x.id===+a.id?'on':''}" data-act="rtpick" data-id="${+x.id}">${esc(dnS(x.name))}</button>`).join('')}</div>`:'';
  const head=`<header class="rt-hd"><small>최애 배우</small><h3>${nm}${rtJ(nm)} 어떤 배역을 많이 했을까</h3>${+d.n?`<p>필모 ${+d.n}편의 배역을 16개 유형으로 나눴어요</p>`:''}</header>${chips}`;
  if(d==='x')return head+'<p class="ck-mute pad">불러오는 중</p>';
  if(!+d.n)return head+`<div class="rt-wait">${['WDMA','CLMG','WLPG','CDPA'].map(c=>rtEmb(c,56)).join('')}<b>${d.wait==='none'?'아직 나눌 수 있는 출연작 정보가 부족해요':'배역 유형 분석을 준비하고 있어요'}</b><span>${d.wait==='none'?'출연작 소개가 쌓이면 다시 나눠 볼게요':`곧 ${nm}의 필모를 16개 유형으로 나눠 보여드려요`}</span><a href="#types">배역 유형 둘러보기</a></div>`;
@@ -289,7 +289,7 @@ const RTF={f:[null,null,null,null]};
 function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632'):'',dk=r.stage==='dream'||r.stage==='rumor';
  const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
  return `<a class="rr" href="#${esc(r.tid)}" ${dk?`data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types"`:''}>${img}${r.closes_at?`<em class="rr-d">${esc(rcLeft(r.closes_at))}</em>`:''}${r.mine?'<em class="rr-m">내 표</em>':''}
- <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dispName(t.name).replace(/\s*\(.*\)$/,''))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
+ <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dnS(t.name))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
 rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},sel=RC.tag&&/^[WC][LD][MP][GA]$/.test(RC.tag)?RC.tag:null,f=RTF.f;
  const hit=c=>f.every((v,i)=>!v||c[i]===v);const codes=Object.keys(RT16);
  const axes=RTAX.map(([l,a,al,b,bl],i)=>`<div class="rt-fr"><small>${l}</small><button class="${f[i]===a?'on':''}" data-act="rtf" data-i="${i}" data-v="${a}">${al}</button><button class="${f[i]===b?'on':''}" data-act="rtf" data-i="${i}" data-v="${b}">${bl}</button></div>`).join('');

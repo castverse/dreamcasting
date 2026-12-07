@@ -18,7 +18,7 @@ function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelec
  const at=hc.querySelector('.ia-next')||hc.querySelector('.mp-tt');if(!at)return;
  at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(chS(s.r.ch))} 역, 손잡이를 밀어 비교해 봐요</small>
  <div class="cmp-box"><span class="cmp-b" style="background-image:url('${esc(im)}')"></span><span class="cmp-a" style="background-image:url('${esc(io)}')"></span><span class="cmp-line"></span><span class="cmp-h" aria-hidden="true">‹ ›</span>
- <em class="cmp-la">원작 ${esc(dispName(o).replace(/\s*\(.*\)$/,''))}</em><em class="cmp-lb">내 픽 ${esc(dispName(m).replace(/\s*\(.*\)$/,''))}${s.tot&&s.rank===1?', 광장 1위':''}</em>
+ <em class="cmp-la">원작 ${esc(dnS(o))}</em><em class="cmp-lb">내 픽 ${esc(dnS(m))}${s.tot&&s.rank===1?', 광장 1위':''}</em>
  <input type="range" min="0" max="100" value="50" aria-label="원작 배우와 내 픽 비교 손잡이"></div></section>`)}
 document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=range]');if(!r)return;r.closest('.cmp').style.setProperty('--p',r.value)});
 /* ---- 4) 이야기 맨 위: 오늘 생일, 다가오는 날, 팬아트 벽 ---- */
@@ -33,7 +33,7 @@ async function bdayMount(){const box=document.getElementById('hub');if(!box||!do
  const glob=(UX2.bd||[]).filter(x=>!today.some(d=>d.pid===x.pid));
  const names=[...today.map(d=>d.name),...glob.map(x=>x.name),...L.map(d=>d.name)];if(names.length&&typeof loadNames==='function')await loadNames(names).catch(()=>{});
  const hero=today[0]||(glob[0]?{pid:glob[0].pid,name:glob[0].name,kind:'birthday',dd:0,glob:1}:null);
- const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'h632'):'',nm=n=>esc(dispName(n).replace(/\s*\(.*\)$/,''));
+ const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'h632'):'',nm=n=>esc(dnS(n));
  const href=d=>`#a/${encodeURIComponent(d.name)}~${+d.pid}`;
  let h='';
  if(hero){const u=ph(hero.name),mem=hero.kind==='memorial';h+=`<a class="bd-hero pf-card${mem?' mem':''}" href="${href(hero)}"><span class="bd-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="bd-tx"><em>${mem?'기억하는 날':'오늘 생일'}</em><b>${nm(hero.name)}</b><small>${hero.glob?'오늘 생일인 배우예요':mem?'함께 기억해요':'내 최애의 생일이에요'}</small><i>${mem?'배우 페이지 보기 ›':'축하 응원 보내기 ›'}</i></span></a>`;
@@ -58,21 +58,21 @@ async function meUx2(d){const fd=await fdGet();const pg=document.querySelector('
  const L=((fd&&fd.days)||[]).slice(0,3);if(L.length&&typeof loadNames==='function')await loadNames(L.map(x=>x.name)).catch(()=>{});
  const on=(()=>{try{return localStorage.getItem('dc_fdnotice')!=='0'}catch(e){return true}})();
  const h=`<section class="me-lad" id="meLad"><div class="ml-hd"><b>${LADDER[i][0]}</b><small>${nxt}</small></div><div class="ml-bar">${LADDER.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="ml-lb">${LADDER.map(x=>`<span>${x[0]}</span>`).join('')}</div></section>
- <section class="me-cal"><div class="ml-hd"><b>팬 캘린더</b><small>최애 배우의 생일과 기념일</small></div>${L.length?`<div class="mc-row">${L.map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.pid}" class="mc-c"><em class="${x.kind==='birthday'||x.kind==='memorial'?'g':''}">${fdDD(x)}</em><b>${esc(dispName(x.name).replace(/\s*\(.*\)$/,''))}</b><small>${fdLab(x)}</small></a>`).join('')}</div>`:'<p class="mc-e">최애 배우의 팬이 되면 생일과 기념일이 여기 모여요</p>'}
+ <section class="me-cal"><div class="ml-hd"><b>팬 캘린더</b><small>최애 배우의 생일과 기념일</small></div>${L.length?`<div class="mc-row">${L.map(x=>`<a href="#a/${encodeURIComponent(x.name)}~${+x.pid}" class="mc-c"><em class="${x.kind==='birthday'||x.kind==='memorial'?'g':''}">${fdDD(x)}</em><b>${esc(dnS(x.name))}</b><small>${fdLab(x)}</small></a>`).join('')}</div>`:'<p class="mc-e">최애 배우의 팬이 되면 생일과 기념일이 여기 모여요</p>'}
  <label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일, 사이트를 열면 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label></section>`;
  const mi=pg.querySelector('#meId');if(mi){mi.insertAdjacentHTML('afterbegin',h);return}const top=pg.querySelector('.c2me')||pg.querySelector('h1');if(top)top.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('afterbegin',h)}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-act="fdsw"]');if(!c)return;try{localStorage.setItem('dc_fdnotice',c.checked?'1':'0')}catch(x){}track&&track('fd_notice',{m:{on:c.checked}});toast(c.checked?'기념일 알림을 켰어요':'기념일 알림을 껐어요')});
 /* 기념일 하루 전과 당일 알림(사이트 안 알림, 하루 한 번) */
 setTimeout(async()=>{try{if(!USER||localStorage.getItem('dc_fdnotice')==='0')return;const k='dc_fdn_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;
  const fd=await fdGet();const L=((fd&&fd.days)||[]).filter(d=>+d.dd<=1);if(!L.length)return;localStorage.setItem(k,'1');const d=L[0];
- toast(`${+d.dd===0?'오늘':'내일'}은 ${dispName(d.name).replace(/\s*\(.*\)$/,'')} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
+ toast(`${+d.dd===0?'오늘':'내일'}은 ${dnS(d.name)} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
 /* ---- 12/3 케미 대결: 커플끼리 위아래로 맞붙고, 한 커플의 두 사람은 나란히(둥근 사진 카드, 살짝 기울어 마주 봄) ---- */
 (function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind==='chem')chemFight(box,d)}catch(e){console.error(e)}return r}})();
 function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!fight)return;const R=d.res,h=d.hi2,[L,Rt]=vsSides();
  const cls=s=>R?(R.bad?'lose':R.pick===s.key?'win':'lose'):h?(h===s.key?'hi':'dim'):'idle';
  const pct=s=>R&&R.tot?Math.round((R.pick===s.key?R.same:R.tot-R.same)/R.tot*100):null;
  const ph=n=>{const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ch-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(dispName(n)[0]||'')}</i>`}</span>`};
- const nm=n=>esc(dispName(n).replace(/\s*\(.*\)$/,''));
+ const nm=n=>esc(dnS(n));
  const card=s=>`<button class="ch-card ${cls(s)}" data-act="c2sp" data-v="${s.key}" aria-label="${jj(nm(s.m.name),'과','와')} ${nm(s.f.name)} 커플 고르기">
   <span class="ch-pair">${ph(s.m.name)}<em class="ch-x" aria-hidden="true">♥</em>${ph(s.f.name)}</span>
   <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}</span>
@@ -120,11 +120,11 @@ document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&
    d.res={pick:k,pa:pa+pb?Math.round(pa/(pa+pb)*100):(k==='a'?100:0),top:os[0]||null};VSAD_DONE.push(d.tg);VSAD_DONE=VSAD_DONE.slice(-200);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}catch(x){}
    if(typeof CF!=='undefined'&&CF.b)CF.b[d.tg]=bd;track&&track('cf_vote',{m:{tg:d.tg,cat:o.id,via:'vs'}})}
   STREAK++;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}renderDuel()}catch(x){toast(errMsg(x))}finally{d.busy=false}});
-/* 결과를 본 뒤 3.5초면 다음 판으로(배역 대결과 같은 방식). 결과 화면을 누르면 멈춤 */
+/* 결과를 본 뒤 3.5초면 다음 판으로(배역 대결과 같은 방식). 결과 화면이나 공유 버튼을 누르면 멈추고, 공유 시트가 열려 있으면 넘기지 않음(12/7) */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind&&d.res&&!d.res.bad&&!d.stay){
-  if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
+  if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden&&!document.querySelector('#shSheet.on')){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
   const g=document.querySelector('#duel [data-act="vsNext"]');if(g&&!g.querySelector('.sp-bar')){g.classList.add('sp-auto');g.insertAdjacentHTML('afterbegin','<i class="sp-bar"></i>');const bar=g.querySelector('.sp-bar');bar.style.animationDelay=-(performance.now()-d._at)+'ms'}}}catch(e){}return r}})();
-document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel,#shSheet,[data-act="vsshare"]')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
 /* ===== 12/5 나 탭 "내 캐스팅 성향": 내 표로 성향을 글로 풀어 주고, 아직 안 고른 판 중 나에게 맞는 판을 이유와 함께 추천(my_taste 176) ===== */
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(d&&d.me)tasteMount()}catch(e){console.error(e)}}})();
 const TCAT=id=>((typeof CATS!=='undefined'&&CATS.find(c=>c.id===id))||{}).name||'';
@@ -139,13 +139,13 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  /* 성향 이름: 민심 일치와 탐험 정도 두 축 */
  const type=top1P>=60?(explore>=80?['민심 사냥꾼','광장이 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','광장 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
  const lines=[];
- if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <a class="tst-a" href="#a/${encodeURIComponent(fav[0].name)}"><b>${esc(dispName(fav[0].name).replace(/\s*\(.*\)$/,''))}</b></a>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
+ if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <a class="tst-a" href="#a/${encodeURIComponent(fav[0].name)}"><b>${esc(dnS(fav[0].name))}</b></a>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
  lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 광장 1위와 같아요.`);
  if(gen.length)lines.push(`<b>${esc(gen.slice(0,2).join(', '))}</b> 작품에 표가 가장 많아요.`);
  if(cats.length&&TCAT(cats[0].cat)){const c=TCAT(cats[0].cat),cc=c.charCodeAt(c.length-1),jg=cc>=0xac00&&cc<=0xd7a3&&(cc-0xac00)%28?'을':'를';lines.push(`판 종류로는 <b>${esc(c)}</b>${jg} 제일 즐겨요.`)}
  lines.push(subP>=45?`서브 배역에도 표의 <b>${subP}%</b>를 줘요. 서브병이 살짝 있는 편.`:`표의 <b>${100-subP}%</b>가 주연에 몰려요. 주인공에 진심인 편.`);
  if(origP!=null&&+T.orig_n>=3)lines.push(origP>=30?`원작 배우를 다시 고른 비율이 ${origP}%, 원작 존중파예요.`:`원작 배우 대신 새 얼굴을 고른 게 ${100-origP}%, 재해석을 즐겨요.`);
- const often=nm=>fav.some(f=>f.name===nm&&+f.n>=2);const why=x=>x.favs?`내가 ${String(x.favs).split(', ').some(often)?'자주 ':''}고른 ${esc(String(x.favs).split(', ').slice(0,2).map(s=>dispName(s).replace(/\s*\(.*\)$/,'')).join(', '))} 후보가 있어요`:x.gn>0?`내가 좋아하는 ${esc(gen.slice(0,2).join(', ')||'장르')} 작품이에요`:x.samecat?`즐겨 하는 ${esc(TCAT(x.cat)||'판')}이에요`:'아직 안 해 본 새 판이에요';
+ const often=nm=>fav.some(f=>f.name===nm&&+f.n>=2);const why=x=>x.favs?`내가 ${String(x.favs).split(', ').some(often)?'자주 ':''}고른 ${esc(String(x.favs).split(', ').slice(0,2).map(s=>dnS(s)).join(', '))} 후보가 있어요`:x.gn>0?`내가 좋아하는 ${esc(gen.slice(0,2).join(', ')||'장르')} 작품이에요`:x.samecat?`즐겨 하는 ${esc(TCAT(x.cat)||'판')}이에요`:'아직 안 해 본 새 판이에요';
  const nx=(T.next||[]).map(x=>`<a class="mt-nx" href="#${esc(x.tid)}"><span class="mt-po"${x.poster?` style="background-image:url('${esc(String(x.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}')"`:''}>${x.poster?'':esc(x.title.slice(0,6))}</span><b>${esc(x.title)}</b><small>${why(x)}</small></a>`).join('');
  box.innerHTML=`<div class="mt-hd"><small>내 캐스팅 성향</small><b>${type[0]}</b><span>${type[1]}</span></div>
  <div class="mt-st"><div><b>${top1P}%</b><small>광장 1위와 일치</small></div><div><b>${explore}%</b><small>매번 다른 배우</small></div><div><b>${subP}%</b><small>서브 배역 표</small></div></div>

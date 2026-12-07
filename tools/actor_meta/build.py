@@ -1,3 +1,4 @@
+from zhko import zhko
 import json,re
 O=json.load(open('orig.json'));O.update({"스와베 준이치":"諏訪部順一","하마베 미나미":"浜辺美波"});C=json.load(open('dec.json'));T=json.load(open('tm.json'));D=T['D'];S=T['S'];S2=T['S2']
 D['1556940']={"id":1556940,"name":"Goo Seung-hyun","aka":["구승현","Goo Seung-Hyeon","Gu Seung-hyeon","具承贤"],"pob":"South Korea","dep":"Acting","pop":0.69,"p":""}
@@ -48,7 +49,7 @@ for x in C:
     if lg=='ko': nat=ko or base; disp=f'{nat} ({en})' if en and en.lower()!=nat.lower() else nat
     elif lg=='zh':
         nat=O.get(x['name']) or (base if HAN(base) else next((a for a in aka if HAN(a) and 2<=len(a)<=4),''))
-        disp=f'{nat} ({en})' if nat and en else (nat or en or base)
+        disp=f'{nat} ({zhko(nat)})' if nat and HAN(nat) else (f'{nat} ({en})' if nat and en else (nat or en or base))  # 12/7: 괄호에 중국어 발음 한글
     elif lg in('ja','th','in'):
         pat={'ja':'[぀-ヿ一-鿿]','th':'[฀-๿]','in':'[ऀ-෿]'}[lg]
         nat=O.get(x['name']) or base if re.search(pat,base) or O.get(x['name']) else next((a for a in aka if re.search(pat,a)),'')

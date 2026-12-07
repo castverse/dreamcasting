@@ -27,7 +27,7 @@ function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc
 function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 불러오는 중이에요</p>';return}r.cands=r.cands||[];const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
  if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=Math.max(0,cs.findIndex(c=>c.id===picked))}
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
- const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dispName(c.name).replace(/\s*\(.*\)$/,''),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
+ const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dnS(c.name),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
 <div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${t.season>1?`, 시즌 ${t.season}`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
 <div class="hc-arc${HC.voted?' picked':''}" id="hcArc">${cards}${HC.voted?'<div class="cast">CAST!</div>':''}</div>
@@ -93,7 +93,7 @@ function hcType(S0,links){if(S0.length<2)return null;/* 성향 평가는 2개 �
  return Object.assign(t,{badges,m1,k})}
 // 나이 비교: 원작 배우의 작품 공개 당시 나이 대 내 배우의 지금 나이. 양수면 내 배우가 더 어림. 공개 연도를 모르면 비교하지 않음
 function ageGap(){return null}
-function hcLinkLines(S,links){const out=[];for(const s of S){const x=links.find(y=>y.cid===s.mine.id);if(!x||!s.r.orig)continue;const nm=dispName(s.mine.name).replace(/\s*\(.*\)$/,''),on=String(s.r.orig);
+function hcLinkLines(S,links){const out=[];for(const s of S){const x=links.find(y=>y.cid===s.mine.id);if(!x||!s.r.orig)continue;const nm=dnS(s.mine.name),on=String(s.r.orig);
  const af=(x.aff||[])[0];if(af){out.push(`${esc(jj(nm,'과','와'))} 원작 ${esc(on)}, 같은 ${af.k==='group'?'그룹':'소속'} ${esc(af.n)} 출신`);continue}
  const ws=x.works||[];if(ws.length){const w=ws[0],same=w.t===curTopic()?.title;out.push(same?`${esc(nm)}, 원작 《${esc(w.t)}》에 ${esc(jj(on,'과','와'))} 함께 출연했어요`:`${esc(jj(nm,'과','와'))} 원작 ${esc(on)}, 《${esc(w.t)}》${w.y?`(${w.y})`:''}에서 함께 출연`)}
  else{const g=ageGap(x);if(g!=null){const a=new Date().getFullYear()-x.cb,oa=x.oy-x.ob;out.push(Math.abs(g)<=1?`${esc(nm)}, 지금 ${a}살로 원작 당시 ${esc(on)}(${oa}살)와 비슷해요`:`${esc(nm)}, 지금 ${a}살로 원작 당시 ${esc(on)}(${oa}살)보다 ${Math.abs(g)}살 ${g>0?'어려요':'많아요'}`)}}}
@@ -106,13 +106,13 @@ async function renderDoneC(box,t){track('result_view',{t:t.id});
  const S=t.roles.map(hcRoleStat).filter(Boolean),ver=verLabel(t.cat)||'';
  if(!(t.id in HCL)){HCL[t.id]=null;rpc('cast_links',{tid:t.id}).then(x=>{HCL[t.id]=x||[];const c=curTopic();if(c&&c.id===t.id&&DR>=c.roles.length)renderDeck()}).catch(()=>{HCL[t.id]=[]})}
  const links=HCL[t.id]||[],ty=hcType(S,links),ll=hcLinkLines(S,links);
- const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" data-i="${i}" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"><i class="mp-nm">${esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))}<small>${esc(chS(s.r.ch))} 역</small></i></span>`}).join('');
+ const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" data-i="${i}" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"><i class="mp-nm">${esc(dnS(s.mine.name))}<small>${esc(chS(s.r.ch))} 역</small></i></span>`}).join('');
  box.innerHTML=`<div class="hc hcd">${todoRow()}
 <div class="mp2${t.oart&&t.oart.w>t.oart.h?' wide':''}"><div class="mp-o"${oartBg(t)}><span class="lb">원작</span></div><div class="mp-m"><div class="mp-row" style="--n:${Math.max(1,S.length)}">${strips||'<span class="mp-empty">아직 고른 배역이 없어요</span>'}</div><span class="lb on">내 캐스팅</span></div></div>
-<div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))).join(', ')}</span></div>
+<div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dnS(s.mine.name))).join(', ')}</span></div>
 ${ty?`<div class="mp-type"><span class="tg">${esc(ty.tag)}</span><p>${esc(ty.say)}</p>${ty.badges.length?`<div class="bd">${ty.badges.map(b=>`<i>${esc(b)}</i>`).join('')}</div>`:''}</div>`:''}
 <div class="mp-roles">${t.roles.map(r=>{const s=S.find(x=>x.r===r);if(!s)return `<div class="mr skip"><span class="ch">${esc(chS(r.ch))}</span><span class="pk">건너뜀</span></div>`;
- const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dispName(s.top.name).replace(/\s*\(.*\)$/,''))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
+ const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dnS(s.top.name))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
 ${ll.length?`<div class="mp-links"><b>원작과의 연결고리</b>${ll.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
 <div class="mp-n">${S.some(s=>s.tot)?`배역별 총 ${S.map(s=>s.tot).join(', ')}표 기준`:''}</div>
 ${S.length&&S.length===t.roles.length?`<div class="fa-cta"><b>내 캐스팅으로 포스터를 만들었다면</b><p>직접 만든 팬 포스터를 올리고 공감을 나눠 보세요.</p><div class="fa-cta-b"><button class="hb main" data-act="fa-up" data-tid="${esc(t.id)}">팬 포스터 올리기</button><button class="hb" data-act="fa-see" data-tid="${esc(t.id)}">다른 팬 포스터 보기</button></div></div>`:''}<div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>결과와 토론방</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}
@@ -128,7 +128,7 @@ function hcRelLocal(t,S){const out=[],used=new Set([t.id]),pd=pend();
  const open=(d,r)=>!r.mine&&!pd.some(p=>p.rid===r.id);
  for(const s of S){if(out.length>=2)break;if(s.mine.keep)continue;const nm=s.mine.name;
   for(let i=0;i<DECK.length&&out.length<2;i++){const d=DECK[i];if(used.has(d.id))continue;const r=(d.roles||[]).find(r=>open(d,r)&&(r.cands||[]).some(c=>c.name===nm));
-   if(r){used.add(d.id);out.push(hcRelItem(i,d,`내 픽 <em>${esc(dispName(nm).replace(/\s*\(.*\)$/,''))}</em>, 여기서도 후보예요`,r.ch))}}}
+   if(r){used.add(d.id);out.push(hcRelItem(i,d,`내 픽 <em>${esc(dnS(nm))}</em>, 여기서도 후보예요`,r.ch))}}}
  const i2=DECK.findIndex(d=>!used.has(d.id)&&new Date(d.closes_at)-Date.now()<864e5&&new Date(d.closes_at)>Date.now()&&(d.roles||[]).every(r=>open(d,r)));
  if(i2>=0&&out.length<3){used.add(DECK[i2].id);out.push(hcRelItem(i2,DECK[i2],'오늘 마감, 아직 한 표도 안 던졌어요',DECK[i2].roles[0].ch))}
  HC.relUsed=used;return out.length?HC_RELHD+out.join(''):''}
@@ -216,7 +216,7 @@ async function psgResolve(inp){if(!inp)return null;if(inp.dataset.pid&&inp.datas
 
 /* 이어서 고르기(11/25): 내 픽 배우가 원작에서 연기한 배역, 함께 출연한 배우의 배역을 서버에서 찾아 맨 위에 */
 async function hcRelRoles(t){if(!USER)return;const L=await rpc('rel_roles',{tid:t.id,lim:4}).catch(()=>null);const box=$('#hcRel');if(!L||!L.length||!box)return;
- const used=HC.relUsed||new Set(),cl=n=>dispName(n||'').replace(/\s*\(.*\)$/,'');let add=[];
+ const used=HC.relUsed||new Set(),cl=n=>dnS(n||'');let add=[];
  for(const x of L){if(used.has(x.topic_id))continue;used.add(x.topic_id);const di=DECK.findIndex(d=>d.id===x.topic_id),p=cl(x.pick),o=cl(x.orig);
   const why=x.kind==='own'?`내 픽 <em>${esc(p)}</em>, 원작에서 직접 연기한 배역이에요`:`내 픽 <em>${esc(p)}</em>${jj(p,'과','와').slice(p.length)} ${x.via?`《${esc(x.via)}》에 `:''}함께 나온 ${esc(o)}의 배역`;
   if(di>=0)add.push(hcRelItem(di,DECK[di],why,x.ch));else{const tt=(typeof TOPICS!=='undefined'?TOPICS:[]).find(q=>q.id===x.topic_id),pu=tt&&typeof shPoster==='function'?shPoster(tt):'';add.push(`<a class="rl" href="#${esc(x.topic_id)}"><span class="ph"${pu?` style="background-image:url('${esc(pu)}')"`:''}></span><span class="tx"><b>《${esc(x.title)}》 ${esc(chS(x.ch))} 역</b><small>${why}</small></span><i>›</i></a>`)}if(add.length>=2)break}

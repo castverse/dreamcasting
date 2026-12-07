@@ -64,7 +64,7 @@ function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name?r
  return `<article class="rc-c"><a class="rc-p" href="#${esc(r.tid)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((r.title||'?')[0])}</span></a>
  <div class="rc-b"><a class="rc-t" href="#${esc(r.tid)}"><small>${esc(r.title)}</small><b>${esc(nm)} 역</b></a>${r.descr?`<p>${esc(r.descr)}</p>`:''}
  ${(r.tags||[]).length?`<div class="rc-tg">${r.tags.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}" class="${RC.tag===g.id?'on':''}">${esc(g.l)}</button>`).join('')}</div>`:''}
- <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dispName(top.name).replace(/\s*\(.*\)$/,''))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>첫 표를 기다려요</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
+ <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>첫 표를 기다려요</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
  ${dk?`<button class="b sm buy" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types">${r.mine?'내 표 보기':'이 배역으로 한판'}</button>`:`<a class="b sm" href="#${esc(r.tid)}">싱크로율 매기기</a>`}</div>
  <small class="rc-d">${r.closes_at?rcLeft(r.closes_at):''}${dk?`${r.closes_at?', ':''}후보 ${fmt(r.cands||0)}명`:''}</small></div></article>`}
 function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,cur=RC.data[RC.tag||'']||null,cnt=(all&&all.counts)||{};

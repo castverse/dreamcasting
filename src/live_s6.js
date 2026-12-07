@@ -1,6 +1,6 @@
 /* ===== 4단계: 제안판, 주간 광장 리포트, 배우 변신 지수 / 3단계 마무리: 토론 입장, 촉 순위 팔로우, 리그 배지 ===== */
 const s6Err=x=>(typeof errMsg==='function'?errMsg(x):(x&&x.message)||'잠시 뒤 다시 해 주세요');
-const s6Nm=n=>esc(dispName(n||'').replace(/\s*\(.*\)$/,''));
+const s6Nm=n=>esc(dnS(n||''));
 
 /* ---------- 제안판(#props): 보고 싶은 작품을 제안하고 공감을 모음. 공감이 많은 제안부터 판으로 열어요 ---------- */
 let PROPS=null,PROPS_SRT='hot',PROPS_AT=0;
@@ -101,7 +101,7 @@ function stPickSync(){const tg=$('#tfTag'),row=tg&&tg.closest('.tf-row');if(!row
  if(v[0]!=='r'){if(sel)sel.remove();return}const rid=+v.slice(1),cs=D.cands[rid]||[];if(!cs.length){if(sel)sel.remove();return}
  const h=`<select id="tfPick" aria-label="지지 후보"><option value="">입장 없이</option>${cs.map(c=>`<option value="${+c.candidate_id}">${s6Nm(c.name)} 지지</option>`).join('')}</select>`;
  if(sel&&sel.dataset.rid===String(rid))return;if(sel)sel.remove();tg.insertAdjacentHTML('afterend',h);sel=$('#tfPick');sel.dataset.rid=rid;
- loadNames(cs.map(c=>c.name)).then(()=>{if(!sel.isConnected)return;[...sel.options].forEach(o=>{const c=cs.find(x=>+x.candidate_id===+o.value);if(c)o.textContent=`${dispName(c.name).replace(/\s*\(.*\)$/,'')} 지지`})}).catch(()=>{})}
+ loadNames(cs.map(c=>c.name)).then(()=>{if(!sel.isConnected)return;[...sel.options].forEach(o=>{const c=cs.find(x=>+x.candidate_id===+o.value);if(c)o.textContent=`${dnS(c.name)} 지지`})}).catch(()=>{})}
 (function(){const f=renderTFeed;renderTFeed=function(){f.apply(this,arguments);try{if(TTAB!=='talk')return;const box=$('#tFeed');if(!box)return;
  if(TF.f[0]==='r'){const ch=box.querySelector('.tf-chips');if(ch)ch.insertAdjacentHTML('afterend',stBar(+TF.f.slice(1)))}stPickSync()}catch(e){console.error(e)}}})();
 document.addEventListener('change',e=>{if(e.target.id==='tfTag')stPickSync()});
@@ -128,7 +128,7 @@ const FLH_K={win:['우승','win'],top:['상위 10%','top'],finish:['완주','fin
 
 /* ---------- 촉 공유: 예측 카드(질문, 양쪽 확률, 내 선택)와 그 예측으로 바로 가는 링크 #pm/ID ---------- */
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^pm\/(\d+)$/.exec(h||'');if(m){PM.want=+m[1];PM.list=null;PM.done=null;PM.side=null;track('pm_link_open',{m:{id:+m[1]}});return f('pm')}return f(h)}})();
-function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,nm=k=>m.kind==='role'||m.kind==='pv'||m.kind==='vs'?dispName(m[k].name).replace(/\s*\(.*\)$/,''):String(m[k].name);
+function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,nm=k=>m.kind==='role'||m.kind==='pv'||m.kind==='vs'?dnS(m[k].name):String(m[k].name);
  const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}`:String(m.q||'');
  const d=m.closes_at?new Date(m.closes_at):null;
  return {id:+m.id,tag:K.tag,q,a:nm('a'),b:nm('b'),pa:tot?Math.round(sa/tot*100):50,n:+m.n||0,my:m.my?nm(m.my):(PM.done===m&&PM.side?nm(PM.side):null),close:d?`${d.getMonth()+1}월 ${d.getDate()}일`:''}}
@@ -229,7 +229,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="yrgo"
  if(a==='yrshare'){if(!YRC.d)return;if(!YRC.d.me){needLogin();return}shOpen('recap',yrShareData());track('recap_share')}});
 /* 광장: 12월 1일부터 1월 15일까지 결산 배너 */
 function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub');if(!box)return;const o=$('#hbYr');if(o){if(box.firstElementChild!==o)box.prepend(o);return}const y=yrYear();
- const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 광장에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dispName(f.name).replace(/\s*\(.*\)$/,''))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
+ const ins=[];try{const n=(TOPICS||[]).filter(t=>String(t.opens_at||t.created_at||'').slice(0,4)===String(y)).length;if(n)ins.push(`올해 광장에 열린 판 <b>${n}개</b>`);const f=(HUB.fb||[])[0];if(f)ins.push(`팬이 가장 많이 모인 배우 <b>${esc(dnS(f.name))}</b>`);const l=(LEAD||[])[0];if(l)ins.push(`안목 1위 <b>${esc(l.nickname)}</b>`)}catch(e){}
  box.insertAdjacentHTML('afterbegin',`<a class="hb-yr" id="hbYr" href="#recap/${y}"><b class="num">${y}</b><span><b>드림캐스팅 연말 결산</b><small>올해의 배우와 나의 안목을 확인해 보세요</small></span>${ins.length?`<ul class="yr-ins">${ins.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<i aria-hidden="true">›</i></a>`)}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);hubRcPaint();[300,1200,3000].forEach(t=>setTimeout(hubRcPaint,t))}})();
 (function(){const f=rpRender;rpRender=async function(n){const r=await f.apply(this,arguments);try{if(!yrSeason())return r;const box=$('#rpView');const nav=box&&box.querySelector('.rp-nav');if(nav&&!nav.querySelector('.yr-lk'))nav.insertAdjacentHTML('afterbegin',`<a class="hb-line yr-lk" href="#recap/${yrYear()}">${yrYear()} 연말 결산</a>`)}catch(e){}return r}})();

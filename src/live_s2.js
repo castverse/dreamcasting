@@ -37,7 +37,7 @@ async function snPast(n){if(SEASON_PAST[n])return SEASON_PAST[n];const [topics,m
  const s={no:n,phase:'result',topics:topics||[],me:me||{},board:board||[]};SEASON_PAST[n]=s;return s}
 /* 12/1 배역 카드를 큰 인물 카드로(투표 카드처럼): 사진 3:4, 아래쪽 그라데이션 위에 배역과 내 픽 */
 function snRole(r,shown,open){const nm=chS(r.ch||''),mine=r.mine,win=r.win,hit=shown&&mine&&win&&mine.cid===win.cid;
- const nmOf=n=>esc(dispName(n).replace(/\s*\(.*\)$/,'')),ph=n=>{const u=IMG['p:'+n];return u?(typeof hiRes==='function'?hiRes(u):u):''};
+ const nmOf=n=>esc(dnS(n)),ph=n=>{const u=IMG['p:'+n];return u?(typeof hiRes==='function'?hiRes(u):u):''};
  const u=mine?ph(mine.name):'',badge=shown?(win?(hit?'<em class="sn-bd hit">적중</em>':mine?'<em class="sn-bd miss">빗나감</em>':''):''):'<em class="sn-bd">금요일 발표</em>';
  return `<li class="sn-r sn-card${hit?' hit':shown&&mine?' miss':''}${mine?'':' empty'}">
  <div class="sn-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<span class="sn-in">${mine?esc((dispName(mine.name)||'?')[0]):'?'}</span>`}
@@ -76,7 +76,7 @@ function meMgrHTML(x){if(!x)return '<p class="hb-e">불러오는 중</p>';const 
  const tot=as.reduce((a,b)=>a+(+b.races||0),0),lead=as.reduce((a,b)=>a+(+b.leading||0),0);
  return `<section class="me-c"><header><h3>최애 배우 로스터</h3><small>팬이 된 배우가 지금 어느 판에 올라 있는지 모아 봐요</small></header>
  ${as.length?`<div class="me-sum"><div><b>${as.length}</b><span>최애 배우</span></div><div><b>${tot}</b><span>후보로 오른 배역</span></div><div><b>${lead}</b><span>지금 1위</span></div></div>
- <ul class="me-ros">${as.map(a=>{const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),b=a.best;return `<li><a class="nm" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span><b>${esc(nm)}</b><small>${a.rank?`화력 ${+a.rank}위`:'화력 순위 밖'}, 후보 ${+a.races}곳${+a.leading?`, 1위 ${+a.leading}곳`:''}</small></span></a>
+ <ul class="me-ros">${as.map(a=>{const nm=dnS(a.name),b=a.best;return `<li><a class="nm" href="#a/${encodeURIComponent(a.name)}~${+a.pid}">${vsFace(a.name)}<span><b>${esc(nm)}</b><small>${a.rank?`화력 ${+a.rank}위`:'화력 순위 밖'}, 후보 ${+a.races}곳${+a.leading?`, 1위 ${+a.leading}곳`:''}</small></span></a>
   ${b?`<button class="b sm" data-act="s1go" data-tid="${esc(b.tid)}" data-rid="${+b.rid}" data-from="roster">《${esc(b.title)}》 ${esc(chS(b.ch||''))} 역</button>`:'<small class="me-e">지금 후보로 오른 판이 없어요</small>'}</li>`}).join('')}</ul>`
  :`<p class="me-e">아직 팬인 배우가 없어요. 배우 페이지에서 팬 되기를 눌러 보세요</p><a class="b" href="#actors">배우 둘러보기</a>`}</section>`}
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(!d||!d.me)return;const pg=document.querySelector('.pg.user');if(!pg||pg.querySelector('#meId'))return;
@@ -103,7 +103,7 @@ async function shInvite(){if(INV_CODE!==null)return INV_CODE;try{const d=await r
 const SH_W=1080,SH_H=1350,SH_F="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
 function shWrap(c,t,x,y,w,lh,max){const ws=String(t).split(/(\s+)/);let line='',n=0;for(const w0 of ws){const tt=line+w0;if(c.measureText(tt).width>w&&line.trim()){c.fillText(line.trim(),x,y);y+=lh;n++;line=w0.trimStart();if(max&&n>=max)return y}else line=tt}if(line.trim()){c.fillText(line.trim(),x,y);y+=lh}return y}
 function shFit(c,t,w,size,weight){let s=size;c.font=`${weight||800} ${s}px ${SH_F}`;while(c.measureText(t).width>w&&s>28){s-=4;c.font=`${weight||800} ${s}px ${SH_F}`}return s}
-const shNm=n=>dispName(n||'').replace(/\s*\(.*\)$/,'');
+const shNm=n=>dnS(n||'');
 function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');
  c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);
  c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('DREAMCASTING 광장',72,110);

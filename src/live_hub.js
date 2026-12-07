@@ -41,10 +41,10 @@ function hubRender(){const box=$('#hub');if(!box||curView()!=='hub')return;
  const works=hubSec('hb-works','새로 열린 캐스팅','VS 한판에서 배역마다 한 표씩','#cast','투표하러 가기',
   `<div class="hb-posters">${fresh.map(t=>{const u=hubPoster(t)||(typeof c2GenPoster==='function'?c2GenPoster(t):'');return `<a href="#${esc(t.id)}" class="hb-pt pf-card"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||t.info||'')}</small></a>`}).join('')||'<p class="hb-e">곧 새 판이 열려요</p>'}</div>${soon?`<a class="hb-line" href="#${esc(soon.id)}"><em>${days(soon.closes_at)}</em>《${esc(soon.title)}》 투표가 곧 닫혀요</a>`:''}`);
  const v=HUB.vs,vs=hubSec('hb-vs','VS 한판','둘 중 한 명, 내 취향대로','#vs','대결하러 가기',v?`<a class="hb-duel" href="#vs" data-act="hubvs"><span>${vsFace(v.a.name)}<b>${dispHTML(v.a.name)}</b></span><i>VS</i><span>${vsFace(v.b.name)}<b>${dispHTML(v.b.name)}</b></span><small>${esc(v.title||'')}${v.ch?` ${esc(chS(v.ch))} 역`:''}</small></a>`:`<p class="hb-e">${HUB.at?'지금 열린 대결이 없어요':'대결을 불러오는 중'}</p>`);
- const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${dispName(m.a.name).replace(/\s*\(.*\)$/,'')} 대 ${dispName(m.b.name).replace(/\s*\(.*\)$/,'')}`:m.q;
+ const pmRow=m=>{const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb,pa=t?Math.round(sa/t*100):50,q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${dnS(m.a.name)} 대 ${dnS(m.b.name)}`:m.q;
   return `<a class="hb-pm" href="#pm" data-act="hubpm" data-id="${+m.id}"><span class="q">${esc(q)}</span><span class="bar"><i style="width:${pa}%"></i></span><span class="meta"><b>${pa}% 대 ${100-pa}%</b><small>${m.n?`${m.n}명 예측`:'첫 예측을 남겨 보세요'}, ${pmLeft(m.closes_at)}</small></span></a>`};
  const pm=hubSec('hb-pm-s','촉','맞히면 포인트, 지금 열린 예측','#pm','예측하러 가기',(HUB.pm||[]).slice(0,3).map(pmRow).join('')||`<p class="hb-e">${HUB.at?'열린 촉이 없어요':'촉을 불러오는 중'}</p>`);
- const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dispName(r.name).replace(/\s*\(.*\)$/,''))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
+ const ac=hubSec('hb-ac','배우 화력','팬이 많이 모인 배우','#actors','배우 더 보기',`<div class="hb-faces">${(HUB.fb||[]).map((r,i)=>`<a href="#a/${encodeURIComponent(r.name)}~${+r.id}"><span class="rkn">${i+1}</span>${vsFace(r.name)}<b>${esc(dnS(r.name))}</b><small>팬 ${fmt(r.fans)}</small></a>`).join('')||'<p class="hb-e">배우를 불러오는 중</p>'}</div>`);
  const rk=hubSec('hb-rk','랭킹','일주일 순위 레이스','#rank','랭킹 전체',`<nav class="hb-rkt">${RK_SUBS.filter(x=>x[0]!=='news'&&x[0]!=='perks').map(([k,l])=>`<a href="#rank" data-act="hubrk" data-k="${k}"${k==='fire'?' class="on"':''}>${l}</a>`).join('')}</nav><div id="hbRace" class="hb-race">${raceHTML()}</div>`);
  box.innerHTML=hero+works+vs+pm+ac+rk;hubTick();
  hubLoad().then(ch=>{if(ch&&curView()==='hub')hubRender()})}
@@ -61,7 +61,7 @@ async function acLoad(){if(AC.fb||AC.busy)return;AC.busy=true;
   await Promise.all([acLoop([...AC.fb,...AC.mine]),loadNames([...AC.fb,...AC.mine].map(x=>x.name)).catch(()=>{})])}catch(e){AC.fb=AC.fb||[]}
  AC.busy=false;if(curView()==='actors')acRender()}
 function acHref(r){return `#a/${encodeURIComponent(r.name)}${r.id?'~'+(+r.id):''}`}
-function acCard(r,i){const nm=dispName(r.name).replace(/\s*\(.*\)$/,''),L=AC.loop[r.id],h=acHref(r);
+function acCard(r,i){const nm=dnS(r.name),L=AC.loop[r.id],h=acHref(r);
  return `<div class="ac-c"><a class="ac-p" href="${h}">${i!=null?`<span class="rkn">${i+1}</span>`:''}${vsFace(r.name)}<b>${esc(nm)}</b>${r.fans!=null?`<small>팬 ${fmt(r.fans)}</small>`:''}</a>${L?`<span class="ac-l"><a href="${h}" data-act="acjump" data-to="races" class="${L.vote?'':'z'}">투표 <b>${L.vote}</b></a><a href="${h}" data-act="acjump" data-to="dream" class="${L.rec?'':'z'}">추천 <b>${L.rec}</b></a></span>`:''}</div>`}
 function acRender(){const box=$('#acHub');if(!box)return;
  box.innerHTML=`<div class="ac-hd"><h2>배우</h2><p><b>투표</b>는 후보로 올라 있는 배역, <b>추천</b>은 새로 올려 볼 만한 배역이에요</p></div>
@@ -77,7 +77,7 @@ let AC_JUMP=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acjump"]');if(!b)return;AC_JUMP=b.dataset.to;track&&track('actor_jump',{m:{to:AC_JUMP}})});
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);if(AC_JUMP){const to=AC_JUMP;AC_JUMP=null;setTimeout(()=>{const el=to==='dream'?$('#dream'):(document.querySelector('#page .races')||{}).parentElement;if(el)el.scrollIntoView({behavior:'smooth',block:'start'});else if(to==='dream')toast('지금 새로 추천할 수 있는 배역이 없어요')},120)}return r}})();
 /* 카드 투표: 지금 보고 있는 후보의 팬 페이지로 가는 길 */
-(function(){const f=hcHint;hcHint=function(r,cs){const b=f(r,cs),c=cs&&cs[HC.sel];const l=c&&!c.keep&&c.name?`<a class="hc-fan" href="#a/${encodeURIComponent(c.name)}${c.person_id?'~'+(+c.person_id):''}">${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))} 배우 페이지 보기</a>`:'';return b?`${b}<br>${l}`:l}})();
+(function(){const f=hcHint;hcHint=function(r,cs){const b=f(r,cs),c=cs&&cs[HC.sel];const l=c&&!c.keep&&c.name?`<a class="hc-fan" href="#a/${encodeURIComponent(c.name)}${c.person_id?'~'+(+c.person_id):''}">${esc(dnS(c.name))} 배우 페이지 보기</a>`:'';return b?`${b}<br>${l}`:l}})();
 /* 작품 정보 시트: 판이 열려 있으면 바로 가기, 없으면 "판 열어 주세요" 요청 */
 (function(){const f=renderWorkSheet;renderWorkSheet=function(){const r=f.apply(this,arguments);const d=WK,box=$('#wkBox');if(!d||!box)return r;
  const key=(d.media==='movie'?'movie':'tv')+':'+d.id,t=(d.topics&&d.topics[0])||TOPICS.find(x=>x.work&&+x.work.tmdb_id===+d.id&&(x.work.kind==='영화')===(d.media==='movie')&&!x.closed_at&&(!x.opens_at||new Date(x.opens_at)<=Date.now()));
@@ -153,12 +153,12 @@ function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Da
  const top=rows.slice().sort((a,b)=>b.up-a.up)[0],hot=top&&top.up>0?top.pid:null;const grey=['#9a9a9a','#7a7a7a','#5e5e5e','#474747','#3a3a3a'];
  const lines=rows.map((r,i)=>{const pts=r.rk.map((x,j)=>`${X(j).toFixed(1)},${raceY(x)}`).join(' ');const on=r.pid===hot;return `<polyline points="${pts}" fill="none" stroke="${on?'#D4FF3A':grey[i]}" stroke-width="${on?3.5:2}" stroke-linejoin="round" stroke-linecap="round"/>`+(on?r.rk.map((x,j)=>`<circle cx="${X(j).toFixed(1)}" cy="${raceY(x)}" r="3.2" fill="#D4FF3A"/>`).join(''):'')});
  const hot1=rows.find(r=>r.pid===hot);const ord=rows.slice().sort((a,b)=>(b.pid===hot)-(a.pid===hot));
- const caps=rows.map(r=>{const y=raceY(r.rk[n-1]);const u=r.img?String(r.img).replace(/\/t\/p\/w\d+\//,'/t/p/h632/'):'';const nm=dispName(r.name).replace(/\s*\(.*\)$/,'');
+ const caps=rows.map(r=>{const y=raceY(r.rk[n-1]);const u=r.img?String(r.img).replace(/\/t\/p\/w\d+\//,'/t/p/h632/'):'';const nm=dnS(r.name);
   return `<a class="rc-cap${r.pid===hot?' on':''}" href="#a/${encodeURIComponent(r.name)}~${+r.pid}" style="top:${(y/222*100).toFixed(2)}%"><span class="rc-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span><b>${r.rk[n-1]}위</b><small>${esc(nm)}</small></span></a>`}).join('');
  const newIn=rows.filter(r=>r.rk[0]>5).length;
  return `<div class="rc-chart"><svg viewBox="0 0 260 222" preserveAspectRatio="none" aria-hidden="true">${[1,2,3,4,5].map(r=>`<line x1="0" x2="260" y1="${raceY(r)}" y2="${raceY(r)}" stroke="#1f1f1f"/>`).join('')}<line x1="0" x2="260" y1="204" y2="204" stroke="#1f1f1f" stroke-dasharray="3 4"/>${ord.map(r=>lines[rows.indexOf(r)]).join('')}</svg>${caps}<span class="rc-out">6위 밖</span></div>
  <div class="rc-days">${d.days.map((x,i)=>`<span>${i===n-1?'오늘':x.slice(3).replace(/^0/,'')+'일'}</span>`).join('')}</div>
- <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dispName(hot1.name).replace(/\s*\(.*\)$/,''))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}
+ <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dnS(hot1.name))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}
 /* 12/3 이탈 점검: 작품 페이지에서 이 작품의 촉, 상상 CF, 비슷한 판으로 */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tpMore()}catch(e){}}})();
 function tpMore(){const t=typeof topic==='function'&&topic();const th=document.querySelector('#topicView .th');if(!t||!th)return;

@@ -24,7 +24,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
  /* 오늘의 배우 분석: 카드 한 장만, 누르면 배우 페이지의 연기 결 칸 */
  const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
  {if(rt)rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.length?M[Math.floor((Date.now()+324e5)/864e5)%M.length]:null;/* 12/6: 내 최애 배우 중 날마다 한 명씩 돌아가며(한국 날짜 기준) */
-  if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
+  if(a){const nm=dnS(a.name),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
    const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}${(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는')(nm.charCodeAt(nm.length-1))} 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}
   else{/* 12/6 David: 최애 배우가 없으면 카드 대신 최애 배우 정하는 법 안내. 지금 팬 많은 배우 3명을 사진으로 바로 보여 줌 */
@@ -32,7 +32,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
    const h=`<section class="ac-ana-g" id="acAna"><small>오늘의 배우 분석</small><b>최애 배우를 정하면 날마다 한 명씩 분석해 드려요</b>
     <ol><li>아래 배우나 찾은 배우 사진을 눌러 배우 페이지로 가요</li><li>이름 아래 <em>팬 되기</em>를 눌러요</li><li>다음부터 이 자리에 최애 배우가 날마다 한 명씩, 어떤 배역을 많이 했는지 나와요</li></ol>
     ${USER?'':'<p class="aag-n">팬 되기는 로그인하면 쓸 수 있어요</p>'}
-    ${P.length?`<div class="aag-p">${P.map(x=>{const u=ph(x.name),n=dispName(x.name).replace(/\s*\(.*\)$/,'');return `<a href="#a/${encodeURIComponent(x.name)}~${+x.id}"><span style="${u?`background-image:url('${esc(u)}')`:''}"></span><b>${esc(n)}</b></a>`}).join('')}</div><p class="aag-n">지금 팬이 많은 배우예요</p>`:''}</section>`;
+    ${P.length?`<div class="aag-p">${P.map(x=>{const u=ph(x.name),n=dnS(x.name);return `<a href="#a/${encodeURIComponent(x.name)}~${+x.id}"><span style="${u?`background-image:url('${esc(u)}')`:''}"></span><b>${esc(n)}</b></a>`}).join('')}</div><p class="aag-n">지금 팬이 많은 배우예요</p>`:''}</section>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
  /* 순서 고정 */
  let at=hd;[mine,F,D,A].forEach(e=>{if(e&&e.parentElement===hub){if(at.nextElementSibling!==e)at.after(e);at=e}});
@@ -59,7 +59,7 @@ function awSheet(kind){const pg=document.querySelector('#cred .cr-pg');if(!pg)re
   return `<button class="aw-it" data-act="wk-open" data-m="${esc(po?po.dataset.m:'')}" data-id="${esc(po?po.dataset.id:'')}"${po&&po.dataset.i?` data-i="${esc(po.dataset.i)}"`:''}><span class="aw-po">${img?`<img src="${esc(img.src)}" alt="">`:`<i>${esc(t.slice(0,4))}</i>`}<em aria-hidden="true">${kind==='me'?'🏆':'★'}</em></span><span class="aw-tx"><small>${esc(y)}${ch?', '+esc(ch.textContent):''}</small><b>${esc(t)}</b>${aw.map(a=>`<span>${esc(a)}</span>`).join('')}</span></button>`};
  let h=rows.map(it).join('');
  if(kind==='me'){const etc=[...pg.querySelectorAll('.cr-it.aw')];if(etc.length)h+=`<div class="aw-sub">그 밖의 수상</div>`+etc.map(r=>`<div class="aw-etc"><small>${esc((r.querySelector('em')||{}).textContent||'')}</small><b>${esc((r.querySelector('b')||{}).textContent||'')}</b>${r.querySelector('span')?`<span>${esc(r.querySelector('span').textContent)}</span>`:''}</div>`).join('')}
- const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ const nm=dnS(PAGE&&PAGE.name||'');
  dSheet(kind==='me'?`${nm} 개인 수상 ${rows.length+(kind==='me'?pg.querySelectorAll('.cr-it.aw').length:0)}`:`수상한 출연작 ${rows.length}편`,(h||'<p class="aw-none">목록을 불러오는 중이에요</p>')+`<p class="aw-src">${kind==='me'?'배우 본인이 받은 상':'작품이 받은 상(작품상, 감독상 등)'}. 출처 Wikidata${kind==='me'?'와 수상 보도':''}. 포스터를 누르면 작품 정보</p>`)}
 document.addEventListener('click',e=>{const s=e.target.closest('#cred .cr-stat .gold');if(!s)return;e.preventDefault();awSheet(/출연작/.test(s.textContent)?'wk':'me')});
 /* 숫자 칸을 누를 수 있게 표시 */
@@ -68,9 +68,9 @@ setInterval(()=>{if(PAGE&&PAGE.kind==='a')awMark()},800);
 /* 원작 배역 */
 function origHTML(L,nm){if(!L||!L.length)return '';return `<section class="og-sec" id="ogBox"><header><small>원작 배역</small><h3>${esc(nm)}의 배역, 지금 누가 이어받을까</h3><p>${esc(jj(nm,'이','가'))} 원작에서 연기한 배역에 광장이 추천하고 표를 준 배우들이에요</p></header>
  <div class="og-row">${L.map(r=>{const C=r.cands||[],tot=+r.total||0;return `<article class="og-c"><a class="og-h" href="#${esc(r.tid)}"><small>《${esc(r.title)}》${r.open?'':' 결과'}</small><b>${esc(r.ch||'')} 역</b><span class="og-st${r.open?' open':''}">${r.open?'투표 중':'마감'}</span></a>
-  <ol>${C.length?C.map((c,i)=>{const u=typeof ckPhoto==='function'?ckPhoto(c.name,'h632'):'',p=tot?Math.round(+c.votes/tot*100):0;return `<li><a class="og-ph" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(c.name[0])}</i>`}</a><span><b>${esc(dispName(c.name).replace(/\s*\(.*\)$/,''))}</b><em class="og-bar"><i style="width:${Math.max(3,p)}%"></i></em><small>${fmt(+c.votes)}표${tot?`, ${p}%`:''}</small></span></li>`}).join(''):'<li class="og-none">아직 추천된 배우가 없어요</li>'}</ol>
+  <ol>${C.length?C.map((c,i)=>{const u=typeof ckPhoto==='function'?ckPhoto(c.name,'h632'):'',p=tot?Math.round(+c.votes/tot*100):0;return `<li><a class="og-ph" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(c.name[0])}</i>`}</a><span><b>${esc(dnS(c.name))}</b><em class="og-bar"><i style="width:${Math.max(3,p)}%"></i></em><small>${fmt(+c.votes)}표${tot?`, ${p}%`:''}</small></span></li>`}).join(''):'<li class="og-none">아직 추천된 배우가 없어요</li>'}</ol>
   <a class="og-go" href="#${esc(r.tid)}">${r.open?'이 배역에 한 표 ›':'결과 보기 ›'}</a></article>`}).join('')}</div></section>`}
-(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid,name=PAGE&&PAGE.name;if(!pid)return r;const nm=dispName(name||'').replace(/\s*\(.*\)$/,'');
+(function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);const pid=PAGE&&PAGE.pid,name=PAGE&&PAGE.name;if(!pid)return r;const nm=dnS(name||'');
  /* 원작 배역 */
  rpc('orig_roles',{pid}).then(async L=>{if(!PAGE||PAGE.pid!==pid||!L||!L.length)return;try{if(typeof loadNames==='function')await loadNames([...new Set(L.flatMap(x=>(x.cands||[]).map(c=>c.name)))])}catch(e){}
   const pg=document.querySelector('.pg.actor');if(!pg||PAGE.pid!==pid)return;const o=pg.querySelector('#ogBox');if(o)o.remove();const at=pg.querySelector('#cred')||pg.querySelector('#tfBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',origHTML(L,nm))}).catch(()=>{});
@@ -124,12 +124,12 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
 /* 12/6: 배우 페이지 "물망 중" 숫자를 누르면 그 배우가 후보로 올라 있는 배역 투표 칸(#dream, 투표 중 탭)으로 */
 /* 12/6 David: "물망 중"도 1위 배역, 시트 언급처럼 같은 화면 시트로 목록(아래로 내려갔다 올라오지 않게). 항목을 누르면 그 판으로 */
 document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
- const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,''),L=((PAGE&&PAGE.open)||[]).slice().sort((x,y)=>(x.rank||99)-(y.rank||99));
+ const nm=dnS(PAGE&&PAGE.name||''),L=((PAGE&&PAGE.open)||[]).slice().sort((x,y)=>(x.rank||99)-(y.rank||99));
  const left=r=>{const t=r.closes_at?(new Date(r.closes_at)-Date.now())/864e5:null;return t==null?'':t<1?', 오늘 마감':`, 마감 ${Math.ceil(t)}일 남음`};
  dSheet(`${nm} 물망 중 ${L.length}`,L.map(r=>`<a class="aw-it ld-it" href="#${esc(r.topic_id)}"><span class="aw-tx"><b>《${esc(r.title)}》</b><small>${esc(r.ch)} 역${r.rank?`, 지금 ${r.rank}위`:''}${r.total&&r.votes?`, ${Math.round(r.votes/r.total*100)}%`:''}${left(r)}</small></span><i aria-hidden="true">›</i></a>`).join('')+'<p class="aw-src">지금 투표 중인 판에서 이 배우가 후보로 오른 배역이에요. 누르면 그 판으로</p>')});
 /* 12/6: "1위 배역", "시트 언급" 숫자도 누르면 같은 화면 시트로 목록, 항목을 누르면 그 판으로 */
 document.addEventListener('click',async e=>{const b=e.target.closest('.pg.actor .as-go[data-go="lead"],.pg.actor .as-go[data-go="sheets"]');if(!b)return;e.preventDefault();
- const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');
+ const nm=dnS(PAGE&&PAGE.name||'');
  const row=(id,t,sub)=>`<a class="aw-it ld-it" href="#${esc(id)}"><span class="aw-tx"><b>《${esc(t)}》</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></a>`;
  if(b.dataset.go==='lead'){const L=((PAGE&&PAGE.open)||[]).filter(r=>r.rank===1&&r.votes>0);
   dSheet(`${nm} 1위 배역 ${L.length}`,L.map(r=>row(r.topic_id,r.title,`${r.ch} 역, 지금 1위${r.total?`, ${Math.round(r.votes/r.total*100)}%`:''}`)).join('')+'<p class="aw-src">투표 중인 판에서 지금 1위인 배역이에요. 누르면 그 판으로</p>');return}

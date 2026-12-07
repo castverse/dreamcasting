@@ -2,7 +2,7 @@
    등락 색은 한국 증시 관례대로 오름 빨강, 내림 파랑. 결집 신호는 누가 했는지 밝히지 않고 움직임만 보여 줌 */
 const FIRE={list:null,sig:[],f:'all',busy:false,at:0,det:{},open:null,mode:'score',hi:-1};
 const FK={rally:['결집','fk-r'],surge:['표 급증','fk-s'],fans:['팬 유입','fk-f'],cand:['새 후보','fk-c'],news:['뉴스','fk-n']};
-const fireNm=n=>dispName(n).replace(/\s*\(.*\)$/,'');
+const fireNm=n=>dnS(n);
 const fireUrl=u=>`${SB_URL}/functions/v1/go?p=gnews&k=fire_news&u=${encodeURIComponent(u)}&s=${encodeURIComponent(typeof SID!=='undefined'?SID:'')}&pg=fire`;
 function firePct(r){return r.s7?((r.score-r.s7)/r.s7*100):null}
 function fireChg(v,suf){if(v==null||isNaN(v)||(!suf&&v===0))return '<span class="fcz">-</span>';const c=v>0?'fcu':v<0?'fcd':'fcz',a=v>0?'▲':v<0?'▼':'';return `<span class="${c}">${a}${Math.abs(v).toFixed(suf==='%'?1:0)}${suf||''}</span>`}

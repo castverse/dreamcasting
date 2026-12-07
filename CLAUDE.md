@@ -74,3 +74,4 @@
 - 작품 제안 입구 하나로(12/6 David): 탐색의 "보고 싶은 작품 제안하기"(.c2add, .exadd)와 아래 "새 주제 제안하기" 폼을 숨기고 "보고 싶은 작품이 없나요?"(#props 작품 제안판)만 남김. 바로 판을 여는 폼(#propBox, propose_topic3, 300P 이상)은 제안판 아래 "바로 판 열기"로 옮김. #make는 #props로
 - 캐스팅 첫 화면(12/6 David): 다음 배역, 후보 추가, 다음 작품 줄이 스크롤 없이 탭바 위에 보여야 함. live_ux2.js hcFit이 화면 높이를 탭바 위까지로 맞추고 카드 높이를 줄이며, 그래도 모자라면 .hc.tight(실시간 줄과 안내 줄 접기)
 - 작품 종류 칩(12/6 David): 고른 칩 자리에서 멈추고, 오른쪽 끝에서 다시 "전체"로 이어짐(live_ux2.js c2chLoop)
+- 명함 아바타와 한 줄 소개(12/6 David): 나 탭 명함의 원형 링 안에 아바타(프리셋 12개 원본 그림 또는 직접 올린 사진, 320px 정사각으로 줄여 storage avatars/<uid>/에 저장, profiles.avatar, set_avatar 193), 한 줄 소개는 닉네임 바로 아래. src/live_ux2.js avMount/avSheet. 알림의 "내 페이지에서 취향 고치기"는 내 페이지로 가서 취향 칸을 엶(tasteGo)

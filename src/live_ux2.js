@@ -179,7 +179,7 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
 function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megear"]');if(g){e.preventDefault();
-  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><a class="b" href="#welcome">처음 안내 다시 보기</a><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
+  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><a class="b" href="#welcome">처음 안내 다시 보기</a><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
@@ -246,3 +246,47 @@ function ppDirect(){const box=document.getElementById('ppView'),pb=document.getE
  if(pb.parentNode!==w)w.appendChild(pb);
  pb.querySelector('summary').textContent='바로 판 열기'}
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();
+/* 12/6 알림 "내 페이지에서 취향 고치기": 이미 내 페이지면 주소가 그대로라 아무 일도 없었음. 내 페이지로 간 뒤 취향 칸을 열고 그 자리로 */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tasteGo"]');if(!a)return;e.preventDefault();
+ const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;
+ let n=0;const go=()=>{const pg=document.querySelector('.pg.user');if(pg&&typeof meGoTab==='function'){try{meGoTab('rec')}catch(x){}if(typeof showUpg==='function')showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(n++<20)setTimeout(go,200)};setTimeout(go,150)},true);
+/* 12/6 David: 명함에 한 줄 소개(닉네임 바로 아래)와 원형 링 안 아바타(프리셋 12개 또는 직접 올린 사진). profiles.avatar, set_avatar(193) */
+const AV_P=[['#D4FF3A','#6E8A1E','<path d="M4 9h16v10H4zM4 9l3-5h3l-3 5M10 9l3-5h3l-3 5M16 9l3-5"/>'],
+ ['#FF5C8A','#7A1F3A','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/>'],
+ ['#F5E6C8','#8A7A55','<path d="M3 8h12v9H3zM15 11l6-3v9l-6-3"/><circle cx="7" cy="5" r="2"/><circle cx="12" cy="5" r="2"/>'],
+ ['#FFC94A','#8A5A10','<path d="M8 3l8 0-2 6h-4zM10 9l-5 12M14 9l5 12M7 21h10"/>'],
+ ['#7FD6FF','#1F4E6A','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>'],
+ ['#C9A7FF','#4A2F7A','<path d="M4 6c3-2 13-2 16 0 0 7-3 12-8 12S4 13 4 6z"/><path d="M8 10h2M14 10h2M9 14c2 1.5 4 1.5 6 0"/>'],
+ ['#FF8A4A','#7A3A10','<path d="M6 10h12l-2 11H8zM6 10c0-3 2-4 3-3 0-3 4-3 5-1 2-1 4 1 4 4"/><path d="M10 10l.6 11M14 10l-.6 11"/>'],
+ ['#9BFFC8','#1F6A45','<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/>'],
+ ['#FFE36E','#7A6A10','<path d="M3 10v4h3l9 5V5L6 10z"/><path d="M18 9c1.5 1.5 1.5 4.5 0 6"/>'],
+ ['#B8C2CC','#3A444E','<path d="M6 4l12 0M7 4v8M17 4v8M5 12h14M7 12l-2 9M17 12l2 9M8 16h8"/>'],
+ ['#FFB3C7','#7A2F45','<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 10h6M9 13h6M9 16h4"/>'],
+ ['#E8C25A','#6A4A10','<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/>']];
+function avHTML(a,cls){cls=cls||'av';if(a&&/^p:\d+$/.test(a)){const p=AV_P[(+a.slice(2)-1)%AV_P.length];return `<span class="${cls} pre" style="background:radial-gradient(circle at 35% 30%,${p[0]},${p[1]})"><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></span>`}
+ if(a)return `<span class="${cls} img" style="background-image:url('${SB_URL}/storage/v1/object/public/avatars/${encodeURI(a)}')"></span>`;return ''}
+let AVD=null;
+(function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);AVD=d;try{avMount(d)}catch(e){console.error(e)}}})();
+function avMount(d){const top=document.querySelector('.pg.user .c2me .top');if(!top||!d||!d.profile)return;const p=d.profile,me=!!d.me;
+ const rg=top.querySelector('.rg');if(rg&&!top.querySelector('.c2av')){const w=document.createElement(me?'button':'span');w.className='c2av';if(me){w.type='button';w.dataset.act='avPick';w.setAttribute('aria-label','아바타 바꾸기')}rg.replaceWith(w);w.appendChild(rg)}
+ const w=top.querySelector('.c2av');if(w){w.querySelectorAll('.av,.av-add').forEach(x=>x.remove());w.insertAdjacentHTML('beforeend',avHTML(p.avatar)||(me?'<span class="av-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>아바타</small></span>':''))}
+ const h1=top.querySelector('.id h1');if(h1){const old=top.querySelector('.c2bio');if(old)old.remove();
+  if(p.bio)h1.insertAdjacentHTML('afterend',`<p class="c2bio">${esc(p.bio)}</p>`);
+  else if(me)h1.insertAdjacentHTML('afterend',`<a class="c2bio add" data-act="tasteGo" href="#u/${encodeURIComponent(p.nickname)}">+ 한 줄 소개 쓰기</a>`)}
+ document.querySelectorAll('.pg.user p.bio').forEach(x=>{if(!x.closest('.c2me'))x.hidden=true})}
+function avSheet(){const cur=AVD&&AVD.profile&&AVD.profile.avatar;
+ dSheet('아바타 고르기',`<div class="av-sheet"><p class="av-note">명함 링 안에 보여요. 다른 사람 얼굴이나 배우 사진 대신 나를 나타내는 그림을 골라 주세요</p>
+ <label class="b av-up">사진 올리기<input type="file" accept="image/*" id="avFile" hidden></label>
+ <div class="av-grid">${AV_P.map((x,i)=>`<button type="button" data-act="avSet" data-a="p:${i+1}" class="${cur==='p:'+(i+1)?'on':''}" aria-label="프리셋 ${i+1}">${avHTML('p:'+(i+1))}</button>`).join('')}</div>
+ ${cur?'<button type="button" class="b sm av-clear" data-act="avSet" data-a="">아바타 지우기</button>':''}</div>`)}
+async function avSave(a){try{await rpc('set_avatar',{a});if(AVD&&AVD.profile)AVD.profile.avatar=a||null;if(PROF)PROF.avatar=a||null;dSheetClose();avMount(AVD);toast(a?'아바타를 바꿨어요':'아바타를 지웠어요')}catch(e){toast(errMsg(e))}}
+async function avUpload(file){if(!file||!USER)return;if(!/^image\//.test(file.type))return toast('사진 파일을 골라 주세요');
+ try{const bmp=await createImageBitmap(file);const s=Math.min(bmp.width,bmp.height),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,320,320);
+  const blob=await new Promise(r=>c.toBlob(r,'image/webp',.86))||await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+  const ext=blob.type==='image/webp'?'webp':'jpg',path=`${USER.id}/a${Date.now().toString(36)}.${ext}`;
+  toast('올리는 중이에요');const {error}=await sb.storage.from('avatars').upload(path,blob,{contentType:blob.type,upsert:true});if(error)throw error;
+  const old=AVD&&AVD.profile&&AVD.profile.avatar;await avSave(path);if(old&&!/^p:/.test(old))sb.storage.from('avatars').remove([old]).catch(()=>{})}catch(e){toast('사진을 올리지 못했어요')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="avPick"],[data-act="avSet"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='avPick')avSheet();else avSave(b.dataset.a)});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile')avUpload(e.target.files[0])});

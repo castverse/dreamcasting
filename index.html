@@ -2495,21 +2495,14 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 /* 12/6 명함 아바타와 한 줄 소개 */
 .c2me .c2av{position:relative;flex:none;width:92px;height:92px;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:50%}
 span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
-.c2av .av{position:absolute;inset:12px;border-radius:50%;background:#1b1b1b center/cover;display:grid;place-items:center;overflow:hidden}
-.c2av .av.pre svg{width:56%;height:56%;fill:none;stroke:#0A0A0A;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.c2av .uav{position:absolute;left:12px;top:12px;width:68px;height:68px;border-radius:50%;background:#1b1b1b center/cover;overflow:hidden}
+.uav.pre svg{display:block;width:100%;height:100%}
 .c2av .av-add{position:absolute;inset:12px;border-radius:50%;border:1px dashed #3a3a3a;display:grid;place-content:center;justify-items:center;gap:2px;color:#8A8A8A}
 .c2av .av-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.c2av .av-add small{font-size:10px;font-weight:700}
 .c2me .c2bio{margin:-2px 0 6px;font-size:13px;line-height:1.45;color:#D6D6D6;word-break:keep-all}.c2me a.c2bio.add{display:block;width:max-content;color:#8A8A8A;text-decoration:none;font-weight:700}
 .av-sheet{display:grid;gap:12px}.av-note{margin:0;font-size:12px;color:#8A8A8A;line-height:1.5}.av-up{text-align:center;cursor:pointer}
-.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.av-grid button{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:50%;padding:0;background:none;cursor:pointer}
-.av-grid button.on{border-color:var(--cta)}.av-grid .av{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center}
-.av-grid .av svg{width:56%;height:56%;fill:none;stroke:#0A0A0A;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.av-clear{justify-self:center}
-/* 12/6 David: 작품 종류 칩 오른쪽에 칩이 더 있다는 표시. 오른쪽 끝을 어둡게 흐리고 다음 화살표 버튼 */
-.c2cw{position:relative}
-.c2cw .c2chips{padding-right:64px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px));mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 40px))}
-.c2c-nx{position:absolute;right:12px;bottom:2px;width:36px;height:34px;border-radius:999px;border:1px solid #333;background:#1c1c1c;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
-.c2c-nx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.c2c-nx:active{transform:scale(.92)}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}.av-grid button{display:grid;justify-items:center;gap:4px;border:0;padding:0;background:none;color:#BDBDBD;cursor:pointer}
+.av-grid .uav{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid transparent}.av-grid button.on .uav{border-color:var(--cta)}.av-grid small{font-size:11px;font-weight:700}.av-grid button.on small{color:var(--cta)}.av-clear{justify-self:center}
 
 /* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
 .tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
@@ -10037,33 +10030,45 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act="taste
  const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;
  let n=0;const go=()=>{const pg=document.querySelector('.pg.user');if(pg&&typeof meGoTab==='function'){try{meGoTab('rec')}catch(x){}if(typeof showUpg==='function')showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(n++<20)setTimeout(go,200)};setTimeout(go,150)},true);
 /* 12/6 David: 명함에 한 줄 소개(닉네임 바로 아래)와 원형 링 안 아바타(프리셋 12개 또는 직접 올린 사진). profiles.avatar, set_avatar(193) */
-const AV_P=[['#D4FF3A','#6E8A1E','<path d="M4 9h16v10H4zM4 9l3-5h3l-3 5M10 9l3-5h3l-3 5M16 9l3-5"/>'],
- ['#FF5C8A','#7A1F3A','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/>'],
- ['#F5E6C8','#8A7A55','<path d="M3 8h12v9H3zM15 11l6-3v9l-6-3"/><circle cx="7" cy="5" r="2"/><circle cx="12" cy="5" r="2"/>'],
- ['#FFC94A','#8A5A10','<path d="M8 3l8 0-2 6h-4zM10 9l-5 12M14 9l5 12M7 21h10"/>'],
- ['#7FD6FF','#1F4E6A','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>'],
- ['#C9A7FF','#4A2F7A','<path d="M4 6c3-2 13-2 16 0 0 7-3 12-8 12S4 13 4 6z"/><path d="M8 10h2M14 10h2M9 14c2 1.5 4 1.5 6 0"/>'],
- ['#FF8A4A','#7A3A10','<path d="M6 10h12l-2 11H8zM6 10c0-3 2-4 3-3 0-3 4-3 5-1 2-1 4 1 4 4"/><path d="M10 10l.6 11M14 10l-.6 11"/>'],
- ['#9BFFC8','#1F6A45','<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/>'],
- ['#FFE36E','#7A6A10','<path d="M3 10v4h3l9 5V5L6 10z"/><path d="M18 9c1.5 1.5 1.5 4.5 0 6"/>'],
- ['#B8C2CC','#3A444E','<path d="M6 4l12 0M7 4v8M17 4v8M5 12h14M7 12l-2 9M17 12l2 9M8 16h8"/>'],
- ['#FFB3C7','#7A2F45','<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 10h6M9 13h6M9 16h4"/>'],
- ['#E8C25A','#6A4A10','<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/>']];
-function avHTML(a,cls){cls=cls||'av';if(a&&/^p:\d+$/.test(a)){const p=AV_P[(+a.slice(2)-1)%AV_P.length];return `<span class="${cls} pre" style="background:radial-gradient(circle at 35% 30%,${p[0]},${p[1]})"><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></span>`}
+/* 프리셋 아바타 12종: 캐스팅 세계의 역할 캐릭터(직접 그린 원본, 실존 인물 아님). [이름, 배경, 피부, 머리색, 옷, 머리 모양, 소품] */
+const AV_HAIR={short:'<path d="M32 44C30 24 70 24 68 44C64 34 56 31 50 31S36 34 32 44Z"/>',bob:'<path d="M30 48C27 22 73 22 70 48V58C66 52 66 42 62 37C54 41 44 39 36 36C34 43 34 52 30 58Z"/>',
+ long:'<path d="M31 46C29 21 71 21 69 46L72 74C65 70 66 52 64 40C55 38 45 38 36 40C34 54 35 70 28 74Z"/>',bun:'<circle cx="50" cy="22" r="8"/><path d="M32 44C30 25 70 25 68 44C64 35 56 32 50 32S36 35 32 44Z"/>',
+ curly:'<circle cx="36" cy="34" r="8"/><circle cx="45" cy="28" r="8"/><circle cx="55" cy="28" r="8"/><circle cx="64" cy="34" r="8"/><circle cx="33" cy="43" r="5"/><circle cx="67" cy="43" r="5"/>',
+ slick:'<path d="M32 42C31 25 69 23 69 40C61 30 46 28 36 34C34 36 33 39 32 42Z"/>',none:''};
+const AV_ACC={
+ beret:'<path d="M29 36C31 22 65 18 72 31C62 30 42 31 29 36Z" fill="#C0392B"/><circle cx="58" cy="21" r="2.5" fill="#C0392B"/><path d="M70 74l14-6v14z" fill="#F5F5F5"/><path d="M70 74l14-6" stroke="#0A0A0A" stroke-width="1.2" fill="none"/>',
+ shades:'<rect x="35" y="40" width="13" height="8" rx="3.5" fill="#111"/><rect x="52" y="40" width="13" height="8" rx="3.5" fill="#111"/><path d="M48 43h4" stroke="#111" stroke-width="2"/><path d="M71 22l2 4 4 .6-3 2.8.8 4.2-3.8-2-3.8 2 .8-4.2-3-2.8 4-.6z" fill="#FFE36E"/>',
+ glasses:'<circle cx="43" cy="45" r="5.5" fill="none" stroke="#111" stroke-width="2"/><circle cx="57" cy="45" r="5.5" fill="none" stroke="#111" stroke-width="2"/><path d="M48.5 45h3" stroke="#111" stroke-width="2"/><path d="M60 84l14-14 3 3-14 14z" fill="#F2C14E"/>',
+ phones:'<path d="M30 46C30 22 70 22 70 46" fill="none" stroke="#222" stroke-width="4"/><rect x="25" y="42" width="8" height="13" rx="4" fill="#222"/><rect x="67" y="42" width="8" height="13" rx="4" fill="#222"/>',
+ cap:'<path d="M31 38C31 24 69 24 69 38Z" fill="#2E86DE"/><path d="M31 38H20C22 34 26 33 31 34Z" fill="#1B5FA6"/><path d="M40 60l4 3M60 60l-4 3" stroke="#B33" stroke-width="1.6"/>',
+ cam:'<path d="M31 38C31 24 69 24 69 38Z" fill="#333"/><rect x="62" y="72" width="22" height="15" rx="3" fill="#2b2b2b"/><circle cx="73" cy="79.5" r="5" fill="#5DADE2"/><rect x="66" y="68" width="8" height="5" rx="1" fill="#2b2b2b"/>',
+ light:'<rect x="77" y="58" width="4" height="30" rx="2" fill="#333"/><circle cx="79" cy="54" r="8" fill="#FF5C8A"/><circle cx="79" cy="54" r="12" fill="#FF5C8A" opacity=".25"/><path d="M35 54l2 1M63 54l-2 1" stroke="#E87" stroke-width="2"/>',
+ crown:'<path d="M35 30l4-12 6 8 5-11 5 11 6-8 4 12z" fill="#F2C14E" stroke="#B8860B" stroke-width="1"/><circle cx="50" cy="16" r="2" fill="#E74C3C"/>',
+ pencil:'<path d="M66 30l8-14 3 2-8 14z" fill="#F2C14E"/><path d="M74 16l3 2 1-4z" fill="#333"/><rect x="40" y="78" width="20" height="12" rx="1" fill="#fff" opacity=".9"/><path d="M43 82h14M43 86h10" stroke="#999" stroke-width="1.2"/>',
+ sprout:'<path d="M50 31V20" stroke="#3B8F3B" stroke-width="2.5"/><path d="M50 22C44 22 40 18 40 13 46 13 50 16 50 22Z" fill="#6CC04A"/><path d="M50 20C56 20 60 16 60 11 54 11 50 14 50 20Z" fill="#8FDB5E"/><circle cx="41" cy="52" r="1.2" fill="#C97"/><circle cx="59" cy="52" r="1.2" fill="#C97"/>',
+ headset:'<path d="M31 46C31 24 69 24 69 46" fill="none" stroke="#222" stroke-width="3"/><rect x="27" y="43" width="7" height="10" rx="3.5" fill="#222"/><path d="M31 52C33 60 40 62 46 60" fill="none" stroke="#222" stroke-width="2"/><circle cx="47" cy="60" r="2.4" fill="#222"/><rect x="58" y="78" width="14" height="10" rx="2" fill="#F5F5F5"/>',
+ tie:'<path d="M50 70l-4 4 4 20 4-20z" fill="#C0392B"/><path d="M42 68l8 6 8-6" fill="none" stroke="#fff" stroke-width="2"/><rect x="62" y="80" width="18" height="10" rx="2" fill="#7A5B2E"/>'};
+const AV_P=[['감독','#D4FF3A','#F1C9A5','#2b1d14','#1E1E1E','short','beret'],['스타','#FF5C8A','#E8B48F','#111','#2C2C54','slick','shades'],['평론가','#F5E6C8','#F6D2B8','#7a5230','#5D4037','bob','glasses'],
+ ['음향감독','#7FD6FF','#C68E6A','#1a1a1a','#34495E','curly','phones'],['스턴트','#FF8A4A','#D9A07A','#3a2515','#1F1F1F','none','cap'],['촬영감독','#9BFFC8','#F0C5A0','#222','#2F3E46','none','cam'],
+ ['팬','#C9A7FF','#F6D2B8','#5b3a8a','#FF5C8A','bun','light'],['레전드','#FFE36E','#E0AC85','#BDBDBD','#6A1B9A','short','crown'],['각본가','#FFB3C7','#F3CBAF','#3d2b1f','#455A64','long','pencil'],
+ ['신인','#B8F0A0','#F8D9C2','#6b4423','#F5F5F5','bob','sprout'],['매니저','#B8C2CC','#BF8A66','#141414','#263238','short','headset'],['프로듀서','#E8C25A','#EBC0A0','#2a2a2a','#1C2833','slick','tie']];
+function avSvg(i){const p=AV_P[i%AV_P.length],[n,bg,sk,hc,sh,hr,ac]=p;
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="M16 104C18 78 33 69 50 69S82 78 84 104Z" fill="${sh}"/><rect x="45" y="58" width="10" height="13" rx="4" fill="${sk}"/><circle cx="50" cy="46" r="17" fill="${sk}"/><g fill="${hc}">${AV_HAIR[hr]}</g><circle cx="44" cy="47" r="1.9" fill="#1a1a1a"/><circle cx="56" cy="47" r="1.9" fill="#1a1a1a"/><path d="M45 53Q50 57 55 53" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>${AV_ACC[ac]}</svg>`}
+function avHTML(a,cls){cls=cls||'uav';if(a&&/^p:\d+$/.test(a))return `<span class="${cls} pre">${avSvg(+a.slice(2)-1)}</span>`;
  if(a)return `<span class="${cls} img" style="background-image:url('${SB_URL}/storage/v1/object/public/avatars/${encodeURI(a)}')"></span>`;return ''}
 let AVD=null;
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);AVD=d;try{avMount(d)}catch(e){console.error(e)}}})();
 function avMount(d){const top=document.querySelector('.pg.user .c2me .top');if(!top||!d||!d.profile)return;const p=d.profile,me=!!d.me;
  const rg=top.querySelector('.rg');if(rg&&!top.querySelector('.c2av')){const w=document.createElement(me?'button':'span');w.className='c2av';if(me){w.type='button';w.dataset.act='avPick';w.setAttribute('aria-label','아바타 바꾸기')}rg.replaceWith(w);w.appendChild(rg)}
- const w=top.querySelector('.c2av');if(w){w.querySelectorAll('.av,.av-add').forEach(x=>x.remove());w.insertAdjacentHTML('beforeend',avHTML(p.avatar)||(me?'<span class="av-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>아바타</small></span>':''))}
+ const w=top.querySelector('.c2av');if(w){w.querySelectorAll('.uav,.av-add').forEach(x=>x.remove());w.insertAdjacentHTML('beforeend',avHTML(p.avatar)||(me?'<span class="av-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><small>아바타</small></span>':''))}
  const h1=top.querySelector('.id h1');if(h1){const old=top.querySelector('.c2bio');if(old)old.remove();
   if(p.bio)h1.insertAdjacentHTML('afterend',`<p class="c2bio">${esc(p.bio)}</p>`);
   else if(me)h1.insertAdjacentHTML('afterend',`<a class="c2bio add" data-act="tasteGo" href="#u/${encodeURIComponent(p.nickname)}">+ 한 줄 소개 쓰기</a>`)}
  document.querySelectorAll('.pg.user p.bio').forEach(x=>{if(!x.closest('.c2me'))x.hidden=true})}
 function avSheet(){const cur=AVD&&AVD.profile&&AVD.profile.avatar;
- dSheet('아바타 고르기',`<div class="av-sheet"><p class="av-note">명함 링 안에 보여요. 다른 사람 얼굴이나 배우 사진 대신 나를 나타내는 그림을 골라 주세요</p>
+ dSheet('아바타 고르기',`<div class="av-sheet"><p class="av-note">명함 링 안에 보여요. 캐스팅 광장의 캐릭터를 고르거나 내 사진을 올려 주세요. 배우나 다른 사람 사진은 올리지 말아 주세요</p>
  <label class="b av-up">사진 올리기<input type="file" accept="image/*" id="avFile" hidden></label>
- <div class="av-grid">${AV_P.map((x,i)=>`<button type="button" data-act="avSet" data-a="p:${i+1}" class="${cur==='p:'+(i+1)?'on':''}" aria-label="프리셋 ${i+1}">${avHTML('p:'+(i+1))}</button>`).join('')}</div>
+ <div class="av-grid">${AV_P.map((x,i)=>`<button type="button" data-act="avSet" data-a="p:${i+1}" class="${cur==='p:'+(i+1)?'on':''}" aria-label="${x[0]}">${avHTML('p:'+(i+1))}<small>${x[0]}</small></button>`).join('')}</div>
  ${cur?'<button type="button" class="b sm av-clear" data-act="avSet" data-a="">아바타 지우기</button>':''}</div>`)}
 async function avSave(a){try{await rpc('set_avatar',{a});if(AVD&&AVD.profile)AVD.profile.avatar=a||null;if(PROF)PROF.avatar=a||null;dSheetClose();avMount(AVD);toast(a?'아바타를 바꿨어요':'아바타를 지웠어요')}catch(e){toast(errMsg(e))}}
 async function avUpload(file){if(!file||!USER)return;if(!/^image\//.test(file.type))return toast('사진 파일을 골라 주세요');

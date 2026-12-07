@@ -88,3 +88,5 @@
 - 중화권 배우 표기(12/7 David): 한자 먼저, 괄호에 중국어 발음 한글("刘昊然 (류하오란)"). actor_meta.disp(lang zh)를 tools/actor_meta/zhko.py(병음 → 외래어 표기법, 성씨 읽기 보정)로 채움(197), build.py도 같은 방식. 짧은 이름 자리는 dnS(괄호를 떼되 중화권은 발음 한글을 남김)
 - VS 자동 넘김(12/7): 결과 화면, 공유 버튼, 공유 시트를 누르면 멈추고, 공유 시트가 열려 있으면 넘기지 않음. 고르기는 두 번 탭 유지
 - 서버 점검(12/7 David 승인, 198): cron dc-health-daily(매일 15:47 UTC)가 health_check()로 인자 없는 읽기 함수 전부와 핵심 함수(pm_feed 등), 지난 하루 실패한 cron을 확인해 health_log에 남기고 실패가 있으면 관리자에게 사이트 안 알림. 로그인, 운영자 확인 오류는 정상으로 봄. admin_check()는 uuid를 돌려주므로 "if not admin_check()"로 쓰지 말고 perform admin_check()
+- 테스트 데이터(12/7 David): 출시 전 실제 계정은 David gmail뿐. QA 더미 계정은 .test 도메인(qa_session이 dummyNN@dummy.dreamcasting.test를 만들고 프로필 "QA 더미 NN")이라 프로필에 test_tag 'qa'가 자동으로 붙음, 비로그인 QA는 sid가 qa_로 시작(QA 봇 qa.py가 dcSid를 qa_로 설정). 출시 직전과 필요할 때 select purge_test_data()로 일괄 삭제(작성한 판, 배역, 후보는 남기고 작성자만 비움, tally_daily와 wants, fans 다시 계산). 12/7 한 번 실행(더미 40명)
+- 판매용 집계 층(12/7, 202): schema mart(role_pref_daily, actor_weekly, cf_fit, segment_role_pref, catalog). 테스트 계정 제외, 관리자 mart_export(ds, k=50)는 집계 인원 k명 미만 칸 제외

@@ -4289,6 +4289,12 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 /* 12/6: VS에서 한쪽을 고르면 그쪽 칸이 넓어지므로 사진이 넓어진 구간까지 덮게(live_photo.js --cov0, --cov1) */
 .vsf .fight .l .ph:not(.bgc){--cov0:0;--cov1:.84}.vsf .fight .r .ph:not(.bgc){--cov0:.16;--cov1:1}
 .vid-ch{font-style:normal;color:var(--mute);font-size:11px;margin-left:4px}
+/* 12/6 David: 기념일 알림 스위치 아이콘을 상태에 맞게. 꺼짐은 어두운 바탕에 달(잠듦), 켜짐은 라임 바탕에 해(깨어 있음) */
+.mc-sw i{background:#0d1220}
+.mc-sw i::after{content:'☾';background:#1b2233;color:#7d8aa3;transform:rotate(-30deg)}
+.mc-sw input:checked+i{background:var(--cta)}
+.mc-sw input:checked+i::after{content:'☀';transform:translateX(26px);background:#fffbe6;color:#7a5b00}
+.mc-sw input:focus-visible+i{outline:2px solid var(--cta);outline-offset:2px}
 
 </style>
 </head>

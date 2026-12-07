@@ -610,3 +610,7 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .nw-b1{background:var(--cta);color:#111}
 .nw-ppl{display:flex;flex-wrap:wrap;gap:6px}
 .nw-orig{display:block;margin-top:20px;text-align:center;font-size:12px;color:var(--mute);text-decoration:underline}
+
+/* 12/6 VS 한판: 두 후보 얼굴을 같은 크기, 같은 눈높이로 반반(live_photo.js --nocover). 비는 가장자리는 흐린 배경 칸이 채움 */
+.vsf .fight .ph.al{--nocover:1;--fs:.26!important;--fy:.36!important;background-color:#0A0A0A}
+.vsf .fight .l .ph.al{--fx:.26}.vsf .fight .r .ph.al{--fx:.74}

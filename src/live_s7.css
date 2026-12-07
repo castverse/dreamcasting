@@ -259,3 +259,5 @@ button.ck-mr.ck-pr{width:100%;background:none;border:0;border-bottom:1px solid #
 .rt-ev li span{display:flex;flex-direction:column;gap:2px}.rt-ev li small{color:#888}.rt-ev li b{color:#F3EEE0;white-space:nowrap}
 .rt-ev p{margin:6px 0 0;font-size:12px;color:#888}
 .pg.actor .as-go{cursor:pointer;border-radius:12px;transition:background .15s}.pg.actor .as-go:active{background:#1d1d1d}.pg.actor .as-go small{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#555}
+/* 12/6: 링크로 만든 버튼도 글자를 위아래, 좌우 정가운데로 */
+a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-content:center;text-align:center;line-height:1.2}

@@ -118,8 +118,8 @@ async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRe
  let r=null;try{r=await rpc('work_search',{q})}catch(e){r={topics:[],works:[],actor:null}}
  /* 12/6: 우리 작품 목록에 아직 없는 작품(개봉 예정 신작 등)도 TMDB 검색으로 함께 보여 줌. 예: 듄: 파트 3 */
  try{const tm=await tq;if(Array.isArray(tm)&&tm.length){r.works=r.works||[];const have=new Set(r.works.map(w=>String(w.key)));const nz=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?]/g,''),qq=nz(q);
-  tm.forEach(x=>{const k=(x.m==='movie'?'movie':'tv')+':'+x.id;if(have.has(k))return;const ex=nz(x.title)===qq||nz(x.orig)===qq;r.works.push({key:k,title:x.title,year:x.year,poster:x.poster,sc:ex?1:.65})});
-  r.works.sort((a,b)=>(b.sc||0)-(a.sc||0))}}catch(e){}
+  tm.forEach(x=>{const k=(x.m==='movie'?'movie':'tv')+':'+x.id;if(have.has(k))return;const ex=nz(x.title)===qq||nz(x.orig)===qq;r.works.push({key:k,title:x.title,year:x.year,poster:x.poster,sc:ex?2:.65})});
+  r.works.forEach(w=>{if(nz(w.title)===qq)w.sc=Math.max(w.sc||0,2)});r.works.sort((a,b)=>(b.sc||0)-(a.sc||0))}}catch(e){}
  if(n!==WS.seq)return;WS.r=r;
  if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}

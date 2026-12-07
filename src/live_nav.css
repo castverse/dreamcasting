@@ -254,3 +254,5 @@ body[data-view=page] #tabs,body[data-view=page] #shelf,body[data-view=deck] #tab
 .ig-fv.top .tx small{font-size:13px}
 /* 리포트 카드 넘김: 한 번 밀면 한 장씩 정확히 멈춤 */
 .ig-story>.ig{scroll-snap-stop:always}
+.ig-fv .tx{display:block}.ig-fv .tx b{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+.ig-fv>small{position:absolute;right:6px;top:6px;z-index:1;font-size:11px;font-weight:900;color:#0A0A0A;background:var(--info,#F5E6C8);border-radius:999px;padding:2px 7px}.ig-fv.top>small{font-size:13px;right:8px;top:8px}

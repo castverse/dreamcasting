@@ -77,8 +77,22 @@ let CF_U=null;setInterval(()=>{const u=USER&&USER.id||null;if(u!==CF_U){CF_U=u;C
 
 /* 붙이는 곳 1: 작품 정보(작품 팝업과 작품 페이지 정보 칸이 같이 쓰는 workInfoHTML) */
 (function(){if(typeof workInfoHTML!=='function')return;const f=workInfoHTML;workInfoHTML=function(d,o){const h=f.apply(this,arguments);
- if(!d||!d.media||!d.id)return h;return h+cfHolder(`w:${d.media}:${+d.id}`,'w',d.title||d.original||'')}})();
+ if(!d||!d.media||!d.id)return h;return h+cfLine(`w:${d.media}:${+d.id}`,'w',d.title||d.original||'')}})();
 /* 붙이는 곳 2: 배우 페이지, 덕심 배합표 아래(없으면 팬 존 아래) */
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{const pid=PAGE&&PAGE.pid;const pg=document.querySelector('.pg.actor');if(!pid||!pg)return r;
- if(pg.querySelector('.cfx'))return r;const h=cfHolder('p:'+pid,'p',PAGE.name||'');
+ if(pg.querySelector('.cfx,.cf-line'))return r;const h=cfLine('p:'+pid,'p',PAGE.name||'');
  const at=pg.querySelector('#dks')||pg.querySelector('#fz')||pg.querySelector('#awBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}return r}})();
+
+/* 12/6 David 결정: 상상 CF 고르기는 캐스팅 탭이 본거지. 배우 페이지와 작품 정보에는 한 줄(지금 1위)만 두고,
+   누르면 캐스팅 탭의 상상 CF 판(#cf/대상/이름)에서 고르고 카피를 씀. 이야기 탭 광고판은 결과와 카피만 */
+const cfHref=(tg,name)=>`#cf/${tg}/${encodeURIComponent(name||'')}`;
+function cfLine(tg,kind,name){return `<a class="cf-line" data-tg="${esc(tg)}" href="${esc(cfHref(tg,name))}"><span class="cf-lk">상상 CF</span><span class="cf-lt">${kind==='p'?`${esc(name)}에게 어울리는 광고는?`:'이 작품 끝나고 나올 광고는?'}</span><span class="cf-lr">고르러 가기 ›</span></a>`}
+async function cfLineFill(){for(const a of document.querySelectorAll('.cf-line:not([data-f])')){a.dataset.f='1';const tg=a.dataset.tg;
+ try{if(!CF.b[tg])CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});const b=CF.b[tg];if(b&&b.ok===false){a.hidden=true;continue}
+  const top=(b&&b.opts||[])[0],tot=b&&b.total||0;if(tot&&top){const r=a.querySelector('.cf-lt');if(r)r.innerHTML=`지금 1위 <b>${esc(top.label)}</b> ${top.pct}%<small>${fmt(tot)}명 참여</small>`}}catch(e){}}}
+new MutationObserver(()=>{if(document.querySelector('.cf-line:not([data-f])'))cfLineFill()}).observe(document.body,{childList:true,subtree:true});
+(function(){const f=navSpecial;navSpecial=function(h){const m=String(h||'').match(/^cf\/([pw]:[\w:]+)(?:\/(.*))?$/);if(!m)return f(h);
+ const tg=m[1],kind=tg[0],name=m[2]||'';VIEWX=null;PAGE={kind:'cfv',tg};
+ showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 어울리는 광고':'《'+esc(name)+'》 끝나고 나올 광고'}</h1><p class="sub">광고 종류를 고르고, 어울리는 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
+  ${kind==='p'?`<a class="cfv-to" href="#a/${encodeURIComponent(name)}">${esc(name)} 배우 페이지 ›</a>`:`<button class="cfv-to" data-act="wk-open" data-m="${esc(tg.split(':')[1])}" data-id="${+tg.split(':')[2]}">작품 정보 ›</button>`}</header>${cfHolder(tg,kind,name)}</div>`);
+ renderTabbar();scrollTo({top:0});try{track('cf_page',{m:{tg}})}catch(e){}}})();

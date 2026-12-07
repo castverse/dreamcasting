@@ -136,3 +136,11 @@ body[data-view=actors] #as.xsearch{display:block}
 .cf-fanrow small{width:100%;color:#888;font-size:11px}
 .cf-fanrow span{display:inline-flex;align-items:center;gap:5px;padding:4px 4px 4px 10px;border-radius:999px;background:#1b1b1b}
 .cf-fanrow i{font-style:normal;color:#777;font-size:11px}.cf-fanrow .cf-x{padding:3px 8px;font-size:11px}
+/* 12/6 상상 CF 한 줄(배우 페이지, 작품 정보): 누르면 캐스팅 탭 상상 CF 판으로 */
+.cf-line{display:flex;align-items:center;gap:10px;margin:14px 0;padding:14px 16px;border-radius:16px;background:#17181c;border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none}
+.cf-line .cf-lk{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--info);color:#0A0A0A}
+.cf-line .cf-lt{flex:1;min-width:0;font-size:13.5px;line-height:1.35}.cf-line .cf-lt b{color:var(--info)}.cf-line .cf-lt small{display:block;font-size:11px;color:var(--mute)}
+.cf-line .cf-lr{flex:none;font-size:12.5px;font-weight:800;color:var(--cta)}
+.pg.cfv .cfv-h{margin:12px 0 6px}.pg.cfv .cfv-h small{font-size:12px;color:var(--mute)}.pg.cfv .cfv-h h1{font-size:24px;line-height:1.25;margin:4px 0 6px}
+.pg.cfv .cfv-to{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+.cfh-ro .cf-o{cursor:default}

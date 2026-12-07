@@ -643,3 +643,13 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .mc-sw input:checked+i{background:var(--cta)}
 .mc-sw input:checked+i::after{content:'☀';transform:translateX(26px);background:#fffbe6;color:#7a5b00}
 .mc-sw input:focus-visible+i{outline:2px solid var(--cta);outline-offset:2px}
+/* 12/6 배우 페이지 네 덩어리와 바로 가기 줄 */
+.pg.actor .ac-jump{position:sticky;top:8px;z-index:5;display:flex;gap:6px;margin:14px 0 4px;padding:6px;border-radius:99px;background:rgba(14,14,16,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
+.pg.actor .ac-jump button{flex:1;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pg.actor .ac-jump button:active{background:#222}
+.pg.actor .acb{margin-top:26px}.pg.actor .acb-h{font-size:19px;font-weight:900;margin:0 0 10px;padding-top:4px}
+.pg.actor .acb>.ac-news{margin-left:0;margin-right:0}
+.pg.actor .acb.fold>*:not(.acb-h):not(.acb-fold){display:none!important}
+.pg.actor .acb-fold{display:none}.pg.actor .acb.fold .acb-fold{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#141417;border:1px dashed rgba(255,255,255,.12)}
+.pg.actor .acb-fold p{flex:1;margin:0;font-size:13px;color:var(--mute);line-height:1.45}.pg.actor .acb-fold .b{flex:none;display:flex;align-items:center;justify-content:center}
+.tv-c.tv-new{border-color:rgba(255,255,255,.18)}.tv-c .tv-nb{display:inline-block;font-style:normal;font-size:11px;font-weight:800;color:var(--up);margin:2px 0 4px}

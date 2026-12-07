@@ -12,7 +12,7 @@ function iaVotes(){if(USER&&PROF)return 99;let n=0;try{n=+localStorage.getItem('
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',pg=v==='page'&&PAGE,
  myPage=pg&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me'),unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
  const talk=IA_TALK.includes(v)||(pg&&PAGE.kind==='u'&&!myPage);
- return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)],['#explore','탐색',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)||(pg&&PAGE.kind==='cfv')],['#explore','탐색',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=renderTabbar;renderTabbar=function(){f.apply(this,arguments);const n=iaVotes();
  ['#tabbar','#gnav'].forEach(sel=>document.querySelectorAll(sel+' a').forEach((a,i)=>a.classList.toggle('ia-dim',n<3&&i>=2&&!a.classList.contains('on'))));iaSeg()}})();
 /* 주소: 홈은 캐스팅(배역 카드), #talk은 이야기(광장에서 이야기 칸만) */
@@ -111,9 +111,41 @@ async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&String(PAGE.name||'
  const hero=document.querySelector('.pg.actor .ahero, .ahero');if(!hero)return;
  let D=[];try{D=nwUniq(await rpc('news_feed',{lim:6,who:[nm]})||[])}catch(e){}
  if(!(PAGE&&PAGE.kind==='a'&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'')===nm))return;
- NW.ac=D;const L=D.slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
+ NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
  hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dispName(nm).replace(/\s*\(.*\)$/,''))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
  NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}location.hash='talk'});
-(function(){const f=newsMount;newsMount=async function(){const r=await f.apply(this,arguments);if(NW.open){const id=NW.open;NW.open=null;const x=(NW.d||[]).find(y=>String(y.id)===String(id))||(NW.ac||[]).find(y=>String(y.id)===String(id));const el=document.getElementById('nwFeed');if(el)el.scrollIntoView({block:'start'});if(x)nwSheet(x)}return r}})();
+(function(){const f=newsMount;newsMount=async function(){const r=await f.apply(this,arguments);if(NW.open){const id=NW.open;NW.open=null;const x=(NW.d||[]).find(y=>String(y.id)===String(id))||(NW.ac||[]).find(y=>String(y.id)===String(id))||(NW.acf||[]).find(y=>String(y.id)===String(id));const el=document.getElementById('nwFeed');if(el)el.scrollIntoView({block:'start'});if(x)nwSheet(x)}return r}})();
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{acNewsMount()}catch(e){}return r}})();
+/* ================= 12/6 David 결정: 배우 페이지 네 덩어리 =================
+   1) 머리  2) 지금 이 배우(소식 줄, 투표 중 배역, 상상 CF 한 줄: 알리고 다른 탭으로 보냄)
+   3) 알아보기(필모와 수상, 연기 결, 알고 계셨나요, 자주 함께한 배우: 페이지 안에서 읽음)
+   4) 팬 공간(오늘의 응원, 덕심 배합표, 대표작 투표, 팬 토론: 팬이 아니면 접어 둠)
+   여러 칸이 늦게 붙으므로 배우 페이지가 열려 있는 동안 자리만 맞춤(이미 맞으면 아무것도 안 함) */
+const ACB=[['acB1','지금 이 배우',['#acNews','#dream','.cf-line']],['acB2','알아보기',['#cred','#rtAct','#trivia','#costar']],['acB3','팬 공간',['#fz','#dks','#bestw','.acols']]];
+function acLayout(){const pg=document.querySelector('#page .pg.actor');if(!pg)return;const hero=pg.querySelector('.ahero');if(!hero)return;
+ if(!pg.querySelector('.ac-jump')){hero.insertAdjacentHTML('afterend',`<nav class="ac-jump" aria-label="배우 페이지 바로 가기">${ACB.map(([id,t])=>`<button data-act="acj" data-id="${id}">${t}</button>`).join('')}</nav>${ACB.map(([id,t])=>`<section id="${id}" class="acb"><h2 class="acb-h">${t}</h2></section>`).join('')}`)}
+ const fan=!!pg.querySelector('.ahero [data-act="follow"]:not(.buy)');
+ for(const [id,,sels] of ACB){const box=pg.querySelector('#'+id);if(!box)continue;
+  const want=sels.map(s=>pg.querySelector(s)).filter(Boolean),have=[...box.children].filter(e=>!e.matches('.acb-h,.acb-fold'));
+  if(want.length!==have.length||want.some((e,i)=>have[i]!==e))want.forEach(e=>box.appendChild(e));
+  if(id==='acB3'){box.classList.toggle('fold',!fan&&!box.dataset.open);if(!box.querySelector('.acb-fold'))box.querySelector('.acb-h').insertAdjacentHTML('afterend','<div class="acb-fold"><p>팬이 되면 오늘의 응원, 덕심 배합표, 대표작 투표, 팬 토론을 함께할 수 있어요</p><button class="b sm" data-act="acb-open">펼쳐 보기</button></div>')}
+  box.hidden=!want.length}}
+document.addEventListener('click',e=>{const j=e.target.closest('[data-act="acj"]');if(j){e.preventDefault();const b=document.getElementById(j.dataset.id);if(b)scrollTo({top:b.getBoundingClientRect().top+scrollY-70,behavior:'smooth'});return}
+ const o=e.target.closest('[data-act="acb-open"]');if(o){e.preventDefault();const b=o.closest('.acb');if(b){b.dataset.open='1';b.classList.remove('fold')}}});
+setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')acLayout()},600);
+
+/* "알고 계셨나요"에 확정된 소식(수상, 캐스팅 확정, 공개 확정)을 "새 소식"으로 앞에 넣음(person_news_facts 191). 누르면 지금 소식의 그 기사 요약으로.
+   이렇게 들어간 기사는 머리 아래 소식 줄에서는 빼서 두 번 나오지 않게 함 */
+(function(){const f=loadPersonTrivia;loadPersonTrivia=async function(pid,name){
+ const nm=String(name||'').replace(/\s*\(.*\)$/,'');let F=[];try{F=await rpc('person_news_facts',{nm})||[]}catch(e){}
+ if(!PAGE||PAGE.pid!==pid)return;F=F.slice(0,4);NW.acf=F.map(x=>x.item).filter(Boolean);
+ await f.apply(this,arguments);if(!PAGE||PAGE.pid!==pid||!F.length)return;
+ const box=$('#trivia');if(!box)return;
+ if(!box.querySelector('.tv'))box.innerHTML=`<div class="tv"><div class="tv-h"><b>${esc(dispName(name).replace(/\s*\(.*\)$/,''))} 님에 대해 알고 계셨나요</b><small></small></div><div class="tv-row"></div></div>`;
+ const row=box.querySelector('.tv-row'),ic=k=>TV_IC[k==='award'?'star':'film'];
+ const dt=d=>{const x=new Date(d);return isNaN(x)?'':`${x.getMonth()+1}월 ${x.getDate()}일`};
+ row.insertAdjacentHTML('afterbegin',F.map(x=>`<article class="tv-c tv-new"><i class="tv-i"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ic(x.kind)}"/></svg></i><em class="tv-nb">새 소식${dt(x.d)?', '+dt(x.d):''}</em><p>${esc(x.t)}</p>${x.item&&x.item.id?`<div class="tv-ls"><button class="tv-l hot" data-act="acnw" data-id="${+x.item.id}">지금 소식에서 보기</button></div>`:''}</article>`).join(''));
+ const n=box.querySelector('.tv-h small');if(n)n.textContent=row.querySelectorAll('.tv-c').length+'개';box.hidden=false;
+ const ids=new Set(NW.acf.map(x=>String(x.id)));document.querySelectorAll('#acNews .ac-nw').forEach(b=>{if(ids.has(b.dataset.id))b.remove()});
+ const s=document.getElementById('acNews');if(s&&!s.querySelector('.ac-nw'))s.remove()}})();

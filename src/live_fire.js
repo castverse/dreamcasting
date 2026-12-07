@@ -19,14 +19,14 @@ function fireRow(r){const p=firePct(r),ev=r.ev,k=ev&&FK[ev.kind];
  return `<button class="fr-row" data-act="fireopen" data-id="${r.id}"><span class="fr-rk"><b class="num">${r.rank}</b>${fireChg(r.d1)}</span>${vsFace(r.name)}
  <span class="fr-nm"><b>${esc(fireNm(r.name))}</b><small>${k?`<i class="fk ${k[1]}">${k[0]}</i>${esc(ev.title)}`:`팬 ${fmt(r.fans)}, 표 ${fmt(r.votes)}`}</small></span>
  ${fireSpark(r.spark,64,26)}<span class="fr-v"><b class="num">${fmt(r.score)}</b>${fireChg(p,'%')}</span></button>`}
-function fireRender(){const box=$('#fireBox');if(!box)return;if(!FIRE.list){box.innerHTML='<p class="hb-e">시세를 불러오는 중</p>';fireLoad();return}
+function fireRender(){const box=$('#fireBox');if(!box)return;if(!FIRE.list){box.innerHTML='<p class="hb-e">순위를 불러오는 중</p>';fireLoad();return}
  const L=FIRE.list,mine=new Set((AC.mine||[]).map(x=>+x.id));
  let rows=L;if(FIRE.f==='up')rows=L.filter(r=>(r.d1||0)>0||(firePct(r)||0)>0).sort((a,b)=>(b.d1||0)-(a.d1||0)||(firePct(b)||0)-(firePct(a)||0));
  else if(FIRE.f==='dn')rows=L.filter(r=>(r.d1||0)<0||(firePct(r)||0)<0).sort((a,b)=>(a.d1||0)-(b.d1||0));else if(FIRE.f==='mine')rows=L.filter(r=>mine.has(+r.id));
  const movers=L.filter(r=>(r.d1||0)!==0).sort((a,b)=>Math.abs(b.d1)-Math.abs(a.d1)).slice(0,3);const mv=movers.length?movers:L.slice().sort((a,b)=>(firePct(b)||0)-(firePct(a)||0)).slice(0,3);
  const sig=FIRE.sig.length?`<div class="fsig" aria-label="광장 신호"><span class="fsig-l">광장 신호</span><div class="fsig-t"><div class="fsig-m">${[...FIRE.sig,...FIRE.sig].map(s=>`<button data-act="fireopen" data-id="${s.id}"><i class="fk ${FK[s.kind][1]}">${FK[s.kind][0]}</i><b>${esc(fireNm(s.name))}</b> ${esc(s.title)}</button>`).join('')}</div></div></div>`:'';
  const now=new Date();
- box.innerHTML=`<div class="fhd"><div><h3>화력 시세</h3><p>팬 수 x 5 + 받은 표. ${now.getMonth()+1}월 ${now.getDate()}일 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} 기준</p></div></div>${sig}
+ box.innerHTML=`<div class="fhd"><div><h3>화력 순위</h3><p>팬 수 x 5 + 받은 표. ${now.getMonth()+1}월 ${now.getDate()}일 ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} 기준</p></div></div>${sig}
  <div class="fmv">${mv.map(r=>{const p=firePct(r),ev=r.ev;return `<button class="fmv-c ${(r.d1||0)<0?'dn':'up'}" data-act="fireopen" data-id="${r.id}">${vsFace(r.name)}<span class="fmv-t"><b>${esc(fireNm(r.name))}</b><em>${r.d1?`${r.d1>0?'▲':'▼'} ${Math.abs(r.d1)}계단`:p!=null?`${p>0?'▲':'▼'} ${Math.abs(p).toFixed(0)}% (7일)`:''}</em></span><small>${ev?esc(ev.title):`${r.rank}위, 화력 ${fmt(r.score)}`}</small></button>`}).join('')}</div>
  <div class="ftabs" role="tablist">${[['all','전체'],['up','급등'],['dn','급락'],['mine','내 팬']].map(([k,l])=>`<button role="tab" aria-selected="${FIRE.f===k}" class="${FIRE.f===k?'on':''}" data-act="firef" data-f="${k}">${l}</button>`).join('')}</div>
  <div class="fcols"><span>순위</span><span>배우</span><span>14일</span><span>화력, 7일</span></div>

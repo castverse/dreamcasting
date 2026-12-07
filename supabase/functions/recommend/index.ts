@@ -75,10 +75,14 @@ const WILD = false;
 const ageNow = (b: string | null) => (b ? new Date().getFullYear() - +b.slice(0, 4) : null);
 type Cred = { id: number; media_type: string; title?: string; name?: string; character?: string; genre_ids?: number[]; vote_count?: number; release_date?: string; first_air_date?: string };
 const CREDS = new Map<number, Cred[]>();
+const SELFN = new Map<number, number>();
 async function creds(tid: number) {
   if (CREDS.has(tid)) return CREDS.get(tid)!;
   const d = await tm(`/person/${tid}/combined_credits`, { language: "ko-KR" });
-  const c = ((d?.cast || []) as Cred[]).filter((x) => (x.title || x.name) && !(x.genre_ids || []).some((g) => [10767, 10763, 10764, 99, 10402].includes(g)) && !/self|himself|herself|본인/i.test(x.character || ""));
+  const all0 = (d?.cast || []) as Cred[];
+  const c = all0.filter((x) => (x.title || x.name) && !(x.genre_ids || []).some((g) => [10767, 10763, 10764, 99, 10402].includes(g)) && !/self|himself|herself|본인/i.test(x.character || ""));
+  // 12/6: 예능, 음악 방송에 본인으로 나온 횟수(가수, 아이돌 판별 보조. 이름 표기가 달라 가수 목록과 안 맞는 경우)
+  SELFN.set(tid, all0.filter((x) => /self|himself|herself|본인/i.test(x.character || "") || (x.genre_ids || []).some((g) => [10767, 10764, 10402].includes(g))).length);
   CREDS.set(tid, c); return c;
 }
 const ct = (c: Cred) => c.title || c.name || "";
@@ -133,7 +137,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
 
   const base = POOL.filter((p) => p.kind === "actor" && inR(p, region) && p.tmdb_id && okName(p.name) && ok(p)).map((p) => {
     const a = ageNow(p.birth); const gap = a == null ? 99 : Math.abs(a - target);
-    const s = 0.5 * Math.log1p(p.pop) / Math.log1p(maxPop) + 0.35 * Math.max(0, 1 - gap / 10) + (o.seedNames.has(p.name) ? 0.15 : 0) - 0.12 * use(p.name);
+    const s = 0.5 * Math.log1p(p.pop) / Math.log1p(maxPop) + 0.35 * Math.max(0, 1 - gap / 10) + (o.seedNames.has(p.name) ? 0.15 : 0) - 0.12 * use(p.name) - (p.region !== region ? 0.3 : 0);
     return { p, s, a };
   }).filter((x) => x.a != null && Math.abs(x.a - target) <= tol).sort((a, b) => b.s - a.s).slice(0, 16);
   const scored: { p: Pool; s: number; why: string }[] = [];
@@ -144,7 +148,8 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     const cs = all.filter((c) => !ANTH.test(ct(c)));
     let s = b.s, why = "";
     const nAct = cs.filter((c) => (c.character || "").trim()).length;
-    if (isSinger(b.p) && nAct < 8) { celebs.push({ p: b.p, s, n: nAct }); continue; }
+    const selfN = SELFN.get(b.p.tmdb_id!) || 0;
+    if ((isSinger(b.p) && nAct < 8) || (nAct < 6 && selfN >= Math.max(6, nAct * 2))) { celebs.push({ p: b.p, s, n: nAct }); continue; }
     for (const [kw, re] of arch) { const c = cs.filter((x) => x.character && re.test(x.character)).sort((a, z) => (z.vote_count || 0) - (a.vote_count || 0))[0]; if (c) { s += 0.35; why = pick([`${T(ct(c))}에서 ${c.character} 역을 맡았던 ${kw} 경력자. 이 배역은 사실상 경력직 채용이에요.`, `${kw} 역은 ${T(ct(c))}에서 이미 해봤어요. 이력서 한 줄이면 서류 통과.`], hash(b.p.name)); break; } }
     if (genres.length) { const n = cs.filter((c) => (c.genre_ids || []).some((g) => genres.includes(GENRES[g]))).length; if (n >= 3) s += Math.min(0.2, n * 0.02); }
     const a = b.a;
@@ -163,7 +168,11 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     scored.push({ p: b.p, s, why });
   }
   scored.sort((a, b) => b.s - a.s);
-  for (const x of scored.slice(0, 3)) picks.push({ pool: x.p, pick: "classic", why: x.why });
+  // 12/6: 그 권역이 본무대가 아닌 배우(예: 일본 합작에 한 번 나온 할리우드 배우)는 배역당 한 명까지
+  const crossN = () => picks.filter((x) => x.pool.region !== region).length;
+  const okX = (p: Pool) => p.region === region || crossN() < 1;
+  const top3 = scored.filter((x) => x.p.region === region).slice(0, 3);
+  for (const x of top3.length >= 3 ? top3 : scored.slice(0, 3)) if (okX(x.p)) picks.push({ pool: x.p, pick: "classic", why: x.why });
 
   {
     const items = [...await news(`"${topic.title}" (가상캐스팅 OR "가상 캐스팅" OR 캐스팅 OR 실사화 OR 드라마화 OR 리메이크 OR 물망) when:1y`), ...(ch.length > 1 ? await news(`"${topic.title}" "${ch}" when:1y`) : [])];
@@ -205,16 +214,18 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     const w = top.length ? top[Math.abs(hash(topic.id + role.id)) % top.length] : null;
     if (w) { o.usedWild.add(w.id); picks.push({ pool: w, pick: "wild", why: `${KIND_KO[w.kind] || "셀럽"} 와일드카드${w.acted ? ", 연기 경험도 있어요" : ", 연기는 첫 도전"}. ${pick(KIND_LINE[w.kind] || ["의외의 한 수, 이런 캐스팅이 판을 바꿔요."], hash(w.name))}` }); }
   }
-  for (const x of scored.slice(3)) { if (picks.length >= 6) break; if (!picks.some((p) => p.pool.name === x.p.name)) picks.push({ pool: x.p, pick: "classic", why: x.why }); }
+  for (const x of scored) { if (picks.length >= 6) break; if (!picks.some((p) => p.pool.name === x.p.name) && okX(x.p)) picks.push({ pool: x.p, pick: "classic", why: x.why }); }
   // 후보가 5명보다 적으면(비슷한 나이대 배역이 많아 앞 배역이 후보를 다 가져간 경우) 나이 범위를 넓혀 채우고, 그래도 모자라면 같은 판 다른 배역 후보도 허용(11/30)
-  if (picks.length < 5) {
+  if (picks.length < 6) {
     const more = (relax: boolean) => POOL.filter((p) => p.kind === "actor" && inR(p, region) && p.tmdb_id && okName(p.name) && !exclude.has(p.name)
       && (!orig?.tmdb_id || p.tmdb_id !== orig.tmdb_id) && (!gender || p.gender === gender) && !picks.some((x) => x.pool.name === p.name) && (relax || !o.usedTopic.has(p.name)))
-      .filter((p) => !isSinger(p))
-      .map((p) => { const a = ageNow(p.birth); return { p, gap: a == null ? 99 : Math.abs(a - target) }; })
-      .filter((x) => x.gap <= tol + 6).sort((a, b) => a.gap - b.gap || b.p.pop - a.p.pop);
+      .filter((p) => !isSinger(p) && okX(p))
+      .map((p) => { const a = ageNow(p.birth); return { p, gap: a == null ? (relax ? 14 : 99) : Math.abs(a - target) }; })
+      .filter((x) => x.gap <= tol + (relax ? 10 : 6)).sort((a, b) => b.p.pop / (1 + b.gap / 4) - a.p.pop / (1 + a.gap / 4));
+    // 12/6 David: 배역당 후보는 5~6명이 원칙. 모자라면 나이 범위를 넓히고, 마지막에는 생일을 모르는 배우도 인기순으로 채움
     for (const relax of [false, true]) for (const x of more(relax)) {
-      if (picks.length >= 5) break;
+      if (picks.length >= 6) break;
+      if (!okX(x.p) || picks.some((y) => y.pool.name === x.p.name)) continue;
       if (x.p.tmdb_id && work.tmdb_id && (await creds(x.p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue;
       picks.push({ pool: x.p, pick: "classic", why: `${iga(ch)} 될 만한 나이와 결을 가진 배우 중에서 고른 후보예요.` });
     }

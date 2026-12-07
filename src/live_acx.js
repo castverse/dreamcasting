@@ -1,18 +1,21 @@
 /* ================= 12/3 배우 탭 개편 (시안 "배우 탭 개편") =================
    배우 탭은 "지금 어떤 배우가 뜨고, 나는 누구를 밀까"에만 답함
-   순서: 머리와 검색 > 내 최애 줄 > 화력 모듈(레이스, 이번 주, 시세 10위 탭) > 발견 줄(지금 화제, 새 장르 칩) > 오늘의 배우 분석 카드 1장
-   한 배우의 배역 유형 분석은 그 배우 페이지의 "연기 결" 칸으로 옮김. 시세 전체는 모듈 안 "전체 보기", 랭킹은 #rank */
+   순서: 머리와 검색 > 내 최애 줄 > 화력 모듈(레이스, 이번 주, 화력 10위 탭) > 발견 줄(지금 화제, 새 장르 칩) > 오늘의 배우 분석 카드 1장
+   한 배우의 배역 유형 분석은 그 배우 페이지의 "연기 결" 칸으로 옮김. 전체 순위는 모듈 안 "전체 보기", 랭킹은 #rank */
 const ACX={f:'race',d:'bz',busy:0};
 function acxPane(box,id,key){const e=box.querySelector('#'+id);if(!e)return null;e.dataset.pane=key;return e}
 function acxMod(id,head,tabs,cur,act){return `<section class="ac-mod" id="${id}"><header class="am-hd">${head}</header><div class="am-tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="${act}" data-k="${k}" class="${k===cur?'on':''}" aria-selected="${k===cur}">${l}</button>`).join('')}</div><div class="am-body"></div></section>`}
-function acxShow(mod,cur){mod.querySelectorAll('.am-tabs button').forEach(b=>{const on=b.dataset.k===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});mod.querySelectorAll('.am-body > [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==cur)}
+/* 12/6: 탭마다 무엇을 어떻게 셌는지 한 줄. 화력 = 팬 수 x 5 + 받은 표 */
+const ACX_NOTE={race:'지금 화력 상위 5명이 지난 7일 동안 하루하루 몇 위였는지 보여 줘요',wk:'이번 시즌이 시작된 뒤 화력이 가장 많이 늘어난 배우 순이에요',mk:'오늘 화력 1위부터 10위, 어제보다 오르내린 순위와 14일 흐름이에요'};
+function acxShow(mod,cur){mod.querySelectorAll('.am-tabs button').forEach(b=>{const on=b.dataset.k===cur;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});mod.querySelectorAll('.am-body > [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==cur);
+ if(mod.id==='acFire'){let n=mod.querySelector('.am-note');if(!n){mod.querySelector('.am-tabs').insertAdjacentHTML('afterend','<p class="am-note"></p>');n=mod.querySelector('.am-note')}n.innerHTML=`${ACX_NOTE[cur]||''}<br><small>화력 = 팬 수 x 5 + 받은 표</small>`}}
 function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView()!=='actors'||ACX.busy)return;ACX.busy=1;try{
  const hd=hub.querySelector('.ac-hd');if(!hd)return;
  const mine=[...hub.querySelectorAll(':scope > .ac-sec')].find(s=>/내 최애 배우/.test((s.querySelector('h3')||{}).textContent||''));
  /* 화력 모듈 */
- let F=hub.querySelector('#acFire');if(!F){hd.insertAdjacentHTML('afterend',acxMod('acFire','<div><small>화력</small><h3>지금 뜨는 배우</h3></div><a class="am-all" href="#rank">랭킹 전체 ›</a>',[['race','레이스'],['wk','이번 주'],['mk','시세 10위']],ACX.f,'acxf'));F=hub.querySelector('#acFire')}
+ let F=hub.querySelector('#acFire');if(!F){hd.insertAdjacentHTML('afterend',acxMod('acFire','<div><small>화력</small><h3>지금 뜨는 배우</h3></div><a class="am-all" href="#rank">랭킹 전체 ›</a>',[['race','레이스'],['wk','이번 주'],['mk','화력 10위']],ACX.f,'acxf'));F=hub.querySelector('#acFire')}
  const FB=F.querySelector('.am-body');[['acRace','race'],['s3Fandom','wk'],['fireBox','mk']].forEach(([id,k])=>{const e=acxPane(hub,id,k);if(e&&e.parentElement!==FB)FB.appendChild(e)});
- const fb=FB.querySelector('#fireBox');if(fb&&!fb.querySelector('.am-more')){const L=fb.querySelector('.flist');if(L)L.insertAdjacentHTML('afterend','<button class="am-more" data-act="acxall">시세 전체 보기</button>')}
+ const fb=FB.querySelector('#fireBox');if(fb&&!fb.querySelector('.am-more')){const L=fb.querySelector('.flist');if(L)L.insertAdjacentHTML('afterend','<button class="am-more" data-act="acxall">전체 순위 보기</button>')}
  acxShow(F,ACX.f);
  /* 발견 줄 */
  let D=hub.querySelector('#acDisc');if(!D){F.insertAdjacentHTML('afterend',acxMod('acDisc','<div><small>발견</small><h3>새로 눈여겨볼 배우</h3></div>',[['bz','지금 화제'],['tf','새 장르에서 보고 싶은']],ACX.d,'acxd'));D=hub.querySelector('#acDisc')}
@@ -31,7 +34,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="acxana"]'))ACX.goRt=1},true);
 setInterval(()=>{if(curView()==='actors'&&!document.hidden){const hub=document.getElementById('acHub');if(hub&&[...hub.children].some(e=>['acRace','s3Fandom','fireBox','bzBoard','tfBoard'].includes(e.id)||(e.id==='rtBox'&&!e.hidden)))acxReorg()}},700);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acxf"],[data-act="acxd"],[data-act="acxall"]');if(!b)return;e.preventDefault();
- if(b.dataset.act==='acxall'){const fb=b.closest('#fireBox');if(fb){fb.classList.toggle('all');b.textContent=fb.classList.contains('all')?'10위까지만 보기':'시세 전체 보기'}return}
+ if(b.dataset.act==='acxall'){const fb=b.closest('#fireBox');if(fb){fb.classList.toggle('all');b.textContent=fb.classList.contains('all')?'10위까지만 보기':'전체 순위 보기'}return}
  const mod=b.closest('.ac-mod');if(b.dataset.act==='acxf')ACX.f=b.dataset.k;else ACX.d=b.dataset.k;acxShow(mod,b.dataset.k);if(typeof track==='function')track('acx_tab',{m:{k:b.dataset.k}})});
 
 /* ================= 12/3 배우 페이지 =================

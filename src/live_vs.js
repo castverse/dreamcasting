@@ -42,7 +42,7 @@ async function vsPick(key,bad){const d=DUEL;if(!d||!d.kind||d.res)return;const m
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsPick"],[data-act="vsBad"],[data-act="vsNext"],[data-act="vsHere"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='vsPick')vsPick(b.dataset.v,false);else if(a==='vsBad')vsPick(null,true);else if(a==='vsNext')vsNext();
- else if(a==='vsHere'){DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}location.hash='#vs'}});
+ else if(a==='vsHere'){VSF_PREF=(typeof SEL!=='undefined'&&SEL)||(D&&D.tid)||null;DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}location.hash='#vs'}});
 
 /* ---- VS 레이팅: 작품 페이지 투표 탭에 득표 순위와 함께 ---- */
 function vsTag(c){const v=VSR[c.candidate_id];return v?`, VS ${v.rk}위`:''}
@@ -58,14 +58,15 @@ const _vsLoadTopic=loadTopic;loadTopic=async function(){const r=await _vsLoadTop
    두 얼굴을 사선으로 나눠 겹치고(눈 위치를 맞춘 정렬), 평소엔 흑백. 탭하면 고른 쪽이 중심선에서 상대 쪽으로 밀어내며
    나머지 반쪽 얼굴을 드러냄(상대는 가장자리에 흑백으로 남아 바꿔 탭 가능). 같은 쪽을 한 번 더 탭하면 확정.
    다음 대결은 vs_pair가 고름: 한 배역 연달아 2판(작품에서 들어오면 3판)까지, 정보가 필요한 조합 먼저, 수집 끝난 조합과 이미 고른 조합은 빼고 */
-var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false;
+var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=null;/* 12/6: "이 작품으로 1:1 대결"로 들어온 판 id. 그 판 대결을 먼저 내고 로테이션(커플, CF)은 건너뜀 */
 function vsfAvoid(){return VSF_ROLE&&VSF_RUN>=(VSF_FROMT?3:2)?[VSF_ROLE]:[]}
 const _vsfNew=newDuel;
 newDuel=async function(first){if(duelLoading)return;duelLoading=true;try{
- if(await vsTrySpecial(first))return;
- const t=topic(),pf=(curView()==='topic'||curView()==='page')&&t?t.id:(VSF_FROMT&&DUEL&&DUEL.tid)||null;
+ if(!VSF_PREF&&await vsTrySpecial(first))return;
+ const t=topic(),pf=VSF_PREF||((curView()==='topic'||curView()==='page')&&t?t.id:(VSF_FROMT&&DUEL&&DUEL.tid)||null);
  const p=await rpc('vs_pair',{s:SID||'',prefer:pf,avoid:vsfAvoid()}).catch(()=>null);
- if(!p||!p.a||!p.b){DUEL=null;VSF_EMPTY=true;return}
+ if(!p||!p.a||!p.b){DUEL=null;VSF_EMPTY=true;VSF_PREF=null;return}
+ if(VSF_PREF&&p.tid!==VSF_PREF){VSF_PREF=null;try{toast('이 작품의 대결은 다 골랐어요. 다른 작품 대결로 이어 가요')}catch(x){}}
  VSF_EMPTY=false;if(p.rid===VSF_ROLE)VSF_RUN++;else{VSF_ROLE=p.rid;VSF_RUN=1}
  await duelImgs([p.a.name,p.b.name]);
  DUEL=Object.assign({vsf:true,hi:null,res:null,t0:performance.now()},p);track&&track('duel_start',{t:p.tid,r:p.rid})

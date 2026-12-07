@@ -57,7 +57,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  const fmin=parseFloat(cs.getPropertyValue('--fmin'))||1;const s0=Math.max(W/ar,H*fmin,W/ar);let s=Math.max(s0,Math.min(s0*2.2,share*H/f[5]));
  s=Math.min(s,Math.max(s0,.94*H/(bot-top)),Math.max(s0,.94*W/((right-left)*ar)));
  /* 12/6 --nocover:1(VS 반반): 칸 전체 폭을 덮느라 클로즈업 사진만 크게 확대되던 문제. 폭은 덮지 않고 두 얼굴이 같은 크기(칸 높이의 --fs)가 되게 맞춤 */
- if(cs.getPropertyValue('--nocover').trim()==='1')s=Math.min(H*2.6,Math.max(H*.9,share*H/f[5]));
+ if(cs.getPropertyValue('--nocover').trim()==='1')s=Math.min(H*2.6,Math.max(H,share*H/f[5]));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */

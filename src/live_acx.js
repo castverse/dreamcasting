@@ -23,7 +23,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
  D.hidden=!DB.children.length;acxShow(D,ACX.d);
  /* 오늘의 배우 분석: 카드 한 장만, 누르면 배우 페이지의 연기 결 칸 */
  const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
- if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.length?M[Math.floor((Date.now()+324e5)/864e5)%M.length]:null;/* 12/6: 내 최애 배우 중 날마다 한 명씩 돌아가며(한국 날짜 기준) */
+ {if(rt)rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.length?M[Math.floor((Date.now()+324e5)/864e5)%M.length]:null;/* 12/6: 내 최애 배우 중 날마다 한 명씩 돌아가며(한국 날짜 기준) */
   if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
    const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}${(c=>c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'은':'는')(nm.charCodeAt(nm.length-1))} 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}

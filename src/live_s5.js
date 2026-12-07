@@ -41,8 +41,8 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  /* 보기 탭과 칩 */
  const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
  const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['rec','추천'],['hot','지금 뜨는'],['pop','많이 영입'],['all','전체']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
- const ch=el.querySelector('.fl-ch');if(ch)ch.innerHTML=`<button class="${FLM.race?'on':''}" data-act="flc" data-k="race">지금 물망 중</button><button class="${FLM.star?'on':''}" data-act="flc" data-k="star">관심 ${st.size||''}</button>${[30,24,18,12,8].map(c=>`<button class="${FLM.cost===c?'on':''}" data-act="flc" data-k="cost" data-c="${c}">비용 ${c}</button>`).join('')}${regs.map(r=>`<button class="${FLM.reg===r?'on':''}" data-act="flc" data-k="reg" data-r="${r}">${FL_REG[r]}</button>`).join('')}`;
- let L=FLGM.filter(x=>(!FLM.race||+x.races>0)&&(!FLM.star||st.has(+x.pid))&&(!FLM.cost||+x.cost===FLM.cost)&&(!FLM.reg||x.reg===FLM.reg));
+ const ch=el.querySelector('.fl-ch');if(ch)ch.innerHTML=`<button class="${FLM.race?'on':''}" data-act="flc" data-k="race">물망 5곳 이상</button><button class="${FLM.star?'on':''}" data-act="flc" data-k="star">관심 ${st.size||''}</button>${[30,24,18,12,8].map(c=>`<button class="${FLM.cost===c?'on':''}" data-act="flc" data-k="cost" data-c="${c}">비용 ${c}</button>`).join('')}${regs.map(r=>`<button class="${FLM.reg===r?'on':''}" data-act="flc" data-k="reg" data-r="${r}">${FL_REG[r]}</button>`).join('')}`;
+ let L=FLGM.filter(x=>(!FLM.race||+x.races>=5)&&(!FLM.star||st.has(+x.pid))&&(!FLM.cost||+x.cost===FLM.cost)&&(!FLM.reg||x.reg===FLM.reg));
  const val=x=>(+x.pts7||0)/Math.max(1,+x.cost);
  if(FLM.v==='rec')L=L.filter(x=>x.mine||+x.cost<=left).sort((a,b)=>val(b)-val(a)||(+b.pts7-+a.pts7));
  else if(FLM.v==='hot')L=L.slice().sort((a,b)=>(+b.pts7-+a.pts7)||(+b.races-+a.races));
@@ -60,7 +60,7 @@ function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=documen
  <div class="fl-top"></div>
  <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}">
  <div class="fl-vt" role="tablist"></div><div class="fl-ch"></div>
- <p class="sh-cap">비용은 영입할 때 쓰는 예산이에요(라운드 시작 때 화력 순위로 30, 24, 18, 12, 8). 7일 점수는 최근 7일 동안 그 배우가 얻은 점수(받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점), 영입률은 이번 라운드 팀 가운데 이 배우를 가진 팀 비율이에요. 추천은 남은 예산 안에서 비용 대비 점수가 높은 순</p>
+ <details class="fl-help"><summary>숫자 읽는 법</summary><p>비용: 영입할 때 쓰는 예산(라운드 시작 때 화력 순위로 30, 24, 18, 12, 8). 7일 점수: 최근 7일 동안 받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점. 영입률: 이번 라운드 팀 가운데 이 배우를 가진 팀 비율. 추천: 남은 예산 안에서 비용 대비 7일 점수가 높은 순</p></details>
  <ul class="fl-mk"></ul></div>`;
  el.classList.add('on');flMarket(FLGQ);track('fl_market',{})}
 document.addEventListener('click',e=>{const b=e.target.closest('#flSheet [data-act="flv"],#flSheet [data-act="flc"],#flSheet [data-act="flstar"]');if(!b)return;e.preventDefault();const a=b.dataset.act;

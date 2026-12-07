@@ -98,6 +98,6 @@ async function cfLineFill(){for(const a of document.querySelectorAll('.cf-line:n
 new MutationObserver(()=>{if(document.querySelector('.cf-line:not([data-f])'))cfLineFill()}).observe(document.body,{childList:true,subtree:true});
 (function(){const f=navSpecial;navSpecial=function(h){const m=String(h||'').match(/^cf\/([pw]:[\w:]+)(?:\/(.*))?$/);if(!m)return f(h);
  const tg=m[1],kind=tg[0],name=m[2]||'';VIEWX=null;PAGE={kind:'cfv',tg};
- showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 가장 어울리는 광고':'《'+esc(name)+'》'+cfWa(name)+' 가장 어울리는 광고'}</h1><p class="sub">${kind==='w'?esc(cfWhere(tg))+', 어떤 광고가 가장 잘 맞을까요? ':''}광고 종류를 고르고 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
+ showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 가장 어울리는 광고':'《'+esc(name)+'》'+cfWa(name)+' 가장 어울리는 광고'}</h1><p class="sub">광고 종류를 고르고 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
   ${kind==='p'?`<a class="cfv-to" href="#a/${encodeURIComponent(name)}">${esc(name)} 배우 페이지 ›</a>`:`<button class="cfv-to" data-act="wk-open" data-m="${esc(tg.split(':')[1])}" data-id="${+tg.split(':')[2]}">작품 정보 ›</button>`}</header>${cfHolder(tg,kind,name)}</div>`);
  renderTabbar();scrollTo({top:0});try{track('cf_page',{m:{tg}})}catch(e){}}})();

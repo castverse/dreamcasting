@@ -63,5 +63,6 @@
 - VS 사진 덮기(12/6): 한쪽을 골라 칸이 넓어져도 사진이 --cov0~--cov1 구간을 덮게(live_photo.js nocover), 얼굴 정보 없는 사진 칸은 right/left 16%
 - 비용 계측: newsfeed, vision, xh, meta, offvid, yt, rtype 완료. 남은 것 watch, poster, xpoll
 - 배우 페이지 네 덩어리(12/6 David 결정): 머리, 바로 가기 줄(지금 이 배우, 알아보기, 팬 공간), #acB1 지금 이 배우(소식 줄, #dream, 상상 CF 한 줄), #acB2 알아보기(#cred, #rtAct, #trivia, #costar), #acB3 팬 공간(#fz, #dks, #bestw, .acols, 팬이 아니면 접어 둠). src/live_ia.js acLayout이 늦게 붙는 칸도 자리를 맞춤
+- 상상 CF 문구(12/6 David 요청): 작품은 "《제목》과 가장 어울리는 광고는?"(예전 "끝나고 나올 광고는?"), 아래에 실제로 광고가 붙는 자리 한 줄(영화: 극장 본편 전 광고, 극중 PPL, 스트리밍 중간 광고. 드라마: 방송 앞뒤 광고, 중간광고, 극중 PPL). 배우는 "OOO에게 가장 어울리는 광고는?". live_cf.js cfQ, cfWhere, cfWa(와/과)
 - 상상 CF 자리(12/6 David 결정): 고르기와 카피 쓰기는 캐스팅 탭의 상상 CF 판(#cf/대상/이름, p:배우id 또는 w:movie|tv:id, PAGE.kind cfv, 하단 캐스팅 탭 켜짐). 배우 페이지와 작품 정보에는 지금 1위 한 줄(cf-line)만, 이야기 탭 광고판은 결과 막대와 카피만 보여 주고 고르기는 캐스팅으로 보냄. 판 화면 "상상 CF", 작품 섬 "작품 정보" 버튼은 예전에 없는 주소(#w/판id)로 가던 것을 고침
 - 알고 계셨나요 + 확정 소식(12/6 David 결정): person_news_facts(191)가 수상(award_news), 캐스팅 확정, 공개 확정 소식을 "새 소식, 날짜" 카드로 앞에 넣고 누르면 지금 소식 시트로. 이렇게 들어간 기사는 소식 줄에서 뺌

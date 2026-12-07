@@ -139,7 +139,7 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  /* 성향 이름: 민심 일치와 탐험 정도 두 축 */
  const type=top1P>=60?(explore>=80?['민심 사냥꾼','광장이 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','광장 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
  const lines=[];
- if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <b>${esc(dispName(fav[0].name).replace(/\s*\(.*\)$/,''))}</b>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
+ if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <a class="tst-a" href="#a/${encodeURIComponent(fav[0].name)}"><b>${esc(dispName(fav[0].name).replace(/\s*\(.*\)$/,''))}</b></a>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
  lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 광장 1위와 같아요.`);
  if(gen.length)lines.push(`<b>${esc(gen.slice(0,2).join(', '))}</b> 작품에 표가 가장 많아요.`);
  if(cats.length&&TCAT(cats[0].cat)){const c=TCAT(cats[0].cat),cc=c.charCodeAt(c.length-1),jg=cc>=0xac00&&cc<=0xd7a3&&(cc-0xac00)%28?'을':'를';lines.push(`판 종류로는 <b>${esc(c)}</b>${jg} 제일 즐겨요.`)}

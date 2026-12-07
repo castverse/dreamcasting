@@ -9033,7 +9033,7 @@ addEventListener('hashchange',()=>{RTV.open=null});
 
 /* 12/6: 연기 결 작품 포스터를 누르면 작품 상세로. 배역 이름은 필모(meta가 한국 작품은 한글로 바꿔 둠)에서 가져와 원작 언어로 */
 function rtWk(r){const ws=(typeof PAGE!=='undefined'&&PAGE&&PAGE.works)||[];if(r&&r.id){const w=ws.find(x=>+x.id===+r.id);if(w)return w}return typeof crFind==='function'?crFind(ws,r&&r.title):null}
-function rtCh(r,w){const c=String((r&&r.ch)||'');if(w&&/[가-힣]/.test(w.ch||'')&&!/[가-힣]/.test(c))return w.ch;return c}
+function rtCh(r,w){const c=String((r&&r.ch)||'');if(w&&/[가-힣]/.test(w.ch||'')&&!/[가-힣]/.test(c))return w.ch;if(w&&w.chk&&c&&!/[가-힣]/.test(c))return `${c} (${w.chk})`;return c}
 /* 필모 목록에 없는 작품이면 제목으로 TMDB에서 같은 제목 작품을 찾아 작품 상세를 엶 */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rt-wk"]');if(!b)return;e.preventDefault();const q=b.dataset.t||'',nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,'');
  try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);

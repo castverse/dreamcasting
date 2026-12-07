@@ -175,6 +175,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
  <div class="dpg" data-pg="set"><section><div class="sh"><h2>설정</h2></div><div class="dset"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="upg" data-k="taste">취향과 한 줄 소개 수정</button><a class="b" href="#welcome">처음 안내 다시 보기</a></div></section>
  <section class="acct-out"><button class="b" data-act="logout">로그아웃</button><small>로그아웃하면 처음 온 사람 화면으로 돌아가요</small></section></div>`:''}
  </div>
+ ${d.me?`<section class="acct-out acct-bottom"><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}${USER&&USER.email?'로 로그인 중이에요':''}</small></section>`:''}
  </div>`);showUpg(upgCur(d));loadAvRoom(p.nickname,!!d.me);if(d.me){loadInsights();loadWeek()}}
 
 /* ---------- 배우 화력 랭킹 ---------- */

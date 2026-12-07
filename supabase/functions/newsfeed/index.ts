@@ -76,8 +76,9 @@ async function upcoming(): Promise<string[]> {
   const [mu, mn, tv, tm, tt] = await Promise.all([g("/movie/upcoming", { language: "ko-KR", region: "KR" }), g("/movie/now_playing", { language: "ko-KR", region: "KR" }), g("/tv/on_the_air", { language: "ko-KR" }), g("/trending/movie/week", { language: "ko-KR" }), g("/trending/tv/week", { language: "ko-KR" })]);
   // 이번 주 세계 화제작(trending)도 넣음: 개봉 예정 목록 첫 쪽에 안 잡히는 대작(예: 듄: 파트 3) 보강
   const xs = [...mu, ...mn].filter((x: any) => { const k = d(x.release_date); return k > -21 && k < 75; })
-    .concat(tm.filter((x: any) => { const k = d(x.release_date); return k > -30 && k < 120; }).map((x: any) => ({ ...x, popularity: (x.popularity || 0) * 1.5 })))
-    .concat(tv.filter((x: any) => (x.popularity || 0) > 40), tt.slice(0, 10));
+    .concat(tm.filter((x: any) => { const k = d(x.release_date); return k > -30 && k < 120; }).map((x: any) => ({ ...x, popularity: (x.popularity || 0) * 2 })))
+    // 드라마는 토크쇼, 뉴스, 연속극, 리얼리티를 빼고 한국 드라마이거나 아주 인기 있는 것만
+    .concat([...tv, ...tt].filter((x: any) => !(x.genre_ids || []).some((g: number) => [10767, 10763, 10766, 10764].includes(g)) && (x.original_language === "ko" || (x.popularity || 0) > 120)));
   const seen = new Set<string>(); const out: { t: string; p: number }[] = [];
   for (const x of xs as any[]) { const t = String(x.title || x.name || "").trim(); if (t.length < 2 || seen.has(t) || !/[가-힣]/.test(t)) continue; seen.add(t); out.push({ t, p: x.popularity || 0 }); }
   return out.sort((a, b) => b.p - a.p).slice(0, 12).map((x) => x.t);

@@ -309,3 +309,12 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile')avUpl
 /* 12/6 David: 내 캐스팅 리포트 아래 점(몇 번째 카드인지)이 눌러도 반응이 없었음. 누르면 그 카드로 넘어가게 */
 document.addEventListener('click',e=>{const d=e.target.closest('#igDots i');if(!d)return;const box=document.getElementById('insight');if(!box)return;
  const c=box.querySelectorAll('.ig')[+d.dataset.i];if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
+/* 12/6 David: 배우 찾기 결과는 배우 탭 본문(내 최애, 지금 뜨는 배우)과 섞지 않고 같은 화면 시트로 띄움. 사진을 누르면 그 배우 페이지로 */
+(function(){if(typeof acRender!=='function')return;const f=acRender;let shown=null;acRender=function(){const r=f.apply(this,arguments);try{
+ const sec=[...document.querySelectorAll('#acHub .ac-sec, .ac-sec')].find(s=>{const h=s.querySelector('h3');return h&&h.textContent==='찾은 배우'});if(sec)sec.remove();
+ if(AC.res&&AC.res!==shown){shown=AC.res;const L=AC.res;
+  dSheet(`"${esc(AC.q||'')}" 찾은 배우`,L.length?`<div class="ac-grid acs-grid">${L.map(x=>acCard(x)).join('')}</div><p class="acs-note">사진을 누르면 배우 페이지로 가요</p>`:'<p class="hb-e">이름이 맞는 배우가 없어요. 이름 일부만 넣어 보세요</p>')}
+ }catch(e){console.error(e)}return r}})();
+addEventListener('hashchange',()=>{try{const s=document.getElementById('dSheet');if(s&&!s.hidden&&s.querySelector('.acs-grid'))dSheetClose()}catch(e){}});
+/* 12/6 David: 다른 화면으로 옮기면 작품 찾기 결과 칸(#gsRes)과 검색어를 비움(배우 페이지로 가도 듄: 파트 3 결과가 남아 있던 문제) */
+addEventListener('hashchange',()=>{try{const b=document.getElementById('gsRes');if(b&&b.innerHTML){b.innerHTML='';if(typeof WS!=='undefined'){WS.r=null;WS.q='';WS.seq++}const q=document.getElementById('gq');if(q)q.value=''}}catch(e){}});

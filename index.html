@@ -1958,6 +1958,8 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .c2add,.exadd{display:none!important}
 #propBox{display:none}#ppView #propBox{display:block;margin:10px 0 0}
 .pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}
+/* 12/6 배우 찾기 결과 시트 */
+.acs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.acs-note{margin:10px 0 0;font-size:12px;color:#8A8A8A;text-align:center}
 
 /* ================= C 디자인 통일 ================= */
 :root{--lime:#D4FF3A}
@@ -9543,7 +9545,7 @@ function acxReorg(){const hub=document.getElementById('acHub');if(!hub||curView(
  D.hidden=!DB.children.length;acxShow(D,ACX.d);
  /* 오늘의 배우 분석: 카드 한 장만, 누르면 배우 페이지의 연기 결 칸 */
  const rt=hub.querySelector('#rtBox');let A=hub.querySelector('#acAna');
- if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.find(x=>+x.id===+((typeof RTA!=='undefined'&&RTA.cur)||0))||M[0];
+ if(rt){rt.hidden=true;const M=(typeof AC!=='undefined'&&AC.mine)||[],a=M.length?M[Math.floor((Date.now()+324e5)/864e5)%M.length]:null;/* 12/6: 내 최애 배우 중 날마다 한 명씩 돌아가며(한국 날짜 기준) */
   if(a){const nm=dispName(a.name).replace(/\s*\(.*\)$/,''),d=(typeof RTA!=='undefined'&&RTA.data[a.id]),top=d&&d!=='x'&&d.top,ph=typeof ckPhoto==='function'?ckPhoto(a.name,'h632'):'';
    const h=`<a class="ac-ana pf-card" id="acAna" href="#a/${encodeURIComponent(a.name)}~${+a.id}" data-act="acxana"><span class="aa-ph"${ph?'':` data-i="${esc(nm.slice(0,1))}"`}${ph?` style="background-image:url('${esc(ph)}')"`:''}></span><span class="aa-tx"><small>오늘의 배우 분석</small><b>${esc(nm)}는 어떤 배역을 많이 했을까</b>${top&&typeof RT16!=='undefined'?`<em>가장 많이 한 유형, ${esc(RT16[top])}</em>`:''}<i>연기 결 보기 ›</i></span></a>`;
    if(A)A.outerHTML=h;else(D||F).insertAdjacentHTML('afterend',h);A=hub.querySelector('#acAna')}}
@@ -10112,6 +10114,15 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile')avUpl
 /* 12/6 David: 내 캐스팅 리포트 아래 점(몇 번째 카드인지)이 눌러도 반응이 없었음. 누르면 그 카드로 넘어가게 */
 document.addEventListener('click',e=>{const d=e.target.closest('#igDots i');if(!d)return;const box=document.getElementById('insight');if(!box)return;
  const c=box.querySelectorAll('.ig')[+d.dataset.i];if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
+/* 12/6 David: 배우 찾기 결과는 배우 탭 본문(내 최애, 지금 뜨는 배우)과 섞지 않고 같은 화면 시트로 띄움. 사진을 누르면 그 배우 페이지로 */
+(function(){if(typeof acRender!=='function')return;const f=acRender;let shown=null;acRender=function(){const r=f.apply(this,arguments);try{
+ const sec=[...document.querySelectorAll('#acHub .ac-sec, .ac-sec')].find(s=>{const h=s.querySelector('h3');return h&&h.textContent==='찾은 배우'});if(sec)sec.remove();
+ if(AC.res&&AC.res!==shown){shown=AC.res;const L=AC.res;
+  dSheet(`"${esc(AC.q||'')}" 찾은 배우`,L.length?`<div class="ac-grid acs-grid">${L.map(x=>acCard(x)).join('')}</div><p class="acs-note">사진을 누르면 배우 페이지로 가요</p>`:'<p class="hb-e">이름이 맞는 배우가 없어요. 이름 일부만 넣어 보세요</p>')}
+ }catch(e){console.error(e)}return r}})();
+addEventListener('hashchange',()=>{try{const s=document.getElementById('dSheet');if(s&&!s.hidden&&s.querySelector('.acs-grid'))dSheetClose()}catch(e){}});
+/* 12/6 David: 다른 화면으로 옮기면 작품 찾기 결과 칸(#gsRes)과 검색어를 비움(배우 페이지로 가도 듄: 파트 3 결과가 남아 있던 문제) */
+addEventListener('hashchange',()=>{try{const b=document.getElementById('gsRes');if(b&&b.innerHTML){b.innerHTML='';if(typeof WS!=='undefined'){WS.r=null;WS.q='';WS.seq++}const q=document.getElementById('gq');if(q)q.value=''}}catch(e){}});
 
 }
 </script>

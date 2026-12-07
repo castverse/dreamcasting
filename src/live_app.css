@@ -987,3 +987,5 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .c2add,.exadd{display:none!important}
 #propBox{display:none}#ppView #propBox{display:block;margin:10px 0 0}
 .pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}
+/* 12/6 배우 찾기 결과 시트 */
+.acs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.acs-note{margin:10px 0 0;font-size:12px;color:#8A8A8A;text-align:center}

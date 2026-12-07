@@ -200,3 +200,5 @@ function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)retur
  requestAnimationFrame(go)}
 (function(){const f=renderTabbar;renderTabbar=function(){const r=f.apply(this,arguments);try{tbIndicator()}catch(e){}return r}})();
 addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
+/* 닉네임 창이 열리면 지금 로그인한 계정 이메일을 보여 줌(다른 계정으로 바꾸려는 사람이 확인하게) */
+new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&USER.email?USER.email+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});

@@ -90,6 +90,7 @@
    <small>선택 항목은 비워도 모든 기능을 쓸 수 있고, 언제든 여기서 바꾸거나 철회할 수 있어요.</small>
   </div>
   <div style="display:flex;gap:8px"><button class="b buy" data-act="nick">시작하기</button><button class="b" data-act="nickClose">나중에</button></div>
+  <p class="nick-out"><span id="nickWho"></span><button type="button" data-act="logout">로그아웃하고 다른 계정으로</button></p>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -332,7 +333,7 @@ document.addEventListener('click',async e=>{
  if(a==='moreCands'){const id=+b.dataset.rid;EXPC.has(id)?EXPC.delete(id):EXPC.add(id);renderRoles();return}
  if(a==='role'){if(e.target.closest('button,input,select,summary,details,a'))return;SROLE=+b.dataset.i;renderRoles();drawChart();return}
  if(a==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(errMsg(error));return}
- if(a==='logout'){USER=null;PROF=null;NOTICES=[];WANTS=new Set();render();try{await sb.auth.signOut({scope:'local'})}catch(err){}if(PAGE&&PAGE.kind==='u')location.hash='';toast('로그아웃했어요');refresh();return}
+ if(a==='logout'){{const nm=$('#nickModal');if(nm)nm.classList.remove('on')}USER=null;PROF=null;NOTICES=[];WANTS=new Set();render();try{await sb.auth.signOut({scope:'local'})}catch(err){}if(PAGE&&PAGE.kind==='u')location.hash='';toast('로그아웃했어요');refresh();return}
  if(a==='nickOpen'){$('#nickIn').value=PROF?PROF.nickname:'';fillConsent();$('#nickModal').classList.add('on');$('#nickIn').focus();return}
  if(a==='nickClose'){$('#nickModal').classList.remove('on');return}
  if(a==='nick'){const n=$('#nickIn').value.trim();if(CONSENT_ON&&!$('#cTerms').checked&&!(PRIV&&PRIV.terms_ver===TERMS_VER))return toast('필수 동의 항목에 체크해 주세요');try{if(CONSENT_ON){const st=$('#cStats').checked;await rpc('set_consent',{terms:$('#cTerms').checked,stats:st,share:false,ver:TERMS_VER,age_band:st?($('#cAge').value||null):null,gender_self:st?($('#cGen').value||null):null,region_self:st?($('#cReg').value||null):null})}await rpc('set_nickname',{nick:n});$('#nickModal').classList.remove('on');toast(`${n} 님, 광장에 오신 걸 환영해요`);await refresh()}catch(err){toast(errMsg(err))}return}

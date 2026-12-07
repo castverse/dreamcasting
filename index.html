@@ -947,6 +947,8 @@ body[data-view=page] #tabs,body[data-view=page] #shelf,body[data-view=deck] #tab
 .wp{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:13px}
 .wp span{display:flex;gap:4px;flex-shrink:0}.wp img{width:26px;height:26px;border-radius:6px}.wp i{font-style:normal;font-size:10px;background:var(--panel);padding:2px 6px;border-radius:4px}
 .ig:not(:has([data-tip],.nd)) .ig-tip{display:none}
+/* 12/6 리포트 점: 누르면 그 카드로. 누르기 쉽게 칸을 넓힘 */
+.ig-dots i{cursor:pointer;position:relative}.ig-dots i::after{content:"";position:absolute;inset:-9px -4px}
 
 /* 모바일 앱 화면을 모든 기기의 기본으로. 넓은 화면에서는 가운데 앱 폭으로 */
 :root{--appw:460px}
@@ -5441,7 +5443,7 @@ async function loadInsights(){const box=$('#insight');if(!box)return;box.innerHT
   <div class="ig-cv-n"><span><b class="num" data-cnt="${rows.length}">0</b><small>던진 표</small></span><span><b class="num" data-cnt="${works.length}">0</b><small>작품</small></span><span><b class="num" data-cnt="${uniq}">0</b><small>고른 배우</small></span><span><b class="num" data-cnt="${xp}">0</b><small>탐험 지수</small></span></div>
   <div class="ig-meter" aria-hidden="true"><i style="--p:${xp}%"></i><span>한 우물</span><span>탐험</span></div>
  </div>
- <div class="ig-dots" id="igDots" aria-hidden="true"></div>
+ <div class="ig-dots" id="igDots" aria-label="리포트 카드 넘기기"></div>
  <div class="ig-grid ig-story" id="igStory">
   ${igCard('나도 모르게 계속 고르는 배우',favLine(fav),favBars(fav))}
   ${igCard('나도 모르게 맺어주는 커플',coupleLine(couples),couples.length?coupleViz(couples):igEmpty('같은 작품에서 남주와 여주를 둘 다 고르면 내 커플 취향이 보여요.'))}
@@ -9586,7 +9588,7 @@ function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||h
 const XL={done:new WeakSet(),re:null,n:-1,busy:false,t:0};
 const XL_SKIP='[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header,h1,h2,h3,.rt-cta,.rt-hd,.ahero';
 /* 12/6: 배우 이름이 흔한 낱말과 같으면(주연, 태양 등) 글 속 낱말에 배우 링크를 걸지 않음. 서버 news_names(188)와 같은 목록 */
-const XL_WORD=new Set(['주연','조연','태양','감독','하늘','사랑','우주','바다','소유','보아','가인','신인','대상','수상','배우','가수','작가','은하','한결','나라','다정','하나','진심','미소','기적','이유','영웅','공유','나나','별','비','주인공','악역','서브','승리','우승','최고','기대','희망','행복','소원','진실','눈물']);
+const XL_WORD=new Set(['주연','지수','지표','점수','조연','태양','감독','하늘','사랑','우주','바다','소유','보아','가인','신인','대상','수상','배우','가수','작가','은하','한결','나라','다정','하나','진심','미소','기적','이유','영웅','공유','나나','별','비','주인공','악역','서브','승리','우승','최고','기대','희망','행복','소원','진실','눈물']);
 function xlNames(){const s=new Set();for(const k in IMG){if(k.startsWith('p:')&&IMG[k]){const n=k.slice(2).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}}if(typeof AMF==='object')for(const k in AMF){const n=String(k).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}for(const w of XL_WORD)s.delete(w);return [...s]}
 function xlRe(){const ns=xlNames();if(ns.length===XL.n&&XL.re)return XL.re;XL.n=ns.length;const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const nm=ns.sort((a,b)=>b.length-a.length).map(esc2).join('|');XL.re=new RegExp(`《([^《》\\n]{1,60})》${nm?`|(^|[^가-힣A-Za-z])(${nm})(?=$|[^가-힣A-Za-z]|[은는이가을를의와과도로에께]|에게|께서|처럼|보다|까지|부터)`:''}`,'g');return XL.re}
@@ -10053,7 +10055,7 @@ const AV_P=[['감독','#D4FF3A','#F1C9A5','#2b1d14','#1E1E1E','short','beret'],[
  ['팬','#C9A7FF','#F6D2B8','#5b3a8a','#FF5C8A','bun','light'],['레전드','#FFE36E','#E0AC85','#BDBDBD','#6A1B9A','short','crown'],['각본가','#FFB3C7','#F3CBAF','#3d2b1f','#455A64','long','pencil'],
  ['신인','#B8F0A0','#F8D9C2','#6b4423','#F5F5F5','bob','sprout'],['매니저','#B8C2CC','#BF8A66','#141414','#263238','short','headset'],['프로듀서','#E8C25A','#EBC0A0','#2a2a2a','#1C2833','slick','tie']];
 function avSvg(i){const p=AV_P[i%AV_P.length],[n,bg,sk,hc,sh,hr,ac]=p;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="M16 104C18 78 33 69 50 69S82 78 84 104Z" fill="${sh}"/><rect x="45" y="58" width="10" height="13" rx="4" fill="${sk}"/><circle cx="50" cy="46" r="17" fill="${sk}"/><g fill="${hc}">${AV_HAIR[hr]}</g><circle cx="44" cy="47" r="1.9" fill="#1a1a1a"/><circle cx="56" cy="47" r="1.9" fill="#1a1a1a"/><path d="M45 53Q50 57 55 53" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>${AV_ACC[ac]}</svg>`}
+ return `<svg viewBox="10 12 80 80" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="M16 104C18 78 33 69 50 69S82 78 84 104Z" fill="${sh}"/><rect x="45" y="58" width="10" height="13" rx="4" fill="${sk}"/><circle cx="50" cy="46" r="17" fill="${sk}"/><g fill="${hc}">${AV_HAIR[hr]}</g><circle cx="44" cy="47" r="1.9" fill="#1a1a1a"/><circle cx="56" cy="47" r="1.9" fill="#1a1a1a"/><path d="M45 53Q50 57 55 53" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>${AV_ACC[ac]}</svg>`}
 function avHTML(a,cls){cls=cls||'uav';if(a&&/^p:\d+$/.test(a))return `<span class="${cls} pre">${avSvg(+a.slice(2)-1)}</span>`;
  if(a)return `<span class="${cls} img" style="background-image:url('${SB_URL}/storage/v1/object/public/avatars/${encodeURI(a)}')"></span>`;return ''}
 let AVD=null;
@@ -10081,6 +10083,9 @@ async function avUpload(file){if(!file||!USER)return;if(!/^image\//.test(file.ty
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="avPick"],[data-act="avSet"]');if(!b)return;e.preventDefault();
  if(b.dataset.act==='avPick')avSheet();else avSave(b.dataset.a)});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile')avUpload(e.target.files[0])});
+/* 12/6 David: 내 캐스팅 리포트 아래 점(몇 번째 카드인지)이 눌러도 반응이 없었음. 누르면 그 카드로 넘어가게 */
+document.addEventListener('click',e=>{const d=e.target.closest('#igDots i');if(!d)return;const box=document.getElementById('insight');if(!box)return;
+ const c=box.querySelectorAll('.ig')[+d.dataset.i];if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
 
 }
 </script>

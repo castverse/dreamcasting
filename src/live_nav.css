@@ -235,3 +235,5 @@ body[data-view=page] #tabs,body[data-view=page] #shelf,body[data-view=deck] #tab
 .wp{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:13px}
 .wp span{display:flex;gap:4px;flex-shrink:0}.wp img{width:26px;height:26px;border-radius:6px}.wp i{font-style:normal;font-size:10px;background:var(--panel);padding:2px 6px;border-radius:4px}
 .ig:not(:has([data-tip],.nd)) .ig-tip{display:none}
+/* 12/6 리포트 점: 누르면 그 카드로. 누르기 쉽게 칸을 넓힘 */
+.ig-dots i{cursor:pointer;position:relative}.ig-dots i::after{content:"";position:absolute;inset:-9px -4px}

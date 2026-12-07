@@ -26,7 +26,7 @@ async function loadInsights(){const box=$('#insight');if(!box)return;box.innerHT
   <div class="ig-cv-n"><span><b class="num" data-cnt="${rows.length}">0</b><small>던진 표</small></span><span><b class="num" data-cnt="${works.length}">0</b><small>작품</small></span><span><b class="num" data-cnt="${uniq}">0</b><small>고른 배우</small></span><span><b class="num" data-cnt="${xp}">0</b><small>탐험 지수</small></span></div>
   <div class="ig-meter" aria-hidden="true"><i style="--p:${xp}%"></i><span>한 우물</span><span>탐험</span></div>
  </div>
- <div class="ig-dots" id="igDots" aria-hidden="true"></div>
+ <div class="ig-dots" id="igDots" aria-label="리포트 카드 넘기기"></div>
  <div class="ig-grid ig-story" id="igStory">
   ${igCard('나도 모르게 계속 고르는 배우',favLine(fav),favBars(fav))}
   ${igCard('나도 모르게 맺어주는 커플',coupleLine(couples),couples.length?coupleViz(couples):igEmpty('같은 작품에서 남주와 여주를 둘 다 고르면 내 커플 취향이 보여요.'))}

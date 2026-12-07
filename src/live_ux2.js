@@ -278,7 +278,7 @@ const AV_P=[['감독','#D4FF3A','#F1C9A5','#2b1d14','#1E1E1E','short','beret'],[
  ['팬','#C9A7FF','#F6D2B8','#5b3a8a','#FF5C8A','bun','light'],['레전드','#FFE36E','#E0AC85','#BDBDBD','#6A1B9A','short','crown'],['각본가','#FFB3C7','#F3CBAF','#3d2b1f','#455A64','long','pencil'],
  ['신인','#B8F0A0','#F8D9C2','#6b4423','#F5F5F5','bob','sprout'],['매니저','#B8C2CC','#BF8A66','#141414','#263238','short','headset'],['프로듀서','#E8C25A','#EBC0A0','#2a2a2a','#1C2833','slick','tie']];
 function avSvg(i){const p=AV_P[i%AV_P.length],[n,bg,sk,hc,sh,hr,ac]=p;
- return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="M16 104C18 78 33 69 50 69S82 78 84 104Z" fill="${sh}"/><rect x="45" y="58" width="10" height="13" rx="4" fill="${sk}"/><circle cx="50" cy="46" r="17" fill="${sk}"/><g fill="${hc}">${AV_HAIR[hr]}</g><circle cx="44" cy="47" r="1.9" fill="#1a1a1a"/><circle cx="56" cy="47" r="1.9" fill="#1a1a1a"/><path d="M45 53Q50 57 55 53" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>${AV_ACC[ac]}</svg>`}
+ return `<svg viewBox="10 12 80 80" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/><path d="M16 104C18 78 33 69 50 69S82 78 84 104Z" fill="${sh}"/><rect x="45" y="58" width="10" height="13" rx="4" fill="${sk}"/><circle cx="50" cy="46" r="17" fill="${sk}"/><g fill="${hc}">${AV_HAIR[hr]}</g><circle cx="44" cy="47" r="1.9" fill="#1a1a1a"/><circle cx="56" cy="47" r="1.9" fill="#1a1a1a"/><path d="M45 53Q50 57 55 53" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/>${AV_ACC[ac]}</svg>`}
 function avHTML(a,cls){cls=cls||'uav';if(a&&/^p:\d+$/.test(a))return `<span class="${cls} pre">${avSvg(+a.slice(2)-1)}</span>`;
  if(a)return `<span class="${cls} img" style="background-image:url('${SB_URL}/storage/v1/object/public/avatars/${encodeURI(a)}')"></span>`;return ''}
 let AVD=null;
@@ -306,3 +306,6 @@ async function avUpload(file){if(!file||!USER)return;if(!/^image\//.test(file.ty
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="avPick"],[data-act="avSet"]');if(!b)return;e.preventDefault();
  if(b.dataset.act==='avPick')avSheet();else avSave(b.dataset.a)});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='avFile')avUpload(e.target.files[0])});
+/* 12/6 David: 내 캐스팅 리포트 아래 점(몇 번째 카드인지)이 눌러도 반응이 없었음. 누르면 그 카드로 넘어가게 */
+document.addEventListener('click',e=>{const d=e.target.closest('#igDots i');if(!d)return;const box=document.getElementById('insight');if(!box)return;
+ const c=box.querySelectorAll('.ig')[+d.dataset.i];if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});

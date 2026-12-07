@@ -9966,7 +9966,7 @@ setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;
 /* 12/6 David: 캐스팅 첫 화면(스크롤 없이)에서 다음 배역, 후보 추가, 다음 작품 버튼이 하단 탭바에 가리지 않게.
    그린 뒤 버튼 줄 아래끝이 탭바 위보다 내려가면 그만큼 카드 높이(--ch)를 줄임(최소 180px) */
 function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector('.hc-bar');if(!bar)return;
- const tb=document.getElementById('tabbar'),tr=tb&&tb.offsetParent?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
  for(let k=0;k<3;k++){const over=bar.getBoundingClientRect().bottom+scrollY-lim;if(over<=2)break;
   const ch=parseFloat(hc.style.getPropertyValue('--ch'))||300;if(ch<=180)break;const n=Math.max(180,Math.round(ch-over-2));
   hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')}}

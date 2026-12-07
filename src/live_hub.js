@@ -160,7 +160,9 @@ function tpMore(){const t=typeof topic==='function'&&topic();const th=document.q
  const pm=((PM&&PM.list)||[]).filter(m=>m.topic_id===t.id&&m.status!=='settled');
  const sim=(TOPICS||[]).filter(x=>x.id!==t.id&&!x.closed&&((t.src_medium&&x.src_medium===t.src_medium)||(x.cat===t.cat))).slice(0,3);
  const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
- L.push(`<a href="#w/${encodeURIComponent(t.id)}" data-cf-jump="w:${esc(t.id)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`);
+ /* 12/6: 상상 CF는 캐스팅 탭의 상상 CF 판으로(예전 #w/판 주소는 없는 주소라 작품 탭 첫 화면이 열렸음) */
+ {const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null,m=w&&w.tmdb_id?(w.kind==='영화'?'movie':'tv'):null;
+  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>끝나고 나올 광고</span></a>`)}
  sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
  th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);
@@ -184,7 +186,7 @@ function tislMount(){const t=typeof topic==='function'&&topic(),th=document.quer
  const el=document.createElement('div');el.id='tisl';el.setAttribute('role','navigation');el.setAttribute('aria-label',t.title+' 작품 페이지 바로가기');
  el.innerHTML=`<button class="isl-pill" aria-expanded="false">${src?`<img src="${esc(src)}" alt="">`:`<span class="isl-ph">${esc(String(t.title)[0]||'')}</span>`}<span class="isl-tx"><b>${esc(t.title)}</b><small class="isl-sec">${esc(info||'작품 페이지')}</small></span></button>
  <div class="isl-card" hidden>${src?`<img class="isl-big" src="${esc(src)}" alt="${esc(t.title)}">`:''}<div class="isl-in"><span class="sub">${esc(info||'지금 보는 작품')}</span><b class="isl-nm">${esc(t.title)}</b>${ov?`<p class="isl-info">${esc(String(ov).slice(0,140))}</p>`:''}
- <div class="isl-act"><button class="b sm" data-tisl="top">맨 위로</button><a class="b sm buy" href="#vs" data-act="vsHere">이 작품 VS</a><a class="b sm" href="#w/${encodeURIComponent(t.id)}" data-cf-jump="w:${esc(t.id)}">작품 정보</a></div></div></div>`;
+ <div class="isl-act"><button class="b sm" data-tisl="top">맨 위로</button><a class="b sm buy" href="#vs" data-act="vsHere">이 작품 VS</a>${(()=>{const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null;return w&&w.tmdb_id?`<button class="b sm" data-act="wk-open" data-m="${w.kind==='영화'?'movie':'tv'}" data-id="${+w.tmdb_id}">작품 정보</button>`:`<button class="b sm" data-act="tp-wk" data-t="${esc(t.title)}">작품 정보</button>`})()}</div></div></div>`;
  document.body.appendChild(el);const pill=el.querySelector('.isl-pill'),card=el.querySelector('.isl-card');
  const set=o=>{TISL.open=o;el.classList.toggle('open',o);card.hidden=!o;pill.setAttribute('aria-expanded',o)};
  pill.addEventListener('click',()=>set(!TISL.open));
@@ -194,3 +196,9 @@ function tislMount(){const t=typeof topic==='function'&&topic(),th=document.quer
 addEventListener('scroll',()=>{if(document.getElementById('tisl'))requestAnimationFrame(tislSec)},{passive:true});
 addEventListener('hashchange',()=>setTimeout(()=>{if(curView()!=='topic')tislKill();else tislMount()},50));
 document.addEventListener('click',e=>{if(TISL.open&&!e.target.closest('#tisl')){const el=document.getElementById('tisl');if(el){el.classList.remove('open');el.querySelector('.isl-card').hidden=true;TISL.open=false}}});
+
+/* 작품 정보를 아직 못 불러온 판: 제목으로 TMDB에서 같은 작품을 찾아 상상 CF 판으로 */
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="tp-cf"],[data-act="tp-wk"]');if(!a)return;const wk=a.dataset.act==='tp-wk';e.preventDefault();const q=a.dataset.t||'',nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,'');
+ try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
+  const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
+  if(w){if(wk){openWork(w.m,+w.id);return}location.hash=cfHref('w:'+w.m+':'+(+w.id),w.title).slice(1);return}toast&&toast(wk?'작품 정보를 아직 찾지 못했어요':'이 작품의 상상 CF를 아직 열 수 없어요')}catch(x){}});

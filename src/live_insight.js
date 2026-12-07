@@ -39,7 +39,8 @@ const jj=(w,a,b)=>{const c=(w||'').trim().slice(-1).charCodeAt(0);return w+(c>=0
 const igEmpty=t=>`<p class="ig-empty">${esc(t)}</p>`;
 function igCard(h,line,body){return `<article class="ig"><h3>${esc(h)}</h3>${line?`<p class="ig-line">${line}</p>`:''}${body}<p class="ig-tip" aria-live="polite"></p></article>`}
 function favLine(f){if(!f.length)return '';const [n,c]=f[0];return c>1?`<b>${esc(n)}</b>, 서로 다른 배역에서 <b>${c}번</b> 골랐어요. 이쯤 되면 최애 인정.`:`아직 한 배우에 몰표는 없어요. 고르게 보는 타입.`}
-function favBars(f){const mx=Math.max(...f.map(x=>x[1]));return `<div class="ig-bars">${f.map(([n,c])=>{const u=IMG['p:'+n];return `<div class="ig-bar" data-tip="${esc(n)}, ${c}번 골랐어요"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(n[0])}</span><span class="nm">${actorLink(n)}</span><i style="--w:${Math.round(c/mx*100)}%"></i><b>${c}</b></div>`}).join('')}</div>`}
+/* 12/6 David: 가로 막대는 옆 숫자와 같은 정보라 공간 대비 가치가 없어 사진 카드 순위로 바꿈(1위 크게, 나머지 작게, 고른 횟수는 배지) */
+function favBars(f){f=f.slice(0,5);return `<div class="ig-favs n${f.length}">${f.map(([n,c],i)=>{const u=IMG['p:'+n];return `<a class="ig-fv${i?'':' top'}" href="#a/${encodeURIComponent(n)}" data-tip="${esc(n)}, ${c}번 골랐어요"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(n[0])}</span><em>${i+1}</em><span class="tx"><b>${esc(dispName?dispName(n):n)}</b><small>${c}번</small></span></a>`}).join('')}</div>`}
 function igKey(a,b){return [a,b].sort().join('|')}
 function pairLine(arr,word){if(!arr.length)return '';const m=igCnt2(arr);const top=m[0];return top[1]>1?`<b>${esc(jj(top[2].a,'과','와'))}</b> <b>${esc(top[2].b)}</b>, ${top[1]}개 작품에서 ${word}로 묶었어요. 무의식이 밀고 있는 조합.`:`${arr.length}개 ${word} 중 아직 반복된 짝은 없어요. 다음 작품에서 겹치면 알려드릴게요.`}
 function igCnt2(arr){const m={};arr.forEach(p=>{const k=igKey(p.a,p.b);(m[k]||(m[k]=[k,0,p,[]]))[1]++;m[k][3].push(p.t)});return Object.values(m).sort((a,b)=>b[1]-a[1])}

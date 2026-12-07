@@ -102,3 +102,9 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sh-t.t-x i{background:#000;border-color:#444;color:#fff}
 .sh-t.t-kk i{background:#fee500;border:0;color:#191919}.sh-t.t-kk i svg{fill:#191919;stroke:none}
 .sh-btns.two{grid-template-columns:1fr 1fr}
+
+/* 12/6 공유 시트 단계 안내(인스타그램, 카카오톡 PC) */
+.sh-guide{margin:0 0 12px;padding:14px 14px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.sh-guide>b{display:block;font-size:14.5px;font-weight:900;margin-bottom:6px;color:var(--info)}
+.sh-guide ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.6}.sh-guide ol b{color:var(--ink)}
+.sh-guide .b{display:block;margin-top:10px;text-align:center;padding:12px;border-radius:12px;background:var(--cta);color:#111;font-weight:800;text-decoration:none}

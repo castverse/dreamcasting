@@ -2858,6 +2858,12 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .sh-t.t-kk i{background:#fee500;border:0;color:#191919}.sh-t.t-kk i svg{fill:#191919;stroke:none}
 .sh-btns.two{grid-template-columns:1fr 1fr}
 
+/* 12/6 공유 시트 단계 안내(인스타그램, 카카오톡 PC) */
+.sh-guide{margin:0 0 12px;padding:14px 14px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.sh-guide>b{display:block;font-size:14.5px;font-weight:900;margin-bottom:6px;color:var(--info)}
+.sh-guide ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.6}.sh-guide ol b{color:var(--ink)}
+.sh-guide .b{display:block;margin-top:10px;text-align:center;padding:12px;border-radius:12px;background:var(--cta);color:#111;font-weight:800;text-decoration:none}
+
 /* 3단계: 안목 팔로우, 친구 리그, 팬덤 대항전 */
 .s3fol{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
 .s3fol .s3c{font-size:13px;color:var(--mute)}.s3fol .s3c b{color:var(--ink);margin-left:2px}
@@ -7882,9 +7888,13 @@ async function shOpen(kind,d){if(needLogin())return;const code=await shInvite(),
      if(clip)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(Ctrl+V, ⌘V) 하면 이미지가 붙어요');window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_${kind}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt)+'&url='+encodeURIComponent(url))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     const mob=matchMedia('(pointer:coarse)').matches;
     /* 12/5: PC의 시스템 공유 창(맥 공유 메뉴)에는 인스타그램, 카카오톡이 없음. PC는 이미지 저장+링크 복사 후 인스타그램 웹을 열거나 카카오톡 PC에 붙여넣기 안내 */
-    if(k==='ig'&&!mob){dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 글과 링크를 복사했어요. 인스타그램에서 + 를 눌러 올려 주세요');window.open(`${SB_URL}/functions/v1/go?p=instagram&k=share_${kind}&u=${encodeURIComponent('https://www.instagram.com/')}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
-    if(k==='kk'&&!mob){try{await navigator.clipboard.writeText(all)}catch(x){}toast('글과 링크를 복사했어요. 카카오톡 PC 대화창에 붙여넣기(⌘V) 하면 미리보기 카드가 붙어요');return}
-    if(k==='ig'){if(canF){toast('공유 목록에서 인스타그램을 골라 주세요');await navigator.share({files:[f]})}else{dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 링크를 복사했어요. 인스타그램 스토리에 올려 주세요')}return}
+    /* 12/6: 인스타그램과 카카오톡은 X처럼 글을 미리 채운 초안을 웹에서 열 수 있는 주소가 없음(인스타는 공개 API 없음, 카카오는 SDK 키 필요). 토스트 대신 시트 안에 단계 안내를 크게 보여 줌 */
+    const guide=(h,steps,btn)=>{el.querySelector('.sh-guide')?.remove();el.querySelector('.sh-to').insertAdjacentHTML('afterend',`<div class="sh-guide"><b>${h}</b><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${btn||''}</div>`);el.querySelector('.sh-guide').scrollIntoView({block:'nearest',behavior:'smooth'})};
+    if(k==='ig'&&!mob){dl();let cp=true;try{await navigator.clipboard.writeText(all)}catch(x){cp=false}
+     guide('인스타그램에 올리는 방법',['카드 이미지를 다운로드 폴더에 저장했어요',cp?'글과 링크를 복사해 두었어요':'아래 "링크 복사"로 글과 링크를 복사해 주세요','인스타그램에서 왼쪽 메뉴의 <b>만들기(+)</b>를 누르고 저장한 이미지를 끌어 놓아요','문구 칸에 붙여넣기(⌘V, Ctrl+V)하면 끝이에요. 휴대폰에서 공유하면 인스타그램 앱으로 바로 넘어가요'],`<a class="b" href="${SB_URL}/functions/v1/go?p=instagram&k=share_${kind}&u=${encodeURIComponent('https://www.instagram.com/')}&s=${encodeURIComponent(SID)}" target="_blank" rel="noopener">인스타그램 열기</a>`);return}
+    if(k==='kk'&&!mob){let cp=true;try{await navigator.clipboard.writeText(all)}catch(x){cp=false}
+     guide('카카오톡으로 보내는 방법',[cp?'글과 링크를 복사해 두었어요':'아래 "링크 복사"로 글과 링크를 복사해 주세요','PC 카카오톡에서 보낼 대화창을 열어요','붙여넣기(⌘V, Ctrl+V)하고 보내면 링크 미리보기 카드가 함께 붙어요','카드 이미지도 보내려면 "이미지 저장" 후 대화창에 끌어 놓아요']);return}
+    if(k==='ig'){try{await navigator.clipboard.writeText(all)}catch(x){}if(canF){toast('글은 복사해 두었어요. 인스타그램을 골라 올린 뒤 문구 칸에 붙여넣어 주세요');await navigator.share({files:[f]})}else{dl();try{await navigator.clipboard.writeText(all)}catch(x){}toast('카드 이미지를 저장하고 링크를 복사했어요. 인스타그램 스토리에 올려 주세요')}return}
     if(k==='kk'){if(navigator.share){toast('공유 목록에서 카카오톡을 골라 주세요');if(canF)await navigator.share({files:[f],text:all});else await navigator.share({text,url})}else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요')}return}
     if(canF)await navigator.share({files:[f],text:all});else if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(all);toast('링크를 복사했어요. 이미지는 저장해서 올려 주세요')}}catch(x){}return}
   if(act==='shgo'){try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'});

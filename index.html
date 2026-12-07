@@ -2955,6 +2955,20 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .fl-hist{display:flex;gap:4px;align-items:flex-end;height:24px;margin-top:5px;padding-bottom:2px;border-bottom:1px solid var(--line);width:max-content}
 .fl-hist i{display:block;width:12px;border-radius:2px 2px 0 0;background:var(--mute);opacity:.45}
 .fl-hist i.cur{background:var(--hi);opacity:1}
+/* 12/6 영입 시장: 위 예산 줄, 보기 탭, 거르기 칩, 한 줄 숫자 */
+#flSheet .fl-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 0 10px;border-radius:12px;background:#17181c;font-size:13px;color:var(--mute)}
+#flSheet .fl-top b{color:var(--info);font-size:17px;margin-left:4px}
+#flSheet .fl-vt{display:flex;gap:4px;margin:10px 0 8px;padding:4px;border-radius:99px;background:#141417}
+#flSheet .fl-vt button{flex:1;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#flSheet .fl-vt button.on{background:var(--cta);color:#0A0A0A}
+#flSheet .fl-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#flSheet .fl-ch::-webkit-scrollbar{display:none}
+#flSheet .fl-ch button{flex:none;height:30px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:none;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;display:flex;align-items:center}
+#flSheet .fl-ch button.on{background:#f3efe4;color:#0A0A0A;border-color:transparent}
+#flSheet .fl-grp{display:block!important;padding:14px 0 6px!important;font-weight:900;font-size:14px;border-top:0!important}#flSheet .fl-grp small{font-weight:500;color:var(--mute);margin-left:4px}
+#flSheet .fl-star{flex:none;width:26px;border:0;background:none;color:var(--mute);font-size:17px;cursor:pointer;padding:0}#flSheet .fl-star.on{color:var(--tier,#e9c46a)}
+#flSheet .fl-meta{display:block}
+#flSheet .fl-num{flex:none;display:flex;flex-direction:column;align-items:flex-end;min-width:38px}#flSheet .fl-num b{font-size:15px;color:var(--info)}#flSheet .fl-num small{font-size:10px;color:var(--mute);white-space:nowrap}
+#flSheet .fl-num.c b{color:#fff}
 
 /* 4단계 화면: 제안판, 주간 리포트 */
 .s6view{display:none;margin:8px 0 0}
@@ -8162,17 +8176,47 @@ function flHist(h,gm){if(!h||!h.length)return '';const mx=Math.max(1,gm||0,...h.
  const lb=x=>+x.no>=1?`시즌 ${+x.no}`:`${String(x.from).slice(5).replace('-','/')} 주`;
  return `<span class="fl-hist" role="img" aria-label="최근 4개 시즌 점수: ${h.map(x=>`${lb(x)} ${+x.pts||0}점`).join(', ')}">${h.map((x,i)=>`<i class="${i===h.length-1?'cur':''}" style="height:${Math.max(2,Math.round((+x.pts||0)/mx*22))}px" title="${esc(lb(x))} ${+x.pts||0}점"></i>`).join('')}</span>`}
 /* 영입 시장 시트 */
+/* 12/6 David 결정: 영입 시장을 판타지 스포츠 게임(FPL 등)처럼. 보기 탭(추천, 지금 뜨는, 많이 영입, 전체)으로 정렬하고,
+   칩(비용 단계, 권역, 지금 물망 중, 관심)으로 거름. 전체는 비용 단계별로 묶음. 한 줄에 비용, 최근 7일 점수, 영입률, 물망 배역 수.
+   fl_market(192)이 sel, adds, races, reg를 돌려줌. 관심 배우는 이 기기에만 저장(localStorage dc_flstar) */
+const FLM={v:'rec',cost:null,reg:null,race:false,star:false};
+const FL_REG={kr:'한국',intl:'해외',cn:'중국',jp:'일본'},FL_TIER={30:'스타',24:'주연급',18:'중견',12:'라이징',8:'원석'};
+function flStars(){try{return new Set(JSON.parse(localStorage.getItem('dc_flstar')||'[]'))}catch(e){return new Set()}}
 async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.querySelector('.fl-mk');list.innerHTML='<li class="me-e">불러오는 중</li>';
- try{FLGM=await rpc('fl_market',{q:q||null,lim:60})||[]}catch(e){FLGM=[]}await loadNames(FLGM.map(x=>x.name)).catch(()=>{});
- const left=100-((FLG&&+FLG.used)||0),full=FLG&&(FLG.picks||[]).length>=5,HM=Math.max(1,...FLGM.flatMap(x=>(x.hist||[]).map(y=>+y.pts||0)));
- list.innerHTML=FLGM.map(x=>{const nm=dispName(x.name).replace(/\s*\(.*\)$/,''),no=x.mine||full||x.cost>left;
-  return `<li><span class="nm">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}${flHist(x.hist,HM)}</span></span><em class="fl-cost">${+x.cost}</em><button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':x.cost>left?'예산 부족':full?'자리 없음':'영입'}</button></li>`}).join('')||'<li class="me-e">찾는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>'}
+ try{FLGM=await rpc('fl_market',{q:q||null,lim:200})||[]}catch(e){FLGM=[]}await loadNames(FLGM.map(x=>x.name)).catch(()=>{});flMkPaint()}
+function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.querySelector('.fl-mk');
+ const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
+ const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`;
+ /* 보기 탭과 칩 */
+ const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
+ const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['rec','추천'],['hot','지금 뜨는'],['pop','많이 영입'],['all','전체']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
+ const ch=el.querySelector('.fl-ch');if(ch)ch.innerHTML=`<button class="${FLM.race?'on':''}" data-act="flc" data-k="race">지금 물망 중</button><button class="${FLM.star?'on':''}" data-act="flc" data-k="star">관심 ${st.size||''}</button>${[30,24,18,12,8].map(c=>`<button class="${FLM.cost===c?'on':''}" data-act="flc" data-k="cost" data-c="${c}">비용 ${c}</button>`).join('')}${regs.map(r=>`<button class="${FLM.reg===r?'on':''}" data-act="flc" data-k="reg" data-r="${r}">${FL_REG[r]}</button>`).join('')}`;
+ let L=FLGM.filter(x=>(!FLM.race||+x.races>0)&&(!FLM.star||st.has(+x.pid))&&(!FLM.cost||+x.cost===FLM.cost)&&(!FLM.reg||x.reg===FLM.reg));
+ const val=x=>(+x.pts7||0)/Math.max(1,+x.cost);
+ if(FLM.v==='rec')L=L.filter(x=>x.mine||+x.cost<=left).sort((a,b)=>val(b)-val(a)||(+b.pts7-+a.pts7));
+ else if(FLM.v==='hot')L=L.slice().sort((a,b)=>(+b.pts7-+a.pts7)||(+b.races-+a.races));
+ else if(FLM.v==='pop')L=L.slice().sort((a,b)=>(+b.adds-+a.adds)||(+b.sel-+a.sel)||(+b.pts7-+a.pts7));
+ else L=L.slice().sort((a,b)=>(+b.cost-+a.cost)||(+b.pts7-+a.pts7));
+ const HM=Math.max(1,...L.flatMap(x=>(x.hist||[]).map(y=>+y.pts||0)));
+ const row=x=>{const nm=dispName(x.name).replace(/\s*\(.*\)$/,''),no=x.mine||full||x.cost>left,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
+  return `<li><button class="fl-star${st.has(+x.pid)?' on':''}" data-act="flstar" data-pid="${+x.pid}" aria-label="${esc(nm)} 관심 배우${st.has(+x.pid)?'에서 빼기':'로 담기'}">${st.has(+x.pid)?'★':'☆'}</button><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
+   <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b class="num">${+x.cost}</b><small>비용</small></span>
+   <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':x.cost>left?'예산 초과':full?'자리 없음':'영입'}</button></li>`};
+ let h='';if(FLM.v==='all'){for(const c of [30,24,18,12,8]){const g=L.filter(x=>+x.cost===c);if(g.length)h+=`<li class="fl-grp">비용 ${c}, ${FL_TIER[c]} <small>${g.length}명</small></li>`+g.map(row).join('')}}else h=L.slice(0,60).map(row).join('');
+ list.innerHTML=h||`<li class="me-e">${FLM.v==='rec'?'남은 예산 안에서 조건에 맞는 배우가 없어요. 칩을 풀거나 전체를 봐 주세요':'조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요'}</li>`}
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}
- const left=100-((FLG&&+FLG.used)||0);
  el.innerHTML=`<div class="s1sh-in"><header><h3>영입 시장</h3><button data-act="flx" aria-label="닫기">닫기</button></header>
- <p class="sh-cap">남은 예산 <b>${left}</b>. 캐스팅 비용은 라운드 시작 때 화력 순위로 정해져요(30, 24, 18, 12, 8). 막대는 최근 4개 시즌 점수 흐름이에요(맨 오른쪽이 이번 시즌)</p>
- <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}"><ul class="fl-mk"></ul></div>`;
+ <div class="fl-top"></div>
+ <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}">
+ <div class="fl-vt" role="tablist"></div><div class="fl-ch"></div>
+ <p class="sh-cap">비용은 영입할 때 쓰는 예산이에요(라운드 시작 때 화력 순위로 30, 24, 18, 12, 8). 7일 점수는 최근 7일 동안 그 배우가 얻은 점수(받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점), 영입률은 이번 라운드 팀 가운데 이 배우를 가진 팀 비율이에요. 추천은 남은 예산 안에서 비용 대비 점수가 높은 순</p>
+ <ul class="fl-mk"></ul></div>`;
  el.classList.add('on');flMarket(FLGQ);track('fl_market',{})}
+document.addEventListener('click',e=>{const b=e.target.closest('#flSheet [data-act="flv"],#flSheet [data-act="flc"],#flSheet [data-act="flstar"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='flv')FLM.v=b.dataset.v;
+ else if(a==='flc'){const k=b.dataset.k;if(k==='race')FLM.race=!FLM.race;else if(k==='star')FLM.star=!FLM.star;else if(k==='cost'){const c=+b.dataset.c;FLM.cost=FLM.cost===c?null:c}else if(k==='reg'){FLM.reg=FLM.reg===b.dataset.r?null:b.dataset.r}}
+ else{const st=flStars(),id=+b.dataset.pid;st.has(id)?st.delete(id):st.add(id);try{localStorage.setItem('dc_flstar',JSON.stringify([...st]))}catch(x){}}
+ try{track('fl_filter',{m:{a,v:FLM.v}})}catch(x){}flMkPaint()},true);
 let FLGQT=0;document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;clearTimeout(FLGQT);FLGQ=e.target.value;FLGQT=setTimeout(()=>flMarket(FLGQ),300)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="flmkt"],[data-act="fladd"],[data-act="fldrop"],[data-act="flx"]');const sh=$('#flSheet');
  if(!b){if(sh&&e.target===sh)sh.classList.remove('on');return}e.preventDefault();const a=b.dataset.act;

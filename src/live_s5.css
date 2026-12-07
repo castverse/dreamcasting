@@ -33,3 +33,17 @@
 .fl-hist{display:flex;gap:4px;align-items:flex-end;height:24px;margin-top:5px;padding-bottom:2px;border-bottom:1px solid var(--line);width:max-content}
 .fl-hist i{display:block;width:12px;border-radius:2px 2px 0 0;background:var(--mute);opacity:.45}
 .fl-hist i.cur{background:var(--hi);opacity:1}
+/* 12/6 영입 시장: 위 예산 줄, 보기 탭, 거르기 칩, 한 줄 숫자 */
+#flSheet .fl-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 0 10px;border-radius:12px;background:#17181c;font-size:13px;color:var(--mute)}
+#flSheet .fl-top b{color:var(--info);font-size:17px;margin-left:4px}
+#flSheet .fl-vt{display:flex;gap:4px;margin:10px 0 8px;padding:4px;border-radius:99px;background:#141417}
+#flSheet .fl-vt button{flex:1;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#flSheet .fl-vt button.on{background:var(--cta);color:#0A0A0A}
+#flSheet .fl-ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}#flSheet .fl-ch::-webkit-scrollbar{display:none}
+#flSheet .fl-ch button{flex:none;height:30px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:none;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;display:flex;align-items:center}
+#flSheet .fl-ch button.on{background:#f3efe4;color:#0A0A0A;border-color:transparent}
+#flSheet .fl-grp{display:block!important;padding:14px 0 6px!important;font-weight:900;font-size:14px;border-top:0!important}#flSheet .fl-grp small{font-weight:500;color:var(--mute);margin-left:4px}
+#flSheet .fl-star{flex:none;width:26px;border:0;background:none;color:var(--mute);font-size:17px;cursor:pointer;padding:0}#flSheet .fl-star.on{color:var(--tier,#e9c46a)}
+#flSheet .fl-meta{display:block}
+#flSheet .fl-num{flex:none;display:flex;flex-direction:column;align-items:flex-end;min-width:38px}#flSheet .fl-num b{font-size:15px;color:var(--info)}#flSheet .fl-num small{font-size:10px;color:var(--mute);white-space:nowrap}
+#flSheet .fl-num.c b{color:#fff}

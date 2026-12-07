@@ -129,7 +129,7 @@ const FLH_K={win:['우승','win'],top:['상위 10%','top'],finish:['완주','fin
 /* ---------- 촉 공유: 예측 카드(질문, 양쪽 확률, 내 선택)와 그 예측으로 바로 가는 링크 #pm/ID ---------- */
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^pm\/(\d+)$/.exec(h||'');if(m){PM.want=+m[1];PM.list=null;PM.done=null;PM.side=null;track('pm_link_open',{m:{id:+m[1]}});return f('pm')}return f(h)}})();
 function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,nm=k=>m.kind==='role'||m.kind==='pv'||m.kind==='vs'?dispName(m[k].name).replace(/\s*\(.*\)$/,''):String(m[k].name);
- const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}`:String(m.q||'');
+ const q=m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}`:String(m.q||'');
  const d=m.closes_at?new Date(m.closes_at):null;
  return {id:+m.id,tag:K.tag,q,a:nm('a'),b:nm('b'),pa:tot?Math.round(sa/tot*100):50,n:+m.n||0,my:m.my?nm(m.my):(PM.done===m&&PM.side?nm(PM.side):null),close:d?`${d.getMonth()+1}월 ${d.getDate()}일`:''}}
 (function(){const f=pmRender;pmRender=async function(box){const r=await f.apply(this,arguments);try{if(VSMODE!=='pm')return r;const m=PM.done||(PM.list||[])[PM.i];const hd=box.querySelector('.vsf-hd');if(!m||!hd||hd.querySelector('.pm-sh'))return r;
@@ -236,7 +236,7 @@ function hubRcPaint(){if(curView()!=='hub'||!yrSeason())return;const box=$('#hub
 /* ---------- 광장: 모든 탭의 대표 콘텐츠(12/1 David). 배역 탭(지금 뜨거운 배역)과 나 탭(내 기록) 추가, 팬덤 대항전 큰 보드는 배우 탭에만 ---------- */
 const HB2={rl:null,me:null,at:0};
 function hbRoleCard(r){const t=r.top&&r.top.name,ph=t&&IMG['p:'+t]?vsFace(t):(r.poster?`<span class="face"><img src="${esc(String(r.poster).replace('/w342/','/w500/'))}" alt="" loading="lazy"></span>`:`<span class="face">${esc((r.ch||'?')[0])}</span>`);
- const tag=(r.tags||[])[0];return `<a class="hb-rlc" href="#types" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="hub_role">${ph}${tag?`<i class="tg">${esc(tag.l)}</i>`:''}<span><small>《${esc(r.title)}》</small><b>${esc(String(r.ch).replace(/\s*\(.*\)$/,''))} 역</b>${t?`<em>지금 1위 ${s6Nm(t)}</em>`:`<em>후보 ${+r.cands||0}명</em>`}</span></a>`}
+ const tag=(r.tags||[])[0];return `<a class="hb-rlc" href="#types" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="hub_role">${ph}${tag?`<i class="tg">${esc(tag.l)}</i>`:''}<span><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch))} 역</b>${t?`<em>지금 1위 ${s6Nm(t)}</em>`:`<em>후보 ${+r.cands||0}명</em>`}</span></a>`}
 function hbRoleHTML(){const L=(HB2.rl||[]);if(!L.length)return '';
  return hubSec('hb-rl','배역','어떤 인물을 누가 맡으면 좋을까','#types','배역 둘러보기',`<div class="hb-rlr">${L.map(hbRoleCard).join('')}</div>`).replace('class="hb-sec hb-rl"','class="hb-sec hb-rl" id="hbRl"')}
 function hbMeHTML(){if(!USER||!PROF)return hubSec('hb-me','나','캐스팅 팀, 최애 배우, 안목 기록','#me','로그인',`<a class="hb-me-cta" href="#me"><b>로그인하고 내 캐스팅 기록을 쌓아요</b><span>고른 배우, 맞힌 촉, 연말 결산까지 모두 남아요</span></a>`).replace('class="hb-sec hb-me"','class="hb-sec hb-me" id="hbMe"');

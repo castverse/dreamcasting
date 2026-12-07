@@ -60,7 +60,7 @@ async function rcLoad(tag){const k=tag||'';if(RC.data[k]||RC.busy)return;RC.busy
  try{const d=await rpc('role_catalog',{tag:tag||null})||{roles:[],counts:{}};RC.data[k]=d;await loadNames((d.roles||[]).map(r=>r.top&&r.top.name).filter(Boolean)).catch(()=>{})}catch(e){RC.data[k]={roles:[],counts:{},err:1}}
  RC.busy=false;if(curView()==='types')rcRender()}
 function rcLeft(t){if(!t)return '';const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
-function rcCard(r){const u=r.poster||'',nm=String(r.ch||'').replace(/\s*\(.*\)$/,''),top=r.top&&r.top.name?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
+function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
  return `<article class="rc-c"><a class="rc-p" href="#${esc(r.tid)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((r.title||'?')[0])}</span></a>
  <div class="rc-b"><a class="rc-t" href="#${esc(r.tid)}"><small>${esc(r.title)}</small><b>${esc(nm)} 역</b></a>${r.descr?`<p>${esc(r.descr)}</p>`:''}
  ${(r.tags||[]).length?`<div class="rc-tg">${r.tags.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}" class="${RC.tag===g.id?'on':''}">${esc(g.l)}</button>`).join('')}</div>`:''}

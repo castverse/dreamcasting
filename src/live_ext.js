@@ -1,3 +1,5 @@
+/* 12/6 전수 검사(D1): 짧게 보여 주는 자리의 배역 이름. "도민준 (Do Min-joon)"은 도민준, "Touka Kirishima (키리시마 토카)"처럼 원래 이름이 한글이 아니면 한국어 읽기 */
+function chS(v){const s=String(v||'').trim(),m=/^(.*?)\s*\(([^()]*)\)$/.exec(s);if(!m)return s;const a=m[1].trim(),b=m[2].trim();return !/[가-힣]/.test(a)&&/[가-힣]/.test(b)?b:a}
 
 /* ================= 확장: 나이, 작품 정보, 배우 페이지, 유저 페이지, 알림, 포스터 업로드 ================= */
 const META=SB_URL+'/functions/v1/meta';

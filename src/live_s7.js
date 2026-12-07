@@ -15,7 +15,7 @@ function ckImg(m,k){if(ckType(m)==='duel')return ckPhoto(m[k].name);if(ckType(m)
 function ckPh(u,label,cls){return u?`<span class="ck-ph ${cls||''}" style="--u:url('${esc(u)}');background-image:url('${esc(u)}')"></span>`:(typeof c2GenPoster==='function'&&label?`<span class="ck-ph ${cls||''}" style="background-image:url('${c2GenPoster({id:'ck:'+label,title:String(label).slice(0,24)})}')"></span>`:`<span class="ck-ph ck-ini ${cls||''}"><b>${esc(String(label||'').trim().slice(0,1)||'?')}</b></span>`)}
 function ckPa(m){const sa=+m.sa||0,sb=+m.sb||0,t=sa+sb;return t?Math.round(sa/t*100):50}
 function ckQ(m){return m.kind==='role'?'광장은 누구를 더 고를까?':m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':String(m.q||'')}
-function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${String(m.ch||'').replace(/\s*\(.*\)$/,'')} 역`:(PMK[m.kind]||PMK.role).tag}
+function ckSub(m){return m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역`:(PMK[m.kind]||PMK.role).tag}
 function ckLab(m,k){return ckType(m)==='yn'?String(m[k].name):ckNm(m[k].name)}
 function ckLeft(t){const ms=new Date(t)-Date.now();if(ms<=0)return '마감';if(ms<864e5){const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return `마감 ${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`}return pmLeft(t)}
 function ckNow(m,k){const i=k==='a'?0:1;if(!m.now||!Array.isArray(m.now))return '';if(m.kind==='yt')return `지금 ${fmt(Math.round(+m.now[i]/10000))}만 회`;if(m.kind==='hx'){/* 12/6: 화제성 숫자는 보이지 않음. 진행 중에는 앞섬, 뒤짐, 박빙만 */const a=+m.now[0],b=+m.now[1];if(!isFinite(a)||!isFinite(b))return '';const d=i?b-a:a-b;return Math.abs(d)<2?'지금 박빙':d>0?'지금 앞섬':'지금 뒤짐'}if(m.kind==='nf_kr'||m.kind==='nf_gl')return m.now[i]?`이번 주 ${m.now[i]}위`:'';return ''}
@@ -94,7 +94,7 @@ function ckMineHTML(){if(!USER||!PROF)return `<div class="ck-empty"><b>로그인
  return `<section class="ck-stats"><div><b class="num y">${rate!=null?rate+'%':'-'}</b><small>적중률</small></div><div><b class="num">${+M.hit}/${+M.done}</b><small>맞힌 촉</small></div><div><b class="num">+${fmt(+M.won||0)}</b><small>받은 포인트</small></div></section>
  <section class="ck-ms"><h4>진행 중 ${live.length}개</h4>${live.length?live.map(lv).join(''):'<p class="ck-mute">진행 중인 촉이 없어요. 열린 촉에서 골라 보세요</p>'}</section>
  ${past.length?`<section class="ck-ms"><h4>지난 결과 <small>눌러서 다시 보기</small></h4>${past.map(ps).join('')}</section>`:''}<p class="ck-foot">지금 비율로 계산한 예상 포인트예요</p>`}
-function ckPastQ(b){return b.q||(b.title?`《${b.title}》 ${String(b.ch||'').replace(/\s*\(.*\)$/,'')} 역`:'')}
+function ckPastQ(b){return b.q||(b.title?`《${b.title}》 ${chS(b.ch||'')} 역`:'')}
 function ckVoidWhy(b){return b.va!=null&&b.vb!=null&&+b.va===+b.vb?'동점이라 무효':b.kind==='role'?'10표가 모이지 않아 무효':b.kind==='vs'?'선택이 모자라 무효':'결과를 확정하지 못해 무효'}
 function ckVal(b,v){if(v==null||v==='')return '';v=+v;const k=b.kind;
  if(k==='role'||k==='vs')return `${fmt(v)}표`;if(k==='box')return `관객 ${fmt(v)}명`;if(k==='nf_kr'||k==='nf_gl')return -v>=11?'10위 밖':`${-v}위`;
@@ -289,7 +289,7 @@ const RTF={f:[null,null,null,null]};
 function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632'):'',dk=r.stage==='dream'||r.stage==='rumor';
  const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
  return `<a class="rr" href="#${esc(r.tid)}" ${dk?`data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types"`:''}>${img}${r.closes_at?`<em class="rr-d">${esc(rcLeft(r.closes_at))}</em>`:''}${r.mine?'<em class="rr-m">내 표</em>':''}
- <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(String(r.ch||'').replace(/\s*\(.*\)$/,''))} 역</b><i>${t?`지금 1위 ${esc(dispName(t.name).replace(/\s*\(.*\)$/,''))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
+ <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dispName(t.name).replace(/\s*\(.*\)$/,''))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
 rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},sel=RC.tag&&/^[WC][LD][MP][GA]$/.test(RC.tag)?RC.tag:null,f=RTF.f;
  const hit=c=>f.every((v,i)=>!v||c[i]===v);const codes=Object.keys(RT16);
  const axes=RTAX.map(([l,a,al,b,bl],i)=>`<div class="rt-fr"><small>${l}</small><button class="${f[i]===a?'on':''}" data-act="rtf" data-i="${i}" data-v="${a}">${al}</button><button class="${f[i]===b?'on':''}" data-act="rtf" data-i="${i}" data-v="${b}">${bl}</button></div>`).join('');

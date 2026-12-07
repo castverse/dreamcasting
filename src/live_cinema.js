@@ -88,7 +88,7 @@ function jrName(name) {
    한국어 배역 이름은 TMDB에 없을 때가 많아 지금 판의 배역(원작 배우가 같은 배역)에서 가져옴 */
 function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org=String(d.original||d.title||''),norm=x=>String(x||'').replace(/\s*\(.*\)$/,'').replace(/\s+/g,'').toLowerCase();
  const rs=(typeof D!=='undefined'&&D&&D.roles)||[],m=rs.find(r=>r.orig&&(norm(r.orig)===norm(c.name)||(typeof dispName==='function'&&norm(dispName(r.orig))===norm(c.name))));
- const kr=HG.test(tm)?tm:(m?String(m.ch||'').replace(/\s*\(.*\)$/,'').trim():'');
+ const kr=HG.test(tm)?tm:(m?chS(m.ch||'').trim():'');
  if(HG.test(org)){if(!kr)return tm;const en=HG.test(tm)?(c.che||''):tm;return en&&en!==kr?`${kr} (${en})`:kr}
  /* 한국 작품이 아니면 원작 쪽 이름(TMDB)을 먼저, 한국어 발음을 괄호에. 일본 작품은 판 배역이 없으면 로마자를 외래어 표기법으로 읽음 */
  const JP=/[\u3040-\u30ff]/.test(org);

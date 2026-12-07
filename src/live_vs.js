@@ -51,7 +51,7 @@ async function vsLoadRatings(){const tid=SEL;if(!tid)return;const rows=await rpc
 function vsHereRender(){const box=$('#vsHere');if(!box||!D)return;const t=topic(),open=t&&isOpen(t);
  const sur=[];for(const r of (D.roles||[])){const cs=(D.cands[r.id]||[]).filter(c=>VSR[c.candidate_id]);if(cs.length<2)continue;
   if(open&&!D.myVote[r.id])continue;const v1=cs.find(c=>VSR[c.candidate_id].rk===1);if(!v1)continue;const all=D.cands[r.id]||[],rank=1+all.filter(x=>x.votes>v1.votes).length;if(rank>1)sur.push({r,c:v1,rank})}
- box.innerHTML=`<div class="vsh"><div><b>⚡ 1:1 대결</b><span>${sur.length?sur.slice(0,2).map(x=>`${esc(x.r.ch.replace(/\s*\(.*\)$/,''))} 역 의외의 강자 <em>${dispHTML(x.c.name)}</em>: 득표 ${x.rank}위, VS 1위`).join('<br>'):'둘씩 붙여 봐야 보이는 내 취향 순위'}</span></div>${open?'<button class="b sm" data-act="vsHere">이 작품으로 1:1 대결</button>':''}</div>`}
+ box.innerHTML=`<div class="vsh"><div><b>⚡ 1:1 대결</b><span>${sur.length?sur.slice(0,2).map(x=>`${esc(chS(x.r.ch))} 역 의외의 강자 <em>${dispHTML(x.c.name)}</em>: 득표 ${x.rank}위, VS 1위`).join('<br>'):'둘씩 붙여 봐야 보이는 내 취향 순위'}</span></div>${open?'<button class="b sm" data-act="vsHere">이 작품으로 1:1 대결</button>':''}</div>`}
 const _vsLoadTopic=loadTopic;loadTopic=async function(){const r=await _vsLoadTopic.apply(this,arguments);vsHereRender();vsLoadRatings();return r};
 
 /* ================= VS 한판 확정 디자인(11/24) =================
@@ -88,7 +88,7 @@ function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);
  const half=(k,c,pos)=>`<button class="${pos} ${cls(k)}" data-act="vsf" data-v="${k}" aria-label="${esc(dispName(c.name))} 고르기">${vsfPh(c.name,W,H)}<span class="hl"></span><span class="nm">${vsfNm(c.name)}${R&&!R.bad&&R.n>0?`<span class="pct">${pct(k)}%</span>`:''}</span>${h===k&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.k===k?'<span class="cast2">CAST!</span>':''}</button>`;
- box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(String(d.ch).replace(/\s*\(.*\)$/,''))} 역, 둘 중 누구?</b></div>
+ box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(chS(d.ch))} 역, 둘 중 누구?</b></div>
 <div class="fight${intro?' intro':''}" style="height:${H}px">${half('a',d.a,'l')}${half('b',d.b,'r')}<span class="vsb">VS</span><span class="wl"></span></div>
 ${R&&!R.bad?vsResHTML(dispName(d.a.name),dispName(d.b.name),R.n?Math.round(R.pa*100):null,R.n,R.k==='a'?0:1):''}${vsStreakHTML()}
 <div class="hc-bar vsf-bar${R?' three':''}">${R?(R.bad?'':`<a class="hb" href="#a/${encodeURIComponent((R.k==='a'?d.a:d.b).name)}" data-act="vsfAct">배우 보기</a><a class="hb" href="#${esc(d.tid)}" data-act="vsfTopic">이 배역 판</a>`+'<button class="hb main" data-act="vsfGo">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'):'<button class="hb" data-act="vsfBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsfSkip">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}

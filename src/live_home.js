@@ -9,12 +9,12 @@ function hiRes(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/ori
 function hcImg(n){const a=AMF[n];return hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:(IMG['p:'+n]||''))}
 function hcClose(t){const x=roundLeft(t),m=x.match(/D-\d+/);return m?m[0]:/오늘/.test(x)?'D-0':x}
 function hcRailItems(t,r){const it=[],n=(t.news||[])[0],q=HCQ[t.id];
- it.push({tg:'마감',tx:`${String(r.ch).replace(/\s*\(.*\)$/,'')} 역 투표 ${roundLeft(t)}`,href:'#'+t.id});
+ it.push({tg:'마감',tx:`${chS(r.ch)} 역 투표 ${roundLeft(t)}`,href:'#'+t.id});
  if(n&&n.u)it.push({tg:'뉴스',tx:String(n.t||'').replace(/\s-\s[^-]+$/,''),href:goURL(t.id,'news','news',n.u),ext:1});
  if(q)it.push({tg:'토론',tx:`"${q.body}" 공감 ${q.up}`,href:'#'+t.id});
- it.push({tg:'VS',tx:`${String(r.ch).replace(/\s*\(.*\)$/,'')} 역 1:1 대결이 열려 있어요`,href:'#vs'});
+ it.push({tg:'VS',tx:`${chS(r.ch)} 역 1:1 대결이 열려 있어요`,href:'#vs'});
  const now=Date.now(),bio=(TOPICS||[]).find(x=>x.cat==='bio'&&!x.closed_at&&(!x.opens_at||Date.parse(x.opens_at)<=now)&&Date.parse(x.closes_at)>now&&x.id!==t.id);
- if(bio){const br=(bio.roles||[])[0];it.splice(1,0,{tg:'실화',tx:`${bio.title}${br?`, ${String(br.ch).replace(/\s*\(.*\)$/,'')} 역은 누구?`:''}`,href:'#'+bio.id})}
+ if(bio){const br=(bio.roles||[])[0];it.splice(1,0,{tg:'실화',tx:`${bio.title}${br?`, ${chS(br.ch)} 역은 누구?`:''}`,href:'#'+bio.id})}
  return it}
 function hcRail(t,r){const it=hcRailItems(t,r),x=it[HC.ri%it.length];return `<a class="hc-rail" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span class="dot"></span><span class="tg">${x.tg}</span><span class="tx">${esc(x.tx)}</span><span class="ar">›</span></a>`}
 function hcTf(i,n){let off=i-HC.sel;if(off>n/2)off-=n;if(off<-n/2)off+=n;const on=i===HC.sel;
@@ -29,7 +29,7 @@ function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 �
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dispName(c.name).replace(/\s*\(.*\)$/,''),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
-<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${t.season>1?`, 시즌 ${t.season}`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(String(r.ch).replace(/\s*\(.*\)$/,''))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
+<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${t.season>1?`, 시즌 ${t.season}`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
 <div class="hc-arc${HC.voted?' picked':''}" id="hcArc">${cards}${HC.voted?'<div class="cast">CAST!</div>':''}</div>
 <p class="hc-hint" id="hcHint">${hcHint(r,cs)}</p>
 <div class="hc-bar${DR<t.roles.length-1?'':' two'}">${DR<t.roles.length-1?`<button class="hb" data-act="dk-skip" aria-label="이 배역은 건너뛰고 같은 작품의 다음 배역으로">다음 배역</button>`:''}<button class="hb main" data-act="hc-add" data-rid="${r.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>후보 추가</button><button class="hb" data-act="dk-nexttopic">${DECK[DI+1]?'다음 작품':'작품 넘기기'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
@@ -78,7 +78,7 @@ function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;const tot=r.ca
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}
 /* 성향 평가: 1위와 겹친 비율, 내 픽 평균 득표율, 원작과의 연결고리와 나이 차이로 유형과 한 줄 평을 정함 */
 function hcType(S0,links){if(S0.length<2)return null;/* 성향 평가는 2개 이상 배역을 고른 팀 캐스팅에서만 */const S=S0.filter(s=>s.tot>=3),k=S.length;if(!k)return {tag:'선발대 감독',say:'이 판에 거의 처음 표를 던졌어요. 광장 표가 쌓이면 내 픽이 대중픽인지 소신픽인지 드러나요.',badges:[],m1:0,k:0};const m1=S.filter(s=>s.rank===1).length,avg=S.reduce((a,s)=>a+s.share,0)/k,low=S.filter(s=>s.share<.1).length;
- const solo=S.filter(s=>s.rank!==1).map(s=>String(s.r.ch).replace(/\s*\(.*\)$/,''));
+ const solo=S.filter(s=>s.rank!==1).map(s=>chS(s.r.ch));
  let t;
  if(m1===k)t={tag:'광장 대표 감독',say:k>1?`고른 ${k}개 배역 모두 광장 1위와 같아요. 대중의 마음을 정확히 읽는 흥행 감각이에요.`:'광장 1위와 같은 선택이에요. 대중의 마음을 정확히 읽었어요.'};
  else if(m1===0&&avg<.12)t={tag:'실험실 감독',say:'광장이 거의 고르지 않은 얼굴로만 채웠어요. 아무도 생각 못 한 조합을 밀어붙이는 실험파예요.'};
@@ -106,13 +106,13 @@ async function renderDoneC(box,t){track('result_view',{t:t.id});
  const S=t.roles.map(hcRoleStat).filter(Boolean),ver=verLabel(t.cat)||'';
  if(!(t.id in HCL)){HCL[t.id]=null;rpc('cast_links',{tid:t.id}).then(x=>{HCL[t.id]=x||[];const c=curTopic();if(c&&c.id===t.id&&DR>=c.roles.length)renderDeck()}).catch(()=>{HCL[t.id]=[]})}
  const links=HCL[t.id]||[],ty=hcType(S,links),ll=hcLinkLines(S,links);
- const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" data-i="${i}" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"><i class="mp-nm">${esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))}<small>${esc(String(s.r.ch).replace(/\s*\(.*\)$/,''))} 역</small></i></span>`}).join('');
+ const strips=S.map((s,i)=>{const u=hcImg(s.mine.name);return `<span class="mp-s" data-i="${i}" style="--i:${i};${u?`background-image:url('${esc(u)}')`:''}"><i class="mp-nm">${esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))}<small>${esc(chS(s.r.ch))} 역</small></i></span>`}).join('');
  box.innerHTML=`<div class="hc hcd">${todoRow()}
 <div class="mp2${t.oart&&t.oart.w>t.oart.h?' wide':''}"><div class="mp-o"${oartBg(t)}><span class="lb">원작</span></div><div class="mp-m"><div class="mp-row" style="--n:${Math.max(1,S.length)}">${strips||'<span class="mp-empty">아직 고른 배역이 없어요</span>'}</div><span class="lb on">내 캐스팅</span></div></div>
 <div class="mp-tt"><b>${esc(t.title)}</b><span>${ver?esc(ver)+', ':''}${S.map(s=>esc(dispName(s.mine.name).replace(/\s*\(.*\)$/,''))).join(', ')}</span></div>
 ${ty?`<div class="mp-type"><span class="tg">${esc(ty.tag)}</span><p>${esc(ty.say)}</p>${ty.badges.length?`<div class="bd">${ty.badges.map(b=>`<i>${esc(b)}</i>`).join('')}</div>`:''}</div>`:''}
-<div class="mp-roles">${t.roles.map(r=>{const s=S.find(x=>x.r===r);if(!s)return `<div class="mr skip"><span class="ch">${esc(String(r.ch).replace(/\s*\(.*\)$/,''))}</span><span class="pk">건너뜀</span></div>`;
- const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(String(r.ch).replace(/\s*\(.*\)$/,''))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dispName(s.top.name).replace(/\s*\(.*\)$/,''))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
+<div class="mp-roles">${t.roles.map(r=>{const s=S.find(x=>x.r===r);if(!s)return `<div class="mr skip"><span class="ch">${esc(chS(r.ch))}</span><span class="pk">건너뜀</span></div>`;
+ const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 광장 표가 없어요':same?'광장 1위와 같은 선택':`광장 1위 ${esc(dispName(s.top.name).replace(/\s*\(.*\)$/,''))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
 ${ll.length?`<div class="mp-links"><b>원작과의 연결고리</b>${ll.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
 <div class="mp-n">${S.some(s=>s.tot)?`배역별 총 ${S.map(s=>s.tot).join(', ')}표 기준`:''}</div>
 ${S.length&&S.length===t.roles.length?`<div class="fa-cta"><b>내 캐스팅으로 포스터를 만들었다면</b><p>직접 만든 팬 포스터를 올리고 공감을 나눠 보세요.</p><div class="fa-cta-b"><button class="hb main" data-act="fa-up" data-tid="${esc(t.id)}">팬 포스터 올리기</button><button class="hb" data-act="fa-see" data-tid="${esc(t.id)}">다른 팬 포스터 보기</button></div></div>`:''}<div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>결과와 토론방</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}
@@ -123,7 +123,7 @@ if(/[?&]test=1/.test(location.search))window.__hcT=f=>f({DECK,bart:(i,o,p)=>badg
 
 const HC_RELHD='<b class="hd"><span>🔗 이어서 고르기</span><small>내 픽과 이어진 배역</small></b>';
 /* 이어서 고르기: 리포트 끝에서 다음에 할 일을 이유와 함께 2~3개 추천해 계속 이어지게 */
-function hcRelItem(di,x,why,ch){const d=DECK[di],v=verLabel(d.cat),u=d.vposter||d.poster;return `<a class="rl" href="#" data-act="dk-goto" data-i="${di}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="tx"><b>《${esc(d.title)}》${v?' '+esc(v):''} ${esc(String(ch).replace(/\s*\(.*\)$/,''))} 역</b><small>${why}</small></span><i>›</i></a>`}
+function hcRelItem(di,x,why,ch){const d=DECK[di],v=verLabel(d.cat),u=d.vposter||d.poster;return `<a class="rl" href="#" data-act="dk-goto" data-i="${di}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="tx"><b>《${esc(d.title)}》${v?' '+esc(v):''} ${esc(chS(ch))} 역</b><small>${why}</small></span><i>›</i></a>`}
 function hcRelLocal(t,S){const out=[],used=new Set([t.id]),pd=pend();
  const open=(d,r)=>!r.mine&&!pd.some(p=>p.rid===r.id);
  for(const s of S){if(out.length>=2)break;if(s.mine.keep)continue;const nm=s.mine.name;
@@ -154,7 +154,7 @@ function todoRow(){const out=[],pd=pend();
 function hcTodoFocus(){const row=$('#tdRow'),c=row&&row.querySelector('.td.cur');if(!row||!c)return;const x=c.offsetLeft-row.clientWidth/2+c.offsetWidth/2;row.scrollLeft=Math.max(0,x)}
 /* 후보 추가 시트: 이름과 한 줄 이유. 등록하면 바로 내 표가 들어감 */
 function openHcAdd(rid){const t=curTopic(),r=curRole();if(!t||!r)return;const old=$('#hcAddSheet');if(old)old.remove();
- const el=document.createElement('div');el.id='hcAddSheet';el.className='wsheet';const ch=esc(String(r.ch).replace(/\s*\(.*\)$/,''));
+ const el=document.createElement('div');el.id='hcAddSheet';el.className='wsheet';const ch=esc(chS(r.ch));
  el.innerHTML=`<div class="ws-in hca" role="dialog" aria-label="${ch} 역 후보 추가"><div class="ws-h"><b>${ch} 역, 내가 미는 배우</b><button class="x" data-act="hca-x" aria-label="닫기">✕</button></div>
  <p class="hca-sub">${esc(t.title)}. 지금 후보에 없는 배우를 골라 올리면 내 한 표가 바로 들어가요.</p>
  <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="예: 김태리" aria-autocomplete="list"></span></label>
@@ -219,7 +219,7 @@ async function hcRelRoles(t){if(!USER)return;const L=await rpc('rel_roles',{tid:
  const used=HC.relUsed||new Set(),cl=n=>dispName(n||'').replace(/\s*\(.*\)$/,'');let add=[];
  for(const x of L){if(used.has(x.topic_id))continue;used.add(x.topic_id);const di=DECK.findIndex(d=>d.id===x.topic_id),p=cl(x.pick),o=cl(x.orig);
   const why=x.kind==='own'?`내 픽 <em>${esc(p)}</em>, 원작에서 직접 연기한 배역이에요`:`내 픽 <em>${esc(p)}</em>${jj(p,'과','와').slice(p.length)} ${x.via?`《${esc(x.via)}》에 `:''}함께 나온 ${esc(o)}의 배역`;
-  if(di>=0)add.push(hcRelItem(di,DECK[di],why,x.ch));else{const tt=(typeof TOPICS!=='undefined'?TOPICS:[]).find(q=>q.id===x.topic_id),pu=tt&&typeof shPoster==='function'?shPoster(tt):'';add.push(`<a class="rl" href="#${esc(x.topic_id)}"><span class="ph"${pu?` style="background-image:url('${esc(pu)}')"`:''}></span><span class="tx"><b>《${esc(x.title)}》 ${esc(String(x.ch).replace(/\s*\(.*\)$/,''))} 역</b><small>${why}</small></span><i>›</i></a>`)}if(add.length>=2)break}
+  if(di>=0)add.push(hcRelItem(di,DECK[di],why,x.ch));else{const tt=(typeof TOPICS!=='undefined'?TOPICS:[]).find(q=>q.id===x.topic_id),pu=tt&&typeof shPoster==='function'?shPoster(tt):'';add.push(`<a class="rl" href="#${esc(x.topic_id)}"><span class="ph"${pu?` style="background-image:url('${esc(pu)}')"`:''}></span><span class="tx"><b>《${esc(x.title)}》 ${esc(chS(x.ch))} 역</b><small>${why}</small></span><i>›</i></a>`)}if(add.length>=2)break}
  if(!add.length)return;HC.relUsed=used;if(!box.querySelector('.hd'))box.insertAdjacentHTML('afterbegin',HC_RELHD);box.querySelector('.hd').insertAdjacentHTML('afterend',add.join(''));
  const rs=[...box.querySelectorAll('.rl')];rs.slice(4).forEach(e=>e.remove())}
 

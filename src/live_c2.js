@@ -1,6 +1,6 @@
 /* ================= C 디자인 통일 (작품 목록, 작품 상세, 랭킹, 나, 배우, VS 특집) ================= */
 /* ---- 공통 ---- */
-function c2Short(ch){return String(ch||'').replace(/\s*\(.*\)$/,'')}
+function c2Short(ch){return chS(ch||'')}
 function c2Dd(t){const ms=new Date(t.closes_at)-Date.now();if(t.closed_at||ms<=0)return '결과';const d=Math.floor(ms/864e5);return d<1?'D-DAY':'D-'+d}
 function c2Deck(id){return (typeof DECK!=='undefined'&&DECK||[]).find(d=>d.id===id)}
 function c2Faces(t,n){const d=c2Deck(t.id);if(!d)return [];return d.roles.flatMap(r=>r.cands||[]).filter(c=>hcImg(c.name)).sort((a,b)=>(b.votes||0)-(a.votes||0)).slice(0,n||4)}
@@ -270,7 +270,7 @@ async function pmRender(box){box.innerHTML=vsTabsHTML()+'<div class="pm pm-load"
  const nmf=k=>esc(dispName(m[k].name).replace(/\s*\(.*\)$/,'')),rk=(m.kind==='nf_kr'||m.kind==='nf_gl')&&m.now?k=>`<span class="pm-rk">이번 주 ${m.now[k==='a'?0:1]}위</span>`:m.kind==='yt'&&m.now?k=>`<span class="pm-rk">지금 ${fmt(Math.round(+m.now[k==='a'?0:1]/10000))}만 회</span>`:()=>'';
  const half=(k)=>`<button class="${k==='a'?'l':'r'} ${sel?(sel===k?'win':'lose'):'idle'}" data-act="pmside" data-k="${k}" aria-pressed="${sel===k}">${pmFace(m,k,W,H)}<span class="hl"></span><span class="nm">${m.kind==='role'||m.kind==='pv'||m.kind==='vs'?vsfNm(m[k].name):`<b>${esc(m[k].name)}</b>`}${rk(k)}</span>${sel===k?`<span class="pm-tag">${done?'예측 완료':'이쪽 예측'}</span>`:''}</button>`;
  const odds=sel&&!done?pmOdds(m,sel,PM.stake):null;
- const hd=m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(m.title)}${verLabel(m.cat)?' '+esc(verLabel(m.cat)):''}</a><b>${esc(String(m.ch).replace(/\s*\(.*\)$/,''))} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}</b>`:`<b>${esc(m.q)}</b>`;
+ const hd=m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(m.title)}${verLabel(m.cat)?' '+esc(verLabel(m.cat)):''}</a><b>${esc(chS(m.ch))} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'광장은 누구를 더 고를까?'}</b>`:`<b>${esc(m.q)}</b>`;
  box.innerHTML=vsTabsHTML()+`<div class="vsf pm"><div class="vsf-hd"><span class="pm-kind">${esc(K.tag)}</span>${hd}</div>
 <div class="fight" style="height:${H}px">${half('a')}${half('b')}<span class="vsb">VS</span><span class="wl"></span></div>
 <div class="pm-mkt"><div class="pm-mh"><b>예측 확률</b><small>건 포인트 비율</small></div>
@@ -490,7 +490,7 @@ function xFig(cx,flip,seed,col,pid){const v=seed%3,s=flip?-1:1,hx=cx,hy=300;
   `M${hx-88} ${hy+10}C${hx-120} ${hy-80} ${hx-50} ${hy-130} ${hx+4} ${hy-118}C${hx+80} ${hy-130} ${hx+128} ${hy-60} ${hx+86} ${hy+16}C${hx+70} ${hy-40} ${hx-50} ${hy-60} ${hx-88} ${hy+10}Z`][v];
  const body=`M${hx-210} 675C${hx-200} ${hy+170} ${hx-120} ${hy+140} ${hx-40} ${hy+118}L${hx-30} ${hy+70}L${hx+30} ${hy+70}L${hx+40} ${hy+118}C${hx+120} ${hy+140} ${hx+200} ${hy+170} ${hx+210} 675Z`;
  return `<g transform="translate(${cx} 0) scale(${s} 1) rotate(${s*-4} 0 ${hy}) translate(${-cx} 0)"><path d="${body}" fill="url(#${pid})"/><ellipse cx="${hx}" cy="${hy}" rx="72" ry="88" fill="url(#${pid})"/><path d="${hair}" fill="${col}" opacity=".92"/><path d="${body}" fill="none" stroke="${col}" stroke-width="3" opacity=".8"/><ellipse cx="${hx}" cy="${hy}" rx="72" ry="88" fill="none" stroke="${col}" stroke-width="3" opacity=".8"/></g>`}
-function xArt(d){const W=1200,H=675,F="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),A=cl(d.a.name),B=cl(d.b.name),ch=String(d.ch).replace(/\s*\(.*\)$/,''),tl=String(d.title||'');
+function xArt(d){const W=1200,H=675,F="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),A=cl(d.a.name),B=cl(d.b.name),ch=chS(d.ch),tl=String(d.title||'');
  const fs=n=>Math.max(40,Math.min(76,Math.floor(440/Math.max(1,[...n].length))));
  const stars=Array.from({length:26},(_,i)=>{const h=XH(A+B+i);return `<circle cx="${h%W}" cy="${(h>>7)%380}" r="${1+(h%3)}" fill="#fff" opacity="${.15+(h%5)/10}"/>`}).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>
@@ -516,7 +516,7 @@ function xSvgPng(svg){return new Promise((ok,no)=>{const img=new Image();img.onl
 const XHC={};async function xHandles(ns){const need=ns.filter(n=>!(n in XHC));if(need.length){try{const r=await fetch(SB_URL+'/functions/v1/xh',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names:need})});const j=r.ok?await r.json():{};need.forEach(n=>XHC[n]=(j.x||{})[n]||'')}catch(e){}}return ns.map(n=>XHC[n]||'')}
 /* 12/5: 인용할 배우 본인 글(X API, 서버 3일 캐시). 없으면 빈 값 */
 const XQC={};async function xQuotes(ns){const need=ns.filter(n=>!(n in XQC));if(need.length){try{const r=await fetch(SB_URL+'/functions/v1/xh',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names:need,quote:true})});const j=r.ok?await r.json():{};need.forEach(n=>{XQC[n]=(j.q||{})[n]||'';if(!(n in XHC))XHC[n]=(j.x||{})[n]||''})}catch(e){}}return ns.map(n=>XQC[n]||'')}
-function xText(d,h){const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),ch=String(d.ch).replace(/\s*\(.*\)$/,''),hh=h||[],who=[0,1].map(i=>{const n=cl(i?d.b.name:d.a.name);return hh[i]?`${n} @${hh[i]}`:n}).join(' vs ');return `《${d.title}》 ${verLabel(d.cat)||''} ${ch} 역, 누가 어울려?\n${who}\n\n투표로 골라 주세요\n#드림캐스팅 #가상캐스팅 #${String(d.title).replace(/\s+/g,'')}`}
+function xText(d,h){const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),ch=chS(d.ch),hh=h||[],who=[0,1].map(i=>{const n=cl(i?d.b.name:d.a.name);return hh[i]?`${n} @${hh[i]}`:n}).join(' vs ');return `《${d.title}》 ${verLabel(d.cat)||''} ${ch} 역, 누가 어울려?\n${who}\n\n투표로 골라 주세요\n#드림캐스팅 #가상캐스팅 #${String(d.title).replace(/\s+/g,'')}`}
 function xGo(u){return `${SB_URL}/functions/v1/go?p=xcom&k=x_ask&u=${encodeURIComponent(u)}&s=${encodeURIComponent(SID)}&pg=vs`}
 let XS=null;
 function xOpen(){const d=DUEL;if(!d||!d.a||!d.b)return;XS={d};const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),A=cl(d.a.name),B=cl(d.b.name),svg=xArt(d),txt=xText(d);
@@ -565,7 +565,7 @@ async function faLoad(tid,srt){const box=$('#faBox');if(!box)return;FA.tid=tid;i
  <div class="fa-sort"><button data-act="fa-srt" data-s="hot" class="${FA.srt==='hot'?'on':''}">공감순</button><button data-act="fa-srt" data-s="new" class="${FA.srt==='new'?'on':''}">최신순</button></div>
  ${FA.list.length?`<div class="fa-grid">${FA.list.map((a,i)=>`<button class="fa-it" data-act="fa-open" data-i="${i}" aria-label="${esc(a.nick)}님의 팬 포스터"><img src="${esc(faUrl(a.path))}" alt="" loading="lazy">${a.ai?'<span class="fa-ai">AI</span>':''}${a.st==='pending'?'<span class="fa-pend">검수 중</span>':''}<span class="fa-lk${a.liked?' on':''}">♥ ${a.likes}</span></button>`).join('')}</div>`:'<p class="fa-empty">아직 올라온 팬 포스터가 없어요. 첫 포스터의 주인공이 되어 보세요.</p>'}`}
 function faView(i){const a=FA.list[i];if(!a)return;let v=$('#faView');if(!v){v=document.createElement('div');v.id='faView';v.className='fa-view';document.body.appendChild(v)}
- const picks=(a.picks||[]).map(p=>`<span><em>${esc(String(p.ch).replace(/\s*\(.*\)$/,''))}</em> ${esc(dispName(p.name).replace(/\s*\(.*\)$/,''))}${p.keep?' <i class="kp2">대체 불가</i>':''}</span>`).join('');
+ const picks=(a.picks||[]).map(p=>`<span><em>${esc(chS(p.ch))}</em> ${esc(dispName(p.name).replace(/\s*\(.*\)$/,''))}${p.keep?' <i class="kp2">대체 불가</i>':''}</span>`).join('');
  v.innerHTML=`<div class="fa-in" role="dialog" aria-label="팬 포스터"><button class="x" data-act="fa-x" aria-label="닫기">✕</button>
   <img src="${esc(faUrl(a.path))}" alt="${esc(a.cap||'팬 포스터')}">
   <div class="fa-meta"><b>${esc(a.nick)}</b>${a.ai?'<span class="fa-ai in">AI로 만든 이미지</span>':''}<p class="fa-disc">팬메이드, 실제 캐스팅 아님</p>${a.st==='pending'?'<p class="fa-disc">검수 중이라 나에게만 보여요</p>':''}${a.cap?`<p>${esc(a.cap)}</p>`:''}<div class="fa-picks">${picks}</div></div>
@@ -647,5 +647,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const cl=n=>dispName(n).replace(/\s*\(.*\)$/,''),R=d.res&&!d.res.bad?d.res:null;
  if(!R||!R.k){toast('먼저 한 명을 고르면 그 배우로 공유할 수 있어요');return}
  const raw=R.k==='a'?d.a.name:d.b.name;
- shOpen('cast',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:String(d.ch||'').replace(/\s*\(.*\)$/,''),name:cl(raw),raw});
+ shOpen('cast',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});

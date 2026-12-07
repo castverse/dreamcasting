@@ -34,7 +34,7 @@ function slotStage(box){const host=box.querySelector('.sheet');if(!host)return;l
  const rs=slotRoles();if(!rs.length){st.remove();return}if(SLT.ri>=rs.length)SLT.ri=0;const r=rs[SLT.ri],sp=$('#sp'+r.id);
  const picked=x=>{const s=$('#sp'+x.id);return s&&s.value};
  const os=[...sp.options].map((o,i)=>({i,o})).filter(x=>x.o.value);
- st.innerHTML=`<div class="sl-roles">${rs.map((x,k)=>`<button type="button" class="${k===SLT.ri?'on':''}${picked(x)?' ok':''}" data-act="sl-role" data-k="${k}">${picked(x)?'✓ ':''}${esc(String(x.ch||'').replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>
+ st.innerHTML=`<div class="sl-roles">${rs.map((x,k)=>`<button type="button" class="${k===SLT.ri?'on':''}${picked(x)?' ok':''}" data-act="sl-role" data-k="${k}">${picked(x)?'✓ ':''}${esc(chS(x.ch||''))}</button>`).join('')}</div>
  <p class="sl-hint">위아래로 배우, 좌우로 그 배우의 작품 속 모습</p>
  <div class="sl-box"><span class="sl-pay l" aria-hidden="true"></span><span class="sl-pay r" aria-hidden="true"></span><div class="sl-win" tabindex="0" role="listbox" aria-label="${esc(r.ch)} 배우 고르기"><div class="sl-pad"></div>${os.map(({i,o})=>{const m=reelImg(sp,o);return `<div class="sl-it" data-i="${i}" role="option"><div class="sl-h"><div class="sl-sl" data-v=""><span class="sl-img"${m.u?` style="background-image:url('${esc(slBig(m.u))}')"`:''}>${m.u?'':`<i>${esc(m.ic||'')}</i>`}</span><span class="sl-cap"><b>${esc(o.textContent)}</b><small>${o.value==='__n'?'후보에 없는 배우':'지금의 모습'}</small></span></div></div><span class="sl-cnt"></span></div>`}).join('')}<div class="sl-pad"></div></div></div>
  ${sp.value==='__n'?`<input class="sl-name" type="text" maxlength="20" placeholder="배우 이름을 적어 주세요" value="${esc(($('#sn'+r.id)||{value:''}).value)}" data-mirror="sn${r.id}">`:''}

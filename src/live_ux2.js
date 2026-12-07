@@ -16,7 +16,7 @@ function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelec
  const s=S[0],o=String(s.r.orig),m=s.mine.name,io=hcImg(o),im=hcImg(m);
  if(!io||!im){if(typeof loadNames==='function'&&!cmpMount.tried){cmpMount.tried=1;loadNames([o,m]).then(()=>{cmpMount.tried=0;cmpMount(box,t)}).catch(()=>{})}return}
  const at=hc.querySelector('.ia-next')||hc.querySelector('.mp-tt');if(!at)return;
- at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(String(s.r.ch).replace(/\s*\(.*\)$/,''))} 역, 손잡이를 밀어 비교해 봐요</small>
+ at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(chS(s.r.ch))} 역, 손잡이를 밀어 비교해 봐요</small>
  <div class="cmp-box"><span class="cmp-b" style="background-image:url('${esc(im)}')"></span><span class="cmp-a" style="background-image:url('${esc(io)}')"></span><span class="cmp-line"></span><span class="cmp-h" aria-hidden="true">‹ ›</span>
  <em class="cmp-la">원작 ${esc(dispName(o).replace(/\s*\(.*\)$/,''))}</em><em class="cmp-lb">내 픽 ${esc(dispName(m).replace(/\s*\(.*\)$/,''))}${s.tot&&s.rank===1?', 광장 1위':''}</em>
  <input type="range" min="0" max="100" value="50" aria-label="원작 배우와 내 픽 비교 손잡이"></div></section>`)}

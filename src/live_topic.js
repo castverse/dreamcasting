@@ -30,12 +30,12 @@ addEventListener('hashchange',e=>{const h=decodeURIComponent(new URL(e.newURL).h
 
 /* ===== 하나로 합친 토론: 작품 전체 글, 팀 글, 배역 글이 한 목록에 ===== */
 function tfTag(c){const cb=(TALK.combos||[]).find(x=>x.ckey===c.ckey);
- if(c.role_id)return `<span class="tg r">${esc((c.role_ch||'').replace(/\s*\(.*\)$/,''))} 역${c.cand_name?`, ${esc(c.cand_name)} 지지`:''}</span>`;
+ if(c.role_id)return `<span class="tg r">${esc(chS(c.role_ch||''))} 역${c.cand_name?`, ${esc(c.cand_name)} 지지`:''}</span>`;
  if(c.ckey)return `<span class="tg c">👥 ${cb?esc(Object.values(cb.picks||{}).slice(0,3).join(', ')):'캐스팅 팀'}${cb&&Object.keys(cb.picks||{}).length>3?' 외':''}</span>`;return ''}
 function renderTFeed(){const box=$('#tFeed');if(!box||!D)return;const all=D.comments||[];const cnt=all.filter(c=>!c.parent_id).length,tt=$('#tt_talk');if(tt)tt.textContent=cnt?cnt:'';
  if(TTAB!=='talk')return;
  const roles=(D.roles||[]).filter(r=>!isSync(r)),myC=(TALK.combos||[]).find(c=>c.mine);
- const chips=[['all','전체'],['gen','작품 이야기'],...(myC?[['c'+myC.ckey,'내 팀']]:[]),...roles.map(r=>['r'+r.id,(r.ch||'').replace(/\s*\(.*\)$/,'')])];
+ const chips=[['all','전체'],['gen','작품 이야기'],...(myC?[['c'+myC.ckey,'내 팀']]:[]),...roles.map(r=>['r'+r.id,chS(r.ch||'')])];
  if(TF.f.startsWith('c')&&!chips.some(x=>x[0]===TF.f))chips.push([TF.f,'이 팀']);
  const ok=c=>TF.f==='all'||(TF.f==='gen'&&!c.role_id&&!c.ckey)||(TF.f[0]==='r'&&c.role_id===+TF.f.slice(1))||(TF.f[0]==='c'&&c.ckey===TF.f.slice(1));
  const top=all.filter(c=>!c.parent_id&&ok(c)).sort(TF.sort==='hot'?(a,b)=>b.up-a.up||new Date(b.created_at)-new Date(a.created_at):(a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -44,7 +44,7 @@ function renderTFeed(){const box=$('#tFeed');if(!box||!D)return;const all=D.comm
   ${c.hidden?`<details class="folded"><summary>별로예요가 많아 접힌 글이에요</summary>${esc(c.body)}</details>`:`<p>${esc(c.body)}</p>`}
   <div class="tf-a"><button class="lk${liked?' on':''}" data-act="likec" data-id="${c.id}" ${c.mine?'disabled':''} aria-label="공감">♥ ${fmt(c.up)}</button>${re?'':`<button data-act="tf-re" data-id="${c.id}">답글${kids(c.id).length?` ${kids(c.id).length}`:''}</button>`}${c.mine?`<button data-act="tdel" data-id="${c.id}">삭제</button>`:`<button class="meh" data-act="tf-meh" data-id="${c.id}">별로예요</button>`}</div>
   ${re?'':`<div class="tf-rf" id="tfr${c.id}" hidden><input type="text" maxlength="500" placeholder="답글 쓰기" aria-label="답글"><button class="b sm" data-act="tf-post" data-parent="${c.id}">등록</button></div>`}</div>`};
- const tagOpts=`<option value="">작품 전체 이야기</option>${myC?`<option value="c${myC.ckey}">내 캐스팅 팀 이야기</option>`:''}${roles.map(r=>`<option value="r${r.id}">${esc((r.ch||'').replace(/\s*\(.*\)$/,''))} 역 이야기</option>`).join('')}`;
+ const tagOpts=`<option value="">작품 전체 이야기</option>${myC?`<option value="c${myC.ckey}">내 캐스팅 팀 이야기</option>`:''}${roles.map(r=>`<option value="r${r.id}">${esc(chS(r.ch||''))} 역 이야기</option>`).join('')}`;
  box.innerHTML=`<div class="sh"><h2>토론</h2><span class="sub">배역 카드 의견과 팀 이야기가 여기 모두 모여요</span></div>
  <div class="tf-form"><textarea id="tfNew" maxlength="500" rows="2" placeholder="${USER?'이 캐스팅에 대한 생각. 근거를 들면 공감을 더 받아요':'로그인하면 글을 쓸 수 있어요'}"></textarea><div class="tf-row"><select id="tfTag" aria-label="글 주제">${tagOpts}</select><button class="b sm buy" data-act="tf-post">글 쓰기</button></div></div>
  <div class="tf-chips" role="tablist">${chips.map(([k,l])=>`<button class="${TF.f===k?'on':''}" data-act="tf-f" data-k="${k}">${esc(l)}</button>`).join('')}</div>

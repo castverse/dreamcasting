@@ -18,7 +18,7 @@ function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[];
 function dreamPick(){const L=(PAGE.fan&&PAGE.fan.dream)||[],fit=L.filter(r=>(r.why||[]).length);return {list:fit.length?fit:L,fallback:!fit.length}}
 function dreamRoles(pid,name){const {list,fallback}=dreamPick();if(!list.length)return `<p class="empty3">지금 ${esc(name)} 님에게 추천할 만한, 투표 중인 배역이 없어요</p>`;
  return `${fallback?`<p class="dl" style="margin:0 0 8px">아직 ${esc(name)} 님의 결을 알 만한 기록이 적어서, 성별과 국적권이 맞는 배역을 마감 순으로 보여 드려요</p>`:''}
- <div class="dream">${list.map(r=>`<article class="dr"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><div class="dr-t"><small>${esc(r.title)}</small><b>${esc(String(r.ch||'').replace(/\s*\(.*\)$/,''))} 역</b><span>${r.orig?`원작 ${esc(r.orig)}, `:''}후보 ${r.cands}명</span>
+ <div class="dream">${list.map(r=>`<article class="dr"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><div class="dr-t"><small>${esc(r.title)}</small><b>${esc(chS(r.ch||''))} 역</b><span>${r.orig?`원작 ${esc(r.orig)}, `:''}후보 ${r.cands}명</span>
   ${(r.why||[]).length?`<div class="dr-why"><em>어울리는 이유</em>${r.why.slice(0,3).map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</div>`:''}</div>
   <div class="dr-a"><button class="b sm buy" data-act="dream-add" data-rid="${r.rid}" data-nm="${esc(name)}">후보로 올리기</button><a class="b sm" href="#${esc(r.tid)}">배역 보기</a></div></article>`).join('')}</div>
  <p class="dl">후보로 올리면 내 한 표가 함께 들어가요. 어울리는 이유는 ${esc(name)} 님이 후보로 표를 받은 배역과 실제로 연기한 배역의 유형에서 찾아요.</p>`}
@@ -40,13 +40,13 @@ function fanTalkHTML(pid,name){const P=FT.posts,roots=P.filter(x=>!x.parent_id),
  L=L.slice().sort(FT.sort==='new'?(a,b)=>new Date(b.created_at)-new Date(a.created_at):(a,b)=>(b.likes+(kids[b.id]||[]).length)-(a.likes+(kids[a.id]||[]).length)||new Date(b.created_at)-new Date(a.created_at));
  const opts=PAGE.roleOpts||[];
  const item=(x,reply)=>`<li class="${reply?'re':''}"><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>
-  ${x.role_id&&x.role_ch?`<a class="ft-role" href="#${esc(x.role_tid)}">《${esc(x.role_title||'')}》 ${esc(String(x.role_ch).replace(/\s*\(.*\)$/,''))} 역</a>`:''}
+  ${x.role_id&&x.role_ch?`<a class="ft-role" href="#${esc(x.role_tid)}">《${esc(x.role_title||'')}》 ${esc(chS(x.role_ch))} 역</a>`:''}
   <p>${esc(x.body)}</p><div class="ft-a"><button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button>${reply?'':`<button class="lk" data-act="ftre" data-id="${x.id}">답글${(kids[x.id]||[]).length?` ${(kids[x.id]||[]).length}`:''}</button>`}</div>
   ${reply?'':`${(kids[x.id]||[]).length&&FT.open.has(x.id)?`<ul class="cm ft-kids">${kids[x.id].slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(k=>item(k,true)).join('')}</ul>`:''}
   ${FT.open.has(x.id)?`<div class="talkf ft-rf"><input type="text" id="fr${x.id}" maxlength="280" placeholder="답글 쓰기"><button class="b sm" data-act="fanreply" data-pid="${pid}" data-id="${x.id}">등록</button></div>`:''}`}</li>`;
  return `<section id="fanTalk"><div class="sh"><h2>팬 토론</h2><span class="sub">${fmt(roots.length)}개</span></div>
   <div class="ft-w"><textarea id="fanTx" maxlength="280" rows="2" placeholder="${esc(name)} 님이 어울릴 배역이나 하고 싶은 이야기를 남겨 주세요"></textarea>
-  <div class="ft-wr"><select id="fanRole" aria-label="배역 붙이기"><option value="">배역 없이</option>${opts.map(o=>`<option value="${+o.rid}">《${esc(o.title)}》 ${esc(String(o.ch||'').replace(/\s*\(.*\)$/,''))} 역</option>`).join('')}</select><button class="b sm buy" data-act="fanpost" data-pid="${pid}">올리기</button></div></div>
+  <div class="ft-wr"><select id="fanRole" aria-label="배역 붙이기"><option value="">배역 없이</option>${opts.map(o=>`<option value="${+o.rid}">《${esc(o.title)}》 ${esc(chS(o.ch||''))} 역</option>`).join('')}</select><button class="b sm buy" data-act="fanpost" data-pid="${pid}">올리기</button></div></div>
   <div class="ft-bar"><span>${[['all','전체'],['role','배역 이야기'],['etc','그냥 이야기']].map(([k,l])=>`<button data-act="ftf" data-k="${k}" class="${FT.f===k?'on':''}">${l}</button>`).join('')}</span>
    <span>${[['hot','공감순'],['new','최신순']].map(([k,l])=>`<button data-act="fts" data-k="${k}" class="${FT.sort===k?'on':''}">${l}</button>`).join('')}</span></div>
   <ul class="cm ft-l">${L.map(x=>item(x,false)).join('')||'<li class="empty3">첫 글을 남겨 주세요</li>'}</ul></section>`}

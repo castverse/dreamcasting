@@ -677,3 +677,5 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 /* 첫 로그인: 나중에 버튼 숨김 */
 #nickModal.must [data-act="nickClose"]{display:none!important}
 #nickModal:not(.must) .nick-must{display:none}#nickModal .nick-must{margin:-2px 0 8px;font-size:13px;color:var(--info);line-height:1.45}
+/* 12/6 David: 고른 탭 아이콘을 라임 원 한가운데로(원 중심보다 4px 위에 있었음) */
+.tabbar a.on svg{transform:translateY(-16px)!important}.tabbar a.on:active svg{transform:translateY(-16px) scale(.94)!important}

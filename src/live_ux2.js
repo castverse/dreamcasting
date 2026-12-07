@@ -187,3 +187,16 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}location.hash='talk';return}
  if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);
+/* 12/6 David: 하단 탭을 옮길 때 라임 원이 예전 탭 자리에서 새 탭으로 미끄러져 이동(탭 막대는 다시 그려지므로 원은 따로 두고 위치만 옮김) */
+const TBI={x:null};
+function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)return;const a=bar.querySelector('a.on');let ind=bar.querySelector('.tb-ind');
+ if(!ind){ind=document.createElement('i');ind.className='tb-ind';ind.setAttribute('aria-hidden','true');bar.prepend(ind)}
+ if(!a){ind.style.opacity='0';return}
+ const go=()=>{const br=bar.getBoundingClientRect(),ar=a.getBoundingClientRect(),x=ar.left-br.left+ar.width/2;
+  if(TBI.x==null||matchMedia('(prefers-reduced-motion: reduce)').matches){ind.style.transition='none';ind.style.setProperty('--x',x+'px');ind.style.opacity='1';TBI.x=x;return}
+  ind.style.transition='none';ind.style.setProperty('--x',TBI.x+'px');ind.style.opacity='1';void ind.offsetWidth;
+  ind.style.transition='';ind.style.setProperty('--x',x+'px');TBI.x=x;
+  a.classList.add('tb-rise');requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.remove('tb-rise')))};
+ requestAnimationFrame(go)}
+(function(){const f=renderTabbar;renderTabbar=function(){const r=f.apply(this,arguments);try{tbIndicator()}catch(e){}return r}})();
+addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});

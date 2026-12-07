@@ -4343,6 +4343,12 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .me-new .mn-e{margin:0;font-size:12.5px;color:var(--mute);padding:10px 2px}
 .pg.user #meId>.me-sw{position:sticky;top:8px;z-index:6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(14,14,16,.86);margin-bottom:14px}
 .me-set{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px}.me-set .b{display:flex;align-items:center;justify-content:center;width:100%}.me-set small{text-align:center;color:var(--mute);font-size:12px}
+/* 12/6 하단 탭 라임 원이 미끄러져 이동: 원은 .tb-ind 하나, 고른 아이콘은 그 위에 */
+.tabbar{position:fixed}
+.tabbar .tb-ind{position:absolute;left:0;top:0;width:50px;height:50px;margin-left:-25px;border-radius:50%;background:var(--cta);box-shadow:0 0 0 6px #0A0A0A,0 0 26px rgba(212,255,58,.45);transform:translate(var(--x,0),-14px);transition:transform .5s cubic-bezier(.34,1.35,.5,1);pointer-events:none;z-index:0;opacity:0}
+.tabbar a{position:relative;z-index:1}
+.tabbar a.on svg{background:transparent!important;box-shadow:none!important}
+.tabbar a.on.tb-rise svg{transform:none!important}
 
 </style>
 </head>
@@ -9927,6 +9933,19 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}location.hash='talk';return}
  if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);
+/* 12/6 David: 하단 탭을 옮길 때 라임 원이 예전 탭 자리에서 새 탭으로 미끄러져 이동(탭 막대는 다시 그려지므로 원은 따로 두고 위치만 옮김) */
+const TBI={x:null};
+function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)return;const a=bar.querySelector('a.on');let ind=bar.querySelector('.tb-ind');
+ if(!ind){ind=document.createElement('i');ind.className='tb-ind';ind.setAttribute('aria-hidden','true');bar.prepend(ind)}
+ if(!a){ind.style.opacity='0';return}
+ const go=()=>{const br=bar.getBoundingClientRect(),ar=a.getBoundingClientRect(),x=ar.left-br.left+ar.width/2;
+  if(TBI.x==null||matchMedia('(prefers-reduced-motion: reduce)').matches){ind.style.transition='none';ind.style.setProperty('--x',x+'px');ind.style.opacity='1';TBI.x=x;return}
+  ind.style.transition='none';ind.style.setProperty('--x',TBI.x+'px');ind.style.opacity='1';void ind.offsetWidth;
+  ind.style.transition='';ind.style.setProperty('--x',x+'px');TBI.x=x;
+  a.classList.add('tb-rise');requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.remove('tb-rise')))};
+ requestAnimationFrame(go)}
+(function(){const f=renderTabbar;renderTabbar=function(){const r=f.apply(this,arguments);try{tbIndicator()}catch(e){}return r}})();
+addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 
 }
 </script>

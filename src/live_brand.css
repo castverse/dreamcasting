@@ -665,3 +665,9 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .me-new .mn-e{margin:0;font-size:12.5px;color:var(--mute);padding:10px 2px}
 .pg.user #meId>.me-sw{position:sticky;top:8px;z-index:6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(14,14,16,.86);margin-bottom:14px}
 .me-set{display:flex;flex-direction:column;gap:10px;padding:4px 0 8px}.me-set .b{display:flex;align-items:center;justify-content:center;width:100%}.me-set small{text-align:center;color:var(--mute);font-size:12px}
+/* 12/6 하단 탭 라임 원이 미끄러져 이동: 원은 .tb-ind 하나, 고른 아이콘은 그 위에 */
+.tabbar{position:fixed}
+.tabbar .tb-ind{position:absolute;left:0;top:0;width:50px;height:50px;margin-left:-25px;border-radius:50%;background:var(--cta);box-shadow:0 0 0 6px #0A0A0A,0 0 26px rgba(212,255,58,.45);transform:translate(var(--x,0),-14px);transition:transform .5s cubic-bezier(.34,1.35,.5,1);pointer-events:none;z-index:0;opacity:0}
+.tabbar a{position:relative;z-index:1}
+.tabbar a.on svg{background:transparent!important;box-shadow:none!important}
+.tabbar a.on.tb-rise svg{transform:none!important}

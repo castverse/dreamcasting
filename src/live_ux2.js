@@ -206,8 +206,9 @@ addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&USER.email?USER.email+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* 12/6 David 결정: 첫 로그인 뒤에는 닉네임과 필수 동의를 마쳐야 넘어감("나중에" 없음). 빠져나가는 길은 "로그아웃하고 다른 계정으로"뿐.
    로그인했는데 프로필이 없으면 어느 화면에서든 닉네임 창을 다시 띄움 */
-setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;const must=!!(USER&&!PROF);
- m.classList.toggle('must',must);if(must&&!m.classList.contains('on')){try{if(typeof fillConsent==='function')fillConsent()}catch(e){}m.classList.add('on');const i=document.getElementById('nickIn');if(i&&!i.value)i.focus()}
+const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;const must0=!!(USER&&!PROF);/* 12/7: 프로필을 불러오는 중에 창이 떠서 닫히지 않던 문제. 두 번 연속(1.6초) 비어 있을 때만 띄우고, 프로필이 오면 우리가 띄운 창은 닫음 */
+ NKW.n=must0?NKW.n+1:0;const must=NKW.n>=2;if(!must0&&m.classList.contains('must-on')){m.classList.remove('on','must-on','must')}
+ m.classList.toggle('must',must);if(must&&!m.classList.contains('on')){m.classList.add('must-on');try{if(typeof fillConsent==='function')fillConsent()}catch(e){}m.classList.add('on');const i=document.getElementById('nickIn');if(i&&!i.value)i.focus()}
  if(must&&!m.querySelector('.nick-must')){const h=m.querySelector('#nickH');if(h)h.insertAdjacentHTML('afterend','<p class="nick-must">처음 오셨네요. 닉네임과 필수 동의를 마치면 투표, VS 한판, 촉을 모두 할 수 있어요</p>')}},800);
 
 /* 12/6 David: 캐스팅 첫 화면(스크롤 없이)에서 다음 배역, 후보 추가, 다음 작품 버튼이 하단 탭바에 가리지 않게.

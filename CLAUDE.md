@@ -56,3 +56,10 @@
 - 공유 링크(12/6): shText가 배우 카드는 #a/배우, 팀과 포스터는 #판 주소로 보냄(예전엔 기본 주소라 홈 덱의 다른 판이 열렸음)
 - 지금 소식 배우와 작품 잇기(12/6): news_names(188)가 후보 풀, 판 후보, 배우 사전에서 기사 제목과 요약에 나온 배우를 모두 찾아 names에 넣음(흔한 낱말과 같은 이름은 제외). 시트의 작품 버튼은 기사 속 '제목'을 work_search와 wsearch로 정확히 같은 제목만 찾아 판 또는 작품 상세로
 - 수상 자동 반영(12/6): newsfeed가 수상 기사(kind award)에서 AI로 배우 본인이 받은 상만 뽑아 award_news(189, 같은 시상식 중복은 트리거로 막음)에 넣고, honors가 {name}으로 받아 Wikidata 기록 앞에 합침(src news). 지난 기사 다시 읽기는 newsfeed {awards:true}. 잘못 뽑힌 줄은 award_news.ok=false
+- 배우 페이지 소식 줄(12/6 David 결정): 배우 머리 바로 아래에 그 배우 소식 제목만 3개(news_feed who), 누르면 #talk로 옮겨 그 소식 시트를 엶. 요약은 지금 소식에서만 읽음(보여 주는 곳과 즐기는 곳을 나눔, VS 한판과 같은 원칙)
+- 배우 페이지 숫자 칸(12/6): 물망 중, 1위 배역, 시트 언급 모두 누르면 같은 화면 시트로 목록(시트 언급은 person_sheet_topics 190), 항목은 그 판으로
+- 한국 작품 배역명(12/6 David 요청): TMDB 로마자 배역명(Kim Sook-hee)을 meta v4 koChars가 원어 ko 작품만 AI로 한글 이름으로 바꿈(tmdb_cache chko: 영구 저장, 영어는 che). 클라이언트는 prof.v!==4면 meta를 다시 부름. 연기 결 포스터와 근거 목록도 필모의 한글 배역명을 씀, 포스터를 누르면 작품 상세(필모에 없으면 wsearch로 같은 제목)
+- 공식 영상(12/6 David 요청): 감상하러 가기에 TMDB 예고편이 없으면 Edge Function offvid가 유튜브에서 방송사, OTT, 배급사 공식 채널 영상만 골라 topics.work.videos에 넣고 사이트 안에서 재생(판마다 30일에 한 번, 하루 2,000 단위 상한)
+- VS 사진 덮기(12/6): 한쪽을 골라 칸이 넓어져도 사진이 --cov0~--cov1 구간을 덮게(live_photo.js nocover), 얼굴 정보 없는 사진 칸은 right/left 16%
+- 비용 계측: newsfeed, vision, xh, meta, offvid, yt, rtype 완료. 남은 것 watch, poster, xpoll
+

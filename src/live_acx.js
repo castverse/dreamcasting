@@ -113,9 +113,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
 /* 12/6: 외국 배우 페이지는 원어 이름이 먼저(영어명, 그 아래 한글명). 원어 이름을 아직 안 불러왔으면 먼저 불러옴 */
 (function(){const f=renderActor;renderActor=async function(){const n=PAGE&&PAGE.kind==='a'&&PAGE.name;if(n&&/[가-힣]/.test(n)&&!(n in ORIG)&&!NM[n]){try{await loadOrig([n])}catch(e){}}return f.apply(this,arguments)}})();
 /* 12/6: 배우 페이지 "물망 중" 숫자를 누르면 그 배우가 후보로 올라 있는 배역 투표 칸(#dream, 투표 중 탭)으로 */
+/* 12/6 David: "물망 중"도 1위 배역, 시트 언급처럼 같은 화면 시트로 목록(아래로 내려갔다 올라오지 않게). 항목을 누르면 그 판으로 */
 document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
- const tab=document.querySelector('#dream [data-act="rhtab"][data-k="race"]');if(tab&&!tab.classList.contains('on'))tab.click();
- const el=document.querySelector('#dream');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}});
+ const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,''),L=((PAGE&&PAGE.open)||[]).slice().sort((x,y)=>(x.rank||99)-(y.rank||99));
+ const left=r=>{const t=r.closes_at?(new Date(r.closes_at)-Date.now())/864e5:null;return t==null?'':t<1?', 오늘 마감':`, 마감 ${Math.ceil(t)}일 남음`};
+ dSheet(`${nm} 물망 중 ${L.length}`,L.map(r=>`<a class="aw-it ld-it" href="#${esc(r.topic_id)}"><span class="aw-tx"><b>《${esc(r.title)}》</b><small>${esc(r.ch)} 역${r.rank?`, 지금 ${r.rank}위`:''}${r.total&&r.votes?`, ${Math.round(r.votes/r.total*100)}%`:''}${left(r)}</small></span><i aria-hidden="true">›</i></a>`).join('')+'<p class="aw-src">지금 투표 중인 판에서 이 배우가 후보로 오른 배역이에요. 누르면 그 판으로</p>')});
 /* 12/6: "1위 배역", "시트 언급" 숫자도 누르면 같은 화면 시트로 목록, 항목을 누르면 그 판으로 */
 document.addEventListener('click',async e=>{const b=e.target.closest('.pg.actor .as-go[data-go="lead"],.pg.actor .as-go[data-go="sheets"]');if(!b)return;e.preventDefault();
  const nm=dispName(PAGE&&PAGE.name||'').replace(/\s*\(.*\)$/,'');

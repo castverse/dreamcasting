@@ -139,23 +139,25 @@ async function koChars(ws: KW[]) {
     for (const x of (r.ok ? await r.json() : []) as { k: string; url: string }[]) hit[x.k] = x.url;
   }
   const miss = need.filter((w) => hit[key(w)] === undefined);
-  if (miss.length && GEM) {
+  // 12/6: 출연작이 많은 배우(53편 등)는 한 번에 보내면 시간 초과로 하나도 안 바뀌어서 15개씩 나눠 보냄
+  const one = async (part: KW[]) => {
     const prompt = `아래는 한국 드라마와 영화의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
 - 사람 이름이면 한국어 이름으로(성 다음 이름, 예: Kim Sook-hee는 김숙희).
 - 직함이나 호칭이 붙은 이름은 작품 속 한국어 표현으로(예: Lady Jeong은 정씨 부인처럼). 작품 속 표현을 확실히 모르면 빈 문자열.
 - 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
-${miss.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
+${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(40000),
         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
       const o = await r.json(); const t = o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "[]";
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
-      for (const x of a) { const w = miss[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣][가-힣\s()]{0,20}$/.test(v) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
+      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = /^[가-힣][가-힣\s()]{0,20}$/.test(v) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
-  }
+  };
+  if (miss.length && GEM) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
   for (const w of need) { const v = hit[key(w)]; if (v) { w.che = w.ch; w.ch = v; } }
 }
 

@@ -1928,6 +1928,11 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .rres-pg button{flex:1;min-height:44px;border-radius:12px;border:1px solid #333;background:#141414;color:#F2F2F0;font-weight:800}
 .rres-pg button:disabled{opacity:.35}.rres-pg span{color:#F3EEE0;font-weight:800;font-size:13px;white-space:nowrap}
 .acct-bottom{margin-top:28px;border-top:1px solid rgba(255,255,255,.07);padding-bottom:110px}.acct-out .b{align-items:center;justify-content:center}
+/* 12/6 낮은 화면에서 캐스팅 첫 화면 버튼이 탭바 위에 보이게(hcFit이 .tight를 붙임) */
+.hc.tight .hc-rail,.hc.tight .hc-hint{display:none}
+.hc.tight .tdrow{padding:6px 14px 0;gap:10px}.hc.tight .td{flex-basis:50px}.hc.tight .td .ring{width:48px;height:48px}.hc.tight .td b{max-width:52px;font-size:10px}
+.hc.tight .hc-hd{padding-top:6px}.hc.tight .hc-hd h1{font-size:23px}
+.hc.tight .hc-bar{padding-top:8px;padding-bottom:8px;margin-top:6px}
 
 /* ================= C 디자인 통일 ================= */
 :root{--lime:#D4FF3A}
@@ -9967,12 +9972,28 @@ setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;
    그린 뒤 버튼 줄 아래끝이 탭바 위보다 내려가면 그만큼 카드 높이(--ch)를 줄임(최소 180px) */
 function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector('.hc-bar');if(!bar)return;
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
- hc.style.minHeight=Math.max(360,Math.round(lim-(hc.getBoundingClientRect().top+scrollY)))+'px';
- for(let k=0;k<3;k++){const over=bar.getBoundingClientRect().bottom+scrollY-lim;if(over<=2)break;
-  const ch=parseFloat(hc.style.getPropertyValue('--ch'))||300;if(ch<=180)break;const n=Math.max(180,Math.round(ch-over-2));
-  hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')}}
+ if(!hc.dataset.ch0)hc.dataset.ch0=parseFloat(hc.style.getPropertyValue('--ch'))||300;
+ const setCh=n=>{hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')};
+ hc.classList.remove('tight');setCh(+hc.dataset.ch0);
+ const fit=min=>{hc.style.minHeight=Math.max(300,Math.round(lim-(hc.getBoundingClientRect().top+scrollY)))+'px';
+  for(let k=0;k<3;k++){const over=bar.getBoundingClientRect().bottom+scrollY-lim;if(over<=2)return true;
+   const ch=parseFloat(hc.style.getPropertyValue('--ch'));if(ch<=min)return false;setCh(Math.max(min,Math.round(ch-over-2)))}
+  return bar.getBoundingClientRect().bottom+scrollY-lim<=2};
+ /* 낮은 화면: 카드가 너무 작아지기 전에 실시간 줄과 안내 한 줄을 접고 위 동그라미 줄을 줄임 */
+ if(!fit(230)){hc.classList.add('tight');setCh(+hc.dataset.ch0);fit(160)}}
 (function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{hcFit()}catch(e){}});
+/* 12/6 David: 탐색 > 작품 "어떤 작품을 캐스팅할까요" 칩 줄. 고른 칩 자리에서 멈추고(다시 그려도 가로 위치 유지),
+   오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
+const C2CH={x:0};
+function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEach(el=>{el.dataset.loop='1';
+ const orig=[...el.children];if(orig.length<3)return;
+ orig.forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;k.classList.add('c2-dup');el.appendChild(k)});
+ const span=()=>{const d=el.querySelector('.c2-dup');return d?d.offsetLeft-orig[0].offsetLeft:0};
+ el.style.scrollBehavior='auto';el.scrollLeft=C2CH.x;
+ el.addEventListener('scroll',()=>{const w=span();if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;C2CH.x=el.scrollLeft},{passive:true});
+ el.addEventListener('click',()=>{C2CH.x=el.scrollLeft},true)})}
+new MutationObserver(()=>{if(document.querySelector('.c2chips:not([data-loop])'))c2chLoop()}).observe(document.body,{childList:true,subtree:true});
 
 }
 </script>

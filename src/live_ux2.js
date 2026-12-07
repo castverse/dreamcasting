@@ -214,9 +214,25 @@ setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;
    그린 뒤 버튼 줄 아래끝이 탭바 위보다 내려가면 그만큼 카드 높이(--ch)를 줄임(최소 180px) */
 function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector('.hc-bar');if(!bar)return;
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
- hc.style.minHeight=Math.max(360,Math.round(lim-(hc.getBoundingClientRect().top+scrollY)))+'px';
- for(let k=0;k<3;k++){const over=bar.getBoundingClientRect().bottom+scrollY-lim;if(over<=2)break;
-  const ch=parseFloat(hc.style.getPropertyValue('--ch'))||300;if(ch<=180)break;const n=Math.max(180,Math.round(ch-over-2));
-  hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')}}
+ if(!hc.dataset.ch0)hc.dataset.ch0=parseFloat(hc.style.getPropertyValue('--ch'))||300;
+ const setCh=n=>{hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')};
+ hc.classList.remove('tight');setCh(+hc.dataset.ch0);
+ const fit=min=>{hc.style.minHeight=Math.max(300,Math.round(lim-(hc.getBoundingClientRect().top+scrollY)))+'px';
+  for(let k=0;k<3;k++){const over=bar.getBoundingClientRect().bottom+scrollY-lim;if(over<=2)return true;
+   const ch=parseFloat(hc.style.getPropertyValue('--ch'));if(ch<=min)return false;setCh(Math.max(min,Math.round(ch-over-2)))}
+  return bar.getBoundingClientRect().bottom+scrollY-lim<=2};
+ /* 낮은 화면: 카드가 너무 작아지기 전에 실시간 줄과 안내 한 줄을 접고 위 동그라미 줄을 줄임 */
+ if(!fit(230)){hc.classList.add('tight');setCh(+hc.dataset.ch0);fit(160)}}
 (function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{hcFit()}catch(e){}});
+/* 12/6 David: 탐색 > 작품 "어떤 작품을 캐스팅할까요" 칩 줄. 고른 칩 자리에서 멈추고(다시 그려도 가로 위치 유지),
+   오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
+const C2CH={x:0};
+function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEach(el=>{el.dataset.loop='1';
+ const orig=[...el.children];if(orig.length<3)return;
+ orig.forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');k.tabIndex=-1;k.classList.add('c2-dup');el.appendChild(k)});
+ const span=()=>{const d=el.querySelector('.c2-dup');return d?d.offsetLeft-orig[0].offsetLeft:0};
+ el.style.scrollBehavior='auto';el.scrollLeft=C2CH.x;
+ el.addEventListener('scroll',()=>{const w=span();if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;C2CH.x=el.scrollLeft},{passive:true});
+ el.addEventListener('click',()=>{C2CH.x=el.scrollLeft},true)})}
+new MutationObserver(()=>{if(document.querySelector('.c2chips:not([data-loop])'))c2chLoop()}).observe(document.body,{childList:true,subtree:true});

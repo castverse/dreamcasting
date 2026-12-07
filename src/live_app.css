@@ -978,3 +978,8 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .rres-pg button{flex:1;min-height:44px;border-radius:12px;border:1px solid #333;background:#141414;color:#F2F2F0;font-weight:800}
 .rres-pg button:disabled{opacity:.35}.rres-pg span{color:#F3EEE0;font-weight:800;font-size:13px;white-space:nowrap}
 .acct-bottom{margin-top:28px;border-top:1px solid rgba(255,255,255,.07);padding-bottom:110px}.acct-out .b{align-items:center;justify-content:center}
+/* 12/6 낮은 화면에서 캐스팅 첫 화면 버튼이 탭바 위에 보이게(hcFit이 .tight를 붙임) */
+.hc.tight .hc-rail,.hc.tight .hc-hint{display:none}
+.hc.tight .tdrow{padding:6px 14px 0;gap:10px}.hc.tight .td{flex-basis:50px}.hc.tight .td .ring{width:48px;height:48px}.hc.tight .td b{max-width:52px;font-size:10px}
+.hc.tight .hc-hd{padding-top:6px}.hc.tight .hc-hd h1{font-size:23px}
+.hc.tight .hc-bar{padding-top:8px;padding-bottom:8px;margin-top:6px}

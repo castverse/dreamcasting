@@ -236,3 +236,13 @@ function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEa
  el.addEventListener('scroll',()=>{const w=span();if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;C2CH.x=el.scrollLeft},{passive:true});
  el.addEventListener('click',()=>{C2CH.x=el.scrollLeft},true)})}
 new MutationObserver(()=>{if(document.querySelector('.c2chips:not([data-loop])'))c2chLoop()}).observe(document.body,{childList:true,subtree:true});
+/* 12/6 David: 작품 제안 입구를 하나로. 탐색의 "보고 싶은 작품 제안하기"와 아래 "새 주제 제안하기" 폼을 없애고
+   "보고 싶은 작품이 없나요?"(작품 제안판 #props) 하나만 남김. 바로 판을 여는 폼(propose_topic3, 300P 이상)은 제안판 안 아래로 옮김 */
+(function(){if(typeof ppRender!=='function')return;const f=ppRender;ppRender=function(){const r=f.apply(this,arguments);try{ppDirect()}catch(e){}return r}})();
+function ppDirect(){const box=document.getElementById('ppView'),pb=document.getElementById('propBox');if(!box||!pb||curView()!=='props')return;
+ const ok=!!(typeof PROF!=='undefined'&&PROF&&(PROF.fame||0)>=300);let w=box.querySelector('.pp-direct');
+ if(!ok){if(w)w.remove();return}
+ if(!w){box.insertAdjacentHTML('beforeend','<div class="pp-direct"><p class="pp-dh"><b>캐스팅 덕후 이상은 바로 판을 열 수 있어요</b>공감을 기다리지 않고 작품과 배역을 직접 올려요</p></div>');w=box.querySelector('.pp-direct')}
+ if(pb.parentNode!==w)w.appendChild(pb);
+ pb.querySelector('summary').textContent='바로 판 열기'}
+(function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();

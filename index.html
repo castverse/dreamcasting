@@ -1933,6 +1933,10 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .hc.tight .tdrow{padding:6px 14px 0;gap:10px}.hc.tight .td{flex-basis:50px}.hc.tight .td .ring{width:48px;height:48px}.hc.tight .td b{max-width:52px;font-size:10px}
 .hc.tight .hc-hd{padding-top:6px}.hc.tight .hc-hd h1{font-size:23px}
 .hc.tight .hc-bar{padding-top:8px;padding-bottom:8px;margin-top:6px}
+/* 12/6 작품 제안 입구 하나로: 탐색의 제안 버튼과 폼 숨김, 폼은 제안판 안에서만 */
+.c2add,.exadd{display:none!important}
+#propBox{display:none}#ppView #propBox{display:block;margin:10px 0 0}
+.pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}
 
 /* ================= C 디자인 통일 ================= */
 :root{--lime:#D4FF3A}
@@ -4705,7 +4709,7 @@ document.addEventListener('click',async e=>{
  if(a==='nick'){const n=$('#nickIn').value.trim();if(CONSENT_ON&&!$('#cTerms').checked&&!(PRIV&&PRIV.terms_ver===TERMS_VER))return toast('필수 동의 항목에 체크해 주세요');try{if(CONSENT_ON){const st=$('#cStats').checked;await rpc('set_consent',{terms:$('#cTerms').checked,stats:st,share:false,ver:TERMS_VER,age_band:st?($('#cAge').value||null):null,gender_self:st?($('#cGen').value||null):null,region_self:st?($('#cReg').value||null):null})}await rpc('set_nickname',{nick:n});$('#nickModal').classList.remove('on');toast(`${n} 님, 광장에 오신 걸 환영해요`);await refresh()}catch(err){toast(errMsg(err))}return}
  if(a==='cat'){CAT=b.dataset.id;const f=TOPICS.find(t=>t.cat===CAT);if(f)selectTopic(f.id);else render();return}
  if(a==='topic'){selectTopic(b.dataset.id);return}
- if(a==='openprop'){$('#propBox').open=true;$('#propBox').scrollIntoView({behavior:'smooth'});$('#pCat').value=CAT;return}
+ if(a==='openprop'){location.hash='#make';return}
  if(a==='duelNext'){if(DUEL&&!DUEL.done){DUEL_SKIP.push(DUEL.rid);duelSaveSkip();track&&track('duel_skip',{t:DUEL.tid,r:DUEL.rid})}DUEL=null;await newDuel(false);renderDuel();return}
  if(a==='duelCast'){if(!DUEL||!DUEL.done||needLogin())return;try{await rpc('cast_vote_src',{rid:DUEL.rid,cid:DUEL.a.candidate_id,src:'vs'});track('duel_cast',{t:DUEL.tid,r:DUEL.rid,c:DUEL.a.candidate_id});DUEL.cast='done';showUndo(DUEL.rid,`최종 픽 ${DUEL.a.name}에게 정식 한 표`);renderDuel()}catch(e){if(/already|이미|duplicate/i.test(String(e.message||e))){DUEL.cast='already';renderDuel()}else toast(errMsg(e))}return}
  if(a==='duelBad'){if(!DUEL||DUEL.kind||DUEL.res||DUEL.done)return;const x=DUEL.a,y=DUEL.b,lo=Math.min(x.candidate_id,y.candidate_id),hi=Math.max(x.candidate_id,y.candidate_id);vsLog('role',{tid:DUEL.tid,rid:DUEL.rid,bad:true,ms:performance.now()-(DUEL.t0||0),pk:`role:${DUEL.rid}:${lo}:${hi}`,m:{round:DUEL.round,a:x.candidate_id,b:y.candidate_id}});(DUEL.log=DUEL.log||[]).push({bad:true,w:'',l:y.name});DUEL.lastWin=x;duelAdvance();return}
@@ -9994,6 +9998,16 @@ function c2chLoop(){document.querySelectorAll('.c2chips:not([data-loop])').forEa
  el.addEventListener('scroll',()=>{const w=span();if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;C2CH.x=el.scrollLeft},{passive:true});
  el.addEventListener('click',()=>{C2CH.x=el.scrollLeft},true)})}
 new MutationObserver(()=>{if(document.querySelector('.c2chips:not([data-loop])'))c2chLoop()}).observe(document.body,{childList:true,subtree:true});
+/* 12/6 David: 작품 제안 입구를 하나로. 탐색의 "보고 싶은 작품 제안하기"와 아래 "새 주제 제안하기" 폼을 없애고
+   "보고 싶은 작품이 없나요?"(작품 제안판 #props) 하나만 남김. 바로 판을 여는 폼(propose_topic3, 300P 이상)은 제안판 안 아래로 옮김 */
+(function(){if(typeof ppRender!=='function')return;const f=ppRender;ppRender=function(){const r=f.apply(this,arguments);try{ppDirect()}catch(e){}return r}})();
+function ppDirect(){const box=document.getElementById('ppView'),pb=document.getElementById('propBox');if(!box||!pb||curView()!=='props')return;
+ const ok=!!(typeof PROF!=='undefined'&&PROF&&(PROF.fame||0)>=300);let w=box.querySelector('.pp-direct');
+ if(!ok){if(w)w.remove();return}
+ if(!w){box.insertAdjacentHTML('beforeend','<div class="pp-direct"><p class="pp-dh"><b>캐스팅 덕후 이상은 바로 판을 열 수 있어요</b>공감을 기다리지 않고 작품과 배역을 직접 올려요</p></div>');w=box.querySelector('.pp-direct')}
+ if(pb.parentNode!==w)w.appendChild(pb);
+ pb.querySelector('summary').textContent='바로 판 열기'}
+(function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();
 
 }
 </script>

@@ -983,3 +983,7 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .hc.tight .tdrow{padding:6px 14px 0;gap:10px}.hc.tight .td{flex-basis:50px}.hc.tight .td .ring{width:48px;height:48px}.hc.tight .td b{max-width:52px;font-size:10px}
 .hc.tight .hc-hd{padding-top:6px}.hc.tight .hc-hd h1{font-size:23px}
 .hc.tight .hc-bar{padding-top:8px;padding-bottom:8px;margin-top:6px}
+/* 12/6 작품 제안 입구 하나로: 탐색의 제안 버튼과 폼 숨김, 폼은 제안판 안에서만 */
+.c2add,.exadd{display:none!important}
+#propBox{display:none}#ppView #propBox{display:block;margin:10px 0 0}
+.pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}

@@ -7,7 +7,7 @@
 // POST {} 실행(예약 작업 dc-scout, 하루 4번). POST { dry: true } 저장 없이 결과만. POST { days: 30 } 처음 한 번 지난 30일 기사까지(구글 뉴스)
 const __FN = "scout", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
-globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com/.test(url) ? "naver" : null; if (s === "naver") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com|naverapihub\.apigw\.ntruss\.com/.test(url) ? "naver" : null; if (s === "naver") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
@@ -45,7 +45,8 @@ async function news(q: string, days: number): Promise<It[]> {
 async function naver(kind: "news" | "cafearticle" | "blog", q: string, n = 20): Promise<{ items: It[]; total: number }> {
   if (!NID || !NSEC) return { items: [], total: 0 };
   try {
-    const r = await fetch(`https://openapi.naver.com/v1/search/${kind}.json?query=${encodeURIComponent(q)}&display=${n}&sort=date`, { headers: { "X-Naver-Client-Id": NID, "X-Naver-Client-Secret": NSEC } });
+    // 12/8: 2026-07-31부터 검색 API 새 키는 네이버 클라우드 NAVER API HUB에서만 발급. 주소와 인증 헤더가 바뀜(응답 모양은 같다고 보고, 키를 넣은 뒤 실제 호출로 확인)
+    const r = await fetch(`https://naverapihub.apigw.ntruss.com/search/v1/${kind}?query=${encodeURIComponent(q)}&display=${n}&sort=date`, { headers: { "X-NCP-APIGW-API-KEY-ID": NID, "X-NCP-APIGW-API-KEY": NSEC } });
     if (!r.ok) return { items: [], total: 0 };
     const d = await r.json();
     return { total: d.total || 0, items: (d.items || []).map((x: any) => ({ title: strip(x.title || ""), url: x.originallink || x.link, source: x.cafename || x.bloggername || "", pub: x.pubDate || (x.postdate ? `${x.postdate.slice(0, 4)}-${x.postdate.slice(4, 6)}-${x.postdate.slice(6, 8)}` : null), desc: strip(x.description || "").slice(0, 300), kind: kind === "news" ? "news" : "comm" })) };
@@ -100,8 +101,8 @@ Deno.serve(async (req) => {
     // 2) 처음 보는 글만, 사생활 제외, 같은 제목 하나만
     const urls = [...new Set(got.map((x) => x.url).filter(Boolean))];
     const seen = new Set<string>();
-    for (let i = 0; i < urls.length; i += 100) {
-      const part = urls.slice(i, i + 100);
+    for (let i = 0; i < urls.length; i += 20) { // 구글 뉴스 주소가 길어 한 번에 20개씩
+      const part = urls.slice(i, i + 20);
       const r = await rest(`scout_seen?select=url&url=in.(${part.map((u) => `"${u.replace(/"/g, "")}"`).map(encodeURIComponent).join(",")})`);
       if (r.ok) for (const x of await r.json() as { url: string }[]) seen.add(x.url);
     }
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
       const ins = await rest("news_item?on_conflict=url&select=id,url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(ni) });
       if (ins.ok) for (const x of await ins.json() as { id: number; url: string }[]) ids[x.url] = x.id;
       const miss = ni.filter((x) => !ids[x.url]).map((x) => x.url);
-      if (miss.length) { const q = await rest(`news_item?select=id,url&url=in.(${miss.map((u) => `"${u.replace(/"/g, "")}"`).map(encodeURIComponent).join(",")})`); if (q.ok) for (const x of await q.json() as { id: number; url: string }[]) ids[x.url] = x.id; }
+      for (let k = 0; k < miss.length; k += 10) { try { const q = await rest(`news_item?select=id,url&url=in.(${miss.slice(k, k + 10).map((u) => `"${u.replace(/"/g, "")}"`).map(encodeURIComponent).join(",")})`); if (q.ok) for (const x of await q.json() as { id: number; url: string }[]) ids[x.url] = x.id; } catch (_) { /* */ } }
     }
     // 5) 감시 목록과 출연 신호로
     const payload = rows.map((r) => ({ work: String(r.work).replace(/^[《'"‘“]|[》'"’”]$/g, "").trim(), src_medium: r.src_medium || "", src_title: r.src_title || "", stage: r.stage, name: r.name || "", ch: r.ch || "", platform: r.platform || "",

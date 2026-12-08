@@ -1,0 +1,45 @@
+/* 12/8 AI 짝꿍. 보라 --ai는 "AI가 한 것" 표시 전용(누르는 색 라임, 정보 크림과 섞지 않음) */
+:root{--ai:#B9A8FF}
+body[data-view=agent] #agView{display:block}
+#agView{padding:0 16px 120px}
+.ag{display:flex;flex-direction:column;gap:14px}
+.ag-h{margin:-6px 0 0;font:400 30px/1.2 'Black Han Sans',sans-serif}.ag-h em{font-style:normal;color:var(--info,var(--ink))}
+.ag-h3{margin:10px 0 0;font-size:16px;display:flex;align-items:center;gap:6px}
+.ag-p{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+.ag-fine{margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
+.ag-b{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--ai);color:#0A0A0A;font-size:11px;font-weight:900;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.ag-av{display:inline-grid;place-items:center;border-radius:50%;background:var(--agc,var(--ai));flex:none}.ag-av svg{width:62%;height:62%}
+.ag-plus{width:40px;height:40px;background:var(--panel);color:var(--ink);font-size:22px;font-weight:700;border:1px dashed var(--line)}
+.ag-how,.ag-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ag-how li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}.ag-how b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.ag-steps{counter-reset:s}.ag-steps li{counter-increment:s;display:flex;gap:10px;font-size:14px;line-height:1.5}.ag-steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:12px}
+.ag-url code{display:block;margin:6px 0 10px;font-size:12px;word-break:break-all;color:var(--ink)}
+.ag-say p{margin:6px 0 10px;font-size:14px;line-height:1.6}
+.ag-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.ag-row b{flex:1}.ag-row small{color:var(--mute);font-size:12px}.ag-row i{font-style:normal;color:var(--mute)}
+.ag-opts{display:flex;flex-direction:column;gap:8px}
+.ag-opt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.ag-opt .ag-av{grid-row:1/3}.ag-opt small{color:var(--mute);font-size:12px}.ag-opt.on{border-color:var(--cta)}
+.ag-new{display:flex;flex-direction:column;gap:8px}.ag-new label,.ag-set label{font-size:13px;color:var(--mute)}
+.ag-avs{display:flex;flex-wrap:wrap;gap:8px}.ag-avs button{padding:3px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}.ag-avs button.on{border-color:var(--cta)}
+.ag-scs{display:flex;flex-direction:column;gap:8px}.ag-sc{display:flex;gap:10px;align-items:flex-start;font-size:14px}.ag-sc input{width:20px;height:20px;margin-top:2px;accent-color:var(--cta)}.ag-sc small{display:block;color:var(--mute);font-size:12px}
+.ag-foot{display:flex;flex-direction:column;gap:8px;margin-top:4px}.ag-foot .yr-go[disabled]{opacity:.4}
+.ag-duo{display:flex;align-items:center;gap:12px}
+.ag-prog{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.ag-prog li{font-size:11px;color:var(--mute);border-top:4px solid var(--line);padding-top:6px}.ag-prog li.on{color:var(--ink);border-color:var(--cta)}
+.ag-acts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.ag-acts li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-left:3px solid var(--ai);background:var(--panel);border-radius:0 10px 10px 0;font-size:14px;animation:agIn .4s ease}.ag-acts small{color:var(--mute);white-space:nowrap}
+@keyframes agIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ag-pk{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.ag-pk>small{color:var(--mute);font-size:13px}
+.ag-pk-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ag-pk-g>div{padding:10px;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:4px}.ag-pk-g span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}.ag-pk-g b{font-size:17px;color:var(--info,var(--ink))}
+.ag-pk-g .ai{box-shadow:inset 0 0 0 1.5px var(--ai)}.ag-pk-g .lock{font-size:13px;color:var(--mute);font-weight:600}
+.ag-why{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}.ag-why em{font-style:normal;font-weight:800}
+.ag-go{min-height:46px;font-size:15px}
+.ag-lk{font-size:14px;color:var(--ink);text-decoration:none;font-weight:700;padding:6px 0}
+/* 나 탭 */
+.ag-me{margin:12px 0}
+.ag-me-e{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:14px;border:1px dashed var(--ai);border-radius:16px;background:var(--card)}.ag-me-e small{display:block;color:var(--mute);font-size:13px;line-height:1.5;margin-top:2px}.ag-me-go{grid-column:1/3;text-align:center;text-decoration:none}
+.ag-mc{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.ag-mc header{display:flex;align-items:center;gap:10px;margin-bottom:4px}.ag-mc header div{flex:1}.ag-mc header small{display:block;color:var(--mute);font-size:12px}
+.ag-gear{border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer;min-width:40px;min-height:40px}
+.ag-sr{display:grid;grid-template-columns:1fr 64px 64px;align-items:center;gap:4px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.ag-sr.hd{border:0;padding:0;font-size:12px;color:var(--mute)}
+.ag-sr b{text-align:center;font-size:17px;color:var(--info,var(--ink))}.ag-sr.hd b{font-size:12px;color:var(--mute)}.ag-sr small{grid-column:1/4;font-size:11px;color:var(--mute);margin-top:-4px}
+.ag-ask{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.ag-ask p{margin:0;font-size:15px;line-height:1.6}.ag-ask .yr-go{align-self:stretch}
+.ag-set{display:flex;flex-direction:column;gap:10px}

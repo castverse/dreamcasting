@@ -49,7 +49,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="hcshare"]'
 function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.ia-next'))return;const at=hc.querySelector('.mp-type')||hc.querySelector('.mp-tt');if(!at)return;
  const rl=hc.querySelector('#hcRel .rl[data-i]'),nm=rl?(rl.querySelector('b')||{}).textContent||'':'';
  at.insertAdjacentHTML('afterend',`<div class="ia-next"><small>다음 한 걸음</small><div class="ia-nb">
- ${rl?`<a class="ia-h" href="#" data-act="dk-goto" data-i="${esc(rl.dataset.i)}"><em>옆으로</em><b>닮은 배역 하나 더</b><span>${esc(nm.slice(0,24))}</span></a>`:`<a class="ia-h" href="#types"><em>옆으로</em><b>닮은 배역 찾기</b><span>배역 지도에서</span></a>`}
+ ${rl?`<a class="ia-h" href="#" data-act="dk-goto" data-i="${esc(rl.dataset.i)}"><em>옆으로</em><b>닮은 배역 하나 더</b><span>${esc(nm.slice(0,24))}</span></a>`:`<a class="ia-h" href="#types"><em>옆으로</em><b>닮은 배역 찾기</b><span>배역 탭에서</span></a>`}
  <a class="ia-v" href="#${esc(t.id)}/talk"><em>깊이</em><b>이 판 이야기 보기</b><span>왜 이 배우인지, 다른 사람의 이유</span></a></div></div>`);
  track&&track('ia_next_view',{t:t.id})}
 document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a');if(a&&track)track('ia_next',{m:{k:a.classList.contains('ia-h')?'h':'v'}})},true);

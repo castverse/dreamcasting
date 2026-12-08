@@ -10508,7 +10508,6 @@ async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class
 function agParams(h){const q=h.indexOf('?');const p=new URLSearchParams(q>=0?h.slice(q+1):'');const o={};p.forEach((v,k)=>o[k]=v);return o}
 async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h);AG.cx={P,sel:null,av:'r1',sc:new Set((P.scope||'read:public read:me ai:pick ai:predict').split(/\s+/).filter(s=>AG_SC[s]))};
  if(!P.client_id||!P.redirect_uri||!P.code_challenge){box.innerHTML='<p class="hb-e">연결 정보가 모자라요. AI 앱에서 다시 연결해 주세요</p>';return}
- try{localStorage.setItem('dc_agc',JSON.stringify({h,at:Date.now()}))}catch(e){}
  box.innerHTML='<p class="hb-e">불러오는 중</p>';let ci=null;try{ci=await rpc('agent_client_info',{cid:P.client_id})}catch(e){}
  if(!ci){box.innerHTML='<p class="hb-e">등록되지 않은 앱이에요. AI 앱에서 다시 연결해 주세요</p>';return}
  AG.cx.app=ci.name||'AI 앱';if(!(ci.redirect_uris||[]).includes(P.redirect_uri)){box.innerHTML='<p class="hb-e">돌아갈 주소가 등록된 주소와 달라요. 연결을 멈췄어요</p>';return}
@@ -10542,7 +10541,7 @@ setInterval(async()=>{if(!USER||!PROF||AG.leaving)return;
  if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).length?null:'new';agConnectRender();return}
  let s=null;try{s=JSON.parse(localStorage.getItem('dc_agc')||'null')}catch(e){}if(!s)return;
  if(Date.now()-s.at>15*6e4){try{localStorage.removeItem('dc_agc')}catch(e){}return}
- if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
+ try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
 
 /* ---- 연동 직후 튜토리얼 #agent/tut/<id> ---- */
 async function agTut(aid){const box=agBox();if(!box)return;if(!USER){box.innerHTML='<p class="hb-e">로그인하면 내 AI를 볼 수 있어요</p>';return}
@@ -10600,7 +10599,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
  if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
- if(a==='aglogin'){e.preventDefault();needLogin();return}
+ if(a==='aglogin'){e.preventDefault();try{localStorage.setItem('dc_agc',JSON.stringify({h:decodeURIComponent(location.hash.slice(1)),at:Date.now()}))}catch(x){}needLogin();return}
  if(a==='agsel'){e.preventDefault();const C=AG.cx;if(!C)return;const nm=$('#agName');if(nm)C.nm=nm.value;C.sel=b.dataset.id==='new'?'new':+b.dataset.id;agConnectRender();return}
  if(a==='agav'){e.preventDefault();const C=AG.cx;if(!C)return;const nm=$('#agName');if(nm)C.nm=nm.value;C.av=b.dataset.k;agConnectRender();return}
  if(a==='agallow'){e.preventDefault();agAllow();return}

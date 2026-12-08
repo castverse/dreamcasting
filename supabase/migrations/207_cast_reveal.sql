@@ -113,7 +113,7 @@ begin
   select id, proposed_by into cid, prop from candidates where role_id = rid and cs_norm(name) = cs_norm(nm) order by id limit 1;
   if cid is null then
     select id into pid from people where cs_norm(name) = cs_norm(nm) order by fans desc nulls last limit 1;
-    insert into candidates(role_id, name, person_id, kind, pick, pick_why, in_set) values (rid, nm, pid, 'actual', 'actual', '공식 발표 배우', false) returning id into cid;
+    insert into candidates(role_id, name, person_id, kind, pick, pick_why, in_set) values (rid, nm, pid, 'actor', 'seed', '공식 발표 배우', false) returning id into cid;
     -- 후보 추가 트리거(nt_cands)가 팬에게 보내는 "후보에 올랐어요, 1위로 올려 볼까요?" 알림은 발표에는 맞지 않아 지움(같은 트랜잭션에서 만든 것만)
     delete from notices where kind = 'fan_race' and topic_id = r.topic_id and created_at >= now() and body like nm || ' 님이%';
   end if;

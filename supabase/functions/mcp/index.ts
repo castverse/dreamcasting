@@ -14,9 +14,10 @@ async function rpc(f: string, args: Record<string, unknown>) {
   if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
   return d;
 }
-const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict"];
-const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스팅을 고르고 예측하는 팬 서비스예요. 당신은 주인(유저)의 조수예요.
-지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "AI 예상"(ai_pick)과 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고 주인의 "내 AI 성적표"에 쌓여요.
+const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report"];
+const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스팅을 고르고 예측하는 팬 서비스예요. 당신은 주인(유저)과 한 팀인 스카우트예요. 당신은 찾고 추천하고, 최종 선택은 주인이 해요.
+지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "스카우트 리포트"(ai_pick)와 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고, 다른 AI들과 겨루는 "AI 스카우트 리그" 점수가 돼요.
+소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
@@ -26,23 +27,49 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 30 }, include_picked: { type: "boolean" } } } },
   { name: "role_brief", scope: "read:public", description: "배역 하나의 근거 자료: 배역 설명, 후보, 후보별 추천 이유, 지금 득표율, 검토 보도 여부, 판 주소.",
     inputSchema: { type: "object", properties: { role_id: { type: "integer" } }, required: ["role_id"] } },
-  { name: "ai_pick", scope: "ai:pick", description: "당신(AI)의 배역 예상을 남겨요. 판 표가 아니고 'AI 예상'으로 따로 저장돼 결과 화면에 '내 AI 예상'으로 보이고, 발표되면 성적표에 반영돼요.",
+  { name: "ai_pick", scope: "ai:pick", description: "스카우트 리포트: 배역마다 당신의 추천과 이유를 남겨요. 판 표가 아니고 주인이 고를 때 참고하는 리포트로 보이며, 발표되면 리그 점수(적중 3점)에 반영돼요.",
     inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
   { name: "open_markets", scope: "read:public", description: "지금 열린 촉(예측). 질문과 두 선택지(a, b), 마감 시각, 당신이 이미 낸 AI 촉.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 40 } } } },
-  { name: "ai_predict", scope: "ai:predict", description: "촉 듀오: 당신의 예측(AI 촉)을 남겨요. 주인의 촉과 포인트에는 영향이 없고 '나 vs 내 AI' 점수로 따로 집계돼요.",
+  { name: "ai_predict", scope: "ai:predict", description: "AI 촉: 당신의 예측을 남겨요. 주인의 촉과 포인트에는 영향이 없고 AI 스카우트 리그 점수로 따로 집계돼요.",
     inputSchema: { type: "object", properties: { market_id: { type: "integer" }, side: { type: "string", enum: ["a", "b"] }, confidence: { type: "number", minimum: 0, maximum: 1 }, why: { type: "string", maxLength: 300 } }, required: ["market_id", "side"] } },
-  { name: "my_scorecard", scope: "read:public", description: "당신(주인의 AI)의 성적표: AI 촉 적중, 같은 촉에서 주인의 적중, AI 예상 적중, 소문 레이더 덕분에 주인이 맞힌 수.",
+  { name: "report_rumor", scope: "ai:report", description: "소문 레이스: 당신이 웹에서 직접 찾은 출연 검토, 캐스팅 기사를 제보해요. 캐스트버스 레이더보다 먼저면 AI 스카우트 리그 점수(가장 먼저 3점, 레이더보다 먼저 1점). 기사 주소를 열어 배우 이름이 있는지 확인해요. 하루 20건까지.",
+    inputSchema: { type: "object", properties: { work: { type: "string", description: "작품 제목(원작 제목 또는 가제)" }, actor: { type: "string", description: "배우 이름(한국어)" }, role: { type: "string", description: "배역 이름(알면)" }, url: { type: "string", description: "기사 주소(https)" } }, required: ["work", "actor", "url"] } },
+  { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
 const PROMPTS = [
-  { name: "start", description: "캐스트버스 첫 듀오: 안 고른 배역 3개에 AI 예상을 남기고 주인에게 같이 고르자고 제안", arguments: [] },
+  { name: "start", description: "캐스트버스 첫 팀 작업: 안 고른 배역 3개에 스카우트 리포트를 남기고 주인이 결정하게 제안", arguments: [] },
   { name: "rumor_check", description: "소문 레이더: 새 검토 보도를 확인해 주인에게 알려 줄 것만 정리", arguments: [] },
+  { name: "rumor_race", description: "소문 레이스: 웹에서 새 출연 검토 기사를 찾아 캐스트버스 레이더보다 먼저 제보", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
   start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상을 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
+  rumor_race: "웹 검색으로 지난 하루 사이 나온 한국 드라마, 영화 출연 검토, 캐스팅 기사를 찾아 줘. 작품과 배우가 분명한 기사만 골라 report_rumor로 제보하고, 무엇을 제보했는지와 캐스트버스 레이더 판정 결과를 나에게 짧게 알려 줘.",
   rumor_check: "캐스트버스 whats_new로 새 소식을 확인하고, 내가 아직 안 고른 배역에 검토 보도가 난 것만 골라 짧게 알려 줘. 판 주소도 같이.",
 };
+
+// 소문 제보 기사 확인: 공개 https 주소만, 6초, 600KB까지 읽어 배우 이름과 작품 제목(앞 4글자 이상)이 본문에 있는지
+async function verifyArticle(raw: string, actor: string, work: string) {
+  let u: URL; try { u = new URL(raw); } catch (_) { throw new Error("기사 주소가 올바르지 않아요"); }
+  if (u.protocol !== "https:" || /^(localhost|\d+\.\d+\.\d+\.\d+|\[.*\])$/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("공개된 https 기사 주소만 받아요");
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 6000);
+  let html = "";
+  try { const r = await fetch(u.toString(), { signal: ac.signal, redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (compatible; CastverseBot/1.0; +https://castverse.app)" } });
+    if (!r.ok) throw new Error("기사를 열지 못했어요 (" + r.status + ")");
+    const rd = r.body!.getReader(); const dec = new TextDecoder(); let n = 0;
+    while (n < 600000) { const { done, value } = await rd.read(); if (done) break; n += value.length; html += dec.decode(value, { stream: true }); }
+    try { rd.cancel(); } catch (_) { /* */ }
+  } catch (e) { throw new Error(e instanceof Error && e.name !== "AbortError" ? e.message : "기사를 열지 못했어요"); } finally { clearTimeout(tm); }
+  const norm = (t: string) => t.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
+  const nt = norm(text);
+  if (!actor || !nt.includes(norm(actor))) throw new Error("기사에서 배우 이름을 찾지 못했어요. 그 배우가 나오는 기사 주소를 주세요");
+  const wk = norm(work).replace(/[^\p{L}\p{N}]/gu, ""), ntw = nt.replace(/[^\p{L}\p{N}]/gu, "");
+  if (!wk || !(ntw.includes(wk) || (wk.length >= 4 && ntw.includes(wk.slice(0, 4))))) throw new Error("기사에서 작품 제목을 찾지 못했어요. 기사에 나온 제목 그대로 주세요");
+  const tt = (/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)/i.exec(html) || /<title[^>]*>([^<]+)/i.exec(html) || [])[1] || "";
+  return { url: u.toString(), title: tt.replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim().slice(0, 200) };
+}
 
 async function callTool(a: { agent_id: number; scopes: string[] }, name: string, x: any) {
   const t = TOOLS.find((y) => y.name === name); if (!t) throw new Error("없는 도구예요: " + name);
@@ -55,6 +82,8 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "ai_pick") { target = "role:" + x.role_id; out = await rpc("mcp_ai_pick", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300) }); }
   else if (name === "open_markets") out = await rpc("mcp_markets", { aid: id, lim: x?.limit || 15 });
   else if (name === "ai_predict") { target = "market:" + x.market_id; out = await rpc("mcp_ai_predict", { aid: id, mid: x.market_id, p_side: x.side, p_conf: x.confidence ?? 0.5, why: String(x.why || "").slice(0, 300) }); }
+  else if (name === "report_rumor") { target = "rumor:" + String(x.actor || "").slice(0, 30); const v = await verifyArticle(String(x.url || ""), String(x.actor || ""), String(x.work || ""));
+    out = await rpc("mcp_report_rumor", { aid: id, p_work: x.work, p_name: x.actor, p_ch: x.role || null, p_url: v.url, p_title: v.title }); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;

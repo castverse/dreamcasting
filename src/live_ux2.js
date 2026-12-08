@@ -408,7 +408,7 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const old=w.querySelector('.c2bz');if(old){const h=old.previousElementSibling;if(h&&h.classList.contains('c2h'))h.remove();old.remove()}
  const ch=w.querySelector('.c2cw')||w.querySelector('.c2chips');if(!ch)return;
  ch.insertAdjacentHTML('afterend',`<section class="c2sh" aria-label="지금 화제작"><div class="c2sh-bg" aria-hidden="true"><i></i><i></i></div><div class="c2h c2sh-h"><b>지금 화제작</b><span class="c2sh-k"></span></div><div class="c2sh-v"><div class="c2sh-tr c2bz"></div></div></section>`);
- const sec=w.querySelector('.c2sh'),vw=sec.querySelector('.c2sh-v');
+ const sec=w.querySelector('.c2sh'),vw=sec.querySelector('.c2sh-v');vw.dataset.drift='1';
  const hold=ms=>{C2SH.hold=1;clearTimeout(C2SH.hr);C2SH.hr=setTimeout(()=>{C2SH.hold=0;C2SH.pos=vw.scrollLeft},ms)};
  ['pointerdown','touchstart','wheel'].forEach(ev=>vw.addEventListener(ev,()=>hold(3500),{passive:true}));
  vw.addEventListener('scroll',()=>{if(!C2SH.hold)return;const d=vw.querySelector('.bz.dup');const span=d?d.offsetLeft-vw.querySelector('.bz').offsetLeft:0;if(span>0&&vw.scrollLeft>=span)vw.scrollLeft-=span;C2SH.pos=vw.scrollLeft},{passive:true});
@@ -417,4 +417,17 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const cur=EXCAT?(cs.find(c=>c.id===EXCAT)||{id:EXCAT,name:(CATS.find(c=>c.id===EXCAT)||{}).name||''}):cs[C2SH.i];
  const changed=C2SH.cid!==null&&C2SH.cid!==cur.id;c2shShow(cur,changed);setTimeout(()=>c2shChip(cur.id),60);
  cancelAnimationFrame(C2SH.raf);C2SH.last=0;C2SH.raf=requestAnimationFrame(c2shLoop);c2shTick()}
-(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2shMount()}catch(e){}return r}})();
+/* 12/7 David: 마감 임박 큰 카드 줄도 스스로 천천히 흐름(화제작 줄보다 느리게). 카드 묶음을 한 번 더 붙여 끝없이, 손을 대면 잠시 멈춤 */
+const DRIFT=new Set();let DRIFT_RAF=0,DRIFT_LAST=0;
+function c2Drift(el,sp){if(!el||el.dataset.drift||c2shRM())return;const kids=[...el.children];if(kids.length<3)return;el.dataset.drift=String(sp);
+ kids.forEach(k=>{const d=k.cloneNode(true);d.classList.add('dup');d.classList.remove('pd-on');d.removeAttribute('data-pdk');d.querySelectorAll('.pd-dots').forEach(x=>x.remove());d.setAttribute('aria-hidden','true');d.tabIndex=-1;el.appendChild(d)});
+ el.style.scrollSnapType='none';el._pos=el.scrollLeft;el._hold=0;
+ const hold=ms=>{el._hold=1;clearTimeout(el._hr);el._hr=setTimeout(()=>{el._hold=0;el._pos=el.scrollLeft},ms)};
+ ['pointerdown','touchstart','wheel'].forEach(ev=>el.addEventListener(ev,()=>hold(3500),{passive:true}));
+ el.addEventListener('scroll',()=>{if(!el._hold)return;const w=c2DriftSpan(el);if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;el._pos=el.scrollLeft},{passive:true});
+ DRIFT.add(el);if(!DRIFT_RAF)DRIFT_RAF=requestAnimationFrame(c2DriftLoop)}
+function c2DriftSpan(el){const d=el.querySelector(':scope>.dup');return d?d.offsetLeft-el.firstElementChild.offsetLeft:0}
+function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LAST):16;DRIFT_LAST=ts;
+ DRIFT.forEach(el=>{if(!el.isConnected){DRIFT.delete(el);return}if(el._hold||document.visibilityState!=='visible')return;const w=c2DriftSpan(el);if(w<=0)return;el._pos=(el._pos||0)+dt*(+el.dataset.drift||0.015);if(el._pos>=w)el._pos-=w;el.scrollLeft=el._pos});
+ if(DRIFT.size)DRIFT_RAF=requestAnimationFrame(c2DriftLoop);else DRIFT_LAST=0}
+(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2shMount()}catch(e){}try{c2Drift(document.querySelector('#home .c2w .c2hot:not(.sm)'),0.013)}catch(e){}return r}})();

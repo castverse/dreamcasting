@@ -2586,7 +2586,8 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2chips button.pv::after{content:'';position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--cta,#D4FF3A);transform-origin:left;animation:c2pv 6s linear both}
 .c2chips button.on.pv::after{background:#0A0A0A}
 @keyframes c2pv{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.c2sh{position:relative;isolation:isolate;margin-top:4px}
+.c2w .c2sh{display:block;position:relative;isolation:isolate;margin-top:4px;width:auto}
+.c2w .c2sh .c2sh-h{display:flex;justify-content:flex-start;width:auto}.c2sh-h b{white-space:nowrap}
 .c2sh-bg{position:absolute;inset:-10px 0 -6px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
 .c2sh-bg i{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(42px) saturate(1.3);opacity:0;transform:scale(1.15);transition:opacity 1.2s ease,transform 2.4s ease}
 .c2sh-bg i.on{opacity:.22;transform:scale(1)}
@@ -9598,7 +9599,7 @@ function pdFetch(){clearTimeout(PD.t);PD.t=setTimeout(async()=>{const ks=[...PD.
  try{const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({pdeck:ks})});const d=r.ok?await r.json():{};ks.forEach(k=>PD.k[k]=Array.isArray(d[k])?d[k]:[])}catch(e){ks.forEach(k=>PD.k[k]=[])}
  pdScan();if(PD.ask.size)pdFetch()},200)}
 /* 카드마다 덱 붙이기: 지금 포스터 + 다른 장(같은 경로는 빼고) */
-function pdScan(){document.querySelectorAll('.c2w .c2c').forEach(c=>{if(c.dataset.pdk)return;const t=pdCardTopic(c);if(!t){c.dataset.pdk='-';return}const k=pdKey(t);if(!k){c.dataset.pdk='-';return}
+function pdScan(){document.querySelectorAll(".c2w .c2c,.c2w .c2sh .bz[href^='#']").forEach(c=>{if(c.dataset.pdk)return;const t=pdCardTopic(c);if(!t){c.dataset.pdk='-';return}const k=pdKey(t);if(!k){c.dataset.pdk='-';return}
   if(!(k in PD.k)){PD.ask.add(k);pdFetch();return}const L=PD.k[k];if(!L)return;c.dataset.pdk=k;
   const ph=c.querySelector('.ph');if(!ph||!ph.style.backgroundImage)return;const cur=(/\/t\/p\/[a-z0-9]+(\/[^'")]+)/.exec(ph.style.backgroundImage)||[])[1]||'';
   const rest=L.filter(p=>p.replace(/^b:/,'')!==cur);if(!rest.length)return;
@@ -9608,22 +9609,23 @@ function pdVisible(c){const r=c.getBoundingClientRect(),H=innerHeight,W=innerWid
 function pdNext(c){const n=c._pd.length;c._pi=(c._pi+1)%n;const u=c._pd[c._pi];const pre=new Image();pre.src=u;return {u,pre}}
 function pdDots(c){c.querySelectorAll('.pd-dots i').forEach((d,i)=>d.classList.toggle('on',i===c._pi))}
 /* 덱: 빛줄기가 훑고 지나가며 다음 장 */
-function pdSweep(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);PD.busy=1;
+function pdSweep(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);c._busy=1;
  const go=()=>{const nx=document.createElement('span');nx.className='pd-nx';nx.style.backgroundImage=`url('${u}')`;const sw=document.createElement('span');sw.className='pd-sw';ph.append(nx,sw);
   requestAnimationFrame(()=>{nx.classList.add('in');sw.classList.add('in')});
-  setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;nx.remove();sw.remove();pdDots(c);PD.busy=0},680)};
- if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{PD.busy=0}}}
+  setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;nx.remove();sw.remove();pdDots(c);c._busy=0},680)};
+ if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{c._busy=0}}}
 /* 그리드: 한 장 뒤집기 */
-function pdFlip(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);PD.busy=1;
- const go=()=>{ph.classList.add('pd-flip');setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;ph.classList.remove('pd-flip');ph.classList.add('pd-flop');setTimeout(()=>{ph.classList.remove('pd-flop');PD.busy=0},280)},260)};
- if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{PD.busy=0}}}
-addEventListener('scroll',()=>{PD.lastScroll=Date.now()},{passive:true,capture:true});
+function pdFlip(c){const ph=c.querySelector('.ph');if(!ph)return;const {u,pre}=pdNext(c);c._busy=1;
+ const go=()=>{ph.classList.add('pd-flip');setTimeout(()=>{ph.style.backgroundImage=`url('${u}')`;delete ph.dataset.pk;ph.classList.remove('pd-flip');ph.classList.add('pd-flop');setTimeout(()=>{ph.classList.remove('pd-flop');c._busy=0},280)},260)};
+ if(pre.complete)go();else{pre.onload=go;pre.onerror=()=>{c._busy=0}}}
+/* 12/7 David: 여러 장이 있는 포스터는 카드마다 제 주기(5~12초, 처음 시작도 제각각)로 넘어감. 한 번에 최대 2장까지 동시에.
+   스스로 흐르는 줄(data-drift)의 스크롤은 사람 스크롤로 치지 않음 */
+addEventListener('scroll',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.drift)return;PD.lastScroll=Date.now()},{passive:true,capture:true});
+const PD_SEL='.c2w .c2c.pd-on,.c2w .c2sh .bz.pd-on';
 setInterval(()=>{if(!document.querySelector('.c2w'))return;pdScan();
- if(PD.busy||document.hidden||pdRM()||Date.now()-PD.lastScroll<900)return;PD.tick++;
- /* 3초마다 차례: 덱 카드(약 4~6초 간격으로 돌아옴)와 그리드 카드(6초)를 번갈아 */
- const big=[...document.querySelectorAll('.c2w .c2hot .c2c.big.pd-on')].filter(pdVisible),grid=[...document.querySelectorAll('.c2w .c2g .c2c.pd-on')].filter(pdVisible);
- const useBig=big.length&&(PD.tick%2===1||!grid.length);
- if(useBig){const c=big[PD.rr.big++%big.length];pdSweep(c)}else if(grid.length){const c=grid[PD.rr.g++%grid.length];pdFlip(c)}},3000);
+ if(document.hidden||pdRM()||Date.now()-PD.lastScroll<900)return;const now=Date.now();let run=[...document.querySelectorAll(PD_SEL)].filter(c=>c._busy).length;
+ [...document.querySelectorAll(PD_SEL)].filter(pdVisible).forEach(c=>{if(!c._due){c._due=now+1500+Math.random()*7000;c._per=5000+Math.random()*7000;return}
+  if(c._busy||now<c._due||run>=2)return;run++;c._due=now+c._per;if(c.classList.contains('big')&&c.closest('.c2hot'))pdSweep(c);else pdFlip(c)})},400);
 
 /* ================= 12/3 배우 탭 개편 (시안 "배우 탭 개편") =================
    배우 탭은 "지금 어떤 배우가 뜨고, 나는 누구를 밀까"에만 답함
@@ -10329,7 +10331,7 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const old=w.querySelector('.c2bz');if(old){const h=old.previousElementSibling;if(h&&h.classList.contains('c2h'))h.remove();old.remove()}
  const ch=w.querySelector('.c2cw')||w.querySelector('.c2chips');if(!ch)return;
  ch.insertAdjacentHTML('afterend',`<section class="c2sh" aria-label="지금 화제작"><div class="c2sh-bg" aria-hidden="true"><i></i><i></i></div><div class="c2h c2sh-h"><b>지금 화제작</b><span class="c2sh-k"></span></div><div class="c2sh-v"><div class="c2sh-tr c2bz"></div></div></section>`);
- const sec=w.querySelector('.c2sh'),vw=sec.querySelector('.c2sh-v');
+ const sec=w.querySelector('.c2sh'),vw=sec.querySelector('.c2sh-v');vw.dataset.drift='1';
  const hold=ms=>{C2SH.hold=1;clearTimeout(C2SH.hr);C2SH.hr=setTimeout(()=>{C2SH.hold=0;C2SH.pos=vw.scrollLeft},ms)};
  ['pointerdown','touchstart','wheel'].forEach(ev=>vw.addEventListener(ev,()=>hold(3500),{passive:true}));
  vw.addEventListener('scroll',()=>{if(!C2SH.hold)return;const d=vw.querySelector('.bz.dup');const span=d?d.offsetLeft-vw.querySelector('.bz').offsetLeft:0;if(span>0&&vw.scrollLeft>=span)vw.scrollLeft-=span;C2SH.pos=vw.scrollLeft},{passive:true});
@@ -10338,7 +10340,20 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const cur=EXCAT?(cs.find(c=>c.id===EXCAT)||{id:EXCAT,name:(CATS.find(c=>c.id===EXCAT)||{}).name||''}):cs[C2SH.i];
  const changed=C2SH.cid!==null&&C2SH.cid!==cur.id;c2shShow(cur,changed);setTimeout(()=>c2shChip(cur.id),60);
  cancelAnimationFrame(C2SH.raf);C2SH.last=0;C2SH.raf=requestAnimationFrame(c2shLoop);c2shTick()}
-(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2shMount()}catch(e){}return r}})();
+/* 12/7 David: 마감 임박 큰 카드 줄도 스스로 천천히 흐름(화제작 줄보다 느리게). 카드 묶음을 한 번 더 붙여 끝없이, 손을 대면 잠시 멈춤 */
+const DRIFT=new Set();let DRIFT_RAF=0,DRIFT_LAST=0;
+function c2Drift(el,sp){if(!el||el.dataset.drift||c2shRM())return;const kids=[...el.children];if(kids.length<3)return;el.dataset.drift=String(sp);
+ kids.forEach(k=>{const d=k.cloneNode(true);d.classList.add('dup');d.classList.remove('pd-on');d.removeAttribute('data-pdk');d.querySelectorAll('.pd-dots').forEach(x=>x.remove());d.setAttribute('aria-hidden','true');d.tabIndex=-1;el.appendChild(d)});
+ el.style.scrollSnapType='none';el._pos=el.scrollLeft;el._hold=0;
+ const hold=ms=>{el._hold=1;clearTimeout(el._hr);el._hr=setTimeout(()=>{el._hold=0;el._pos=el.scrollLeft},ms)};
+ ['pointerdown','touchstart','wheel'].forEach(ev=>el.addEventListener(ev,()=>hold(3500),{passive:true}));
+ el.addEventListener('scroll',()=>{if(!el._hold)return;const w=c2DriftSpan(el);if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;el._pos=el.scrollLeft},{passive:true});
+ DRIFT.add(el);if(!DRIFT_RAF)DRIFT_RAF=requestAnimationFrame(c2DriftLoop)}
+function c2DriftSpan(el){const d=el.querySelector(':scope>.dup');return d?d.offsetLeft-el.firstElementChild.offsetLeft:0}
+function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LAST):16;DRIFT_LAST=ts;
+ DRIFT.forEach(el=>{if(!el.isConnected){DRIFT.delete(el);return}if(el._hold||document.visibilityState!=='visible')return;const w=c2DriftSpan(el);if(w<=0)return;el._pos=(el._pos||0)+dt*(+el.dataset.drift||0.015);if(el._pos>=w)el._pos-=w;el.scrollLeft=el._pos});
+ if(DRIFT.size)DRIFT_RAF=requestAnimationFrame(c2DriftLoop);else DRIFT_LAST=0}
+(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2shMount()}catch(e){}try{c2Drift(document.querySelector('#home .c2w .c2hot:not(.sm)'),0.013)}catch(e){}return r}})();
 
 }
 </script>

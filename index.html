@@ -10362,6 +10362,9 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
  DRIFT.forEach(el=>{if(!el.isConnected){DRIFT.delete(el);return}if(el._hold||document.visibilityState!=='visible')return;const w=c2DriftSpan(el);if(w<=0)return;el._pos=(el._pos||0)+dt*(+el.dataset.drift||0.015);if(el._pos>=w)el._pos-=w;el.scrollLeft=el._pos});
  if(DRIFT.size)DRIFT_RAF=requestAnimationFrame(c2DriftLoop);else DRIFT_LAST=0}
 (function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2shMount()}catch(e){}try{c2Drift(document.querySelector('#home .c2w .c2hot:not(.sm)'),0.013)}catch(e){}return r}})();
+/* 12/7 David: 배우 탭 "새로 눈여겨볼 배우" 사진 줄도 스스로 천천히 흐름(작품 줄들과 다른 속도). 탭을 바꿔 다시 그려지면 새 줄에 다시 붙음 */
+(function(){let q=0;const run=()=>{q=0;document.querySelectorAll('#acDisc .am-body .bz-row,#acDisc .am-body .s3fd ol').forEach(r=>{if(r.dataset.drift||r.children.length<3)return;const cs=getComputedStyle(r);if(!/(auto|scroll)/.test(cs.overflowX)||r.scrollWidth<=r.clientWidth+20)return;c2Drift(r,0.018)})};
+ new MutationObserver(()=>{if(!q)q=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true})})();
 
 }
 </script>

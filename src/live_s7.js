@@ -393,7 +393,7 @@ function rtSheetHTML(c){const L=RC.data[c],tc=((RC.data['']||{}).tcounts)||{},n=
  <div class="rs-nb"><small>옆 칸</small>${nb.map(k=>`<button data-act="rtcell" data-t="${k}">${esc(rtName(k))}<i>《${esc(RTREP[k][0])}》</i></button>`).join('')}</div>
  <div class="rt-st"><b>지금 캐스팅 중 <span class="num">${n}</span>개</b><small>마감 가까운 순</small></div>
  <div class="rr-grid">${L?((L.roles||[]).map(rtCard).join('')||'<p class="hb-e">이 쪽으로 열린 배역이 지금은 없어요. 옆 칸도 둘러보세요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
-function rtOpen(c){RTV.open=c;RC.tag=c;dSheet("배역 지도",rtSheetHTML(c));if(!RC.data[c]){const go=()=>{if(RC.data[c]||RTV.open!==c)return;if(RC.busy){setTimeout(go,300);return}rcLoad(c)};go()}track&&track('rt_cell',{m:{t:c}})}
+function rtOpen(c){RTV.open=c;RC.tag=c;dSheet("배역",rtSheetHTML(c));if(!RC.data[c]){const go=()=>{if(RC.data[c]||RTV.open!==c)return;if(RC.busy){setTimeout(go,300);return}rcLoad(c)};go()}track&&track('rt_cell',{m:{t:c}})}
 rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},R=(all&&all.roles)||[];
  const mine=new Set(R.filter(r=>r.mine&&r.rtype).map(r=>r.rtype));
  const head=`<div class="rm-c rm-corner"></div>`+RTCOL.map(([k,a,h])=>`<div class="rm-c rm-ch">${rtHead(a,h,'처럼')}</div>`).join('');

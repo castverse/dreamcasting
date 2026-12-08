@@ -1,5 +1,5 @@
 /* ================= 12/3 사이트 구조 개편 (시안 "사이트 구조 개편") =================
-   1) 탭 7개를 "하는 일" 4개로: 캐스팅(홈, 배역 카드 투표 + VS 한판 + 촉), 탐색(작품, 배우, 배역 지도, 랭킹), 이야기(토론, 상상 CF, 작품 제안판, 결산), 나
+   1) 탭 7개를 "하는 일" 4개로: 캐스팅(홈, 배역 카드 투표 + VS 한판 + 촉), 탐색(작품, 배우, 배역, 랭킹), 이야기(토론, 상상 CF, 작품 제안판, 결산), 나
    2) 첫 세션: 홈은 배역 카드 한 장. 결과 화면에는 "옆으로 한 칸"과 "깊이 한 칸" 두 버튼만 크게
    3) 처음 온 사람(비로그인)은 표 수에 따라 단계적으로: 3표에 VS 한판, 10표에 촉. 이야기와 나는 3표 전까지 흐리게(누르면 열림)
    기존 화면은 지우지 않고 자리만 옮김. 옛 주소(#hub, #actors, #types 등)는 그대로 동작 */
@@ -22,7 +22,7 @@ navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nick
  if(h==='talk'||h==='hub'){f('');talkMount();return}
  return f(h)}})();
 /* ---- 위쪽 유리 칸 고르기: 캐스팅과 탐색 안의 세부 화면 ---- */
-const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',3],['#pm','촉','pm',10]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역 지도','types',0],['#rank','랭킹','rank',0]]};
+const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',3],['#pm','촉','pm',10]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역','types',0],['#rank','랭킹','rank',0]]};
 function iaSeg(){const v=curView(),grp=['deck','vs','pm'].includes(v)?'cast':['explore','actors','types','rank'].includes(v)?'exp':null;let el=document.getElementById('iaSeg');
  document.body.classList.toggle('ia-seg',!!grp);if(!grp){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('nav');el.id='iaSeg';el.setAttribute('aria-label','세부 화면');document.body.appendChild(el)}

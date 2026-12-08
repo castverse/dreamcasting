@@ -363,11 +363,11 @@ const TOUR={
 let TR=null;
 const trDone=()=>{try{return JSON.parse(localStorage.getItem('dc_tour')||'{}')}catch(e){return {}}},trMark=k=>{try{const d=trDone();d[k]=1;localStorage.setItem('dc_tour',JSON.stringify(d))}catch(e){}};
 function trFind(sel){for(const s of sel.split(',')){const e=[...document.querySelectorAll(s.trim())].find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0});if(e)return e}return null}
-function trStart(view,force){const L=TOUR[view];if(!L||TR)return;if(!force&&trDone()[view])return;TR={v:view,i:0,L};trMark(view);
+function trStart(view,force){const L=TOUR[view];if(!L||TR||document.querySelector('#onb'))return;if(!force&&trDone()[view])return;TR={v:view,i:0,L};trMark(view);
  const o=document.createElement('div');o.id='trO';o.innerHTML='<div class="tr-mask"></div><div class="tr-ring"></div><div class="tr-card" role="dialog" aria-live="polite"></div>';document.body.appendChild(o);
  o.addEventListener('click',e=>{const a=e.target.closest('[data-tr]');if(!a)return;if(a.dataset.tr==='x')trEnd();else trGo(TR.i+1)});trGo(0)}
 function trEnd(){TR=null;const o=$('#trO');if(o)o.remove();removeEventListener('resize',trPlace);removeEventListener('scroll',trPlace,true)}
-function trGo(i){if(!TR)return;if(i>=TR.L.length)return trEnd();let k=i;while(k<TR.L.length&&!trFind(TR.L[k].s))k++;if(k>=TR.L.length)return trEnd();TR.i=k;const st=TR.L[k],el=trFind(st.s);TR.el=el;
+function trGo(i){if(!TR)return;if(document.querySelector('#onb'))return trEnd();if(i>=TR.L.length)return trEnd();let k=i;while(k<TR.L.length&&!trFind(TR.L[k].s))k++;if(k>=TR.L.length)return trEnd();TR.i=k;const st=TR.L[k],el=trFind(st.s);TR.el=el;
  el.scrollIntoView({block:'center',behavior:'smooth'});
  const c=$('#trO .tr-card');c.innerHTML=`<small>${k+1} / ${TR.L.length}</small><b>${st.tap?'👆 ':''}${esc(st.h)}</b><p>${esc(st.b)}</p><div class="tr-a"><button data-tr="x">그만 보기</button>${st.tap?'<span class="tr-hint">표시된 곳을 눌러 보세요</span><button data-tr="n" class="sk">건너뛰기</button>':`<button data-tr="n" class="nx">${k+1<TR.L.length?'다음':'시작하기'}</button>`}</div>`;
  $('#trO').classList.toggle('tap',!!st.tap);setTimeout(trPlace,350);trPlace();addEventListener('resize',trPlace);addEventListener('scroll',trPlace,true)}
@@ -378,7 +378,9 @@ function trPlace(){if(!TR||!TR.el)return;const o=$('#trO');if(!o)return;const r=
  const c=o.querySelector('.tr-card'),ch=c.offsetHeight||150,below=y+h+12+ch<H-70;c.style.top=(below?y+h+12:Math.max(10,y-ch-12))+'px'}
 document.addEventListener('click',e=>{if(!TR||!TR.el||!TR.L[TR.i].tap)return;if(e.target.closest('#trO'))return;if(TR.el.contains(e.target)){const i=TR.i+1;TR.el=null;setTimeout(()=>trGo(i),900)}},true);
 function trView(){const v=typeof curView==='function'?curView():'';return v==='topic'?'explore':v}
-function trAuto(){if(TR)return;try{const ob=JSON.parse(localStorage.getItem('dc_onb')||'{}');if(!ob.done)return}catch(e){return}if(document.querySelector('.modal.on,.sheet.on,#loginSheet.on'))return;const v=trView();if(TOUR[v]&&!trDone()[v])setTimeout(()=>{if(trView()===v)trStart(v)},1800)}
+function trAuto(){if(TR||document.querySelector('#onb'))return;try{const ob=JSON.parse(localStorage.getItem('dc_onb')||'{}');if(!ob.done)return}catch(e){return}if(document.querySelector('.modal.on,.sheet.on,#loginSheet.on'))return;const v=trView();if(TOUR[v]&&!trDone()[v])setTimeout(()=>{if(trView()===v&&!document.querySelector('#onb'))trStart(v)},1800)}
+/* 12/7: 첫 화면(#onb)이 떠 있는 동안에는 튜토리얼을 띄우지 않음. 첫 화면이 닫히면 그때 그 탭 안내를 시작 */
+new MutationObserver(()=>{const on=!!document.querySelector('#onb');if(on&&TR)trEnd();if(!on&&trView.was)setTimeout(trAuto,800);trView.was=on}).observe(document.body,{childList:true});
 addEventListener('hashchange',()=>{if(TR)trEnd();trAuto()});setTimeout(trAuto,4000);
 /* 다시 보기 버튼 */
 (function(){const b=document.createElement('button');b.id='trHelp';b.setAttribute('aria-label','이 화면 사용법 보기');b.textContent='?';b.addEventListener('click',()=>{const v=trView();if(TOUR[v])trStart(v,true);else toast('이 화면은 따로 안내가 없어요')});document.body.appendChild(b)})();

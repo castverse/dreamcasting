@@ -10145,7 +10145,7 @@ function meLayout(){const pg=document.querySelector('.pg.user');if(!pg)return;co
  const lad=pg.querySelector('#meLad');if(lad&&lad.parentNode!==card){lad.classList.add('in-card');card.appendChild(lad)}
  /* 2) 새로 온 것 줄 */
  let nw=pg.querySelector('#meNew');if(!nw){nw=document.createElement('section');nw.id='meNew';delete nw.dataset.mt;nw.className='me-new';card.after(nw);if(MEN.pg===pg&&MEN.html)nw.innerHTML=MEN.html;else{MEN.pg=pg;meNewLoad(nw)}}
- if(nw.dataset.mt)delete nw.dataset.mt;if(nw.nextElementSibling!==id)nw.after(id);
+ if(nw.dataset.mt)delete nw.dataset.mt;{const du=nw.nextElementSibling&&nw.nextElementSibling.id==='meDuo'?nw.nextElementSibling:nw;if(du.nextElementSibling!==id)du.after(id)}
  /* 3) 세 탭을 맨 위로, 성향 카드는 캐스팅 감독, 팬 캘린더는 매니지먼트 대표 */
  const sw=id.querySelector('.me-sw');if(sw&&id.firstElementChild!==sw)id.prepend(sw);
  const tst=id.querySelector('#meTaste');if(tst){tst.dataset.mt='dir';if(sw&&sw.nextElementSibling!==tst)sw.after(tst)}

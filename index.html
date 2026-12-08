@@ -7264,8 +7264,8 @@ function trPlace(){if(!TR||!TR.el)return;const o=$('#trO');if(!o)return;const r=
 document.addEventListener('click',e=>{if(!TR||!TR.el||!TR.L[TR.i].tap)return;if(e.target.closest('#trO'))return;if(TR.el.contains(e.target)){const i=TR.i+1;TR.el=null;setTimeout(()=>trGo(i),900)}},true);
 function trView(){const v=typeof curView==='function'?curView():'';return v==='topic'?'explore':v}
 function trAuto(){if(TR||document.querySelector('#onb'))return;try{const ob=JSON.parse(localStorage.getItem('dc_onb')||'{}');if(!ob.done)return}catch(e){return}if(document.querySelector('.modal.on,.sheet.on,#loginSheet.on'))return;const v=trView();if(TOUR[v]&&!trDone()[v])setTimeout(()=>{if(trView()===v&&!document.querySelector('#onb'))trStart(v)},1800)}
-/* 12/7: 첫 화면(#onb)이 떠 있는 동안에는 튜토리얼을 띄우지 않음. 첫 화면이 닫히면 그때 그 탭 안내를 시작 */
-new MutationObserver(()=>{const on=!!document.querySelector('#onb');if(on&&TR)trEnd();if(!on&&trView.was)setTimeout(trAuto,800);trView.was=on}).observe(document.body,{childList:true});
+/* 12/7: 첫 화면(#onb)이 떠 있는 동안에는 튜토리얼을 띄우지 않음. 이미 보이던 안내는 닫고 본 것으로 치지 않으며, 첫 화면이 닫히면 그때 그 탭 안내를 다시 시작 */
+new MutationObserver(()=>{const on=!!document.querySelector('#onb');if(on&&TR){const v=TR.v;trEnd();try{const d=trDone();delete d[v];localStorage.setItem('dc_tour',JSON.stringify(d))}catch(e){}}if(!on&&trView.was)setTimeout(trAuto,800);trView.was=on}).observe(document.body,{childList:true});
 addEventListener('hashchange',()=>{if(TR)trEnd();trAuto()});setTimeout(trAuto,4000);
 /* 다시 보기 버튼 */
 (function(){const b=document.createElement('button');b.id='trHelp';b.setAttribute('aria-label','이 화면 사용법 보기');b.textContent='?';b.addEventListener('click',()=>{const v=trView();if(TOUR[v])trStart(v,true);else toast('이 화면은 따로 안내가 없어요')});document.body.appendChild(b)})();

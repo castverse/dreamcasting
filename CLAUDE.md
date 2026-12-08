@@ -95,3 +95,4 @@
 - 앱 이름(12/7 David 결정): 캐스트버스(CASTVERSE). 화면, 공유 카드, og 태그, 서버 문구 모두 이 이름. "광장"이라는 말은 쓰지 않음(어색함): 전체 1위, 전체 평균, 민심, 팬 투표, 모두의 선택처럼 씀. 기능 이름(VS 한판, 촉, 상상 CF, 판, 영입 시장)과 하단 탭(캐스팅, 탐색, 이야기, 나)은 그대로. 주소는 12/7 castverse.app으로 옮김, 저장소 이름은 그대로(castverse.com은 GoDaddy에서 판매 중 2,800달러, .app은 등록 기록 없음, KIPRIS와 USPTO에 같은 상표 없음 12/7 확인)
 - 내 캐스팅 공유(12/7 David): 캐스팅 결과 화면 제목 아래 "내 캐스팅 공유"(live_ia.js hcShareBtn, kind team, 득표 없이 내가 고른 배우만)
 - 운영 이관(12/7 David): 약관과 개인정보처리방침은 캐스트버스 이름과 support@castverse.app 문의, 국외 이전에 Cloudflare 추가(버전 12/7, 시행 12/14). 방문 통계는 Cloudflare Web Analytics(index.html head 스크립트, 쿠키 없음). TMDB 등 기존 API 키는 상업화 전까지 유지(상업화 전에 TMDB 상업 라이선스 필요). Supabase Pro와 API 전용 주소(api.castverse.app)는 출시 직전에
+- 여러 포스터 전환(12/7 David): 탐색의 작품 카드는 포스터가 여러 장이면 카드마다 제 주기(5~12초)로 넘어감(src/live_pdeck.js, 동시에 최대 2장). 작품과 맞지 않아 보이는 포스터는 PD_SKIP에 TMDB 경로를 넣어 뺌(살인의 추억 삽화 포스터). 지금 화제작 줄은 칩과 함께 6초마다 종류를 바꾸며 흐르고, 마감 임박 줄도 천천히 흐름(src/live_ux2.js c2sh, c2Drift)

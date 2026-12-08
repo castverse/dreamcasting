@@ -9590,6 +9590,8 @@ setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)p
    3) 한 화면에서 동시에 한 장만 움직임. 스크롤 중, 화면 숨김, 줄인 움직임 설정이면 멈춤
    4) 포스터가 한 장뿐이면 배경 사진 한 장(서버가 "b:"로 표시), 그것도 없으면 지금 그대로
    데이터: Edge Function tmdb의 pdeck(한국어, 영어 포스터 우선 최대 3장, tmdb_cache 30일) */
+/* 12/7 David: 작품과 맞지 않아 보이는 포스터는 덱에서 뺌(TMDB 경로). 살인의 추억 삽화 포스터 */
+const PD_SKIP=new Set(['/6dvdgnEqeDgp9HFdW2hpy7m5khT.jpg']);
 const PD={k:{},ask:new Set(),busy:0,tick:0,lastScroll:0,rr:{big:0,g:0},t:0};
 const PD_IMG=p=>p.startsWith('b:')?'https://image.tmdb.org/t/p/w780'+p.slice(2):'https://image.tmdb.org/t/p/w500'+p;
 const pdRM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9602,7 +9604,7 @@ function pdFetch(){clearTimeout(PD.t);PD.t=setTimeout(async()=>{const ks=[...PD.
 function pdScan(){document.querySelectorAll(".c2w .c2c,.c2w .c2sh .bz[href^='#']").forEach(c=>{if(c.dataset.pdk)return;const t=pdCardTopic(c);if(!t){c.dataset.pdk='-';return}const k=pdKey(t);if(!k){c.dataset.pdk='-';return}
   if(!(k in PD.k)){PD.ask.add(k);pdFetch();return}const L=PD.k[k];if(!L)return;c.dataset.pdk=k;
   const ph=c.querySelector('.ph');if(!ph||!ph.style.backgroundImage)return;const cur=(/\/t\/p\/[a-z0-9]+(\/[^'")]+)/.exec(ph.style.backgroundImage)||[])[1]||'';
-  const rest=L.filter(p=>p.replace(/^b:/,'')!==cur);if(!rest.length)return;
+  const rest=L.filter(p=>p.replace(/^b:/,'')!==cur&&!PD_SKIP.has(p.replace(/^b:/,'')));if(!rest.length)return;
   c._pd=[ph.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g,''),...rest.map(PD_IMG)];c._pi=0;c.classList.add('pd-on');
   if(c.classList.contains('big')&&c.closest('.c2hot')){const cap=c.querySelector('.cap');if(cap&&!cap.querySelector('.pd-dots'))cap.insertAdjacentHTML('beforeend',`<span class="pd-dots" aria-hidden="true">${c._pd.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</span>`)}})}
 function pdVisible(c){const r=c.getBoundingClientRect(),H=innerHeight,W=innerWidth;return r.top>=-r.height*.2&&r.bottom<=H+r.height*.2&&r.left>=-4&&r.right<=W+4&&r.width>0}

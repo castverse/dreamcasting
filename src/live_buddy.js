@@ -7,7 +7,7 @@
 const BUD={open:null,name:null,av:'r1',linkErr:null};
 /* 12/8 David: 손님 계정 대량 생성을 막는 Cloudflare Turnstile. TS_KEY는 공개 사이트 키(비밀 키는 Supabase 대시보드 Attack Protection에만).
    키가 비어 있으면 캡차 없이 진행(Supabase에서 캡차를 켜기 전까지만 동작). 화면에는 Cloudflare가 필요할 때만 확인 칸을 띄움 */
-const TS_KEY='';
+const TS_KEY='0x4AAAAAAGmwo_qT6WfIO7NM';
 function tsLoad(){if(window.turnstile)return Promise.resolve();if(tsLoad.p)return tsLoad.p;
  tsLoad.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>ok();s.onerror=()=>{tsLoad.p=null;no(new Error('turnstile load'))};document.head.appendChild(s)});return tsLoad.p}
 async function tsToken(){if(!TS_KEY)return null;await tsLoad();

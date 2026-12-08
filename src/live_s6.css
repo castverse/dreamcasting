@@ -236,3 +236,10 @@ body[data-view=recap] .desk,body[data-view=recap] #tabs,body[data-view=recap] #s
 .pp-pv-more{margin-top:8px}.pp-pv-more>small{display:block;color:#9A9A9A;font-size:12px;margin:6px 2px}
 .pp-pv-more button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;background:#101010;border:1px solid #222;color:inherit;margin-bottom:6px;font:inherit}
 .pp-pv-more .ph{width:40px;aspect-ratio:2/3}.pp-pv-more b{display:block;font-size:14px}.pp-pv-more small{color:#9A9A9A;font-size:12px}
+/* 12/8 적중 인증(#hit/배역, live_hit.js) */
+body[data-view=hit] #hitView{display:block}
+body[data-view=hit] .desk,body[data-view=hit] #tabs,body[data-view=hit] #shelf{display:none!important}
+.ht{padding:6px 2px 90px}.ht-h{font-size:26px;line-height:1.3;margin:0;font-weight:900}.ht-h em{font-style:normal;color:var(--tier,#E6C77A)}
+.ht-rm{margin:0;padding:10px 12px;border-radius:12px;background:rgba(230,199,122,.12);color:var(--tier,#E6C77A);font-weight:800;font-size:14px}
+.ht-at{margin:0;color:var(--mute);font-size:13px}.ht-st{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--info,#F4F1E8)}
+.ht-next{text-decoration:none;background:var(--card);color:var(--ink);border:1px solid var(--line)}

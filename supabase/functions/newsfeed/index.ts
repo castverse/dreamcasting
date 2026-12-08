@@ -5,6 +5,7 @@
 // 사건 사고는 "보도에 따르면"으로 보도 내용만 옮기고 추측하지 않음. 열애, 결혼 등 사생활 소식은 모으지 않음
 // POST {} 실행(예약 작업 dc-newsfeed, 하루 3번). POST { dry: true } 저장 없이 결과만. POST { n: 12, yt: 2 } 조절
 // 12/6 비용 계측(187): 이 함수가 부르는 바깥 API(AI, 유튜브, X, fal)를 api_usage에 하루 단위로 기록. 관리자 화면 "비용" 탭에서 봄
+// 12/8 캐스팅 단계(207): cast, decline, replace 기사에서 AI가 작품, 배역, 배우, 단계(검토, 확정, 고사)를 뽑아 cast_signal_add로. POST { casting: 30 } 은 지난 30일 기사 다시 읽기
 const __FN = "newsfeed", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true }
   : /googleapis\.com\/youtube\/v3\/search/.test(u) ? { s: "youtube", n: 100 } : /googleapis\.com\/youtube\//.test(u) ? { s: "youtube", n: 1 } : /api\.(x|twitter)\.com/.test(u) ? { s: "x", n: 1 } : /fal\.run|queue\.fal\.run/.test(u) ? { s: "fal", n: 1 } : null;
@@ -133,8 +134,41 @@ ${xs.map((x, i) => `${i}. 배우 목록: ${x.names.join(", ")} / 제목: ${x.tit
   return rows.length;
 }
 
+// 12/8 David(207): 캐스팅 기사에서 "작품, 배역, 배우, 단계"를 뽑아 cast_signal로. 검토 보도(rumor)는 판 배역의 첫 소문 시각으로,
+// 확정(confirmed)은 관리자 "캐스팅 발표" 탭에서 한 번 눌러 결과 발표(발표 전에 맞힌 팬에게 적중 카드). 판이 없는 작품은 판 제안 대기열로
+type CsIn = { id?: number; title: string; summary: string | null; names: string[]; pub?: string | null };
+async function castingFrom(list: CsIn[]) {
+  const xs = list.filter((x) => x.id);
+  if (!xs.length) return 0;
+  const prompt = `다음은 한국 연예 캐스팅 기사 제목과 요약이야. 각 기사에서 "어느 작품의 어느 배역을 어느 배우가" 맡는지, 그 단계를 뽑아.
+- stage: rumor(출연 제안을 받음, 검토 중, 긍정 검토, 물망, 논의 중, 유력), confirmed(출연 확정, 캐스팅 확정, 공식 발표, 합류 확정), declined(고사, 거절, 불발, 하차)
+- work는 기사 속 작품 제목 그대로(따옴표, 가제 표시는 빼고). 작품 제목이 없으면 넣지 마.
+- ch는 기사에 나온 배역 이름(예: "개리", "황제 왕언"이면 "왕언"). 없으면 빈 문자열. 지어내지 마.
+- name은 배우 이름 그대로. 감독, 작가, 제작사는 넣지 마. 한 기사에 배우가 여럿이면 줄을 나눠.
+- 확실하지 않으면 넣지 마.
+JSON 배열로만 답해: [{"i":번호,"work":"","ch":"","name":"","stage":"rumor"}]
+${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
+  let a: { i: number; work: string; ch?: string; name: string; stage: string }[] = [];
+  try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
+  const rows = a.filter((o) => xs[+o.i] && o.work && o.name && ["rumor", "confirmed", "declined"].includes(o.stage)).map((o) => {
+    const x = xs[+o.i];
+    return { news_id: x.id, work: String(o.work).replace(/^[《'"‘“]|[》'"’”]$/g, "").trim(), ch: (o.ch || "").trim(), name: String(o.name).trim(), stage: o.stage, pub: x.pub || null };
+  });
+  if (!rows.length) return 0;
+  const r = await rest("rpc/cast_signal_add", { method: "POST", body: JSON.stringify({ rows }) });
+  return r.ok ? await r.json() : 0;
+}
+
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number };
+  // 지난 캐스팅 기사 다시 읽기: { casting: 30 } (최근 30일)
+  if (b.casting) {
+    try {
+      const xs = await (await rest(`news_item?select=id,title,summary,names,pub&kind=in.(cast,decline,replace)&hidden=not.is.true&created_at=gt.${new Date(Date.now() - Math.min(90, +b.casting) * 864e5).toISOString()}&order=id&limit=300`)).json() as CsIn[];
+      let k = 0; for (let i = 0; i < xs.length; i += 15) k += await castingFrom(xs.slice(i, i + 15));
+      return j({ casting: k, from: xs.length });
+    } catch (e) { return j({ error: String(e) }, 502); }
+  }
   const n = Math.min(20, Math.max(4, Number(b.n) || 12)), ny = Math.min(4, Math.max(0, b.yt ?? 2));
   try {
     // 지난 수상 소식 다시 읽기: { awards: true }
@@ -196,8 +230,10 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
     const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[—·]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names }));
     // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
     await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
-    if (!b.dry && rows.length) { const r = await rest("news_item?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) }); if (!r.ok) return j({ error: await r.text() }, 502); }
-    let aw = 0; if (!b.dry) { try { aw = await awardsFrom(rows.filter((r) => r.kind === "award") as AwIn[]); } catch (_) { /* 다음 수집 때 */ } }
-    return j({ awards: aw, upcoming: U, topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
+    let ids: Record<string, number> = {};
+    if (!b.dry && rows.length) { const r = await rest("news_item?on_conflict=url&select=id,url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(rows) }); if (!r.ok) return j({ error: await r.text() }, 502); try { for (const x of await r.json() as { id: number; url: string }[]) ids[x.url] = x.id; } catch (_) { ids = {}; } }
+    let aw = 0; if (!b.dry) { try { aw = await awardsFrom(rows.filter((r) => r.kind === "award").map((r) => ({ ...r, id: ids[r.url] })) as AwIn[]); } catch (_) { /* 다음 수집 때 */ } }
+    let cs = 0; if (!b.dry) { try { const c = rows.filter((r) => ["cast", "decline", "replace"].includes(r.kind) && ids[r.url]).map((r) => ({ ...r, id: ids[r.url] })); for (let i = 0; i < c.length; i += 15) cs += await castingFrom(c.slice(i, i + 15)); } catch (_) { /* 다음 수집 때 */ } }
+    return j({ awards: aw, casting: cs, upcoming: U, topics: T.length, people: P.length + F.length, raw: raw.length, saved: rows.length, ai: GEM ? "gemini" : ANT ? "claude" : "none", dbg: DBG, sample: rows.slice(0, 6).map((r) => [r.kind, r.title, r.summary]) });
   } catch (e) { return j({ error: String(e) }, 502); }
 });

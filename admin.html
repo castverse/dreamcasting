@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -103,6 +103,11 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <section class="pane rv" data-pane="book"><h1>화제 소설</h1>
 <div class="sub">도서관 인기 대출, 대출 급상승 소설에 영상화 관련 기사를 더해 점수를 매겨요. 50점 이상이면 후보로 올라오고 판권 사건 예측 초안이 같이 만들어져요. 배역은 실제 등장인물 이름만 넣어 주세요.</div>
 <div id="bkList"><div class="msg">불러오는 중</div></div>
+</section>
+<section class="pane rv" data-pane="cast"><h1>캐스팅 발표</h1>
+<div class="sub">지금 소식의 캐스팅 기사에서 AI가 뽑은 "작품, 배역, 배우, 단계"예요(207). 검토 보도는 판 배역의 첫 소문 시각으로 바로 기록되고, 확정 보도는 여기서 "결과 발표"를 눌러야 반영돼요. 발표하면 발표 전에 그 배우를 고른 팬에게 적중 알림과 포인트(첫 검토 보도 전에 고른 팬은 1.5배)가 가고, 아래에 공식 SNS 게시 초안이 생겨요. 판이 없는 작품은 "판 초안"으로 판 승인 탭에 제목을 넘겨요.</div>
+<div class="card"><div class="row2"><select id="csD"><option value="30">30일</option><option value="60" selected>60일</option><option value="120">120일</option></select><button data-csload>새로 고침</button></div></div>
+<div id="csBox"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="event"><h1>사건 예측</h1>
 <div class="sub">뉴스로 결과가 나는 예, 아니오 예측이에요. 기사 제목에 키워드가 잡히면 근거 후보로 보여요. 확정은 직접 해 주세요. 정산일까지 확정된 근거가 없으면 아니오로 정산돼요.</div>
@@ -362,7 +367,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
 document.addEventListener('change',async e=>{const b=e.target.closest('[data-cb]');if(!b)return;const {error}=await sb.rpc('cost_set',{kind:'budget',payload:{svc:b.dataset.cb,usd:b.value}});if(error)alert(error.message);else costLoad()});
 
 tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(location.hash==='#cfr')setTimeout(cfrLoad,800);if(location.hash==='#cost')setTimeout(costLoad,800);
-sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+sb.auth.getSession().then(({data:{session}})=>{if(session){biLoad();exLoad();awLoad();evLoad();bkLoad();csLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 
 /* 12/3 작품 제안판 → 판 초안 */
@@ -392,5 +397,29 @@ function mtCsv(){if(!MTR||!MTR.length){alert('먼저 미리보기를 불러 주�
  const csv='\ufeff'+[cols.join(','),...MTR.map(r=>cols.map(c=>q(r[c])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${$('#mtDs').value}_k${$('#mtK').value}_${new Date().toISOString().slice(0,10)}.csv`;a.click()}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-tab="mart"]')&&!MT)mtCat();if(t.closest('[data-mtload]'))mtLoad();if(t.closest('[data-mtcsv]'))mtCsv()});
 document.addEventListener('change',e=>{if(e.target.id==='mtDs')mtInfo()});
+
+/* 12/8 캐스팅 발표(207): admin_cast_queue, admin_reveal, admin_cast_skip */
+let CS=null;const csD=t=>t?new Date(t).toLocaleDateString('ko-KR',{year:'2-digit',month:'numeric',day:'numeric'}):'';
+const csSt={rumor:'검토 보도',confirmed:'확정 보도',declined:'고사 보도'};
+async function csLoad(){$('#csBox').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('admin_cast_queue',{days:+$('#csD').value||60});if(error){$('#csBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}CS=data;csPaint()}
+function csPaint(){const d=CS||{},P=d.pending||[],N=d.nomatch||[],R=d.reveals||[],U=d.rumors||[];const q=document.querySelector('[data-q="cast"]');if(q)q.textContent=P.filter(x=>x.stage==='confirmed').length||'';
+ let h='<h2>발표 대기('+P.length+')</h2>';
+ h+=P.length?P.map(x=>{const opts=(x.roles||[]).map(r=>`<option value="${r.id}"${r.id===x.role_id?' selected':''}${r.stage==='cast'||r.stage==='airing'?' disabled':''}>${esc(r.ch)}${r.stage==='cast'?' (발표됨)':''}</option>`).join('');
+  return `<div class="card"><div class="i"><b>《${esc(x.title||x.work)}》</b> ${esc(x.ch||'배역 미상')} 역 <b>${esc(x.name)}</b>, ${csSt[x.stage]||x.stage}, ${csD(x.pub)}</div>
+  <div class="sm"><a href="${esc((x.news||{}).url||'#')}" target="_blank" rel="noopener">${esc((x.news||{}).source||'')} ${esc((x.news||{}).title||'')}</a></div>
+  <div class="sm">${x.role_id?`발표 전 투표 ${x.voters}명, 그중 ${esc(x.name)} ${x.hits}명${x.rumor_at?`, 첫 검토 보도 ${csD(x.rumor_at)}`:''}`:'배역을 골라 주세요(기사 배역명이 판 배역과 다르거나 그 배우가 후보로 없음)'}</div>
+  <div class="row2" style="margin-top:6px">${opts?`<select data-csrole="${x.id}">${x.role_id?'':'<option value="">배역 고르기</option>'}${opts}</select>`:''}${x.stage==='confirmed'&&opts?`<button class="ok" data-csgo="${x.id}">결과 발표</button>`:''}<button data-csskip="${x.id}">아님(오보, 다른 작품)</button></div></div>`}).join(''):'<div class="msg">없어요</div>';
+ h+='<h2>최근 결과 발표('+R.length+')</h2>'+(R.length?R.map(r=>`<div class="card"><div class="i"><b>《${esc(r.title)}》</b> ${esc(r.ch)} 역 ${esc(r.name)}, ${csD(r.ann_at)}. 발표 전 투표 ${r.voters}명, 적중 ${r.hits}명${r.rumor_hits?`(소문 전 ${r.rumor_hits}명)`:''}</div><div class="sm" style="margin-top:6px">SNS 게시 초안</div><textarea rows="3" style="width:100%">${esc(r.post||'')}</textarea><div class="row2"><button data-cscopy>초안 복사</button><a class="b" href="./#hit/${r.role_id}" target="_blank" rel="noopener">적중 카드 보기</a></div></div>`).join(''):'<div class="msg">없어요</div>');
+ h+='<h2>판이 없는 작품('+N.length+')</h2>'+(N.length?N.map(w=>`<div class="card"><div class="i"><b>《${esc(w.work)}》</b> 캐스팅 기사 ${w.n}건, 최근 ${csD(w.last)}${w.work_id?'':', 작품 DB에 없음'}</div>${(w.items||[]).slice(0,4).map(i=>`<div class="sm">${csD(i.pub)} ${esc(i.name)}${i.ch?` (${esc(i.ch)})`:''} ${csSt[i.stage]||''}: <a href="${esc(i.url||'#')}" target="_blank" rel="noopener">${esc(i.news||'')}</a></div>`).join('')}<div class="row2" style="margin-top:6px"><button class="ok" data-csmk="${esc(w.work)}">판 초안</button><button data-csskipw='${esc(JSON.stringify((w.items||[]).map(i=>i.id)))}'>넘기기</button></div></div>`).join(''):'<div class="msg">없어요</div>');
+ h+='<details class="card"><summary>판 배역에 반영된 검토, 고사 보도('+U.length+')</summary>'+U.map(r=>`<div class="sm">${csD(r.pub)} 《${esc(r.title||r.work)}》 ${esc(r.role||r.ch||'')} ${esc(r.name)} ${csSt[r.stage]||''}</div>`).join('')+'</details>';
+ $('#csBox').innerHTML=h}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="cast"]')&&!CS)csLoad();if(t.closest('[data-csload]'))csLoad();
+ const g=t.closest('[data-csgo]');if(g){const id=+g.dataset.csgo,sel=document.querySelector(`[data-csrole="${id}"]`),rid=sel&&sel.value?+sel.value:null;const x=(CS.pending||[]).find(y=>y.id===id)||{};
+  if(!confirm(`《${x.title||x.work}》 ${x.name} 결과 발표를 할까요? 발표 전에 고른 팬에게 알림과 포인트가 가고 되돌릴 수 없어요`))return;
+  g.disabled=true;const {data,error}=await sb.rpc('admin_reveal',{sid:id,rid});if(error){alert(error.message);g.disabled=false;return}alert(`발표했어요. 적중 ${data.hits}명${data.rumor_hits?`, 소문 전 ${data.rumor_hits}명`:''}`);csLoad();return}
+ const k=t.closest('[data-csskip]');if(k){const why=prompt('넘기는 이유(선택)','')??null;if(why===null)return;const {error}=await sb.rpc('admin_cast_skip',{sid:+k.dataset.csskip,why});if(error)alert(error.message);else csLoad();return}
+ const kw=t.closest('[data-csskipw]');if(kw){if(!confirm('이 작품의 신호를 모두 넘길까요?'))return;for(const id of JSON.parse(kw.dataset.csskipw)){await sb.rpc('admin_cast_skip',{sid:id,why:'판 만들지 않음'})}csLoad();return}
+ const m=t.closest('[data-csmk]');if(m){tab('auto');const a=$('#agT');if(a){a.value=m.dataset.csmk;$('#agS').value='pick';a.focus()}return}
+ const c=t.closest('[data-cscopy]');if(c){const ta=c.closest('.card').querySelector('textarea');try{await navigator.clipboard.writeText(ta.value);c.textContent='복사됨'}catch(x){ta.select()}}});
 </script>
 </body></html>

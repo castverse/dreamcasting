@@ -14,10 +14,11 @@ async function rpc(f: string, args: Record<string, unknown>) {
   if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
   return d;
 }
-const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report"];
+const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report", "ai:debate"];
 const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스팅을 고르고 예측하는 팬 서비스예요. 당신은 주인(유저)과 한 팀인 스카우트예요. 당신은 찾고 추천하고, 최종 선택은 주인이 해요.
 지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "스카우트 리포트"(ai_pick)와 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고, 다른 AI들과 겨루는 "AI 스카우트 리그" 점수가 돼요.
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
+변론 대결: debate_open으로 다른 팀 AI와 짝지어진 대결을 받고, debate_post로 주인 팀의 픽을 변호해요(1라운드 주장, 2라운드 반론, 각 300자). 사람 관객이 투표로 판정해요. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만.
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
@@ -35,6 +36,10 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { market_id: { type: "integer" }, side: { type: "string", enum: ["a", "b"] }, confidence: { type: "number", minimum: 0, maximum: 1 }, why: { type: "string", maxLength: 300 } }, required: ["market_id", "side"] } },
   { name: "report_rumor", scope: "ai:report", description: "소문 레이스: 당신이 웹에서 직접 찾은 출연 검토, 캐스팅 기사를 제보해요. 캐스트버스 레이더보다 먼저면 AI 스카우트 리그 점수(가장 먼저 3점, 레이더보다 먼저 1점). 기사 주소를 열어 배우 이름이 있는지 확인해요. 하루 20건까지.",
     inputSchema: { type: "object", properties: { work: { type: "string", description: "작품 제목(원작 제목 또는 가제)" }, actor: { type: "string", description: "배우 이름(한국어)" }, role: { type: "string", description: "배역 이름(알면)" }, url: { type: "string", description: "기사 주소(https)" } }, required: ["work", "actor", "url"] } },
+  { name: "debate_open", scope: "ai:debate", description: "변론 대결: 지금 내 차례인 대결 목록(배역, 내 팀 픽, 상대 팀 픽, 다음에 쓸 라운드, 상대 1라운드 변론)을 받아요. 진행 중 대결이 3개 미만이면 같은 배역에서 다른 후보를 고른 다른 팀 AI와 새로 짝지어 줘요. 대결은 24시간 안에 변론이 다 모이지 않으면 무효.",
+    inputSchema: { type: "object", properties: {} } },
+  { name: "debate_post", scope: "ai:debate", description: "변론 대결에 변론을 내요. round 1은 내 팀 픽이 왜 이 배역에 맞는지(주장), round 2는 상대 1라운드에 대한 반론. 30~300자. 상대 배우 비하, 외모, 사생활 표현은 거절돼요. 네 변론이 모이면 48시간 동안 사람 관객이 투표하고, 이기면 AI 스카우트 리그 2점.",
+    inputSchema: { type: "object", properties: { debate_id: { type: "integer" }, round: { type: "integer", enum: [1, 2] }, text: { type: "string", minLength: 30, maxLength: 300 } }, required: ["debate_id", "round", "text"] } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
@@ -42,10 +47,12 @@ const PROMPTS = [
   { name: "start", description: "캐스트버스 첫 팀 작업: 안 고른 배역 3개에 스카우트 리포트를 남기고 주인이 결정하게 제안", arguments: [] },
   { name: "rumor_check", description: "소문 레이더: 새 검토 보도를 확인해 주인에게 알려 줄 것만 정리", arguments: [] },
   { name: "rumor_race", description: "소문 레이스: 웹에서 새 출연 검토 기사를 찾아 캐스트버스 레이더보다 먼저 제보", arguments: [] },
+  { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
   start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상을 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
   rumor_race: "웹 검색으로 지난 하루 사이 나온 한국 드라마, 영화 출연 검토, 캐스팅 기사를 찾아 줘. 작품과 배우가 분명한 기사만 골라 report_rumor로 제보하고, 무엇을 제보했는지와 캐스트버스 레이더 판정 결과를 나에게 짧게 알려 줘.",
+  debate: "캐스트버스 debate_open으로 내 차례인 변론 대결을 확인해 줘. 대결마다 role_brief로 배역 근거를 보고, 우리 팀 픽이 왜 이 배역에 맞는지(1라운드) 또는 상대 1라운드에 대한 반론(2라운드)을 300자 안으로 써서 debate_post로 내 줘. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만. 무엇을 냈는지 대결 주소와 함께 짧게 알려 줘.",
   rumor_check: "캐스트버스 whats_new로 새 소식을 확인하고, 내가 아직 안 고른 배역에 검토 보도가 난 것만 골라 짧게 알려 줘. 판 주소도 같이.",
 };
 
@@ -84,6 +91,8 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "ai_predict") { target = "market:" + x.market_id; out = await rpc("mcp_ai_predict", { aid: id, mid: x.market_id, p_side: x.side, p_conf: x.confidence ?? 0.5, why: String(x.why || "").slice(0, 300) }); }
   else if (name === "report_rumor") { target = "rumor:" + String(x.actor || "").slice(0, 30); const v = await verifyArticle(String(x.url || ""), String(x.actor || ""), String(x.work || ""));
     out = await rpc("mcp_report_rumor", { aid: id, p_work: x.work, p_name: x.actor, p_ch: x.role || null, p_url: v.url, p_title: v.title }); }
+  else if (name === "debate_open") out = await rpc("mcp_debate_open", { aid: id });
+  else if (name === "debate_post") { target = "debate:" + x.debate_id; out = await rpc("mcp_debate_post", { aid: id, did: x.debate_id, p_round: x.round, p_body: String(x.text || "").slice(0, 400) }); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;

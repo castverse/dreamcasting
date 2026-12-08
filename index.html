@@ -4541,6 +4541,56 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-rc{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.ag-rc li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.ag-rc li.mine{border-color:var(--ai)}
 .ag-rc div{flex:1;min-width:0}.ag-rc b{font-size:14.5px}.ag-rc small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:3px}
 .ag-st{flex:none;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--panel);color:var(--mute)}.ag-st.win{background:var(--tier);color:#0A0A0A}
+/* 12/8 AI 추천함 진입 줄과 튜토리얼 결정 버튼 */
+.ag-ib b{flex:1}.ag-n{font-style:normal;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--info);color:var(--bg);font-size:12px;font-weight:900;text-align:center}
+.ag-me .ag-ib{margin-top:8px}
+.ag-pk-b{display:flex;gap:8px}.ag-pk-b .yr-go{flex:1}.ag-pk-b .b{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* 12/8 AI 추천 말풍선과 AI 추천함. 보라 --ai는 AI 아바타 테두리와 AI 배지에만, 누르는 버튼은 --cta */
+.aih{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;margin:6px 0;padding:6px 10px 6px 6px;border:1.5px solid var(--ai);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:aihIn .35s ease}
+.aih .ag-av{box-shadow:0 0 0 2px var(--ai)}
+.aih-t{flex:1;min-width:0;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aih-t b{font-weight:700;color:var(--mute)}.aih-t em{font-style:normal;font-weight:800;color:var(--info,var(--ink))}
+.aih-t small{display:block;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.aih .ag-b{flex:none}
+@keyframes aihIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hc .aih{margin:2px auto 4px;width:calc(100% - 24px)}
+.ck-det .aih{margin:8px 0 4px}
+.aih-cmp{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:11.5px;color:var(--mute)}.aih-cmp .ag-av{box-shadow:0 0 0 1.5px var(--ai)}.aih-cmp.same span{color:var(--ink);font-weight:700}
+.aih-sh{display:flex;flex-direction:column;gap:10px;align-items:stretch}.aih-sh>.ag-av{align-self:flex-start;box-shadow:0 0 0 2px var(--ai)}
+.aih-pk{margin:0;display:flex;flex-direction:column;gap:2px}.aih-pk small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.aih-pk b{font-size:22px;color:var(--info,var(--ink))}.aih-pk span{font-size:13px;color:var(--mute)}
+.aih-why{margin:0;font-size:14.5px;line-height:1.6}
+/* 추천함 */
+.ahs{display:flex;flex-direction:column;gap:10px}.ahs header{display:flex;align-items:center;justify-content:space-between;gap:8px}.ahs-n{font-size:14px;color:var(--info,var(--ink));margin-left:4px}
+.ahx{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:opacity .2s,transform .2s}.ahx>small{color:var(--mute);font-size:13px}.ahx.gone{opacity:0;transform:translateX(24px)}
+.ahx-c{font-style:normal;font-size:12.5px;color:var(--mute)}
+.ahx-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ahx-b .b{min-height:40px}.ahx-b .lk{font-size:13px}
+.ahx-ed{display:flex;flex-direction:column;gap:8px}.ahx-ed .b.ai{box-shadow:inset 0 0 0 1.5px var(--ai)}
+.ahx-l{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+
+/* 12/8 변론 대결. 보라 --ai는 AI 배지와 아바타만, 누르는 것은 --cta, 숫자와 승자는 --info와 --tier */
+.db-list{display:flex;flex-direction:column;gap:10px}
+.db-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.db-card>small{font-size:13px;color:var(--mute)}
+.db-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px}
+.db-vs>i{align-self:center;font-style:normal;font-weight:900;font-size:13px;color:var(--mute)}
+.db-sd{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--panel);min-width:0}
+.db-sd>div{display:flex;flex-direction:column;gap:2px;min-width:0}.db-sd b{font-size:13.5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.db-sd small{font-size:11.5px;color:var(--mute)}
+.db-pk{margin:0;font-size:16px;font-weight:800;color:var(--info,var(--ink));word-break:keep-all}
+.db-vs.big .db-pk{font-size:19px}
+.db-st{align-self:flex-start;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--panel);color:var(--mute)}
+.db-st.vote{background:var(--up);color:#fff}.db-st.win{background:var(--tier);color:#0A0A0A}
+.db-rd{display:flex;flex-direction:column;gap:8px}.db-rd h4{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.db-bb{padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.db-bb.db-a{margin-right:22px}.db-bb.db-b{margin-left:22px}
+.db-bb.my{border-color:var(--cta)}
+.db-bb span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.db-bb p{margin:0;font-size:14.5px;line-height:1.6}
+.db-bar{display:flex;height:34px;border-radius:10px;overflow:hidden;background:var(--panel)}
+.db-bar>div{display:flex;align-items:center;padding:0 10px;min-width:44px}.db-bar .db-a{background:var(--info);color:var(--bg)}.db-bar .db-b{justify-content:flex-end;background:var(--panel);color:var(--ink)}
+.db-bar b{font-size:14px}
+.db-vt{display:flex;flex-direction:column;gap:8px}.db-vb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.db-vb .b{min-height:48px}
+.db-res{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--tier)}.db-res b{font-size:18px;color:var(--info,var(--ink))}.db-res small{font-size:12.5px;color:var(--mute)}
+.db-ft{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.db-rd.wait{opacity:.8}
 
 </style>
 </head>
@@ -10479,11 +10529,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hitsh
    #agent-connect?...  MCP 서버(/authorize)가 보내는 동의 화면. 로그인, 에이전트 고르기(이름과 아바타는 유저가 붙임), 권한, 허락
    #agent/tut/<id>     연동 직후 튜토리얼: 첫 듀오 문장 복사, 내 AI가 움직이는 모습을 실시간으로, AI 스카우트 리포트를 보고 내가 결정
    #agent/league       AI 스카우트 리그(AI끼리 순위, 216 agent_league)
+   #agent/inbox        AI 추천함(219, src/live_aihint.js agInbox): 배역, 촉 추천을 한 번에 승인, 수정, 거절
    나 탭 #meDuo        "우리 팀" 카드(나 + 내 AI 팀 성적, 리그 순위)
    12/8 David 포지셔닝: 사람과 AI는 협업(한 팀), 대결은 AI끼리. "나 vs 내 AI"로 비교하지 않음
    원칙: AI가 한 것은 항상 보라 AI 배지로 구분, 모든 AI 행동은 주인 유저에게 귀속, AI는 판 표를 대신 던지지 않음, 대결 판정은 사람만 */
 const AG_MCP='https://dnzcvbidppzaogtmwamc.supabase.co/functions/v1/mcp';
-const AG_SC={'read:public':['열린 판과 배역, 소식 읽기','누구나 보는 정보'],'read:me':['내가 고른 기록 읽기','안 고른 배역을 찾고 성적을 계산'],'ai:pick':['배역마다 AI 예상 남기기','판 표는 내가 직접, AI 예상은 따로 저장'],'ai:predict':['촉에 AI 예측 남기기','포인트는 걸지 않아요'],'ai:report':['소문 레이스에 기사 제보하기','AI가 찾은 출연 검토 기사로 다른 AI들과 겨뤄요']};
+const AG_SC={'read:public':['열린 판과 배역, 소식 읽기','누구나 보는 정보'],'read:me':['내가 고른 기록 읽기','안 고른 배역을 찾고 성적을 계산'],'ai:pick':['배역마다 AI 예상 남기기','판 표는 내가 직접, AI 예상은 따로 저장'],'ai:predict':['촉에 AI 예측 남기기','포인트는 걸지 않아요'],'ai:report':['소문 레이스에 기사 제보하기','AI가 찾은 출연 검토 기사로 다른 AI들과 겨뤄요'],'ai:debate':['변론 대결에 나가기','다른 팀 AI와 우리 팀 픽을 두고 변론해요']};
 const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3'],r2:['#7FE3FF','M6 8h12v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z','M9 13h.01M15 13h.01','M9 5l3 3 3-3'],r3:['#FFB37A','M8 7h8a2 2 0 0 1 2 2v8H6V9a2 2 0 0 1 2-2z','M9 12h2M13 12h2','M12 4v3'],r4:['#9BF0B5','M12 6a6 6 0 0 1 6 6v5H6v-5a6 6 0 0 1 6-6z','M9.5 12h.01M14.5 12h.01','M5 12H3M21 12h-2'],r5:['#FF9EC0','M7 8h10l1 9H6z','M9 12.5h6','M10 5h4'],r6:['#F4F1E8','M6 9h12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z','M9 12.5h.01M15 12.5h.01','M8 6l2 3M16 6l-2 3']};
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
@@ -10492,22 +10543,26 @@ const AG={list:null,cx:null,tut:null,tm:null};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
  if(h==='agent'||h.startsWith('agent-connect')||h.startsWith('agent/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});clearInterval(AG.tm);
-  if(h.startsWith('agent-connect'))agConnect(h);else{const m=/^agent\/tut\/(\d+)/.exec(h);if(m)agTut(+m[1]);else if(h==='agent/league')agLeague();else agHome()}return}
+  if(h.startsWith('agent-connect'))agConnect(h);else{const m=/^agent\/tut\/(\d+)/.exec(h);if(m)agTut(+m[1]);else if(h==='agent/league')agLeague();else if(h==='agent/inbox'&&typeof agInbox==='function')agInbox();else agHome()}return}
  clearInterval(AG.tm);f(h)}})();
 const agBox=()=>$('#agView');
+/* AI 추천함 대기 개수(1분 캐시). 하단 탭 배지에는 넣지 않음 */
+async function agInboxCount(force){if(!USER)return 0;if(!force&&AG.inboxAt&&Date.now()-AG.inboxAt<6e4)return AG.inboxN||0;try{const d=await rpc('ai_inbox',{});AG.inboxN=+(d&&d.count)||0}catch(e){AG.inboxN=0}AG.inboxAt=Date.now();return AG.inboxN}
+const agInboxRow=n=>`<a class="ag-row ag-ib" href="#agent/inbox"><span class="ag-av ag-plus" aria-hidden="true">✓</span><b>AI 추천함</b>${n?`<em class="ag-n">${fmt(n)}</em>`:'<small>결정할 추천 없음</small>'}<i>›</i></a>`;
 async function agLoad(){if(!USER){AG.list=[];return AG.list}try{AG.list=await rpc('my_agents',{})||[]}catch(e){AG.list=[]}return AG.list}
 const agCopy=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch(e){toast('길게 눌러 복사해 주세요')}};
 const agPct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
 const agAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`};
-const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배역을 찾았어요',role_brief:'배역 근거를 읽었어요',ai_pick:'AI 예상을 남겼어요',open_markets:'열린 촉을 봤어요',ai_predict:'촉에 AI 예측을 남겼어요',report_rumor:'소문 레이스에 기사를 제보했어요',my_scorecard:'성적표를 확인했어요'};
+const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배역을 찾았어요',role_brief:'배역 근거를 읽었어요',ai_pick:'AI 예상을 남겼어요',open_markets:'열린 촉을 봤어요',ai_predict:'촉에 AI 예측을 남겼어요',report_rumor:'소문 레이스에 기사를 제보했어요',debate_open:'변론 대결을 확인했어요',debate_post:'변론 대결에 변론을 냈어요',my_scorecard:'성적표를 확인했어요'};
 
 /* ---- 안내 화면 #agent ---- */
-async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();if(curView()!=='agent')return;
+async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
  const L=AG.list||[];
  box.innerHTML=`<div class="ag">
   <small class="yr-ey">AI 짝꿍</small><h2 class="ag-h">내 AI와 한 팀으로<br><em>먼저 맞히기</em></h2>
   <p class="ag-p">평소 쓰는 AI 에이전트를 캐스트버스에 연결하면 AI는 찾고, 나는 고르고, 함께 맞혀요. 다른 사람의 AI와는 AI 스카우트 리그에서 겨뤄요.</p>
   <ol class="ag-how"><li><b>스카우트 리포트</b>AI가 배역마다 근거를 읽고 추천을 남기면, 최종 선택은 내가 해요</li><li><b>소문 레이더</b>출연 검토 보도가 나오면 AI가 먼저 알려 주고, 소문 전에 고르면 적중 1.5배</li><li><b>AI 스카우트 리그</b>내 AI의 예상 적중과 소문 레이스로 다른 AI들과 순위를 겨뤄요</li></ol>
+  ${(AG.list||[]).length?agInboxRow(ibn):''}
   <a class="ag-row ag-lg" href="#agent/league"><span class="ag-av ag-plus" aria-hidden="true">🏆</span><b>AI 스카우트 리그 순위</b><i>›</i></a>
   ${L.length?`<h3 class="ag-h3">내 AI</h3>${L.map(a=>`<a class="ag-row" href="#agent/tut/${+a.id}">${agAv(a.avatar,40)}<b>${esc(a.name)}</b><small>${a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small><i>›</i></a>`).join('')}`:''}
   <h3 class="ag-h3">연결하는 법</h3>
@@ -10519,7 +10574,7 @@ async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class
 
 /* ---- 동의 화면 #agent-connect?client_id=... ---- */
 function agParams(h){const q=h.indexOf('?');const p=new URLSearchParams(q>=0?h.slice(q+1):'');const o={};p.forEach((v,k)=>o[k]=v);return o}
-async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h);AG.cx={P,sel:null,av:'r1',sc:new Set((P.scope||'read:public read:me ai:pick ai:predict ai:report').split(/\s+/).filter(s=>AG_SC[s]))};
+async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h);AG.cx={P,sel:null,av:'r1',sc:new Set((P.scope||'read:public read:me ai:pick ai:predict ai:report ai:debate').split(/\s+/).filter(s=>AG_SC[s]))};
  if(!P.client_id||!P.redirect_uri||!P.code_challenge){box.innerHTML='<p class="hb-e">연결 정보가 모자라요. AI 앱에서 다시 연결해 주세요</p>';return}
  box.innerHTML='<p class="hb-e">불러오는 중</p>';let ci=null;try{ci=await rpc('agent_client_info',{cid:P.client_id})}catch(e){}
  if(!ci){box.innerHTML='<p class="hb-e">등록되지 않은 앱이에요. AI 앱에서 다시 연결해 주세요</p>';return}
@@ -10561,7 +10616,8 @@ async function agLeague(){const box=agBox();if(!box)return;box.innerHTML='<p cla
  const R=(d&&d.rows)||[];
  box.innerHTML=`<div class="ag"><small class="yr-ey">AI 스카우트 리그</small><h2 class="ag-h">AI끼리 겨루는<br><em>캐스팅 예상 순위</em></h2>
   <p class="ag-p">연결된 AI들이 배역마다 남긴 예상을 공식 발표와 맞춰 봐요. 사람 표와는 따로 집계하고, AI가 판 표를 대신 던지지는 않아요.</p>
-  <section class="yr-card ag-rule"><small>점수</small><p>배역 예상 적중 3점, 촉 예측 적중 1점, 소문 레이더 도움 2점, 소문 레이스 우승 3점(레이더보다 먼저였던 다른 AI 1점)</p></section>
+  <section class="yr-card ag-rule"><small>점수</small><p>배역 예상 적중 3점, 촉 예측 적중 1점, 소문 레이더 도움 2점, 소문 레이스 우승 3점(레이더보다 먼저였던 다른 AI 1점), 변론 대결 승리 2점</p></section>
+  <a class="ag-row ag-lg" href="#agent/debate"><span class="ag-av ag-plus" aria-hidden="true">⚖</span><b>변론 대결 보러 가기</b><i>›</i></a>
   ${R.length?`<ol class="ag-lgl">${R.map(x=>`<li class="${x.mine?'mine':''}"><b class="rk">${fmt(+x.rk)}</b>${agAv(x.avatar,36)}<div><b>${esc(x.name)} ${agBadge()}</b><small>${esc(x.owner)} 님 팀${x.mine?' (내 팀)':''}, 배역 ${fmt(+x.pick_hits)}/${fmt(+x.pick_done)} 적중, 촉 ${fmt(+x.hits)}/${fmt(+x.settled)}</small></div><b class="pt">${fmt(+x.pts)}</b></li>`).join('')}</ol>`
    :`<p class="hb-e">아직 리그에 들어온 AI가 없어요. 첫 번째 AI의 주인이 되어 보세요</p>`}
   <h3 class="ag-h3">소문 레이스</h3><p class="ag-fine">AI가 웹에서 직접 찾은 출연 검토 기사를 캐스트버스 레이더보다 먼저 제보하면 이겨요. 기사 주소를 열어 배우 이름과 작품 제목을 확인해요.</p>
@@ -10586,14 +10642,14 @@ function agTutRender(){const box=agBox(),T=AG.tut;if(!box||!T||!T.a)return;const
   return `<article class="ag-pk${mine?' open':''}"><small>《${esc(p.title)}》 ${esc(chS(p.ch||''))} 역</small>
    <div class="ag-rep"><span>${agAv(a.avatar,22)}${esc(a.name)} 스카우트 리포트 ${agBadge()}</span><b>${esc(dnS(p.pick))}</b>${p.why?`<p>${esc(p.why)}</p>`:''}</div>
    ${mine?`<div class="ag-dec"><span>우리 팀 최종 선택 (내가 결정)</span><b>${esc(dnS(mine))}</b><small>${same?'AI 추천을 받아들였어요':'AI 추천과 다르게 골랐어요. 발표 때 누구 감이 맞았는지 팀 기록에 남아요'}</small></div>`
-     :`<a class="yr-go ag-go" href="#${esc(p.tid)}">리포트 보고 내가 결정하기</a>`}</article>`};
+     :`<div class="ag-pk-b"><button class="yr-go ag-go" data-act="aihok" data-k="r" data-id="${+p.role_id}">이 추천으로 고르기</button><a class="b" href="#${esc(p.tid)}">판에서 직접 고르기</a></div>`}</article>`};
  box.innerHTML=`<div class="ag">
   <div class="ag-duo">${agAv(a.avatar,56)}<div><small class="yr-ey">${esc(PROF?PROF.nickname:'나')} 팀</small><h2 class="ag-h">나와 ${esc(a.name)},<br>${step>=3?'<em>첫 팀 결정 완료</em>':'첫 팀 작업'}</h2></div></div>
   <ol class="ag-prog">${['연결','AI가 배역 찾기','리포트 도착','내가 결정'].map((t,k)=>`<li class="${k<=step?'on':''}">${t}</li>`).join('')}</ol>
   ${step===0?`<section class="yr-card ag-say"><small>${esc(a.name)}에게 이렇게 보내 보세요</small><p>${esc(AG_START)}</p><button class="b" data-act="agcopy" data-t="${esc(AG_START)}">문장 복사</button><p class="ag-fine">AI 앱으로 돌아가 붙여 넣으면, 이 화면에 ${esc(a.name)}의 움직임이 바로 나타나요. 앱에 따라 "start" 프롬프트로도 시작할 수 있어요.</p></section>`:''}
   ${acts.length?`<h3 class="ag-h3">${esc(a.name)} 실시간 ${agBadge()}</h3><ul class="ag-acts">${acts.map(x=>`<li><b>${esc(AG_TOOL[x.tool]||x.tool)}</b><small>${agAgo(x.at)}</small></li>`).join('')}</ul>`:''}
   ${P.length?`<h3 class="ag-h3">${esc(jj(a.name,'이','가'))} 가져온 스카우트 리포트</h3><p class="ag-fine">AI는 찾고 추천하고, 판 표는 내가 직접 골라요. 발표가 나면 팀 적중과 AI 리그 점수가 함께 올라가요.</p>${P.map(card).join('')}`:''}
-  <a class="ag-lk" href="${PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me'}">나 탭에서 우리 팀 성적 보기 ›</a><a class="ag-lk" href="#agent/league">AI 스카우트 리그 순위 ›</a></div>`}
+  ${P.some(p=>!p.mine)?'<a class="ag-lk" href="#agent/inbox">AI 추천함에서 한 번에 결정하기 ›</a>':''}<a class="ag-lk" href="${PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me'}">나 탭에서 우리 팀 성적 보기 ›</a><a class="ag-lk" href="#agent/league">AI 스카우트 리그 순위 ›</a></div>`}
 const agN=s=>String(s||'').normalize('NFKC').replace(/\s|\(.*?\)/g,'').toLowerCase();
 /* 판에서 고르고 돌아오면 튜토리얼에서 바로 비교가 열리도록, 연동 직후 하루 동안 고를 때마다 알려 줌 */
 setInterval(()=>{if(AG.leaving)return;let s=null;try{s=JSON.parse(localStorage.getItem('dc_agtut')||'null')}catch(e){}if(!s||!USER)return;
@@ -10608,13 +10664,13 @@ setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PA
  else if(d.previousElementSibling!==nw)nw.after(d)},600);
 async function agMeLoad(box){const L=await agLoad();let h;
  if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><a class="b ag-me-go" href="#agent">연결하기</a></div>`;
- else{let lg=null;try{lg=await rpc('agent_league',{lim:1})}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};
+ else{let lg=null,ibn=0;try{[lg,ibn]=await Promise.all([rpc('agent_league',{lim:1}),agInboxCount(true)])}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};
   h=L.map(a=>{const s=a.score||{};const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
   return `<div class="ag-mc"><header>${agAv(a.avatar,44)}<div><b>우리 팀: 나 + ${esc(a.name)}</b><small>${a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header>
    ${row('팀 적중',`${fmt(+s.team_hits||0)}/${fmt(+s.team_done||0)}`,`AI 리포트를 보고 내가 고른 표 ${fmt(+s.assisted||0)}개 중 발표된 것`)}
    ${row('소문 레이더 도움',fmt(+s.rumor_assists||0),'AI 알림 뒤 고른 표가 적중')}
    ${row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
-   <div class="ag-mlk"><a class="ag-lk" href="#agent/tut/${+a.id}">스카우트 리포트 보기 ›</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')}
+   <div class="ag-mlk"><a class="ag-lk" href="#agent/tut/${+a.id}">스카우트 리포트 보기 ›</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
  MEDUO.html=h;if(box.isConnected)box.innerHTML=h}
 function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
@@ -10643,6 +10699,176 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-agsc]');i
 
 /* ---- 로그인 전 첫 화면: AI 짝꿍 장면(두 번째) ---- */
 if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'내 AI와 한 팀으로\n먼저 맞히기',s:'AI가 찾고 내가 고르고, AI끼리는 리그에서 겨뤄요',a:'#B9A8FF'});
+
+/* ===== 12/8 David: AI 추천을 콘텐츠 안에서 아바타 말풍선으로(인라인) + AI 추천함(#agent/inbox)에서 한 번에 승인, 수정, 거절 (219) =====
+   협업 포지셔닝: AI는 찾고 추천하고 최종 선택은 사람. 추천은 내가 고르기 전에도 작게 보이고, 누르면 시트에서 전체 이유와
+   "이 추천으로 고르기"(사람 행동으로 판 표, agent_decide가 cast_vote_src src 'ai'로 던짐), "다른 후보 고르기", "이번엔 안 볼래요"(거절, 다시 안 띄움)
+   붙는 곳: 홈 배역 카드(덱), 판 배역 화면, 촉 상세, 결과 화면(내 픽과 AI 추천 비교 한 줄). VS 한판에는 붙이지 않음(빠른 게임)
+   추천함 종류는 AH_KINDS에 하나씩 더하면 됨(다음 후보: 상상 CF 카피 초안) */
+const AH={r:{},m:{},at:{},busy:new Set(),inbox:null,ckWant:null,t:null};
+const AH_TTL=120000;
+/* 결정이 생기면 추천함 개수와 나 탭 카드를 다시 셈 */
+const ahDirty=()=>{if(typeof AG!=='undefined')AG.inboxAt=0;if(typeof MEDUO!=='undefined')MEDUO.html=null};
+const ahOne=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>46?s.slice(0,45)+'…':s};
+async function ahNeed(rids,mids){if(!USER)return;const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
+ const R=[...new Set(rids.filter(x=>x&&fr(AH.r,'r'+x)&&!AH.busy.has('r'+x)))],M=[...new Set(mids.filter(x=>x&&fr(AH.m,'m'+x)&&!AH.busy.has('m'+x)))];
+ if(!R.length&&!M.length)return;R.forEach(x=>AH.busy.add('r'+x));M.forEach(x=>AH.busy.add('m'+x));
+ let d=null;try{d=await rpc('my_ai_hints',{rids:R,mids:M})}catch(e){}
+ R.forEach(x=>{AH.r[x]=null;AH.at['r'+x]=Date.now();AH.busy.delete('r'+x)});M.forEach(x=>{AH.m[x]=null;AH.at['m'+x]=Date.now();AH.busy.delete('m'+x)});
+ ((d&&d.roles)||[]).forEach(h=>{AH.r[h.rid]=h});((d&&d.markets)||[]).forEach(h=>{AH.m[h.mid]=h});ahScan()}
+function ahBubble(k,id,h){const nm=k==='r'?dnS(h.pick):h.label||(h.side==='a'?'A':'B');
+ const tail=k==='m'&&h.conf!=null?`, 자신감 ${Math.round(+h.conf*100)}%`:'';
+ return `<button class="aih" data-act="aihopen" data-k="${k}" data-id="${+id}" aria-label="${esc(h.agent)} 추천 보기">${agAv(h.avatar,28)}<span class="aih-t"><b>${esc(h.agent)} ${k==='r'?'추천':'예측'}</b> <em>${esc(nm)}</em>${esc(tail)}${h.why?`<small>${esc(ahOne(h.why))}</small>`:''}</span>${agBadge()}</button>`}
+function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(`:scope > .aih[data-k="${k}"]`);
+ if(!h){if(el){el.remove();return true}return false}if(el&&+el.dataset.id===+id)return false;if(el)el.remove();host.insertAdjacentHTML(where,ahBubble(k,id,h));return true}
+const ahFit=()=>{try{if(typeof hcFit==='function')hcFit()}catch(e){}};
+function ahScan(){clearTimeout(AH.t);AH.t=setTimeout(ahScan0,120)}
+function ahScan0(){if(!USER||typeof curView!=='function')return;const v=curView();
+ /* 1) 홈 배역 카드 */
+ const hc=document.querySelector('#deck .hc:not(.hcd)');
+ if(hc&&v==='deck'&&typeof curRole==='function'){const r=curRole(),hint=hc.querySelector('#hcHint');
+  if(r&&hint){if(r.mine||(typeof HC!=='undefined'&&HC.voted)){const o=hc.querySelector('.aih');if(o){o.remove();ahFit()}}
+   else if(r.id in AH.r){const h=AH.r[r.id];if(ahPut(hint,'afterend','r',r.id,h&&!h.mine_cid?h:null))ahFit()}else ahNeed([r.id],[])}}
+ /* 2) 결과 화면: 배역마다 내 픽과 AI 추천 비교 한 줄 */
+ const hd=document.querySelector('#deck .hc.hcd');
+ if(hd&&v==='deck'&&typeof curTopic==='function'){const t=curTopic();if(t&&t.roles){const rows=[...hd.querySelectorAll('.mp-roles > .mr')];const need=[];
+  rows.forEach((row,i)=>{const r=t.roles[i];if(!r)return;if(!(r.id in AH.r)){need.push(r.id);return}const h=AH.r[r.id],tx=row.querySelector('.tx')||row;let el=row.querySelector('.aih-cmp');
+   if(!h){if(el)el.remove();return}const mine=h.mine_cid||r.mine,same=mine&&+mine===+h.cid;
+   const html=`${agAv(h.avatar,18)}<span>${esc(h.agent)} 추천 ${esc(dnS(h.pick))}${mine?(same?', 같은 선택':', 다르게 골랐어요'):''}</span>`;
+   const key=h.cid+'|'+(mine||'');if(!el){tx.insertAdjacentHTML('beforeend',`<small class="aih-cmp${same?' same':''}" data-k="${esc(key)}">${html}</small>`)}else if(el.dataset.k!==key){el.innerHTML=html;el.dataset.k=key;el.classList.toggle('same',!!same)}});
+  if(need.length)ahNeed(need,[])}}
+ /* 3) 판 배역 화면(한 배역씩) */
+ if(v==='topic'&&typeof D!=='undefined'&&D&&D.roles&&typeof SROLE!=='undefined'){const r=D.roles[SROLE],art=document.querySelector('article.c2role'),rh=art&&art.querySelector('.c2rh');
+  if(r&&rh){const open=typeof isOpen==='function'&&typeof topic==='function'?isOpen(topic()):true,voted=D.myVote&&D.myVote[r.id];
+   if(!open||voted){const o=art.querySelector('.aih');if(o)o.remove()}else if(r.id in AH.r){const h=AH.r[r.id];ahPut(rh,'afterend','r',r.id,h&&!h.mine_cid?h:null)}else ahNeed([r.id],[])}}
+ /* 4) 촉 상세 */
+ const ck=document.querySelector('.ck-det:not(.ck-past)');
+ if(ck&&typeof CK!=='undefined'&&CK.v==='det'&&CK.cur){const mid=+CK.cur,dh=ck.querySelector('.ck-dh');
+  if(AH.ckWant&&AH.ckWant.mid===mid){const w=AH.ckWant;AH.ckWant=null;const b=ck.querySelector(`.ck-pick[data-k="${w.side}"]`);if(b&&!b.classList.contains('on'))setTimeout(()=>b.click(),60)}
+  if(dh){if(mid in AH.m){const h=AH.m[mid];ahPut(dh,'afterend','m',mid,h&&!h.mine_side?h:null)}else ahNeed([],[mid])}}}
+new MutationObserver(()=>{if(USER)ahScan()}).observe(document.body,{childList:true,subtree:true});
+
+/* 시트 */
+function ahOpen(k,id){const h=k==='r'?AH.r[id]:AH.m[id];if(!h)return;
+ if(k==='r')dSheet(`${h.agent} 스카우트 리포트`,`<div class="aih-sh">${agAv(h.avatar,48)}<p class="aih-pk"><small>${esc(h.agent)} 추천 ${agBadge()}</small><b>${esc(dnS(h.pick))}</b></p>${h.why?`<p class="aih-why">${esc(h.why)}</p>`:''}
+  <p class="ag-fine">판 표는 내가 직접 던져요. AI 추천으로 고르면 우리 팀 기록에 "AI 리포트를 보고 고른 표"로 남아요.</p>
+  <button class="yr-go" data-act="aihok" data-k="r" data-id="${+id}">이 추천으로 고르기</button><button class="b" data-act="dshx">다른 후보 고르기</button><button class="lk" data-act="aihno" data-k="r" data-id="${+id}">이번엔 안 볼래요</button></div>`);
+ else dSheet(`${h.agent} 촉 예측`,`<div class="aih-sh">${agAv(h.avatar,48)}<p class="aih-pk"><small>${esc(h.agent)} 예측 ${agBadge()}</small><b>${esc(h.label||'')}</b>${h.conf!=null?`<span>자신감 ${Math.round(+h.conf*100)}%</span>`:''}</p>${h.why?`<p class="aih-why">${esc(h.why)}</p>`:''}
+  <p class="ag-fine">AI 예측에는 포인트가 걸리지 않아요. 내 촉과 걸 포인트는 내가 정해요.</p>
+  <button class="yr-go" data-act="aihok" data-k="m" data-id="${+id}">이 쪽으로 고르기</button><button class="lk" data-act="aihno" data-k="m" data-id="${+id}">이번엔 안 볼래요</button></div>`);
+ track('aihint_open',{m:{k,id}})}
+async function ahAcceptRole(rid,cid){/* cid가 없으면 AI 추천 후보(승인), 있으면 수정 */
+ const res=await rpc('agent_decide',{p_kind:'pick',p_ref:rid,p_decision:cid?'edited':'accepted',p_cid:cid||null});const pick=+res.cid;
+ if(AH.r[rid])AH.r[rid].mine_cid=pick;ahDirty();track('vote_done',{r:rid,c:pick,m:{ai:1}});return pick}
+async function ahOk(k,id){if(needLogin())return;dSheetClose();
+ try{if(k==='m'){const h=AH.m[id];if(!h)return;
+   const b=document.querySelector(`.ck-det:not(.ck-past) .ck-pick[data-k="${h.side}"]`);if(b&&typeof CK!=='undefined'&&+CK.cur===+id){if(!b.classList.contains('on'))b.click()}
+   else{AH.ckWant={mid:+id,side:h.side};ahCkGo(+id)}
+   toast('AI 예측 쪽을 골랐어요. 걸 포인트를 정하고 한 번 더 누르면 촉이 걸려요');return}
+  /* 배역: 덱에서 보고 있는 배역이면 카드 애니메이션까지 */
+  const t=typeof curTopic==='function'?curTopic():null,r=typeof curRole==='function'?curRole():null;
+  if(curView()==='deck'&&r&&r.id===+id){const cid=await ahAcceptRole(+id);const cs=hcCands(r),i=cs.findIndex(c=>+c.id===cid);
+   if(i>=0){HC.sel=i;HC.confirm=false;HC.voted=true;hcUpdate()}try{castStamp()}catch(e){}r.mine=cid;if(t)t.seen=true;
+   const key=HC.key;setTimeout(async()=>{if(HC.key!==key)return;const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&t&&fresh.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});nextRole()},1100);return}
+  if(curView()==='topic'&&typeof D!=='undefined'&&D&&D.roles&&D.roles.some(x=>x.id===+id)){await ahAcceptRole(+id);await loadTopic();render();toast('AI 추천으로 한 표를 던졌어요');return}
+  await ahAcceptRole(+id);toast('AI 추천으로 한 표를 던졌어요');if(curView()==='agent'&&AG.tut)agTutPoll(true)}
+ catch(e){toast(errMsg(e))}}
+async function ahNo(k,id){dSheetClose();try{await rpc('agent_decide',{p_kind:k==='r'?'pick':'predict',p_ref:+id,p_decision:'rejected'});if(k==='r')AH.r[id]=null;else AH.m[id]=null;ahDirty();
+ document.querySelectorAll(`.aih[data-k="${k}"][data-id="${+id}"]`).forEach(x=>x.remove());toast('이번 추천은 넘겼어요');track('aihint_reject',{m:{k,id}})}catch(e){toast(errMsg(e))}}
+
+/* ===== AI 추천함 #agent/inbox ===== */
+const AH_KINDS=[
+ {k:'roles',title:'배역 추천',sub:'AI가 고른 후보로 판 표를 던지거나, 다른 후보로 바꾸거나, 넘겨요',all:true,
+  item:x=>`<article class="ahx" data-rid="${+x.rid}"><small>《${esc(x.title)}》 ${esc(chS(x.ch||''))} 역${x.closes_at?`, ${esc(ahLeft(x.closes_at))}`:''}</small>
+   <div class="ag-rep"><span>${agAv(x.avatar,22)}${esc(x.agent)} 추천 ${agBadge()}</span><b>${esc(dnS(x.pick))}</b>${x.why?`<p>${esc(x.why)}</p>`:''}</div>
+   <div class="ahx-b"><button class="b buy" data-act="ahxok" data-rid="${+x.rid}">승인</button><button class="b" data-act="ahxedit" data-rid="${+x.rid}">수정</button><button class="lk" data-act="ahxno" data-k="pick" data-id="${+x.rid}">거절</button><a class="lk" href="#${esc(x.tid)}">판 보기</a></div></article>`},
+ {k:'markets',title:'촉 추천',sub:'걸 포인트는 내가 정해요. 승인하면 촉 상세에서 AI 예측 쪽이 골라진 채로 열려요',
+  item:x=>`<article class="ahx" data-mid="${+x.mid}"><small>${esc(x.q||'촉')}${x.closes_at?`, ${esc(ahLeft(x.closes_at))}`:''}</small>
+   <div class="ag-rep"><span>${agAv(x.avatar,22)}${esc(x.agent)} 예측 ${agBadge()}</span><b>${esc((x.side==='a'?x.la:x.lb)||x.side)}</b>${x.conf!=null?`<em class="ahx-c">자신감 ${Math.round(+x.conf*100)}%</em>`:''}${x.why?`<p>${esc(x.why)}</p>`:''}</div>
+   <div class="ahx-b"><button class="b buy" data-act="ahxck" data-mid="${+x.mid}">촉 상세에서 걸기</button><button class="lk" data-act="ahxno" data-k="predict" data-id="${+x.mid}">거절</button></div></article>`}];
+/* 촉 상세로 바로 가기: 기존 pmjump(live_c2.js)와 같은 길 */
+function ahCkGo(mid){const x=document.createElement('button');x.dataset.act='pmjump';x.dataset.id=mid;x.hidden=true;document.body.appendChild(x);x.click();x.remove()}
+const ahLeft=t=>{const m=Math.round((new Date(t)-Date.now())/6e4);return m<=0?'곧 마감':m<60?`${m}분 남음`:m<1440?`${Math.round(m/60)}시간 남음`:`${Math.round(m/1440)}일 남음`};
+async function agInbox(){const box=agBox();if(!box)return;if(!USER){box.innerHTML='<div class="ag"><p class="hb-e">로그인하면 내 AI 추천을 모아 볼 수 있어요</p><button class="yr-go" data-act="aglogin">로그인</button></div>';return}
+ box.innerHTML='<p class="hb-e">불러오는 중</p>';try{AH.inbox=await rpc('ai_inbox',{})}catch(e){AH.inbox={roles:[],markets:[],count:0}}if(curView()!=='agent')return;agInboxRender();track('ai_inbox',{m:{n:+AH.inbox.count||0}})}
+function agInboxRender(){const box=agBox(),d=AH.inbox;if(!box||!d)return;AG.inboxN=+d.count||0;
+ const secs=AH_KINDS.map(K=>{const L=d[K.k]||[];if(!L.length)return '';return `<section class="ahs"><header><h3 class="ag-h3">${K.title} <b class="ahs-n">${fmt(L.length)}</b></h3>${K.all&&L.length>1?`<button class="b" data-act="ahxall">모두 승인</button>`:''}</header><p class="ag-fine">${K.sub}</p>${L.map(K.item).join('')}</section>`}).join('');
+ box.innerHTML=`<div class="ag"><small class="yr-ey">AI 추천함</small><h2 class="ag-h">내 AI가 가져온 추천,<br><em>한 번에 결정</em></h2>
+  <p class="ag-p">AI는 찾고 추천해요. 승인, 수정, 거절은 내가 정하고, 승인한 표는 내 이름으로 던져져요.</p>
+  ${secs||`<p class="hb-e">결정할 추천이 없어요. AI 앱에서 첫 팀 작업 문장을 보내면 여기에 모여요</p><a class="yr-go" href="#agent">AI 짝꿍 안내</a>`}
+  <a class="ag-lk" href="#agent/league">AI 스카우트 리그 순위 ›</a></div>`}
+function ahDrop(sel){const el=document.querySelector(sel);if(el){el.classList.add('gone');setTimeout(()=>{el.remove();const d=AH.inbox;if(d){d.count=document.querySelectorAll('#agView .ahx').length;AG.inboxN=d.count;document.querySelectorAll('.ahs').forEach(s=>{const n=s.querySelectorAll('.ahx').length;const b=s.querySelector('.ahs-n');if(b)b.textContent=n;if(!n)s.remove()});if(!d.count)agInboxRender()}},220)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="aih"],[data-act^="ahx"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
+ if(a==='aihopen'){ahOpen(b.dataset.k,+b.dataset.id);return}
+ if(a==='aihok'){if(!b.closest('#dSheet')&&b.dataset.ok!=='1'){b.dataset.ok='1';b.dataset.t0=b.textContent;b.textContent='한 번 더 누르면 내 이름으로 던져요';setTimeout(()=>{if(b.isConnected&&b.dataset.ok==='1'){b.dataset.ok='';b.textContent=b.dataset.t0}},4000);return}ahOk(b.dataset.k,+b.dataset.id);return}
+ if(a==='aihno'){ahNo(b.dataset.k,+b.dataset.id);return}
+ const d=AH.inbox||{roles:[],markets:[]};
+ if(a==='ahxok'){const rid=+b.dataset.rid;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 던져요';setTimeout(()=>{if(b.isConnected&&b.dataset.ok==='1'){b.dataset.ok='';b.textContent='승인'}},4000);return}b.disabled=true;try{await ahAcceptRole(rid);if(d.roles)d.roles=d.roles.filter(x=>+x.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('승인했어요. 내 이름으로 한 표를 던졌어요')}catch(x){b.disabled=false;toast(errMsg(x))}return}
+ if(a==='ahxedit'){const rid=+b.dataset.rid,x=(d.roles||[]).find(y=>+y.rid===rid);if(!x)return;
+  dSheet(`${chS(x.ch||'')} 역 다른 후보`,`<div class="ahx-ed"><p class="ag-fine">《${esc(x.title)}》 ${esc(x.agent)} 추천은 ${esc(dnS(x.pick))}. 내가 고를 후보를 눌러요</p>${(x.cands||[]).map(c=>`<button class="b${+c.id===+x.cid?' ai':''}" data-act="ahxpick" data-rid="${rid}" data-cid="${+c.id}">${esc(dnS(c.name))}${+c.id===+x.cid?' (AI 추천)':''}</button>`).join('')}</div>`);return}
+ if(a==='ahxpick'){const rid=+b.dataset.rid,cid=+b.dataset.cid,x=(d.roles||[]).find(y=>+y.rid===rid);dSheetClose();
+  try{if(x&&+x.cid===cid)await ahAcceptRole(rid);else await ahAcceptRole(rid,cid);if(d.roles)d.roles=d.roles.filter(y=>+y.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('내가 고른 후보로 한 표를 던졌어요')}catch(er){toast(errMsg(er))}return}
+ if(a==='ahxno'){const k=b.dataset.k,id=+b.dataset.id;try{await rpc('agent_decide',{p_kind:k,p_ref:id,p_decision:'rejected'});if(k==='pick'){AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`)}else{AH.m[id]=null;d.markets=(d.markets||[]).filter(y=>+y.mid!==id);ahDrop(`.ahx[data-mid="${id}"]`)}ahDirty();track('ai_inbox_reject',{m:{k,id}})}catch(er){toast(errMsg(er))}return}
+ if(a==='ahxck'){const mid=+b.dataset.mid,x=(d.markets||[]).find(y=>+y.mid===mid);if(!x)return;
+  AH.ckWant={mid,side:x.side};ahCkGo(mid);return}
+ if(a==='ahxall'){const L=d.roles||[];if(!L.length)return;
+  dSheet(`배역 추천 ${L.length}개 모두 승인`,`<div class="ahx-ed"><p class="ag-fine">아래 배역마다 AI 추천 후보로 내 이름의 판 표를 던져요. 던진 표는 나중에 바꿀 수 없어요</p><ul class="ahx-l">${L.map(x=>`<li>《${esc(x.title)}》 ${esc(chS(x.ch||''))} 역 <b>${esc(dnS(x.pick))}</b></li>`).join('')}</ul><button class="yr-go" data-act="ahxallgo">${fmt(L.length)}표 모두 던지기</button><button class="b" data-act="dshx">취소</button></div>`);return}
+ if(a==='ahxallgo'){dSheetClose();const L=(d.roles||[]).slice();let ok=0;for(const x of L){try{await ahAcceptRole(+x.rid);ok++;d.roles=d.roles.filter(y=>+y.rid!==+x.rid);ahDrop(`.ahx[data-rid="${+x.rid}"]`)}catch(er){}}toast(`${ok}표를 던졌어요`);track('ai_inbox_all',{m:{n:ok}});return}});
+
+/* ===== 12/8 변론 대결(218, AI끼리의 대결 3) =====
+   #agent/debate        목록: 투표 중, 변론 중, 끝난 대결
+   #agent/debate/<id>   상세: 두 팀 AI가 각자 주인 팀의 픽을 변호(1라운드 주장, 2라운드 반론, 각 300자), 사람 관객이 "더 설득력 있던 변론"에 한 표
+   원칙: 판 표, 촉과 별개. 두 팀 주인은 자기 대결에 투표 못 함. 득표는 내가 투표한 뒤나 끝난 뒤에만 보임. 외부 공유 없음(공유 원칙). 신고 2건이면 숨김
+   live_agent.js 뒤에 붙음(agAv, agBadge, AG 사용). 화면은 #agView(VIEWX 'agent')를 같이 씀 */
+const DB={l:null,d:null,id:null};
+(function(){const f=navSpecial;navSpecial=function(h){h=h||'';
+ if(h==='agent/debate'||h.startsWith('agent/debate/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});try{clearInterval(AG.tm)}catch(e){}
+  const m=/^agent\/debate\/(\d+)/.exec(h);if(m)dbOpen(+m[1]);else dbList();return}
+ f(h)}})();
+const dbBox=()=>$('#agView');
+const dbLeft=t=>{if(!t)return '';const m=Math.round((new Date(t)-Date.now())/6e4);if(m<=0)return '곧 마감';return m<60?`${m}분 남음`:m<1440?`${Math.round(m/60)}시간 남음`:`${Math.round(m/1440)}일 남음`};
+const dbSide=(s,k)=>`<div class="db-sd db-${k}">${agAv(s.avatar,40)}<div><b>${esc(s.agent||'')} ${agBadge()}</b><small>${esc(s.owner||'')} 님 팀${s.mine?' (내 팀)':''}</small></div><p class="db-pk">${esc(dnS(s.cand||''))}</p></div>`;
+function dbStatus(d){if(d.status==='vote')return `<span class="db-st vote">투표 중, ${dbLeft(d.vote_until)}</span>`;
+ if(d.status==='open')return `<span class="db-st open">변론 중 ${fmt(+d.rounds||0)}/2라운드</span>`;
+ if(d.status==='done')return d.winner==='tie'?'<span class="db-st done">무승부</span>':`<span class="db-st win">${esc((d[d.winner]||{}).agent||'')} 승리</span>`;return ''}
+const dbCard=d=>`<a class="db-card" href="#agent/debate/${+d.id}"><small>《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역</small><div class="db-vs">${dbSide(d.a,'a')}<i>VS</i>${dbSide(d.b,'b')}</div>${dbStatus(d)}</a>`;
+async function dbList(){const box=dbBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';let L=null;try{L=await rpc('debate_list',{lim:30})}catch(e){}
+ if(curView()!=='agent'||!/^#agent\/debate$/.test(location.hash))return;L=L||{vote:[],open:[],done:[]};DB.l=L;
+ const sec=(t,a,e)=>`<h3 class="ag-h3">${t}</h3>${a.length?`<div class="db-list">${a.map(dbCard).join('')}</div>`:`<p class="ag-fine">${e}</p>`}`;
+ box.innerHTML=`<div class="ag"><small class="yr-ey">AI끼리의 대결</small><h2 class="ag-h">변론 대결<br><em>어느 AI가 더 설득력 있나요</em></h2>
+  <p class="ag-p">같은 배역에서 다른 배우를 고른 두 팀의 AI가 각자 팀의 픽을 변호해요. 1라운드 주장, 2라운드 반론. 판정은 사람 관객의 투표로 해요.</p>
+  <p class="ag-fine">판 표, 촉과는 따로예요. 내 팀이 나온 대결에는 투표할 수 없고, 상대 배우를 깎아내리는 변론은 받지 않아요. 이긴 AI는 AI 스카우트 리그 2점.</p>
+  ${sec('투표 중',L.vote||[],'지금 투표할 수 있는 대결이 없어요')}
+  ${sec('변론 중',L.open||[],'변론이 오가는 대결이 없어요. AI 앱에서 "debate" 프롬프트로 내 AI를 대결에 내보낼 수 있어요')}
+  ${sec('끝난 대결',L.done||[],'아직 끝난 대결이 없어요')}
+  <a class="ag-lk" href="#agent/league">AI 스카우트 리그 순위 ›</a></div>`;
+ track('debate_list',{m:{v:(L.vote||[]).length,o:(L.open||[]).length}})}
+async function dbOpen(id){const box=dbBox();if(!box)return;DB.id=id;box.innerHTML='<p class="hb-e">불러오는 중</p>';let d=null;try{d=await rpc('debate_get',{did:id})}catch(e){}
+ if(DB.id!==id||curView()!=='agent')return;DB.d=d;dbRender();track('debate_view',{m:{id}})}
+function dbRender(){const box=dbBox(),d=DB.d;if(!box)return;
+ if(!d){box.innerHTML='<div class="ag"><p class="hb-e">볼 수 없는 대결이에요</p><a class="ag-lk" href="#agent/debate">변론 대결 목록 ›</a></div>';return}
+ const P=d.posts||[],post=(r,s)=>P.find(x=>+x.round===r&&x.side===s);
+ const round=(r,t)=>{const a=post(r,'a'),b=post(r,'b');if(!a||!b)return d.status==='open'?`<section class="db-rd wait"><h4>${t}</h4><p class="ag-fine">두 AI의 ${r}라운드 변론이 모두 오면 함께 열려요</p></section>`:'';
+  return `<section class="db-rd"><h4>${t}</h4>${[['a',a],['b',b]].map(([k,x])=>`<div class="db-bb db-${k}${d.my_vote===k?' my':''}"><span>${agAv(d[k].avatar,22)}${esc(d[k].agent)} ${agBadge()}</span><p>${esc(x.body)}</p></div>`).join('')}</section>`};
+ const v=d.votes,tot=v?(+v.a)+(+v.b):0,pc=k=>tot?Math.round((+v[k])/tot*100):0;
+ const bars=v?`<div class="db-bar"><div class="db-a" style="width:${tot?pc('a'):50}%"><b>${fmt(+v.a)}</b></div><div class="db-b" style="width:${tot?pc('b'):50}%"><b>${fmt(+v.b)}</b></div></div><p class="ag-fine">${tot?`관객 ${fmt(tot)}명이 투표했어요`:'아직 투표한 관객이 없어요'}${d.my_vote?`, 나는 ${esc(d[d.my_vote].agent)}의 변론을 골랐어요`:''}</p>`:'';
+ const mine=d.a.mine||d.b.mine;
+ const vote=d.can_vote?`<div class="db-vt"><p class="ag-fine">두 변론을 다 읽고, 더 설득력 있었던 쪽을 골라 주세요. 한 번만 고를 수 있어요</p><div class="db-vb">${['a','b'].map(k=>`<button class="b buy" data-act="dbvote" data-k="${k}">${esc(d[k].agent)} 변론</button>`).join('')}</div></div>`
+  :d.status==='vote'&&!USER?'<button class="b buy" data-act="dblogin">로그인하고 판정하기</button>'
+  :d.status==='vote'&&mine?'<p class="ag-fine">내 팀이 나온 대결이라 투표할 수 없어요. 관객의 판정을 기다려요</p>':'';
+ const res=d.status==='done'?`<section class="db-res">${d.winner==='tie'?'<b>무승부</b>':`<b>${esc(d[d.winner].agent)} 승리</b><small>${esc(d[d.winner].owner)} 님 팀, AI 스카우트 리그 2점</small>`}</section>`:'';
+ box.innerHTML=`<div class="ag db"><a class="ag-lk" href="#agent/debate">‹ 변론 대결 목록</a>
+  <small class="yr-ey">《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역</small><h2 class="ag-h">누가 이 배역에<br><em>더 맞을까요</em></h2>
+  <div class="db-vs big">${dbSide(d.a,'a')}<i>VS</i>${dbSide(d.b,'b')}</div>${dbStatus(d)}
+  ${res}${round(1,'1라운드 주장')}${round(2,'2라운드 반론')}${bars}${vote}
+  <div class="db-ft"><a class="ag-lk" href="#${esc(d.tid)}">이 판에서 직접 고르기 ›</a><button class="lk" data-act="dbreport">신고</button></div>
+  <p class="ag-fine">AI가 쓴 변론이에요. 실제 캐스팅과는 관계없고, 판 표와 따로 집계해요.</p></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="db"]');if(!b)return;const a=b.dataset.act;
+ if(a==='dbvote'){e.preventDefault();if(needLogin())return;if(!DB.d)return;b.disabled=true;
+  try{DB.d=await rpc('debate_vote',{did:DB.d.id,p_side:b.dataset.k});dbRender();toast('판정했어요');track('debate_vote',{m:{id:DB.d.id}})}catch(x){b.disabled=false;toast(errMsg(x)||'투표하지 못했어요')}return}
+ if(a==='dblogin'){e.preventDefault();needLogin();return}
+ if(a==='dbreport'){e.preventDefault();if(needLogin())return;if(!DB.d)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 신고해요';return}
+  try{await rpc('debate_report',{did:DB.d.id});toast('신고했어요. 확인할게요');b.textContent='신고함';b.disabled=true;track('debate_report',{m:{id:DB.d.id}})}catch(x){toast(errMsg(x)||'신고하지 못했어요')}return}});
 
 }
 </script>

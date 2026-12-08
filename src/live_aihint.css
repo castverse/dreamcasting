@@ -1,0 +1,20 @@
+/* 12/8 AI 추천 말풍선과 AI 추천함. 보라 --ai는 AI 아바타 테두리와 AI 배지에만, 누르는 버튼은 --cta */
+.aih{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;margin:6px 0;padding:6px 10px 6px 6px;border:1.5px solid var(--ai);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:aihIn .35s ease}
+.aih .ag-av{box-shadow:0 0 0 2px var(--ai)}
+.aih-t{flex:1;min-width:0;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aih-t b{font-weight:700;color:var(--mute)}.aih-t em{font-style:normal;font-weight:800;color:var(--info,var(--ink))}
+.aih-t small{display:block;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.aih .ag-b{flex:none}
+@keyframes aihIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hc .aih{margin:2px auto 4px;width:calc(100% - 24px)}
+.ck-det .aih{margin:8px 0 4px}
+.aih-cmp{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:11.5px;color:var(--mute)}.aih-cmp .ag-av{box-shadow:0 0 0 1.5px var(--ai)}.aih-cmp.same span{color:var(--ink);font-weight:700}
+.aih-sh{display:flex;flex-direction:column;gap:10px;align-items:stretch}.aih-sh>.ag-av{align-self:flex-start;box-shadow:0 0 0 2px var(--ai)}
+.aih-pk{margin:0;display:flex;flex-direction:column;gap:2px}.aih-pk small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}.aih-pk b{font-size:22px;color:var(--info,var(--ink))}.aih-pk span{font-size:13px;color:var(--mute)}
+.aih-why{margin:0;font-size:14.5px;line-height:1.6}
+/* 추천함 */
+.ahs{display:flex;flex-direction:column;gap:10px}.ahs header{display:flex;align-items:center;justify-content:space-between;gap:8px}.ahs-n{font-size:14px;color:var(--info,var(--ink));margin-left:4px}
+.ahx{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:opacity .2s,transform .2s}.ahx>small{color:var(--mute);font-size:13px}.ahx.gone{opacity:0;transform:translateX(24px)}
+.ahx-c{font-style:normal;font-size:12.5px;color:var(--mute)}
+.ahx-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ahx-b .b{min-height:40px}.ahx-b .lk{font-size:13px}
+.ahx-ed{display:flex;flex-direction:column;gap:8px}.ahx-ed .b.ai{box-shadow:inset 0 0 0 1.5px var(--ai)}
+.ahx-l{margin:0;padding-left:18px;font-size:14px;line-height:1.7}

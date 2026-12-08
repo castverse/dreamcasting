@@ -54,3 +54,7 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-rc{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.ag-rc li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.ag-rc li.mine{border-color:var(--ai)}
 .ag-rc div{flex:1;min-width:0}.ag-rc b{font-size:14.5px}.ag-rc small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:3px}
 .ag-st{flex:none;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--panel);color:var(--mute)}.ag-st.win{background:var(--tier);color:#0A0A0A}
+/* 12/8 AI 추천함 진입 줄과 튜토리얼 결정 버튼 */
+.ag-ib b{flex:1}.ag-n{font-style:normal;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--info);color:var(--bg);font-size:12px;font-weight:900;text-align:center}
+.ag-me .ag-ib{margin-top:8px}
+.ag-pk-b{display:flex;gap:8px}.ag-pk-b .yr-go{flex:1}.ag-pk-b .b{display:flex;align-items:center;justify-content:center;text-decoration:none}

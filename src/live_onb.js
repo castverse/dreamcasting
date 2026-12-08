@@ -29,7 +29,8 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
   <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
-  <div class="oh-foot"><button class="b buy big" data-act="onb-next">캐스팅 시작하기</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div>`;
+  <div class="oh-foot"><button class="b buy big" data-act="onb-ai" id="ohMain">캐스팅 시작하기</button><p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p><div class="oh-alt"><button class="lk" data-act="onb-myai">내 AI(Claude, ChatGPT, Grok) 연결하기</button><button class="lk" data-act="onb-login">구글로 로그인</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div></div>`;
+ if(typeof budHeroLabel==='function')budHeroLabel();
  onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
 function onbHeroBar(){document.querySelectorAll('#onb .oh-bars i').forEach((e,k)=>{e.firstChild.style.width=k<OH.i?'100%':k>OH.i?'0%':Math.round(OH.t/50)+'%'})}
 function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;OH.i=i;OH.t=0;const x=OH_S[i];r.style.setProperty('--oa',x.a);
@@ -38,6 +39,8 @@ function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;O
  const sc=r.querySelector('.oh-scene');sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in');onbHeroBar()}
 function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<div class="onb-dots">${[0,1,2].map(i=>`<i class="${i===s?'on':''}"></i>`).join('')}</div>`;
  if(s===0){onbHero(ov);return}
+ if(s==='bud'&&typeof budPickHTML==='function'){ov.innerHTML=budPickHTML();return}
+ if(s==='prep'&&typeof budPrep==='function'){budPrep(ov);return}
  if(s===1){const fs=onbFaces();
   ov.innerHTML=`<div class="onb-in onb-taste">${dots}<h2>좋아하는 배우를 골라 주세요</h2>
    <div class="onb-faces">${fs.map(n=>{const on=ONB.actors.includes(n);return `<button class="fc${on?' on':''}" data-act="onb-actor" data-n="${esc(n)}" aria-pressed="${on}"><span style="background-image:url('${esc(IMG['p:'+n])}')"></span><b>${esc(n)}</b>${on?'<i>✓</i>':''}</button>`}).join('')||'<p class="sub">후보를 불러오는 중이에요</p>'}</div>
@@ -47,7 +50,10 @@ function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<di
  ov.innerHTML=`<div class="onb-in onb-go">${dots}<h2>첫 3표를 던져 보세요</h2>
   <ol class="onb-how"><li><b>고르고</b>옆으로 넘겨 한 번 탭</li><li><b>확정</b>한 번 더 탭</li><li><b>적중</b>1위를 맞히면 포인트</li></ol><button class="b buy big" data-act="onb-done">시작!</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-"]');if(!b)return;const a=b.dataset.act;
- if(a==='onb-next'){ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
+ if(a==='onb-next'){if(ONB.ai&&ONB.step===1){ONB.step='prep';renderOnb();return}ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
+ if(a==='onb-ai'){if(b.disabled)return;b.disabled=true;(async()=>{let ok=false;try{ok=typeof anonStart==='function'&&await anonStart()}catch(x){console.warn('anon start',x)}b.disabled=false;
+  if(ok){ONB.ai=true;ONB.step='bud'}else{ONB.ai=false;ONB.step=1}renderOnb();track('onb_start',{m:{ai:ok}})})();return}
+ if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{location.hash='agent'},50);return}
  if(a==='onb-skip'){closeOnb(false);return}
  if(a==='onb-hnext'){onbHeroSet((OH.i+1)%OH_S.length);return}
  if(a==='onb-hgo'){onbHeroSet(+b.dataset.i);return}

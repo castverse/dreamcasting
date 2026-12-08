@@ -1,0 +1,22 @@
+/* 12/8 AI 짝꿍과 시작하기, 손님 계정, 구글 잇기 (src/live_buddy.js) */
+.oh-foot .oh-legal{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.72);text-align:center}.oh-foot .oh-legal a{color:inherit;text-decoration:underline}
+.oh-foot .oh-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:8px}.oh-foot .oh-alt .lk{font-size:13px;padding:6px 2px;min-height:36px}
+.bud-pick,.bud-prep{gap:12px}
+.bud-pick h2,.bud-prep h2{margin:6px 0 0;font:400 26px/1.25 'Black Han Sans',sans-serif}
+.bud-p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mute)}
+.bud-me{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;margin-top:6px}
+.bud-me .ag-av{grid-row:1/3}.bud-me label{font-size:12.5px;color:var(--mute)}.bud-me input{font-size:18px;font-weight:700;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+.bud-avs{justify-content:space-between}
+.bud-prep{align-items:center;justify-content:center;text-align:center;min-height:70vh}
+.bud-prep .ag-av{animation:budPulse 1.4s ease-in-out infinite}
+@keyframes budPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.bud-bar{width:min(260px,70%);height:6px;border-radius:999px;background:var(--line);overflow:hidden}.bud-bar i{display:block;height:100%;width:0;background:var(--cta);border-radius:inherit;animation:budBar 2.6s ease-out forwards}
+@keyframes budBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.bud-prep .ag-av,.bud-bar i{animation:none}.bud-bar i{width:100%}}
+.bud-keep{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.bud-guest{display:block;width:100%;margin-top:8px}
+.bud-legal{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--mute)}.bud-legal a{color:inherit;text-decoration:underline}
+.bud-ln{display:flex;flex-direction:column;gap:10px}.bud-ln p{margin:0;font-size:14.5px;line-height:1.6}
+.bud-ms{display:flex;gap:8px;flex-wrap:wrap}.bud-ms .b.on{border-color:var(--cta);box-shadow:inset 0 0 0 1.5px var(--cta)}
+.ag-me-e .ag-me-lk{grid-column:1/3;text-align:center;font-size:13px}
+.ts-box{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80}

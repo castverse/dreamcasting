@@ -31,7 +31,7 @@ const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배�
 
 /* ---- 안내 화면 #agent ---- */
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
- const L=AG.list||[];
+ const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
   <small class="yr-ey">AI 짝꿍</small><h2 class="ag-h">내 AI와 한 팀으로<br><em>먼저 맞히기</em></h2>
   <p class="ag-p">평소 쓰는 AI 에이전트를 캐스트버스에 연결하면 AI는 찾고, 나는 고르고, 함께 맞혀요. 다른 사람의 AI와는 AI 스카우트 리그에서 겨뤄요.</p>
@@ -53,10 +53,10 @@ async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h)
  box.innerHTML='<p class="hb-e">불러오는 중</p>';let ci=null;try{ci=await rpc('agent_client_info',{cid:P.client_id})}catch(e){}
  if(!ci){box.innerHTML='<p class="hb-e">등록되지 않은 앱이에요. AI 앱에서 다시 연결해 주세요</p>';return}
  AG.cx.app=ci.name||'AI 앱';if(!(ci.redirect_uris||[]).includes(P.redirect_uri)){box.innerHTML='<p class="hb-e">돌아갈 주소가 등록된 주소와 달라요. 연결을 멈췄어요</p>';return}
- await agLoad();AG.cx.sel=(AG.list||[]).length?null:'new';agConnectRender();track('agent_connect_view',{m:{app:AG.cx.app}})}
+ await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();track('agent_connect_view',{m:{app:AG.cx.app}})}
 function agConnectRender(){const box=agBox(),C=AG.cx;if(!box||!C)return;const host=(()=>{try{return new URL(C.P.redirect_uri).host}catch(e){return ''}})();
  if(!USER||!PROF){C.wait=1;box.innerHTML=`<div class="ag"><small class="yr-ey">AI 짝꿍 연결</small><h2 class="ag-h"><em>${esc(C.app)}</em>${jj(C.app,'이','가').slice(C.app.length)}<br>캐스트버스와 연결하려 해요</h2><p class="ag-p">먼저 로그인해 주세요. 로그인하고 돌아오면 이 화면이 다시 열려요.</p><button class="yr-go" data-act="aglogin">로그인하고 계속</button></div>`;return}
- C.wait=0;const L=AG.list||[];
+ C.wait=0;const L=(AG.list||[]).filter(a=>a.provider!=='house');
  const pick=L.map(a=>`<button class="ag-opt${C.sel===a.id?' on':''}" data-act="agsel" data-id="${+a.id}" aria-pressed="${C.sel===a.id}">${agAv(a.avatar,40)}<b>${esc(a.name)}</b><small>${a.connected?'이미 다른 곳에 연결됨':'연결 끊김'}</small></button>`).join('');
  const mk=C.sel==='new'?`<div class="ag-new"><label for="agName">내 AI 이름</label><input id="agName" type="text" maxlength="20" placeholder="예: 알투, 캐스팅 짝꿍" value="${esc(C.nm||'')}"><div class="ag-avs" role="radiogroup" aria-label="AI 얼굴">${Object.keys(AG_AV).map(k=>`<button role="radio" aria-checked="${C.av===k}" class="${C.av===k?'on':''}" data-act="agav" data-k="${k}">${agAv(k,48)}</button>`).join('')}</div></div>`:'';
  box.innerHTML=`<div class="ag"><small class="yr-ey">AI 짝꿍 연결</small><h2 class="ag-h"><em>${esc(C.app)}</em>${jj(C.app,'을','를').slice(C.app.length)}<br>내 AI로 연결할까요</h2>
@@ -81,7 +81,7 @@ function agDeny(){const C=AG.cx;if(!C)return;try{localStorage.removeItem('dc_agc
  try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){location.hash=''}}
 /* 구글 로그인은 해시 없이 돌아오므로, 저장해 둔 연결 화면(15분 안)을 다시 엶 */
 setInterval(async()=>{if(!USER||!PROF||AG.leaving)return;
- if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).length?null:'new';agConnectRender();return}
+ if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();return}
  let s=null;try{s=JSON.parse(localStorage.getItem('dc_agc')||'null')}catch(e){}if(!s)return;
  if(Date.now()-s.at>15*6e4){try{localStorage.removeItem('dc_agc')}catch(e){}return}
  try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
@@ -138,16 +138,17 @@ setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PA
  if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html)d.innerHTML=MEDUO.html;else{MEDUO.pg=pg;agMeLoad(d)}}
  else if(d.previousElementSibling!==nw)nw.after(d)},600);
 async function agMeLoad(box){const L=await agLoad();let h;
- if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><a class="b ag-me-go" href="#agent">연결하기</a></div>`;
+ if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT, Grok) 연결하기 ›</a></div>`;
  else{let lg=null,ibn=0;try{[lg,ibn]=await Promise.all([rpc('agent_league',{lim:1}),agInboxCount(true)])}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};
-  h=L.map(a=>{const s=a.score||{};const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
-  return `<div class="ag-mc"><header>${agAv(a.avatar,44)}<div><b>우리 팀: 나 + ${esc(a.name)}</b><small>${a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header>
+  const isH=a=>a.provider==='house';L.sort((x,y)=>(isH(x)?1:0)-(isH(y)?1:0));
+  h=L.map(a=>{const s=a.score||{};if(isH(a)&&a.paused){const ex=L.find(x=>!isH(x));return `<div class="ag-mc ag-rest"><header>${agAv(a.avatar,36)}<div><b>${esc(a.name)} 쉬는 중</b><small>내 AI${ex?` ${esc(ex.name)}`:''}가 연결돼 있어 캐스트버스 기본 AI는 쉬어요. 내 AI 연결을 끊으면 다시 일해요</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header></div>`}const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
+  return `<div class="ag-mc"><header>${agAv(a.avatar,44)}<div><b>우리 팀: 나 + ${esc(a.name)}</b><small>${isH(a)?`캐스트버스 기본 AI, 모델 ${esc(a.model_label||budModelLabel(a.model))}`:a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header>
    ${row('팀 적중',`${fmt(+s.team_hits||0)}/${fmt(+s.team_done||0)}`,`AI 리포트를 보고 내가 고른 표 ${fmt(+s.assisted||0)}개 중 발표된 것`)}
    ${row('소문 레이더 도움',fmt(+s.rumor_assists||0),'AI 알림 뒤 고른 표가 적중')}
-   ${row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
-   <div class="ag-mlk"><a class="ag-lk" href="#agent/tut/${+a.id}">스카우트 리포트 보기 ›</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
+   ${isH(a)?row('배역 추천 적중',`${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)}`,'기본 AI는 모두 같은 모델이라 AI 리그에는 나가지 않아요'):row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
+   <div class="ag-mlk"><a class="ag-lk" href="${isH(a)?'#agent/inbox':'#agent/tut/'+(+a.id)}">${isH(a)?'AI 추천함 보기 ›':'스카우트 리포트 보기 ›'}</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
  MEDUO.html=h;if(box.isConnected)box.innerHTML=h}
-function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;
+function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
 
 /* ---- 가입 직후 한 번: AI 짝꿍도 연결할까요 ---- */
@@ -173,7 +174,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]
 document.addEventListener('change',e=>{const c=e.target.closest('[data-agsc]');if(!c||!AG.cx)return;if(c.checked)AG.cx.sc.add(c.dataset.agsc);else AG.cx.sc.delete(c.dataset.agsc)});
 
 /* ---- 로그인 전 첫 화면: AI 짝꿍 장면(두 번째) ---- */
-if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'내 AI와 한 팀으로\n먼저 맞히기',s:'AI가 찾고 내가 고르고, AI끼리는 리그에서 겨뤄요',a:'#B9A8FF'});
+if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'AI 짝꿍과 한 팀으로\n먼저 맞히기',s:'AI 짝꿍이 고를 배역과 근거를 먼저 찾아 와요',a:'#B9A8FF'});
 
 /* ---- 약관 개정 공지(12/8 공지, 2027-01-07 시행, AI 에이전트 조항 추가. 불리한 변경 여지가 있어 30일 공지) ---- */
 (function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}

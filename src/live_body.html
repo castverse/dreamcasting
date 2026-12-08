@@ -120,7 +120,7 @@ let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}')}catch(e){}
 
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 const errMsg=e=>(e&&(e.message||e.error_description))?String(e.message||e.error_description).replace(/^.*?ERROR:\s*/,''):'잠시 후 다시 시도해 주세요';
-function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
+function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF&&USER.is_anonymous){if(typeof anonEnsure==='function')anonEnsure();return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
 
 /* ---------- data ---------- */
@@ -393,8 +393,8 @@ addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slic
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('.fig'));
 
 /* 인증 콜백 안에서 다른 supabase 호출을 await 하면 내부 잠금이 풀리지 않아 로그아웃이 멈춤: 다음 틱으로 미룸 */
-sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed&&TOPICS.length)setTimeout(async()=>{await refresh();if(USER&&!PROF){$('#nickIn').value='';$('#nickModal').classList.add('on')}},0)});
-(async()=>{const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF)$('#nickModal').classList.add('on');
+sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed&&TOPICS.length)setTimeout(async()=>{await refresh();if(USER&&!PROF&&!USER.is_anonymous){$('#nickIn').value='';$('#nickModal').classList.add('on')}},0)});
+(async()=>{const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF&&!USER.is_anonymous)$('#nickModal').classList.add('on');
  setInterval(()=>{if(document.visibilityState==='visible'&&!busy){const f=document.activeElement;if(f&&(f.tagName==='INPUT'||f.tagName==='SELECT'||f.tagName==='TEXTAREA'))return;refresh()}},30000)})();
 }
 </script>

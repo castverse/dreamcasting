@@ -4547,6 +4547,7 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-pk-b{display:flex;gap:8px}.ag-pk-b .yr-go{flex:1}.ag-pk-b .b{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ag-dis dl{margin:8px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;line-height:1.5}.ag-dis dt{color:var(--mute);font-weight:700}.ag-dis dd{margin:0;color:var(--ink)}.ag-dis a{color:inherit;text-decoration:underline}
 .tn-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));z-index:60;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25)}.tn-bar a{color:inherit;text-decoration:underline}.tn-bar button{flex:none;border:0;background:none;color:var(--mute);font-size:16px;min-width:32px;min-height:32px;cursor:pointer}
+.ag-rest{opacity:.75}
 
 /* 12/8 AI 추천 말풍선과 AI 추천함. 보라 --ai는 AI 아바타 테두리와 AI 배지에만, 누르는 버튼은 --cta */
 .aih{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;margin:6px 0;padding:6px 10px 6px 6px;border:1.5px solid var(--ai);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:aihIn .35s ease}
@@ -4593,6 +4594,29 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .db-res{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--tier)}.db-res b{font-size:18px;color:var(--info,var(--ink))}.db-res small{font-size:12.5px;color:var(--mute)}
 .db-ft{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .db-rd.wait{opacity:.8}
+
+/* 12/8 AI 짝꿍과 시작하기, 손님 계정, 구글 잇기 (src/live_buddy.js) */
+.oh-foot .oh-legal{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.72);text-align:center}.oh-foot .oh-legal a{color:inherit;text-decoration:underline}
+.oh-foot .oh-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:8px}.oh-foot .oh-alt .lk{font-size:13px;padding:6px 2px;min-height:36px}
+.bud-pick,.bud-prep{gap:12px}
+.bud-pick h2,.bud-prep h2{margin:6px 0 0;font:400 26px/1.25 'Black Han Sans',sans-serif}
+.bud-p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mute)}
+.bud-me{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;margin-top:6px}
+.bud-me .ag-av{grid-row:1/3}.bud-me label{font-size:12.5px;color:var(--mute)}.bud-me input{font-size:18px;font-weight:700;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+.bud-avs{justify-content:space-between}
+.bud-prep{align-items:center;justify-content:center;text-align:center;min-height:70vh}
+.bud-prep .ag-av{animation:budPulse 1.4s ease-in-out infinite}
+@keyframes budPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.bud-bar{width:min(260px,70%);height:6px;border-radius:999px;background:var(--line);overflow:hidden}.bud-bar i{display:block;height:100%;width:0;background:var(--cta);border-radius:inherit;animation:budBar 2.6s ease-out forwards}
+@keyframes budBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.bud-prep .ag-av,.bud-bar i{animation:none}.bud-bar i{width:100%}}
+.bud-keep{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.bud-guest{display:block;width:100%;margin-top:8px}
+.bud-legal{display:block;margin-top:6px;font-size:11.5px;line-height:1.5;color:var(--mute)}.bud-legal a{color:inherit;text-decoration:underline}
+.bud-ln{display:flex;flex-direction:column;gap:10px}.bud-ln p{margin:0;font-size:14.5px;line-height:1.6}
+.bud-ms{display:flex;gap:8px;flex-wrap:wrap}.bud-ms .b.on{border-color:var(--cta);box-shadow:inset 0 0 0 1.5px var(--cta)}
+.ag-me-e .ag-me-lk{grid-column:1/3;text-align:center;font-size:13px}
+.ts-box{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80}
 
 </style>
 </head>
@@ -4719,7 +4743,7 @@ let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}')}catch(e){}
 
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 const errMsg=e=>(e&&(e.message||e.error_description))?String(e.message||e.error_description).replace(/^.*?ERROR:\s*/,''):'잠시 후 다시 시도해 주세요';
-function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
+function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF&&USER.is_anonymous){if(typeof anonEnsure==='function')anonEnsure();return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
 
 /* ---------- data ---------- */
@@ -4992,8 +5016,8 @@ addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slic
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('.fig'));
 
 /* 인증 콜백 안에서 다른 supabase 호출을 await 하면 내부 잠금이 풀리지 않아 로그아웃이 멈춤: 다음 틱으로 미룸 */
-sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed&&TOPICS.length)setTimeout(async()=>{await refresh();if(USER&&!PROF){$('#nickIn').value='';$('#nickModal').classList.add('on')}},0)});
-(async()=>{const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF)$('#nickModal').classList.add('on');
+sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed&&TOPICS.length)setTimeout(async()=>{await refresh();if(USER&&!PROF&&!USER.is_anonymous){$('#nickIn').value='';$('#nickModal').classList.add('on')}},0)});
+(async()=>{const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF&&!USER.is_anonymous)$('#nickModal').classList.add('on');
  setInterval(()=>{if(document.visibilityState==='visible'&&!busy){const f=document.activeElement;if(f&&(f.tagName==='INPUT'||f.tagName==='SELECT'||f.tagName==='TEXTAREA'))return;refresh()}},30000)})();
 /* 12/6 전수 검사(D1): 짧게 보여 주는 자리의 배역 이름. "도민준 (Do Min-joon)"은 도민준, "Touka Kirishima (키리시마 토카)"처럼 원래 이름이 한글이 아니면 한국어 읽기 */
 function chS(v){const s=String(v||'').trim(),m=/^(.*?)\s*\(([^()]*)\)$/.exec(s);if(!m)return s;const a=m[1].trim(),b=m[2].trim();return !/[가-힣]/.test(a)&&/[가-힣]/.test(b)?b:a}
@@ -6458,7 +6482,8 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
   <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
-  <div class="oh-foot"><button class="b buy big" data-act="onb-next">캐스팅 시작하기</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div>`;
+  <div class="oh-foot"><button class="b buy big" data-act="onb-ai" id="ohMain">캐스팅 시작하기</button><p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p><div class="oh-alt"><button class="lk" data-act="onb-myai">내 AI(Claude, ChatGPT, Grok) 연결하기</button><button class="lk" data-act="onb-login">구글로 로그인</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div></div>`;
+ if(typeof budHeroLabel==='function')budHeroLabel();
  onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
 function onbHeroBar(){document.querySelectorAll('#onb .oh-bars i').forEach((e,k)=>{e.firstChild.style.width=k<OH.i?'100%':k>OH.i?'0%':Math.round(OH.t/50)+'%'})}
 function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;OH.i=i;OH.t=0;const x=OH_S[i];r.style.setProperty('--oa',x.a);
@@ -6467,6 +6492,8 @@ function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;O
  const sc=r.querySelector('.oh-scene');sc.classList.remove('in');void sc.offsetWidth;sc.classList.add('in');onbHeroBar()}
 function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<div class="onb-dots">${[0,1,2].map(i=>`<i class="${i===s?'on':''}"></i>`).join('')}</div>`;
  if(s===0){onbHero(ov);return}
+ if(s==='bud'&&typeof budPickHTML==='function'){ov.innerHTML=budPickHTML();return}
+ if(s==='prep'&&typeof budPrep==='function'){budPrep(ov);return}
  if(s===1){const fs=onbFaces();
   ov.innerHTML=`<div class="onb-in onb-taste">${dots}<h2>좋아하는 배우를 골라 주세요</h2>
    <div class="onb-faces">${fs.map(n=>{const on=ONB.actors.includes(n);return `<button class="fc${on?' on':''}" data-act="onb-actor" data-n="${esc(n)}" aria-pressed="${on}"><span style="background-image:url('${esc(IMG['p:'+n])}')"></span><b>${esc(n)}</b>${on?'<i>✓</i>':''}</button>`}).join('')||'<p class="sub">후보를 불러오는 중이에요</p>'}</div>
@@ -6476,7 +6503,10 @@ function renderOnb(){const ov=$('#onb');if(!ov)return;const s=ONB.step,dots=`<di
  ov.innerHTML=`<div class="onb-in onb-go">${dots}<h2>첫 3표를 던져 보세요</h2>
   <ol class="onb-how"><li><b>고르고</b>옆으로 넘겨 한 번 탭</li><li><b>확정</b>한 번 더 탭</li><li><b>적중</b>1위를 맞히면 포인트</li></ol><button class="b buy big" data-act="onb-done">시작!</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-"]');if(!b)return;const a=b.dataset.act;
- if(a==='onb-next'){ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
+ if(a==='onb-next'){if(ONB.ai&&ONB.step===1){ONB.step='prep';renderOnb();return}ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
+ if(a==='onb-ai'){if(b.disabled)return;b.disabled=true;(async()=>{let ok=false;try{ok=typeof anonStart==='function'&&await anonStart()}catch(x){console.warn('anon start',x)}b.disabled=false;
+  if(ok){ONB.ai=true;ONB.step='bud'}else{ONB.ai=false;ONB.step=1}renderOnb();track('onb_start',{m:{ai:ok}})})();return}
+ if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{location.hash='agent'},50);return}
  if(a==='onb-skip'){closeOnb(false);return}
  if(a==='onb-hnext'){onbHeroSet((OH.i+1)%OH_S.length);return}
  if(a==='onb-hgo'){onbHeroSet(+b.dataset.i);return}
@@ -10249,7 +10279,7 @@ addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&USER.email?USER.email+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* 12/6 David 결정: 첫 로그인 뒤에는 닉네임과 필수 동의를 마쳐야 넘어감("나중에" 없음). 빠져나가는 길은 "로그아웃하고 다른 계정으로"뿐.
    로그인했는데 프로필이 없으면 어느 화면에서든 닉네임 창을 다시 띄움 */
-const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;const must0=!!(USER&&!PROF);/* 12/7: 프로필을 불러오는 중에 창이 떠서 닫히지 않던 문제. 두 번 연속(1.6초) 비어 있을 때만 띄우고, 프로필이 오면 우리가 띄운 창은 닫음 */
+const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;const must0=!!(USER&&!PROF&&!USER.is_anonymous);/* 12/8 익명 계정(AI 짝꿍과 시작)은 자동 닉네임이라 강제 창을 띄우지 않음 *//* 12/7: 프로필을 불러오는 중에 창이 떠서 닫히지 않던 문제. 두 번 연속(1.6초) 비어 있을 때만 띄우고, 프로필이 오면 우리가 띄운 창은 닫음 */
  NKW.n=must0?NKW.n+1:0;const must=NKW.n>=2;if(!must0&&m.classList.contains('must-on')){m.classList.remove('on','must-on','must')}
  m.classList.toggle('must',must);if(must&&!m.classList.contains('on')){m.classList.add('must-on');try{if(typeof fillConsent==='function')fillConsent()}catch(e){}m.classList.add('on');const i=document.getElementById('nickIn');if(i&&!i.value)i.focus()}
  if(must&&!m.querySelector('.nick-must')){const h=m.querySelector('#nickH');if(h)h.insertAdjacentHTML('afterend','<p class="nick-must">처음 오셨네요. 닉네임과 필수 동의를 마치면 투표, VS 한판, 촉을 모두 할 수 있어요</p>')}},800);
@@ -10559,7 +10589,7 @@ const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배�
 
 /* ---- 안내 화면 #agent ---- */
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
- const L=AG.list||[];
+ const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
   <small class="yr-ey">AI 짝꿍</small><h2 class="ag-h">내 AI와 한 팀으로<br><em>먼저 맞히기</em></h2>
   <p class="ag-p">평소 쓰는 AI 에이전트를 캐스트버스에 연결하면 AI는 찾고, 나는 고르고, 함께 맞혀요. 다른 사람의 AI와는 AI 스카우트 리그에서 겨뤄요.</p>
@@ -10581,10 +10611,10 @@ async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h)
  box.innerHTML='<p class="hb-e">불러오는 중</p>';let ci=null;try{ci=await rpc('agent_client_info',{cid:P.client_id})}catch(e){}
  if(!ci){box.innerHTML='<p class="hb-e">등록되지 않은 앱이에요. AI 앱에서 다시 연결해 주세요</p>';return}
  AG.cx.app=ci.name||'AI 앱';if(!(ci.redirect_uris||[]).includes(P.redirect_uri)){box.innerHTML='<p class="hb-e">돌아갈 주소가 등록된 주소와 달라요. 연결을 멈췄어요</p>';return}
- await agLoad();AG.cx.sel=(AG.list||[]).length?null:'new';agConnectRender();track('agent_connect_view',{m:{app:AG.cx.app}})}
+ await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();track('agent_connect_view',{m:{app:AG.cx.app}})}
 function agConnectRender(){const box=agBox(),C=AG.cx;if(!box||!C)return;const host=(()=>{try{return new URL(C.P.redirect_uri).host}catch(e){return ''}})();
  if(!USER||!PROF){C.wait=1;box.innerHTML=`<div class="ag"><small class="yr-ey">AI 짝꿍 연결</small><h2 class="ag-h"><em>${esc(C.app)}</em>${jj(C.app,'이','가').slice(C.app.length)}<br>캐스트버스와 연결하려 해요</h2><p class="ag-p">먼저 로그인해 주세요. 로그인하고 돌아오면 이 화면이 다시 열려요.</p><button class="yr-go" data-act="aglogin">로그인하고 계속</button></div>`;return}
- C.wait=0;const L=AG.list||[];
+ C.wait=0;const L=(AG.list||[]).filter(a=>a.provider!=='house');
  const pick=L.map(a=>`<button class="ag-opt${C.sel===a.id?' on':''}" data-act="agsel" data-id="${+a.id}" aria-pressed="${C.sel===a.id}">${agAv(a.avatar,40)}<b>${esc(a.name)}</b><small>${a.connected?'이미 다른 곳에 연결됨':'연결 끊김'}</small></button>`).join('');
  const mk=C.sel==='new'?`<div class="ag-new"><label for="agName">내 AI 이름</label><input id="agName" type="text" maxlength="20" placeholder="예: 알투, 캐스팅 짝꿍" value="${esc(C.nm||'')}"><div class="ag-avs" role="radiogroup" aria-label="AI 얼굴">${Object.keys(AG_AV).map(k=>`<button role="radio" aria-checked="${C.av===k}" class="${C.av===k?'on':''}" data-act="agav" data-k="${k}">${agAv(k,48)}</button>`).join('')}</div></div>`:'';
  box.innerHTML=`<div class="ag"><small class="yr-ey">AI 짝꿍 연결</small><h2 class="ag-h"><em>${esc(C.app)}</em>${jj(C.app,'을','를').slice(C.app.length)}<br>내 AI로 연결할까요</h2>
@@ -10609,7 +10639,7 @@ function agDeny(){const C=AG.cx;if(!C)return;try{localStorage.removeItem('dc_agc
  try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){location.hash=''}}
 /* 구글 로그인은 해시 없이 돌아오므로, 저장해 둔 연결 화면(15분 안)을 다시 엶 */
 setInterval(async()=>{if(!USER||!PROF||AG.leaving)return;
- if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).length?null:'new';agConnectRender();return}
+ if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();return}
  let s=null;try{s=JSON.parse(localStorage.getItem('dc_agc')||'null')}catch(e){}if(!s)return;
  if(Date.now()-s.at>15*6e4){try{localStorage.removeItem('dc_agc')}catch(e){}return}
  try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
@@ -10666,16 +10696,17 @@ setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PA
  if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html)d.innerHTML=MEDUO.html;else{MEDUO.pg=pg;agMeLoad(d)}}
  else if(d.previousElementSibling!==nw)nw.after(d)},600);
 async function agMeLoad(box){const L=await agLoad();let h;
- if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><a class="b ag-me-go" href="#agent">연결하기</a></div>`;
+ if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT, Grok) 연결하기 ›</a></div>`;
  else{let lg=null,ibn=0;try{[lg,ibn]=await Promise.all([rpc('agent_league',{lim:1}),agInboxCount(true)])}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};
-  h=L.map(a=>{const s=a.score||{};const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
-  return `<div class="ag-mc"><header>${agAv(a.avatar,44)}<div><b>우리 팀: 나 + ${esc(a.name)}</b><small>${a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header>
+  const isH=a=>a.provider==='house';L.sort((x,y)=>(isH(x)?1:0)-(isH(y)?1:0));
+  h=L.map(a=>{const s=a.score||{};if(isH(a)&&a.paused){const ex=L.find(x=>!isH(x));return `<div class="ag-mc ag-rest"><header>${agAv(a.avatar,36)}<div><b>${esc(a.name)} 쉬는 중</b><small>내 AI${ex?` ${esc(ex.name)}`:''}가 연결돼 있어 캐스트버스 기본 AI는 쉬어요. 내 AI 연결을 끊으면 다시 일해요</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header></div>`}const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;
+  return `<div class="ag-mc"><header>${agAv(a.avatar,44)}<div><b>우리 팀: 나 + ${esc(a.name)}</b><small>${isH(a)?`캐스트버스 기본 AI, 모델 ${esc(a.model_label||budModelLabel(a.model))}`:a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header>
    ${row('팀 적중',`${fmt(+s.team_hits||0)}/${fmt(+s.team_done||0)}`,`AI 리포트를 보고 내가 고른 표 ${fmt(+s.assisted||0)}개 중 발표된 것`)}
    ${row('소문 레이더 도움',fmt(+s.rumor_assists||0),'AI 알림 뒤 고른 표가 적중')}
-   ${row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
-   <div class="ag-mlk"><a class="ag-lk" href="#agent/tut/${+a.id}">스카우트 리포트 보기 ›</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
+   ${isH(a)?row('배역 추천 적중',`${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)}`,'기본 AI는 모두 같은 모델이라 AI 리그에는 나가지 않아요'):row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
+   <div class="ag-mlk"><a class="ag-lk" href="${isH(a)?'#agent/inbox':'#agent/tut/'+(+a.id)}">${isH(a)?'AI 추천함 보기 ›':'스카우트 리포트 보기 ›'}</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
  MEDUO.html=h;if(box.isConnected)box.innerHTML=h}
-function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;
+function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
 
 /* ---- 가입 직후 한 번: AI 짝꿍도 연결할까요 ---- */
@@ -10701,7 +10732,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]
 document.addEventListener('change',e=>{const c=e.target.closest('[data-agsc]');if(!c||!AG.cx)return;if(c.checked)AG.cx.sc.add(c.dataset.agsc);else AG.cx.sc.delete(c.dataset.agsc)});
 
 /* ---- 로그인 전 첫 화면: AI 짝꿍 장면(두 번째) ---- */
-if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'내 AI와 한 팀으로\n먼저 맞히기',s:'AI가 찾고 내가 고르고, AI끼리는 리그에서 겨뤄요',a:'#B9A8FF'});
+if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'AI 짝꿍과 한 팀으로\n먼저 맞히기',s:'AI 짝꿍이 고를 배역과 근거를 먼저 찾아 와요',a:'#B9A8FF'});
 
 /* ---- 약관 개정 공지(12/8 공지, 2027-01-07 시행, AI 에이전트 조항 추가. 불리한 변경 여지가 있어 30일 공지) ---- */
 (function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
@@ -10878,6 +10909,124 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='dblogin'){e.preventDefault();needLogin();return}
  if(a==='dbreport'){e.preventDefault();if(needLogin())return;if(!DB.d)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 신고해요';return}
   try{await rpc('debate_report',{did:DB.d.id});toast('신고했어요. 확인할게요');b.textContent='신고함';b.disabled=true;track('debate_report',{m:{id:DB.d.id}})}catch(x){toast(errMsg(x)||'신고하지 못했어요')}return}});
+
+/* ===== 12/8 David: 로그인보다 "AI 짝꿍과 시작하기"를 앞세움 (224 anon_open, anon_profile, anon_upgrade) =====
+   1) 익명 시작: sb.auth.signInAnonymously(이메일 없음) → anon_profile(자동 닉네임 "캐스팅 손님 1234", test_tag 'anon', 약관 동의 기록)
+      초대제(invite_only)가 켜져 있고 app_config anon_start가 꺼져 있으면 anon_open()이 false라 기존 흐름(로그인 없이 둘러보기)으로 돌아감
+   2) 짝꿍: 첫 화면에서 이름과 얼굴을 고르면 우리 서버의 기본 AI(Gemini)가 짝꿍이 됨(작업 1 RPC buddy_ensure, buddy_set, buddy_now. 없으면 조용히 넘어감)
+   3) 구글로 잇기: sb.auth.linkIdentity로 같은 계정에 구글을 붙여 기록 유지 → anon_upgrade로 익명 표시를 지우고 닉네임 한 번 정하기
+   익명 계정의 표는 공개 득표 집계에 들어가고, 데이터 상품과 AI 리그에서는 is_test_user(test_tag)로 빠짐 */
+const BUD={open:null,name:null,av:'r1',linkErr:null};
+/* 12/8 David: 손님 계정 대량 생성을 막는 Cloudflare Turnstile. TS_KEY는 공개 사이트 키(비밀 키는 Supabase 대시보드 Attack Protection에만).
+   키가 비어 있으면 캡차 없이 진행(Supabase에서 캡차를 켜기 전까지만 동작). 화면에는 Cloudflare가 필요할 때만 확인 칸을 띄움 */
+const TS_KEY='';
+function tsLoad(){if(window.turnstile)return Promise.resolve();if(tsLoad.p)return tsLoad.p;
+ tsLoad.p=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=()=>ok();s.onerror=()=>{tsLoad.p=null;no(new Error('turnstile load'))};document.head.appendChild(s)});return tsLoad.p}
+async function tsToken(){if(!TS_KEY)return null;await tsLoad();
+ return new Promise((ok,no)=>{let box=document.getElementById('tsBox');if(!box){box=document.createElement('div');box.id='tsBox';box.className='ts-box';document.body.appendChild(box)}box.innerHTML='';box.hidden=false;
+  const done=(fn,v)=>{clearTimeout(tm);try{window.turnstile.remove(wid)}catch(e){}box.hidden=true;fn(v)};
+  const tm=setTimeout(()=>done(no,new Error('captcha timeout')),45000);
+  const wid=window.turnstile.render(box,{sitekey:TS_KEY,appearance:'interaction-only',language:'ko',callback:t=>done(ok,t),'error-callback':()=>done(no,new Error('captcha error'))})})}
+const BUD_NAMES=['캐스티','픽키','레이더','스카우트','버디','큐','토토'];
+/* 구글 잇기가 실패해 돌아온 경우(이미 가입된 구글 계정 등): 주소의 오류 표시를 먼저 읽고 지움 */
+(function(){const raw=(location.hash||'')+'&'+(location.search||'');if(!/error_code=|error_description=/.test(raw))return;
+ const p=new URLSearchParams(raw.replace(/^[#?]/,'').replace(/[?#]/g,'&'));BUD.linkErr={code:p.get('error_code')||'',desc:p.get('error_description')||''};
+ try{history.replaceState(null,'',location.pathname)}catch(e){}})();
+async function anonOpen(){if(BUD.open!==null)return BUD.open;try{BUD.open=!!(await rpc('anon_open',{}))}catch(e){BUD.open=false}return BUD.open}
+/* 첫 화면 주 버튼: 익명 시작이 열려 있을 때만 "AI 짝꿍과 시작하기" */
+async function budHeroLabel(){const ok=await anonOpen();const b=document.getElementById('ohMain');if(!b)return;if(ok&&!USER){b.textContent='AI 짝꿍과 시작하기';const l=document.querySelector('#onb .oh-legal');if(l)l.hidden=false}}
+async function anonStart(){if(USER&&PROF)return true;if(USER&&USER.is_anonymous){return anonEnsure()}if(USER)return false;
+ if(!(await anonOpen()))return false;
+ let r;try{const tk=await tsToken();r=await sb.auth.signInAnonymously(tk?{options:{captchaToken:tk}}:undefined)}catch(e){console.warn('익명 로그인 실패',e);return false}
+ if(r.error||!r.data||!r.data.user){console.warn('익명 로그인 실패(Supabase 설정의 Allow anonymous sign-ins 확인)',r.error);BUD.open=false;return false}
+ USER=r.data.user;return anonEnsure()}
+async function anonEnsure(){if(!USER||!USER.is_anonymous)return false;if(PROF)return true;
+ try{await rpc('anon_profile',{p_ver:TERMS_VER})}catch(e){console.warn('익명 프로필 실패',e);
+  if(String(e&&e.message||'').includes('anon_closed')){BUD.open=false;try{await sb.auth.signOut({scope:'local'})}catch(x){}USER=null}return false}
+ try{await refresh()}catch(e){}track('anon_start');return !!PROF}
+
+/* ---- 첫 화면 2단계: 짝꿍 이름과 얼굴 ---- */
+function budPickHTML(){if(!BUD.name)BUD.name=BUD_NAMES[Math.floor(Math.random()*BUD_NAMES.length)];
+ return `<div class="onb-in bud-pick"><div class="onb-dots"><i class="on"></i><i></i><i></i></div>
+  <small class="yr-ey">AI 짝꿍</small><h2>나와 한 팀이 될<br>AI 짝꿍을 정해 주세요</h2>
+  <p class="bud-p">짝꿍이 출연 검토 소식과 배역마다 근거를 먼저 찾아 와요. 고르는 건 언제나 내가 해요.</p>
+  <div class="bud-me">${agAv(BUD.av,72)}<label for="budName">짝꿍 이름</label><input id="budName" type="text" maxlength="20" value="${esc(BUD.name)}"></div>
+  <div class="ag-avs bud-avs" role="radiogroup" aria-label="짝꿍 얼굴">${Object.keys(AG_AV).map(k=>`<button role="radio" aria-checked="${BUD.av===k}" class="${BUD.av===k?'on':''}" data-act="budav" data-k="${k}">${agAv(k,48)}</button>`).join('')}</div>
+  <p class="ag-fine">기본 짝꿍은 캐스트버스가 제공하는 AI(Gemini)예요. 나중에 내 AI(Claude, ChatGPT, Grok)를 연결할 수도 있어요.</p>
+  <div class="onb-foot"><button class="b buy big" data-act="budgo">이 짝꿍으로 시작</button></div></div>`}
+/* ---- 마지막: 짝꿍이 오늘 고를 배역을 준비 ---- */
+async function budPrep(ov){const nm=BUD.name||'짝꿍';
+ ov.innerHTML=`<div class="onb-in bud-prep">${agAv(BUD.av,88)}<h2>${esc(jj(nm,'이','가'))} 오늘 고를 배역을<br>찾고 있어요</h2><div class="bud-bar"><i></i></div><p class="bud-p">취향에 맞는 판과 출연 검토 소식을 살피는 중</p></div>`;
+ /* 검토 반영: 고른 배우와 판 종류를 먼저 저장해야 짝꿍의 첫 추천이 취향을 씀 */
+ const cur=onbGet()||{};onbSet({...cur,actors:ONB.actors.length?ONB.actors:cur.actors||[],pids:ONB.actors.length?ONB.actors.map(onbPid).filter(Boolean):cur.pids||[],followed:ONB.actors.length?false:cur.followed,cats:ONB.cats.length?ONB.cats:cur.cats||[]});
+ const t0=Date.now();const job=(async()=>{try{if(typeof onbAfterLogin==='function')await onbAfterLogin()}catch(e){}try{await onbFollow()}catch(e){}try{await rpc('buddy_ensure',{p_name:nm,p_avatar:BUD.av})}catch(e){}try{await rpc('buddy_now',{})}catch(e){}try{localStorage.setItem('dc_bud_day',budDay())}catch(e){}})();
+ await Promise.race([job,new Promise(r=>setTimeout(r,6000))]);const w=2600-(Date.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));
+ if(typeof AH!=='undefined'){AH.r={};AH.at={}}
+ closeOnb(true);toast(`${jj(nm,'과','와')} 한 팀이 됐어요. 카드 위 말풍선이 짝꿍의 추천이에요`);track('bud_start',{m:{av:BUD.av}})}
+const budDay=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+
+/* ---- 하루 한 번: 짝꿍이 새 추천을 준비(로그인 또는 익명) ---- */
+setTimeout(function budDaily(){if(!USER||!PROF)return;let d=null;try{d=localStorage.getItem('dc_bud_day')}catch(e){}if(d===budDay())return;
+ try{localStorage.setItem('dc_bud_day',budDay())}catch(e){}rpc('buddy_now',{}).then(()=>{if(typeof AH!=='undefined'){AH.r={};AH.at={}}}).catch(()=>{})},5000);
+
+/* ---- 구글로 잇기 ---- */
+async function budLinkGoogle(){if(!USER||!USER.is_anonymous)return;
+ try{const {error}=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error){console.warn('구글 잇기 실패',error);toast(/manual linking|disabled/i.test(error.message||'')?'지금은 구글 잇기를 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요':errMsg(error))}}catch(e){toast(errMsg(e))}
+ track('anon_link_try')}
+function budLinkSheet(){dSheet('기록 지키기',`<div class="bud-ln"><p>지금은 이메일 없는 손님 계정이에요. 이 기기에서 로그아웃하거나 앱 데이터를 지우면 기록을 다시 찾을 수 없어요.</p>
+ <p>구글을 이으면 지금까지의 표, 포인트, 촉, AI 짝꿍 기록이 그대로 남아요.</p><button class="yr-go" data-act="budlink">구글로 이어서 기록 지키기</button><button class="lk" data-act="dshx">나중에</button></div>`)}
+/* 돌아온 뒤: 이어졌으면 익명 표시를 지우고 닉네임을 한 번 정함. 이미 가입된 구글 계정이면 선택지 */
+setTimeout(async function budAfterLink(){
+ if(BUD.linkErr){const e=BUD.linkErr;BUD.linkErr=null;if(/identity_already_exists|already linked|already exists/i.test(e.code+' '+e.desc)){
+   dSheet('이미 가입된 구글 계정이에요',`<div class="bud-ln"><p>그 구글 계정으로 로그인하면 지금 손님 계정의 기록은 합칠 수 없어요.</p><button class="b" data-act="dshx">지금 손님 계정 그대로 쓰기</button><button class="lk" data-act="budswitch">구글 계정으로 바꾸기</button></div>`)}
+  else if(e.code||e.desc)toast('구글 잇기를 마치지 못했어요');return}
+ if(!USER||USER.is_anonymous||!PROF||PROF.test_tag!=='anon')return;
+ let ok=false;try{ok=await rpc('anon_upgrade',{})}catch(x){}if(!ok)return;try{await refresh()}catch(x){}
+ const m=$('#nickModal'),i=$('#nickIn'),h=$('#nickH');if(m&&i){i.value='';if(h)h.textContent='이제 쓸 닉네임을 정해 주세요';try{fillConsent()}catch(x){}m.classList.add('on');i.focus()}track('anon_linked')},2500);
+
+/* 나 탭 명함: 익명일 때 "구글로 이어서 기록 지키기" */
+setInterval(()=>{if(!USER||!USER.is_anonymous)return;const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me');if(!card||card.querySelector('.bud-keep'))return;
+ card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">손님 계정이에요. 구글로 이어서 기록 지키기 ›</button>')},900);
+/* 톱니 설정 시트에도 같은 버튼 */
+new MutationObserver(()=>{if(!USER||!USER.is_anonymous)return;const s=document.querySelector('#dSheet .me-set');if(!s||s.querySelector('[data-act="budlink"]'))return;
+ s.insertAdjacentHTML('afterbegin','<button class="b buy" data-act="budlink">구글로 이어서 기록 지키기</button>')}).observe(document.body,{childList:true,subtree:true});
+/* 로그인 창: 손님으로 바로 시작하는 길 */
+new MutationObserver(()=>{const m=document.getElementById('loginModal');if(!m||!m.classList.contains('on')||m.querySelector('.bud-guest')||USER)return;
+ anonOpen().then(ok=>{if(!ok||m.querySelector('.bud-guest'))return;const g=m.querySelector('[data-act="google"]');if(!g)return;
+  g.insertAdjacentHTML('afterend','<button class="b bud-guest" data-act="budguest">로그인 없이 AI 짝꿍과 시작</button><small class="bud-legal">시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</small>')})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+/* 손님 계정 로그아웃은 기록을 잃으므로 한 번 확인 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="logout"]');if(!b||!USER||!USER.is_anonymous||b.dataset.budok==='1')return;
+ e.preventDefault();e.stopImmediatePropagation();try{dSheetClose()}catch(x){}
+ setTimeout(()=>dSheet('손님 계정 로그아웃',`<div class="bud-ln"><p>로그아웃하면 이 손님 계정의 표, 포인트, AI 짝꿍 기록을 다시 찾을 수 없어요.</p><button class="yr-go" data-act="budlink">구글로 이어서 기록 지키기</button><button class="lk" data-act="logout" data-budok="1">그래도 로그아웃</button></div>`),280)},true);
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="bud"]');if(!b)return;const a=b.dataset.act;
+ if(a==='budav'){e.preventDefault();const nm=$('#budName');if(nm)BUD.name=nm.value.trim()||BUD.name;BUD.av=b.dataset.k;renderOnb();return}
+ if(a==='budgo'){e.preventDefault();const nm=$('#budName');BUD.name=((nm&&nm.value)||'').trim().slice(0,20)||BUD.name||'캐스티';ONB.step=1;renderOnb();return}
+ if(a==='budlink'){e.preventDefault();try{dSheetClose()}catch(x){}budLinkGoogle();return}
+ if(a==='budlinksheet'){e.preventDefault();budLinkSheet();return}
+ if(a==='budswitch'){e.preventDefault();try{dSheetClose()}catch(x){}try{await sb.auth.signOut({scope:'local'})}catch(x){}
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(errMsg(error));return}
+ if(a==='budguest'){e.preventDefault();b.disabled=true;const ok=await anonStart();b.disabled=false;const m=$('#loginModal');if(m)m.classList.remove('on');
+  if(ok){try{await rpc('buddy_ensure',{p_name:BUD_NAMES[0],p_avatar:'r1'})}catch(x){}try{await rpc('buddy_now',{})}catch(x){}toast('손님 계정으로 시작했어요. AI 짝꿍 캐스티가 추천을 준비해요')}
+  else toast('지금은 손님 시작을 쓸 수 없어요. 구글로 로그인해 주세요');return}
+ if(a==='budmake'){e.preventDefault();if(needLogin())return;b.disabled=true;try{await rpc('buddy_ensure',{p_name:BUD_NAMES[0],p_avatar:'r1'});await rpc('buddy_now',{}).catch(()=>{});toast('AI 짝꿍이 생겼어요');if(typeof MEDUO!=='undefined')MEDUO.html=null;const d=$('#meDuo');if(d&&typeof agMeLoad==='function')agMeLoad(d)}catch(x){toast('지금은 짝꿍을 만들 수 없어요');b.disabled=false}return}});
+
+/* ---- 나 탭: 우리 쪽 AI 짝꿍 설정(이름, 얼굴, 모델). 모델은 서버 buddy_models에서 켜진 것만 보임 ---- */
+const BUD_ML={gemini:'Gemini',claude:'Claude'};
+const budModelLabel=m=>BUD_ML[m]||m||'Gemini';
+async function budSet(a){let d=null;try{d=await rpc('buddy_ensure',{})}catch(e){}
+ const models=(d&&d.models)||[{id:'gemini',label:'Gemini'}];models.forEach(x=>{BUD_ML[x.id]=x.label});const cur=(d&&d.model)||a.model||'gemini';
+ dSheet(`${a.name} 설정`,`<div class="me-set ag-set bud-set" data-id="${+a.id}"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}">
+  <div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div>
+  ${models.length>1?`<label>짝꿍이 쓰는 AI 모델</label><div class="bud-ms" role="radiogroup">${models.map(x=>`<button role="radio" aria-checked="${x.id===cur}" class="b${x.id===cur?' on':''}" data-act="budm" data-m="${esc(x.id)}">${esc(x.label)}</button>`).join('')}</div>`:`<small>짝꿍이 쓰는 AI 모델: ${esc(models[0].label)}</small>`}
+  <button class="b buy" data-act="budsave">저장</button><small>캐스트버스가 제공하는 기본 AI예요. 판 표는 대신 던지지 않고, 추천만 남겨요</small></div>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="budm"],[data-act="budsave"]');if(!b)return;e.preventDefault();
+ if(b.dataset.act==='budm'){b.parentNode.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});return}
+ const box=b.closest('.bud-set');if(!box)return;const av=box.querySelector('.ag-avs .on'),m=box.querySelector('.bud-ms .on');
+ try{await rpc('buddy_set',{p_name:(box.querySelector('#agRen')||{}).value||'',p_avatar:av?av.dataset.k:null,p_model:m?m.dataset.m:null});toast('짝꿍 설정을 바꿨어요');dSheetClose();
+  if(typeof MEDUO!=='undefined')MEDUO.html=null;const d=$('#meDuo');if(d&&typeof agMeLoad==='function')agMeLoad(d);track('bud_set',{m:{model:m?m.dataset.m:null}})}catch(x){toast(errMsg(x))}});
 
 }
 </script>

@@ -4545,6 +4545,8 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-ib b{flex:1}.ag-n{font-style:normal;min-width:24px;padding:2px 8px;border-radius:999px;background:var(--info);color:var(--bg);font-size:12px;font-weight:900;text-align:center}
 .ag-me .ag-ib{margin-top:8px}
 .ag-pk-b{display:flex;gap:8px}.ag-pk-b .yr-go{flex:1}.ag-pk-b .b{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ag-dis dl{margin:8px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;line-height:1.5}.ag-dis dt{color:var(--mute);font-weight:700}.ag-dis dd{margin:0;color:var(--ink)}.ag-dis a{color:inherit;text-decoration:underline}
+.tn-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));z-index:60;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25)}.tn-bar a{color:inherit;text-decoration:underline}.tn-bar button{flex:none;border:0;background:none;color:var(--mute);font-size:16px;min-width:32px;min-height:32px;cursor:pointer}
 
 /* 12/8 AI 추천 말풍선과 AI 추천함. 보라 --ai는 AI 아바타 테두리와 AI 배지에만, 누르는 버튼은 --cta */
 .aih{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;margin:6px 0;padding:6px 10px 6px 6px;border:1.5px solid var(--ai);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:aihIn .35s ease}
@@ -10589,8 +10591,9 @@ function agConnectRender(){const box=agBox(),C=AG.cx;if(!box||!C)return;const ho
   <p class="ag-p">허락하면 ${esc(host)}(으)로 돌아가요. AI가 한 일은 모두 ${esc(PROF.nickname)} 님 팀 이름으로 ${agBadge()} 표시와 함께 기록돼요.</p>
   <h3 class="ag-h3">어떤 AI로 연결할까요</h3><div class="ag-opts">${pick}<button class="ag-opt${C.sel==='new'?' on':''}" data-act="agsel" data-id="new" aria-pressed="${C.sel==='new'}"><span class="ag-av ag-plus" aria-hidden="true">+</span><b>새 AI 만들기</b><small>이름과 얼굴을 직접 정해요</small></button></div>${mk}
   <h3 class="ag-h3">허락할 일</h3><div class="ag-scs">${Object.entries(AG_SC).map(([k,[t,s]])=>`<label class="ag-sc"><input type="checkbox" data-agsc="${k}" ${C.sc.has(k)?'checked':''} ${k==='read:public'?'disabled':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</div>
+  <section class="yr-card ag-dis"><small>넘어가는 정보 동의</small><dl><dt>받는 곳</dt><dd>${esc(C.app)} 제공 회사</dd><dt>목적</dt><dd>내가 요청한 AI 기능</dd><dt>항목</dt><dd>허락한 권한만. "내가 고른 기록 읽기"를 허락하면 내가 고른 판과 표, 최애 배우, 촉 기록, 팀 성적</dd><dt>보유</dt><dd>받는 회사의 방침을 따라요. 연결을 끊으면 더 보내지 않아요. 캐스트버스는 AI 이용 기록을 1년 보관해요</dd></dl><p class="ag-fine">동의하지 않아도 캐스트버스의 다른 기능은 그대로 쓸 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>, <a href="terms.html" target="_blank" rel="noopener">이용약관 제8조의2</a></p></section>
   <p class="ag-fine">AI는 판 표를 대신 던지거나 포인트를 걸 수 없어요. 나 탭에서 언제든 연결을 끊을 수 있어요.</p>
-  <div class="ag-foot"><button class="yr-go" data-act="agallow"${C.sel?'':' disabled'}>허락하고 연결</button><button class="lk" data-act="agdeny">거절</button></div></div>`}
+  <div class="ag-foot"><button class="yr-go" data-act="agallow"${C.sel?'':' disabled'}>동의하고 연결</button><button class="lk" data-act="agdeny">거절</button></div></div>`}
 async function agAllow(){const C=AG.cx;if(!C||C.busy)return;const P=C.P;
  if((P.code_challenge_method||'S256')!=='S256'){toast('이 앱은 지원하지 않는 방식으로 연결하려 해요');return}
  C.busy=true;try{let aid=C.sel;
@@ -10699,6 +10702,12 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-agsc]');i
 
 /* ---- 로그인 전 첫 화면: AI 짝꿍 장면(두 번째) ---- */
 if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'내 AI와 한 팀으로\n먼저 맞히기',s:'AI가 찾고 내가 고르고, AI끼리는 리그에서 겨뤄요',a:'#B9A8FF'});
+
+/* ---- 약관 개정 공지(12/8 공지, 2027-01-07 시행, AI 에이전트 조항 추가. 불리한 변경 여지가 있어 30일 공지) ---- */
+(function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
+ const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
+  b.innerHTML='<span>2027년 1월 7일부터 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 바뀌어요. AI 에이전트 연결과 AI끼리의 대결 조항이 더해져요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
+ setTimeout(show,4000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
 
 /* ===== 12/8 David: AI 추천을 콘텐츠 안에서 아바타 말풍선으로(인라인) + AI 추천함(#agent/inbox)에서 한 번에 승인, 수정, 거절 (219) =====
    협업 포지셔닝: AI는 찾고 추천하고 최종 선택은 사람. 추천은 내가 고르기 전에도 작게 보이고, 누르면 시트에서 전체 이유와

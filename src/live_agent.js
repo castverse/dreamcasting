@@ -63,8 +63,9 @@ function agConnectRender(){const box=agBox(),C=AG.cx;if(!box||!C)return;const ho
   <p class="ag-p">허락하면 ${esc(host)}(으)로 돌아가요. AI가 한 일은 모두 ${esc(PROF.nickname)} 님 팀 이름으로 ${agBadge()} 표시와 함께 기록돼요.</p>
   <h3 class="ag-h3">어떤 AI로 연결할까요</h3><div class="ag-opts">${pick}<button class="ag-opt${C.sel==='new'?' on':''}" data-act="agsel" data-id="new" aria-pressed="${C.sel==='new'}"><span class="ag-av ag-plus" aria-hidden="true">+</span><b>새 AI 만들기</b><small>이름과 얼굴을 직접 정해요</small></button></div>${mk}
   <h3 class="ag-h3">허락할 일</h3><div class="ag-scs">${Object.entries(AG_SC).map(([k,[t,s]])=>`<label class="ag-sc"><input type="checkbox" data-agsc="${k}" ${C.sc.has(k)?'checked':''} ${k==='read:public'?'disabled':''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}</div>
+  <section class="yr-card ag-dis"><small>넘어가는 정보 동의</small><dl><dt>받는 곳</dt><dd>${esc(C.app)} 제공 회사</dd><dt>목적</dt><dd>내가 요청한 AI 기능</dd><dt>항목</dt><dd>허락한 권한만. "내가 고른 기록 읽기"를 허락하면 내가 고른 판과 표, 최애 배우, 촉 기록, 팀 성적</dd><dt>보유</dt><dd>받는 회사의 방침을 따라요. 연결을 끊으면 더 보내지 않아요. 캐스트버스는 AI 이용 기록을 1년 보관해요</dd></dl><p class="ag-fine">동의하지 않아도 캐스트버스의 다른 기능은 그대로 쓸 수 있어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>, <a href="terms.html" target="_blank" rel="noopener">이용약관 제8조의2</a></p></section>
   <p class="ag-fine">AI는 판 표를 대신 던지거나 포인트를 걸 수 없어요. 나 탭에서 언제든 연결을 끊을 수 있어요.</p>
-  <div class="ag-foot"><button class="yr-go" data-act="agallow"${C.sel?'':' disabled'}>허락하고 연결</button><button class="lk" data-act="agdeny">거절</button></div></div>`}
+  <div class="ag-foot"><button class="yr-go" data-act="agallow"${C.sel?'':' disabled'}>동의하고 연결</button><button class="lk" data-act="agdeny">거절</button></div></div>`}
 async function agAllow(){const C=AG.cx;if(!C||C.busy)return;const P=C.P;
  if((P.code_challenge_method||'S256')!=='S256'){toast('이 앱은 지원하지 않는 방식으로 연결하려 해요');return}
  C.busy=true;try{let aid=C.sel;
@@ -173,3 +174,9 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-agsc]');i
 
 /* ---- 로그인 전 첫 화면: AI 짝꿍 장면(두 번째) ---- */
 if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,0,{m:'AI 짝꿍',k:'WITH YOUR AI',big:'AI',h:'내 AI와 한 팀으로\n먼저 맞히기',s:'AI가 찾고 내가 고르고, AI끼리는 리그에서 겨뤄요',a:'#B9A8FF'});
+
+/* ---- 약관 개정 공지(12/8 공지, 2027-01-07 시행, AI 에이전트 조항 추가. 불리한 변경 여지가 있어 30일 공지) ---- */
+(function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
+ const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
+  b.innerHTML='<span>2027년 1월 7일부터 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 바뀌어요. AI 에이전트 연결과 AI끼리의 대결 조항이 더해져요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
+ setTimeout(show,4000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();

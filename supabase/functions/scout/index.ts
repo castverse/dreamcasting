@@ -1,0 +1,150 @@
+// 12/8 David: "기존 DB가 아니라 뉴스나 커뮤니티 동향을 지속적으로 모니터링". 판이 없는 작품도 실사화 신호를 먼저 잡음
+// 1) 넓은 검색어로 뉴스를 모음(출연 검토, 물망, 낙점, 드라마화 확정, 판권, 실사화). 빙 뉴스 RSS, 실패하면 구글 뉴스 RSS. NAVER_CLIENT_ID/SECRET 비밀값이 있으면 네이버 뉴스 검색도
+// 2) 커뮤니티: 네이버 검색 키가 있으면 카페와 블로그에서 "드라마화 됐으면", "가상캐스팅" 같은 글을 모아 원작 인기 신호로, 감시 중인 작품의 언급 수도 셈
+// 3) AI가 기사마다 작품, 원작 매체, 원작 제목, 단계(popular 인기, rights 판권, planning 기획과 제작 확정, rumor 출연 검토, confirmed 출연 확정, declined 고사), 배우, 배역을 뽑음(지어내지 않음)
+// 4) scout_add(211)가 ip_watch(감시 목록)에 작품별로 쌓고, 배우가 있는 줄은 cast_signal로 넣어 판 배역과 이음(검토 보도는 rumor_at, 확정 보도는 투표 마감 208)
+// 출연 기사는 news_item(kind cast)에도 넣어 지금 소식과 관리자 화면에서 원문을 볼 수 있게 함. 사생활 기사는 모으지 않음
+// POST {} 실행(예약 작업 dc-scout, 하루 4번). POST { dry: true } 저장 없이 결과만. POST { days: 30 } 처음 한 번 지난 30일 기사까지(구글 뉴스)
+const __FN = "scout", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com/.test(url) ? "naver" : null; if (s === "naver") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+
+const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
+const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
+const NID = (Deno.env.get("NAVER_CLIENT_ID") || "").trim(), NSEC = (Deno.env.get("NAVER_CLIENT_SECRET") || "").trim();
+const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
+const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
+const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const dec = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).trim();
+const strip = (s: string) => dec(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const PRIVATE = /열애|결별|이혼|임신|출산|교제|데이트|연인|결혼|약혼|남편|아내|웨딩|파경|불륜/;
+const UA = { "User-Agent": "Mozilla/5.0 (compatible; castverse)", "Accept-Language": "ko-KR,ko" };
+
+// 출연 단계 신호와 판권, 제작 단계 신호. 특정 작품이나 배우에 묶이지 않은 넓은 검색어
+const NEWS_Q = ["출연 검토 드라마", "출연 제안 긍정 검토", "출연 물망 드라마", "주인공 낙점", "캐스팅 논의 중 드라마", "출연 확정 새 드라마",
+  "드라마화 확정", "웹소설 원작 드라마 제작", "웹툰 원작 드라마 제작 확정", "영상화 판권 계약", "실사화 확정", "원작 드라마 편성 확정", "원작 영화 제작 확정"];
+// 커뮤니티(네이버 카페, 블로그): 원작 인기와 "드라마로 보고 싶다" 신호
+const COMM_Q = ["드라마화 됐으면 웹소설", "드라마화 해줬으면 웹툰", "실사화 됐으면", "가상캐스팅 웹소설", "가상캐스팅 웹툰"];
+
+type It = { title: string; url: string; source: string; pub: string | null; desc: string; kind: "news" | "comm" };
+function rssItems(x: string): It[] {
+  return [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 20).map((m) => {
+    const g = (t: string) => dec((m[1].match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || "");
+    const title = g("title"), l = g("link"), u = l.match(/[?&]url=([^&]+)/);
+    return { title: title.replace(/\s+-\s+[^-]+$/, "").trim(), url: u ? decodeURIComponent(u[1]) : l, source: g("source") || g("News:Source") || "", pub: g("pubDate") || null, desc: strip(g("description")).slice(0, 300), kind: "news" as const };
+  });
+}
+async function news(q: string, days: number): Promise<It[]> {
+  const fresh = (a: It[]) => a.filter((x) => !x.pub || Date.now() - new Date(x.pub).getTime() < days * 864e5);
+  if (days <= 7) {
+    try { const r = await fetch(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=ko-KR&cc=KR&qft=sortbydate%3d%221%22`, { headers: UA }); const a = rssItems(await r.text()); if (a.length) return fresh(a); } catch (_) { /* */ }
+  }
+  try { const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + ` when:${days}d`)}&hl=ko&gl=KR&ceid=KR:ko`, { headers: UA }); return fresh(rssItems(await r.text())); } catch (_) { return []; }
+}
+async function naver(kind: "news" | "cafearticle" | "blog", q: string, n = 20): Promise<{ items: It[]; total: number }> {
+  if (!NID || !NSEC) return { items: [], total: 0 };
+  try {
+    const r = await fetch(`https://openapi.naver.com/v1/search/${kind}.json?query=${encodeURIComponent(q)}&display=${n}&sort=date`, { headers: { "X-Naver-Client-Id": NID, "X-Naver-Client-Secret": NSEC } });
+    if (!r.ok) return { items: [], total: 0 };
+    const d = await r.json();
+    return { total: d.total || 0, items: (d.items || []).map((x: any) => ({ title: strip(x.title || ""), url: x.originallink || x.link, source: x.cafename || x.bloggername || "", pub: x.pubDate || (x.postdate ? `${x.postdate.slice(0, 4)}-${x.postdate.slice(4, 6)}-${x.postdate.slice(6, 8)}` : null), desc: strip(x.description || "").slice(0, 300), kind: kind === "news" ? "news" : "comm" })) };
+  } catch (_) { return { items: [], total: 0 }; }
+}
+async function ai(prompt: string): Promise<string> {
+  if (GEM) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(100000),
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
+    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
+    return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+  }
+  if (ANT) {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 6000, messages: [{ role: "user", content: prompt }] }) });
+    const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
+    return (o.content || []).map((c: { text?: string }) => c.text || "").join("");
+  }
+  return "";
+}
+type Row = { i: number; work: string; src_medium?: string; src_title?: string; stage: string; name?: string; ch?: string; platform?: string; sum?: string };
+async function extract(xs: It[]): Promise<Row[]> {
+  const prompt = `다음은 한국 연예 기사와 커뮤니티 글 제목, 요약이야. 각 글에서 "앞으로 드라마나 영화로 만들어질(또는 만들어지길 바라는) 작품" 신호를 뽑아.
+- work: 드라마나 영화의 제목(따옴표, 가제 표시 빼고). 제목이 없으면 그 글은 넣지 마. 이미 방송 중이거나 공개된 작품의 시청률, 리뷰, 인터뷰는 넣지 마
+- src_medium: 원작 매체(웹소설, 소설, 웹툰, 만화, 게임, 오리지널, 모름). 글에 원작 언급이 없으면 "모름"
+- src_title: 원작 제목이 드라마 제목과 다르면 원작 제목, 같거나 모르면 빈칸
+- stage: popular(커뮤니티에서 드라마화를 바라는 글, 가상캐스팅 글), rights(판권 계약, 영상화 권리 확보), planning(드라마화 확정, 제작 확정, 편성, 극본이나 연출 확정), rumor(배우 출연 제안, 검토, 긍정 검토, 물망, 유력, 논의 중), confirmed(배우 출연 확정, 캐스팅 확정, 합류), declined(출연 고사, 불발)
+- name: 배우 이름(rumor, confirmed, declined일 때만). 한 글에 배우가 여럿이면 줄을 나눠. 감독, 작가, 제작사는 넣지 마
+- ch: 기사에 나온 배역 이름. 없으면 빈칸. 지어내지 마
+- platform: 방송사나 OTT(예: MBC, 넷플릭스). 없으면 빈칸
+- sum: 이 글의 핵심을 한 문장으로(존댓말 해요체, 50자 안)
+확실하지 않거나 해당 없으면 넣지 마. JSON 배열로만 답해: [{"i":번호,"work":"","src_medium":"","src_title":"","stage":"","name":"","ch":"","platform":"","sum":""}]
+${xs.map((x, i) => `${i}. [${x.kind === "comm" ? "커뮤니티" : "기사"}] ${x.title} / ${x.desc}`).join("\n")}`;
+  const t = await ai(prompt);
+  try { const a = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+}
+
+Deno.serve(async (req) => {
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number };
+  const days = Math.min(60, Math.max(1, Number(b.days) || 3));
+  try {
+    // 1) 모으기
+    const got: It[] = [];
+    const nq = await Promise.all(NEWS_Q.map((q) => news(q, days)));
+    nq.forEach((a) => got.push(...a));
+    if (NID) {
+      const nv = await Promise.all(NEWS_Q.slice(0, 8).map((q) => naver("news", q, 20)));
+      nv.forEach((x) => got.push(...x.items));
+      const cm = await Promise.all(COMM_Q.flatMap((q) => [naver("cafearticle", q, 15), naver("blog", q, 15)]));
+      cm.forEach((x) => got.push(...x.items));
+    }
+    // 2) 처음 보는 글만, 사생활 제외, 같은 제목 하나만
+    const urls = [...new Set(got.map((x) => x.url).filter(Boolean))];
+    const seen = new Set<string>();
+    for (let i = 0; i < urls.length; i += 100) {
+      const part = urls.slice(i, i + 100);
+      const r = await rest(`scout_seen?select=url&url=in.(${part.map((u) => `"${u.replace(/"/g, "")}"`).map(encodeURIComponent).join(",")})`);
+      if (r.ok) for (const x of await r.json() as { url: string }[]) seen.add(x.url);
+    }
+    const tkey = new Set<string>(), fresh: It[] = [];
+    for (const x of got) {
+      if (!x.url || !x.title || seen.has(x.url) || PRIVATE.test(x.title)) continue;
+      const k = x.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 20); if (tkey.has(k)) continue; tkey.add(k); seen.add(x.url); fresh.push(x);
+    }
+    const list = fresh.slice(0, 90); // 넘친 글은 scout_seen에 안 남겨 다음 실행에서 읽음
+    // 3) AI로 뽑기(30개씩 나눠 동시에)
+    const rows: (Row & { it: It })[] = [];
+    const parts: It[][] = []; for (let i = 0; i < list.length; i += 30) parts.push(list.slice(i, i + 30));
+    const outs = await Promise.all(parts.map((p) => extract(p).catch(() => [] as Row[])));
+    outs.forEach((a, k) => { for (const o of a) { const it = parts[k][+o.i]; if (it && o.work && o.stage) rows.push({ ...o, it }); } });
+    if (b.dry) return j({ fetched: got.length, fresh: list.length, rows: rows.slice(0, 60).map((r) => ({ work: r.work, src: r.src_medium, stage: r.stage, name: r.name, ch: r.ch, t: r.it.title })) });
+    // 4) 출연 기사는 news_item에도(지금 소식, 관리자 원문 링크)
+    const castRows = rows.filter((r) => r.name && ["rumor", "confirmed", "declined"].includes(r.stage) && r.it.kind === "news");
+    const ids: Record<string, number> = {};
+    if (castRows.length) {
+      const ni = [...new Map(castRows.map((r) => [r.it.url, { url: r.it.url, kind: r.stage === "declined" ? "decline" : "cast", title: r.it.title.slice(0, 200), source: r.it.source || null, pub: r.it.pub ? new Date(r.it.pub).toISOString() : null, media: "news", summary: r.sum || null, names: [...new Set(castRows.filter((y) => y.it.url === r.it.url).map((y) => y.name!))] }])).values()];
+      const ins = await rest("news_item?on_conflict=url&select=id,url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(ni) });
+      if (ins.ok) for (const x of await ins.json() as { id: number; url: string }[]) ids[x.url] = x.id;
+      const miss = ni.filter((x) => !ids[x.url]).map((x) => x.url);
+      if (miss.length) { const q = await rest(`news_item?select=id,url&url=in.(${miss.map((u) => `"${u.replace(/"/g, "")}"`).map(encodeURIComponent).join(",")})`); if (q.ok) for (const x of await q.json() as { id: number; url: string }[]) ids[x.url] = x.id; }
+    }
+    // 5) 감시 목록과 출연 신호로
+    const payload = rows.map((r) => ({ work: String(r.work).replace(/^[《'"‘“]|[》'"’”]$/g, "").trim(), src_medium: r.src_medium || "", src_title: r.src_title || "", stage: r.stage, name: r.name || "", ch: r.ch || "", platform: r.platform || "",
+      kind: r.it.kind, title: r.it.title, url: r.it.url, pub: r.it.pub ? new Date(r.it.pub).toISOString() : null, news_id: ids[r.it.url] || null }));
+    // 한 번에 많이 넣으면 문장 시간 제한(8초)에 걸려 15줄씩 나눠 넣음
+    const add = { new_works: 0, signals: 0, err: 0 };
+    for (let i = 0; i < payload.length; i += 15) {
+      const r = await rest("rpc/scout_add", { method: "POST", body: JSON.stringify({ rows: payload.slice(i, i + 15) }) });
+      const o = await r.json().catch(() => ({})); if (r.ok) { add.new_works += o.new_works || 0; add.signals += o.signals || 0; } else add.err++;
+    }
+    // 6) 커뮤니티 언급 수: 감시 점수 상위 작품을 네이버 카페, 블로그에서 "제목 드라마"로 세어 더함(키가 있을 때, 하루 한 번 정도)
+    let comm = 0;
+    if (NID && new Date().getUTCHours() < 6) {
+      const top = await (await rest("ip_watch?select=id,title&status=eq.watch&order=score.desc&limit=15")).json() as { id: number; title: string }[];
+      for (const w of top) { const [c, g] = await Promise.all([naver("cafearticle", `"${w.title}" 드라마`, 1), naver("blog", `"${w.title}" 드라마`, 1)]); const n = Math.min(500, (c.total || 0) + (g.total || 0));
+        if (n) { await rest("rpc/scout_add", { method: "POST", body: JSON.stringify({ rows: [{ work: w.title, stage: "popular", kind: "commcount", comm: Math.round(Math.log10(1 + n) * 10), title: `커뮤니티 언급 ${n}건(네이버 카페와 블로그)`, url: "" }] }) }); comm++; } }
+    }
+    // 7) 읽은 주소 기록
+    if (list.length) await rest("scout_seen?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(list.map((x) => ({ url: x.url }))) });
+    return j({ fetched: got.length, fresh: list.length, rows: rows.length, cast: castRows.length, add, comm, naver: !!NID });
+  } catch (e) { return j({ error: String(e) }, 502); }
+});

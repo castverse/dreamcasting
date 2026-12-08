@@ -59,7 +59,10 @@ const _vsLoadTopic=loadTopic;loadTopic=async function(){const r=await _vsLoadTop
    나머지 반쪽 얼굴을 드러냄(상대는 가장자리에 흑백으로 남아 바꿔 탭 가능). 같은 쪽을 한 번 더 탭하면 확정.
    다음 대결은 vs_pair가 고름: 한 배역 연달아 2판(작품에서 들어오면 3판)까지, 정보가 필요한 조합 먼저, 수집 끝난 조합과 이미 고른 조합은 빼고 */
 var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=null;/* 12/6: "이 작품으로 1:1 대결"로 들어온 판 id. 그 판 대결을 먼저 내고 로테이션(커플, CF)은 건너뜀 */
-function vsfAvoid(){return VSF_ROLE&&VSF_RUN>=(VSF_FROMT?3:2)?[VSF_ROLE]:[]}
+/* 12/7 David: "다른 대결"로 건너뛴 배역은 6시간 동안 다시 내지 않음(건너뛰기는 기록이 남지 않아 촉 걸린 대결이 계속 되돌아오던 문제) */
+function vsSkipGet(){try{const o=JSON.parse(localStorage.getItem('dc_vsskip')||'{}'),now=Date.now(),r={};for(const k in o)if(now-o[k]<216e5)r[k]=o[k];return r}catch(e){return {}}}
+function vsSkipAdd(rid){if(!rid)return;try{const o=vsSkipGet();o[rid]=Date.now();localStorage.setItem('dc_vsskip',JSON.stringify(o))}catch(e){}}
+function vsfAvoid(){const a=Object.keys(vsSkipGet()).map(Number).filter(Boolean);if(VSF_ROLE&&VSF_RUN>=(VSF_FROMT?3:2))a.push(VSF_ROLE);return [...new Set(a)]}
 const _vsfNew=newDuel;
 newDuel=async function(first){if(duelLoading)return;duelLoading=true;try{
  if(!VSF_PREF&&await vsTrySpecial(first))return;
@@ -102,7 +105,7 @@ async function vsfCast(d,k){const w=k==='a'?d.a:d.b,l=k==='a'?d.b:d.a,guest=!USE
 document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf)return;const b=e.target.closest('[data-act="vsf"],[data-act="vsfBad"],[data-act="vsfSkip"],[data-act="vsfGo"]');
  if(!b){if(d.hi&&!d.res&&e.target.closest('#duel')){d.hi=null;renderDuel()}return}
  e.preventDefault();const a=b.dataset.act;if(a==='vsfGo'){track&&track('duel_next',{t:d.tid,r:d.rid});DUEL=null;newDuel(false).then(()=>renderDuel());return}if(d.res)return;
- if(a==='vsfSkip'){track&&track('duel_skip',{t:d.tid,r:d.rid});DUEL=null;newDuel(false).then(()=>renderDuel());return}
+ if(a==='vsfSkip'){track&&track('duel_skip',{t:d.tid,r:d.rid});vsSkipAdd(d.rid);DUEL=null;newDuel(false).then(()=>renderDuel());return}
  if(a==='vsfBad'){d.res={bad:true};vsLog('role',{tid:d.tid,rid:d.rid,bad:true,ms:performance.now()-d.t0,pk:d.pk,m:{v:'vsf',a:d.a.candidate_id,b:d.b.candidate_id}});renderDuel();vsfNext(d,500);return}
  const k=b.dataset.v;if(d.hi!==k){d.hi=k;renderDuel();return}vsfCast(d,k)});
 /* 작품 페이지의 '이 작품으로 VS 한판'으로 들어오면 그 작품 대결을 3판까지 이어서 */

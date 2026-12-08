@@ -51,7 +51,7 @@
 - 광고 모델 순위(12/6): 관리자 admin.html "광고 모델" 탭. RPC cf_admin_rank(180)가 상상 CF 배우 광고 투표(cf_vote p:)와 1:1 대결(cf_duel_vote), 팬 카피를 제품별 배우 순으로 모음. CSV 받기
 - 촉 지난 결과(12/6): 내 촉 지난 결과는 결과(이긴 쪽, 수치), 무효(void, 포인트 돌려받음)를 구분해 보여 주고 누르면 결과 화면(ckPastHTML), 배역과 VS 촉은 판으로 이동. pm_mine(179)이 na, nb, ia, ib, va, vb, win, topic_id를 돌려줌
 - 일본판 autogen(12/6): {jp:true, titles}는 같은 작품의 다른 판이 있어도 일본판이 없으면 만들고, 판 id가 겹치면 뒤에 jp를 붙임
-- 카테고리 재정의(12/6 David 결정): 소설 실사화(wn, 한국 소설 기본, 외국 소설은 나중), 리메이크 2.0(k2, 권역 무관 원작과 같은 권역 배우로 재캐스팅, 후보 권역은 work.region), 한국판(us2k, 한국 밖 작품을 한국 작품에 한 번이라도 나온 배우로), 미국판(k2us, 미국 밖 작품을 미국 작품에 나온 배우로, 이름은 할리우드판에서 바꿈), 중국판(k2cn), 일본판(k2jp) 같은 규칙. 국적과 상관없음. cast_pool.regions(182, pool_regions_refresh)가 ip_cast와 ip_work.countries로 배우가 나온 나라 권역을 모으고 recommend는 inR로 고름. 일드 한국판(jp2k)은 한국판(us2k)으로 합침. 남은 일: autogen remake 모드는 외국 옛 작품을 아직 us2k로 만듦(k2 + work.region으로 바꿀 것), 새 풀 배우가 들어오면 pool_regions_refresh 실행
+- 카테고리 재정의(12/6 David 결정): 소설 실사화(wn, 한국 소설 기본, 외국 소설은 나중), 리메이크 2.0(k2, 권역 무관 원작과 같은 권역 배우로 재캐스팅, 후보 권역은 work.region), 한국판(us2k, 한국 밖 작품을 한국 배우로. 12/7 David: 성룡, 탕웨이처럼 한국 작품에 나온 적 있는 외국 배우는 후보에서 뺌. pool_regions_refresh(205)는 본 권역이 kr인 배우에게만 kr을 붙임), 미국판(k2us, 미국 밖 작품을 미국 작품에 나온 배우로, 이름은 할리우드판에서 바꿈), 중국판(k2cn), 일본판(k2jp) 같은 규칙. 국적과 상관없음. cast_pool.regions(182, pool_regions_refresh)가 ip_cast와 ip_work.countries로 배우가 나온 나라 권역을 모으고 recommend는 inR로 고름. 일드 한국판(jp2k)은 한국판(us2k)으로 합침. 남은 일: autogen remake 모드는 외국 옛 작품을 아직 us2k로 만듦(k2 + work.region으로 바꿀 것), 새 풀 배우가 들어오면 pool_regions_refresh 실행
 - 작품 제안판 이름 미리보기(12/6): 입력하면 Edge Function wsearch(TMDB search/multi 한국어와 영어)와 work_search로 가장 가까운 작품을 크게, 다른 후보 2개를 작게 보여 주고 이미 열린 판이면 그 판으로 안내. "이 작품으로 제안"을 누르면 제목칸을 한국어 제목으로 채움
 - 배우 페이지(12/6): "물망 중" 숫자를 누르면 같은 화면 시트로 후보 배역 목록(예전엔 #dream으로 스크롤). 자동 링크는 제목(h1~h3), 연기 결 머리와 안내 칸, 그 배우 자신의 페이지에서 자기 이름에는 걸지 않음
 - 결과 발표(12/6): 최근 결과가 여러 개면 결과 시트 아래 이전, 다음(옆으로 밀기)으로 넘겨 봄. 머리 사진은 위쪽 12% 기준
@@ -97,3 +97,4 @@
 - 운영 이관(12/7 David): 약관과 개인정보처리방침은 캐스트버스 이름과 support@castverse.app 문의, 국외 이전에 Cloudflare 추가(버전 12/7, 시행 12/14). 방문 통계는 Cloudflare Web Analytics(index.html head 스크립트, 쿠키 없음). TMDB 등 기존 API 키는 상업화 전까지 유지(상업화 전에 TMDB 상업 라이선스 필요). Supabase Pro와 API 전용 주소(api.castverse.app)는 출시 직전에
 - 여러 포스터 전환(12/7 David): 탐색의 작품 카드는 포스터가 여러 장이면 카드마다 제 주기(5~12초)로 넘어감(src/live_pdeck.js, 동시에 최대 2장). 작품과 맞지 않아 보이는 포스터는 PD_SKIP에 TMDB 경로를 넣어 뺌(살인의 추억 삽화 포스터). 지금 화제작 줄은 칩과 함께 6초마다 종류를 바꾸며 흐르고, 마감 임박 줄도 천천히 흐름(src/live_ux2.js c2sh, c2Drift)
 - 판 회차 표기(12/7 David): topics.season은 같은 작품 판을 다시 연 횟수라 드라마 시즌으로 오해됨. 화면에는 "N번째 캐스팅"(제목 옆, 마감 시계) 또는 "N회차"(태그, 결과)로 씀. "시즌"은 주간 캐스팅 시즌(live_s2.js)에만
+- VS 건너뛰기(12/7 David): "다른 대결"로 건너뛴 배역은 6시간 동안 vs_pair avoid에 넣음(localStorage dc_vsskip). 촉 걸린 대결(vs_pair ispm +150)은 고르기 전까지 맨 앞에 오므로, 건너뛰기를 기록하지 않으면 같은 쌍이 계속 돌아옴

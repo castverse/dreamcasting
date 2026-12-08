@@ -2582,10 +2582,6 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2c-nx:active{transform:scale(.92)}
 /* 12/7 지금 화제작 회전 모듈(src/live_ux2.js c2sh) */
 .c2chips button{position:relative;overflow:hidden;transition:color .3s,border-color .3s,background-color .3s}
-.c2chips button.pv:not(.on){color:#fff;border-color:#3a3a3a}
-.c2chips button.pv::after{content:'';position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--cta,#D4FF3A);transform-origin:left;animation:c2pv 6s linear both}
-.c2chips button.on.pv::after{background:#0A0A0A}
-@keyframes c2pv{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .c2w .c2sh{display:block;position:relative;isolation:isolate;margin-top:4px;width:auto}
 .c2w .c2sh .c2sh-h{display:flex;justify-content:flex-start;width:auto}.c2sh-h b{white-space:nowrap}
 .c2sh-bg{position:absolute;inset:-10px 0 -6px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
@@ -2602,7 +2598,10 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2sh.sw-out .c2sh-k{opacity:0;filter:blur(6px);transform:translateY(-4px)}
 .c2sh.sw-in .c2sh-k{opacity:0;filter:blur(6px);transform:translateY(4px);transition:none}
 .c2sh-e{padding:18px 16px;color:#888;font-size:13px}
-@media (prefers-reduced-motion:reduce){.c2chips button.pv::after{animation:none;transform:none}.c2sh-tr .bz,.c2sh-k{transition:none}}
+.c2w .c2hot .c2c{transition:opacity .5s cubic-bezier(.2,.7,.2,1),filter .5s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k,0)*60ms)}
+.c2w .c2hot.sw-out .c2c{opacity:0;filter:blur(12px) saturate(.6);transform:scale(.94) translateY(6px);transition-duration:.38s}
+.c2w .c2hot.sw-in .c2c{opacity:0;filter:blur(16px);transform:scale(1.06) translateY(-4px);transition:none}
+@media (prefers-reduced-motion:reduce){.c2sh-tr .bz,.c2sh-k,.c2w .c2hot .c2c{transition:none}}
 
 /* 탭 개편(11/28): 하단 7칸, 광장 허브, 배우 탭, 작품 탭 전환 막대, 촉 탭 */
 .tabbar a{min-width:0!important;font-size:10px;letter-spacing:-.03em;white-space:nowrap;padding:0 1px}
@@ -10298,7 +10297,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 /* 설정 시트에 규칙과 오류 신고 */
 (function(){const f=dSheet;dSheet=function(t,h){if(t==='설정'&&typeof h==='string'&&!h.includes('bugOpen'))h=h.replace('<button class="b" data-act="logout">','<button class="b" data-act="rulesOpen">커뮤니티 규칙</button><button class="b" data-act="bugOpen">오류 신고</button><button class="b" data-act="logout">');return f.call(this,t,h)}})();
 /* 12/7 David: 탐색 > 작품. 칩 줄이 스스로 한 칸씩 돌고(전체 → 소설 실사화 → ...), 바로 아래 "지금 화제작" 포스터 줄은 그 종류의 판으로 바뀜.
-   칩은 6초마다 한 칸(진행 막대), 포스터 줄은 계속 천천히 흐름(서로 다른 속도). 종류가 바뀔 때 포스터는 흐림과 크기 변화로 녹아 나가고 녹아 들어오며,
+   칩은 6초마다 한 칸(지금 종류 칩이 전체 칩처럼 흰색), 포스터 줄은 계속 천천히 흐름(서로 다른 속도). 종류가 바뀔 때 포스터는 흐림과 크기 변화로 녹아 나가고 녹아 들어오며,
    뒤 배경 빛도 첫 포스터 색으로 바뀜. 칩을 직접 누르면 그 종류에 고정(돌지 않음). 손으로 밀거나 누르는 동안은 잠시 멈춤. 동작 줄이기 설정이면 자동 이동 없음 */
 const C2SH={i:0,tm:0,raf:0,hold:0,last:0,cid:null,bgA:1};
 const c2shRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -10313,11 +10312,11 @@ function c2shCard(x,k,dup){const ph=`<span class="ph"${x.p?` style="background-i
  return x.href?`<a class="bz on${dup?' dup':''}" href="${esc(x.href)}"${st}${ah}>${ph}</a>`:x.m?`<button class="bz${dup?' dup':''}" data-act="wk-open" data-m="${x.m}" data-id="${x.id}"${st}${ah}${dup?'':` aria-label="${esc(x.ti)} 자세히"`}>${ph}</button>`:`<span class="bz${dup?' dup':''}"${st}${ah}>${ph}</span>`}
 function c2shTrack(items){const a=items.map((x,k)=>c2shCard(x,k)).join('');return items.length>=4?a+items.map((x,k)=>c2shCard(x,k,1)).join(''):a}
 function c2shBg(sec,url){const ls=sec.querySelectorAll('.c2sh-bg i');if(ls.length<2)return;C2SH.bgA=1-C2SH.bgA;const on=ls[C2SH.bgA],off=ls[1-C2SH.bgA];if(url)on.style.backgroundImage=`url('${url}')`;on.classList.add('on');off.classList.remove('on')}
-function c2shChip(cid){const box=document.querySelector('.c2w .c2chips');if(!box)return;box.querySelectorAll('button').forEach(b=>b.classList.toggle('pv',!EXCAT&&(b.dataset.c||'')===cid));
+function c2shChip(cid){const box=document.querySelector('.c2w .c2chips');if(!box)return;if(!EXCAT)box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===cid));
  if(EXCAT||c2shRM())return;const b=[...box.querySelectorAll('button:not(.c2-dup)')].find(x=>(x.dataset.c||'')===cid);if(!b)return;
  const tgt=Math.max(0,b.offsetLeft-box.firstElementChild.offsetLeft-(cid?24:0));box.style.scrollBehavior='smooth';box.scrollLeft=tgt;setTimeout(()=>{box.style.scrollBehavior='auto';if(typeof C2CH!=='undefined')C2CH.x=box.scrollLeft},700)}
 function c2shShow(cat,anim){const sec=document.querySelector('.c2sh');if(!sec)return;const tr=sec.querySelector('.c2sh-tr'),vw=sec.querySelector('.c2sh-v'),lb=sec.querySelector('.c2sh-k'),items=c2shItems(cat.id);C2SH.cid=cat.id;
- const put=()=>{tr.innerHTML=c2shTrack(items)||'<p class="c2sh-e">이 종류에는 아직 열린 판이 없어요</p>';vw.scrollLeft=0;C2SH.pos=0;lb.textContent=cat.name;c2shBg(sec,items[0]&&items[0].p)};
+ const put=()=>{tr.innerHTML=c2shTrack(items)||'<p class="c2sh-e">이 종류에는 아직 열린 판이 없어요</p>';vw.scrollLeft=0;C2SH.pos=0;lb.textContent=cat.name;c2shBg(sec,items[0]&&items[0].p)};c2shHot(cat.id,anim);
  c2shChip(cat.id);
  if(!anim||c2shRM()){put();return}
  sec.classList.add('sw-out');clearTimeout(C2SH.sw);C2SH.sw=setTimeout(()=>{put();sec.classList.remove('sw-out');sec.classList.add('sw-in');void sec.offsetWidth;sec.classList.remove('sw-in')},430)}
@@ -10342,14 +10341,21 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const cur=EXCAT?(cs.find(c=>c.id===EXCAT)||{id:EXCAT,name:(CATS.find(c=>c.id===EXCAT)||{}).name||''}):cs[C2SH.i];
  const changed=C2SH.cid!==null&&C2SH.cid!==cur.id;c2shShow(cur,changed);setTimeout(()=>c2shChip(cur.id),60);
  cancelAnimationFrame(C2SH.raf);C2SH.last=0;C2SH.raf=requestAnimationFrame(c2shLoop);c2shTick()}
+/* 12/7 David: 종류가 돌면 마감 임박 줄도 그 종류의 판만(3일 안에 마감하는 판, 없으면 마감이 가까운 순으로 "곧 마감"). 같은 흐림 전환 */
+function c2shHot(cid,anim){if(EXCAT)return;const w=document.querySelector('#home .c2w');if(!w)return;let row=w.querySelector('.c2hot:not(.sm)'),h=row&&row.previousElementSibling;
+ const L=c2shOpen().filter(t=>!cid||t.cat===cid).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at)),soon=L.filter(t=>new Date(t.closes_at)-Date.now()<3*864e5).slice(0,6),list=soon.length?soon:L.slice(0,6);
+ if(!row){const sec=w.querySelector('.c2sh');if(!sec)return;sec.insertAdjacentHTML('afterend','<div class="c2h"><b>마감 임박</b></div><div class="c2hot"></div>');h=sec.nextElementSibling;row=h.nextElementSibling}
+ const fill=()=>{DRIFT.delete(row);delete row.dataset.drift;row.innerHTML=list.map(t=>c2Card(t,1)).join('')||'<p class="c2sh-e">이 종류에는 아직 열린 판이 없어요</p>';row.scrollLeft=0;row._pos=0;row.style.scrollSnapType='';
+  const b=h&&h.querySelector('b');if(b)b.textContent=soon.length?'마감 임박':'곧 마감';c2Drift(row,0.013);if(typeof pdScan==='function')try{pdScan()}catch(e){}};
+ if(!anim||c2shRM()){fill();return}row.classList.add('sw-out');clearTimeout(row._sw);row._sw=setTimeout(()=>{fill();row.classList.remove('sw-out');row.classList.add('sw-in');void row.offsetWidth;row.classList.remove('sw-in')},430)}
 /* 12/7 David: 마감 임박 큰 카드 줄도 스스로 천천히 흐름(화제작 줄보다 느리게). 카드 묶음을 한 번 더 붙여 끝없이, 손을 대면 잠시 멈춤 */
 const DRIFT=new Set();let DRIFT_RAF=0,DRIFT_LAST=0;
 function c2Drift(el,sp){if(!el||el.dataset.drift||c2shRM())return;const kids=[...el.children];if(kids.length<3)return;el.dataset.drift=String(sp);
  kids.forEach(k=>{const d=k.cloneNode(true);d.classList.add('dup');d.classList.remove('pd-on');d.removeAttribute('data-pdk');d.querySelectorAll('.pd-dots').forEach(x=>x.remove());d.setAttribute('aria-hidden','true');d.tabIndex=-1;el.appendChild(d)});
  el.style.scrollSnapType='none';el._pos=el.scrollLeft;el._hold=0;
- const hold=ms=>{el._hold=1;clearTimeout(el._hr);el._hr=setTimeout(()=>{el._hold=0;el._pos=el.scrollLeft},ms)};
+ if(!el._dl){el._dl=1;const hold=ms=>{el._hold=1;clearTimeout(el._hr);el._hr=setTimeout(()=>{el._hold=0;el._pos=el.scrollLeft},ms)};
  ['pointerdown','touchstart','wheel'].forEach(ev=>el.addEventListener(ev,()=>hold(3500),{passive:true}));
- el.addEventListener('scroll',()=>{if(!el._hold)return;const w=c2DriftSpan(el);if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;el._pos=el.scrollLeft},{passive:true});
+ el.addEventListener('scroll',()=>{if(!el._hold)return;const w=c2DriftSpan(el);if(w>0&&el.scrollLeft>=w)el.scrollLeft-=w;el._pos=el.scrollLeft},{passive:true})}
  DRIFT.add(el);if(!DRIFT_RAF)DRIFT_RAF=requestAnimationFrame(c2DriftLoop)}
 function c2DriftSpan(el){const d=el.querySelector(':scope>.dup');return d?d.offsetLeft-el.firstElementChild.offsetLeft:0}
 function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LAST):16;DRIFT_LAST=ts;

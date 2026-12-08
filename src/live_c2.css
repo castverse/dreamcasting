@@ -571,10 +571,6 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2c-nx:active{transform:scale(.92)}
 /* 12/7 지금 화제작 회전 모듈(src/live_ux2.js c2sh) */
 .c2chips button{position:relative;overflow:hidden;transition:color .3s,border-color .3s,background-color .3s}
-.c2chips button.pv:not(.on){color:#fff;border-color:#3a3a3a}
-.c2chips button.pv::after{content:'';position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--cta,#D4FF3A);transform-origin:left;animation:c2pv 6s linear both}
-.c2chips button.on.pv::after{background:#0A0A0A}
-@keyframes c2pv{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .c2w .c2sh{display:block;position:relative;isolation:isolate;margin-top:4px;width:auto}
 .c2w .c2sh .c2sh-h{display:flex;justify-content:flex-start;width:auto}.c2sh-h b{white-space:nowrap}
 .c2sh-bg{position:absolute;inset:-10px 0 -6px;z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
@@ -591,4 +587,7 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2sh.sw-out .c2sh-k{opacity:0;filter:blur(6px);transform:translateY(-4px)}
 .c2sh.sw-in .c2sh-k{opacity:0;filter:blur(6px);transform:translateY(4px);transition:none}
 .c2sh-e{padding:18px 16px;color:#888;font-size:13px}
-@media (prefers-reduced-motion:reduce){.c2chips button.pv::after{animation:none;transform:none}.c2sh-tr .bz,.c2sh-k{transition:none}}
+.c2w .c2hot .c2c{transition:opacity .5s cubic-bezier(.2,.7,.2,1),filter .5s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k,0)*60ms)}
+.c2w .c2hot.sw-out .c2c{opacity:0;filter:blur(12px) saturate(.6);transform:scale(.94) translateY(6px);transition-duration:.38s}
+.c2w .c2hot.sw-in .c2c{opacity:0;filter:blur(16px);transform:scale(1.06) translateY(-4px);transition:none}
+@media (prefers-reduced-motion:reduce){.c2sh-tr .bz,.c2sh-k,.c2w .c2hot .c2c{transition:none}}

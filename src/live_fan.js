@@ -82,7 +82,8 @@ function crTopic(w){if(typeof TOPICS==='undefined'||!w||!w.id)return null;const 
 function crClean(ch){return String(ch||'').replace(/\s*\(voice\)|\s*\(uncredited\)/gi,'').trim()}
 function credRoll(name,awards,works,prof){
  const ws=(works||[]).filter(w=>w&&w.title),H=PAGE&&PAGE.hon,pid=PAGE&&PAGE.pid;
- if(!ws.length&&!(awards||[]).length)return '';
+ const ew=((PAGE&&PAGE.etcWorks)||[]).filter(w=>w&&w.title);
+ if(!ws.length&&!(awards||[]).length&&!ew.length)return '';
  const yrs=ws.map(w=>+w.year).filter(y=>y>1900&&y<=NOW_Y),y0=yrs.length?Math.min(...yrs):null;
  const disp=esc(dnS(ORIG[name]||name));
  const mOf=w=>w.type==='영화'?'movie':'tv';
@@ -106,12 +107,13 @@ function credRoll(name,awards,works,prof){
   </div></div>`};
  const list=ws.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999));
  const body=`<div class="cr-name"><small>starring</small><b>${disp}</b></div>
-  ${list.length?`<div class="cr-sec"><b>필모그래피</b></div>${list.map(row).join('')}`:''}
+  ${list.length?`<div class="cr-sec"><b>필모그래피</b></div>${list.map(row).join('')}`:`<div class="cr-sec"><b>필모그래피</b></div><div class="cr-it aw cr-pre"><b>연기 데뷔 전</b><span>아직 드라마, 영화 연기 출연작이 없어요. 첫 배역을 상상해 보세요</span></div>`}
+  ${ew.length?`<div class="cr-sec"><b>기타 출연</b><small> 공연, 다큐, 본인 출연</small></div>${ew.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999)).slice(0,12).map(w=>`<div class="cr-it aw cr-nf"><em>${esc(w.year||'')}</em><button class="cr-ln b1" data-act="wk-open" data-m="${w.type==='영화'?'movie':'tv'}" data-id="${w.id}">${esc(w.title)}</button><small>${w.nf==='music'?'공연 실황':w.nf==='doc'?'다큐':'본인 출연'}</small></div>`).join('')}`:''}
   ${etc.length?`<div class="cr-sec">${lau}<b>그 밖의 수상</b></div>${etc.map(a=>`<div class="cr-it aw"><em>${esc(a.y||'')}</em><b>${esc(a.n)}</b>${a.wk?`<span>《${esc(a.wk)}》</span>`:''}</div>`).join('')}`:''}
   <div class="cr-end"><small>and many more to come</small></div>`;
  return `<section class="cred" id="cred"><div class="cr-stat">
   ${nAw?`<span class="gold">${lau}<b class="num">${nAw}</b><small>개인 수상</small></span>`:''}
-  <span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>
+  ${ws.length?`<span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>`:`<span><b>연기 데뷔 전</b><small>연기 출연작</small></span>`}
   ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>수상한 출연작</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
   <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 판이나 작품 상세로. 수상: Wikidata와 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>

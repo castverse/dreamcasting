@@ -58,6 +58,16 @@ async function birth(pid: number, token: string): Promise<string> {
   return v;
 }
 const SKIP = [10767, 10763, 10764];
+// 12/8: 연기가 아닌 출연 종류. music 공연(TMDB 음악 장르 10402, 콘서트, 팬미팅, 시상식 무대 제목), doc 다큐(99), self 본인 역
+const SELF = /^(self|himself|herself|themselves|본인)\b|\b(self|himself|herself)\b|narrator|내레이/i;
+const LIVE = /concert|콘서트|fan ?meeting|fan ?con|팬미팅|팬 ?콘서트|live (at|in)|world tour|\btour\b|투어|performance|showcase|쇼케이스|music bank|뮤직뱅크|인기가요|음악중심|엠카운트다운|가요대(전|제전|축제)|\bMMA\b|\bMAMA\b|golden disc|골든디스크|lollapalooza|coachella|bunnies camp/i;
+function nfKind(x: Record<string, unknown>): string {
+  const g = (x.genre_ids as number[]) || [], t = String(x.title || x.name || ""), ch = String(x.character || "");
+  if (g.includes(10402) || LIVE.test(t)) return "music";
+  if (g.includes(99)) return "doc";
+  if (SELF.test(ch)) return "self";
+  return "";
+}
 
 // Wikidata 수상 기록: TMDB 인물 id(P4985)로 찾음
 async function awards(tmdbId: number, qid: string) {
@@ -82,7 +92,7 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile.v === 5 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  if (row.profile && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
@@ -98,6 +108,8 @@ async function person(id: number, token: string) {
       poster: x.poster_path ? "https://image.tmdb.org/t/p/w185" + x.poster_path : "", ol: String(x.original_language || ""),
       // 12/5: 단역 구분용. 드라마는 출연 회차 수, 영화는 크레딧 순서
       ...(x.media_type === "tv" ? { ep: +x.episode_count || 0 } : { ord: x.order == null ? null : +x.order }),
+      // 12/8 David: 공연 실황, 팬미팅, 시상식 무대, 다큐, 본인 출연은 필모(연기 출연작)가 아니라 기타 출연(nf)
+      ...(nfKind(x) ? { nf: nfKind(x) } : {}),
     }));
   // 최근 작품만 자르면 대표작과 수상작(예전 작품)이 빠지므로, 최근 45편과 많이 본 작품 35편을 합침
   type Wk = { id: number; type: string; year: string; votes: number; ch: string };
@@ -108,7 +120,7 @@ async function person(id: number, token: string) {
   for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
   const works = [...pick.values()].sort(byYear);
   try { await Promise.all([koChars(works as unknown as KW[]), koChars(works as unknown as KW[], true)]); } catch (_) { /* 이름은 그대로 */ }
-  const real = allW.filter((w) => !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
+  const real = allW.filter((w) => !(w as unknown as { nf?: string }).nf && !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
   const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
@@ -118,7 +130,7 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 5, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 6, awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);

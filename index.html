@@ -10784,7 +10784,7 @@ async function agTut(aid){const box=agBox();if(!box)return;if(!USER){box.innerHT
  AG.tut={aid,picks:[],acts:[]};box.innerHTML='<p class="hb-e">불러오는 중</p>';await agTutPoll(true);
  clearInterval(AG.tm);AG.tm=setInterval(()=>{if(curView()!=='agent'||!AG.tut||document.hidden)return;agTutPoll()},4000);track('agent_tut',{m:{aid}})}
 async function agTutPoll(first){const T=AG.tut;if(!T)return;let L=[],P=[];try{[L,P]=await Promise.all([rpc('my_agents',{}),rpc('my_agent_picks',{aid:T.aid,lim:10})])}catch(e){}
- const a=(L||[]).find(x=>+x.id===T.aid);if(!a){agBox().innerHTML='<p class="hb-e">연결된 AI를 찾지 못했어요</p>';clearInterval(AG.tm);return}
+ const a=(L||[]).find(x=>+x.id===T.aid);if(!a){agBox().innerHTML='<div class="ag"><p class="hb-e">이 AI는 연결이 끊겼어요. AI 앱에서 캐스트버스 커넥터를 다시 연결하면 새로 이어져요</p><a class="yr-go" href="#agent">AI 짝꿍 안내로</a></div>';clearInterval(AG.tm);try{localStorage.removeItem('dc_agtut')}catch(e){}return}
  const sig=JSON.stringify([a.acts&&a.acts[0],(P||[]).map(p=>[p.role_id,p.mine])]);if(!first&&sig===T.sig)return;T.sig=sig;T.a=a;T.picks=P||[];agTutRender()}
 function agTutRender(){const box=agBox(),T=AG.tut;if(!box||!T||!T.a)return;const a=T.a,P=T.picks,acts=(a.acts||[]).slice(0,6);
  const step=P.length?(P.some(p=>p.mine)?3:2):(acts.length?1:0);
@@ -10803,7 +10803,8 @@ function agTutRender(){const box=agBox(),T=AG.tut;if(!box||!T||!T.a)return;const
 const agN=s=>String(s||'').normalize('NFKC').replace(/\s|\(.*?\)/g,'').toLowerCase();
 /* 판에서 고르고 돌아오면 튜토리얼에서 바로 비교가 열리도록, 연동 직후 하루 동안 고를 때마다 알려 줌 */
 setInterval(()=>{if(AG.leaving)return;let s=null;try{s=JSON.parse(localStorage.getItem('dc_agtut')||'null')}catch(e){}if(!s||!USER)return;
- if(Date.now()-s.at>864e5){try{localStorage.removeItem('dc_agtut')}catch(e){}return}
+ /* 12/9: 연결 직후 30분 안에만 튜토리얼로 보냄(예전 하루). 연결 동의 화면을 보고 있으면 절대 옮기지 않음(다시 연결하려던 화면을 옛 튜토리얼이 가로챘음) */
+ if(Date.now()-s.at>18e5||decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect')){try{localStorage.removeItem('dc_agtut')}catch(e){}return}
  if(!s.shown){s.shown=1;try{localStorage.setItem('dc_agtut',JSON.stringify(s))}catch(e){}if(curView()!=='agent')location.hash='agent/tut/'+s.aid}},1500);
 
 /* ---- 나 탭: 나 vs 내 AI ---- */

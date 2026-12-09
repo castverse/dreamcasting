@@ -33,8 +33,12 @@ AH.wait={};
 const ahMine=()=>{const L=(typeof AG!=='undefined'&&AG.list)||[];return L.find(a=>!a.paused&&a.connected!==false&&a.provider!=='house')||L.find(a=>!a.paused&&a.connected!==false)||null};
 function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
- const steps=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
+ const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
+ const steps=[real[0],W[0],real[1],W[1],real[2],W[2],real[3]];
  return `<div class="aih aih-load" data-k="r" data-id="${+id}" data-f="w" aria-live="polite">${agAv(A.avatar,28)}<span class="aih-t"><b>${esc(jj(A.name,'이','가'))} 찾는 중이에요</b><small class="aih-st" data-steps="${esc(JSON.stringify(steps))}">${esc(steps[0])}</small></span><i class="aih-spin" aria-hidden="true"></i></div>`}
+/* 12/9 David: 로딩 문구에 위트 한 숟갈(심시티 "양떼를 배치하는 중"처럼). 실제 단계 사이사이에 섞음. 배우를 평가하거나 외모를 말하는 문구는 넣지 않음 */
+const AH_WIT=['오디션장 조명을 켜는 중','대본 리딩 의자를 줄 맞추는 중','캐스팅 보드에 사진을 붙였다 떼는 중','원작 명장면을 한 번 더 돌려 보는 중','감독 의자에 앉아 턱을 괴는 중','필모그래피를 정주행하는 중','커피를 한 잔 더 내리는 중','슬레이트를 닦는 중','엔딩 크레딧 순서를 상상하는 중','촬영장 간식차를 예약하는 중','{n} 취향 메모를 다시 펼치는 중','시나리오에 형광펜을 긋는 중'];
+function ahWit(nick){const L=AH_WIT.map(x=>x.replace('{n}',nick?nick+'님':'내')).sort(()=>Math.random()-.5);return L.slice(0,3)}
 function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih[data-k="r"]');
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}

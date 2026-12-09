@@ -58,9 +58,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ahxpi
 const _pkOpenHcAdd=openHcAdd;
 openHcAdd=function(rid){_pkOpenHcAdd(rid);const sh=document.getElementById('hcAddSheet');if(!sh||!USER)return;const sub=sh.querySelector('.hca-sub');if(!sub)return;
  sub.insertAdjacentHTML('afterend','<div class="cpk-add" aria-live="polite"></div>');pkAddLoad(rid,sh.querySelector('.cpk-add'),false)};
+/* 12/9 David: 새 후보 찾는 동안 위트 문구가 1.6초마다 바뀜(live_aihint.js AH_WIT 재사용) */
+function pkWit(box){const el=box&&box.querySelector('.cpk-wit');if(!el||typeof ahWit!=='function')return;const nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';const L=['배역 설명과 원작 장면을 읽는 중','같은 장르 대표작을 찾아보는 중'].concat(ahWit(nick),ahWit(nick));let i=0;el.textContent=L[0];
+ const tick=()=>{if(!el.isConnected)return;i=(i+1)%L.length;el.textContent=L[i];setTimeout(tick,1600)};setTimeout(tick,1600)}
 async function pkAddLoad(rid,box,again){if(!box||!box.isConnected)return;let d=null;try{d=await rpc('my_addcands',{p_rid:rid})}catch(e){box.remove();return}
  if(!d||!d.agent){if(d&&d.paused){box.remove();return}box.innerHTML=`<p class="cpk-none">AI 짝꿍이 있으면 이 배역에 어울리는 새 후보 5명을 골라 와요 <button class="cpk-lk" data-act="budmake">짝꿍 만들기</button></p>`;return}
- const A=d.agent;if(d.items==null&&!again){box.innerHTML=`<p class="cpk-wait">${typeof agAv==='function'?agAv(A.avatar,28):''}<span><b>${esc(jj(A.name,'이','가'))}</b> 새 후보를 찾는 중이에요</span></p>`;
+ const A=d.agent;if(d.items==null&&!again){box.innerHTML=`<p class="cpk-wait">${typeof agAv==='function'?agAv(A.avatar,28):''}<span><b>${esc(jj(A.name,'이','가'))}</b> 새 후보를 찾는 중이에요<small class="cpk-wit"></small></span></p>`;pkWit(box);
   try{const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk){box.remove();return}
    const r=await fetch(SB_URL+'/functions/v1/buddy',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+tk},body:JSON.stringify({addcands:{rid}})});await r.json().catch(()=>null)}catch(e){}
   return pkAddLoad(rid,box,true)}

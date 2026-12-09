@@ -2,6 +2,8 @@
 // 찾는 방법 두 가지: 위키데이터 ID(qid)가 있으면 그대로, 없으면 TMDB 인물 ID(P4985)로 연결
 // 사망 원인은 받지도 저장하지도 않음. 작고한 배우는 후보에서 제외하는 용도로만 씀
 // POST { tmdb_from?: number } : tmdb ID 배치는 한 번에 최대 3000명(시간 제한), 이어서 하려면 다음 offset을 넘김
+// 12/9 (#2 결정 선택지 1): tmdb_from 없이 부르면 서버에 저장한 위치(app_config deathsync_cursor)에서 이어 받고,
+// 끝나면 다음 위치를 저장함. 끝까지 돌면 0으로 돌아가 처음부터 다시 돎. tmdb_from을 직접 주면 저장 위치는 건드리지 않음
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -16,6 +18,12 @@ async function sparql(q: string) {
 }
 Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({})) as { tmdb_from?: number };
+  const auto = typeof b.tmdb_from !== "number";
+  if (auto) {
+    const c = await (await rest("app_config?select=v&k=eq.deathsync_cursor")).json().catch(() => null);
+    const at = Array.isArray(c) && c[0]?.v?.from;
+    b.tmdb_from = typeof at === "number" && at >= 0 ? at : 0;
+  }
   const all: { id: number; qid: string | null; tmdb_id: number | null }[] = [];
   for (let off = 0; ; off += 1000) {
     const r = await (await rest(`cast_pool?select=id,qid,tmdb_id&order=id&offset=${off}&limit=1000`)).json();
@@ -39,5 +47,9 @@ Deno.serve(async (req) => {
   for (const [id, d] of died) await rest(`cast_pool?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ died: d, died_at: new Date().toISOString() }) });
   await fetch(`${SB}/rest/v1/rpc/pool_died_sync`, { method: "POST", headers: H, body: "{}" });
   const restN = all.filter((x) => !x.qid && x.tmdb_id).length;
-  return new Response(JSON.stringify({ pool: all.length, byQid: byQ.length, byTmdb: byT.length, died: died.size, fails, next: (b.tmdb_from || 0) + 3000 < restN ? (b.tmdb_from || 0) + 3000 : null }), { headers: { "Content-Type": "application/json" } });
+  const next = (b.tmdb_from || 0) + 3000 < restN ? (b.tmdb_from || 0) + 3000 : null;
+  // 실패한 묶음이 있으면 같은 자리를 다음에 다시 돌도록 위치를 옮기지 않음
+  const saved = fails ? (b.tmdb_from || 0) : (next ?? 0);
+  if (auto) await rest("app_config", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ k: "deathsync_cursor", v: { from: saved, at: new Date().toISOString(), total: restN } }) });
+  return new Response(JSON.stringify({ pool: all.length, byQid: byQ.length, byTmdb: byT.length, died: died.size, fails, from: b.tmdb_from || 0, auto, next, saved }), { headers: { "Content-Type": "application/json" } });
 });

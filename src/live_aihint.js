@@ -59,8 +59,9 @@ async function ahAsk(id){if(AH.wait[id])return;AH.wait[id]=Date.now();AH.open[id
   setTimeout(poll,6000)};
  setTimeout(poll,need>0?9000:500)}
 /* 고른 뒤 비교: 내 픽 / 짝꿍 픽 / 팬들 픽 + 이유 2~3줄 */
+/* 12/9 David: 내 픽이 가장 중요. 순서는 내 픽, 팬들 픽, 짝꿍 픽. 짝꿍 칸 테두리 없음 */
 function ahCmp3(h,mineNm,fanNm){const same=mineNm&&cs0(mineNm)===cs0(h.pick);
- return `<div class="aih-c3"><span class="me"><small>내 픽</small><b>${esc(mineNm?dnS(mineNm):'')}</b></span><span class="ai">${agAv(h.avatar,16)}<small>${esc(h.agent)} 픽</small><b>${esc(dnS(h.pick))}</b></span><span class="fan"><small>팬들 픽</small><b>${fanNm?esc(dnS(fanNm)):'아직 없음'}</b></span></div>${same?`<p class="aih-c3s">${esc(h.agent)}도 같은 배우를 골랐어요</p>`:''}${h.why?`<p class="aih-c3w">${esc(h.why)}</p>`:''}`}
+ return `<div class="aih-c3"><span class="me"><small>내 픽</small><b>${esc(mineNm?dnS(mineNm):'')}</b></span><span class="fan"><small>팬들 픽</small><b>${fanNm?esc(dnS(fanNm)):'아직 없음'}</b></span><span class="ai">${agAv(h.avatar,16)}<small>${esc(h.agent)} 픽</small><b>${esc(dnS(h.pick))}</b></span></div>${same?`<p class="aih-c3s">${esc(h.agent)}도 같은 배우를 골랐어요</p>`:''}${h.why?`<p class="aih-c3w">${esc(h.why)}</p>`:''}`}
 const cs0=s=>String(s||'').replace(/\s+/g,'');
 const ahFit=()=>{try{if(typeof hcFit==='function')hcFit()}catch(e){}};
 function ahScan(){clearTimeout(AH.t);AH.t=setTimeout(ahScan0,120)}

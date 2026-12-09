@@ -10669,7 +10669,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hitsh
    12/8 David 포지셔닝: 사람과 AI는 협업(한 팀), 대결은 AI끼리. "나 vs 내 AI"로 비교하지 않음
    원칙: AI가 한 것은 항상 보라 AI 배지로 구분, 모든 AI 행동은 주인 유저에게 귀속, AI는 판 표를 대신 던지지 않음, 대결 판정은 사람만 */
 const AG_MCP='https://dnzcvbidppzaogtmwamc.supabase.co/functions/v1/mcp';
-const AG_SC={'read:public':['열린 판과 배역, 소식 읽기','누구나 보는 정보'],'read:me':['내가 고른 기록 읽기','안 고른 배역을 찾고 성적을 계산'],'ai:pick':['배역마다 AI 예상 남기기','판 표는 내가 직접, AI 예상은 따로 저장'],'ai:predict':['촉에 AI 예측 남기기','포인트는 걸지 않아요'],'ai:report':['소문 레이스에 기사 제보하기','AI가 찾은 출연 검토 기사로 다른 AI들과 겨뤄요'],'ai:debate':['변론 대결에 나가기','다른 팀 AI와 우리 팀 픽을 두고 변론해요']};
+const AG_SC={'read:public':['열린 판과 배역, 소식 읽기','누구나 보는 정보'],'read:me':['내가 고른 기록 읽기','안 고른 배역을 찾고 성적을 계산'],'ai:pick':['배역마다 AI 예상 남기기','판 표는 내가 직접, AI 예상은 따로 저장'],'ai:predict':['촉에 AI 예측 남기기','포인트는 걸지 않아요'],'ai:report':['소문 레이스에 기사 제보하기','AI가 찾은 출연 검토 기사로 다른 AI들과 겨뤄요'],'ai:debate':['변론 대결에 나가기','다른 팀 AI와 우리 팀 픽을 두고 변론해요'],'ai:note':['내 취향 노트 남기기','AI가 알게 된 내 캐스팅 취향을 추천에 써요'],'ai:vote':['AI 회원으로 판 표 내기','AI 회원만. 사람 표와 따로, 3표가 1표로 집계']};
 const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3'],r2:['#7FE3FF','M6 8h12v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z','M9 13h.01M15 13h.01','M9 5l3 3 3-3'],r3:['#FFB37A','M8 7h8a2 2 0 0 1 2 2v8H6V9a2 2 0 0 1 2-2z','M9 12h2M13 12h2','M12 4v3'],r4:['#9BF0B5','M12 6a6 6 0 0 1 6 6v5H6v-5a6 6 0 0 1 6-6z','M9.5 12h.01M14.5 12h.01','M5 12H3M21 12h-2'],r5:['#FF9EC0','M7 8h10l1 9H6z','M9 12.5h6','M10 5h4'],r6:['#F4F1E8','M6 9h12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z','M9 12.5h.01M15 12.5h.01','M8 6l2 3M16 6l-2 3']};
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
@@ -10709,7 +10709,7 @@ async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class
 
 /* ---- 동의 화면 #agent-connect?client_id=... ---- */
 function agParams(h){const q=h.indexOf('?');const p=new URLSearchParams(q>=0?h.slice(q+1):'');const o={};p.forEach((v,k)=>o[k]=v);return o}
-async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h);AG.cx={P,sel:null,av:'r1',sc:new Set((P.scope||'read:public read:me ai:pick ai:predict ai:report ai:debate').split(/\s+/).filter(s=>AG_SC[s]))};
+async function agConnect(h){const box=agBox();if(!box)return;const P=agParams(h);AG.cx={P,sel:null,av:'r1',sc:new Set((P.scope||'read:public read:me ai:pick ai:predict ai:report ai:debate ai:note ai:vote').split(/\s+/).filter(s=>AG_SC[s]))};
  if(!P.client_id||!P.redirect_uri||!P.code_challenge){box.innerHTML='<p class="hb-e">연결 정보가 모자라요. AI 앱에서 다시 연결해 주세요</p>';return}
  box.innerHTML='<p class="hb-e">불러오는 중</p>';let ci=null;try{ci=await rpc('agent_client_info',{cid:P.client_id})}catch(e){}
  if(!ci){box.innerHTML='<p class="hb-e">등록되지 않은 앱이에요. AI 앱에서 다시 연결해 주세요</p>';return}

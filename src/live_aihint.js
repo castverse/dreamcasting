@@ -10,8 +10,9 @@ const ahDirty=()=>{if(typeof AG!=='undefined')AG.inboxAt=0;if(typeof MEDUO!=='un
 const ahOne=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>46?s.slice(0,45)+'…':s};
 /* 12/8: AI 짝꿍도 외부 AI도 없는 유저는 말풍선 조회를 하지 않음(my_agents 1회 확인, 5분 캐시. 짝꿍을 만들거나 연결하면 AG.list가 바뀌어 다시 확인) */
 const AH_HAS={at:0,v:null,n:-1};
-async function ahHasAgent(){const L=(typeof AG!=='undefined'&&AG.list)||null;if(L){const v=L.some(a=>!a.paused&&a.connected!==false);if(v||L.length!==AH_HAS.n){AH_HAS.v=v;AH_HAS.n=L.length;AH_HAS.at=Date.now()}return v}
- if(AH_HAS.v!==null&&Date.now()-AH_HAS.at<3e5)return AH_HAS.v;try{const l=await rpc('my_agents',{})||[];if(typeof AG!=='undefined')AG.list=l;AH_HAS.v=l.some(a=>!a.paused&&a.connected!==false);AH_HAS.n=l.length}catch(e){AH_HAS.v=true}AH_HAS.at=Date.now();return AH_HAS.v}
+/* 12/8 QA: AG.list가 로그인 전에 빈 배열로 채워지면 짝꿍이 있어도 말풍선과 클로디 픽이 영영 안 뜨던 것을 고침. 빈 목록은 믿지 않고, "없음"은 1분만 캐시 */
+async function ahHasAgent(){const L=(typeof AG!=='undefined'&&AG.list)||null;if(L&&L.length){const v=L.some(a=>!a.paused&&a.connected!==false);if(v||L.length!==AH_HAS.n){AH_HAS.v=v;AH_HAS.n=L.length;AH_HAS.at=Date.now()}return v}
+ if(AH_HAS.v!==null&&Date.now()-AH_HAS.at<(AH_HAS.v?3e5:6e4))return AH_HAS.v;try{const l=await rpc('my_agents',{})||[];if(typeof AG!=='undefined')AG.list=l;AH_HAS.v=l.some(a=>!a.paused&&a.connected!==false);AH_HAS.n=l.length}catch(e){AH_HAS.v=true}AH_HAS.at=Date.now();return AH_HAS.v}
 async function ahNeed(rids,mids){if(!USER)return;if(!(await ahHasAgent())){const now=Date.now();rids.forEach(x=>{if(x){AH.r[x]=null;AH.at['r'+x]=now}});mids.forEach(x=>{if(x){AH.m[x]=null;AH.at['m'+x]=now}});return}const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
  const R=[...new Set(rids.filter(x=>x&&fr(AH.r,'r'+x)&&!AH.busy.has('r'+x)))],M=[...new Set(mids.filter(x=>x&&fr(AH.m,'m'+x)&&!AH.busy.has('m'+x)))];
  if(!R.length&&!M.length)return;R.forEach(x=>AH.busy.add('r'+x));M.forEach(x=>AH.busy.add('m'+x));
@@ -134,7 +135,7 @@ function ahCard(x,c,top){const u=typeof hcImg==='function'?hcImg(c.name):(IMG['p
  return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why&&top?`<small>${esc(why)}</small>`:''}</span></button>`}
 async function ahEdit(x){const L=(x.cands||[]).slice();const pk=L.find(c=>+c.id===+x.cid)||{id:x.cid,name:x.pick};const rest=L.filter(c=>+c.id!==+x.cid);
  const body=()=>`<div class="ahe"><label class="ahe-s"><span class="psg-w"><input id="aheQ" data-psg="1" type="search" maxlength="20" autocomplete="off" placeholder="배우 이름으로 찾기" aria-autocomplete="list"></span></label>
-  <p class="ag-fine">${x.ranked?`${esc(x.agent)}가 이 배역에 어울리는 순서로 골랐어요`:`${esc(x.agent)} 추천 다음은 내 최애, 전에 고른 배우, 많이 고른 순이에요`}. 누르면 그 배우로 내 표가 들어가요</p>
+  <p class="ag-fine">${x.ranked?`${esc(jj(x.agent,'이','가'))} 이 배역에 어울리는 순서로 골랐어요`:`${esc(x.agent)} 추천 다음은 내 최애, 전에 고른 배우, 많이 고른 순이에요`}. 누르면 그 배우로 내 표가 들어가요</p>
   ${ahCard(x,pk,true)}<div class="ahe-g">${rest.map(c=>ahCard(x,c,false)).join('')}</div>
   <div class="ahe-add" hidden><p class="ag-fine">후보에 없는 배우예요</p><button class="yr-go" data-act="ahxadd" data-rid="${+x.rid}">후보로 올리고 내 표</button></div></div>`;
  dSheet(`${chS(x.ch||'')} 역, 누구로 할까요`,body());
@@ -150,5 +151,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 
 /* 12/8 David: 넘길 때 이유 한 번 탭(229 agent_decisions.reason). 짝꿍이 다음 추천과 "클로디가 아는 나"에 반영 */
 const AH_WHY=['결이 달라','이 배우는 그만','더 신인으로','원작 이미지와 달라','그냥 넘길래'];
-function ahWhy(k,id){const nm=(AG&&AG.list||[]).find(a=>!a.paused&&a.connected!==false);dSheet('어떤 점이 아쉬웠나요?',`<div class="ahw"><p class="ag-fine">한 번 누르면 넘겨져요. ${nm?esc(nm.name)+'가':'짝꿍이'} 다음 추천부터 반영해요</p><div class="ahw-c">${AH_WHY.map(w=>`<button class="b" data-act="ahwhy" data-k="${k}" data-id="${+id}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`)}
+function ahWhy(k,id){const nm=(AG&&AG.list||[]).find(a=>!a.paused&&a.connected!==false);dSheet('어떤 점이 아쉬웠나요?',`<div class="ahw"><p class="ag-fine">한 번 누르면 넘겨져요. ${nm?esc(jj(nm.name,'이','가')):'짝꿍이'} 다음 추천부터 반영해요</p><div class="ahw-c">${AH_WHY.map(w=>`<button class="b" data-act="ahwhy" data-k="${k}" data-id="${+id}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`)}
 async function ahXno(id,why){dSheetClose();const d=AH.inbox||{roles:[]};try{await ahDecide(ahAid(id),{p_kind:'pick',p_ref:id,p_decision:'rejected',p_reason:why||null});AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`);document.querySelectorAll(`.aih[data-k="r"][data-id="${id}"]`).forEach(x=>x.remove());ahDirty();toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'넘겼어요');track('ai_inbox_reject',{m:{k:'pick',id,why:why||null}})}catch(er){toast(errMsg(er))}}

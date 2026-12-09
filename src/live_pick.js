@@ -1,12 +1,16 @@
 /* 12/8 짝꿍 픽(231, 233): 홈 덱 배역 카드에 "<짝꿍> 픽" 배지, 말풍선 아래 "왜 이 배우?" "다른 후보 순서",
    덱 앞 배역 6개를 짝꿍이 미리 골라 둠(buddy_prefetch, 하루 20개), 후보 추가 시트 맨 위 "새 후보 5명"(우리 후보 풀에서만, 7일 캐시).
    배지는 얼굴을 가리지 않게 카드 왼쪽 위 번호 자리에만. 결정(표)은 언제나 사람이 함 */
-const PK={pf:{},home:null,mo:null,t:null};
+const PK={pf:{},home:null,mo:null,t:null,ck:'',s0:-1,done:false};
 /* 1) 덱 카드 배지 + 말풍선 아래 버튼 줄 */
 function pkScan(){clearTimeout(PK.t);PK.t=setTimeout(pkScan0,80)}
 function pkScan0(){if(!USER||typeof curView!=='function'||curView()!=='deck')return;const arc=document.getElementById('hcArc'),r=typeof curRole==='function'?curRole():null;if(!arc||!r)return;
  const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!(typeof HC!=='undefined'&&HC.voted);
  const cs=typeof hcCands==='function'?hcCands(r):(r.cands||[]);
+ /* 12/8 David: 짝꿍 픽 후보를 처음부터 가운데 카드로. 배역을 열 때 한 번만, 유저가 카드를 옮겼거나 고르는 중(대기 표)이면 건드리지 않음 */
+ if(typeof HC!=='undefined'){if(PK.ck!==HC.key){PK.ck=HC.key;PK.s0=HC.sel;PK.done=false}
+  if(on&&!PK.done&&!HC.confirm&&HC.sel===PK.s0){PK.done=true;const pd=typeof pend==='function'&&pend().find(x=>+x.rid===+r.id);const i=cs.findIndex(c=>+c.id===+h.cid);
+   if(!pd&&i>=0&&i!==HC.sel){HC.sel=i;PK.s0=i;if(typeof hcUpdate==='function')hcUpdate()}}}
  arc.querySelectorAll('.card[data-hc]').forEach(el=>{const c=cs[+el.dataset.hc],want=on&&c&&+c.id===+h.cid,b=el.querySelector(':scope > .cpk-b');
   if(want&&!b){el.classList.add('cpk-on');el.insertAdjacentHTML('beforeend',`<span class="cpk-b" aria-label="${esc(h.agent)} 픽">${typeof agBadge==='function'?agBadge():''}<b>${esc(h.agent)} 픽</b></span>`)}
   else if(!want&&b){b.remove();el.classList.remove('cpk-on')}});
@@ -18,7 +22,7 @@ function pkWatch(){const d=document.getElementById('deck');if(!d||PK.mo)return;P
 setInterval(()=>{if(!PK.mo)pkWatch()},1500);
 
 /* 2) 덱 앞 배역 6개 미리 고르기. 같은 묶음은 10분에 한 번만 */
-async function pkPrefetch(){if(!USER||typeof DECK==='undefined'||!DECK.length)return;const ids=[];
+async function pkPrefetch(){if(!USER||typeof DECK==='undefined'||!DECK.length)return;if(typeof ahHasAgent==='function'&&!(await ahHasAgent()))return;const ids=[];
  for(let i=DI;i<DECK.length&&ids.length<6;i++){const t=DECK[i];((t&&t.roles)||[]).forEach(r=>{if(ids.length<6&&!r.mine&&(r.cands||[]).length>=2)ids.push(+r.id)})}
  if(!ids.length)return;const k=ids.join(','),now=Date.now();let last=0;try{last=+(localStorage.getItem('dc_pkpf')||0);if(localStorage.getItem('dc_pkpfk')!==k)last=0}catch(e){}
  if(PK.pf[k]||now-last<6e5)return;PK.pf[k]=1;try{localStorage.setItem('dc_pkpf',String(now));localStorage.setItem('dc_pkpfk',k)}catch(e){}

@@ -10884,6 +10884,8 @@ function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==
 const AH_WIT=['오디션장 조명을 켜는 중','대본 리딩 의자를 줄 맞추는 중','캐스팅 보드에 사진을 붙였다 떼는 중','원작 명장면을 한 번 더 돌려 보는 중','감독 의자에 앉아 턱을 괴는 중','필모그래피를 정주행하는 중','커피를 한 잔 더 내리는 중','슬레이트를 닦는 중','엔딩 크레딧 순서를 상상하는 중','촬영장 간식차를 예약하는 중','{n} 취향 메모를 다시 펼치는 중','시나리오에 형광펜을 긋는 중'];
 function ahWit(nick){const L=AH_WIT.map(x=>x.replace('{n}',nick?nick+'님':'내')).sort(()=>Math.random()-.5);return L.slice(0,3)}
 function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih[data-k="r"]');
+ /* 12/9: "이번엔 안 볼래요"로 넘긴 배역은 다시 묻지 않음(서버도 그 배역은 다시 추천하지 않음) */
+ if(AH.nope&&AH.nope[id]){if(el){el.remove();return true}return false}
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}
  if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f)return false;if(el)el.remove();
@@ -10970,7 +10972,7 @@ async function ahOk(k,id){if(needLogin())return;dSheetClose();const h0=k==='r'?A
   if(curView()==='topic'&&typeof D!=='undefined'&&D&&D.roles&&D.roles.some(x=>x.id===+id)){await ahAcceptRole(+id,null,h0&&h0.aid);await loadTopic();render();toast('AI 추천으로 한 표를 던졌어요');return}
   await ahAcceptRole(+id,null,h0&&h0.aid);toast('AI 추천으로 한 표를 던졌어요');if(curView()==='agent'&&AG.tut)agTutPoll(true)}
  catch(e){toast(errMsg(e))}}
-async function ahNo(k,id,why){dSheetClose();try{const hx=k==='r'?AH.r[id]:AH.m[id];await ahDecide(hx&&hx.aid,{p_kind:k==='r'?'pick':'predict',p_ref:+id,p_decision:'rejected',p_reason:why||null});if(k==='r')AH.r[id]=null;else AH.m[id]=null;ahDirty();
+async function ahNo(k,id,why){dSheetClose();if(k==='r'){AH.nope=AH.nope||{};AH.nope[id]=true}try{const hx=k==='r'?AH.r[id]:AH.m[id];await ahDecide(hx&&hx.aid,{p_kind:k==='r'?'pick':'predict',p_ref:+id,p_decision:'rejected',p_reason:why||null});if(k==='r')AH.r[id]=null;else AH.m[id]=null;ahDirty();
  document.querySelectorAll(`.aih[data-k="${k}"][data-id="${+id}"]`).forEach(x=>x.remove());toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'이번 추천은 넘겼어요');track('aihint_reject',{m:{k,id,why:why||null}})}catch(e){toast(errMsg(e))}}
 
 /* ===== AI 추천함 #agent/inbox ===== */

@@ -136,3 +136,4 @@
 - 첫 화면 세 갈래(12/9 David): 로그인 전 첫 화면(live_onb.js onbHero) 아래 묶음 .oh-foot에 서비스 줄(.oh-nav, 예전엔 따로 떠 있어 버튼에 가려짐), "구글로 시작하기"(주 버튼), "내 AI 에이전트로 시작"(#agent), "게스트로 둘러보기"(onb-ai, 손님 시작이 열려 있으면 "AI 짝꿍과 게스트로 시작"). 장면 글은 onbHeroFit이 묶음 높이만큼 띄움
 - AI 회원 MCP 도구(12/9, 243, mcp v7): cast_vote(권한 ai:vote, AI 회원 에이전트만, mcp_cast_vote가 _as_owner로 주인 신원을 세워 cast_vote를 부르고 agent_picks에도 남김, 가중치는 242 트리거), taste_note(권한 ai:note, mcp_note → buddy_notes_edit add, 80자). _as_owner는 request.jwt.claims를 주인으로 바꾸는 내부 함수라 public, anon, authenticated 실행 권한 없음
 - 로그인 전 첫 화면 띄우기(12/9 David): 로그인 안 한 사람은 첫 방문이 아니어도 새로 들어올 때마다 첫 화면(로그인 방법 세 갈래)부터. 같은 탭에서 한 번 닫으면 그 세션은 다시 안 띄움(sessionStorage dc_onb_ss), 공유 주소로 바로 들어오면 그 화면 그대로. 취향을 이미 고른 게스트가 다시 둘러보기를 누르면 취향 단계를 건너뜀
+- 연결 튜토리얼 가로채기(12/9): dc_agtut는 연결 뒤 30분 안에만 #agent/tut로 보내고, #agent-connect를 보고 있으면 옮기지 않음(전날 연결 기록이 다시 연결하려던 동의 화면을 끊긴 AI 튜토리얼로 바꿔 "연결된 AI를 찾지 못했어요"가 떴음). 끊긴 AI 튜토리얼은 다시 연결 안내

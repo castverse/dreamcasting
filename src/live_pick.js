@@ -18,17 +18,26 @@ function pkScan0(){if(!USER||typeof curView!=='function'||curView()!=='deck')ret
  const hc=document.querySelector('#deck .hc:not(.hcd)'),bub=hc&&hc.querySelector('.aih[data-k="r"]'),row=hc&&hc.querySelector('.cpk-row');
  if(on&&bub){if(!row||+row.dataset.rid!==+r.id){if(row)row.remove();bub.insertAdjacentHTML('afterend',`<div class="cpk-row" data-rid="${+r.id}"><button class="cpk-q" data-act="aihopen" data-k="r" data-id="${+r.id}">왜 이 배우?</button><button class="cpk-q" data-act="pkorder" data-rid="${+r.id}">다른 후보 순서</button></div>`);try{if(typeof hcFit==='function')hcFit()}catch(e){}}}
  else if(row){row.remove();try{if(typeof hcFit==='function')hcFit()}catch(e){}}
- pkPrefetch()}
+ pkPrefetch();pkOrder()}
 function pkWatch(){const d=document.getElementById('deck');if(!d||PK.mo)return;PK.mo=new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&(n.classList.contains('cpk-b')||n.classList.contains('cpk-row'))))))pkScan()});PK.mo.observe(d,{childList:true,subtree:true})}
 setInterval(()=>{if(!PK.mo)pkWatch()},1500);
 
-/* 2) 덱 앞 배역 6개 미리 고르기. 같은 묶음은 10분에 한 번만 */
+/* 2) 덱 앞 배역 10개 미리 고르기(12/9 이슈 15 2번, 238: 서버가 5개씩 나눠 동시에). 같은 묶음은 10분에 한 번만 */
 async function pkPrefetch(){if(!USER||typeof DECK==='undefined'||!DECK.length)return;if(typeof ahHasAgent==='function'&&!(await ahHasAgent()))return;const ids=[];
- for(let i=DI;i<DECK.length&&ids.length<6;i++){const t=DECK[i];((t&&t.roles)||[]).forEach(r=>{if(ids.length<6&&!r.mine&&(r.cands||[]).length>=2)ids.push(+r.id)})}
+ for(let i=DI;i<DECK.length&&ids.length<10;i++){const t=DECK[i];((t&&t.roles)||[]).forEach(r=>{if(ids.length<10&&!r.mine&&!(typeof AH!=='undefined'&&AH.r[r.id])&&(r.cands||[]).length>=2)ids.push(+r.id)})}
  if(!ids.length)return;const k=ids.join(','),now=Date.now();let last=0;try{last=+(localStorage.getItem('dc_pkpf')||0);if(localStorage.getItem('dc_pkpfk')!==k)last=0}catch(e){}
  if(PK.pf[k]||now-last<6e5)return;PK.pf[k]=1;try{localStorage.setItem('dc_pkpf',String(now));localStorage.setItem('dc_pkpfk',k)}catch(e){}
  try{const d=await rpc('buddy_prefetch',{rids:ids});if(d&&+d.need>0){/* 짝꿍이 고르는 중: 잠시 뒤 이 배역들 추천을 다시 받아 옴 */
-   [50,130].forEach(s=>setTimeout(()=>{if(typeof AH==='undefined')return;ids.forEach(x=>{if(AH.r[x]===null){delete AH.r[x];delete AH.at['r'+x]}});if(typeof ahScan==='function')ahScan()},s*1000))}}catch(e){}}
+   [35,70,130].forEach(s=>setTimeout(()=>{if(typeof AH==='undefined')return;ids.forEach(x=>{if(AH.r[x]===null){delete AH.r[x];delete AH.at['r'+x]}});if(typeof ahScan==='function')ahScan();PK.oat=0;pkOrder()},s*1000))}}catch(e){}}
+/* 3) 덱 순서(12/9 이슈 15 3번): 지금 보는 작품 다음부터는 짝꿍 픽이 준비된 배역이 있는 작품을 앞으로, 계산 중인 작품은 뒤로(기다리는 화면 없음).
+   지금 작품과 작품 안 배역 순서는 그대로(배역 순서를 바꾸면 투표 뒤 서버 목록으로 다시 받을 때 자리가 어긋남). 1분에 한 번만 */
+async function pkOrder(){if(!USER||typeof DECK==='undefined'||!DECK.length||typeof AH==='undefined')return;const now=Date.now();if(now-(PK.oat||0)<6e4)return;PK.oat=now;
+ if(typeof ahHasAgent==='function'&&!(await ahHasAgent()))return;const up=[];
+ for(let i=DI+1;i<DECK.length&&i<=DI+15;i++)((DECK[i]&&DECK[i].roles)||[]).forEach(r=>{if(!r.mine&&up.length<40)up.push(+r.id)});
+ if(!up.length)return;try{await ahNeed(up,[])}catch(e){return}
+ const ready=t=>((t&&t.roles)||[]).some(r=>!r.mine&&AH.r[r.id]&&!AH.r[r.id].mine_cid);
+ const rest=DECK.slice(DI+1),nx=rest.filter(ready).concat(rest.filter(t=>!ready(t)));
+ if(nx.some((t,i)=>t!==rest[i])){DECK.splice(DI+1,rest.length,...nx);track('deck_reorder',{m:{ready:rest.filter(ready).length}})}}
 
 /* 3) 다른 후보 순서: 내 AI가 남긴 순서로 수정 시트(228 ahEdit 재사용) */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="pkorder"]');if(!b)return;e.preventDefault();const rid=+b.dataset.rid;b.disabled=true;

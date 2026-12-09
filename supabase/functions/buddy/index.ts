@@ -1,7 +1,7 @@
 // 12/8 David: 우리 쪽 AI 짝꿍(house agent, 223). 기본 Gemini, 성능을 보고 바꾸거나 유저가 고름(buddy_models, agents.model)
 // buddy_queue에 들어온 유저만 처리(buddy_now가 앱을 열 때 넣고, cron dc-buddy-daily가 매일 넣고, dc-buddy-drain이 남은 큐를 10분마다 깨움). verify_jwt 끔
-// 한 유저에 하루 3개 추천(덱 미리 고르기 buddy_prefetch면 하루 20개까지, 231). 배역 근거(role_brief_ai)는 배역과 모델 단위로 한 번 만들어 7일 동안 모든 유저가 같이 씀
-// AI 호출: 근거가 없는 배역 묶음 1회(공유) + 유저별 추천 1회 + 시간이 남으면 취향 문장 1회(229). 덱 미리 고르기면 한 번에 최대 6배역(231). 새 후보 모드 {addcands:{rid}}는 유저 JWT로 본인만(231) 근거는 우리 데이터만, 지어내지 않음. 배우를 깎아내리거나 외모, 사생활 언급 금지
+// 한 유저에 하루 3개 추천(덱 미리 고르기 buddy_prefetch면 하루 80개까지, 231, 238). 배역 근거(role_brief_ai)는 배역과 모델 단위로 한 번 만들어 7일 동안 모든 유저가 같이 씀
+// AI 호출: 근거가 없는 배역 묶음 1회(공유) + 유저별 추천 1회(12/9 덱 미리 고르기는 최대 12배역을 5개씩 병렬, 238) + 시간이 남으면 취향 문장 1회(229). 덱 미리 고르기면 한 번에 최대 6배역(231). 새 후보 모드 {addcands:{rid}}는 유저 JWT로 본인만(231) 근거는 우리 데이터만, 지어내지 않음. 배우를 깎아내리거나 외모, 사생활 언급 금지
 // 비용 계측: 바깥 AI 호출을 api_usage(fn buddy)에 기록(newsfeed와 같은 방식)
 const __FN = "buddy", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __svc = (u: string): { s: string; ai?: boolean } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true } : null;
@@ -118,23 +118,34 @@ ${VOICE(String(ctx.nick || "").slice(0, 16))}
 
 // 2) 유저 한 명: 취향 + 배운 것 + 배역 근거로 남은 수만큼 추천
 async function doOwner(owner: string) {
-  const ctx = await rpc("buddy_ctx", { p_owner: owner, lim: 8 });
+  const ctx = await rpc("buddy_ctx", { p_owner: owner, lim: 14 });
   if (!ctx) return { owner, picks: 0, skip: true };
   const T0 = Date.now();
   // 취향 문장은 추천을 마친 뒤 시간이 남을 때만(함수 제한 150초, AI 호출 하나에 최대 60초)
   const later = async (o: Record<string, unknown>) => ({ ...o, notes: Date.now() - T0 < 50000 ? await maybeNotes(owner, ctx).catch(() => 0) : 0 });
   if (!ctx.left || !(ctx.roles || []).length) return later({ owner, picks: 0, skip: true });
-  const model = ctx.agent.model || "gemini", left = Math.min(6, ctx.left), nick = String(ctx.nick || "").slice(0, 16);
+  const model = ctx.agent.model || "gemini", nick = String(ctx.nick || "").slice(0, 16);
   const pref = (ctx.prefer || []).length > 0;
-  const rids: number[] = ctx.roles.slice(0, pref ? Math.min(8, left + 2) : Math.min(6, left + 3));
+  // 12/9 이슈 15 2번: 덱 미리 고르기는 최대 12배역을 5개씩 나눠 동시에(근거 만들기와 추천을 묶음마다 병렬). 평소(하루 3개)는 한 묶음
+  const left = pref ? Math.min(12, ctx.left) : Math.min(6, ctx.left);
+  const all: number[] = ctx.roles.slice(0, pref ? left : Math.min(6, left + 3));
+  const chunks: number[][] = [];
+  if (pref) { for (let i = 0; i < all.length; i += 5) chunks.push(all.slice(i, i + 5)); } else chunks.push(all);
+  const res = await Promise.all(chunks.map((c) => pickChunk(owner, ctx, c, pref ? c.length : left, model, nick, pref).catch((e) => ({ n: 0, model, ms: 0, error: String(e).slice(0, 120) }))));
+  const n = res.reduce((a, x: any) => a + (x.n || 0), 0);
+  return later({ owner, picks: n, chunks: chunks.length, ms: Math.max(0, ...res.map((x: any) => x.ms || 0)) });
+}
+
+async function pickChunk(owner: string, ctx: any, rids: number[], left: number, model: string, nick: string, pref: boolean) {
   const B = await ensureBriefs(rids, model);
   const roles = rids.filter((r) => B[r]?.src).map((r) => ({ role_id: r, work: B[r].src.work, role: B[r].src.role, about: B[r].src.about, summary: B[r].brief?.summary || null,
     candidates: (B[r].src.candidates || []).map((c: any) => ({ id: c.candidate_id, name: c.name, share: c.share, rumor: c.rumor, line: (B[r].brief?.cands || []).find((x: any) => +x.id === +c.candidate_id)?.line || c.why || null })) }));
-  if (!roles.length) return later({ owner, picks: 0 });
-  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 유저가 아직 안 고른 배역 중 ${left}개를 골라(${pref ? "앞에 있는 배역부터, 유저가 지금 덱에서 보고 있는 배역이에요" : "고르기 쉬운 배역부터"}), 배역마다 이 유저에게 맞을 후보 한 명과 이유 한 줄(60자 안)을 추천하세요.
+  if (!roles.length) return { n: 0, model, ms: 0 };
+  const nr = pref ? 3 : 5;
+  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. ${pref ? `아래 배역 ${roles.length}개 모두에 대해(유저가 지금 덱에서 곧 볼 배역이에요)` : `유저가 아직 안 고른 배역 중 ${left}개를 골라(고르기 쉬운 배역부터)`}, 배역마다 이 유저에게 맞을 후보 한 명과 이유 한 줄(60자 안)을 추천하세요.
 최종 선택은 유저가 해요. 유저 취향(최애 배우, 최근에 고른 배우, 좋아하는 판 종류)과 "당신이 이 유저에 대해 배운 것"을 참고하되, 배우에 대한 근거는 아래 배역 자료에서만 가져오세요. 유저 최애 배우가 후보에 있으면 우선 고려하되 배역에 맞지 않으면 억지로 고르지 마세요.
 배운 것 읽는 법: notes는 당신이 정리한 이 유저의 취향(유저가 직접 쓴 줄이 가장 중요), feedback은 당신의 지난 추천에 유저가 한 결정(다른 배우로 바꿨으면 바꾼 배우 쪽 결을, "이 배우는 그만"이면 그 배우를 다시 추천하지 말 것), added는 유저가 후보에 없던 배우를 직접 올린 기록.
-배역마다 추천 다음으로 이 유저에게 맞을 후보 순서(ranking, 최대 5명, 각 이유 40자 안)도 함께 주세요. 이유에는 가능하면 이 유저의 취향과 이어지는 말을 쓰세요.
+배역마다 추천 다음으로 이 유저에게 맞을 후보 순서(ranking, 최대 ${nr}명, 각 이유 40자 안)도 함께 주세요. 이유에는 가능하면 이 유저의 취향과 이어지는 말을 쓰세요. 설명 없이 짧은 JSON만.
 ${RULES}
 ${VOICE(nick)}
 출력 형식: {"picks":[{"role_id":숫자,"candidate_id":숫자,"why":"...","ranking":[{"candidate_id":숫자,"why":"..."}]}]}
@@ -144,7 +155,7 @@ ${VOICE(nick)}
   let r: { text: string; model: string; ms: number };
   try { r = await callModel(model, prompt); } catch (e) {
     await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "pick", p_model: model, p_ms: 0, p_ok: false, p_note: String(e).slice(0, 200) }).catch(() => null);
-    return { owner, picks: 0, error: String(e).slice(0, 120) };
+    return { n: 0, model, ms: 0, error: String(e).slice(0, 120) };
   }
   let n = 0;
   try {
@@ -163,7 +174,7 @@ ${VOICE(nick)}
   } catch (e) {
     await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "parse", p_model: r.model, p_ms: r.ms, p_ok: false, p_note: String(e).slice(0, 200) }).catch(() => null);
   }
-  return later({ owner, picks: n, model: r.model, ms: r.ms });
+  return { n, model: r.model, ms: r.ms };
 }
 
 // 4) 후보 추가 때 새 후보 5명(231): 우리 배우 풀에서 서버가 30명을 먼저 뽑고(같은 권역, 같은 성별, 아직 후보 아님) AI는 그중 5명만 고름. 유저x배역 7일 캐시

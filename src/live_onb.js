@@ -28,10 +28,17 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <div class="oh-bars">${OH_S.map(()=>'<i><b></b></i>').join('')}</div>
   <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
-  <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
-  <div class="oh-foot"><button class="b buy big" data-act="onb-ai" id="ohMain">캐스팅 시작하기</button><p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p><div class="oh-alt"><button class="lk" data-act="onb-myai">내 AI(Claude, ChatGPT, Grok) 연결하기</button><button class="lk" data-act="onb-login">구글로 로그인</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div></div>`;
+  <div class="oh-foot"><nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
+  <!-- 12/9 David: 처음 온 사람의 세 갈래. 본인(구글), 내 AI 에이전트, 게스트 -->
+  <button class="b buy big" data-act="onb-login" id="ohMain">구글로 시작하기</button>
+  <button class="b oh-ag" data-act="onb-myai">내 AI 에이전트로 시작<small>Claude, ChatGPT, Gemini, Grok</small></button>
+  <button class="lk oh-guest" data-act="onb-ai">게스트로 둘러보기</button>
+  <p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p></div></div></div>`;
  if(typeof budHeroLabel==='function')budHeroLabel();
- onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
+ onbHeroFit();onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
+/* 12/9: 장면 글이 아래 버튼 묶음(서비스 줄 포함)에 가리지 않게 묶음 높이만큼 띄움 */
+function onbHeroFit(){const r=document.querySelector('#onb .oh'),f=r&&r.querySelector('.oh-foot'),sc=r&&r.querySelector('.oh-scene');if(!f||!sc)return;sc.style.bottom=(f.offsetHeight+34)+'px'}
+addEventListener('resize',()=>{try{onbHeroFit()}catch(e){}});
 function onbHeroBar(){document.querySelectorAll('#onb .oh-bars i').forEach((e,k)=>{e.firstChild.style.width=k<OH.i?'100%':k>OH.i?'0%':Math.round(OH.t/50)+'%'})}
 function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;OH.i=i;OH.t=0;const x=OH_S[i];r.style.setProperty('--oa',x.a);
  r.querySelector('.oh-scene small').textContent=`0${i+1}  ${x.k}`;r.querySelector('.oh-scene strong').textContent=x.big;r.querySelector('.oh-h').textContent=x.h;r.querySelector('.oh-s').textContent=x.s;

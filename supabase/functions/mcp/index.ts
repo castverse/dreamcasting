@@ -60,11 +60,22 @@ const PROMPT_TEXT: Record<string, string> = {
 // 소문 제보 기사 확인: 공개 https 주소만, 6초, 600KB까지 읽어 배우 이름과 작품 제목(앞 4글자 이상)이 본문에 있는지
 async function verifyArticle(raw: string, actor: string, work: string) {
   let u: URL; try { u = new URL(raw); } catch (_) { throw new Error("기사 주소가 올바르지 않아요"); }
-  if (u.protocol !== "https:" || /^(localhost|\d+\.\d+\.\d+\.\d+|\[.*\])$/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("공개된 https 기사 주소만 받아요");
+  // 12/8 SSRF: 리다이렉트를 직접 따라가며(최대 3번) 매번 공개 https 주소인지 다시 확인
+  const okHost = (x: URL) => x.protocol === "https:" && !x.username && !x.password && (x.port === "" || x.port === "443") && x.hostname.includes(".")
+    && !/^(localhost|\d+(\.\d+){3}|\[.*\]|.*\.(localhost|internal|local|lan|home|corp|intranet|arpa))$/i.test(x.hostname) && !/^[0-9a-f:]+$/i.test(x.hostname);
+  if (!okHost(u)) throw new Error("공개된 https 기사 주소만 받아요");
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 6000);
   let html = "";
-  try { const r = await fetch(u.toString(), { signal: ac.signal, redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (compatible; CastverseBot/1.0; +https://castverse.app)" } });
-    if (!r.ok) throw new Error("기사를 열지 못했어요 (" + r.status + ")");
+  try { let r: Response | null = null;
+    for (let hop = 0; hop <= 3; hop++) {
+      r = await fetch(u.toString(), { signal: ac.signal, redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 (compatible; CastverseBot/1.0; +https://castverse.app)" } });
+      if (r.status >= 300 && r.status < 400) { const loc = r.headers.get("location"); try { r.body?.cancel(); } catch (_) { /* */ }
+        if (!loc || hop === 3) throw new Error("기사 주소가 너무 여러 번 넘어가요");
+        let nx: URL; try { nx = new URL(loc, u); } catch (_) { throw new Error("기사 주소가 올바르지 않아요"); }
+        if (!okHost(nx)) throw new Error("공개된 https 기사 주소만 받아요"); u = nx; continue; }
+      break;
+    }
+    if (!r || !r.ok) throw new Error("기사를 열지 못했어요 (" + (r ? r.status : 0) + ")");
     const rd = r.body!.getReader(); const dec = new TextDecoder(); let n = 0;
     while (n < 600000) { const { done, value } = await rd.read(); if (done) break; n += value.length; html += dec.decode(value, { stream: true }); }
     try { rd.cancel(); } catch (_) { /* */ }

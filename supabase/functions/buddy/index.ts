@@ -1,7 +1,7 @@
 // 12/8 David: 우리 쪽 AI 짝꿍(house agent, 223). 기본 Gemini, 성능을 보고 바꾸거나 유저가 고름(buddy_models, agents.model)
 // buddy_queue에 들어온 유저만 처리(buddy_now가 앱을 열 때 넣고, cron dc-buddy-daily가 매일 넣고, dc-buddy-drain이 남은 큐를 10분마다 깨움). verify_jwt 끔
-// 한 유저에 하루 3개 추천. 배역 근거(role_brief_ai)는 배역과 모델 단위로 한 번 만들어 7일 동안 모든 유저가 같이 씀
-// AI 호출: 근거가 없는 배역 묶음 1회(공유) + 유저별 추천 1회 + 시간이 남으면 취향 문장 1회(229). 근거는 우리 데이터만, 지어내지 않음. 배우를 깎아내리거나 외모, 사생활 언급 금지
+// 한 유저에 하루 3개 추천(덱 미리 고르기 buddy_prefetch면 하루 20개까지, 231). 배역 근거(role_brief_ai)는 배역과 모델 단위로 한 번 만들어 7일 동안 모든 유저가 같이 씀
+// AI 호출: 근거가 없는 배역 묶음 1회(공유) + 유저별 추천 1회 + 시간이 남으면 취향 문장 1회(229). 덱 미리 고르기면 한 번에 최대 6배역(231). 새 후보 모드 {addcands:{rid}}는 유저 JWT로 본인만(231) 근거는 우리 데이터만, 지어내지 않음. 배우를 깎아내리거나 외모, 사생활 언급 금지
 // 비용 계측: 바깥 AI 호출을 api_usage(fn buddy)에 기록(newsfeed와 같은 방식)
 const __FN = "buddy", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __svc = (u: string): { s: string; ai?: boolean } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true } : null;
@@ -46,6 +46,11 @@ async function callModel(model: string, prompt: string): Promise<{ text: string;
   throw last instanceof Error ? last : new Error("ai failed");
 }
 const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
+// 12/8 말투와 근거 품질: 유저를 "유저님"으로 부르지 않고 닉네임+님(없으면 생략), 내부 출처나 수치(TMDB, %, 1위) 금지
+const VOICE = (nick: string) => `말투: 유저는 ${nick ? `"${nick}님"` : "이름 없이"}으로 부르고 "유저", "유저님", "사용자" 같은 말은 쓰지 마세요. 최애 배우를 이유로 쓸 땐 "${nick ? nick + "님 " : ""}최애 배우"처럼 자연스럽게. 데이터 출처 이름(TMDB 등), 퍼센트, 순위 숫자("1위", "100%"), "팬 투표 지지율" 같은 내부 수치는 쓰지 말고 "많이 골랐어요" 정도로만.`;
+const BAD = /TMDB|tmdb|유저님|사용자님|유저가|유저는|\d+\s*%|\d+\s*위|인기\s*\d|팬 투표 \d/;
+const clean = (t: string, nick: string) => String(t || "").replace(/[—·]/g, ", ").replace(/유저님|사용자님/g, nick ? nick + "님" : "").replace(/\s{2,}/g, " ").trim();
+const ok = (t: string) => t.length >= 4 && !BAD.test(t);
 const RULES = `지킬 것: 주어진 자료에 있는 사실만 쓰고 지어내지 마세요. 배우를 깎아내리거나 외모, 사생활, 열애, 사건 사고를 언급하지 마세요. 연기 이력, 배역 유형, 실사화 이력, 팬 투표 흐름처럼 자료에 있는 근거로만 말하세요. 문장에 em dash(—)와 가운뎃점(·)을 쓰지 마세요. 한국어 존댓말 해요체로 짧게.`;
 
 // 1) 배역 근거: 근거가 없는 배역들을 한 번에 만들어 캐시
@@ -92,6 +97,7 @@ async function maybeNotes(owner: string, ctx: any) {
   const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 기록만 보고, 이 유저의 캐스팅 취향을 짧은 문장 3~5줄로 정리하세요.
 문장은 유저에게 보여 줄 말투로("~를 좋아해요", "~는 잘 고르지 않아요"), 한 줄 40자 안. 각 줄에 근거가 된 기록을 src로 짧게(예: "고른 배역 14개에서", "추천을 바꾼 3번에서").
 기록에 없는 것은 쓰지 마세요. 배우 외모, 사생활은 쓰지 마세요. 아래 hidden 문장과 같은 뜻의 줄은 쓰지 마세요(유저가 지운 줄). 유저가 직접 쓴 줄과 겹치는 말은 다시 쓰지 마세요.
+${VOICE(String(ctx.nick || "").slice(0, 16))}
 출력 형식: {"lines":[{"t":"...","src":"..."}]}
 기록: ${JSON.stringify({ taste: ctx.taste, feedback: L.feedback || [], added: L.added || [], user_lines: (L.notes || []).filter((x: string) => x.startsWith("유저가 직접")), hidden: L.hidden || [] }).slice(0, 6000)}`;
   let r: { text: string; model: string; ms: number };
@@ -100,7 +106,8 @@ async function maybeNotes(owner: string, ctx: any) {
     return 0;
   }
   const o = parse(r.text);
-  const lines = (o.lines || []).map((x: any) => ({ t: String(x.t || "").replace(/[—·]/g, ", ").slice(0, 80), src: String(x.src || "").replace(/[—·]/g, ", ").slice(0, 60) })).filter((x: any) => x.t.length >= 4).slice(0, 5);
+  const nk = String(ctx.nick || "").slice(0, 16);
+  const lines = (o.lines || []).map((x: any) => ({ t: clean(x.t, nk).slice(0, 80), src: clean(x.src, nk).replace(/TMDB|tmdb/g, "").slice(0, 60) })).filter((x: any) => ok(x.t)).slice(0, 5);
   if (!lines.length) return 0;
   const res = await rpc("buddy_notes_put", { p_owner: owner, p_lines: lines });
   return +res?.n || 0;
@@ -108,23 +115,25 @@ async function maybeNotes(owner: string, ctx: any) {
 
 // 2) 유저 한 명: 취향 + 배운 것 + 배역 근거로 남은 수만큼 추천
 async function doOwner(owner: string) {
-  const ctx = await rpc("buddy_ctx", { p_owner: owner, lim: 6 });
+  const ctx = await rpc("buddy_ctx", { p_owner: owner, lim: 8 });
   if (!ctx) return { owner, picks: 0, skip: true };
   const T0 = Date.now();
   // 취향 문장은 추천을 마친 뒤 시간이 남을 때만(함수 제한 150초, AI 호출 하나에 최대 60초)
   const later = async (o: Record<string, unknown>) => ({ ...o, notes: Date.now() - T0 < 50000 ? await maybeNotes(owner, ctx).catch(() => 0) : 0 });
   if (!ctx.left || !(ctx.roles || []).length) return later({ owner, picks: 0, skip: true });
-  const model = ctx.agent.model || "gemini", left = Math.min(3, ctx.left);
-  const rids: number[] = ctx.roles.slice(0, Math.min(6, left + 3));
+  const model = ctx.agent.model || "gemini", left = Math.min(6, ctx.left), nick = String(ctx.nick || "").slice(0, 16);
+  const pref = (ctx.prefer || []).length > 0;
+  const rids: number[] = ctx.roles.slice(0, pref ? Math.min(8, left + 2) : Math.min(6, left + 3));
   const B = await ensureBriefs(rids, model);
   const roles = rids.filter((r) => B[r]?.src).map((r) => ({ role_id: r, work: B[r].src.work, role: B[r].src.role, about: B[r].src.about, summary: B[r].brief?.summary || null,
     candidates: (B[r].src.candidates || []).map((c: any) => ({ id: c.candidate_id, name: c.name, share: c.share, rumor: c.rumor, line: (B[r].brief?.cands || []).find((x: any) => +x.id === +c.candidate_id)?.line || c.why || null })) }));
   if (!roles.length) return later({ owner, picks: 0 });
-  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 유저가 아직 안 고른 배역 중 ${left}개를 골라, 배역마다 이 유저에게 맞을 후보 한 명과 이유 한 줄(60자 안)을 추천하세요.
+  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 유저가 아직 안 고른 배역 중 ${left}개를 골라(${pref ? "앞에 있는 배역부터, 유저가 지금 덱에서 보고 있는 배역이에요" : "고르기 쉬운 배역부터"}), 배역마다 이 유저에게 맞을 후보 한 명과 이유 한 줄(60자 안)을 추천하세요.
 최종 선택은 유저가 해요. 유저 취향(최애 배우, 최근에 고른 배우, 좋아하는 판 종류)과 "당신이 이 유저에 대해 배운 것"을 참고하되, 배우에 대한 근거는 아래 배역 자료에서만 가져오세요. 유저 최애 배우가 후보에 있으면 우선 고려하되 배역에 맞지 않으면 억지로 고르지 마세요.
 배운 것 읽는 법: notes는 당신이 정리한 이 유저의 취향(유저가 직접 쓴 줄이 가장 중요), feedback은 당신의 지난 추천에 유저가 한 결정(다른 배우로 바꿨으면 바꾼 배우 쪽 결을, "이 배우는 그만"이면 그 배우를 다시 추천하지 말 것), added는 유저가 후보에 없던 배우를 직접 올린 기록.
 배역마다 추천 다음으로 이 유저에게 맞을 후보 순서(ranking, 최대 5명, 각 이유 40자 안)도 함께 주세요. 이유에는 가능하면 이 유저의 취향과 이어지는 말을 쓰세요.
 ${RULES}
+${VOICE(nick)}
 출력 형식: {"picks":[{"role_id":숫자,"candidate_id":숫자,"why":"...","ranking":[{"candidate_id":숫자,"why":"..."}]}]}
 유저 취향: ${JSON.stringify(ctx.taste).slice(0, 2500)}
 당신이 이 유저에 대해 배운 것: ${JSON.stringify({ notes: ctx.learn?.notes || [], feedback: ctx.learn?.feedback || [], added: ctx.learn?.added || [] }).slice(0, 3000)}
@@ -140,7 +149,12 @@ ${RULES}
     for (const p of (o.picks || []).slice(0, left)) {
       const role = roles.find((x) => x.role_id === +p.role_id); if (!role) continue;
       if (!role.candidates.some((c: any) => +c.id === +p.candidate_id)) continue;
-      const res = await rpc("buddy_pick_put", { p_aid: ctx.agent.id, p_rid: +p.role_id, p_cid: +p.candidate_id, p_why: String(p.why || "").replace(/[—·]/g, ", ").slice(0, 300), p_model: r.model, p_ms: r.ms, p_ranks: Array.isArray(p.ranking) ? p.ranking.slice(0, 6).map((x: any) => ({ candidate_id: +x.candidate_id, why: String(x.why || "").replace(/[—·]/g, ", ").slice(0, 80) })) : null }).catch(() => null);
+      // 말투 후처리: 금지어가 남으면 배역 근거 한 줄로 바꾸고, 그것도 없으면 이 배역은 건너뜀
+      let why = clean(p.why, nick);
+      if (!ok(why)) { const ln = (role.candidates.find((c: any) => +c.id === +p.candidate_id) || {}).line; why = ln && ok(clean(ln, nick)) ? clean(ln, nick) : ""; }
+      if (!why) continue;
+      const ranks = Array.isArray(p.ranking) ? p.ranking.slice(0, 6).map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { candidate_id: +x.candidate_id, why: ok(w) ? w : null }; }) : null;
+      const res = await rpc("buddy_pick_put", { p_aid: ctx.agent.id, p_rid: +p.role_id, p_cid: +p.candidate_id, p_why: why.slice(0, 300), p_model: r.model, p_ms: r.ms, p_ranks: ranks }).catch(() => null);
       if (res?.ok) n++;
     }
   } catch (e) {
@@ -149,10 +163,62 @@ ${RULES}
   return later({ owner, picks: n, model: r.model, ms: r.ms });
 }
 
+// 4) 후보 추가 때 새 후보 5명(231): 우리 배우 풀에서 서버가 30명을 먼저 뽑고(같은 권역, 같은 성별, 아직 후보 아님) AI는 그중 5명만 고름. 유저x배역 7일 캐시
+async function addCands(owner: string, rid: number) {
+  const src = await rpc("buddy_addcands_src", { p_owner: owner, p_rid: rid });
+  if (!src) return { items: [], closed: true };
+  if (src.cached) return { items: src.cached, cached: true };
+  const pool = src.pool || [];
+  if (pool.length < 5) return { items: [] };
+  const used = await rpc("buddy_addcands_used", { p_owner: owner });
+  if (+used >= 10) return { items: [], cap: true };
+  const ctx = await rpc("buddy_ctx_lite", { p_owner: owner });
+  if (!ctx) return { items: [], nobuddy: true };
+  const nick = String(ctx.nick || "").slice(0, 16), model = ctx.agent.model || "gemini";
+  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 배역에 지금 후보로 없는 배우를 새로 올리려 해요.
+아래 pool에서만 5명을 고르세요(pool에 없는 배우는 절대 쓰지 마세요). 배역 설명과 맞는지(born은 태어난 해, 배역 나이대와 맞는지 보세요), 이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)과 이어지는지로 고르고, 다섯 명이 서로 다른 결이면 더 좋아요.
+이유는 한 줄 40자 안. 배우에 대한 근거는 works(대표작)에 있는 것만, 없으면 유저 취향과의 연결만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
+${RULES}
+${VOICE(nick)}
+출력 형식: {"picks":[{"id":pool의 id 숫자,"why":"..."}]}
+배역: ${JSON.stringify(src.role)}
+이미 후보: ${JSON.stringify(src.existing).slice(0, 800)}
+유저 취향: ${JSON.stringify({ taste: ctx.taste, notes: ctx.learn?.notes || [] }).slice(0, 2000)}
+pool: ${JSON.stringify(pool).slice(0, 7000)}`;
+  let r: { text: string; model: string; ms: number };
+  try { r = await callModel(model, prompt); } catch (e) {
+    await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "addcands", p_model: model, p_ms: 0, p_ok: false, p_note: String(e).slice(0, 200) }).catch(() => null);
+    return { items: [], error: true };
+  }
+  await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "addcands", p_model: r.model, p_ms: r.ms, p_ok: true, p_note: `role ${rid}` }).catch(() => null);
+  const ids = new Set(pool.map((x: any) => +x.id));
+  const seen = new Set<number>();
+  const items = (parse(r.text).picks || []).filter((x: any) => ids.has(+x.id) && !seen.has(+x.id) && seen.add(+x.id))
+    .map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { id: +x.id, why: ok(w) ? w : "" }; }).slice(0, 5);
+  const saved = await rpc("buddy_addcands_put", { p_owner: owner, p_rid: rid, p_items: items, p_model: r.model });
+  return { items: saved };
+}
+// 로그인 유저 확인(새 후보 모드는 본인만)
+async function userOf(req: Request): Promise<string | null> {
+  const a = req.headers.get("authorization") || ""; if (!/^Bearer\s+/i.test(a)) return null;
+  const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY") || SR, Authorization: a } });
+  if (!r.ok) return null; const u = await r.json().catch(() => null); return u && u.id && u.role === "authenticated" ? u.id : null;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";
-  if (req.method === "OPTIONS") return new Response(null, { headers: ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "authorization, content-type", "Access-Control-Allow-Methods": "POST" } : {} });
+  if (req.method === "OPTIONS") return new Response(null, { headers: ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST" } : {} });
   if (req.method !== "POST") return j({ error: "POST only" }, 405, origin);
+  const body = await req.json().catch(() => ({}));
+  if (body && body.addcands) {
+    const uid = await userOf(req); if (!uid) return j({ error: "login" }, 401, origin);
+    const rid = +body.addcands.rid; if (!rid) return j({ error: "rid" }, 400, origin);
+    try { return j(await addCands(uid, rid), 200, origin); } catch (e) { return j({ items: [], error: String(e).slice(0, 120) }, 200, origin); }
+  }
+  // 일괄 처리(큐)는 서버만: _buddy_wake가 보내는 x-buddy-key 또는 service role
+  const key = req.headers.get("x-buddy-key") || "", auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const okKey = auth === SR || (key && await rpc("buddy_key_ok", { p_k: key }).catch(() => false) === true);
+  if (!okKey) return j({ error: "forbidden" }, 403, origin);
   const t0 = Date.now(), done: unknown[] = [];
   try {
     // 큐에 든 유저만 처리. 새 유저는 60초 안에만 꺼냄(한 유저 AI 호출은 최대 2번, 각 60초 제한, 함수 제한 150초)

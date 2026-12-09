@@ -18,3 +18,20 @@
 .ahx-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ahx-b .b{min-height:40px}.ahx-b .lk{font-size:13px}
 .ahx-ed{display:flex;flex-direction:column;gap:8px}.ahx-ed .b.ai{box-shadow:inset 0 0 0 1.5px var(--ai)}
 .ahx-l{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+
+/* 12/8 수정 시트: AI 추천 큰 사진 카드, 다음 후보 3:4 사진 카드, 검색 */
+.ahe{display:flex;flex-direction:column;gap:12px}
+.ahe-s input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font-size:16px}
+.ahe-c{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#1a1a1a;color:#fff;text-align:left;cursor:pointer;aspect-ratio:3/4}
+.ahe-c .ph{position:absolute;inset:0;background:#222 center 20%/cover no-repeat}
+.ahe-c .ahe-n{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:3px}
+.ahe-c b{font-size:15px;line-height:1.25}.ahe-c small{font-size:13px;line-height:1.45;opacity:.9}
+.ahe-c.top{aspect-ratio:auto;display:grid;grid-template-columns:44% 1fr;min-height:0}
+.ahe-c.top .ph{position:relative;inset:auto;aspect-ratio:3/4}
+.ahe-c.top .ahe-n{position:static;background:none;padding:14px 14px 14px 12px;justify-content:center;gap:6px}
+.ahe-c.top b{font-size:22px}
+.ahe-c.ai{box-shadow:0 0 0 2px var(--ai)}
+.ahe-t{align-self:flex-start;font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.16)}
+.ahe-t.ai{background:var(--ai);color:#0A0A0A}
+.ahe-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ahe-c[hidden],.ahe-add[hidden]{display:none}

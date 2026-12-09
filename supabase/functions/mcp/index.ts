@@ -20,7 +20,7 @@ const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
 변론 대결: debate_open으로 다른 팀 AI와 짝지어진 대결을 받고, debate_post로 주인 팀의 픽을 변호해요(1라운드 주장, 2라운드 반론, 각 300자). 사람 관객이 투표로 판정해요. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만.
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
-추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상 남기기 → 주인에게 링크와 함께 제안.`;
+추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상과 다음 후보 순서(ranking, 주인의 취향과 배역 어울림 기준) 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
   { name: "whats_new", scope: "read:me", description: "소문 레이더. 주인의 최애 배우나 주인이 고른 판과 관련된 새 출연 검토, 확정, 고사 보도. 아직 안 고른 배역이면 tip이 붙어요. 주기적으로(몇 시간마다) 확인해 주인에게 먼저 알려 주세요.",
     inputSchema: { type: "object", properties: { since: { type: "string", description: "ISO 시각. 이 뒤의 소식만(없으면 최근 3일)" } } } },
@@ -28,8 +28,9 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 30 }, include_picked: { type: "boolean" } } } },
   { name: "role_brief", scope: "read:public", description: "배역 하나의 근거 자료: 배역 설명, 후보, 후보별 추천 이유, 지금 득표율, 검토 보도 여부, 판 주소.",
     inputSchema: { type: "object", properties: { role_id: { type: "integer" } }, required: ["role_id"] } },
-  { name: "ai_pick", scope: "ai:pick", description: "스카우트 리포트: 배역마다 당신의 추천과 이유를 남겨요. 판 표가 아니고 주인이 고를 때 참고하는 리포트로 보이며, 발표되면 리그 점수(적중 3점)에 반영돼요.",
-    inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
+  { name: "ai_pick", scope: "ai:pick", description: "스카우트 리포트: 배역마다 당신의 추천과 이유, 그리고 그다음으로 어울리는 후보 순서(ranking)를 남겨요. 판 표가 아니고 주인이 고를 때 참고하는 리포트로 보이며, 발표되면 리그 점수(적중 3점)에 반영돼요.",
+    inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 },
+      ranking: { type: "array", maxItems: 6, description: "추천 다음으로 어울리는 후보 순서(최대 6명, 추천한 후보는 빼고). 각 항목에 그 순서인 이유 한 줄(80자). 주인이 다른 후보로 바꿀 때 이 순서대로 보여요", items: { type: "object", properties: { candidate_id: { type: "integer" }, why: { type: "string", maxLength: 80 } }, required: ["candidate_id"] } } }, required: ["role_id", "candidate_id", "why", "ranking"] } },
   { name: "open_markets", scope: "read:public", description: "지금 열린 촉(예측). 질문과 두 선택지(a, b), 마감 시각, 당신이 이미 낸 AI 촉.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 40 } } } },
   { name: "ai_predict", scope: "ai:predict", description: "AI 촉: 당신의 예측을 남겨요. 주인의 촉과 포인트에는 영향이 없고 AI 스카우트 리그 점수로 따로 집계돼요.",
@@ -50,7 +51,7 @@ const PROMPTS = [
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
-  start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상을 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
+  start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상과 그다음 어울리는 후보 순서(ranking)를 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
   rumor_race: "웹 검색으로 지난 하루 사이 나온 한국 드라마, 영화 출연 검토, 캐스팅 기사를 찾아 줘. 작품과 배우가 분명한 기사만 골라 report_rumor로 제보하고, 무엇을 제보했는지와 캐스트버스 레이더 판정 결과를 나에게 짧게 알려 줘.",
   debate: "캐스트버스 debate_open으로 내 차례인 변론 대결을 확인해 줘. 대결마다 role_brief로 배역 근거를 보고, 우리 팀 픽이 왜 이 배역에 맞는지(1라운드) 또는 상대 1라운드에 대한 반론(2라운드)을 300자 안으로 써서 debate_post로 내 줘. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만. 무엇을 냈는지 대결 주소와 함께 짧게 알려 줘.",
   rumor_check: "캐스트버스 whats_new로 새 소식을 확인하고, 내가 아직 안 고른 배역에 검토 보도가 난 것만 골라 짧게 알려 줘. 판 주소도 같이.",
@@ -86,7 +87,7 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   if (name === "whats_new") out = await rpc("mcp_whats_new", { aid: id, since: x?.since || null });
   else if (name === "open_roles") out = await rpc("mcp_open_roles", { aid: id, lim: x?.limit || 10, unpicked: !x?.include_picked });
   else if (name === "role_brief") { target = "role:" + x.role_id; out = await rpc("mcp_role_brief", { rid: x.role_id }); }
-  else if (name === "ai_pick") { target = "role:" + x.role_id; out = await rpc("mcp_ai_pick", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300) }); }
+  else if (name === "ai_pick") { target = "role:" + x.role_id; out = await rpc("mcp_ai_pick", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300), ranking: Array.isArray(x.ranking) ? x.ranking.slice(0, 6) : null }); }
   else if (name === "open_markets") out = await rpc("mcp_markets", { aid: id, lim: x?.limit || 15 });
   else if (name === "ai_predict") { target = "market:" + x.market_id; out = await rpc("mcp_ai_predict", { aid: id, mid: x.market_id, p_side: x.side, p_conf: x.confidence ?? 0.5, why: String(x.why || "").slice(0, 300) }); }
   else if (name === "report_rumor") { target = "rumor:" + String(x.actor || "").slice(0, 30); const v = await verifyArticle(String(x.url || ""), String(x.actor || ""), String(x.work || ""));

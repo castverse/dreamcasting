@@ -98,12 +98,11 @@ function agInboxRender(){const box=agBox(),d=AH.inbox;if(!box||!d)return;AG.inbo
 function ahDrop(sel){const el=document.querySelector(sel);if(el){el.classList.add('gone');setTimeout(()=>{el.remove();const d=AH.inbox;if(d){d.count=document.querySelectorAll('#agView .ahx').length;AG.inboxN=d.count;document.querySelectorAll('.ahs').forEach(s=>{const n=s.querySelectorAll('.ahx').length;const b=s.querySelector('.ahs-n');if(b)b.textContent=n;if(!n)s.remove()});if(!d.count)agInboxRender()}},220)}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="aih"],[data-act^="ahx"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
  if(a==='aihopen'){ahOpen(b.dataset.k,+b.dataset.id);return}
- if(a==='aihok'){if(!b.closest('#dSheet')&&b.dataset.ok!=='1'){b.dataset.ok='1';b.dataset.t0=b.textContent;b.textContent='한 번 더 누르면 내 이름으로 던져요';setTimeout(()=>{if(b.isConnected&&b.dataset.ok==='1'){b.dataset.ok='';b.textContent=b.dataset.t0}},4000);return}ahOk(b.dataset.k,+b.dataset.id);return}
+ if(a==='aihok'){ahOk(b.dataset.k,+b.dataset.id);return}
  if(a==='aihno'){ahNo(b.dataset.k,+b.dataset.id);return}
  const d=AH.inbox||{roles:[],markets:[]};
- if(a==='ahxok'){const rid=+b.dataset.rid;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 던져요';setTimeout(()=>{if(b.isConnected&&b.dataset.ok==='1'){b.dataset.ok='';b.textContent='승인'}},4000);return}b.disabled=true;try{await ahAcceptRole(rid);if(d.roles)d.roles=d.roles.filter(x=>+x.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('승인했어요. 내 이름으로 한 표를 던졌어요')}catch(x){b.disabled=false;toast(errMsg(x))}return}
- if(a==='ahxedit'){const rid=+b.dataset.rid,x=(d.roles||[]).find(y=>+y.rid===rid);if(!x)return;
-  dSheet(`${chS(x.ch||'')} 역 다른 후보`,`<div class="ahx-ed"><p class="ag-fine">《${esc(x.title)}》 ${esc(x.agent)} 추천은 ${esc(dnS(x.pick))}. 내가 고를 후보를 눌러요</p>${(x.cands||[]).map(c=>`<button class="b${+c.id===+x.cid?' ai':''}" data-act="ahxpick" data-rid="${rid}" data-cid="${+c.id}">${esc(dnS(c.name))}${+c.id===+x.cid?' (AI 추천)':''}</button>`).join('')}</div>`);return}
+ if(a==='ahxok'){const rid=+b.dataset.rid;b.disabled=true;try{await ahAcceptRole(rid);if(d.roles)d.roles=d.roles.filter(x=>+x.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('승인했어요. 내 이름으로 한 표를 던졌어요')}catch(x){b.disabled=false;toast(errMsg(x))}return}
+ if(a==='ahxedit'){const rid=+b.dataset.rid,x=(d.roles||[]).find(y=>+y.rid===rid);if(!x)return;ahEdit(x);return}
  if(a==='ahxpick'){const rid=+b.dataset.rid,cid=+b.dataset.cid,x=(d.roles||[]).find(y=>+y.rid===rid);dSheetClose();
   try{if(x&&+x.cid===cid)await ahAcceptRole(rid);else await ahAcceptRole(rid,cid);if(d.roles)d.roles=d.roles.filter(y=>+y.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('내가 고른 후보로 한 표를 던졌어요')}catch(er){toast(errMsg(er))}return}
  if(a==='ahxno'){const k=b.dataset.k,id=+b.dataset.id;try{await rpc('agent_decide',{p_kind:k,p_ref:id,p_decision:'rejected'});if(k==='pick'){AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`)}else{AH.m[id]=null;d.markets=(d.markets||[]).filter(y=>+y.mid!==id);ahDrop(`.ahx[data-mid="${id}"]`)}ahDirty();track('ai_inbox_reject',{m:{k,id}})}catch(er){toast(errMsg(er))}return}
@@ -112,3 +111,25 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='ahxall'){const L=d.roles||[];if(!L.length)return;
   dSheet(`배역 추천 ${L.length}개 모두 승인`,`<div class="ahx-ed"><p class="ag-fine">아래 배역마다 AI 추천 후보로 내 이름의 판 표를 던져요. 던진 표는 나중에 바꿀 수 없어요</p><ul class="ahx-l">${L.map(x=>`<li>《${esc(x.title)}》 ${esc(chS(x.ch||''))} 역 <b>${esc(dnS(x.pick))}</b></li>`).join('')}</ul><button class="yr-go" data-act="ahxallgo">${fmt(L.length)}표 모두 던지기</button><button class="b" data-act="dshx">취소</button></div>`);return}
  if(a==='ahxallgo'){dSheetClose();const L=(d.roles||[]).slice();let ok=0;for(const x of L){try{await ahAcceptRole(+x.rid);ok++;d.roles=d.roles.filter(y=>+y.rid!==+x.rid);ahDrop(`.ahx[data-rid="${+x.rid}"]`)}catch(er){}}toast(`${ok}표를 던졌어요`);track('ai_inbox_all',{m:{n:ok}});return}});
+
+/* 12/8 David: 수정 시트. AI 추천을 맨 위 큰 사진 카드로, 그다음은 AI가 남긴 순서(ranking)와 한 줄 이유,
+   AI 순서가 없으면 내 최애, 전에 고른 배우, 득표 순(서버 _ai_cands). 위 검색창으로 후보를 거르고, 목록에 없는 배우는 후보로 올리고 한 표 */
+function ahCard(x,c,top){const u=typeof hcImg==='function'?hcImg(c.name):(IMG['p:'+c.name]||'');const ai=+c.id===+x.cid;
+ const tag=ai?`<em class="ahe-t ai">${esc(x.agent)} 추천</em>`:c.r?`<em class="ahe-t ai">${esc(x.agent)} ${c.r+1}순위</em>`:c.f?`<em class="ahe-t">${esc(c.f)}</em>`:'';
+ const why=ai?x.why:c.w;
+ return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why&&top?`<small>${esc(why)}</small>`:''}</span></button>`}
+async function ahEdit(x){const L=(x.cands||[]).slice();const pk=L.find(c=>+c.id===+x.cid)||{id:x.cid,name:x.pick};const rest=L.filter(c=>+c.id!==+x.cid);
+ const body=()=>`<div class="ahe"><label class="ahe-s"><span class="psg-w"><input id="aheQ" data-psg="1" type="search" maxlength="20" autocomplete="off" placeholder="배우 이름으로 찾기" aria-autocomplete="list"></span></label>
+  <p class="ag-fine">${x.ranked?`${esc(x.agent)}가 이 배역에 어울리는 순서로 골랐어요`:`${esc(x.agent)} 추천 다음은 내 최애, 전에 고른 배우, 많이 고른 순이에요`}. 누르면 그 배우로 내 표가 들어가요</p>
+  ${ahCard(x,pk,true)}<div class="ahe-g">${rest.map(c=>ahCard(x,c,false)).join('')}</div>
+  <div class="ahe-add" hidden><p class="ag-fine">후보에 없는 배우예요</p><button class="yr-go" data-act="ahxadd" data-rid="${+x.rid}">후보로 올리고 내 표</button></div></div>`;
+ dSheet(`${chS(x.ch||'')} 역, 누구로 할까요`,body());
+ if(typeof loadNames==='function'){await loadNames(L.map(c=>c.name)).catch(()=>{});const sh=$('#dSheet .ahe');if(sh&&sh.isConnected){sh.querySelectorAll('.ahe-c').forEach(el=>{const u=typeof hcImg==='function'?hcImg(el.dataset.nm):(IMG['p:'+el.dataset.nm]||'');const ph=el.querySelector('.ph');if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(sh,true)}}}
+document.addEventListener('input',e=>{if(e.target.id!=='aheQ')return;const q=e.target.value.trim().replace(/\s+/g,'').toLowerCase(),box=e.target.closest('.ahe');if(!box)return;let n=0;
+ box.querySelectorAll('.ahe-c').forEach(el=>{const nm=(el.dataset.nm+(el.querySelector('b')||{}).textContent).replace(/\s+/g,'').toLowerCase();const ok=!q||nm.includes(q);el.hidden=!ok;if(ok)n++});
+ const ad=box.querySelector('.ahe-add');if(ad)ad.hidden=!q||n>0});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="ahxadd"]');if(!b)return;e.preventDefault();if(needLogin())return;
+ const inp=$('#aheQ'),rid=+b.dataset.rid;if(!inp||!inp.value.trim()){toast('배우 이름을 적어 주세요');return}
+ const pid=typeof psgResolve==='function'?await psgResolve(inp):null;if(!pid)return;const nm=inp.value.trim();
+ b.disabled=true;try{const cid=await rpc('add_candidate',{rid,nm,pitch:null,pid});dSheetClose();track('cand_add',{r:rid,c:cid,m:{from:'ai_edit'}});
+  const d=AH.inbox;if(d&&d.roles)d.roles=d.roles.filter(y=>+y.rid!==rid);if(AH.r[rid])AH.r[rid].mine_cid=cid;ahDrop(`.ahx[data-rid="${rid}"]`);ahDirty();toast(`${nm} 후보를 올리고 내 표를 넣었어요`)}catch(er){b.disabled=false;toast(errMsg(er))}});

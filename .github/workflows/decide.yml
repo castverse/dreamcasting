@@ -1,6 +1,6 @@
 name: 결정함
 # David가 이슈에 댓글 한 줄로 결정하면 라벨과 상태를 바꾸고 다음 단계로 넘김
-#   /approve [번호]  승인(선택지 번호를 적으면 그 안으로). 다음 행동이 있으면 agent:ready
+#   /approve [번호] (앞의 /는 없어도 됨. 승인, 반려, 보류, 수정 한글도 됨)  승인(선택지 번호를 적으면 그 안으로). 다음 행동이 있으면 agent:ready
 #   /reject [이유]   반려하고 닫음
 #   /hold [이유]     보류(결정함에서는 빠지고 decided:hold로 남음)
 #   /edit 내용       수정 요청. 에이전트가 내용대로 고쳐 다시 올림(agent:ready)
@@ -18,16 +18,18 @@ permissions:
 
 jobs:
   decide:
-    if: github.event_name == 'issue_comment' && github.event.comment.user.login == 'pdavid97' && startsWith(github.event.comment.body, '/')
+    if: github.event_name == 'issue_comment' && github.event.comment.user.login == 'pdavid97'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
         with:
           script: |
             const body = context.payload.comment.body.trim();
-            const m = body.match(/^\/(approve|reject|hold|edit)\b\s*([\s\S]*)$/i);
+            // '/approve 1', 'approve 1', '승인 1' 모두 받음(첫 줄 첫 낱말)
+            const m = body.match(/^\/?\s*(approve|reject|hold|edit|승인|반려|보류|수정)(?=\s|$)\s*([\s\S]*)$/i);
             if (!m) return;
-            const cmd = m[1].toLowerCase(), arg = (m[2] || '').trim();
+            const map = { '승인': 'approve', '반려': 'reject', '보류': 'hold', '수정': 'edit' };
+            const cmd = map[m[1]] || m[1].toLowerCase(), arg = (m[2] || '').trim();
             const issue_number = context.payload.issue.number;
             const { owner, repo } = context.repo;
             const has = n => context.payload.issue.labels.some(l => l.name === n);

@@ -22,7 +22,7 @@ const BUD_NAMES=['캐스티','픽키','레이더','스카우트','버디','큐',
  try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 async function anonOpen(){if(BUD.open!==null)return BUD.open;try{BUD.open=!!(await rpc('anon_open',{}))}catch(e){BUD.open=false}return BUD.open}
 /* 첫 화면 주 버튼: 익명 시작이 열려 있을 때만 "AI 짝꿍과 시작하기" */
-async function budHeroLabel(){const ok=await anonOpen();const b=document.getElementById('ohMain');if(!b)return;if(ok&&!USER){b.textContent='AI 짝꿍과 시작하기';const l=document.querySelector('#onb .oh-legal');if(l)l.hidden=false}}
+async function budHeroLabel(){const ok=await anonOpen();const b=document.querySelector('#onb .oh-guest');if(!b)return;if(ok&&!USER){b.textContent='AI 짝꿍과 게스트로 시작';const l=document.querySelector('#onb .oh-legal');if(l)l.hidden=false}}
 async function anonStart(){if(USER&&PROF)return true;if(USER&&USER.is_anonymous){return anonEnsure()}if(USER)return false;
  if(!(await anonOpen()))return false;
  let r;try{const tk=await tsToken();r=await sb.auth.signInAnonymously(tk?{options:{captchaToken:tk}}:undefined)}catch(e){console.warn('익명 로그인 실패',e);return false}

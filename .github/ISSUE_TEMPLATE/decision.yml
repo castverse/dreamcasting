@@ -1,0 +1,46 @@
+name: 결정 요청 (David)
+description: 에이전트나 사람이 David의 결정을 받아야 할 때. 결정함(needs-david)에 올라감
+title: "[결정] "
+labels: ["needs-david"]
+body:
+  - type: dropdown
+    id: risk
+    attributes:
+      label: 위험 등급
+      description: "A 되돌릴 수 있음, B 실행 후 보고, C 사전 승인 필수(삭제, 마이그레이션, 약관, 외부 게시, 결제, 비용 증가)"
+      options: ["A", "B", "C"]
+    validations:
+      required: true
+  - type: dropdown
+    id: lane
+    attributes:
+      label: 레인
+      options: ["dev", "qa", "content", "growth", "support", "legal", "finance"]
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 무엇을, 왜
+      description: 두세 줄. 근거 문서나 화면 링크
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: 선택지
+      description: "번호를 붙여 2~4개. 각 선택지의 결과를 한 줄씩"
+    validations:
+      required: true
+  - type: textarea
+    id: default
+    attributes:
+      label: 기본안과 마감
+      description: "기본안 번호, 마감(PT). A/B는 마감까지 답이 없으면 기본안 적용, C는 기다림"
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: 승인 시 다음 행동
+      description: "승인하면 에이전트가 할 일. 예: @claude 마이그레이션 231 적용 후 배포"

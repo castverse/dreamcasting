@@ -1,0 +1,94 @@
+name: 결정함
+# David가 이슈에 댓글 한 줄로 결정하면 라벨과 상태를 바꾸고 다음 단계로 넘김
+#   /approve [번호]  승인(선택지 번호를 적으면 그 안으로). 다음 행동이 있으면 agent:ready
+#   /reject [이유]   반려하고 닫음
+#   /hold [이유]     보류(결정함에서는 빠지고 decided:hold로 남음)
+#   /edit 내용       수정 요청. 에이전트가 내용대로 고쳐 다시 올림(agent:ready)
+# 매일 07:30 PT 결정함 브리핑 이슈에 대기 목록 댓글(알림이 옴)
+# risk:A, risk:B 결정은 48시간 동안 답이 없으면 기본안 적용. risk:C는 기다림
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  decide:
+    if: github.event_name == 'issue_comment' && github.event.comment.user.login == 'pdavid97' && startsWith(github.event.comment.body, '/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.comment.body.trim();
+            const m = body.match(/^\/(approve|reject|hold|edit)\b\s*([\s\S]*)$/i);
+            if (!m) return;
+            const cmd = m[1].toLowerCase(), arg = (m[2] || '').trim();
+            const issue_number = context.payload.issue.number;
+            const { owner, repo } = context.repo;
+            const has = n => context.payload.issue.labels.some(l => l.name === n);
+            const rm = async n => { if (has(n)) await github.rest.issues.removeLabel({ owner, repo, issue_number, name: n }).catch(() => {}); };
+            for (const n of ['needs-david','decided:approve','decided:reject','decided:hold','decided:edit']) await rm(n);
+            const add = labels => github.rest.issues.addLabels({ owner, repo, issue_number, labels });
+            const say = text => github.rest.issues.createComment({ owner, repo, issue_number, body: text });
+            if (cmd === 'approve') {
+              await add(['decided:approve', 'agent:ready']);
+              await say(`승인${arg ? ` (${arg})` : ''}. 다음 에이전트 작업에서 처리합니다.`);
+            } else if (cmd === 'reject') {
+              await add(['decided:reject']);
+              await rm('agent:ready');
+              await say(`반려${arg ? `: ${arg}` : ''}. 이슈를 닫습니다.`);
+              await github.rest.issues.update({ owner, repo, issue_number, state: 'closed', state_reason: 'not_planned' });
+            } else if (cmd === 'hold') {
+              await add(['decided:hold']);
+              await rm('agent:ready');
+              await say(`보류${arg ? `: ${arg}` : ''}.`);
+            } else if (cmd === 'edit') {
+              await add(['decided:edit', 'agent:ready']);
+              await say(`수정 요청 접수. 반영 후 다시 결정함에 올립니다.`);
+            }
+
+  brief:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const list = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'needs-david', per_page: 100 });
+            const now = Date.now(), H = 3600e3;
+            const applied = [];
+            for (const i of list) {
+              const names = i.labels.map(l => l.name);
+              const auto = names.includes('risk:A') || names.includes('risk:B');
+              if (auto && now - new Date(i.created_at).getTime() > 48 * H) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number: i.number, name: 'needs-david' }).catch(() => {});
+                await github.rest.issues.addLabels({ owner, repo, issue_number: i.number, labels: ['decided:approve', 'agent:ready'] });
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: '48시간 동안 답이 없어 기본안을 적용합니다 (risk A/B 규칙). 되돌리려면 /reject 또는 /edit.' });
+                applied.push(i);
+              }
+            }
+            const waiting = list.filter(i => !applied.includes(i));
+            const line = i => {
+              const r = (i.labels.map(l => l.name).find(n => n.startsWith('risk:')) || 'risk:?').slice(5);
+              const hrs = Math.round((now - new Date(i.created_at).getTime()) / H);
+              return `- [${r}] #${i.number} ${i.title} (${hrs}시간째)`;
+            };
+            const c = waiting.filter(i => i.labels.some(l => l.name === 'risk:C'));
+            const ab = waiting.filter(i => !c.includes(i));
+            let text = `## 결정함 ${new Date().toISOString().slice(0,10)}\n대기 ${waiting.length}건 (C ${c.length}, A/B ${ab.length})\n\n`;
+            if (c.length) text += `### 사전 승인 필요 (C)\n${c.map(line).join('\n')}\n\n`;
+            if (ab.length) text += `### 48시간 뒤 기본안 적용 (A/B)\n${ab.map(line).join('\n')}\n\n`;
+            if (applied.length) text += `### 오늘 기본안 적용됨\n${applied.map(i => `- #${i.number} ${i.title}`).join('\n')}\n\n`;
+            text += `결정: 각 이슈에 \`/approve [번호]\`, \`/reject\`, \`/hold\`, \`/edit 내용\``;
+            let [pin] = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'decision-brief', per_page: 10 });
+            if (!pin) {
+              await github.rest.issues.createLabel({ owner, repo, name: 'decision-brief', color: '111827' }).catch(() => {});
+              pin = (await github.rest.issues.create({ owner, repo, title: '📋 결정함 브리핑 (매일 07:30 PT)', labels: ['decision-brief'], assignees: ['pdavid97'], body: '매일 아침 결정 대기 목록이 댓글로 올라옵니다. 이 이슈를 구독하면 휴대폰 GitHub 앱으로 알림이 옵니다.' })).data;
+            }
+            await github.rest.issues.createComment({ owner, repo, issue_number: pin.number, body: text });

@@ -10844,7 +10844,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 
 /* ===== 12/8 David: AI 추천을 콘텐츠 안에서 아바타 말풍선으로(인라인) + AI 추천함(#agent/inbox)에서 한 번에 승인, 수정, 거절 (219) =====
    협업 포지셔닝: AI는 찾고 추천하고 최종 선택은 사람. 추천은 내가 고르기 전에도 작게 보이고, 누르면 시트에서 전체 이유와
-   "이 추천으로 고르기"(사람 행동으로 판 표, agent_decide가 cast_vote_src src 'ai'로 던짐), "다른 후보 고르기", "이번엔 안 볼래요"(거절, 다시 안 띄움)
+   "이 추천으로 고르기"(사람 행동으로 판 표, agent_decide가 cast_vote_src src 'ai'로 던짐), "다른 후보 고르기", "이 추천은 넘길래요"(거절, 다시 안 띄움)
    붙는 곳: 홈 배역 카드(덱), 판 배역 화면, 촉 상세, 결과 화면(내 픽과 AI 추천 비교 한 줄). VS 한판에는 붙이지 않음(빠른 게임)
    추천함 종류는 AH_KINDS에 하나씩 더하면 됨(다음 후보: 상상 CF 카피 초안) */
 const AH={r:{},m:{},at:{},busy:new Set(),inbox:null,ckWant:null,t:null,open:{}};
@@ -10884,7 +10884,7 @@ function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==
 const AH_WIT=['오디션장 조명을 켜는 중','대본 리딩 의자를 줄 맞추는 중','캐스팅 보드에 사진을 붙였다 떼는 중','원작 명장면을 한 번 더 돌려 보는 중','감독 의자에 앉아 턱을 괴는 중','필모그래피를 정주행하는 중','커피를 한 잔 더 내리는 중','슬레이트를 닦는 중','엔딩 크레딧 순서를 상상하는 중','촬영장 간식차를 예약하는 중','{n} 취향 메모를 다시 펼치는 중','시나리오에 형광펜을 긋는 중'];
 function ahWit(nick){const L=AH_WIT.map(x=>x.replace('{n}',nick?nick+'님':'내')).sort(()=>Math.random()-.5);return L.slice(0,3)}
 function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih[data-k="r"]');
- /* 12/9: "이번엔 안 볼래요"로 넘긴 배역은 다시 묻지 않음(서버도 그 배역은 다시 추천하지 않음) */
+ /* 12/9: "이 추천은 넘길래요"로 넘긴 배역은 다시 묻지 않음(서버도 그 배역은 다시 추천하지 않음) */
  if(AH.nope&&AH.nope[id]){if(el){el.remove();return true}return false}
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}
@@ -10942,10 +10942,10 @@ new MutationObserver(()=>{if(USER)ahScan()}).observe(document.body,{childList:tr
 function ahOpen(k,id){const h=k==='r'?AH.r[id]:AH.m[id];if(!h)return;
  if(k==='r')dSheet(`${h.agent} 스카우트 리포트`,`<div class="aih-sh">${agAv(h.avatar,48)}<p class="aih-pk"><small>${esc(h.agent)} 추천 ${agBadge()}</small><b>${esc(dnS(h.pick))}</b></p>${h.why?`<p class="aih-why">${esc(h.why)}</p>`:''}
   <p class="ag-fine">판 표는 내가 직접 던져요. AI 추천으로 고르면 우리 팀 기록에 "AI 리포트를 보고 고른 표"로 남아요.</p>
-  <button class="yr-go" data-act="aihok" data-k="r" data-id="${+id}">이 추천으로 고르기</button><button class="b" data-act="dshx">다른 후보 고르기</button><button class="lk" data-act="aihno" data-k="r" data-id="${+id}">이번엔 안 볼래요</button></div>`);
+  <button class="yr-go" data-act="aihok" data-k="r" data-id="${+id}">이 추천으로 고르기</button><button class="b" data-act="dshx">다른 후보 고르기</button><button class="lk" data-act="aihno" data-k="r" data-id="${+id}">이 추천은 넘길래요</button></div>`);
  else dSheet(`${h.agent} 촉 예측`,`<div class="aih-sh">${agAv(h.avatar,48)}<p class="aih-pk"><small>${esc(h.agent)} 예측 ${agBadge()}</small><b>${esc(h.label||'')}</b>${h.conf!=null?`<span>자신감 ${Math.round(+h.conf*100)}%</span>`:''}</p>${h.why?`<p class="aih-why">${esc(h.why)}</p>`:''}
   <p class="ag-fine">AI 예측에는 포인트가 걸리지 않아요. 내 촉과 걸 포인트는 내가 정해요.</p>
-  <button class="yr-go" data-act="aihok" data-k="m" data-id="${+id}">이 쪽으로 고르기</button><button class="lk" data-act="aihno" data-k="m" data-id="${+id}">이번엔 안 볼래요</button></div>`);
+  <button class="yr-go" data-act="aihok" data-k="m" data-id="${+id}">이 쪽으로 고르기</button><button class="lk" data-act="aihno" data-k="m" data-id="${+id}">이 추천은 넘길래요</button></div>`);
  track('aihint_open',{m:{k,id}})}
 /* 12/8(232): AI가 둘 이상이면 어떤 AI 추천에 대한 결정인지 aid로(agent_decide_aid). aid를 모르면 가장 최근 추천 */
 const ahDecide=(aid,args)=>aid?rpc('agent_decide_aid',Object.assign({p_aid:+aid},args)):rpc('agent_decide',args);

@@ -47,10 +47,13 @@ async function callModel(model: string, prompt: string): Promise<{ text: string;
 }
 const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
 // 12/8 말투와 근거 품질: 유저를 "유저님"으로 부르지 않고 닉네임+님(없으면 생략), 내부 출처나 수치(TMDB, %, 1위) 금지
-const VOICE = (nick: string) => `말투: 유저는 ${nick ? `"${nick}님"` : "이름 없이"}으로 부르고 "유저", "유저님", "사용자" 같은 말은 쓰지 마세요. 최애 배우를 이유로 쓸 땐 "${nick ? nick + "님 " : ""}최애 배우"처럼 자연스럽게. 데이터 출처 이름(TMDB 등), 퍼센트, 순위 숫자("1위", "100%"), "팬 투표 지지율" 같은 내부 수치는 쓰지 말고 "많이 골랐어요" 정도로만.`;
+const VOICE = (nick: string) => `말투: 유저는 ${nick ? `"${nick}님"` : "이름 없이"}으로 부르고 "유저", "유저님", "사용자" 같은 말은 쓰지 마세요. 최애 배우를 이유로 쓸 땐 "${nick ? nick + "님 " : ""}최애 배우"처럼 자연스럽게. 데이터 출처 이름(TMDB 등), 퍼센트, 순위 숫자("1위", "100%"), "팬 투표 지지율" 같은 내부 수치는 쓰지 말고 "많이 골랐어요" 정도로만. 이유가 이 유저의 취향(최애 배우, 전에 고른 배우, 아는 나)과 이어지면 ${nick ? `"${nick}님"을 넣어 ("${nick}님이 전에 고르셨던 배우예요"처럼)` : "그 취향을 넣어"} 개인적으로 말하세요. 이유에는 반드시 연기 이력(출연작, 맡은 배역)이나 이 배역과 어울리는 점을 하나 넣고, 인기나 많이 골랐다는 것만으로 이유를 쓰지 마세요.`;
 const BAD = /TMDB|tmdb|유저님|사용자님|유저가|유저는|\d+\s*%|\d+\s*위|인기\s*\d|팬 투표 \d/;
 const clean = (t: string, nick: string) => String(t || "").replace(/[—·]/g, ", ").replace(/유저님|사용자님/g, nick ? nick + "님" : "").replace(/\s{2,}/g, " ").trim();
 const ok = (t: string) => t.length >= 4 && !BAD.test(t);
+// 12/9 David: 추천 이유는 연기 이력(출연작, 맡은 배역)이나 이 배역과 어울리는 점을 꼭 담기. 인기, 득표만 말하는 이유는 버림
+const FIT = /역|배역|연기|출연|작품|캐릭터|《|맡|분한|경험|결|장르|사극|로코|액션|스릴러|원작|실사/;
+const okWhy = (t: string) => ok(t) && FIT.test(t);
 const RULES = `지킬 것: 주어진 자료에 있는 사실만 쓰고 지어내지 마세요. 배우를 깎아내리거나 외모, 사생활, 열애, 사건 사고를 언급하지 마세요. 연기 이력, 배역 유형, 실사화 이력, 팬 투표 흐름처럼 자료에 있는 근거로만 말하세요. 문장에 em dash(—)와 가운뎃점(·)을 쓰지 마세요. 한국어 존댓말 해요체로 짧게.`;
 
 // 1) 배역 근거: 근거가 없는 배역들을 한 번에 만들어 캐시
@@ -151,9 +154,9 @@ ${VOICE(nick)}
       if (!role.candidates.some((c: any) => +c.id === +p.candidate_id)) continue;
       // 말투 후처리: 금지어가 남으면 배역 근거 한 줄로 바꾸고, 그것도 없으면 이 배역은 건너뜀
       let why = clean(p.why, nick);
-      if (!ok(why)) { const ln = (role.candidates.find((c: any) => +c.id === +p.candidate_id) || {}).line; why = ln && ok(clean(ln, nick)) ? clean(ln, nick) : ""; }
+      if (!okWhy(why)) { const ln = (role.candidates.find((c: any) => +c.id === +p.candidate_id) || {}).line; why = ln && okWhy(clean(ln, nick)) ? clean(ln, nick) : ""; }
       if (!why) continue;
-      const ranks = Array.isArray(p.ranking) ? p.ranking.slice(0, 6).map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { candidate_id: +x.candidate_id, why: ok(w) ? w : null }; }) : null;
+      const ranks = Array.isArray(p.ranking) ? p.ranking.slice(0, 6).map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { candidate_id: +x.candidate_id, why: okWhy(w) ? w : null }; }) : null;
       const res = await rpc("buddy_pick_put", { p_aid: ctx.agent.id, p_rid: +p.role_id, p_cid: +p.candidate_id, p_why: why.slice(0, 300), p_model: r.model, p_ms: r.ms, p_ranks: ranks }).catch(() => null);
       if (res?.ok) n++;
     }
@@ -194,7 +197,7 @@ pool: ${JSON.stringify(pool).slice(0, 7000)}`;
   const ids = new Set(pool.map((x: any) => +x.id));
   const seen = new Set<number>();
   const items = (parse(r.text).picks || []).filter((x: any) => ids.has(+x.id) && !seen.has(+x.id) && seen.add(+x.id))
-    .map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { id: +x.id, why: ok(w) ? w : "" }; }).slice(0, 5);
+    .map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { id: +x.id, why: okWhy(w) ? w : "" }; }).slice(0, 5);
   const saved = await rpc("buddy_addcands_put", { p_owner: owner, p_rid: rid, p_items: items, p_model: r.model });
   return { items: saved };
 }

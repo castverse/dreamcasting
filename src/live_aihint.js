@@ -132,7 +132,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 function ahCard(x,c,top){const u=typeof hcImg==='function'?hcImg(c.name):(IMG['p:'+c.name]||'');const ai=+c.id===+x.cid;
  const tag=ai?`<em class="ahe-t ai">${esc(x.agent)} 추천</em>`:c.r?`<em class="ahe-t ai">${esc(x.agent)} ${c.r+1}순위</em>`:c.f?`<em class="ahe-t">${esc(c.f)}</em>`:'';
  const why=ai?x.why:c.w;
- return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why&&top?`<small>${esc(why)}</small>`:''}</span></button>`}
+ return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why?`<small>${esc(why)}</small>`:''}</span></button>`}
 async function ahEdit(x){const L=(x.cands||[]).slice();const pk=L.find(c=>+c.id===+x.cid)||{id:x.cid,name:x.pick};const rest=L.filter(c=>+c.id!==+x.cid);
  const body=()=>`<div class="ahe"><label class="ahe-s"><span class="psg-w"><input id="aheQ" data-psg="1" type="search" maxlength="20" autocomplete="off" placeholder="배우 이름으로 찾기" aria-autocomplete="list"></span></label>
   <p class="ag-fine">${x.ranked?`${esc(jj(x.agent,'이','가'))} 이 배역에 어울리는 순서로 골랐어요`:`${esc(x.agent)} 추천 다음은 내 최애, 전에 고른 배우, 많이 고른 순이에요`}. 누르면 그 배우로 내 표가 들어가요</p>

@@ -4598,6 +4598,10 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 
 .ahw{display:flex;flex-direction:column;gap:12px}.ahw-c{display:flex;flex-wrap:wrap;gap:8px}.ahw-c .b{min-height:44px}
 
+/* 12/9 David: 2~6위 카드에도 이유 한 줄 */
+.ahe-g .ahe-c small{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ahe-g .ahe-c .ahe-n{padding-top:40px}
+
 /* 12/8 짝꿍 픽: 배지는 번호 자리(왼쪽 위)만, 얼굴은 가리지 않음 */
 .hc-arc .card.cpk-on .no{display:none}
 .hc-arc .card .cpk-b{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 16px);padding:4px 9px 4px 6px;border-radius:999px;background:rgba(20,16,36,.82);border:1px solid var(--ai,#B9A8FF);color:var(--ai,#B9A8FF);font-size:12px;line-height:1.2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
@@ -10946,7 +10950,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 function ahCard(x,c,top){const u=typeof hcImg==='function'?hcImg(c.name):(IMG['p:'+c.name]||'');const ai=+c.id===+x.cid;
  const tag=ai?`<em class="ahe-t ai">${esc(x.agent)} 추천</em>`:c.r?`<em class="ahe-t ai">${esc(x.agent)} ${c.r+1}순위</em>`:c.f?`<em class="ahe-t">${esc(c.f)}</em>`:'';
  const why=ai?x.why:c.w;
- return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why&&top?`<small>${esc(why)}</small>`:''}</span></button>`}
+ return `<button class="ahe-c${top?' top':''}${ai?' ai':''}" data-act="ahxpick" data-rid="${+x.rid}" data-cid="${+c.id}" data-nm="${esc(c.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><span class="ahe-n">${tag}<b>${esc(dnS(c.name))}</b>${why?`<small>${esc(why)}</small>`:''}</span></button>`}
 async function ahEdit(x){const L=(x.cands||[]).slice();const pk=L.find(c=>+c.id===+x.cid)||{id:x.cid,name:x.pick};const rest=L.filter(c=>+c.id!==+x.cid);
  const body=()=>`<div class="ahe"><label class="ahe-s"><span class="psg-w"><input id="aheQ" data-psg="1" type="search" maxlength="20" autocomplete="off" placeholder="배우 이름으로 찾기" aria-autocomplete="list"></span></label>
   <p class="ag-fine">${x.ranked?`${esc(jj(x.agent,'이','가'))} 이 배역에 어울리는 순서로 골랐어요`:`${esc(x.agent)} 추천 다음은 내 최애, 전에 고른 배우, 많이 고른 순이에요`}. 누르면 그 배우로 내 표가 들어가요</p>

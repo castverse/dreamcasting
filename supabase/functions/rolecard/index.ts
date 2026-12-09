@@ -1,0 +1,79 @@
+// 12/9 이슈 15 1번: 배역 분석 카드(role_card, 240). 열린 배역마다 후보 묶음이 바뀔 때만 다시 만듦
+// cron dc-rolecard(10분마다 _rolecard_wake)가 깨우고, 한 번에 최대 30배역을 5개씩 묶어 3묶음 병렬. verify_jwt 끔, service role 또는 x-buddy-key만
+// 재료는 우리 데이터만(배역, 작품 장르, 원작 배우, 후보가 실제로 맡은 배역 이력 ip_cast). 지어내지 않음. 외모, 나이 숫자, 사생활 언급 금지
+// 비용 계측: 바깥 AI 호출을 api_usage(fn rolecard)에 기록
+const __FN = "rolecard", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } };
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { if (/generativelanguage\.googleapis\.com/.test(url)) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}; __rec("gemini", true, g.promptTokenCount || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0)); }).catch(() => __rec("gemini", true, 0, 0)); else __rec("gemini", false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+
+const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
+const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
+const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+async function rpc(f: string, args: Record<string, unknown>) {
+  const r = await fetch(`${SB}/rest/v1/rpc/${f}`, { method: "POST", headers: H, body: JSON.stringify(args) });
+  const t = await r.text(); let d: any = null; try { d = JSON.parse(t); } catch (_) { d = t; }
+  if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
+  return d;
+}
+async function gem(prompt: string): Promise<string> {
+  if (!GEM) throw new Error("no GEMINI_API_KEY");
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", signal: AbortSignal.timeout(70000), headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }) });
+  const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
+  return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+}
+const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
+const BAD = /TMDB|tmdb|\d+\s*%|\d+\s*위|\d+\s*살|외모|얼굴|잘생|예쁘|몸매|키가/;
+const cl = (t: unknown, n: number) => String(t || "").replace(/[—·]/g, ", ").replace(/\s{2,}/g, " ").trim().slice(0, n);
+const okt = (t: string) => t.length >= 2 && !BAD.test(t);
+const GAP = new Set(["가까움", "보통", "새 해석"]);
+
+async function doChunk(items: any[]) {
+  const prompt = `당신은 캐스팅 팬 서비스의 캐스팅 분석가예요. 아래 배역마다 "배역 분석 카드"를 만들어 주세요. 이 카드는 유저마다 다른 AI 추천의 공통 재료로 쓰여요.
+배역마다:
+- summary: 배역 한 줄 요약(50자 안, 어떤 인물인지)
+- tags: 배역 결 태그 2~4개(각 8자 안, 예: "냉철한 전략가", "상처 있는 순정", "거친 생존자")
+- cands: 후보마다
+  - tags: 이 배우가 실제로 맡아 온 배역의 결 태그 1~3개(credits에 있는 배역 이력에서만 판단, 없으면 빈 배열)
+  - similar: credits 중 이 배역과 가장 닮은 배역 하나 {"work":작품,"ch":배역명}. 닮은 게 없으면 null. ch가 로마자(Kim Man-seok)면 한국 작품은 한글 이름(김만석)으로, 외국 작품은 원래 이름 그대로
+  - orig_gap: 원작 배우(orig_actor)가 만든 이미지와의 거리 "가까움" | "보통" | "새 해석" 중 하나(배역 이력의 결로만 판단)
+  - line: 이 배역에 맞는 근거 한 줄(40자 안, 맡았던 배역이나 장르 경험 같은 사실로)
+지킬 것: 자료에 있는 사실만, 지어내지 말 것. 외모, 나이 숫자, 사생활, 사건 사고 언급 금지. 배우를 깎아내리지 말 것. em dash와 가운뎃점 금지. 한국어 해요체 아닌 짧은 명사형도 괜찮음.
+출력 형식: {"roles":[{"role_id":숫자,"summary":"...","tags":["..."],"cands":[{"id":숫자,"tags":["..."],"similar":{"work":"...","ch":"..."}|null,"orig_gap":"...","line":"..."}]}]}
+자료: ${JSON.stringify(items).slice(0, 24000)}`;
+  const t0 = Date.now();
+  const o = parse(await gem(prompt));
+  let n = 0;
+  for (const x of o.roles || []) {
+    const it = items.find((y) => +y.role_id === +x.role_id); if (!it) continue;
+    const ids = new Set((it.candidates || []).map((c: any) => +c.id));
+    const cands = (x.cands || []).filter((c: any) => ids.has(+c.id)).map((c: any) => {
+      const line = cl(c.line, 80), sim = c.similar && c.similar.work ? { work: cl(c.similar.work, 60), ch: cl(c.similar.ch, 40) } : null;
+      return { id: +c.id, tags: (c.tags || []).map((g: unknown) => cl(g, 12)).filter(okt).slice(0, 3), similar: sim, orig_gap: GAP.has(String(c.orig_gap)) ? String(c.orig_gap) : null, line: okt(line) ? line : null };
+    });
+    const card = { summary: cl(x.summary, 100), tags: (x.tags || []).map((g: unknown) => cl(g, 12)).filter(okt).slice(0, 4), cands, v: 2 };
+    if (!okt(card.summary)) card.summary = "";
+    await rpc("rolecard_put", { p_rid: +it.role_id, p_sig: it.sig, p_card: card, p_model: GMODEL });
+    n++;
+  }
+  return { n, ms: Date.now() - t0 };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return j({ error: "POST only" }, 405);
+  const key = req.headers.get("x-buddy-key") || "", auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const okKey = auth === SR || (key && await rpc("buddy_key_ok", { p_k: key }).catch(() => false) === true);
+  if (!okKey) return j({ error: "forbidden" }, 403);
+  const body = await req.json().catch(() => ({}));
+  const lim = Math.min(40, Math.max(1, +body.lim || 30));
+  const todo: any[] = await rpc("rolecard_todo", { lim });
+  const chunks: any[][] = []; for (let i = 0; i < todo.length; i += 5) chunks.push(todo.slice(i, i + 5));
+  const out: any[] = [];
+  // 3묶음씩 병렬(함수 제한 150초 안)
+  for (let i = 0; i < chunks.length; i += 3) {
+    const rs = await Promise.all(chunks.slice(i, i + 3).map((c) => doChunk(c).catch((e) => ({ n: 0, error: String(e).slice(0, 160) }))));
+    out.push(...rs);
+  }
+  return j({ ok: true, roles: todo.length, made: out.reduce((a, x: any) => a + (x.n || 0), 0), out });
+});

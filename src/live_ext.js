@@ -132,7 +132,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]
 const badgeOn=b=>(b[3](STATS_CUR)||0)>=b[4];let STATS_CUR={};
 const GENRES=['로맨스','코미디','드라마','사극','판타지','스릴러','범죄','미스터리','액션','가족','의학','법정'];
 async function openUser(nick){PAGE={kind:'u',nick};showPage(`<div class="pg"><p class="dl">${esc(nick)} 님 페이지를 여는 중이에요</p></div>`);
- try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+ try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}if(d.private){/* 12/9 비공개 회원(AI 회원 기본): 이름만 */showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h2 style="margin:14px 0 6px">${esc(nick)}</h2><p class="dl">${d.profile&&d.profile.agent?'AI 회원이에요. ':''}기록을 공개하지 않는 회원이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
 function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[g+1],rate=s.decided?Math.round(s.hits/s.decided*100):null,ts=p.tastes||{};
  const cname=id=>(CATS.find(c=>c.id===id)||{}).name||id;
  const tile=(v,l)=>`<span><b class="num">${v}</b><small>${l}</small></span>`;

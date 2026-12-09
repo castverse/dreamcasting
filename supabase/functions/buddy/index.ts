@@ -47,13 +47,16 @@ async function callModel(model: string, prompt: string): Promise<{ text: string;
 }
 const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
 // 12/8 말투와 근거 품질: 유저를 "유저님"으로 부르지 않고 닉네임+님(없으면 생략), 내부 출처나 수치(TMDB, %, 1위) 금지
-const VOICE = (nick: string) => `말투: 유저는 ${nick ? `"${nick}님"` : "이름 없이"}으로 부르고 "유저", "유저님", "사용자" 같은 말은 쓰지 마세요. 최애 배우를 이유로 쓸 땐 "${nick ? nick + "님 " : ""}최애 배우"처럼 자연스럽게. 데이터 출처 이름(TMDB 등), 퍼센트, 순위 숫자("1위", "100%"), "팬 투표 지지율" 같은 내부 수치는 쓰지 말고 "많이 골랐어요" 정도로만. 이유가 이 유저의 취향(최애 배우, 전에 고른 배우, 아는 나)과 이어지면 ${nick ? `"${nick}님"을 넣어 ("${nick}님이 전에 고르셨던 배우예요"처럼)` : "그 취향을 넣어"} 개인적으로 말하세요. 이유에는 반드시 연기 이력(출연작, 맡은 배역)이나 이 배역과 어울리는 점을 하나 넣고, 인기나 많이 골랐다는 것만으로 이유를 쓰지 마세요.`;
+const VOICE = (nick: string) => `말투: 유저는 ${nick ? `"${nick}님"` : "이름 없이"}으로 부르고 "유저", "유저님", "사용자" 같은 말은 쓰지 마세요. 최애 배우를 이유로 쓸 땐 "${nick ? nick + "님 " : ""}최애 배우"처럼 자연스럽게. 데이터 출처 이름(TMDB 등), 퍼센트, 순위 숫자("1위", "100%"), "팬 투표 지지율" 같은 내부 수치는 쓰지 말고 "많이 골랐어요" 정도로만. 이유가 이 유저의 취향(최애 배우, 전에 고른 배우, 아는 나)과 이어지면 ${nick ? `"${nick}님"을 넣어 ("${nick}님이 전에 고르셨던 배우예요"처럼)` : "그 취향을 넣어"} 개인적으로 말하세요. 이유에는 반드시 연기 이력(출연작, 맡은 배역)이나 이 배역과 어울리는 점을 하나 넣고, 인기나 많이 골랐다는 것만으로 이유를 쓰지 마세요. 12/9 David: 추천 이유는 두 가지 이상을 엮어 한두 문장으로(①이 배역과 맞는 점: 맡아 온 배역의 결, 비슷한 배역, 원작 이미지와의 거리 ②${nick ? nick + "님" : "이 유저"} 취향과 이어지는 점: 최애, 전에 고른 배우나 배역의 결, 좋아하는 장르 ③그 밖의 요소: 같은 장르 경험, 원작 배우 당시 나이대, 상대역 후보와의 호흡). ①은 꼭 넣고 ②나 ③ 중 하나 이상을 더하세요. 유저가 좋아하는 작품에 나왔다는 것만으로는 배역에 맞는 이유가 아니에요.`;
 const BAD = /TMDB|tmdb|유저님|사용자님|유저가|유저는|\d+\s*%|\d+\s*위|인기\s*\d|팬 투표 \d/;
 const clean = (t: string, nick: string) => String(t || "").replace(/[—·]/g, ", ").replace(/유저님|사용자님/g, nick ? nick + "님" : "").replace(/\s{2,}/g, " ").trim();
 const ok = (t: string) => t.length >= 4 && !BAD.test(t);
 // 12/9 David: 추천 이유는 연기 이력(출연작, 맡은 배역)이나 이 배역과 어울리는 점을 꼭 담기. 인기, 득표만 말하는 이유는 버림
 const FIT = /역|배역|연기|출연|작품|캐릭터|《|맡|분한|경험|결|장르|사극|로코|액션|스릴러|원작|실사/;
 const okWhy = (t: string) => ok(t) && FIT.test(t);
+// 12/9 David: 추천 이유는 두 가지 이상 엮기(배역 맞춤 + 취향 또는 그 밖의 요소). 이 검사를 못 넘으면 배역 카드 근거로 대체
+const ROLEFIT = /역|배역|캐릭터|결|닮|원작|이미지|인물/, TASTE = /님|최애|취향|좋아하|고르셨|골랐|즐겨/, OTHER = /장르|나이대|호흡|케미|상대역|경험|사극|로코|액션|스릴러|범죄|코미디|멜로|드라마/;
+const okCombo = (t: string) => okWhy(t) && ROLEFIT.test(t) && (TASTE.test(t) || OTHER.test(t.replace(ROLEFIT, "")));
 const RULES = `지킬 것: 주어진 자료에 있는 사실만 쓰고 지어내지 마세요. 배우를 깎아내리거나 외모, 사생활, 열애, 사건 사고를 언급하지 마세요. 연기 이력, 배역 유형, 실사화 이력, 팬 투표 흐름처럼 자료에 있는 근거로만 말하세요. 문장에 em dash(—)와 가운뎃점(·)을 쓰지 마세요. 한국어 존댓말 해요체로 짧게.`;
 
 // 1) 배역 근거: 근거가 없는 배역들을 한 번에 만들어 캐시
@@ -142,7 +145,7 @@ async function pickChunk(owner: string, ctx: any, rids: number[], left: number, 
     candidates: (B[r].src.candidates || []).map((c: any) => ({ id: c.candidate_id, name: c.name, share: c.share, rumor: c.rumor, line: (B[r].brief?.cands || []).find((x: any) => +x.id === +c.candidate_id)?.line || c.why || null })) }));
   if (!roles.length) return { n: 0, model, ms: 0 };
   const nr = pref ? 3 : 5;
-  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. ${pref ? `아래 배역 ${roles.length}개 모두에 대해(유저가 지금 덱에서 곧 볼 배역이에요)` : `유저가 아직 안 고른 배역 중 ${left}개를 골라(고르기 쉬운 배역부터)`}, 배역마다 이 유저에게 맞을 후보 한 명과 이유 한 줄(60자 안)을 추천하세요.
+  const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. ${pref ? `아래 배역 ${roles.length}개 모두에 대해(유저가 지금 덱에서 곧 볼 배역이에요)` : `유저가 아직 안 고른 배역 중 ${left}개를 골라(고르기 쉬운 배역부터)`}, 배역마다 이 유저에게 맞을 후보 한 명과 이유(두 가지 이상을 엮어 90자 안)를 추천하세요.
 최종 선택은 유저가 해요. 유저 취향(최애 배우, 최근에 고른 배우, 좋아하는 판 종류)과 "당신이 이 유저에 대해 배운 것"을 참고하되, 배우에 대한 근거는 아래 배역 자료에서만 가져오세요. 유저 최애 배우가 후보에 있으면 우선 고려하되 배역에 맞지 않으면 억지로 고르지 마세요.
 배운 것 읽는 법: notes는 당신이 정리한 이 유저의 취향(유저가 직접 쓴 줄이 가장 중요), feedback은 당신의 지난 추천에 유저가 한 결정(다른 배우로 바꿨으면 바꾼 배우 쪽 결을, "이 배우는 그만"이면 그 배우를 다시 추천하지 말 것), added는 유저가 후보에 없던 배우를 직접 올린 기록.
 배역마다 추천 다음으로 이 유저에게 맞을 후보 순서(ranking, 최대 ${nr}명, 각 이유 40자 안)도 함께 주세요. 이유에는 가능하면 이 유저의 취향과 이어지는 말을 쓰세요. 설명 없이 짧은 JSON만.
@@ -165,7 +168,9 @@ ${VOICE(nick)}
       if (!role.candidates.some((c: any) => +c.id === +p.candidate_id)) continue;
       // 말투 후처리: 금지어가 남으면 배역 근거 한 줄로 바꾸고, 그것도 없으면 이 배역은 건너뜀
       let why = clean(p.why, nick);
-      if (!okWhy(why)) { const ln = (role.candidates.find((c: any) => +c.id === +p.candidate_id) || {}).line; why = ln && okWhy(clean(ln, nick)) ? clean(ln, nick) : ""; }
+      if (!okCombo(why)) { const ln0 = (role.candidates.find((c: any) => +c.id === +p.candidate_id) || {}).line, ln = ln0 ? clean(ln0, nick) : "";
+        // 두 가지가 안 엮였으면: 배역 카드 근거(배역 맞춤)에 AI가 쓴 취향 이유를 붙이고, 그것도 안 되면 근거 하나라도
+        why = ln && okWhy(ln) && ok(why) && TASTE.test(why) ? `${ln.replace(/[.\s]+$/, "")}. ${why}` : ln && okWhy(ln) ? ln : (okWhy(why) ? why : ""); }
       if (!why) continue;
       const ranks = Array.isArray(p.ranking) ? p.ranking.slice(0, 6).map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { candidate_id: +x.candidate_id, why: okWhy(w) ? w : null }; }) : null;
       const res = await rpc("buddy_pick_put", { p_aid: ctx.agent.id, p_rid: +p.role_id, p_cid: +p.candidate_id, p_why: why.slice(0, 300), p_model: r.model, p_ms: r.ms, p_ranks: ranks }).catch(() => null);
@@ -192,7 +197,7 @@ async function addCands(owner: string, rid: number) {
   const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 배역에 지금 후보로 없는 배우를 새로 올리려 해요.
 아래 pool에서만 5명을 고르세요(pool에 없는 배우는 절대 쓰지 마세요). 가장 중요한 기준은 이 배역과 작품이에요(12/9): 작품 장르(genres)와 같은 장르에서 주요 배역을 맡은 경험(genre_hits), 원작 배우가 이 배역을 맡을 때 나이(orig_age_then)와 비슷한 나이대(born은 태어난 해), 배역 요약(summary)과 맞는 결. 그다음이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)이에요.
 already_suggested_elsewhere는 이 유저에게 다른 배역 새 후보로 이미 보여 준 배우예요. 이 배역에 특히 잘 맞을 때만 다시 고르고, 다섯 명 중 최대 1명까지만. 다섯 명이 서로 다른 결이면 더 좋아요.
-이유는 한 줄 40자 안, 반드시 이 배역이나 이 작품과 이어지는 말로(예: 맡았던 비슷한 배역, 같은 장르 대표작). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 말고, 취향 연결은 배역 근거 뒤에 짧게 덧붙이세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
+이유는 70자 안, 두 가지 이상을 엮어(이 배역이나 작품과 맞는 점은 꼭, 여기에 취향이나 장르 경험, 나이대 같은 다른 요소 하나 이상. 예: 맡았던 비슷한 배역 + 같은 장르 대표작). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 말고, 취향 연결은 배역 근거 뒤에 짧게 덧붙이세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
 ${RULES}
 ${VOICE(nick)}
 출력 형식: {"picks":[{"id":pool의 id 숫자,"why":"..."}]}
@@ -209,7 +214,7 @@ pool: ${JSON.stringify(pool).slice(0, 7000)}`;
   const ids = new Set(pool.map((x: any) => +x.id));
   const seen = new Set<number>();
   const items = (parse(r.text).picks || []).filter((x: any) => ids.has(+x.id) && !seen.has(+x.id) && seen.add(+x.id))
-    .map((x: any) => { const w = clean(x.why, nick).slice(0, 80); return { id: +x.id, why: okWhy(w) ? w : "" }; }).slice(0, 5);
+    .map((x: any) => { const w = clean(x.why, nick).slice(0, 110); return { id: +x.id, why: okWhy(w) ? w : "" }; }).slice(0, 5);
   const saved = await rpc("buddy_addcands_put", { p_owner: owner, p_rid: rid, p_items: items, p_model: r.model });
   return { items: saved };
 }

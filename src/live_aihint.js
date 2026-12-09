@@ -26,7 +26,7 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
  if(!h){if(el){el.remove();return true}return false}if(el&&+el.dataset.id===+id)return false;if(el)el.remove();host.insertAdjacentHTML(where,ahBubble(k,id,h));return true}
 /* 12/9 이슈 15 4번(David 범위 조정): 배역 투표에서 짝꿍 픽은 고른 뒤 공개. 고르기 전에는 "<짝꿍> 생각 보기" 접힘 버튼만,
    펼치면 그 자리에서 추천과 이유가 열리고(ai_seen_mark), 펼친 뒤 고른 표는 서버가 votes.ai_seen으로 남겨 사람 단독 표와 나눠 집계 */
-function ahFold(id,h){return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(h.avatar,24)}<span class="aih-t"><b>${esc(h.agent)} 생각 보기</b><small>궁금할 때만 펼쳐요. 펼친 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+function ahFold(id,h){return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(h.avatar,24)}<span class="aih-t"><b>${esc(h.agent)} 추천 보기</b><small>궁금할 때만 펼쳐요. 펼친 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih[data-k="r"]');
  if(!h){if(el){el.remove();return true}return false}const f=AH.open[id]?'0':'1';if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f)return false;if(el)el.remove();
  host.insertAdjacentHTML(where,f==='1'?ahFold(id,h):ahBubble('r',id,h));return true}

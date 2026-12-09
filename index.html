@@ -1999,10 +1999,12 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .oh-scene strong{font-size:min(120px,30vw);line-height:.9;font-weight:900;letter-spacing:-.06em;color:var(--oa);margin-bottom:18px}
 .oh-h{font-size:34px;line-height:1.14;font-weight:900;letter-spacing:-.04em;white-space:pre-line}
 .oh-s{font-size:15px;line-height:1.55;color:#A8A8AE;margin-top:12px}
-.oh-nav{position:absolute;left:20px;right:20px;bottom:150px;display:flex;justify-content:space-between;border-top:1px solid #26262B;padding-top:10px;z-index:2}
+.oh-nav{align-self:stretch;display:flex;justify-content:space-between;border-top:1px solid #26262B;padding-top:10px;margin-bottom:14px}
 .oh-nav button{background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:#8E8E94;cursor:pointer}.oh-nav button.on{color:#F5F3EE;font-weight:900}
 .oh-foot{position:absolute;left:20px;right:20px;bottom:22px;display:flex;flex-direction:column;align-items:center;z-index:2}
-.oh-foot .b.big{margin-top:0;padding:17px;font-size:17px;font-weight:900;border-radius:16px}
+.oh-foot .b.big{margin-top:0;padding:17px;font-size:17px;font-weight:900;border-radius:16px;width:100%}
+.oh-foot .oh-ag{width:100%;margin-top:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#F5F3EE;font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}.oh-foot .oh-ag small{font-size:11.5px;font-weight:500;color:#a8a8ae}
+.oh-foot .oh-guest{margin-top:6px;font-size:13.5px;padding:8px;min-height:36px;color:#c8c8cc}
 @media (max-height:700px){.oh-scene strong{font-size:84px;margin-bottom:10px}.oh-h{font-size:28px}.oh-scene{bottom:220px}}
 body:has(#onb) #trHelp{display:none}
 
@@ -6572,10 +6574,17 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <div class="oh-bars">${OH_S.map(()=>'<i><b></b></i>').join('')}</div>
   <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
-  <nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
-  <div class="oh-foot"><button class="b buy big" data-act="onb-ai" id="ohMain">캐스팅 시작하기</button><p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p><div class="oh-alt"><button class="lk" data-act="onb-myai">내 AI(Claude, ChatGPT, Grok) 연결하기</button><button class="lk" data-act="onb-login">구글로 로그인</button><button class="lk" data-act="onb-skip">로그인 없이 둘러보기</button></div></div></div>`;
+  <div class="oh-foot"><nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
+  <!-- 12/9 David: 처음 온 사람의 세 갈래. 본인(구글), 내 AI 에이전트, 게스트 -->
+  <button class="b buy big" data-act="onb-login" id="ohMain">구글로 시작하기</button>
+  <button class="b oh-ag" data-act="onb-myai">내 AI 에이전트로 시작<small>Claude, ChatGPT, Gemini, Grok</small></button>
+  <button class="lk oh-guest" data-act="onb-ai">게스트로 둘러보기</button>
+  <p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p></div></div></div>`;
  if(typeof budHeroLabel==='function')budHeroLabel();
- onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
+ onbHeroFit();onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
+/* 12/9: 장면 글이 아래 버튼 묶음(서비스 줄 포함)에 가리지 않게 묶음 높이만큼 띄움 */
+function onbHeroFit(){const r=document.querySelector('#onb .oh'),f=r&&r.querySelector('.oh-foot'),sc=r&&r.querySelector('.oh-scene');if(!f||!sc)return;sc.style.bottom=(f.offsetHeight+34)+'px'}
+addEventListener('resize',()=>{try{onbHeroFit()}catch(e){}});
 function onbHeroBar(){document.querySelectorAll('#onb .oh-bars i').forEach((e,k)=>{e.firstChild.style.width=k<OH.i?'100%':k>OH.i?'0%':Math.round(OH.t/50)+'%'})}
 function onbHeroSet(i){const r=document.querySelector('#onb .oh');if(!r)return;OH.i=i;OH.t=0;const x=OH_S[i];r.style.setProperty('--oa',x.a);
  r.querySelector('.oh-scene small').textContent=`0${i+1}  ${x.k}`;r.querySelector('.oh-scene strong').textContent=x.big;r.querySelector('.oh-h').textContent=x.h;r.querySelector('.oh-s').textContent=x.s;
@@ -11228,7 +11237,7 @@ const BUD_NAMES=['캐스티','픽키','레이더','스카우트','버디','큐',
  try{history.replaceState(null,'',location.pathname)}catch(e){}})();
 async function anonOpen(){if(BUD.open!==null)return BUD.open;try{BUD.open=!!(await rpc('anon_open',{}))}catch(e){BUD.open=false}return BUD.open}
 /* 첫 화면 주 버튼: 익명 시작이 열려 있을 때만 "AI 짝꿍과 시작하기" */
-async function budHeroLabel(){const ok=await anonOpen();const b=document.getElementById('ohMain');if(!b)return;if(ok&&!USER){b.textContent='AI 짝꿍과 시작하기';const l=document.querySelector('#onb .oh-legal');if(l)l.hidden=false}}
+async function budHeroLabel(){const ok=await anonOpen();const b=document.querySelector('#onb .oh-guest');if(!b)return;if(ok&&!USER){b.textContent='AI 짝꿍과 게스트로 시작';const l=document.querySelector('#onb .oh-legal');if(l)l.hidden=false}}
 async function anonStart(){if(USER&&PROF)return true;if(USER&&USER.is_anonymous){return anonEnsure()}if(USER)return false;
  if(!(await anonOpen()))return false;
  let r;try{const tk=await tsToken();r=await sb.auth.signInAnonymously(tk?{options:{captchaToken:tk}}:undefined)}catch(e){console.warn('익명 로그인 실패',e);return false}

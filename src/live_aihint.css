@@ -57,3 +57,12 @@
 .aih-c3s{margin:4px 0 0;font-size:11.5px;color:var(--ai,#B9A8FF)}
 .aih-c3w{margin:4px 0 0;font-size:12px;line-height:1.45;color:#bbb;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .aih-cmpt{margin:8px 0 4px}
+/* 12/9 David: 짝꿍에게 추천받기 로딩(단계 문구가 바뀌며 짝꿍이 일하는 모습) */
+.aih-load{border-style:solid;background:rgba(185,168,255,.08)}
+.aih-load .aih-t b{color:var(--ai,#B9A8FF)}
+.aih-load .aih-st{white-space:normal;line-height:1.3;animation:aihSt .4s ease}
+.aih-load .ag-av{animation:aihPulse 1.4s ease-in-out infinite}
+.aih-spin{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ai,#B9A8FF);border-top-color:transparent;animation:aihRot .8s linear infinite}
+@keyframes aihRot{to{transform:rotate(360deg)}}
+@keyframes aihPulse{50%{box-shadow:0 0 0 5px rgba(185,168,255,.25)}}
+@keyframes aihSt{from{opacity:.3}}

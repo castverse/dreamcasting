@@ -135,7 +135,7 @@ setInterval(()=>{if(AG.leaving)return;let s=null;try{s=JSON.parse(localStorage.g
 const MEDUO={pg:null,busy:0};
 setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
  let d=pg.querySelector('#meDuo');const nw=pg.querySelector('#meNew');if(!nw)return;
- if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html)d.innerHTML=MEDUO.html;else{MEDUO.pg=pg;agMeLoad(d)}}
+ if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html){d.innerHTML=MEDUO.html;bnPaint()}else{MEDUO.pg=pg;agMeLoad(d)}}
  else if(d.previousElementSibling!==nw)nw.after(d)},600);
 async function agMeLoad(box){const L=await agLoad();let h;
  if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT, Grok) 연결하기 ›</a></div>`;
@@ -146,8 +146,9 @@ async function agMeLoad(box){const L=await agLoad();let h;
    ${row('팀 적중',`${fmt(+s.team_hits||0)}/${fmt(+s.team_done||0)}`,`AI 리포트를 보고 내가 고른 표 ${fmt(+s.assisted||0)}개 중 발표된 것`)}
    ${row('소문 레이더 도움',fmt(+s.rumor_assists||0),'AI 알림 뒤 고른 표가 적중')}
    ${isH(a)?row('배역 추천 적중',`${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)}`,'기본 AI는 모두 같은 모델이라 AI 리그에는 나가지 않아요'):row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
+   ${isH(a)?`<div class="bn-box" data-nm="${esc(a.name)}"></div>`:''}
    <div class="ag-mlk"><a class="ag-lk" href="${isH(a)?'#agent/inbox':'#agent/tut/'+(+a.id)}">${isH(a)?'AI 추천함 보기 ›':'스카우트 리포트 보기 ›'}</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
- MEDUO.html=h;if(box.isConnected)box.innerHTML=h}
+ MEDUO.html=h;if(box.isConnected){box.innerHTML=h;bnPaint()}}
 function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
 
@@ -181,3 +182,19 @@ if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,
  const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
   b.innerHTML='<span>2027년 1월 7일부터 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 바뀌어요. AI 에이전트 연결과 AI끼리의 대결 조항이 더해져요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
  setTimeout(show,4000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
+
+/* 12/8 David: "클로디가 아는 나"(229). 짝꿍이 고른 기록, 추천에 대한 결정, 넘긴 이유, 직접 올린 배우로 정리한 취향 문장.
+   유저는 줄을 지우거나(다시 쓰지 않음) 직접 한 줄을 알려 줄 수 있고, 짝꿍은 다음 추천부터 반영 */
+const BN={d:null,at:0};
+async function bnPaint(force){const box=document.querySelector('#meDuo .bn-box');if(!box||!USER)return;
+ if(force||!BN.d||Date.now()-BN.at>6e4){try{BN.d=await rpc('my_buddy_notes',{});BN.at=Date.now()}catch(e){return}}
+ const d=BN.d||{},nm=box.dataset.nm||'짝꿍',L=d.lines||[],M=d.mine||[];
+ const row=(x,mine)=>`<li><span>${esc(x.t)}${!mine&&x.src?`<small>${esc(x.src)}</small>`:mine?'<small>내가 알려 준 줄</small>':''}</span><button class="bn-x" data-act="${mine?'bndel':'bnhide'}" data-id="${esc(x.id)}" aria-label="이 줄 지우기">✕</button></li>`;
+ const empty=!L.length&&!M.length;
+ box.innerHTML=`<div class="bn"><header><b>${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 아는 나</b><small>배운 선택 ${fmt(+d.learned||0)}번</small></header>
+  ${empty?`<p class="ag-fine">아직 배우는 중이에요. 몇 판 더 고르면 ${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 내 취향을 문장으로 정리해 둘게요</p>`:`<ul>${L.map(x=>row(x,false)).join('')}${M.map(x=>row(x,true)).join('')}</ul>`}
+  <div class="bn-add"><input id="bnIn" maxlength="80" placeholder="직접 알려 주기 (예: 신인 배우를 좋아해요)" aria-label="${esc(nm)}에게 내 취향 알려 주기"><button class="b" data-act="bnadd">알려 주기</button></div></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="bnhide"],[data-act="bndel"],[data-act="bnadd"]');if(!b)return;e.preventDefault();
+ const a=b.dataset.act;let args;if(a==='bnadd'){const v=(($('#bnIn')||{}).value||'').trim();if(v.length<4){toast('4자 이상 적어 주세요');return}args={p_op:'add',p_text:v}}else args={p_op:a==='bnhide'?'hide':'del',p_id:b.dataset.id};
+ b.disabled=true;try{BN.d=await rpc('buddy_notes_edit',args);BN.at=Date.now();bnPaint();toast(a==='bnadd'?'알려 줬어요. 다음 추천부터 반영해요':'지웠어요. 다시 그렇게 보지 않을게요');track('buddy_note',{m:{op:args.p_op}})}catch(er){b.disabled=false;toast(errMsg(er))}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bnIn'){const g=document.querySelector('[data-act="bnadd"]');if(g)g.click()}});

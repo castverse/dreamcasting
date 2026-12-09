@@ -35,3 +35,5 @@
 .ahe-t.ai{background:var(--ai);color:#0A0A0A}
 .ahe-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ahe-c[hidden],.ahe-add[hidden]{display:none}
+
+.ahw{display:flex;flex-direction:column;gap:12px}.ahw-c{display:flex;flex-wrap:wrap;gap:8px}.ahw-c .b{min-height:44px}

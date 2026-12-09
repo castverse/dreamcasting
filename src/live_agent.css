@@ -61,3 +61,12 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-dis dl{margin:8px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;line-height:1.5}.ag-dis dt{color:var(--mute);font-weight:700}.ag-dis dd{margin:0;color:var(--ink)}.ag-dis a{color:inherit;text-decoration:underline}
 .tn-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));z-index:60;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25)}.tn-bar a{color:inherit;text-decoration:underline}.tn-bar button{flex:none;border:0;background:none;color:var(--mute);font-size:16px;min-width:32px;min-height:32px;cursor:pointer}
 .ag-rest{opacity:.75}
+
+/* 12/8 클로디가 아는 나 */
+.bn{margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:#17141F;border:1px solid rgba(185,168,255,.4);display:flex;flex-direction:column;gap:8px}
+.bn header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bn header b{font-size:15px}.bn header small{font-size:12px;color:var(--ai,#B9A8FF)}
+.bn ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.bn li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.5}
+.bn li span{flex:1;min-width:0}.bn li small{display:block;font-size:12px;color:rgba(255,255,255,.55)}
+.bn-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}
+.bn-add{display:flex;gap:8px}.bn-add input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:inherit;padding:0 12px;font-size:16px}

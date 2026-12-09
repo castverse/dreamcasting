@@ -71,8 +71,8 @@ async function ahOk(k,id){if(needLogin())return;dSheetClose();
   if(curView()==='topic'&&typeof D!=='undefined'&&D&&D.roles&&D.roles.some(x=>x.id===+id)){await ahAcceptRole(+id);await loadTopic();render();toast('AI 추천으로 한 표를 던졌어요');return}
   await ahAcceptRole(+id);toast('AI 추천으로 한 표를 던졌어요');if(curView()==='agent'&&AG.tut)agTutPoll(true)}
  catch(e){toast(errMsg(e))}}
-async function ahNo(k,id){dSheetClose();try{await rpc('agent_decide',{p_kind:k==='r'?'pick':'predict',p_ref:+id,p_decision:'rejected'});if(k==='r')AH.r[id]=null;else AH.m[id]=null;ahDirty();
- document.querySelectorAll(`.aih[data-k="${k}"][data-id="${+id}"]`).forEach(x=>x.remove());toast('이번 추천은 넘겼어요');track('aihint_reject',{m:{k,id}})}catch(e){toast(errMsg(e))}}
+async function ahNo(k,id,why){dSheetClose();try{await rpc('agent_decide',{p_kind:k==='r'?'pick':'predict',p_ref:+id,p_decision:'rejected',p_reason:why||null});if(k==='r')AH.r[id]=null;else AH.m[id]=null;ahDirty();
+ document.querySelectorAll(`.aih[data-k="${k}"][data-id="${+id}"]`).forEach(x=>x.remove());toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'이번 추천은 넘겼어요');track('aihint_reject',{m:{k,id,why:why||null}})}catch(e){toast(errMsg(e))}}
 
 /* ===== AI 추천함 #agent/inbox ===== */
 const AH_KINDS=[
@@ -99,13 +99,14 @@ function ahDrop(sel){const el=document.querySelector(sel);if(el){el.classList.ad
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="aih"],[data-act^="ahx"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
  if(a==='aihopen'){ahOpen(b.dataset.k,+b.dataset.id);return}
  if(a==='aihok'){ahOk(b.dataset.k,+b.dataset.id);return}
- if(a==='aihno'){ahNo(b.dataset.k,+b.dataset.id);return}
+ if(a==='aihno'){if(b.dataset.k==='r'){ahWhy('r',+b.dataset.id);return}ahNo(b.dataset.k,+b.dataset.id);return}
+ if(a==='ahwhy'){const k=b.dataset.k,id=+b.dataset.id,why=b.dataset.why;if(k==='pick'){ahXno(id,why)}else ahNo(k,id,why);return}
  const d=AH.inbox||{roles:[],markets:[]};
  if(a==='ahxok'){const rid=+b.dataset.rid;b.disabled=true;try{await ahAcceptRole(rid);if(d.roles)d.roles=d.roles.filter(x=>+x.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('승인했어요. 내 이름으로 한 표를 던졌어요')}catch(x){b.disabled=false;toast(errMsg(x))}return}
  if(a==='ahxedit'){const rid=+b.dataset.rid,x=(d.roles||[]).find(y=>+y.rid===rid);if(!x)return;ahEdit(x);return}
  if(a==='ahxpick'){const rid=+b.dataset.rid,cid=+b.dataset.cid,x=(d.roles||[]).find(y=>+y.rid===rid);dSheetClose();
   try{if(x&&+x.cid===cid)await ahAcceptRole(rid);else await ahAcceptRole(rid,cid);if(d.roles)d.roles=d.roles.filter(y=>+y.rid!==rid);ahDrop(`.ahx[data-rid="${rid}"]`);toast('내가 고른 후보로 한 표를 던졌어요')}catch(er){toast(errMsg(er))}return}
- if(a==='ahxno'){const k=b.dataset.k,id=+b.dataset.id;try{await rpc('agent_decide',{p_kind:k,p_ref:id,p_decision:'rejected'});if(k==='pick'){AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`)}else{AH.m[id]=null;d.markets=(d.markets||[]).filter(y=>+y.mid!==id);ahDrop(`.ahx[data-mid="${id}"]`)}ahDirty();track('ai_inbox_reject',{m:{k,id}})}catch(er){toast(errMsg(er))}return}
+ if(a==='ahxno'){const k=b.dataset.k,id=+b.dataset.id;if(k==='pick'){ahWhy('pick',id);return}try{await rpc('agent_decide',{p_kind:k,p_ref:id,p_decision:'rejected'});if(k==='pick'){AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`)}else{AH.m[id]=null;d.markets=(d.markets||[]).filter(y=>+y.mid!==id);ahDrop(`.ahx[data-mid="${id}"]`)}ahDirty();track('ai_inbox_reject',{m:{k,id}})}catch(er){toast(errMsg(er))}return}
  if(a==='ahxck'){const mid=+b.dataset.mid,x=(d.markets||[]).find(y=>+y.mid===mid);if(!x)return;
   AH.ckWant={mid,side:x.side};ahCkGo(mid);return}
  if(a==='ahxall'){const L=d.roles||[];if(!L.length)return;
@@ -133,3 +134,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const pid=typeof psgResolve==='function'?await psgResolve(inp):null;if(!pid)return;const nm=inp.value.trim();
  b.disabled=true;try{const cid=await rpc('add_candidate',{rid,nm,pitch:null,pid});dSheetClose();track('cand_add',{r:rid,c:cid,m:{from:'ai_edit'}});
   const d=AH.inbox;if(d&&d.roles)d.roles=d.roles.filter(y=>+y.rid!==rid);if(AH.r[rid])AH.r[rid].mine_cid=cid;ahDrop(`.ahx[data-rid="${rid}"]`);ahDirty();toast(`${nm} 후보를 올리고 내 표를 넣었어요`)}catch(er){b.disabled=false;toast(errMsg(er))}});
+
+/* 12/8 David: 넘길 때 이유 한 번 탭(229 agent_decisions.reason). 짝꿍이 다음 추천과 "클로디가 아는 나"에 반영 */
+const AH_WHY=['결이 달라','이 배우는 그만','더 신인으로','원작 이미지와 달라','그냥 넘길래'];
+function ahWhy(k,id){const nm=(AG&&AG.list||[]).find(a=>!a.paused&&a.connected!==false);dSheet('어떤 점이 아쉬웠나요?',`<div class="ahw"><p class="ag-fine">한 번 누르면 넘겨져요. ${nm?esc(nm.name)+'가':'짝꿍이'} 다음 추천부터 반영해요</p><div class="ahw-c">${AH_WHY.map(w=>`<button class="b" data-act="ahwhy" data-k="${k}" data-id="${+id}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`)}
+async function ahXno(id,why){dSheetClose();const d=AH.inbox||{roles:[]};try{await rpc('agent_decide',{p_kind:'pick',p_ref:id,p_decision:'rejected',p_reason:why||null});AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`);document.querySelectorAll(`.aih[data-k="r"][data-id="${id}"]`).forEach(x=>x.remove());ahDirty();toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'넘겼어요');track('ai_inbox_reject',{m:{k:'pick',id,why:why||null}})}catch(er){toast(errMsg(er))}}

@@ -5,7 +5,8 @@ const PK={pf:{},home:null,mo:null,t:null,ck:'',s0:-1,done:false};
 /* 1) 덱 카드 배지 + 말풍선 아래 버튼 줄 */
 function pkScan(){clearTimeout(PK.t);PK.t=setTimeout(pkScan0,80)}
 function pkScan0(){if(!USER||typeof curView!=='function'||curView()!=='deck')return;const arc=document.getElementById('hcArc'),r=typeof curRole==='function'?curRole():null;if(!arc||!r)return;
- const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!(typeof HC!=='undefined'&&HC.voted);
+ /* 12/9 이슈 15: 배지, 가운데 카드, 버튼 줄은 "생각 보기"를 펼친 뒤에만(AH.open) */
+ const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!(typeof HC!=='undefined'&&HC.voted)&&!!(AH.open&&AH.open[r.id]);
  const cs=typeof hcCands==='function'?hcCands(r):(r.cands||[]);
  /* 12/8 David: 짝꿍 픽 후보를 처음부터 가운데 카드로. 배역을 열 때 한 번만, 유저가 카드를 옮겼거나 고르는 중(대기 표)이면 건드리지 않음 */
  if(typeof HC!=='undefined'){if(PK.ck!==HC.key){PK.ck=HC.key;PK.s0=HC.sel;PK.done=false}

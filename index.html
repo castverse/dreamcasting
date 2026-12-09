@@ -3949,6 +3949,7 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .vsf-bar.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 .vsf-bar.three .hb{justify-content:center;text-decoration:none;font-size:14px}
 /* 작품 페이지: 이어진 곳 가로 줄 */
+.tp-more-w{margin:28px 0 8px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}.tp-more-w h3{margin:0 16px 4px;font-size:15px;font-weight:900}
 .tp-more{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}
 .tp-more::-webkit-scrollbar{display:none}
 .tp-more a{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:#161616;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:#fff;min-width:96px}
@@ -7965,7 +7966,10 @@ function tpMore(){const t=typeof topic==='function'&&topic();const th=document.q
  {const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null,m=w&&w.tmdb_id?(w.kind==='영화'?'movie':'tv'):null;
   L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>어울리는 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>어울리는 광고</span></a>`)}
  sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
- th.insertAdjacentHTML('afterend',`<nav id="tpMore" class="tp-more" aria-label="이 작품과 이어진 곳">${L.join('')}</nav>`)}
+ /* 12/9 David: 이 작품을 먼저 다 보고 나서 인접 작품으로. 작품 머리 아래가 아니라 작품 페이지 맨 아래에 */
+ const tv=document.getElementById('topicView');tv.insertAdjacentHTML('beforeend',`<section id="tpMore" class="tp-more-w" aria-label="이 작품과 이어진 곳"><h3>이 작품 다음으로</h3><nav class="tp-more">${L.join('')}</nav></section>`)}
+/* 늦게 붙는 칸(탭 내용, 토론, 팬 콘텐츠)이 뒤에 생겨도 항상 맨 아래에 */
+setInterval(()=>{if(document.hidden)return;const m=document.getElementById('tpMore'),tv=m&&m.parentElement;if(tv&&tv.lastElementChild!==m)tv.appendChild(m)},800);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tpPm"]');if(!a)return;try{CK.v='det';CK.cur=+a.dataset.id}catch(x){}},true);
 
 /* 12/3 외딴 화면 정리: 배우 탭 맨 위에 순위 레이스와 랭킹 전체, 작품 탭 끝에 작품 제안판 */

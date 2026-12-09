@@ -144,6 +144,7 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .vsf-bar.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 .vsf-bar.three .hb{justify-content:center;text-decoration:none;font-size:14px}
 /* 작품 페이지: 이어진 곳 가로 줄 */
+.tp-more-w{margin:28px 0 8px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}.tp-more-w h3{margin:0 16px 4px;font-size:15px;font-weight:900}
 .tp-more{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}
 .tp-more::-webkit-scrollbar{display:none}
 .tp-more a{flex:none;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:#161616;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;color:#fff;min-width:96px}

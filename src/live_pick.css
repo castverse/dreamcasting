@@ -1,0 +1,24 @@
+/* 12/8 짝꿍 픽: 배지는 번호 자리(왼쪽 위)만, 얼굴은 가리지 않음 */
+.hc-arc .card.cpk-on .no{display:none}
+.hc-arc .card .cpk-b{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 16px);padding:4px 9px 4px 6px;border-radius:999px;background:rgba(20,16,36,.82);border:1px solid var(--ai,#B9A8FF);color:var(--ai,#B9A8FF);font-size:12px;line-height:1.2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.hc-arc .card .cpk-b b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-arc .card.cpk-on{box-shadow:0 0 0 2px var(--ai,#B9A8FF),0 10px 30px rgba(0,0,0,.45)}
+.cpk-row{display:flex;gap:8px;margin:6px 0 2px}
+.cpk-q{flex:1;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(185,168,255,.45);background:rgba(185,168,255,.08);color:#EDE8FF;font-size:14px;font-weight:700}
+.cpk-q:active{transform:scale(.98)}
+/* 후보 추가 시트: 새 후보 5명 */
+.cpk-add{margin:4px 0 14px}
+.cpk-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cpk-h b{font-size:15px;color:var(--info,#F3EBDD)}.cpk-h small{flex-basis:100%;color:#999;font-size:12px}
+.cpk-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 2px 6px;margin:0 -2px;scrollbar-width:none}.cpk-g::-webkit-scrollbar{display:none}
+.cpk-c{flex:0 0 46%;max-width:180px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;background:#17171b;border-radius:14px;overflow:hidden;padding-bottom:8px}
+.cpk-c .ph{display:block;width:100%;aspect-ratio:3/4;background:#26262c center/cover no-repeat}
+.cpk-c b{padding:2px 10px 0;font-size:15px;color:var(--info,#F3EBDD)}
+.cpk-c small{padding:0 10px;font-size:12px;line-height:1.4;color:#bbb;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cpk-go{margin:4px 8px 0;min-height:44px;border-radius:10px;border:0;background:var(--cta,#D4FF3A);color:#111;font-weight:800;font-size:13px}
+.cpk-go:disabled{opacity:.5}
+.cpk-or{margin:12px 0 0;font-size:12px;color:#888}
+.cpk-wait{display:flex;align-items:center;gap:8px;font-size:13px;color:#ccc;margin:0}.cpk-wait b{color:var(--ai,#B9A8FF)}
+.cpk-wait::after{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--ai,#B9A8FF);border-top-color:transparent;animation:cpkS .8s linear infinite}
+@keyframes cpkS{to{transform:rotate(360deg)}}
+.cpk-none{font-size:13px;color:#bbb;margin:0;line-height:1.5}
+.cpk-lk{background:none;border:0;color:var(--cta,#D4FF3A);font-weight:700;font-size:13px;padding:6px 2px;min-height:32px;text-decoration:underline}

@@ -30,3 +30,22 @@ begin
   if position($o$select jsonb_build_object('id', p.id, 'name', p.name,$o$ in d) = 0 then raise exception 'buddy_addcands_src 정의가 예상과 달라요'; end if;
   execute replace(d, $o$select jsonb_build_object('id', p.id, 'name', p.name,$o$, $n$select jsonb_build_object('id', p.id, 'name', p.name, 'born', extract(year from coalesce(p.birth, pe.birth))::int,$n$);
 end $$;
+
+-- 233 덧붙임: 덱의 "다른 후보 순서" 시트용. 내 AI가 이 배역에 남긴 순서와 후보 목록(외부 AI가 우선, 짝꿍은 외부 AI가 없을 때만)
+create or replace function public.my_ai_cands(p_rid bigint) returns jsonb
+language sql stable security definer set search_path to 'public' as $$
+  with u as (select auth.uid() uid),
+  p as (select p.*, a.name agent from agent_picks p join agents a on a.id = p.agent_id
+        where p.owner = (select uid from u) and p.role_id = p_rid and a.revoked_at is null
+          and (a.provider <> 'house' or not _ext_agent_on(p.owner))
+        order by (a.provider = 'house'), p.created_at desc limit 1)
+  select case when (select uid from u) is null or not exists(select 1 from p) then null else
+    (select jsonb_build_object('rid', p_rid, 'aid', p.agent_id, 'agent', p.agent, 'cid', p.candidate_id,
+       'pick', (select name from candidates where id = p.candidate_id), 'why', p.why,
+       'ch', r.ch, 'title', t.title,
+       'ranked', jsonb_array_length(coalesce(p.ranks,'[]'::jsonb)) > 0,
+       'cands', _ai_cands(p.owner, p_rid, p.candidate_id, p.ranks))
+     from p join roles r on r.id = p.role_id join topics t on t.id = r.topic_id) end
+$$;
+revoke all on function public.my_ai_cands(bigint) from public, anon;
+grant execute on function public.my_ai_cands(bigint) to authenticated;

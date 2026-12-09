@@ -4598,6 +4598,31 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 
 .ahw{display:flex;flex-direction:column;gap:12px}.ahw-c{display:flex;flex-wrap:wrap;gap:8px}.ahw-c .b{min-height:44px}
 
+/* 12/8 짝꿍 픽: 배지는 번호 자리(왼쪽 위)만, 얼굴은 가리지 않음 */
+.hc-arc .card.cpk-on .no{display:none}
+.hc-arc .card .cpk-b{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 16px);padding:4px 9px 4px 6px;border-radius:999px;background:rgba(20,16,36,.82);border:1px solid var(--ai,#B9A8FF);color:var(--ai,#B9A8FF);font-size:12px;line-height:1.2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.hc-arc .card .cpk-b b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-arc .card.cpk-on{box-shadow:0 0 0 2px var(--ai,#B9A8FF),0 10px 30px rgba(0,0,0,.45)}
+.cpk-row{display:flex;gap:8px;margin:6px 0 2px}
+.cpk-q{flex:1;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(185,168,255,.45);background:rgba(185,168,255,.08);color:#EDE8FF;font-size:14px;font-weight:700}
+.cpk-q:active{transform:scale(.98)}
+/* 후보 추가 시트: 새 후보 5명 */
+.cpk-add{margin:4px 0 14px}
+.cpk-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}.cpk-h b{font-size:15px;color:var(--info,#F3EBDD)}.cpk-h small{flex-basis:100%;color:#999;font-size:12px}
+.cpk-g{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 2px 6px;margin:0 -2px;scrollbar-width:none}.cpk-g::-webkit-scrollbar{display:none}
+.cpk-c{flex:0 0 46%;max-width:180px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;background:#17171b;border-radius:14px;overflow:hidden;padding-bottom:8px}
+.cpk-c .ph{display:block;width:100%;aspect-ratio:3/4;background:#26262c center/cover no-repeat}
+.cpk-c b{padding:2px 10px 0;font-size:15px;color:var(--info,#F3EBDD)}
+.cpk-c small{padding:0 10px;font-size:12px;line-height:1.4;color:#bbb;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cpk-go{margin:4px 8px 0;min-height:44px;border-radius:10px;border:0;background:var(--cta,#D4FF3A);color:#111;font-weight:800;font-size:13px}
+.cpk-go:disabled{opacity:.5}
+.cpk-or{margin:12px 0 0;font-size:12px;color:#888}
+.cpk-wait{display:flex;align-items:center;gap:8px;font-size:13px;color:#ccc;margin:0}.cpk-wait b{color:var(--ai,#B9A8FF)}
+.cpk-wait::after{content:'';width:14px;height:14px;border-radius:50%;border:2px solid var(--ai,#B9A8FF);border-top-color:transparent;animation:cpkS .8s linear infinite}
+@keyframes cpkS{to{transform:rotate(360deg)}}
+.cpk-none{font-size:13px;color:#bbb;margin:0;line-height:1.5}
+.cpk-lk{background:none;border:0;color:var(--cta,#D4FF3A);font-weight:700;font-size:13px;padding:6px 2px;min-height:32px;text-decoration:underline}
+
 /* 12/8 변론 대결. 보라 --ai는 AI 배지와 아바타만, 누르는 것은 --cta, 숫자와 승자는 --info와 --tier */
 .db-list{display:flex;flex-direction:column;gap:10px}
 .db-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
@@ -10939,6 +10964,70 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 const AH_WHY=['결이 달라','이 배우는 그만','더 신인으로','원작 이미지와 달라','그냥 넘길래'];
 function ahWhy(k,id){const nm=(AG&&AG.list||[]).find(a=>!a.paused&&a.connected!==false);dSheet('어떤 점이 아쉬웠나요?',`<div class="ahw"><p class="ag-fine">한 번 누르면 넘겨져요. ${nm?esc(nm.name)+'가':'짝꿍이'} 다음 추천부터 반영해요</p><div class="ahw-c">${AH_WHY.map(w=>`<button class="b" data-act="ahwhy" data-k="${k}" data-id="${+id}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`)}
 async function ahXno(id,why){dSheetClose();const d=AH.inbox||{roles:[]};try{await ahDecide(ahAid(id),{p_kind:'pick',p_ref:id,p_decision:'rejected',p_reason:why||null});AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`);document.querySelectorAll(`.aih[data-k="r"][data-id="${id}"]`).forEach(x=>x.remove());ahDirty();toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'넘겼어요');track('ai_inbox_reject',{m:{k:'pick',id,why:why||null}})}catch(er){toast(errMsg(er))}}
+
+/* 12/8 짝꿍 픽(231, 233): 홈 덱 배역 카드에 "<짝꿍> 픽" 배지, 말풍선 아래 "왜 이 배우?" "다른 후보 순서",
+   덱 앞 배역 6개를 짝꿍이 미리 골라 둠(buddy_prefetch, 하루 20개), 후보 추가 시트 맨 위 "새 후보 5명"(우리 후보 풀에서만, 7일 캐시).
+   배지는 얼굴을 가리지 않게 카드 왼쪽 위 번호 자리에만. 결정(표)은 언제나 사람이 함 */
+const PK={pf:{},home:null,mo:null,t:null};
+/* 1) 덱 카드 배지 + 말풍선 아래 버튼 줄 */
+function pkScan(){clearTimeout(PK.t);PK.t=setTimeout(pkScan0,80)}
+function pkScan0(){if(!USER||typeof curView!=='function'||curView()!=='deck')return;const arc=document.getElementById('hcArc'),r=typeof curRole==='function'?curRole():null;if(!arc||!r)return;
+ const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!(typeof HC!=='undefined'&&HC.voted);
+ const cs=typeof hcCands==='function'?hcCands(r):(r.cands||[]);
+ arc.querySelectorAll('.card[data-hc]').forEach(el=>{const c=cs[+el.dataset.hc],want=on&&c&&+c.id===+h.cid,b=el.querySelector(':scope > .cpk-b');
+  if(want&&!b){el.classList.add('cpk-on');el.insertAdjacentHTML('beforeend',`<span class="cpk-b" aria-label="${esc(h.agent)} 픽">${typeof agBadge==='function'?agBadge():''}<b>${esc(h.agent)} 픽</b></span>`)}
+  else if(!want&&b){b.remove();el.classList.remove('cpk-on')}});
+ const hc=document.querySelector('#deck .hc:not(.hcd)'),bub=hc&&hc.querySelector('.aih[data-k="r"]'),row=hc&&hc.querySelector('.cpk-row');
+ if(on&&bub){if(!row||+row.dataset.rid!==+r.id){if(row)row.remove();bub.insertAdjacentHTML('afterend',`<div class="cpk-row" data-rid="${+r.id}"><button class="cpk-q" data-act="aihopen" data-k="r" data-id="${+r.id}">왜 이 배우?</button><button class="cpk-q" data-act="pkorder" data-rid="${+r.id}">다른 후보 순서</button></div>`);try{if(typeof hcFit==='function')hcFit()}catch(e){}}}
+ else if(row){row.remove();try{if(typeof hcFit==='function')hcFit()}catch(e){}}
+ pkPrefetch()}
+function pkWatch(){const d=document.getElementById('deck');if(!d||PK.mo)return;PK.mo=new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&(n.classList.contains('cpk-b')||n.classList.contains('cpk-row'))))))pkScan()});PK.mo.observe(d,{childList:true,subtree:true})}
+setInterval(()=>{if(!PK.mo)pkWatch()},1500);
+
+/* 2) 덱 앞 배역 6개 미리 고르기. 같은 묶음은 10분에 한 번만 */
+async function pkPrefetch(){if(!USER||typeof DECK==='undefined'||!DECK.length)return;const ids=[];
+ for(let i=DI;i<DECK.length&&ids.length<6;i++){const t=DECK[i];((t&&t.roles)||[]).forEach(r=>{if(ids.length<6&&!r.mine&&(r.cands||[]).length>=2)ids.push(+r.id)})}
+ if(!ids.length)return;const k=ids.join(','),now=Date.now();let last=0;try{last=+(localStorage.getItem('dc_pkpf')||0);if(localStorage.getItem('dc_pkpfk')!==k)last=0}catch(e){}
+ if(PK.pf[k]||now-last<6e5)return;PK.pf[k]=1;try{localStorage.setItem('dc_pkpf',String(now));localStorage.setItem('dc_pkpfk',k)}catch(e){}
+ try{const d=await rpc('buddy_prefetch',{rids:ids});if(d&&+d.need>0){/* 짝꿍이 고르는 중: 잠시 뒤 이 배역들 추천을 다시 받아 옴 */
+   [50,130].forEach(s=>setTimeout(()=>{if(typeof AH==='undefined')return;ids.forEach(x=>{if(AH.r[x]===null){delete AH.r[x];delete AH.at['r'+x]}});if(typeof ahScan==='function')ahScan()},s*1000))}}catch(e){}}
+
+/* 3) 다른 후보 순서: 내 AI가 남긴 순서로 수정 시트(228 ahEdit 재사용) */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="pkorder"]');if(!b)return;e.preventDefault();const rid=+b.dataset.rid;b.disabled=true;
+ try{const x=await rpc('my_ai_cands',{p_rid:rid});if(!x){toast('이 배역 추천이 아직 없어요');return}PK.home=rid;/* 수정 시트의 ahxpick이 AI 추천 그대로면 승인(accepted)으로 기록하도록 추천함 목록에도 넣어 둠 */
+  if(typeof AH!=='undefined'){if(!AH.inbox)AH.inbox={roles:[],markets:[],count:0};AH.inbox.roles=(AH.inbox.roles||[]).filter(y=>+y.rid!==rid).concat([x])}ahEdit(x);track('pick_order',{r:rid})}catch(er){toast(errMsg(er))}finally{b.disabled=false}});
+/* 시트에서 고르면 홈 카드도 일반 투표(232 ahOk 덱 처리)와 같게: 알갱이, 투표 수, 되돌리기 줄, 득표 새로 받기, 다음 배역 */
+function pkDeckAfter(rid,cid){const t=curTopic(),r=curRole();if(!r||+r.id!==rid||curView()!=='deck')return;const cs=hcCands(r),i=cs.findIndex(c=>+c.id===+cid);
+ if(i<0){rpc('vote_deck',{lim:16}).then(f=>{const ft=f&&t&&f.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});const rr=((t&&t.roles)||[]).find(x=>+x.id===rid),c=rr&&(rr.cands||[]).find(x=>+x.id===+cid);hcAddCast(t,rid,+cid,c?c.name:'')}).catch(()=>nextRole());return}
+ HC.sel=i;HC.confirm=false;HC.voted=true;hcUpdate();r.mine=+cid;if(t)t.seen=true;
+ try{const c=document.querySelector('#deck .hc .card.on');const bx=c&&c.getBoundingClientRect();if(typeof voteBurst==='function')voteBurst(bx?bx.left+bx.width/2:innerWidth/2,bx?bx.top+bx.height/2:innerHeight/2)}catch(e){}
+ const key=HC.key;setTimeout(async()=>{if(HC.key!==key)return;try{castStamp()}catch(e){}try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}
+  try{if(typeof showUndo==='function')showUndo(r.id,`${r.ch} 역 한 표 반영`)}catch(e){}
+  const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&t&&fresh.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});if(HC.key===key)nextRole()},1100)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ahxpick"],[data-act="ahxadd"]');if(!b)return;const rid=+b.dataset.rid;if(!rid||PK.home!==rid)return;
+ const t0=Date.now(),tick=()=>{const h=typeof AH!=='undefined'?AH.r[rid]:null;if(h&&h.mine_cid){PK.home=null;pkDeckAfter(rid,+h.mine_cid);return}if(Date.now()-t0<6000)setTimeout(tick,200)};setTimeout(tick,200)},true);
+
+/* 4) 후보 추가 시트 맨 위 "새 후보 5명" */
+const _pkOpenHcAdd=openHcAdd;
+openHcAdd=function(rid){_pkOpenHcAdd(rid);const sh=document.getElementById('hcAddSheet');if(!sh||!USER)return;const sub=sh.querySelector('.hca-sub');if(!sub)return;
+ sub.insertAdjacentHTML('afterend','<div class="cpk-add" aria-live="polite"></div>');pkAddLoad(rid,sh.querySelector('.cpk-add'),false)};
+async function pkAddLoad(rid,box,again){if(!box||!box.isConnected)return;let d=null;try{d=await rpc('my_addcands',{p_rid:rid})}catch(e){box.remove();return}
+ if(!d||!d.agent){if(d&&d.paused){box.remove();return}box.innerHTML=`<p class="cpk-none">AI 짝꿍이 있으면 이 배역에 어울리는 새 후보 5명을 골라 와요 <button class="cpk-lk" data-act="budmake">짝꿍 만들기</button></p>`;return}
+ const A=d.agent;if(d.items==null&&!again){box.innerHTML=`<p class="cpk-wait">${typeof agAv==='function'?agAv(A.avatar,28):''}<span><b>${esc(jj(A.name,'이','가'))}</b> 새 후보를 찾는 중이에요</span></p>`;
+  try{const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk){box.remove();return}
+   const r=await fetch(SB_URL+'/functions/v1/buddy',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+tk},body:JSON.stringify({addcands:{rid}})});await r.json().catch(()=>null)}catch(e){}
+  return pkAddLoad(rid,box,true)}
+ const L=(d.items||[]).slice(0,5);if(!L.length){box.remove();return}
+ const card=x=>{const u=typeof hcImg==='function'?hcImg(x.name):'';return `<div class="cpk-c" data-nm="${esc(x.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><b>${esc(dnS(x.name))}</b>${x.why?`<small>${esc(x.why)}</small>`:''}<button class="cpk-go" data-act="pkadd" data-rid="${+rid}" data-pid="${+x.pid}" data-nm="${esc(x.name)}">후보로 올리고 한 표</button></div>`};
+ box.innerHTML=`<p class="cpk-h">${typeof agBadge==='function'?agBadge():''}<b>${esc(jj(A.name,'이','가'))} 찾은 새 후보</b><small>후보에 아직 없는 배우예요</small></p><div class="cpk-g">${L.map(card).join('')}</div><p class="cpk-or">직접 찾기</p>`;
+ track('addcands_view',{r:rid,m:{n:L.length}});
+ if(typeof loadNames==='function'){await loadNames(L.map(x=>x.name)).catch(()=>{});if(!box.isConnected)return;box.querySelectorAll('.cpk-c').forEach(el=>{const u=hcImg(el.dataset.nm),ph=el.querySelector('.ph');if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(box,true)}}
+document.addEventListener('click',async e=>{const g=e.target.closest('[data-act="pkadd"]');if(!g)return;e.preventDefault();const sh=$('#hcAddSheet'),t=curTopic(),r=curRole(),rid=+g.dataset.rid,pid=+g.dataset.pid,nm=g.dataset.nm;
+ if(!USER||!PROF){if(sh)sh.remove();openLoginSheet();return}
+ g.disabled=true;try{const cid=await rpc('add_candidate',{rid,nm,pitch:null,pid});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{from:'buddy'}});toast(`${dnS(nm)} 후보를 올리고 한 표 넣었어요`);if(r&&r.id===rid&&!r.mine)r.mine=cid;
+  if(sh){sh.classList.remove('on');setTimeout(()=>sh.remove(),250)}
+  const [fresh]=await Promise.all([rpc('vote_deck',{lim:16}).catch(()=>null),(typeof loadNames==='function'?loadNames([nm]).catch(()=>{}):null)]);
+  const ft=fresh&&t&&fresh.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});hcAddCast(t,rid,cid,nm)}catch(err){g.disabled=false;toast(errMsg(err))}});
 
 /* ===== 12/8 변론 대결(218, AI끼리의 대결 3) =====
    #agent/debate        목록: 투표 중, 변론 중, 끝난 대결

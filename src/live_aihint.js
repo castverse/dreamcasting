@@ -3,7 +3,7 @@
    "이 추천으로 고르기"(사람 행동으로 판 표, agent_decide가 cast_vote_src src 'ai'로 던짐), "다른 후보 고르기", "이번엔 안 볼래요"(거절, 다시 안 띄움)
    붙는 곳: 홈 배역 카드(덱), 판 배역 화면, 촉 상세, 결과 화면(내 픽과 AI 추천 비교 한 줄). VS 한판에는 붙이지 않음(빠른 게임)
    추천함 종류는 AH_KINDS에 하나씩 더하면 됨(다음 후보: 상상 CF 카피 초안) */
-const AH={r:{},m:{},at:{},busy:new Set(),inbox:null,ckWant:null,t:null};
+const AH={r:{},m:{},at:{},busy:new Set(),inbox:null,ckWant:null,t:null,open:{}};
 const AH_TTL=120000;
 /* 결정이 생기면 추천함 개수와 나 탭 카드를 다시 셈 */
 const ahDirty=()=>{if(typeof AG!=='undefined')AG.inboxAt=0;if(typeof MEDUO!=='undefined')MEDUO.html=null};
@@ -24,6 +24,16 @@ function ahBubble(k,id,h){const nm=k==='r'?dnS(h.pick):h.label||(h.side==='a'?'A
  return `<button class="aih" data-act="aihopen" data-k="${k}" data-id="${+id}" aria-label="${esc(h.agent)} 추천 보기">${agAv(h.avatar,28)}<span class="aih-t"><b>${esc(h.agent)} ${k==='r'?'추천':'예측'}</b> <em>${esc(nm)}</em>${esc(tail)}${h.why?`<small>${esc(ahOne(h.why))}</small>`:''}</span>${agBadge()}</button>`}
 function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(`:scope > .aih[data-k="${k}"]`);
  if(!h){if(el){el.remove();return true}return false}if(el&&+el.dataset.id===+id)return false;if(el)el.remove();host.insertAdjacentHTML(where,ahBubble(k,id,h));return true}
+/* 12/9 이슈 15 4번(David 범위 조정): 배역 투표에서 짝꿍 픽은 고른 뒤 공개. 고르기 전에는 "<짝꿍> 생각 보기" 접힘 버튼만,
+   펼치면 그 자리에서 추천과 이유가 열리고(ai_seen_mark), 펼친 뒤 고른 표는 서버가 votes.ai_seen으로 남겨 사람 단독 표와 나눠 집계 */
+function ahFold(id,h){return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(h.avatar,24)}<span class="aih-t"><b>${esc(h.agent)} 생각 보기</b><small>궁금할 때만 펼쳐요. 펼친 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih[data-k="r"]');
+ if(!h){if(el){el.remove();return true}return false}const f=AH.open[id]?'0':'1';if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f)return false;if(el)el.remove();
+ host.insertAdjacentHTML(where,f==='1'?ahFold(id,h):ahBubble('r',id,h));return true}
+/* 고른 뒤 비교: 내 픽 / 짝꿍 픽 / 팬들 픽 + 이유 2~3줄 */
+function ahCmp3(h,mineNm,fanNm){const same=mineNm&&cs0(mineNm)===cs0(h.pick);
+ return `<div class="aih-c3"><span class="me"><small>내 픽</small><b>${esc(mineNm?dnS(mineNm):'')}</b></span><span class="ai">${agAv(h.avatar,16)}<small>${esc(h.agent)} 픽</small><b>${esc(dnS(h.pick))}</b></span><span class="fan"><small>팬들 픽</small><b>${fanNm?esc(dnS(fanNm)):'아직 없음'}</b></span></div>${same?`<p class="aih-c3s">${esc(h.agent)}도 같은 배우를 골랐어요</p>`:''}${h.why?`<p class="aih-c3w">${esc(h.why)}</p>`:''}`}
+const cs0=s=>String(s||'').replace(/\s+/g,'');
 const ahFit=()=>{try{if(typeof hcFit==='function')hcFit()}catch(e){}};
 function ahScan(){clearTimeout(AH.t);AH.t=setTimeout(ahScan0,120)}
 function ahScan0(){if(!USER||typeof curView!=='function')return;const v=curView();
@@ -31,19 +41,24 @@ function ahScan0(){if(!USER||typeof curView!=='function')return;const v=curView(
  const hc=document.querySelector('#deck .hc:not(.hcd)');
  if(hc&&v==='deck'&&typeof curRole==='function'){const r=curRole(),hint=hc.querySelector('#hcHint');
   if(r&&hint){if(r.mine||(typeof HC!=='undefined'&&HC.voted)){const o=hc.querySelector('.aih');if(o){o.remove();ahFit()}}
-   else if(r.id in AH.r){const h=AH.r[r.id];if(ahPut(hint,'afterend','r',r.id,h&&!h.mine_cid?h:null))ahFit()}else ahNeed([r.id],[])}}
+   else if(r.id in AH.r){const h=AH.r[r.id];if(ahPutR(hint,'afterend',r.id,h&&!h.mine_cid?h:null)){ahFit();if(typeof pkScan==='function')pkScan()}}else ahNeed([r.id],[])}}
  /* 2) 결과 화면: 배역마다 내 픽과 AI 추천 비교 한 줄 */
  const hd=document.querySelector('#deck .hc.hcd');
  if(hd&&v==='deck'&&typeof curTopic==='function'){const t=curTopic();if(t&&t.roles){const rows=[...hd.querySelectorAll('.mp-roles > .mr')];const need=[];
   rows.forEach((row,i)=>{const r=t.roles[i];if(!r)return;if(!(r.id in AH.r)){need.push(r.id);return}const h=AH.r[r.id],tx=row.querySelector('.tx')||row;let el=row.querySelector('.aih-cmp');
-   if(!h){if(el)el.remove();return}const mine=h.mine_cid||r.mine,same=mine&&+mine===+h.cid;
-   const html=`${agAv(h.avatar,18)}<span>${esc(h.agent)} 추천 ${esc(dnS(h.pick))}${mine?(same?', 같은 선택':', 다르게 골랐어요'):''}</span>`;
-   const key=h.cid+'|'+(mine||'');if(!el){tx.insertAdjacentHTML('beforeend',`<small class="aih-cmp${same?' same':''}" data-k="${esc(key)}">${html}</small>`)}else if(el.dataset.k!==key){el.innerHTML=html;el.dataset.k=key;el.classList.toggle('same',!!same)}});
+   if(!h){if(el)el.remove();return}const st=typeof hcRoleStat==='function'?hcRoleStat(r):null,mine=h.mine_cid||r.mine,mc=mine&&(r.cands||[]).find(c=>+c.id===+mine);
+   const html=ahCmp3(h,mc?mc.name:(st&&st.mine&&st.mine.name)||'',st&&st.tot?st.top.name:'');
+   const key=h.cid+'|'+(mine||'')+'|'+(st&&st.tot?st.top.id:'');if(!el){tx.insertAdjacentHTML('beforeend',`<div class="aih-cmp" data-k="${esc(key)}">${html}</div>`)}else if(el.dataset.k!==key){el.innerHTML=html;el.dataset.k=key}});
   if(need.length)ahNeed(need,[])}}
  /* 3) 판 배역 화면(한 배역씩) */
  if(v==='topic'&&typeof D!=='undefined'&&D&&D.roles&&typeof SROLE!=='undefined'){const r=D.roles[SROLE],art=document.querySelector('article.c2role'),rh=art&&art.querySelector('.c2rh');
   if(r&&rh){const open=typeof isOpen==='function'&&typeof topic==='function'?isOpen(topic()):true,voted=D.myVote&&D.myVote[r.id];
-   if(!open||voted){const o=art.querySelector('.aih');if(o)o.remove()}else if(r.id in AH.r){const h=AH.r[r.id];ahPut(rh,'afterend','r',r.id,h&&!h.mine_cid?h:null)}else ahNeed([r.id],[])}}
+   if(!open){const o=art.querySelector('.aih');if(o)o.remove()}
+   else if(!(r.id in AH.r))ahNeed([r.id],[])
+   else if(voted){const o=art.querySelector(':scope .aih');if(o)o.remove();const h=AH.r[r.id];let el=art.querySelector('.aih-cmp');
+    if(!h){if(el)el.remove()}else{const cs=D.cands[r.id]||[],mc=cs.find(c=>c.candidate_id===voted.candidate_id),top=D.seen?cs.slice().sort((a,b)=>b.votes-a.votes)[0]:null,key=h.cid+'|'+voted.candidate_id;
+     if(!el||el.dataset.k!==key){if(el)el.remove();rh.insertAdjacentHTML('afterend',`<div class="aih-cmp aih-cmpt" data-k="${esc(key)}">${ahCmp3(h,mc?mc.name:'',top&&top.votes?top.name:'')}</div>`)}}}
+   else{const c=art.querySelector('.aih-cmp');if(c)c.remove();const h=AH.r[r.id];ahPutR(rh,'afterend',r.id,h&&!h.mine_cid?h:null)}}}
  /* 4) 촉 상세 */
  const ck=document.querySelector('.ck-det:not(.ck-past)');
  if(ck&&typeof CK!=='undefined'&&CK.v==='det'&&CK.cur){const mid=+CK.cur,dh=ck.querySelector('.ck-dh');
@@ -104,6 +119,8 @@ const ahLeft=t=>{const m=Math.round((new Date(t)-Date.now())/6e4);return m<=0?'�
 async function agInbox(){const box=agBox();if(!box)return;if(!USER){box.innerHTML='<div class="ag"><p class="hb-e">로그인하면 내 AI 추천을 모아 볼 수 있어요</p><button class="yr-go" data-act="aglogin">로그인</button></div>';return}
  box.innerHTML='<p class="hb-e">불러오는 중</p>';try{AH.inbox=await rpc('ai_inbox',{})}catch(e){AH.inbox={roles:[],markets:[],count:0}}if(curView()!=='agent')return;agInboxRender();track('ai_inbox',{m:{n:+AH.inbox.count||0}})}
 function agInboxRender(){const box=agBox(),d=AH.inbox;if(!box||!d)return;AG.inboxN=+d.count||0;
+ /* 236: 추천함에서 본 배역은 AI 추천을 본 배역(뒤에 덱에서 직접 골라도 AI 도움 표) */
+ const seen=(d.roles||[]).map(x=>+x.rid).filter(x=>x&&!AH.open[x]);if(seen.length){seen.forEach(x=>AH.open[x]=true);rpc('ai_seen_mark_many',{p_rids:seen}).catch(()=>{})}
  const secs=AH_KINDS.map(K=>{const L=d[K.k]||[];if(!L.length)return '';return `<section class="ahs"><header><h3 class="ag-h3">${K.title} <b class="ahs-n">${fmt(L.length)}</b></h3>${K.all&&L.length>1?`<button class="b" data-act="ahxall">모두 승인</button>`:''}</header><p class="ag-fine">${K.sub}</p>${L.map(K.item).join('')}</section>`}).join('');
  box.innerHTML=`<div class="ag"><small class="yr-ey">AI 추천함</small><h2 class="ag-h">내 AI가 가져온 추천,<br><em>한 번에 결정</em></h2>
   <p class="ag-p">AI는 찾고 추천해요. 승인, 수정, 거절은 내가 정하고, 승인한 표는 내 이름으로 던져져요.</p>
@@ -111,6 +128,7 @@ function agInboxRender(){const box=agBox(),d=AH.inbox;if(!box||!d)return;AG.inbo
   <a class="ag-lk" href="#agent/league">AI 스카우트 리그 순위 ›</a></div>`}
 function ahDrop(sel){const el=document.querySelector(sel);if(el){el.classList.add('gone');setTimeout(()=>{el.remove();const d=AH.inbox;if(d){d.count=document.querySelectorAll('#agView .ahx').length;AG.inboxN=d.count;document.querySelectorAll('.ahs').forEach(s=>{const n=s.querySelectorAll('.ahx').length;const b=s.querySelector('.ahs-n');if(b)b.textContent=n;if(!n)s.remove()});if(!d.count)agInboxRender()}},220)}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="aih"],[data-act^="ahx"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
+ if(a==='aihfold'){const id=+b.dataset.id;AH.open[id]=true;try{rpc('ai_seen_mark',{p_rid:id}).catch(()=>{})}catch(x){}track('aihint_unfold',{r:id});ahScan0();if(typeof pkScan==='function')pkScan();return}
  if(a==='aihopen'){ahOpen(b.dataset.k,+b.dataset.id);return}
  if(a==='aihok'){ahOk(b.dataset.k,+b.dataset.id);return}
  if(a==='aihno'){if(b.dataset.k==='r'){ahWhy('r',+b.dataset.id);return}ahNo(b.dataset.k,+b.dataset.id);return}

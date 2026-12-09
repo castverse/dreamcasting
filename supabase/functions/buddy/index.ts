@@ -190,8 +190,9 @@ async function addCands(owner: string, rid: number) {
   if (!ctx) return { items: [], nobuddy: true };
   const nick = String(ctx.nick || "").slice(0, 16), model = ctx.agent.model || "gemini";
   const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 배역에 지금 후보로 없는 배우를 새로 올리려 해요.
-아래 pool에서만 5명을 고르세요(pool에 없는 배우는 절대 쓰지 마세요). 배역 설명과 맞는지(born은 태어난 해, 배역 나이대와 맞는지 보세요), 이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)과 이어지는지로 고르고, 다섯 명이 서로 다른 결이면 더 좋아요.
-이유는 한 줄 40자 안. 배우에 대한 근거는 works(대표작)에 있는 것만, 없으면 유저 취향과의 연결만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
+아래 pool에서만 5명을 고르세요(pool에 없는 배우는 절대 쓰지 마세요). 가장 중요한 기준은 이 배역과 작품이에요(12/9): 작품 장르(genres)와 같은 장르에서 주요 배역을 맡은 경험(genre_hits), 원작 배우가 이 배역을 맡을 때 나이(orig_age_then)와 비슷한 나이대(born은 태어난 해), 배역 요약(summary)과 맞는 결. 그다음이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)이에요.
+already_suggested_elsewhere는 이 유저에게 다른 배역 새 후보로 이미 보여 준 배우예요. 이 배역에 특히 잘 맞을 때만 다시 고르고, 다섯 명 중 최대 1명까지만. 다섯 명이 서로 다른 결이면 더 좋아요.
+이유는 한 줄 40자 안, 반드시 이 배역이나 이 작품과 이어지는 말로(예: 맡았던 비슷한 배역, 같은 장르 대표작). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 말고, 취향 연결은 배역 근거 뒤에 짧게 덧붙이세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
 ${RULES}
 ${VOICE(nick)}
 출력 형식: {"picks":[{"id":pool의 id 숫자,"why":"..."}]}

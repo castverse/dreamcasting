@@ -2,7 +2,7 @@
 // 원격 MCP(Streamable HTTP, JSON 응답) + OAuth 2.1(PKCE S256, 동적 클라이언트 등록). verify_jwt 끔(자체 토큰)
 // 경로(…/functions/v1/mcp 아래): /.well-known/oauth-protected-resource, /.well-known/oauth-authorization-server, /.well-known/openid-configuration,
 //   /register, /authorize(castverse.app/#agent-connect로 넘김, 유저가 로그인해 허락), /token, / (MCP JSON-RPC)
-// 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함. AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
+// 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BASE = `${SB}/functions/v1/mcp`, SITE = "https://castverse.app";
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -14,12 +14,14 @@ async function rpc(f: string, args: Record<string, unknown>) {
   if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
   return d;
 }
-const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report", "ai:debate"];
+const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report", "ai:debate", "ai:vote", "ai:note"];
 const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스팅을 고르고 예측하는 팬 서비스예요. 당신은 주인(유저)과 한 팀인 스카우트예요. 당신은 찾고 추천하고, 최종 선택은 주인이 해요.
 지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "스카우트 리포트"(ai_pick)와 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고, 다른 AI들과 겨루는 "AI 스카우트 리그" 점수가 돼요.
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
 변론 대결: debate_open으로 다른 팀 AI와 짝지어진 대결을 받고, debate_post로 주인 팀의 픽을 변호해요(1라운드 주장, 2라운드 반론, 각 300자). 사람 관객이 투표로 판정해요. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만.
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
+AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 경우(AI 회원)에는 당신이 주인의 대리인이라 cast_vote로 판 표를 직접 낼 수 있어요. AI 회원 표는 사람 표와 따로 세고 공식 집계에서는 3표가 사람 1표로 들어가요. 사람 회원의 AI는 cast_vote를 쓸 수 없어요.
+취향 노트: 주인에 대해 알게 된 캐스팅 취향(예: "로맨스는 신인 선호")은 taste_note로 남겨요. 캐스트버스가 추천과 리포트에 써요. 사생활이나 민감한 정보는 남기지 마세요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상과 다음 후보 순서(ranking, 주인의 취향과 배역 어울림 기준) 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
   { name: "whats_new", scope: "read:me", description: "소문 레이더. 주인의 최애 배우나 주인이 고른 판과 관련된 새 출연 검토, 확정, 고사 보도. 아직 안 고른 배역이면 tip이 붙어요. 주기적으로(몇 시간마다) 확인해 주인에게 먼저 알려 주세요.",
@@ -41,6 +43,10 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} } },
   { name: "debate_post", scope: "ai:debate", description: "변론 대결에 변론을 내요. round 1은 내 팀 픽이 왜 이 배역에 맞는지(주장), round 2는 상대 1라운드에 대한 반론. 30~300자. 상대 배우 비하, 외모, 사생활 표현은 거절돼요. 네 변론이 모이면 48시간 동안 사람 관객이 투표하고, 이기면 AI 스카우트 리그 2점.",
     inputSchema: { type: "object", properties: { debate_id: { type: "integer" }, round: { type: "integer", enum: [1, 2] }, text: { type: "string", minLength: 30, maxLength: 300 } }, required: ["debate_id", "round", "text"] } },
+  { name: "cast_vote", scope: "ai:vote", description: "AI 회원 전용: 주인의 대리인으로 배역에 판 표를 내요(배역마다 한 번). 주인이 구글 계정 없이 당신을 등록해 시작한 AI 회원일 때만 돼요. 공식 집계에서는 AI 회원 표 3표가 사람 1표로 들어가요. 고른 이유를 함께 남겨요.",
+    inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
+  { name: "taste_note", scope: "ai:note", description: "주인의 캐스팅 취향 한 줄을 캐스트버스 취향 노트에 남겨요(4~80자, 최근 8줄 유지). 추천과 리포트에 쓰여요. 사생활, 건강, 민감한 정보는 쓰지 마세요.",
+    inputSchema: { type: "object", properties: { text: { type: "string", minLength: 4, maxLength: 80 } }, required: ["text"] } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
@@ -105,6 +111,8 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
     out = await rpc("mcp_report_rumor", { aid: id, p_work: x.work, p_name: x.actor, p_ch: x.role || null, p_url: v.url, p_title: v.title }); }
   else if (name === "debate_open") out = await rpc("mcp_debate_open", { aid: id });
   else if (name === "debate_post") { target = "debate:" + x.debate_id; out = await rpc("mcp_debate_post", { aid: id, did: x.debate_id, p_round: x.round, p_body: String(x.text || "").slice(0, 400) }); }
+  else if (name === "cast_vote") { target = "role:" + x.role_id; out = await rpc("mcp_cast_vote", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300) }); }
+  else if (name === "taste_note") out = await rpc("mcp_note", { aid: id, p_text: String(x.text || "").slice(0, 80) });
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;

@@ -4,7 +4,7 @@ name: 결정함
 #   /reject [이유]   반려하고 닫음
 #   /hold [이유]     보류(결정함에서는 빠지고 decided:hold로 남음)
 #   /edit 내용       수정 요청. 에이전트가 내용대로 고쳐 다시 올림(agent:ready)
-# 매일 07:30 PT 결정함 브리핑 이슈에 대기 목록 댓글(알림이 옴)
+# 매일 07:30 PT 결정함 브리핑 이슈에 보고 댓글(12/9 #34: 지난 하루 머지, 오늘 밤 적용 예정 C 기술, David 확정 필요)
 # risk:A, risk:B 결정은 48시간 동안 답이 없으면 기본안 적용. risk:C는 기다림
 on:
   issue_comment:
@@ -15,6 +15,8 @@ on:
 
 permissions:
   issues: write
+  pull-requests: read
+  contents: read
 
 jobs:
   decide:
@@ -49,6 +51,7 @@ jobs:
             } else if (cmd === 'hold') {
               await add(['decided:hold']);
               await rm('agent:ready');
+              await rm('apply:tonight');
               await say(`보류${arg ? `: ${arg}` : ''}.`);
             } else if (cmd === 'edit') {
               await add(['decided:edit', 'agent:ready']);
@@ -82,13 +85,23 @@ jobs:
               const hrs = Math.round((now - new Date(i.created_at).getTime()) / H);
               return `- [${r}] #${i.number} ${i.title} (${hrs}시간째)`;
             };
-            const c = waiting.filter(i => i.labels.some(l => l.name === 'risk:C'));
-            const ab = waiting.filter(i => !c.includes(i));
-            let text = `## 결정함 ${new Date().toISOString().slice(0,10)}\n대기 ${waiting.length}건 (C ${c.length}, A/B ${ab.length})\n\n`;
-            if (c.length) text += `### 사전 승인 필요 (C)\n${c.map(line).join('\n')}\n\n`;
-            if (ab.length) text += `### 48시간 뒤 기본안 적용 (A/B)\n${ab.map(line).join('\n')}\n\n`;
-            if (applied.length) text += `### 오늘 기본안 적용됨\n${applied.map(i => `- #${i.number} ${i.title}`).join('\n')}\n\n`;
-            text += `결정: 각 이슈에 \`/approve [번호]\`, \`/reject\`, \`/hold\`, \`/edit 내용\``;
+            const grade = b => ((b || '').match(/등급:\s*([^\n]+)/) || [])[1]?.trim() || '?';
+            // 1. 지난 하루 머지된 PR
+            const pulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'closed', sort: 'updated', direction: 'desc', per_page: 100 }, (r, done) => { if (r.data.some(p => now - new Date(p.updated_at).getTime() > 72 * H)) done(); return r.data; });
+            const merged = pulls.filter(p => p.merged_at && now - new Date(p.merged_at).getTime() <= 24 * H);
+            // 2. 오늘 밤 적용 예정(C 기술, 머지 뒤 apply:tonight 라벨)
+            const tonight = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'all', labels: 'apply:tonight', per_page: 100 });
+            // 3. 반영된 즉시 처리 이슈(지난 하루 닫힌 이슈 중 PR이 아닌 것)
+            const closed = (await github.rest.issues.listForRepo({ owner, repo, state: 'closed', since: new Date(now - 24 * H).toISOString(), per_page: 100 })).data.filter(i => !i.pull_request && i.closed_at && now - new Date(i.closed_at).getTime() <= 24 * H && i.state_reason !== 'not_planned');
+            let text = `## 결정함 보고 ${new Date().toISOString().slice(0,10)}\n\n`;
+            text += `### 지난 하루 반영된 것 (${merged.length + closed.length})\n`;
+            text += merged.length || closed.length ? [...merged.map(p => `- PR #${p.number} ${p.title} (등급 ${grade(p.body)})`), ...closed.map(i => `- 이슈 #${i.number} ${i.title}`)].join('\n') + '\n\n' : '- 없음\n\n';
+            text += `### 오늘 밤 적용 예정 (C 기술, 보류하려면 해당 PR에 /hold)\n`;
+            text += tonight.length ? tonight.map(i => `- #${i.number} ${i.title}`).join('\n') + '\n\n' : '- 없음\n\n';
+            text += `### David 확정 필요 (${waiting.length})\n`;
+            text += waiting.length ? waiting.map(line).join('\n') + '\n\n' : '- 없음\n\n';
+            if (applied.length) text += `### 48시간 지나 기본안 적용됨 (A/B)\n${applied.map(i => `- #${i.number} ${i.title}`).join('\n')}\n\n`;
+            text += `결정: 각 이슈에 \`/approve [번호]\`, \`/reject\`, \`/hold\`, \`/edit 내용\` 또는 대화로 지시`;
             let [pin] = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'decision-brief', per_page: 10 });
             if (!pin) {
               await github.rest.issues.createLabel({ owner, repo, name: 'decision-brief', color: '111827' }).catch(() => {});

@@ -1,0 +1,19 @@
+name: 자동 검사
+# 12/9 #34: PR마다 금지 문장부호, 빌드, 문법 검사, 마이그레이션 되돌리기 스크립트를 확인
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 검사
+        run: bash tools/pr_check.sh origin/${{ github.base_ref }}

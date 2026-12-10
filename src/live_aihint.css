@@ -67,3 +67,11 @@
 @keyframes aihRot{to{transform:rotate(360deg)}}
 @keyframes aihPulse{50%{box-shadow:0 0 0 5px rgba(185,168,255,.25)}}
 @keyframes aihSt{from{opacity:.3}}
+/* 12/10 로그인 전 캐스티 맛보기 */
+.aih-g-av{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ai,#B9A8FF);box-shadow:inset 0 0 0 5px rgba(0,0,0,.18)}
+.aih-gopen{border-radius:16px;align-items:flex-start;cursor:default;padding:10px 12px}
+.aih-gb{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.aih-gb small{font-size:11px;color:var(--ai,#B9A8FF);font-weight:700}.aih-gb b{font-size:16px}
+.aih-gb p{margin:0;font-size:13px;line-height:1.45;color:var(--sub,#A8A39A)}
+.aih-gt{display:flex;gap:4px;flex-wrap:wrap}.aih-gt i{font-style:normal;font-size:11px;border:1px solid #3A3A3A;border-radius:99px;padding:2px 8px;color:var(--ink,#F4F1EA)}
+.aih-glog{align-self:flex-start;margin-top:4px;background:var(--cta,#D4FF3A);color:#111;border:0;border-radius:10px;padding:9px 12px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}

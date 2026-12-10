@@ -1,7 +1,8 @@
 -- 250 (12/9, 이슈 #31 David 결정): 원작 영상이 최근 2년 안에 나온(또는 나올) 판은 새로 열지 않음. 원작 캐스팅 존중
 -- 기준: topics.work.kind가 영화나 드라마이고, 날짜가 있으면 오늘 기준 24개월 안, 연도만 있으면 (올해 - 1)년 이후(보수적).
 --       연도를 모르면 판단하지 않음. 원작이 소설, 웹툰, 게임, 애니처럼 실사 캐스팅이 없는 판(work.kind가 그 밖)은 해당 없음.
---       제작 중 작품 판(auto.src prod, 아직 캐스팅 발표 전)은 캐스팅 예측이 목적이라 제외. 운영자가 일부러 열려면 auto.recent_ok = true
+--       지금 캐스팅 중인 새 작품 판(auto.src prod, cast_signal, scout)은 캐스팅 예측이 목적이라 제외. 운영자가 일부러 열려면 auto.recent_ok = true
+-- 숨긴 판의 열린 배역 촉(pm_market)도 정산 없이 draft로 돌림(이전 값 ref.hide_prev)
 -- 함께 고침: dc_round_tick이 반려(rejected)나 대기(pending) 초안까지 정산하고 이틀 뒤 새 회차로 다시 열던 문제
 --   (12/9 기준 반려한 Spider-Man, 마이클, 행복을 찾아서, 좋은 친구들, 히든 피겨스 5개가 2회차로 열려 있었음)
 
@@ -14,7 +15,7 @@ set search_path to 'public'
 as $function$
   select coalesce(
     p_work->>'kind' in ('영화', '드라마')
-    and coalesce(p_auto->>'src', '') <> 'prod'
+    and coalesce(p_auto->>'src', '') not in ('prod', 'cast_signal', 'scout')
     and coalesce((p_auto->>'recent_ok')::boolean, false) = false
     and case
       when coalesce(p_work->>'date', p_work->>'release_date', p_work->>'first_air_date', '') ~ '^\d{4}-\d{2}-\d{2}'
@@ -47,6 +48,8 @@ language plpgsql
 set search_path to 'public'
 as $function$
 begin
+  -- 수정 때는 아직 공개 전인 대기 초안만 판정(이미 열린 판이 표 받는 중에 사라지지 않게)
+  if tg_op = 'UPDATE' and coalesce(old.auto->>'status', '') <> 'pending' then return new; end if;
   if public.topic_too_recent(new.work, new.auto) then
     new.auto := coalesce(new.auto, '{}'::jsonb) || jsonb_build_object('status', 'excluded',
       'hide', jsonb_build_object('reason', 'too_recent', 'at', now(), 'until', public.topic_recent_until(new.work),
@@ -57,7 +60,7 @@ begin
   return new;
 end $function$;
 drop trigger if exists topics_recent_guard on public.topics;
-create trigger topics_recent_guard before insert on public.topics for each row execute function public._topics_recent_guard();
+create trigger topics_recent_guard before insert or update of work on public.topics for each row execute function public._topics_recent_guard();
 
 -- 3. 승인 대기열: 최근 원작이라 제외된 초안도 30일 동안 사유와 함께 보여 줌(승인 버튼 없음)
 CREATE OR REPLACE FUNCTION public.auto_queue()
@@ -135,8 +138,17 @@ where t.closed_at is null and t.settled_at is null
   and coalesce(t.auto->>'status', '') <> 'rejected'
   and public.topic_too_recent(t.work, t.auto);
 
--- 7. 반려했는데 회차 돌리기로 다시 열린 초안을 다시 숨김(이전 값은 auto.reopen_fix에)
+-- 7. 반려했는데 회차 돌리기로 다시 열린 초안을 다시 숨김(이전 값은 auto.reopen_fix에). 최근 원작이면 auto.hide 사유도 남김
 update topics t set
-  auto = t.auto || jsonb_build_object('reopen_fix', jsonb_build_object('at', now(), 'prev_opens_at', t.opens_at, 'prev_closes_at', t.closes_at, 'prev_season', t.season)),
+  auto = t.auto || jsonb_build_object('reopen_fix', jsonb_build_object('at', now(), 'prev_opens_at', t.opens_at, 'prev_closes_at', t.closes_at, 'prev_season', t.season))
+    || case when public.topic_too_recent(t.work, t.auto) then jsonb_build_object('hide', jsonb_build_object('reason', 'too_recent', 'at', now(), 'until', public.topic_recent_until(t.work), 'prev_status', 'rejected', 'prev_opens_at', t.opens_at, 'prev_closes_at', t.closes_at, 'keep_status', true)) else '{}'::jsonb end,
   opens_at = '2099-01-01 00:00:00+00', closed_at = coalesce(t.closed_at, now()), settled_at = coalesce(t.settled_at, now())
 where t.auto->>'status' = 'rejected' and t.opens_at <= now() and t.closed_at is null;
+
+-- 8. 6, 7단계로 숨긴 판의 열린 배역 촉은 정산 없이 draft로(목록, 걸기, 정산에서 빠짐. 이전 값 ref.hide_prev)
+update pm_market m set
+  ref = coalesce(m.ref, '{}'::jsonb) || jsonb_build_object('hide_prev', jsonb_build_object('status', m.status, 'closes_at', m.closes_at, 'at', now())),
+  status = 'draft'
+from topics t
+where t.id = m.topic_id and m.status = 'open'
+  and (t.auto->'hide'->>'reason' = 'too_recent' or t.auto ? 'reopen_fix');

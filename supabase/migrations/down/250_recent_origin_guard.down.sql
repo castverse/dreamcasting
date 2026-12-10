@@ -2,11 +2,18 @@
 drop trigger if exists topics_recent_guard on public.topics;
 drop function if exists public._topics_recent_guard();
 
--- 최근 원작이라 숨긴 판 되돌리기
+-- 숨긴 촉 되돌리기
+update pm_market m set status = m.ref->'hide_prev'->>'status', closes_at = (m.ref->'hide_prev'->>'closes_at')::timestamptz, ref = m.ref - 'hide_prev'
+where m.ref ? 'hide_prev' and m.status = 'draft';
+
+-- 다시 숨긴 반려 초안의 hide 기록만 지움(아래 reopen_fix 되돌리기는 따로)
+update topics t set auto = t.auto - 'hide' where t.auto->'hide'->>'keep_status' = 'true';
+
+-- 최근 원작이라 숨긴 판 되돌리기(원래 auto가 비어 있던 판은 null로)
 update topics t set
   opens_at = (t.auto->'hide'->>'prev_opens_at')::timestamptz,
   closes_at = (t.auto->'hide'->>'prev_closes_at')::timestamptz,
-  auto = (t.auto - 'hide' - 'status') || case when t.auto->'hide'->>'prev_status' is null then '{}'::jsonb else jsonb_build_object('status', t.auto->'hide'->>'prev_status') end
+  auto = nullif((t.auto - 'hide' - 'status') || case when t.auto->'hide'->>'prev_status' is null then '{}'::jsonb else jsonb_build_object('status', t.auto->'hide'->>'prev_status') end, '{}'::jsonb)
 where t.auto->'hide'->>'reason' = 'too_recent';
 
 -- 다시 숨긴 반려 초안 되돌리기(회차 돌리기 문제가 다시 생기므로 보통은 하지 않음)

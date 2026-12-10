@@ -158,8 +158,8 @@ async function load(){
     <div class="hd">${t.poster?`<img src="${esc(t.poster)}" alt="">`:'<img alt="">'}<div>
       <div class="t">${esc(t.title)}</div><div class="i">${esc(t.info)}, ${esc(CAT[t.cat]||t.cat)}</div><div class="sig">${sig(t.auto)}</div>${news(t)}</div></div>
     ${(t.roles||[]).map(r=>`<div class="role"><b>${esc(r.ch)}</b> <span class="o">원작 ${esc(r.orig)}</span><div class="c">${esc((r.cands||[]).join(', ')||'후보 없음')}</div></div>`).join('')}
-    <div class="act"><select data-days><option value="5">5일</option><option value="7" selected>7일</option><option value="14">14일</option></select>
-    <button class="ok" data-ok="${esc(t.id)}">승인하고 공개</button><button class="no" data-no="${esc(t.id)}">반려</button></div></div>`).join('');
+    ${t.auto&&t.auto.status==='excluded'?`<div class="act"><span class="i">최근 원작이라 제외됨(원작 영상이 2년 안에 나옴${t.auto.hide&&t.auto.hide.until?`, ${esc(t.auto.hide.until)}부터 다시 열 수 있음`:''})</span></div></div>`:`<div class="act"><select data-days><option value="5">5일</option><option value="7" selected>7일</option><option value="14">14일</option></select>
+    <button class="ok" data-ok="${esc(t.id)}">승인하고 공개</button><button class="no" data-no="${esc(t.id)}">반려</button></div></div>`}`).join('');
 }
 document.addEventListener('click',async e=>{
   const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');if(!ok&&!no)return;

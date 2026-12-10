@@ -98,7 +98,7 @@ jobs:
             text += merged.length || closed.length ? [...merged.map(p => `- PR #${p.number} ${p.title} (등급 ${grade(p.body)})`), ...closed.map(i => `- 이슈 #${i.number} ${i.title}`)].join('\n') + '\n\n' : '- 없음\n\n';
             text += `### 오늘 밤 적용 예정 (C 기술, 보류하려면 해당 PR에 /hold)\n`;
             text += tonight.length ? tonight.map(i => `- #${i.number} ${i.title}`).join('\n') + '\n\n' : '- 없음\n\n';
-            text += `### David 확정 필요 (${waiting.length})\n`;
+            text += `### David 결정 대기 (${waiting.length}, C는 확정 필요, A/B는 48시간 뒤 기본안)\n`;
             text += waiting.length ? waiting.map(line).join('\n') + '\n\n' : '- 없음\n\n';
             if (applied.length) text += `### 48시간 지나 기본안 적용됨 (A/B)\n${applied.map(i => `- #${i.number} ${i.title}`).join('\n')}\n\n`;
             text += `결정: 각 이슈에 \`/approve [번호]\`, \`/reject\`, \`/hold\`, \`/edit 내용\` 또는 대화로 지시`;

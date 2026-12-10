@@ -5,10 +5,12 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 BASE="${1:-origin/main}"
 FAIL=0
-MB=$(git merge-base "$BASE" HEAD)
+MB=$(git merge-base "$BASE" HEAD 2>/dev/null)
+if [ -z "$MB" ]; then echo "기준 브랜치($BASE)와 공통 조상을 찾지 못함. git fetch --deepen=200 origin main 뒤 다시 실행"; exit 1; fi
 CHANGED=$(git diff --name-only --diff-filter=AM "$MB" HEAD)
 
 # 1. 금지 문장부호(em dash, 가운뎃점): 이번에 더한 줄만 검사. index.html은 src로 만든 결과물이라 제외
+#    코드에서 이 글자를 다뤄야 하면(정리용 정규식 등) \u2014, \u00b7 이스케이프로 씀
 BAD=$(git diff -U0 "$MB" HEAD -- . ':(exclude)index.html' | python3 -c "
 import sys
 f=''

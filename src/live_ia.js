@@ -83,14 +83,17 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
  <em class="nw-k">${esc(NWK[x.kind]||'소식')}</em><h3>${esc(x.title)}</h3><small class="nw-src">${esc(x.source||'')}${x.pub?`, ${new Date(x.pub).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}`:''}</small>
  ${x.summary?`<p class="nw-sum">${esc(x.summary)}</p>`:''}
  ${x.kind==='incident'?'<p class="nw-note">보도 내용 기준이에요. 확인되지 않은 내용은 단정하지 않아요</p>':''}
- ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${tps.map(t=>`<a class="nw-b nw-b1" href="#${esc(t.id)}" data-act="nwclose">《${esc(t.title)}》 ${t.open?'투표하러 가기':'결과 보기'} ›</a>`).join('')}</div>`:''}
+ ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${nwTpBtns(tps)}</div>`:''}
  ${nms.length?`<div class="nw-acts"><small>배우 페이지</small><div class="nw-ppl">${nms.map(n=>`<a class="nw-b" href="#a/${encodeURIComponent(n)}" data-act="nwclose">${esc(typeof dispName==='function'?dispName(n):n)}</a>`).join('')}</div></div>`:''}
  <div class="nw-acts nw-wk" hidden></div>
- <a class="nw-orig" href="${esc(go)}" target="_blank" rel="noopener">원문 보기 (${esc(x.source||'외부 사이트')})</a></div>`;
+ <a class="nw-orig" href="${esc(go)}" target="_blank" rel="noopener">원문 보기 (${esc(x.source||'외부 사이트')})</a>
+ ${tps.length?`<button class="nw-rep" data-act="nwrep" data-id="${x.id}">작품 연결이 틀렸어요</button>`:''}</div>`;
  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));track&&track('news_open',{m:{id:x.id,k:x.kind}});nwWorks(x,d,tps)}
 /* 12/6: 기사 속 작품('제목', 《제목》)을 찾아 작품 버튼을 붙임. 열린 판이 있으면 판으로, 없으면 작품 상세(TMDB). 제목이 정확히 같은 것만(비슷한 다른 작품을 잇지 않음) */
 async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)return;
- const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
+ /* 12/10 이슈 #35: 서버가 기사를 판정했으면(lc) 기사가 실제로 다루는 작품(lc.works)만 잇고, 게임 기사는 작품 버튼을 붙이지 않음 */
+ const lc=x.lc||null;if(lc&&lc.medium==='game')return;
+ const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).filter(t=>!lc||!lc.medium||!Array.isArray(lc.works)||lc.works.some(w=>String(w).replace(/[\s:\-'".,!?~《》]/g,'').toLowerCase()===t.replace(/[\s:\-'".,!?~]/g,'').toLowerCase())).slice(0,3);
  const nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,''),have=new Set((tps||[]).map(t=>nt(t.title)));
  const found=[];
  for(const q of qs){if(have.has(nt(q)))continue;
@@ -106,7 +109,20 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]
  if(k==='nwf'){e.preventDefault();NW.f=a.dataset.k;NW.n=5;newsMount()}
  else if(k==='nwmore'){e.preventDefault();NW.n=(NW.n||5)+8;newsMount()}
  else if(k==='nwopen'){e.preventDefault();const x=(NW.d||[]).find(y=>String(y.id)===a.dataset.id);if(x)nwSheet(x)}
- else if(k==='nwclose'){if(a.tagName!=='A')e.preventDefault();document.querySelector('.nw-sheet')?.remove()}});
+ else if(k==='nwclose'){if(a.tagName!=='A')e.preventDefault();document.querySelector('.nw-sheet')?.remove()}
+ else if(k==='nwrep'){e.preventDefault();nwReport(a)}});
+/* 12/10 이슈 #35: 같은 작품의 판이 여럿이면(미국판, 일본판 등) 작품 버튼 하나에 권역판 라벨로 나눔 */
+const NW_CAT={k2us:'미국판',us2k:'한국판',jp2k:'한국판',k2cn:'중국판',k2jp:'일본판',k2tw:'대만판',k2hk:'홍콩판',k2:'리메이크',wn:'실사화',ip2live:'실사화',bio:'전기 영화'};
+function nwTpBtns(tps){const g=new Map();for(const t of tps){const k=t.wk||t.title;if(!g.has(k))g.set(k,[]);g.get(k).push(t)}
+ return [...g.values()].map(L=>{const t0=L[0],any=L.some(t=>t.open);
+  if(L.length===1)return `<a class="nw-b nw-b1" href="#${esc(t0.id)}" data-act="nwclose">《${esc(t0.title)}》 ${t0.open?'투표하러 가기':'결과 보기'} ›</a>`;
+  return `<div class="nw-b nw-b1 nw-bg"><span>《${esc(t0.title)}》 ${any?'투표하러 가기':'결과 보기'}</span><span class="nw-vs">${L.map(t=>`<a href="#${esc(t.id)}" data-act="nwclose">${esc(NW_CAT[t.cat]||'판')} ›</a>`).join('')}</span></div>`}).join('')}
+/* 연결 오류 신고: 로그인 유저가 누르면 서버가 바로 연결을 끊고 회귀 테스트 세트에 남김 */
+async function nwReport(a){if(typeof needLogin==='function'&&needLogin())return;
+ if(a.dataset.on)return;a.dataset.on='1';
+ try{await rpc('news_link_report',{p_id:+a.dataset.id});const x=(NW.d||[]).find(y=>String(y.id)===a.dataset.id);if(x){x.tids=[];x.topics=[]}
+  const p=a.closest('.nw-pan');p?.querySelectorAll('.nw-acts').forEach(b=>{if(b.querySelector('small')?.textContent==='이 작품 캐스팅 판')b.remove()});
+  a.textContent='고마워요. 연결을 끊었어요';a.disabled=true}catch(e){a.dataset.on='';a.textContent=String(e.message||'신고하지 못했어요').slice(0,40)}}
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.nw-sheet')?.remove()});
 (function(){const f=talkMount;talkMount=async function(){const r=await f.apply(this,arguments);try{await newsMount()}catch(e){}return r}})();
 /* 12/6 David 결정: 배우 페이지에는 그 배우 소식 제목만 보여 주고(인지), 요약은 이야기 탭 "지금 소식"에서 읽음(소비).

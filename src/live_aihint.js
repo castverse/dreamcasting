@@ -201,3 +201,26 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 const AH_WHY=['결이 달라','이 배우는 그만','더 신인으로','원작 이미지와 달라','그냥 넘길래'];
 function ahWhy(k,id){const nm=(AG&&AG.list||[]).find(a=>!a.paused&&a.connected!==false);dSheet('어떤 점이 아쉬웠나요?',`<div class="ahw"><p class="ag-fine">한 번 누르면 넘겨져요. ${nm?esc(jj(nm.name,'이','가')):'짝꿍이'} 다음 추천부터 반영해요</p><div class="ahw-c">${AH_WHY.map(w=>`<button class="b" data-act="ahwhy" data-k="${k}" data-id="${+id}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`)}
 async function ahXno(id,why){dSheetClose();const d=AH.inbox||{roles:[]};try{await ahDecide(ahAid(id),{p_kind:'pick',p_ref:id,p_decision:'rejected',p_reason:why||null});AH.r[id]=null;d.roles=(d.roles||[]).filter(y=>+y.rid!==id);ahDrop(`.ahx[data-rid="${id}"]`);document.querySelectorAll(`.aih[data-k="r"][data-id="${id}"]`).forEach(x=>x.remove());ahDirty();toast(why&&why!=='그냥 넘길래'?'알려 줘서 고마워요. 다음 추천부터 반영할게요':'넘겼어요');track('ai_inbox_reject',{m:{k:'pick',id,why:why||null}})}catch(er){toast(errMsg(er))}}
+
+/* 12/10 David: 로그인 전 캐스티 맛보기. 배역 분석 카드에서 고른 공통 추천(public_role_pick, AI 호출 없음)을 접힘 버튼 뒤에 보여 주고,
+   펼치면 "로그인하면 캐스티가 내 취향으로 다시 골라요". 고르기 전 배역(덱 배역 카드, 판 배역 화면)에만 */
+const GH={p:{},open:{},want:new Set(),t:0};
+function ghLoad(rids){rids=rids.filter(x=>x&&!(x in GH.p));if(!rids.length)return;rids.forEach(x=>{GH.p[x]=undefined;GH.want.add(x)});clearTimeout(GH.t);
+ GH.t=setTimeout(async()=>{const L=[...GH.want];GH.want.clear();let R=[];try{R=await rpc('public_role_pick',{rids:L})||[]}catch(e){}L.forEach(x=>GH.p[x]=null);R.forEach(x=>GH.p[x.rid]=x);ghScan()},120)}
+function ghHTML(id){const h=GH.p[id];if(!h)return '';const nm='캐스티';
+ if(!GH.open[id])return `<button class="aih aih-fold aih-g" data-act="aihgopen" data-id="${+id}" aria-expanded="false"><span class="aih-g-av" aria-hidden="true"></span><span class="aih-t"><b>${nm} 추천 보기</b><small>배역 분석으로 고른 한 명. 로그인하면 내 취향 맞춤으로 바뀌어요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`;
+ return `<div class="aih aih-g aih-gopen" data-id="${+id}"><span class="aih-g-av" aria-hidden="true"></span><div class="aih-gb"><small>${nm} 추천</small><b>${esc(dnS(h.pick))}</b>${h.why?`<p>${esc(h.why)}</p>`:''}${(h.tags||[]).length?`<span class="aih-gt">${h.tags.slice(0,3).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}<button class="aih-glog" data-act="aihglogin">로그인하면 ${nm}가 내 취향으로 다시 골라요</button></div></div>`}
+function ghPut(host,id){if(!host)return;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih-g');const html=ghHTML(id),key=id+'|'+(GH.open[id]?1:0)+'|'+(GH.p[id]?1:0);
+ if(!html){if(el)el.remove();return}if(el&&el.dataset.gk===key)return;if(el)el.remove();host.insertAdjacentHTML('afterend',html);el=host.parentNode.querySelector(':scope > .aih-g');if(el)el.dataset.gk=key;if(typeof ahFit==='function')ahFit()}
+function ghScan(){if(USER||typeof curView!=='function')return;const v=curView();
+ const hc=document.querySelector('#deck .hc:not(.hcd)');
+ if(hc&&v==='deck'&&typeof curRole==='function'){const r=curRole(),hint=hc.querySelector('#hcHint');
+  if(r&&hint){const voted=r.mine||(typeof HC!=='undefined'&&HC.voted)||(typeof pend==='function'&&pend().some(p=>p.rid===r.id));
+   if(voted){const o=hc.querySelector('.aih-g');if(o)o.remove()}else if(r.id in GH.p)ghPut(hint,r.id);else ghLoad([r.id])}}
+ if(v==='topic'&&typeof D!=='undefined'&&D&&D.roles&&typeof SROLE!=='undefined'){const r=D.roles[SROLE],art=document.querySelector('article.c2role'),rh=art&&art.querySelector('.c2rh');
+  if(r&&rh){const open=typeof isOpen==='function'&&typeof topic==='function'?isOpen(topic()):true;
+   if(!open){const o=art.querySelector('.aih-g');if(o)o.remove()}else if(r.id in GH.p)ghPut(rh,r.id);else ghLoad([r.id])}}}
+new MutationObserver(()=>{if(!USER){clearTimeout(GH.s);GH.s=setTimeout(ghScan,150)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="aihgopen"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.dataset.act==='aihgopen'){const id=+b.dataset.id;GH.open[id]=true;track('guest_casty_open',{r:id});ghScan()}
+ else{track('guest_casty_login');needLogin()}},true);

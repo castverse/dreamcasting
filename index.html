@@ -9824,7 +9824,8 @@ function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!
  const u=pfSrc(el);if(!u)return;el.style.backgroundImage=`radial-gradient(ellipse 75% 70% at ${cx}% ${cy}%,rgba(0,0,0,0) 45%,rgba(0,0,0,${st.v.toFixed(2)}) 100%),url('${u.replace(/'/g,'%27')}')`;
  el.style.backgroundSize=`100% 100%,${bs}`;el.style.backgroundPosition=`0 0,${bp}`;el.style.backgroundRepeat='no-repeat';el.dataset.pbs=el.style.backgroundSize}
 /* 동그란 사람 사진 칸 → 3:4 세로 칸 */
-function pfUncircle(box){if(box.dataset.pfc)return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
+/* 12/10: 판 원형 링(캐스팅 맨 위 .tdrow .ring)처럼 원형이 디자인인 자리는 3:4로 바꾸지 않음(얼굴 정보가 채워지면서 링 밖으로 튀어나왔음) */
+function pfUncircle(box){if(box.dataset.pfc||box.closest('.ring,.tdrow,[data-round]'))return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
  const rad=parseFloat(cs.borderTopLeftRadius)||0;if(!(rad>=W/2-1||/50%/.test(cs.borderTopLeftRadius)))return;
  box.dataset.pfc='1';box.style.height=Math.round(W*4/3)+'px';box.style.minHeight=box.style.height;box.style.borderRadius=(W<=40?8:W<=72?10:14)+'px';box.style.flexShrink='0';
  box.querySelectorAll('img').forEach(i=>{i.style.borderRadius='inherit';i.style.height='100%'})}

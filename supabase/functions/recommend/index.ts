@@ -231,8 +231,8 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     }
   }
   // 12/6 David 결정: 연기 경력이 적은 가수는 재미로 한 투표셋(배역 후보 6명)에 한 명까지만, 와일드카드 표시
-  // 12/9 David 결정(#2 선택지 2): 애니, 게임 원작 판(aua, aug, work.kind 애니메이션, 게임)에는 가수 와일드카드를 넣지 않음
-  const noWild = /^(aua|aug)/.test(String(topic.id || "")) || ["애니메이션", "게임"].includes(String(work.kind || ""));
+  // 12/9 David 결정(#2 선택지 2): 애니, 게임, 만화 원작 판(aua, aug, work.kind 애니메이션, 게임, 만화)에는 가수 와일드카드를 넣지 않음
+  const noWild = /^(aua|aug)/.test(String(topic.id || "")) || ["애니메이션", "게임", "만화"].includes(String(work.kind || ""));
   const cel = noWild ? undefined : celebs.filter((x) => ok(x.p)).sort((a, b) => b.s - a.s)[0];
   if (cel && !picks.some((x) => x.pick === "wild")) {
     if (picks.length >= 6) { const i = picks.map((x) => x.pick).lastIndexOf("classic"); if (i >= 0) picks.splice(i, 1); }

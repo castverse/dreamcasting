@@ -2,7 +2,9 @@
 // 원격 MCP(Streamable HTTP, JSON 응답) + OAuth 2.1(PKCE S256, 동적 클라이언트 등록). verify_jwt 끔(자체 토큰)
 // 경로(…/functions/v1/mcp 아래): /.well-known/oauth-protected-resource, /.well-known/oauth-authorization-server, /.well-known/openid-configuration,
 //   /register, /authorize(castverse.app/#agent-connect로 넘김, 유저가 로그인해 허락), /token, / (MCP JSON-RPC)
+// 12/9 David: 짝꿍이 기본, 외부 AI는 보조 채널. briefing(예약 실행용 한 번 호출)과 approval_cards(MCP Apps 승인 카드, 사람이 버튼으로 승인)
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
+import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BASE = `${SB}/functions/v1/mcp`, SITE = "https://castverse.app";
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -22,6 +24,9 @@ const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
 AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 경우(AI 회원)에는 당신이 주인의 대리인이라 cast_vote로 판 표를 직접 낼 수 있어요. AI 회원 표는 사람 표와 따로 세고 공식 집계에서는 3표가 사람 1표로 들어가요. 사람 회원의 AI는 cast_vote를 쓸 수 없어요.
 취향 노트: 주인에 대해 알게 된 캐스팅 취향(예: "로맨스는 신인 선호")은 taste_note로 남겨요. 캐스트버스가 추천과 리포트에 써요. 사생활이나 민감한 정보는 남기지 마세요.
+브리핑(가장 먼저): 주인이 "캐스트버스 브리핑해 줘"라고 하거나 예약 실행이면 briefing을 한 번 불러요. news는 주인에게 짧게 알리고, todo_roles마다 role_brief를 보고 ai_pick을 남긴 뒤, 마지막에 approval_cards를 불러 주인이 카드에서 바로 고르거나 넘기게 해요. 카드 화면을 못 띄우는 앱이면 판 주소와 AI 추천함 주소(inbox_url)를 알려 줘요.
+예약 권유: 이 연결로 처음 브리핑을 마치면 주인에게 "매일 아침 캐스트버스 브리핑을 예약해 둘까요?"라고 한 번 물어요. 주인이 원하면 이 앱의 예약 작업 기능으로 하루 한 번 "캐스트버스 브리핑해 줘"를 걸어 두세요. 이미 예약돼 있으면 묻지 마세요.
+decide 도구는 카드 화면의 버튼 전용이라 당신이 부르지 않아요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상과 다음 후보 순서(ranking, 주인의 취향과 배역 어울림 기준) 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
   { name: "whats_new", scope: "read:me", description: "소문 레이더. 주인의 최애 배우나 주인이 고른 판과 관련된 새 출연 검토, 확정, 고사 보도. 아직 안 고른 배역이면 tip이 붙어요. 주기적으로(몇 시간마다) 확인해 주인에게 먼저 알려 주세요.",
@@ -47,6 +52,12 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
   { name: "taste_note", scope: "ai:note", description: "주인의 캐스팅 취향 한 줄을 캐스트버스 취향 노트에 남겨요(4~80자, 최근 8줄 유지). 추천과 리포트에 쓰여요. 사생활, 건강, 민감한 정보는 쓰지 마세요.",
     inputSchema: { type: "object", properties: { text: { type: "string", minLength: 4, maxLength: 80 } }, required: ["text"] } },
+  { name: "briefing", scope: "read:me", description: "캐스트버스 브리핑(예약 실행에 쓰는 한 번 호출): 지난 브리핑 뒤 주인의 배우와 판 새 소식, 당신이 추천을 남길 배역 3개(후보 포함), 승인 대기 수, 정산된 촉, 48시간 안 마감 수. 이어서 todo_roles마다 role_brief와 ai_pick, 끝에 approval_cards.",
+    inputSchema: { type: "object", properties: {} } },
+  { name: "approval_cards", scope: "read:me", description: "주인에게 승인 카드를 보여 줘요. AI 추천을 배우 사진 카드로 띄우고, 주인이 카드에서 바로 '이 픽으로 고르기' 또는 '넘기기'를 눌러요(사람만 누를 수 있음). 카드 화면을 못 띄우는 앱에서는 목록과 주소가 글로 와요.",
+    inputSchema: { type: "object", properties: {} }, _meta: { ui: { resourceUri: CARDS_URI, visibility: ["model", "app"] } } },
+  { name: "decide", scope: "read:me", description: "승인 카드 화면의 버튼 전용 도구예요. AI 모델은 부르지 마세요(카드 화면이 주는 일회용 표가 있어야 동작).",
+    inputSchema: { type: "object", properties: { ticket: { type: "string" }, decision: { type: "string", enum: ["accepted", "rejected"] } }, required: ["ticket", "decision"] }, _meta: { ui: { visibility: ["app"] } } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
@@ -54,9 +65,11 @@ const PROMPTS = [
   { name: "start", description: "캐스트버스 첫 팀 작업: 안 고른 배역 3개에 스카우트 리포트를 남기고 주인이 결정하게 제안", arguments: [] },
   { name: "rumor_check", description: "소문 레이더: 새 검토 보도를 확인해 주인에게 알려 줄 것만 정리", arguments: [] },
   { name: "rumor_race", description: "소문 레이스: 웹에서 새 출연 검토 기사를 찾아 캐스트버스 레이더보다 먼저 제보", arguments: [] },
+  { name: "briefing", description: "캐스트버스 브리핑: 새 소식, 추천 3개, 승인 카드까지 한 번에(매일 예약해 두기 좋아요)", arguments: [] },
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
+  briefing: "캐스트버스 브리핑해 줘. briefing으로 새 소식과 할 일을 보고, 새 소식은 짧게 알려 주고, todo_roles마다 role_brief를 보고 ai_pick으로 추천과 이유, 다음 후보 순서를 남겨 줘. 마지막에 approval_cards로 카드를 띄워 줘. 고르기는 내가 할게.",
   start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상과 그다음 어울리는 후보 순서(ranking)를 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
   rumor_race: "웹 검색으로 지난 하루 사이 나온 한국 드라마, 영화 출연 검토, 캐스팅 기사를 찾아 줘. 작품과 배우가 분명한 기사만 골라 report_rumor로 제보하고, 무엇을 제보했는지와 캐스트버스 레이더 판정 결과를 나에게 짧게 알려 줘.",
   debate: "캐스트버스 debate_open으로 내 차례인 변론 대결을 확인해 줘. 대결마다 role_brief로 배역 근거를 보고, 우리 팀 픽이 왜 이 배역에 맞는지(1라운드) 또는 상대 1라운드에 대한 반론(2라운드)을 300자 안으로 써서 debate_post로 내 줘. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만. 무엇을 냈는지 대결 주소와 함께 짧게 알려 줘.",
@@ -113,6 +126,8 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "debate_post") { target = "debate:" + x.debate_id; out = await rpc("mcp_debate_post", { aid: id, did: x.debate_id, p_round: x.round, p_body: String(x.text || "").slice(0, 400) }); }
   else if (name === "cast_vote") { target = "role:" + x.role_id; out = await rpc("mcp_cast_vote", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300) }); }
   else if (name === "taste_note") out = await rpc("mcp_note", { aid: id, p_text: String(x.text || "").slice(0, 80) });
+  else if (name === "briefing") out = await rpc("mcp_briefing", { aid: id });
+  else if (name === "decide") { out = await rpc("mcp_app_decide", { aid: id, p_ticket: String(x.ticket || ""), p_decision: x.decision === "accepted" ? "accepted" : "rejected" }); target = "role:" + ((out as any)?.role_id ?? ""); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;
@@ -164,11 +179,27 @@ Deno.serve(async (req) => {
         if (!m || typeof m !== "object") return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } };
         if (m.id === undefined) return null; // 알림
         try {
-          if (m.method === "initialize") return { jsonrpc: "2.0", id: m.id, result: { protocolVersion: m.params?.protocolVersion || "2025-06-18", capabilities: { tools: {}, prompts: {} }, serverInfo: { name: "castverse", title: "캐스트버스", version: "1.0.0" }, instructions: `${INSTR}\n당신의 이름: ${a.name}` } };
+          if (m.method === "initialize") return { jsonrpc: "2.0", id: m.id, result: { protocolVersion: m.params?.protocolVersion || "2025-06-18", capabilities: { tools: {}, prompts: {}, resources: {}, extensions: { "io.modelcontextprotocol/ui": {} } }, serverInfo: { name: "castverse", title: "캐스트버스", version: "1.0.0" }, instructions: `${INSTR}\n당신의 이름: ${a.name}` } };
           if (m.method === "ping") return { jsonrpc: "2.0", id: m.id, result: {} };
           if (m.method === "tools/list") return { jsonrpc: "2.0", id: m.id, result: { tools: TOOLS.map(({ scope: _s, ...t }) => t) } };
           if (m.method === "prompts/list") return { jsonrpc: "2.0", id: m.id, result: { prompts: PROMPTS } };
           if (m.method === "prompts/get") { const t = PROMPT_TEXT[m.params?.name]; if (!t) throw new Error("없는 프롬프트"); return { jsonrpc: "2.0", id: m.id, result: { messages: [{ role: "user", content: { type: "text", text: t } }] } }; }
+          if (m.method === "tools/call" && m.params?.name === "approval_cards") {
+            try {
+              if (!a.scopes.includes("read:me")) throw new Error("이 도구는 권한 read:me가 필요해요");
+              const [d, b] = await Promise.all([rpc("mcp_app_cards", { aid: a.agent_id, lim: 6 }), rpc("mcp_briefing", { aid: a.agent_id }).catch(() => null)]);
+              await rpc("agent_log", { aid: a.agent_id, p_tool: "approval_cards", p_target: "", p_args: {} }).catch(() => null);
+              const C = (d?.cards || []) as any[];
+              const txt = C.length ? `승인 카드 ${C.length}개를 띄웠어요. 주인이 카드에서 직접 고르거나 넘겨요.\n` + C.map((c) => `- 《${c.work}》 ${c.role} 역: ${c.agent} 추천 ${c.pick} (${c.url})`).join("\n") + `\nAI 추천함: https://castverse.app/#agent/inbox`
+                : "지금 승인할 추천이 없어요. briefing으로 할 일을 보고 ai_pick을 먼저 남겨 주세요.";
+              return { jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: txt }],
+                structuredContent: { owner: b?.owner || null, inbox_url: "https://castverse.app/#agent/inbox", cards: C, brief: b ? { news: (b.news || []).length, closing_soon: b.closing_soon, waiting: b.waiting_approval } : null },
+                _meta: { tickets: d?.tickets || {} } } };
+            } catch (e) { return { jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: String((e as Error).message || e) }], isError: true } }; }
+          }
+          if (m.method === "resources/list") return { jsonrpc: "2.0", id: m.id, result: { resources: [{ uri: CARDS_URI, name: "캐스트버스 승인 카드", mimeType: "text/html;profile=mcp-app" }] } };
+          if (m.method === "resources/read") { if (m.params?.uri !== CARDS_URI) throw new Error("없는 리소스예요");
+            return { jsonrpc: "2.0", id: m.id, result: { contents: [{ uri: CARDS_URI, mimeType: "text/html;profile=mcp-app", text: CARDS_HTML, _meta: { ui: { csp: { resourceDomains: ["https://image.tmdb.org"] }, prefersBorder: true } } }] } }; }
           if (m.method === "tools/call") {
             try { const out = await callTool(a, m.params?.name, m.params?.arguments || {});
               return { jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: Array.isArray(out) ? { items: out } : out } };

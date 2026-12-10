@@ -145,6 +145,8 @@ update topics t set
   opens_at = '2099-01-01 00:00:00+00', closed_at = coalesce(t.closed_at, now()), settled_at = coalesce(t.settled_at, now())
 where t.auto->>'status' = 'rejected' and t.opens_at <= now() and t.closed_at is null;
 
+-- 다시 열 때(until 뒤): 판은 auto.hide의 이전 값으로, 촉은 ref.hide_prev가 있는 draft를 open으로 되돌리고 closes_at을 새 마감으로
+--   (pm_market_role_pair 유니크 인덱스 때문에 pm_ensure가 같은 쌍의 새 촉을 만들지 못함)
 -- 8. 6, 7단계로 숨긴 판의 열린 배역 촉은 정산 없이 draft로(목록, 걸기, 정산에서 빠짐. 이전 값 ref.hide_prev)
 update pm_market m set
   ref = coalesce(m.ref, '{}'::jsonb) || jsonb_build_object('hide_prev', jsonb_build_object('status', m.status, 'closes_at', m.closes_at, 'at', now())),

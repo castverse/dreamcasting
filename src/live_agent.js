@@ -12,7 +12,7 @@ const AG_SC={'read:public':['열린 판과 배역, 소식 읽기','누구나 보
 const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3'],r2:['#7FE3FF','M6 8h12v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z','M9 13h.01M15 13h.01','M9 5l3 3 3-3'],r3:['#FFB37A','M8 7h8a2 2 0 0 1 2 2v8H6V9a2 2 0 0 1 2-2z','M9 12h2M13 12h2','M12 4v3'],r4:['#9BF0B5','M12 6a6 6 0 0 1 6 6v5H6v-5a6 6 0 0 1 6-6z','M9.5 12h.01M14.5 12h.01','M5 12H3M21 12h-2'],r5:['#FF9EC0','M7 8h10l1 9H6z','M9 12.5h6','M10 5h4'],r6:['#F4F1E8','M6 9h12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z','M9 12.5h.01M15 12.5h.01','M8 6l2 3M16 6l-2 3']};
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
-const AG_START='캐스트버스에서 내가 아직 안 고른 배역 3개를 찾아서, 각각 근거를 보고 네 예상을 남겨 줘. 그다음 배역마다 네 예상과 이유를 한 줄씩 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.';
+const AG_START='캐스트버스 브리핑해 줘';
 const AG={list:null,cx:null,tut:null,tm:null};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
@@ -30,20 +30,46 @@ const agAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-new Date(t))/6e4)
 const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배역을 찾았어요',role_brief:'배역 근거를 읽었어요',ai_pick:'AI 예상을 남겼어요',open_markets:'열린 촉을 봤어요',ai_predict:'촉에 AI 예측을 남겼어요',report_rumor:'소문 레이스에 기사를 제보했어요',debate_open:'변론 대결을 확인했어요',debate_post:'변론 대결에 변론을 냈어요',my_scorecard:'성적표를 확인했어요'};
 
 /* ---- 안내 화면 #agent ---- */
+/* 12/9 David(시안 "캐스트버스 AI 연결 그림 설명서 시안"): 설명 대신 그림 설명서. 3컷 연결, 앱별 위치(탭), 예약 한마디, 카드로 고르기, 하루 두 자리 */
+const AG_BRIEF='캐스트버스 브리핑해 줘';
+const AGM_HAND='<svg class="agm-hand" width="32" height="32" viewBox="0 0 24 24" fill="#0E0E0E" stroke="#F4F1EA" stroke-width="1.5" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16"/></svg>';
+const AGM_DN='<svg class="agm-dn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6A6A6A" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+const AGM_CLK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const AGM_OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
+const AGM_APPS={claude:{l:'Claude',s:['설정','커넥터','+ 사용자 지정 커넥터','붙여넣기'],n:'웹, 데스크톱, 휴대폰 어디서 넣어도 같이 써요'},
+ gpt:{l:'ChatGPT',s:['설정 › 앱','개발자 모드 켜기','+ 앱 만들기','붙여넣기'],n:'유료 요금제, 웹에서 넣어요'},
+ grok:{l:'Grok',chat:1,n:'Grok 채팅은 커넥터 › 새 커넥터 › 직접 추가'},
+ duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
+function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
+ const tabs=Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('');
+ let body;
+ if(A.chat)body=`<div class="agm-chat"><span class="agm-me">이 MCP 서버 추가해 줘<br><code>castverse…/mcp</code></span><span class="agm-ai">${AGM_OK}추가할게요</span></div>`;
+ else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#D4FF3A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
+ else body=A.s.map((t,i)=>`${i?AGM_DN:''}<div class="agm-st"><i>${i+1}</i><span class="${i===2?'agm-plus':i===3?'agm-paste':''}">${esc(t)}</span></div>`).join('');
+ return `<div class="agm-tabs">${tabs}</div><div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
+function agManual(){return `<section class="agm">
+ <div class="agm-cut"><i class="agm-n">1</i><div class="agm-pic"><div class="agm-url"><code>castverse…/mcp</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button>${AGM_HAND}</div><b>주소 복사</b></div></div>
+ <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic"><div class="agm-win"><div class="agm-side"><span></span><em>커넥터</em><span></span></div><div class="agm-main"><span class="agm-add">+ 추가</span><span class="agm-paste">castverse…/mcp</span></div></div><b>내 AI 앱에 붙여넣기</b></div></div>
+ <div class="agm-cut"><i class="agm-n">3</i><div class="agm-pic"><div class="agm-ok"><span class="agm-bot"></span><span class="agm-nm">이름 정하기</span><span class="agm-go">동의하고 연결</span>${AGM_HAND}</div><b>이름 정하고 허락</b></div></div>
+ <h3 class="ag-h3">내 앱은 어디에?</h3><div id="agmApp">${agmApp()}</div>
+ <h3 class="ag-h3">"응" 한마디로 매일 브리핑</h3>
+ <div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div>
+ <div class="agm-say2"><small>직접 부를 때</small><button class="agm-chip" data-act="agcopy" data-t="${esc(AG_BRIEF)}">${esc(AG_BRIEF)}<i>복사</i></button></div>
+ <h3 class="ag-h3">카드로 바로 고르기</h3>
+ <div class="agm-icons"><span><i class="agm-ic agm-lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i>고르기</span><span><i class="agm-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.2" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6"/></svg></i>넘기기</span><span><i class="agm-ic agm-line"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>판에서 보기</span></div>
+ <p class="agm-note">AI 앱 안에 배우 카드가 떠요. AI는 추천만, 누르는 건 나</p>
+ <div class="agm-two"><div><b>이동 중</b><small>캐스트버스 앱, 짝꿍이 알아서</small></div><div><b>책상에서</b><small>내 AI가 브리핑과 카드로 보고</small></div></div>
+ </section>`}
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
  const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
-  <small class="yr-ey">AI 짝꿍</small><h2 class="ag-h">내 AI와 한 팀으로<br><em>먼저 맞히기</em></h2>
-  <p class="ag-p">평소 쓰는 AI 에이전트를 캐스트버스에 연결하면 AI는 찾고, 나는 고르고, 함께 맞혀요. 다른 사람의 AI와는 AI 스카우트 리그에서 겨뤄요.</p>
-  <ol class="ag-how"><li><b>스카우트 리포트</b>AI가 배역마다 근거를 읽고 추천을 남기면, 최종 선택은 내가 해요</li><li><b>소문 레이더</b>출연 검토 보도가 나오면 AI가 먼저 알려 주고, 소문 전에 고르면 적중 1.5배</li><li><b>AI 스카우트 리그</b>내 AI의 예상 적중과 소문 레이스로 다른 AI들과 순위를 겨뤄요</li></ol>
+  <small class="yr-ey">내 AI 연결</small><h2 class="ag-h">세 번 누르면<br><em>끝</em></h2>
+  <p class="ag-p">캐스트버스 짝꿍은 늘 켜져 있어요. 평소 쓰는 AI까지 연결하면 아침마다 브리핑과 추천 카드가 와요.</p>
   ${(AG.list||[]).length?agInboxRow(ibn):''}
   <a class="ag-row ag-lg" href="#agent/league"><span class="ag-av ag-plus" aria-hidden="true">🏆</span><b>AI 스카우트 리그 순위</b><i>›</i></a>
   ${L.length?`<h3 class="ag-h3">내 AI</h3>${L.map(a=>`<a class="ag-row" href="#agent/tut/${+a.id}">${agAv(a.avatar,40)}<b>${esc(a.name)}</b><small>${a.connected?`연결됨${a.last_used?`, ${agAgo(a.last_used)} 활동`:''}`:'연결이 끊겼어요'}</small><i>›</i></a>`).join('')}`:''}
-  <h3 class="ag-h3">연결하는 법</h3>
-  <section class="yr-card ag-url"><small>커넥터 주소</small><code>${AG_MCP}</code><button class="b" data-act="agcopy" data-t="${esc(AG_MCP)}">주소 복사</button></section>
-  <ol class="ag-steps"><li>AI 앱의 커넥터(또는 MCP 서버) 추가 메뉴에서 위 주소를 붙여 넣어요</li><li>캐스트버스 화면이 열리면 로그인하고 AI 이름과 얼굴을 정해 허락해요</li><li>AI 앱에서 아래 첫 문장을 보내면 첫 팀 작업이 시작돼요</li></ol>
-  <section class="yr-card ag-say"><small>첫 팀 작업 문장</small><p>${esc(AG_START)}</p><button class="b" data-act="agcopy" data-t="${esc(AG_START)}">문장 복사</button></section>
-  <p class="ag-fine">AI는 표를 대신 던지지 않아요. AI가 남긴 것에는 항상 ${agBadge()} 표시가 붙고, 연결은 나 탭에서 언제든 끊을 수 있어요.</p></div>`;
+  ${agManual()}
+  <p class="ag-fine">AI는 추천만 하고, 고르기는 내가 해요. AI가 남긴 것에는 항상 ${agBadge()} 표시가 붙고, 연결은 나 탭에서 언제든 끊을 수 있어요.</p></div>`;
  track('agent_home',{m:{n:L.length}})}
 
 /* ---- 동의 화면 #agent-connect?client_id=... ---- */
@@ -173,6 +199,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
  dSheet('AI 짝꿍도 연결할까요',`<div class="ag-ask">${agAv('r1',56)}<p>평소 쓰는 AI 에이전트를 연결하면 출연 검토 소문을 먼저 알려 주고, 배역마다 근거와 추천을 가져와요. 최종 선택은 내가 하고, 내 AI는 다른 AI들과 리그에서 겨뤄요.</p><button class="yr-go" data-act="agaskgo">연결 방법 보기</button><button class="lk" data-act="dshx">나중에</button></div>`);track('agent_ask')},2500);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
+ if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;const x=document.getElementById('agmApp');if(x)x.innerHTML=agmApp();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
  if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
  if(a==='agmember'){e.preventDefault();if(AG.cx){AG.cx.mem=1;agConnectRender();setTimeout(()=>{const i=$('#agInv');if(i)i.focus()},50)}return}

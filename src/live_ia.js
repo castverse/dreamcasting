@@ -151,5 +151,5 @@ setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')acLayout()}
  const dt=d=>{const x=new Date(d);return isNaN(x)?'':`${x.getMonth()+1}월 ${x.getDate()}일`};
  row.insertAdjacentHTML('afterbegin',F.map(x=>`<article class="tv-c tv-new"><i class="tv-i"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ic(x.kind)}"/></svg></i><em class="tv-nb">새 소식${dt(x.d)?', '+dt(x.d):''}</em><p>${esc(x.t)}</p>${x.item&&x.item.id?`<div class="tv-ls"><button class="tv-l hot" data-act="acnw" data-id="${+x.item.id}">지금 소식에서 보기</button></div>`:''}</article>`).join(''));
  const n=box.querySelector('.tv-h small');if(n)n.textContent=row.querySelectorAll('.tv-c').length+'개';box.hidden=false;
- const ids=new Set(NW.acf.map(x=>String(x.id)));document.querySelectorAll('#acNews .ac-nw').forEach(b=>{if(ids.has(b.dataset.id))b.remove()});
+ const ids=new Set(NW.acf.flatMap(x=>[x.id,...(x.dups||[])]).map(String));document.querySelectorAll('#acNews .ac-nw').forEach(b=>{if(ids.has(b.dataset.id))b.remove()});
  const s=document.getElementById('acNews');if(s&&!s.querySelector('.ac-nw'))s.remove()}})();

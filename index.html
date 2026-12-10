@@ -10909,7 +10909,8 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
    미리 계산된 추천이 있어도 최소 2.4초 로딩(실제로 배역 자료와 취향을 맞춰 보는 단계를 보여 줌), 없으면 그 자리에서 짝꿍에게 이 배역만 맡기고(buddy_prefetch) 나올 때까지 기다림(최대 90초).
    짝꿍(또는 외부 AI)이 있는 유저라면 미리 계산된 추천이 없는 배역에도 버튼이 보임 */
 AH.wait={};
-const ahMine=()=>{const L=(typeof AG!=='undefined'&&AG.list)||[];return L.find(a=>!a.paused&&a.connected!==false&&a.provider!=='house')||L.find(a=>!a.paused&&a.connected!==false)||null};
+/* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
+const ahMine=()=>{const L=(typeof AG!=='undefined'&&AG.list)||[];return L.find(a=>!a.paused&&a.provider==='house')||L.find(a=>!a.paused&&a.connected!==false)||null};
 function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];

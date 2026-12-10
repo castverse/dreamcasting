@@ -1,4 +1,4 @@
--- 235 (12/9, 이슈 #8 David 결정 선택지 1): 지금 소식의 사건 사고(kind incident)는 우리와 이어진 것만 보여 줌
+-- 248 (12/9, 이슈 #8 David 결정 선택지 1): 지금 소식의 사건 사고(kind incident)는 우리와 이어진 것만 보여 줌
 -- 이어진 것: 기사에 열린 판(tids)이 걸렸거나, 기사 속 배우(names)가 열린 판의 보이는 후보이거나, 팬이 많은 배우(news_targets와 같은 상위 20명)
 -- 나머지 종류는 그대로. 서버의 현재 정의(pg_get_functiondef)를 기준으로 incident 조건만 더함
 CREATE OR REPLACE FUNCTION public.news_feed(lim integer DEFAULT 30, k text DEFAULT NULL::text, who text[] DEFAULT NULL::text[])

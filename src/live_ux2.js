@@ -458,11 +458,11 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 (function(){let q=0;const run=()=>{q=0;document.querySelectorAll('#acDisc .am-body .bz-row,#acDisc .am-body .s3fd ol').forEach(r=>{if(r.dataset.drift||r.children.length<3)return;const cs=getComputedStyle(r);if(!/(auto|scroll)/.test(cs.overflowX)||r.scrollWidth<=r.clientWidth+20)return;c2Drift(r,0.018)})};
  new MutationObserver(()=>{if(!q)q=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true})})();
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
-function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
+function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg||!fg.offsetParent||!fg.getClientRects().length)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
  const bar=vsf.querySelector('.vsf-bar'),bt=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top-8:null;const last=()=>{let b=0;for(const el of vsf.querySelectorAll('.vsf>*:not(.vsf-bar)')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
  fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-(bt!=null?bt:lim);if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
- if(scrollY>0)scrollTo({top:0})}
+}
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{chemFit()}catch(e){}});
@@ -497,7 +497,7 @@ const nmLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(nmFitAll)
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 (function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 /* 12/11 David: VS 한판 버튼 줄은 솟은 탭 원 바로 위에 고정(--vbb, 실제 위치를 재서), 그 위 내용은 줄을 침범하지 않게 사진 칸 높이를 줄임(배역 .fight, 커플 --chh, CF --xkh) */
-function vsBarFit(){const box=document.getElementById('duel'),vsf=box&&box.querySelector('.vsf'),bar=vsf&&vsf.querySelector('.vsf-bar');if(!bar||!box.offsetParent)return;
+function vsBarFit(){const box=document.getElementById('duel'),vsf=box&&box.querySelector('.vsf'),bar=vsf&&vsf.querySelector('.vsf-bar');if(!bar||!box.offsetParent||!vsf.getClientRects().length||curView()!=='vs'&&!document.querySelector('#duel:not([hidden])'))return;
  const vh=(window.visualViewport&&visualViewport.height)||innerHeight,tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect().top:vh,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:vh,top=Math.min(tr,it);
  document.documentElement.style.setProperty('--vbb',Math.max(70,Math.round(vh-top+8))+'px');
  const bt=bar.getBoundingClientRect().top-8,last=()=>{let b=0;for(const el of vsf.querySelectorAll(':scope>*:not(.vsf-bar)')){const q=el.getBoundingClientRect();if(q.height&&q.bottom>b)b=q.bottom}return b};
@@ -508,7 +508,7 @@ function vsBarFit(){const box=document.getElementById('duel'),vsf=box&&box.query
   else if(xo){const c=xo.getBoundingClientRect().height;xo.style.height=Math.max(160,Math.round(c-over-1))+'px'}
   else if(f){const c=f.getBoundingClientRect().height;f.style.setProperty('height',Math.max(240,Math.round(c-over-1))+'px','important')}
   else break}
- if(scrollY>0)scrollTo({top:0})}
+}
 const vsBarLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(vsBarFit))}catch(e){}};
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();

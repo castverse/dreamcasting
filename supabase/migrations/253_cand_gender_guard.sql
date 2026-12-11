@@ -1,3 +1,4 @@
+-- 주의(12/10 밤 확인): 이 파일은 서버에 적용되지 않았음(trg_cand_gender, z_cand_gender 없음). 적용 전 결정 필요(C 기술: drop trigger와 대량 update, 적용 직전 backup_table('candidates'))
 -- 253 (12/10, 이슈 #5 선택지 1): 배역 성별과 다른 후보는 판에 올리지 않음
 -- recommend는 이미 성별 일치 후보만 고름. 그 밖의 자동 경로(시드, 짝꿍 새 후보, 실사화 이력 등)로 들어오는 후보도 막음
 -- 유저가 직접 올린 후보(proposed_by 있음)와 실제 발표 배우(pick seed, kind actor + 공식 발표)는 건드리지 않음

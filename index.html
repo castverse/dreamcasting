@@ -4804,6 +4804,31 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ts-add{display:flex;gap:8px}
 #tsAdd{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
 
+/* 12/10 #50 SNS 공유 개선: 자랑할 순간 시트, 공유 주소로 온 사람의 한 장 화면, 피드용 저장 */
+.sh-feed{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.mo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0 8px}
+.mo-s{margin:0;color:var(--mute);font-size:13px;text-align:center}
+.mo-img{width:min(62%,240px);aspect-ratio:9/16;object-fit:cover;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.mo .b.big{width:100%;padding:14px;font-size:15px;border-radius:14px}
+.mo .lk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
+.sl{position:fixed;inset:0;z-index:95;background:rgba(5,5,5,.94);display:flex;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sl-in{width:min(100%,var(--appw,460px));padding:16px 16px 32px;display:flex;flex-direction:column;gap:14px}
+.sl-in header{display:flex;justify-content:space-between;align-items:center}
+.sl-in header b{color:var(--cta,#D4FF3A);font-size:13px;letter-spacing:.12em}
+.sl-in header button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
+.sl-in h2{margin:6px 0 2px;font-size:22px;line-height:1.4;font-weight:800;color:#fff}
+.sl-in h2 em{font-style:normal;color:var(--info,#F5E6C8)}
+.sl-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sl-c{position:relative;padding:0;border:2px solid transparent;border-radius:14px;background:#151515;overflow:hidden;cursor:pointer;color:#fff;font:inherit;text-align:left}
+.sl-c.on{border-color:var(--cta,#D4FF3A)}
+.sl-ph{display:block;width:100%;aspect-ratio:3/4;background:#1d1d1d center 22%/cover no-repeat}
+.sl-c b{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:14px;font-weight:800;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.sl-n{margin:0;color:var(--mute);font-size:13px;text-align:center}
+.sl-bars{background:#151515;border-radius:14px;padding:12px}
+.sl-bars small{color:var(--mute);font-size:12px;margin-bottom:2px}
+.sl-bars i{background:linear-gradient(90deg,var(--info,#F5E6C8) var(--p),var(--line) var(--p))}
+.sl-in .b.big{width:100%;padding:14px;font-size:15px;border-radius:14px}
+
 </style>
 </head>
 <body>
@@ -7914,7 +7939,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const cl=n=>dnS(n),R=d.res&&!d.res.bad?d.res:null;
  if(!R||!R.k){toast('먼저 한 명을 고르면 그 배우로 공유할 수 있어요');return}
  const raw=R.k==='a'?d.a.name:d.b.name;
- shOpen('cast',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
+ shOpen('cast',{tid:d.tid,rid:d.rid,cid:R.k==='a'?d.a.candidate_id:d.b.candidate_id,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});
 
 /* ===== 탭 개편(11/28): 광장(허브), 작품(투표 카드와 작품 찾기), 배우(팬 페이지), VS 한판(내 픽), 촉(예측), 랭킹, 나 =====
@@ -8491,20 +8516,21 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
 function shText(kind,d,code){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;
  const jg=n=>{const ch=String(n).charCodeAt(String(n).length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'};const t=kind==='cast'?`《${d.title}》 ${d.ver?d.ver+' ':''}${d.ch} 역을 ${d.name}${jg(d.name)} 새로 맡는다면? 당신이 다시 캐스팅하고 싶은 배우도 골라 주세요`:kind==='vs'?`《${d.title}》 ${d.ch} 역, ${d.a} 대 ${d.b}. ${d.my?`나는 ${d.my}. `:''}당신의 선택은?`:kind==='recap'?`캐스트버스 ${d.year} 결산: 나는 ${d.type} 감독${d.rate!=null?`, 적중률 ${d.rate}%`:''}. 당신의 결산은?`:kind==='pm'?(d.my?`촉: ${d.q} 나는 ${d.my} 쪽에 걸었어요. 당신의 촉은?`:`촉: ${d.q} 당신의 촉은 어느 쪽?`):kind==='poster'?`《${d.title}》 내가 만든 가상 캐스팅 포스터, 당신의 픽은?`:kind==='team'?`《${d.title}》 내 캐스팅 팀이에요. 당신의 픽은?`:kind==='season'?(d.hits!=null?`캐스팅 시즌 ${d.no}, ${d.picked}개 중 ${d.hits}개 적중했어요.`:`캐스팅 시즌 ${d.no}, 내 픽 ${d.picked}개 걸었어요. 금요일 발표 전에 같이 골라요.`):`최애 배우 ${d.name}, 지금 화력 ${d.rank?d.rank+'위':'순위 밖'}, 후보 ${d.races}곳.`;
  return {text:code?`${t} 초대 코드 ${code}`:t,url:kind==='pm'&&d.id?`${url}#pm/${+d.id}`:kind==='recap'?`${url}#recap/${+d.year}`:(kind==='vs'||kind==='cast'||kind==='team'||kind==='poster')&&d.tid?`${url}#${d.tid}`:kind==='actor'&&d.raw?`${url}#a/${encodeURIComponent(d.raw)}`:d.hash?`${url}${d.hash}`:url}}
-async function shOpen(kind,d){if(needLogin())return;const h0=location.hash,code=await shInvite();if(location.hash!==h0)return;/* 12/7: 초대 코드를 받는 사이 다른 화면으로 옮겼으면 열지 않음 */const cv=d&&d.canvas?d.canvas:shDraw(kind,d,code),{text,url}=shText(kind,d,code);
+async function shOpen(kind,d){if(needLogin())return;const h0=location.hash,code=await shInvite();if(location.hash!==h0)return;/* 12/7: 초대 코드를 받는 사이 다른 화면으로 옮겼으면 열지 않음 */const feed=d&&d.canvas?d.canvas:shDraw(kind,d,code),cv=typeof shStory==='function'?shStory(feed):feed,{text,url}=shText(kind,d,code);/* 12/10 #50: 스토리 규격(1080x1920)이 기본, 피드용(1080x1350)은 같은 그림의 위아래 여백만 자른 feed. X는 feed */
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
  <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 사이트 주소만 넣었어요'}</p>
  <div class="sh-to">${[['ig','인스타그램','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>'],['x','X','<b>X</b>'],['kk','카카오톡','<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.3c.6.1 1.3.2 2 .2 5 0 9-3.1 9-7s-4-7-9-7Z"/></svg>'],['more','더보기','<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>']].map(([k,l,ic])=>`<button class="sh-t t-${k}" data-act="shto" data-k="${k}"><i>${ic}</i><span>${l}</span></button>`).join('')}</div>
- <div class="sh-btns two"><a class="b" download="dreamcasting-${kind}.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>`;
+ <div class="sh-btns two"><a class="b" download="castverse-${kind}-story.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>${cv!==feed?'<button class="lk sh-feed" data-act="shfeed">피드용(4:5) 이미지 저장</button>':''}`;
  el.classList.add('on');track('share_card_open',{m:{k:kind}});
  el.onclick=async e=>{const a=e.target.closest('[data-act]');if(e.target===el){el.classList.remove('on');return}if(!a)return;const act=a.dataset.act;
   if(act==='shx'){el.classList.remove('on');return}
   if(act==='shsave'){track('share_card',{m:{k:kind,via:'save'}});return}
+  if(act==='shfeed'){feed.toBlob(bl=>{if(!bl)return;const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=`castverse-${kind}.png`;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},'image/png');track('share_card',{m:{k:kind,via:'save_feed'}});return}
   if(act==='shcopy'){try{await navigator.clipboard.writeText(`${text} ${url}`);toast('링크를 복사했어요');track('share_card',{m:{k:kind,via:'copy'}})}catch(x){toast('복사하지 못했어요')}return}
   if(act==='shto'){const k=a.dataset.k,all=`${text} ${url}`;track('share_card',{m:{k:kind,via:k}});
-   const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-${kind}.png`,{type:'image/png'}),canF=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+   const blob=await new Promise(r=>(k==='x'?feed:cv).toBlob(r,'image/png')),f=new File([blob],`castverse-${kind}.png`,{type:'image/png'}),canF=!!(navigator.canShare&&navigator.canShare({files:[f]}));
    const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
    try{if(k==='x'&&kind==='cast'&&typeof xQuotes==='function'){/* 12/6: 고른 배우 한 명. 그 배우 본인의 사진 글을 인용해 X가 배우 사진을 크게 보여 줌 */
      const mb=canF&&matchMedia('(pointer:coarse)').matches;let clp=false;if(!mb&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clp=true}catch(x){}}
@@ -10640,6 +10666,7 @@ document.addEventListener('click',e=>{const it=e.target.closest('#dSheet .wss .g
 const SHX={};
 (function(){if(typeof shOpen!=='function')return;const f=shOpen;shOpen=async function(kind,d){SHX.kind=kind;SHX.d=d;return f.apply(this,arguments)}})();
 function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+ if((img.naturalHeight||img.height)===1920){c.drawImage(img,0,0);return cv}/* 12/10 #50: 공유 시트 카드가 이미 스토리 규격이면 그대로 */
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
  const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
  const y=Math.min(1920-300,150+h+70);c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.75)';c.lineWidth=5;
@@ -11645,6 +11672,92 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='tshide'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 빼요';return}
   try{TS.d=await rpc('taste_import_hide',{});TS.html=null;tsPaint();toast('가져온 취향을 뺐어요. 내가 고른 표로만 볼게요');track('taste_import_hide')}catch(x){toast(errMsg(x))}return}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='tsAdd'){e.preventDefault();const g=document.querySelector('[data-act="tsadd"]');if(g)g.click()}});
+
+/* ===== 12/10 이슈 #50 SNS 공유 개선(David 승인 12/10 22:41 PT). 외부 공유 원칙(12/6)과 사진 없는 글자 카드 원칙은 그대로 =====
+   1. 자랑할 순간 카드: 캐스팅 적중(#hit), 한 작품 캐스팅 완성(결과 화면), 내 픽이 그 배역 1위. 순간마다 한 번만(localStorage dc_mo_<키>)
+   2. 카드 규격: 스토리 1080x1920이 기본, 피드용 1080x1350은 같은 그림에서 위아래 여백만 자름(shStory, shOpen의 feed)
+   3. 받는 사람 첫 화면: 공유 주소에 ?r=<공유자 닉네임>&s=<카드 종류>&ro=<배역>&c=<공유자 픽>. 들어오면 한 장 화면에서 로그인 없이 한 표
+   4. 공유자 보상: 그 표를 share_answer(261)가 공유자에게 사이트 안 알림으로(두 사람 픽만, 득표 경쟁 표현 없음)
+   7. 측정: ux_events share_view(공유 시트 열림), share_done(받는 곳 고름), share_land(공유 주소 방문), share_vote(서버가 남김). meta.s 카드 종류, meta.r 공유자
+   남은 일: 리그 주간 1위 순간, 월간 "이달의 내 캐스팅" 카드(5번), 주소별 og 이미지(6번), 친구 비교 카드 공유 */
+const SHS_PAD=285;/* (1920-1350)/2 */
+function shStory(cv){if(!cv||cv.width!==1080||cv.height!==1350)return cv;
+ const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),F=typeof SH_F!=='undefined'?SH_F:'sans-serif';
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.drawImage(cv,0,SHS_PAD);
+ c.fillStyle='#0b0b0b';c.fillRect(0,SHS_PAD,1080,14);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
+ /* 아래 여백: 인스타그램 링크 스티커 자리 */
+ const y0=SHS_PAD+1350+44,y1=y0+160,x0=170,x1=910,r=34;c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.7)';c.lineWidth=5;
+ c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();c.stroke();c.restore();
+ c.textAlign='center';c.fillStyle='#D4FF3A';c.font=`800 42px ${F}`;c.fillText('링크 스티커를 여기에',540,y0+70);
+ c.fillStyle='rgba(255,255,255,.65)';c.font=`600 30px ${F}`;c.fillText('누르면 캐스트버스로 가요',540,y0+120);c.textAlign='left';
+ return s}
+
+/* ---- 3. 공유 주소에 공유자와 카드 종류 ---- */
+function shRefUrl(url,kind,d){try{if(!url||typeof PROF==='undefined'||!PROF||!PROF.nickname||(PROF.private))return url;
+ const i=url.indexOf('#'),head=i<0?url:url.slice(0,i),hash=i<0?'':url.slice(i),u=new URL(head);
+ u.searchParams.set('r',PROF.nickname);u.searchParams.set('s',String(kind||'').slice(0,12));
+ if(d&&+d.rid)u.searchParams.set('ro',String(+d.rid));if(d&&+d.cid)u.searchParams.set('c',String(+d.cid));return u.toString()+hash}catch(e){return url}}
+(function(){if(typeof shText!=='function')return;const f=shText;shText=function(kind,d,code){const o=f.apply(this,arguments);if(o&&o.url)o.url=shRefUrl(o.url,kind,d);return o}})();
+
+/* ---- 7. 측정: 시트 노출과 받는 곳 ---- */
+const SH2={kind:null};
+(function(){if(typeof shOpen!=='function')return;const f=shOpen;shOpen=async function(kind,d){SH2.kind=kind;const r=await f.apply(this,arguments);try{if(document.querySelector('#shSheet.on'))track('share_view',{t:d&&d.tid||null,r:d&&+d.rid||null,m:{s:kind}})}catch(e){}return r}})();
+document.addEventListener('click',e=>{const b=e.target.closest('#shSheet [data-act="shto"],#shSheet [data-act="shsave"],#shSheet [data-act="shcopy"],#shSheet [data-act="shfeed"],#shSheet [data-act="shstorysave"]');if(!b)return;
+ const a=b.dataset.act,via=a==='shto'?b.dataset.k:a.replace(/^sh/,'');try{track('share_done',{m:{s:SH2.kind,via}})}catch(x){}},true);
+
+/* ---- 1. 자랑할 순간 ---- */
+const MO={busy:false};
+function moSeen(k){try{return localStorage.getItem('dc_mo_'+k)==='1'}catch(e){return true}}
+function moMark(k){try{localStorage.setItem('dc_mo_'+k,'1')}catch(e){}}
+async function moShow(key,kind,d,title,sub){if(MO.busy||!USER||moSeen(key)||document.querySelector('#shSheet.on,#dSheet.in,#shLand'))return;MO.busy=true;moMark(key);
+ try{const code=typeof shInvite==='function'?await shInvite():'';const cv=shStory(shDraw(kind,d,code)),src=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png'));let url='';try{url=shText(kind,d,code).url}catch(x){}MO.cur={kind,d,cv,code,blob,url};
+  dSheet(title,`<div class="mo"><p class="mo-s">${esc(sub||'')}</p><img class="mo-img" src="${src}" alt="${esc(title)}"><button class="b buy big" data-act="mostory">스토리에 올리기</button><button class="lk" data-act="moother">다른 곳에 공유</button></div>`);
+  track('share_view',{t:d&&d.tid||null,r:d&&+d.rid||null,m:{s:kind,mo:key.split(':')[0]}})}catch(e){console.warn('moment',e)}MO.busy=false}
+document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [data-act="mostory"],#dSheet [data-act="moother"]');if(!b||!MO.cur)return;e.preventDefault();const {kind,d,blob,url}=MO.cur;
+ if(b.dataset.act==='moother'){dSheetClose();setTimeout(()=>shOpen(kind,d),280);return}
+ const mob=matchMedia('(pointer:coarse)').matches,f=blob&&new File([blob],`castverse-${kind}-story.png`,{type:'image/png'});
+ track('share_done',{m:{s:kind,via:'mo_story'}});
+ if(f&&mob&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{});/* 탭 직후 바로 share(iOS 권한 유지, 리뷰 반영) */
+  try{await navigator.share({files:[f]});toast('스토리의 링크 스티커에 복사한 주소를 붙여 넣어 주세요');return}catch(x){if(x&&x.name==='AbortError')return}}
+ dSheetClose();setTimeout(()=>shOpen(kind,d),280)});
+/* 적중: 적중 화면이 처음 그려질 때 */
+(function(){if(typeof hitRender!=='function')return;const f=hitRender;hitRender=function(){const r=f.apply(this,arguments);try{const d=HIT.d;if(d&&d.me&&d.me.hit){
+ moShow('hit:'+(+d.role_id),'hit',{tid:d.tid,rid:d.role_id,title:d.title,ch:chS(d.ch||''),name:dnS(d.name),days:d.me.days,rank:d.me.rank,rumor:!!d.me.before_rumor,at:hitDay(d.me.at),ann:hitDay(d.ann_at),hash:`#hit/${+d.role_id}`},'공식 발표 전에 맞혔어요','이 순간을 스토리에 남겨 보세요')}}catch(e){}return r}})();
+/* 한 작품 캐스팅 완성, 내 픽이 그 배역 1위(10표 이상, 결과 화면) */
+(function(){if(typeof renderDoneC!=='function')return;const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{if(!USER||!t||!t.roles)return r;
+ const S=t.roles.map(hcRoleStat).filter(Boolean);if(typeof HCSH!=='undefined'&&HCSH&&HCSH.tid===t.id&&S[0]){HCSH.rid=S[0].r.id;HCSH.cid=S[0].mine.id}
+ if(S.length>=2&&S.length===t.roles.length&&HCSH&&HCSH.tid===t.id&&!moSeen('team:'+t.id)){setTimeout(()=>moShow('team:'+t.id,'team',HCSH,'캐스팅 완성',`《${t.title}》 ${S.length}개 배역을 모두 골랐어요`),900);return r}
+ const top=S.find(s=>s.rank===1&&(s.tot||0)>=10&&!moSeen('top:'+s.r.id));
+ if(top)setTimeout(()=>moShow('top:'+top.r.id,'cast',{tid:t.id,rid:top.r.id,cid:top.mine.id,title:t.title,ver:verLabel(t.cat)||'',ch:chS(top.r.ch||''),name:dnS(top.mine.name),raw:top.mine.name},'내 픽이 지금 1위예요',`《${t.title}》 ${chS(top.r.ch||'')} 역, 내가 고른 배우를 소개해 보세요`),900)}catch(e){console.warn('moment',e)}return r}})();
+
+/* ---- 3, 4. 공유 주소로 들어온 사람의 한 장 화면 ---- */
+const SL={q:null,d:null,done:false};
+(function(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const s=q.get('s'),r=q.get('r');if(!s||!r)return;
+ SL.q={s:s.slice(0,12),r:r.slice(0,40),ro:+q.get('ro')||0,c:+q.get('c')||0};
+ const keep=new URLSearchParams();if(q.get('invite'))keep.set('invite',q.get('invite'));try{history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:'')+location.hash)}catch(e){}
+ let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);return}slStart()};setTimeout(go,300)})();
+async function slStart(){const q=SL.q;track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */if(!q.ro)return;
+ let d=null;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r,p_cid:q.c||null})}catch(e){d=null}
+ if(!d||!d.open||!(d.cands||[]).length)return;SL.d=d;
+ try{await duelImgs(d.cands.map(c=>c.name))}catch(e){}slRender()}
+function slRender(){const d=SL.d,q=SL.q;if(!d)return;let el=document.getElementById('shLand');if(!el){el=document.createElement('div');el.id='shLand';el.className='sl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','친구의 캐스팅');document.body.appendChild(el)}
+ const pk=d.cands.find(c=>+c.id===+d.pick),nk=esc(q.r),ttl=`《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역`;
+ const h=pk?`${nk}님은 ${ttl}에<br><em>${esc(jj(dnS(pk.name),'을','를'))}</em> 골랐어요.<br>당신은?`:`${nk}님이 ${ttl}<br>캐스팅을 보냈어요.<br>당신이라면 누구?`;
+ el.innerHTML=`<div class="sl-in"><header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header><h2>${h}</h2>
+ <div class="sl-g">${d.cands.slice(0,8).map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
+ <p class="sl-n">${USER?'고르면 내 표로 들어가요':'로그인 없이 한 표, 고르면 모두의 선택이 열려요'}</p></div>`;
+ el.onclick=slClick;try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */}
+async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
+ if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});location.hash=d.tid}return}
+ if(a!=='slpick'||SL.done)return;SL.done=true;const cid=+b.dataset.c,me=d.cands.find(c=>+c.id===cid);b.classList.add('on');
+ try{if(USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'board'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(x){}
+ const [ans,pk]=await Promise.all([rpc('share_answer',{p_ref:q.r,p_rid:d.rid,p_cid:cid,p_sid:SID}).catch(()=>null),rpc('role_peek',{rid:d.rid,cid}).catch(()=>null)]);
+ const sp=ans&&ans.pick?d.cands.find(c=>+c.id===+ans.pick):d.cands.find(c=>+c.id===+d.pick),nk=esc(q.r),mn=esc(dnS(me?me.name:''));
+ const msg=!sp?`나는 <em>${mn}</em>. ${nk}님에게도 알려 둘게요`:+sp.id===cid?`${nk}님과 같은 배우, <em>${mn}</em>!`:`${nk}님은 ${esc(dnS(sp.name))}, 나는 <em>${mn}</em>`;
+ const tot=pk?+pk.total:0,pct=x=>tot?Math.round(x/tot*100):0;
+ const el=document.getElementById('shLand');if(!el)return;el.querySelector('.sl-in').innerHTML=`<header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header>
+ <h2 class="sl-r">${msg}</h2>${tot?`<div class="peek-bars sl-bars"><small>모두의 선택, 지금까지 ${fmt(tot)}표</small>${(pk.top||[]).map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div>`:'<p class="sl-n">이 배역의 첫 표예요</p>'}
+ <button class="b buy big" data-act="slgo">나도 캐스팅하기</button>`}
 
 }
 </script>

@@ -331,6 +331,7 @@ document.addEventListener('click',e=>{const it=e.target.closest('#dSheet .wss .g
 const SHX={};
 (function(){if(typeof shOpen!=='function')return;const f=shOpen;shOpen=async function(kind,d){SHX.kind=kind;SHX.d=d;return f.apply(this,arguments)}})();
 function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
+ if((img.naturalHeight||img.height)===1920){c.drawImage(img,0,0);return cv}/* 12/10 #50: 공유 시트 카드가 이미 스토리 규격이면 그대로 */
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
  const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
  const y=Math.min(1920-300,150+h+70);c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.75)';c.lineWidth=5;

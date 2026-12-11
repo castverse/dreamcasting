@@ -327,7 +327,12 @@ async function biLoad(){$('#bi').innerHTML='<div class="msg">불러오는 중</d
  const hy=data.hype||[];
  h+=`<div class="card"><h2>화제성 지수 오름 폭(전날 대비)</h2>${hy.length?`<table class="tb"><tr><th>구분</th><th>대상</th><th class="n">지수</th><th class="n">변화</th></tr>${hy.map(r=>`<tr><td>${r.k==='p'?'배우':'작품'}</td><td>${esc(r.ref)}</td><td class="n">${r.idx}</td><td class="n ok">+${r.dx}</td></tr>`).join('')}</table>`:'<div class="sm">이틀 치가 쌓이면 보여요</div>'}</div>`;
  h+=`<div class="card wide"><h2>자동 작업(48시간)</h2><table class="tb"><tr><th>작업</th><th class="n">성공</th><th class="n">실패</th><th class="n">멈춤</th><th>마지막 성공</th></tr>${(data.jobs||[]).map(r=>`<tr><td>${esc(r.job)}${r.err?`<div class="sm">${esc(r.err)}</div>`:''}</td><td class="n">${n0(r.ok)}</td><td class="n ${r.fail?'bad':''}">${n0(r.fail)}</td><td class="n ${r.stuck?'bad':''}">${n0(r.stuck)}</td><td>${ago(r.last_ok)}</td></tr>`).join('')}</table><div class="sm">멈춤은 1시간 넘게 끝나지 않은 실행이에요</div></div>`;
- h+='</div>';$('#bi').innerHTML=h}
+ h+='</div>';$('#bi').innerHTML=h;shareFunnel()}
+/* 12/10 #50: 공유 깔때기(노출, 받는 곳 고름, 공유 주소 방문, 그 방문의 첫 표, 가입). QA 기기와 테스트 계정 제외 */
+const SHK={team:'내 캐스팅',cast:'새로 캐스팅',hit:'적중',poster:'포스터',actor:'최애 배우',recap:'결산',season:'시즌',cfd:'상상 CF',duksim:'덕심'};
+async function shareFunnel(){const {data:f,error}=await sb.rpc('admin_share_funnel',{days:+$('#biD').value});const bg=document.querySelector('#bi .bg');if(error||!f||!bg)return;
+ const st=[['공유 시트 노출',f.view],['받는 곳 고름',f.done],['공유 주소 방문(기기)',f.land],['그 방문의 첫 표',f.vote],['방문 뒤 가입',f.join]];
+ bg.insertAdjacentHTML('afterbegin',`<div class="card"><h2>공유 깔때기(${f.days}일)</h2><table class="tb">${st.map(([l,v])=>`<tr><td>${l}</td><td class="n">${n0(v)}</td></tr>`).join('')}</table><h2 style="margin-top:14px">카드 종류별</h2><table class="tb"><tr><th>종류</th><th class="n">노출</th><th class="n">공유</th><th class="n">방문</th></tr>${(f.by_kind||[]).map(r=>`<tr><td>${esc(SHK[r.s]||r.s)}</td><td class="n">${n0(r.nview)}</td><td class="n">${n0(r.ndone)}</td><td class="n">${n0(r.nland)}</td></tr>`).join('')||'<tr><td class="sm">아직 기록이 없어요</td></tr>'}</table><h2 style="margin-top:14px">받는 곳</h2>${bars(f.by_via)}</div>`)}
 /* 12/6 광고 모델 순위(cf_admin_rank) */
 let CFR=[];
 async function cfrLoad(){$('#cfrList').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('cf_admin_rank',{days:+$('#cfrD').value||0});if(error){$('#cfrList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}CFR=data||[];cfrPaint()}

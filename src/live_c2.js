@@ -649,5 +649,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const cl=n=>dnS(n),R=d.res&&!d.res.bad?d.res:null;
  if(!R||!R.k){toast('먼저 한 명을 고르면 그 배우로 공유할 수 있어요');return}
  const raw=R.k==='a'?d.a.name:d.b.name;
- shOpen('cast',{tid:d.tid,rid:d.rid,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
+ shOpen('cast',{tid:d.tid,rid:d.rid,cid:R.k==='a'?d.a.candidate_id:d.b.candidate_id,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});

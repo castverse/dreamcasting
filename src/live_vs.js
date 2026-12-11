@@ -81,7 +81,9 @@ renderDuel=function(){const box=$('#duel');if(!box)return;
  if(!DUEL&&VSF_EMPTY&&!duelLoading){box.innerHTML='<div class="vsf vsf-empty"><b>지금 열린 대결을 모두 골랐어요</b><span>새 판이 열리거나 후보가 늘면 다시 대결이 생겨요</span></div>';return}
  return _vsfRender()};
 function vsfAl(n,W,H){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=500,ih=750,pad=40,k=(f[2]+f[3])/2;if(k<.09)return '';
- const s=(H*.215)/(k*ih),bw=iw*s,ex=W/2,ey=H*.41,x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;
+ /* 12/11 David: 눈 맞춤 사진이 칸을 다 덮지 못하면 뒤의 흐린 같은 사진이 비쳐 두 장이 겹쳐 보였음. 칸(여백 포함) 전체를 덮도록 크기와 위치를 맞춤(기울기 여유 6%) */
+ const BW=W+2*pad,BH=H+2*pad,s=Math.max((H*.215)/(k*ih),BW*1.06/iw,BH*1.06/ih),bw=iw*s,bh=ih*s,ex=W/2,ey=H*.41;
+ let x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const mx=BW*.03,my=BH*.03;x=Math.min(-mx,Math.max(BW+mx-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));
  return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-size:${Math.round(bw)}px auto;background-position:${Math.round(x)}px ${Math.round(y)}px;transform-origin:${Math.round(ex+pad)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
 function vsfPh(n,W,H){const al=vsfAl(n,W,H),a0=AMF[n];if(al)return `<span class="ph bgc" style="background-image:url('https://image.tmdb.org/t/p/w342${esc(a0.p)}')"></span><span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */

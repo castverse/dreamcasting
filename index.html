@@ -4549,6 +4549,31 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vsf .fight.chem2 .ch-x{bottom:auto;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;font-size:13px}
 .vsf .fight.chem2 .ch-vs{margin:-11px 0;padding:3px 12px;font-size:13px}
 .vsf .fight.chem2>.ch-card.hi{transform:none}
+/* 12/11 David: VS 한판 디자인 원칙(인물 사이 사선) 유지. 커플 카드 두 사진 사이도 사선 */
+.vsf .fight.chem2 .ch-ph{flex:none;width:54%;border-right:0!important}
+.vsf .fight.chem2 .ch-ph:first-child{clip-path:polygon(0 0,100% 0,85% 100%,0 100%)}
+.vsf .fight.chem2 .ch-ph:last-child{margin-left:-8%;clip-path:polygon(15.6% 0,100% 0,100% 100%,.6% 100%)}
+/* 12/11 David: CF 캐스팅도 배역 대결과 같은 연출(한 칸 안 사선 반반, 처음 등장 애니메이션, 고르기 전 흑백, 고르면 내 쪽이 넓어짐) */
+.vsf.xk-cf .xk-pair{display:block;position:relative;height:var(--xkh,50vh);margin:0 14px;padding:0;overflow:hidden;background:#0A0A0A;border-radius:4px}
+.vsf.xk-cf .xk-c{position:absolute;inset:0;gap:0;opacity:1;transform:none}
+.vsf.xk-cf .xk-ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;box-shadow:none!important;--nocover:1;--fs:.26;--fy:.36;--free:1;--cov0:0;--cov1:1;background-color:#0A0A0A}
+.vsf.xk-cf .xk-c[data-v="a"] .xk-ph{--fx:.26}.vsf.xk-cf .xk-c[data-v="b"] .xk-ph{--fx:.74}
+.vsf.xk-cf .xk-c[data-v="a"]{clip-path:polygon(0 0,57% 0,41% 100%,0 100%);filter:grayscale(1) contrast(1.05) brightness(.9);animation:vfInL 2s cubic-bezier(.65,0,.35,1) both}
+.vsf.xk-cf .xk-c[data-v="b"]{clip-path:polygon(59% 0,100% 0,100% 100%,43% 100%);filter:grayscale(1) contrast(1.05) brightness(.9);animation:vfInR 2s cubic-bezier(.65,0,.35,1) both}
+.vsf.xk-cf .xk-c[data-v="a"].hi,.vsf.xk-cf .xk-c[data-v="a"].win{clip-path:polygon(0 0,82% 0,74% 100%,0 100%);filter:none;z-index:2;animation:vfLh .6s cubic-bezier(.7,0,.25,1) both}
+.vsf.xk-cf .xk-c[data-v="b"].dim,.vsf.xk-cf .xk-c[data-v="b"].lose{clip-path:polygon(83.5% 0,100% 0,100% 100%,75.5% 100%);filter:grayscale(1) brightness(.55);opacity:1;animation:vfRd .6s cubic-bezier(.7,0,.25,1) both}
+.vsf.xk-cf .xk-c[data-v="b"].hi,.vsf.xk-cf .xk-c[data-v="b"].win{clip-path:polygon(18% 0,100% 0,100% 100%,26% 100%);filter:none;z-index:2;animation:vfRh .6s cubic-bezier(.7,0,.25,1) both}
+.vsf.xk-cf .xk-c[data-v="a"].dim,.vsf.xk-cf .xk-c[data-v="a"].lose{clip-path:polygon(0 0,16.5% 0,24.5% 100%,0 100%);filter:grayscale(1) brightness(.55);opacity:1;animation:vfLd .6s cubic-bezier(.7,0,.25,1) both}
+.vsf.xk-cf .xk-c.hi::after,.vsf.xk-cf .xk-c.win::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px #D4FF3A,inset 0 0 50px rgba(212,255,58,.25);pointer-events:none}
+.vsf.xk-cf .xk-nm{position:absolute;bottom:14px;z-index:3;max-width:46%;font-size:18px;font-weight:900;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.vsf.xk-cf .xk-c[data-v="a"] .xk-nm{left:14px}.vsf.xk-cf .xk-c[data-v="b"] .xk-nm{right:14px;text-align:right}
+.vsf.xk-cf .xk-c.dim .xk-nm,.vsf.xk-cf .xk-c.lose .xk-nm{opacity:0}
+.vsf.xk-cf .xk-c.hi .xk-nm,.vsf.xk-cf .xk-c.win .xk-nm{max-width:70%}
+.vsf.xk-cf .xk-vs{top:auto;bottom:-6px;transform:translateX(-50%);padding:0;background:none;box-shadow:none;font-size:64px;line-height:1;color:transparent;-webkit-text-stroke:2px #D4FF3A;letter-spacing:4px;opacity:.9}
+.vsf.xk-cf .xk-c .ch-ask,.vsf.xk-cf .xk-c .ch-pick{top:auto;bottom:50px;left:50%;right:auto;transform:translateX(-50%)}
+.vsf.xk-cf .xk-c .xk-pc{position:absolute;bottom:44px;z-index:3}
+.vsf.xk-cf .xk-c[data-v="a"] .xk-pc{left:14px}.vsf.xk-cf .xk-c[data-v="b"] .xk-pc{right:14px}
+@media (prefers-reduced-motion:reduce){.vsf.xk-cf .xk-c{animation:none!important}}
 
 /* 12/8 AI 짝꿍. 보라 --ai는 "AI가 한 것" 표시 전용(누르는 색 라임, 정보 크림과 섞지 않음) */
 :root{--ai:#B9A8FF}
@@ -10964,12 +10989,13 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 (function(){let q=0;const run=()=>{q=0;document.querySelectorAll('#acDisc .am-body .bz-row,#acDisc .am-body .s3fd ol').forEach(r=>{if(r.dataset.drift||r.children.length<3)return;const cs=getComputedStyle(r);if(!/(auto|scroll)/.test(cs.overflowX)||r.scrollWidth<=r.clientWidth+20)return;c2Drift(r,0.018)})};
  new MutationObserver(()=>{if(!q)q=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true})})();
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
-function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2');if(!fg)return;const vsf=document.getElementById('duel')||fg.closest('.vsf');
+function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
  const last=()=>{let b=0;for(const el of vsf.querySelectorAll('button,a,.vs-streak,[class*="strk"]')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
- fg.style.setProperty('--chh','230px');for(let k=0;k<3;k++){const over=last()+scrollY-lim-scrollY;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue('--chh'));const nx=Math.max(130,Math.round(cur-over/2-1));if(nx===cur)break;fg.style.setProperty('--chh',nx+'px')}
+ fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-lim;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
  if(scrollY>0)scrollTo({top:0})}
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{chemFit()}catch(e){}});
 
 /* ===== 12/8 적중 인증(#hit/배역id, 207 cast_reveal): 공식 캐스팅 발표 전에 그 배우를 고른 팬이 자랑하는 화면과 공유 카드 =====

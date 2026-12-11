@@ -458,10 +458,11 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 (function(){let q=0;const run=()=>{q=0;document.querySelectorAll('#acDisc .am-body .bz-row,#acDisc .am-body .s3fd ol').forEach(r=>{if(r.dataset.drift||r.children.length<3)return;const cs=getComputedStyle(r);if(!/(auto|scroll)/.test(cs.overflowX)||r.scrollWidth<=r.clientWidth+20)return;c2Drift(r,0.018)})};
  new MutationObserver(()=>{if(!q)q=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true})})();
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
-function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2');if(!fg)return;const vsf=document.getElementById('duel')||fg.closest('.vsf');
+function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
  const last=()=>{let b=0;for(const el of vsf.querySelectorAll('button,a,.vs-streak,[class*="strk"]')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
- fg.style.setProperty('--chh','230px');for(let k=0;k<3;k++){const over=last()+scrollY-lim-scrollY;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue('--chh'));const nx=Math.max(130,Math.round(cur-over/2-1));if(nx===cur)break;fg.style.setProperty('--chh',nx+'px')}
+ fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-lim;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
  if(scrollY>0)scrollTo({top:0})}
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{chemFit()}catch(e){}});

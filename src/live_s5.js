@@ -10,17 +10,34 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0),slots=[...picks,...Array(Math.max(0,5-picks.length)).fill(null)];
  const rule=f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)?'이번 주는 전원 교체 카드로 영입 횟수 제한이 없어요':(f.adds_left?'이번 주 영입 1번 남았어요':'이번 주 영입을 썼어요. 다음 주 월요일에 다시 생겨요');
  return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3><small>라운드 ${+f.round}, ${+f.week}주차 / 4주, ${flDays(f.ends)}일 남음</small></header>
- <div class="fl-sum"><div><b>${fmt(+f.total||0)}</b><span>내 점수</span></div><div><b>${f.rank?f.rank+'위':'-'}</b><span>${f.rank?`5명 채운 ${+f.teams||0}팀 중`:'5명을 채우면 순위에'}</span></div><div><b>${left}</b><span>남은 예산</span></div></div>
+ <div class="fl-sum"><div><b>${f.rank?f.rank+'위':'-'}</b><span>${f.rank?`5명 채운 ${+f.teams||0}팀 중`:'5명을 채우면 순위에'}</span></div><div><b>${left}</b><span>남은 예산</span></div></div>
  <p class="fl-title"><b>${esc(tt.t)}</b>${tt.next?` <small>${esc(tt.next)}까지 ${fmt(tt.need)}점</small>`:''}</p>
  ${flSpotHTML()}
- <ul class="fl-ros">${slots.map(p=>p?`<li><a class="nm" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">${vsFace(p.name)}<span><b>${esc(dnS(p.name))}</b><small>섭외 등급 ${esc(FL_TIER[+p.cost]||'')} ${+p.cost}${FLP&&FLP.spot&&+FLP.spot.pid===+p.pid?', 이번 주 주목 배우':''}, 영입 뒤 ${fmt(+p.pts||0)}점</small></span></a><button class="b sm" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></li>`
-  :`<li class="empty"><span class="face">+</span><span><b>빈 자리</b><small>배우를 영입해 주세요</small></span><button class="b sm buy" data-act="flmkt">영입</button></li>`).join('')}</ul>
+ ${flStarHTML(picks,f)}
  <p class="me-e">${esc(rule)}. 점수는 영입한 뒤에 그 배우가 받은 전체 표(2점), 1:1 대결 승리(1점, 한 사람이 같은 대결에 한 번만), 새 팬(5점)${FLP&&FLP.on?', 캐스팅 확정 보도(20점), 출연 검토 보도(5점)':''}이에요. 포인트를 걸거나 예산을 살 수 없어요</p>
  ${flPodHTML()}
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
  ${(FLGB||[]).length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
  <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P(5명 채운 팀이 3팀 이상인 조)':''}. 포인트는 캐스트버스 안에서만 쓰는 점수예요</p>
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
+/* 12/11 David A안: 내 팀을 별 다섯 꼭짓점 좌석으로. 주목 배우는 맨 위 금색 자리, 가운데는 내 점수, 빈자리는 점선 금색 "모시기".
+   좌석을 누르면 같은 화면 시트(큰 사진, 섭외 등급, 모신 뒤 점수, 배우 페이지 보기, 자리 비우기). 존중 문구: 모시기, 자리 비우기 */
+const FL_SEAT=[[50,0],[15,30],[85,30],[28,66],[72,66]],FL_LN=[[50,20],[15,42],[85,42],[28,78],[72,78]];
+function flSeatPh(n){const u=hcImg(n);return `<span class="ph" data-n="${esc(n)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i class="ini">${esc(dispName(n).slice(0,1))}</i>`}</span>`}
+function flStarHTML(picks,f){const sp=FLP&&FLP.spot?+FLP.spot.pid:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
+ const pts=FL_LN.map(([x,y])=>`${x},${y}`);const line=[0,3,1,2,4,0].map(i=>pts[i]).join(' ');
+ return `<div class="fl-star5" role="list" aria-label="내 팀 좌석 5개"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}"/></svg>
+ <div class="fl-mid"><b>${fmt(+f.total||0)}</b><small>내 팀 점수</small></div>
+ ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;
+  if(!p)return `<button class="fl-seat empty" role="listitem" ${st} data-act="flmkt" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`;
+  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 배우':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점</small></button>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;
+ const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
+ dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>섭외 등급 <b>${esc(FL_TIER[+p.cost]||'')} ${+p.cost}</b></span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
+ <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
+ <p class="me-e">자리를 비우면 예산 ${+p.cost}이 돌아와요. 2주차부터는 한 주에 한 명만 새로 모실 수 있어요</p></div>`)});
+(function(){const f=flPaint;flPaint=function(){f.apply(this,arguments);const s=document.querySelector('#dSheet:not([hidden]) .fl-seatsh');if(s&&!((FLG&&FLG.picks)||[]).some(x=>+x.pid===+s.dataset.pid))dSheetClose()}})();
+document.addEventListener('click',e=>{if(e.target.closest('#dSheet .fl-seatsh a[href^="#a/"]'))setTimeout(dSheetClose,0)},true);
 /* 12/11 #55: 자동 조(최대 10명), 주목 배우(그 주 점수 2배), 라운드 카드(신인 발굴, 전원 교체), 조 한 줄 대화(신고 3건이면 숨김).
    서버 스위치 app_config fl_league가 꺼져 있으면 fl_pod_me가 {on:false}를 돌려줘 아무것도 그리지 않음. 존중 문구: 자리 비우기, 섭외 등급 */
 function flSpotHTML(){const p=FLP;if(!p||!p.on||!p.spot)return '';const s=p.spot;

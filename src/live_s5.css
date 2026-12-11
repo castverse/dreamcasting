@@ -1,5 +1,5 @@
 /* 판타지 캐스팅 리그 */
-.fl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.fl-sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
 .fl-sum div{padding:10px 6px;border-radius:12px;background:var(--panel);text-align:center}
 .fl-sum b{display:block;font-size:20px}.fl-sum span{font-size:11.5px;color:var(--mute)}
 .fl-title{margin:0 0 8px;font-size:14px}.fl-title b{color:var(--hi)}.fl-title small{color:var(--mute);font-size:12px;margin-left:4px}
@@ -64,3 +64,29 @@
 .fl-chat li b{flex:none;font-size:12.5px}.fl-chat li span{flex:1;min-width:0;word-break:break-all}.fl-chat li.me b{color:var(--info,#F3EBD3)}
 .fl-rep{flex:none;border:0;background:none;color:var(--mute);font-size:11px;cursor:pointer;padding:2px 4px}
 .fl-say{display:flex;gap:6px;margin-top:8px}.fl-say input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+
+/* 12/11 리그 별 좌석(A안) */
+.fl-star5{position:relative;width:100%;aspect-ratio:1/1.3;margin:14px 0 8px}
+.fl-star5 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fl-star5 polyline{fill:none;stroke:var(--tier,#E8C46A);stroke-opacity:.22;stroke-width:.5;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+.fl-mid{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;align-items:center}
+.fl-mid b{font-size:30px;line-height:1;color:var(--info,#F3EBDD);font-weight:900}
+.fl-mid small{font-size:11px;color:var(--mute);margin-top:3px}
+.fl-seat{position:absolute;transform:translateX(-50%);width:24%;max-width:104px;padding:0;border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit}
+.fl-seat .ph{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;background:var(--panel) center/cover no-repeat;border:1.5px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.fl-seat .ph .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:22px;color:var(--mute)}
+.fl-seat em{font-style:normal;font-weight:800;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.fl-seat small{font-size:11px;color:var(--mute)}
+.fl-seat.spot{width:29%;max-width:124px}
+.fl-seat.spot .ph{border:2px solid var(--tier,#E8C46A);box-shadow:0 0 0 4px rgba(232,196,106,.16),0 8px 22px rgba(0,0,0,.4)}
+.fl-spb{font-style:normal;font-size:10.5px;font-weight:800;color:#1a1408;background:var(--tier,#E8C46A);border-radius:999px;padding:2px 7px}
+
+.fl-seat.spot .fl-spb{position:static;transform:none;order:-1;margin-bottom:3px}
+.fl-seat.empty .ph{border:1.5px dashed var(--tier,#E8C46A);background:rgba(232,196,106,.05);box-shadow:none;display:flex;align-items:center;justify-content:center}
+.fl-seat.empty .ph i{font-style:normal;font-size:26px;color:var(--tier,#E8C46A);font-weight:300}
+.fl-seat.empty em{color:var(--tier,#E8C46A)}
+.fl-seatsh>.ph{display:block;width:62%;max-width:240px;aspect-ratio:3/4;margin:4px auto 10px;border-radius:16px;background:var(--panel) center/cover no-repeat;position:relative;overflow:hidden}
+.fl-ss-t{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.fl-ss-t b{color:var(--info,#F3EBDD)}
+.fl-ss-t .fl-spb{flex-basis:auto}
+.fl-ss-b{display:flex;gap:8px}.fl-ss-b .b{flex:1;justify-content:center;text-align:center;min-height:42px;display:inline-flex;align-items:center}

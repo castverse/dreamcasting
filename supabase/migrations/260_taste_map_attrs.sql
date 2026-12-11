@@ -80,7 +80,7 @@ begin
   -- 값이 바뀌면 update(검수가 함께 바뀌어도 한 줄에 review를 남김), 값은 그대로 검수만 바뀌면 review
   if new.num is distinct from old.num or new.txt is distinct from old.txt or new.src_model is distinct from old.src_model then
     insert into entity_attr_log(entity, entity_id, attr_id, src, op, old_num, old_txt, new_num, new_txt, review, src_model, by_uid)
-      values (new.entity, new.entity_id, new.attr_id, new.src, 'update', old.num, old.txt, new.num, new.txt, new.review, new.src_model, coalesce(new.reviewed_by, auth.uid()));
+      values (new.entity, new.entity_id, new.attr_id, new.src, 'update', old.num, old.txt, new.num, new.txt, new.review, new.src_model, auth.uid());
   elsif new.review is distinct from old.review then
     insert into entity_attr_log(entity, entity_id, attr_id, src, op, old_num, old_txt, new_num, new_txt, review, src_model, by_uid)
       values (new.entity, new.entity_id, new.attr_id, new.src, 'review', old.num, old.txt, new.num, new.txt, new.review, new.src_model, coalesce(new.reviewed_by, auth.uid()));

@@ -10,6 +10,8 @@
 -- 표 저장 경로는 가볍게: 표 트리거는 user_taste.dirty_at만 찍고, 다시 계산은 읽을 때(my_user_taste)와 taste_recompute_dirty(cron은 켠 뒤에 따로)
 -- 서버에 이미 my_taste()와 my_taste(int)(176, 206)가 있어 새 읽기 함수 이름은 my_user_taste. 같은 이름이 있으면 멈춤
 -- 무인 적용을 위해 이 파일에는 drop 문장이 없음(정책은 있을 때 건너뜀, 트리거는 create or replace)
+-- 12/11 보강(PR #40 재리뷰 보통): 다시 계산 표시는 clock_timestamp()로 찍고, 계산은 시작할 때 읽은 표시(d0)가 그대로일 때만 지움(동시에 들어온 표를 놓치지 않게).
+--   계속 실패하는 유저는 fail_n을 올리고 표시 시각을 뒤로 미뤄 줄을 막지 않음. 읽기(my_user_taste)는 계산이 실패해도 지난 값을 돌려줌
 
 do $$
 begin
@@ -36,7 +38,8 @@ create table if not exists public.user_taste (
   votes_n int not null default 0,
   prior_w real,                                         -- 처음 입력 비중 5/(5+표 수), 처음 입력이 없으면 null
   evidence jsonb not null default '{}',                 -- {votes:{n}, quiz:{at}, ai_import:{at, via}}
-  dirty_at timestamptz,                                 -- 표가 바뀌어 다시 계산할 때(null이면 최신)
+  dirty_at timestamptz,                                 -- 표가 바뀌어 다시 계산할 때(null이면 최신, 실패하면 뒤로 미룸)
+  fail_n int not null default 0,                        -- 다시 계산 연속 실패 수(성공하면 0)
   updated_at timestamptz not null default now()
 );
 create index if not exists user_taste_dirty on public.user_taste (dirty_at) where dirty_at is not null;
@@ -66,6 +69,7 @@ create table if not exists public.user_taste_src (
   pending_state text check (pending_state in ('wait', 'done', 'dismissed')),
   prev jsonb,                                           -- 다시 가져오기 전에 확인했던 카드(덮어쓰지 않고 한 판 남김)
   prev_at timestamptz,
+  pending_prev jsonb,                                   -- 새 AI 카드가 오기 전 확인 대기였던 카드 {card, agent, at, state}(덮어쓰지 않고 한 판 남김)
   primary key (user_id, src)
 );
 alter table public.user_taste_src enable row level security;
@@ -136,6 +140,7 @@ as $function$
     when '가족' then array['가족'] when 'Family' then array['가족'] when 'Kids' then array['가족']
     else array[]::text[] end
 $function$;
+revoke execute on function public._taste_genre(text) from public, anon, authenticated;
 
 -- 배우 권역을 취향 권역 4개로(people.region: kr, intl, cn, hk, tw)
 create or replace function public._taste_region(r text)
@@ -145,6 +150,7 @@ immutable
 as $function$
   select case r when 'kr' then 'kr' when 'intl' then 'intl' when 'jp' then 'jp' when 'cn' then 'cn' when 'hk' then 'cn' when 'tw' then 'cn' else null end
 $function$;
+revoke execute on function public._taste_region(text) from public, anon, authenticated;
 
 -- 배우 인기 기준(하루 캐시)
 create or replace function public._taste_pop_cut()
@@ -239,9 +245,10 @@ declare
   v_code text;
   has_prior boolean := false;
   pc jsonb;
-  t0 timestamptz := clock_timestamp();
+  d0 timestamptz;                 -- 계산을 시작할 때 커밋돼 있던 다시 계산 표시. 끝날 때 이 값 그대로일 때만 지움
 begin
   if p_uid is null then return null; end if;
+  select t.dirty_at into d0 from user_taste t where t.user_id = p_uid;
 
   -- 5-1. 처음 입력 합치기(quiz와 ai_import가 모두 있으면 축은 평균, 목록은 합침)
   for s in select src, data, via, at from user_taste_src where user_id = p_uid and status = 'ok' and data is not null loop
@@ -323,7 +330,8 @@ begin
     code = excluded.code, orig = excluded.orig, orig_n = excluded.orig_n, star = excluded.star, star_n = excluded.star_n,
     genres = excluded.genres, regions = excluded.regions, avoid = excluded.avoid, fav_people = excluded.fav_people,
     fav_works = excluded.fav_works, votes_n = excluded.votes_n, prior_w = excluded.prior_w, evidence = excluded.evidence,
-    dirty_at = case when u.dirty_at > t0 then u.dirty_at else null end,
+    dirty_at = case when u.dirty_at is not distinct from d0 then null else u.dirty_at end,
+    fail_n = 0,
     updated_at = now();
 
   return (select to_jsonb(u) - 'user_id' from user_taste u where u.user_id = p_uid);
@@ -341,8 +349,8 @@ as $function$
 declare n int;
 begin
   insert into user_taste(user_id, dirty_at)
-    select distinct v.user_id, now() from votes v join auth.users au on au.id = v.user_id
-  on conflict (user_id) do update set dirty_at = now();
+    select distinct v.user_id, clock_timestamp() from votes v join auth.users au on au.id = v.user_id
+  on conflict (user_id) do update set dirty_at = clock_timestamp();
   get diagnostics n = row_count;
   return n;
 end;
@@ -350,6 +358,7 @@ $function$;
 revoke execute on function public.taste_mark_all() from public, anon, authenticated;
 
 -- 표시된 유저를 오래된 순으로 lim명만 다시 계산(서비스 롤, 켠 뒤 cron에서). 한 유저 실패는 건너뜀
+-- 실패하면 fail_n을 올리고 표시 시각을 뒤로 미룸(1시간 x 2^fail_n, 최대 하루). 미룬 시각이 지나기 전에는 고르지 않으므로 줄을 막지 않음
 create or replace function public.taste_recompute_dirty(lim int default 200)
 returns int
 language plpgsql
@@ -358,11 +367,15 @@ set search_path to 'public'
 as $function$
 declare u uuid; n int := 0;
 begin
-  for u in select t.user_id from user_taste t where t.dirty_at is not null order by t.dirty_at limit greatest(1, least(lim, 1000)) loop
+  for u in select t.user_id from user_taste t where t.dirty_at is not null and t.dirty_at <= clock_timestamp()
+             order by t.dirty_at limit greatest(1, least(lim, 1000)) loop
     begin
       perform public.taste_recompute(u); n := n + 1;
     exception when others then
       raise warning 'taste_recompute 실패 %: %', u, sqlerrm;
+      update user_taste set fail_n = fail_n + 1,
+        dirty_at = clock_timestamp() + least(interval '1 hour' * power(2, least(fail_n, 5)), interval '1 day')
+        where user_id = u;
     end;
   end loop;
   return n;
@@ -381,8 +394,9 @@ declare u uuid := case when tg_op = 'DELETE' then old.user_id else new.user_id e
 begin
   if u is not null and public._taste_on('user_taste', u) then
     begin
-      insert into user_taste(user_id, dirty_at) values (u, now())
-      on conflict (user_id) do update set dirty_at = now();
+      -- now()는 트랜잭션 시작 시각이라 계산 시작보다 앞설 수 있음. 실제 시각으로 찍음
+      insert into user_taste(user_id, dirty_at) values (u, clock_timestamp())
+      on conflict (user_id) do update set dirty_at = clock_timestamp();
     exception when others then
       raise warning 'votes_taste 표시 실패 %: %', u, sqlerrm;
     end;
@@ -396,6 +410,7 @@ create or replace trigger votes_taste after insert or delete or update of candid
   for each row execute function public.votes_taste_t();
 
 -- 7. 내 취향 읽기(본인만). 처음이거나, 표가 바뀌었거나, 하루가 지났으면 다시 계산. 스위치가 꺼져 있으면 null
+--    계산이 실패하면 fail_n만 올리고 지난 값을 돌려줌(저장 함수가 마지막에 부르므로 저장까지 되돌려지지 않게)
 --    서버의 기존 my_taste()와 my_taste(int)(176, 206)와 겹치지 않게 이름이 my_user_taste
 create or replace function public.my_user_taste()
 returns jsonb
@@ -407,8 +422,15 @@ declare u uuid := me(); t user_taste;
 begin
   if not (public._taste_on('user_taste', u) or public._taste_on('taste_import', u)) then return null; end if;
   select * into t from user_taste where user_id = u;
-  if t.user_id is null or t.dirty_at is not null or t.updated_at < now() - interval '1 day' then perform taste_recompute(u); end if;
-  return (select to_jsonb(x) - 'user_id' - 'dirty_at' from user_taste x where x.user_id = u)
+  if t.user_id is null or (t.dirty_at is not null and t.dirty_at <= clock_timestamp()) or t.updated_at < now() - interval '1 day' then
+    begin
+      perform taste_recompute(u);
+    exception when others then
+      raise warning 'my_user_taste 다시 계산 실패 %: %', u, sqlerrm;
+      update user_taste set fail_n = fail_n + 1 where user_id = u;
+    end;
+  end if;
+  return (select to_jsonb(x) - 'user_id' - 'dirty_at' - 'fail_n' from user_taste x where x.user_id = u)
     || jsonb_build_object('src', coalesce((select jsonb_object_agg(s.src, jsonb_build_object('data', s.data, 'status', s.status, 'via', s.via, 'at', s.at))
          from user_taste_src s where s.user_id = u and s.data is not null), '{}'::jsonb),
        'pending', (select jsonb_build_object('card', s.pending, 'at', s.pending_at, 'agent', (select a.name from agents a where a.id = s.pending_agent))

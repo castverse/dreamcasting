@@ -111,7 +111,7 @@ begin
           count(distinct sid) filter (where kind = 'share_land') as nland
         from e group by 1) x), '[]'::jsonb),
       'by_via', coalesce((select jsonb_object_agg(v, n) from (
-        select coalesce(meta->>'via', '?') v, count(*) n from e where kind = 'share_done' group by 1) y), '{}'::jsonb));
+        select coalesce(meta->>'via', '?') v, count(*) n from e where kind = 'share_done' group by 1) y), '{}'::jsonb)));
 end $function$;
 
 revoke all on function public.share_land(bigint, text, bigint) from public;

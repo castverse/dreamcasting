@@ -5,9 +5,9 @@
 .mo-img{width:min(62%,240px);aspect-ratio:9/16;object-fit:cover;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .mo .b.big{width:100%;padding:14px;font-size:15px;border-radius:14px}
 .mo .lk{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
-.sl{position:fixed;inset:0;z-index:95;background:rgba(5,5,5,.94);display:flex;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sl{position:fixed;inset:0;z-index:300;background:#070707;display:flex;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sl-in{width:min(100%,var(--appw,460px));padding:16px 16px 32px;display:flex;flex-direction:column;gap:14px}
-.sl-in header{display:flex;justify-content:space-between;align-items:center}
+.sl-in header{display:flex;justify-content:space-between;align-items:center;padding-right:92px}
 .sl-in header b{color:var(--cta,#D4FF3A);font-size:13px;letter-spacing:.12em}
 .sl-in header button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
 .sl-in h2{margin:6px 0 2px;font-size:22px;line-height:1.4;font-weight:800;color:#fff}

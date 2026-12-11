@@ -83,3 +83,62 @@ async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;co
  const el=document.getElementById('shLand');if(!el)return;el.querySelector('.sl-in').innerHTML=`<header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header>
  <h2 class="sl-r">${msg}</h2>${tot?`<div class="peek-bars sl-bars"><small>모두의 선택, 지금까지 ${fmt(tot)}표</small>${(pk.top||[]).map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div>`:'<p class="sl-n">이 배역의 첫 표예요</p>'}
  <button class="b buy big" data-act="slgo">나도 캐스팅하기</button>`}
+
+/* ===== 12/10 #50 두 번째 묶음: 6번 카드마다 다른 링크 미리보기, 4번 친구 비교 카드, 5번 이달의 내 캐스팅 ===== */
+/* 6. 공유 시트를 열면 피드 카드(1080x1350)를 Edge Function share에 올려 짧은 주소를 만듦. X, 카카오, 메시지 앱은 그 카드를 미리보기로 보여 주고 누르면 원래 주소로.
+   로그인한 사람만, 같은 주소는 한 번만(SHORT), 실패하면 원래 주소 그대로. 서버는 한 사람 하루 60개 */
+const SHORT={};
+async function shShort(kind,feed,url,text){try{if(!USER||!feed||!url)return null;const base=location.origin+location.pathname.replace(/index\.html$/,'');if(url.indexOf(base)!==0)return null;
+ if(SHORT[url])return SHORT[url];const dest=url.slice(base.length);if(dest&&!/^[?#]/.test(dest))return null;
+ const p=(async()=>{const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)return null;
+  const r=await fetch(`${SB_URL}/functions/v1/share`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:ANON},body:JSON.stringify({kind,dest,title:String(text||'캐스트버스').slice(0,110),desc:'다시 캐스팅한다면, 당신의 선택은? 캐스트버스에서 골라 보세요',img:feed.toDataURL('image/jpeg',.86)})});
+  if(!r.ok)return null;const j=await r.json();return j&&j.url||null})();
+ SHORT[url]=p;const u=await p;if(!u)delete SHORT[url];return u}catch(e){return null}}
+
+/* 카드 그리기: 친구 비교(pair), 이달의 내 캐스팅(month). 사진 없는 글자 카드, 득표 숫자 없음 */
+function sh2Foot(c,code){const X=72,W=SH_W-144;c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;c.fillText(code?`초대 코드 ${code}`:'지금 캐스트버스에서 같이 골라요',X+36,SH_H-118);
+ c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118)}
+function monthLabel(d){const r=d.same_rate;return r==null?'첫 달을 연 감독':r>=60?'모두의 눈과 닮은 감독':r<=30?'나만의 눈을 믿는 감독':'균형 잡힌 감독'}
+(function(){const f=shDraw;shDraw=function(kind,d,code){if(kind!=='pair'&&kind!=='month')return f.apply(this,arguments);
+ const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);c.textBaseline='alphabetic';
+ c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);const X=72,W=SH_W-144;let y=210;
+ const ey=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=90};
+ if(kind==='pair'){ey('친구와 나의 캐스팅');c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y,W,74,2)+50;
+  [[d.fnick?`${d.fnick}님`:'친구',d.friend,'#F5E6C8'],['나',d.mine,'#ffffff']].forEach(([who,nm,col])=>{c.fillStyle='#151515';c.fillRect(X,y,W,190);c.fillStyle=col;c.fillRect(X,y,10,190);
+   c.fillStyle='#a8a8a8';c.font=`600 34px ${SH_F}`;c.fillText(who,X+44,y+62);c.fillStyle=col;shFit(c,nm||'아직 안 골랐어요',W-90,84,900);c.fillText(nm||'아직 안 골랐어요',X+44,y+150);y+=220});
+  c.fillStyle='#cfcfcf';c.font=`600 42px ${SH_F}`;y+=30;shWrap(c,d.mine&&d.friend&&d.mine===d.friend?'같은 배우를 골랐어요. 통했네요':'서로 다른 눈, 당신이라면 누구?',X,y,W,58,2)}
+ else{const [yy,mm]=String(d.ym||'').split('-');ey(`${+yy}년 ${+mm}월 내 캐스팅`);
+  c.fillStyle='#F5E6C8';c.font=`900 190px ${SH_F}`;const pk=String(d.picks||0);c.fillText(pk,X,y+130);const w0=c.measureText(pk).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`표, ${d.titles||0}개 작품`,X+w0+24,y+130);y+=230;
+  const rows=[['가장 많이 고른 배우',d.fav?`${d.fav} ${d.fav_n}번`:'-'],['공식 발표 적중',`${d.hits||0}개`],['전체 1위와 같은 픽',d.same_rate!=null?`${d.same_rate}%`:'-']];
+  c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=76;for(const [l,v] of rows){c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.5,42,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=80}
+  y+=30;c.fillStyle='#E6C77A';c.fillRect(X,y,W,120);c.fillStyle='#0b0b0b';const lb=`나는 ${monthLabel(d)}`;shFit(c,lb,W-80,50,900);c.fillText(lb,X+40,y+78)}
+ sh2Foot(c,code);return cv}})();
+(function(){const f=shText;shText=function(kind,d,code){if(kind!=='pair'&&kind!=='month')return f.apply(this,arguments);
+ const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;let t,u=url;
+ if(kind==='pair'){t=`《${d.title}》 ${d.ch} 역, ${d.fnick?d.fnick+'님은':'친구는'} ${d.friend||'?'}, 나는 ${d.mine||'?'}. 당신의 픽은?`;u=`${url}#${d.tid}`}
+ else{const [yy,mm]=String(d.ym||'').split('-');t=`${+yy}년 ${+mm}월, 캐스트버스에서 ${d.picks||0}표로 ${d.titles||0}개 작품을 캐스팅했어요. 나는 ${monthLabel(d)}. 당신의 이달은?`}
+ return {text:code?`${t} 초대 코드 ${code}`:t,url:shRefUrl(u,kind,d)}}})();
+
+/* 4. 친구 비교: 공유자 알림(#pair/기록id)을 누르면 두 사람 픽 시트와 공유 */
+async function pairOpen(eid){if(needLogin())return;let d=null;try{d=await rpc('share_pair',{p_eid:eid})}catch(e){}
+ if(!d){toast('이 답을 찾지 못했어요');return}const mine=d.mine&&dnS(d.mine.name),fr=d.friend&&dnS(d.friend.name),fn=d.friend_nick;
+ try{await duelImgs([d.mine&&d.mine.name,d.friend&&d.friend.name].filter(Boolean))}catch(e){}
+ const card=(who,c)=>{const u=c&&hcImg(c.name);return `<div class="pr-c"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><small>${esc(who)}</small><b>${c?esc(dnS(c.name)):'아직 안 골랐어요'}</b></div>`};
+ PAIR={tid:d.tid,rid:d.rid,cid:d.mine&&d.mine.id,title:d.title,ch:chS(d.ch||''),mine,friend:fr,fnick:fn};
+ dSheet('친구와 나의 캐스팅',`<div class="pr"><p class="pr-t">《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역</p><div class="pr-g">${card(fn?fn+'님':'친구',d.friend)}${card('나',d.mine)}</div>
+  <p class="pr-s">${mine&&fr&&mine===fr?'같은 배우를 골랐어요. 통했네요':'서로 다른 눈이에요'}</p><button class="b buy big" data-act="prshare">이 비교 공유</button><a class="lk" href="#${esc(d.tid)}" data-act="prgo">이 판 보러 가기</a></div>`);
+ track('share_pair_view',{t:d.tid,r:d.rid})}
+let PAIR=null;
+document.addEventListener('click',e=>{const b=e.target.closest('#dSheet [data-act="prshare"],#dSheet [data-act="prgo"]');if(!b)return;if(b.dataset.act==='prgo'){dSheetClose();return}e.preventDefault();if(!PAIR)return;dSheetClose();setTimeout(()=>shOpen('pair',PAIR),280)});
+
+/* 5. 이달의 내 캐스팅: 매월 1~7일 처음 들어올 때 지난달 카드(3표 이상), #month(지난달)와 #month/now(이번 달 지금까지)로 언제든 */
+const kstNow=()=>new Date(Date.now()+9*3600e3);
+async function monthOpen(ym,force){if(!USER)return;let d=null;try{d=await rpc('my_month_card',ym?{p_ym:ym}:{})}catch(e){}
+ if(!d||!(+d.picks>=(force?1:3))){if(force)toast('이 달에 고른 배역이 아직 없어요');return}
+ const [yy,mm]=d.ym.split('-'),k='month:'+d.ym;if(force)try{localStorage.removeItem('dc_mo_'+k)}catch(e){}
+ moShow(k,'month',d,`${+mm}월의 내 캐스팅`,`${+yy}년 ${+mm}월, ${d.picks}표로 ${d.titles}개 작품을 캐스팅했어요`)}
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^(pair)\/(\d+)$/.exec(h||'')||/^(month)(?:\/(now))?$/.exec(h||'');if(!m)return f(h);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}f('');
+ if(m[1]==='pair')setTimeout(()=>pairOpen(+m[2]),300);else{const n=kstNow(),ym=m[2]==='now'?`${n.getUTCFullYear()}-${String(n.getUTCMonth()+1).padStart(2,'0')}`:null;setTimeout(()=>monthOpen(ym,true),300)}}})();
+(function(){let n=0;const go=()=>{if(typeof USER==='undefined'||!USER){if(++n<40)setTimeout(go,500);return}const k=kstNow();if(k.getUTCDate()>7)return;
+ const p=new Date(Date.UTC(k.getUTCFullYear(),k.getUTCMonth()-1,1)),ym=`${p.getUTCFullYear()}-${String(p.getUTCMonth()+1).padStart(2,'0')}`;if(moSeen('month:'+ym))return;setTimeout(()=>monthOpen(ym,false),2500)};setTimeout(go,1500)})();

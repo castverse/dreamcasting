@@ -1,5 +1,5 @@
 /* 12/10 이슈 #32 3단계: AI 취향 가져오기(설계 dreamcasting/taste-profiling-2026-12-09.md 2-2)
-   나 탭 내 페이지에 카드 한 장(#meTaste). 복사용 프롬프트(한국어, English) → 내 AI의 답 붙여 넣기 → Edge Function taste가 정해진 항목만 읽음(원문 저장 안 함)
+   나 탭 내 페이지에 카드 한 장(#meTasteImp, 12/10 #meTaste는 내 캐스팅 성향 카드가 쓰고 있어 이름 바꿈). 복사용 프롬프트(한국어, English) → 내 AI의 답 붙여 넣기 → Edge Function taste가 정해진 항목만 읽음(원문 저장 안 함)
    → "이렇게 이해했어요" 칩(모두 켠 채, 틀린 것만 눌러 빼기, 빠진 작품이나 배우는 더하기) → taste_import_save(255 user_taste에 반영)
    외부 AI가 MCP submit_taste_card로 보낸 카드는 확인 대기로 와서 같은 칩 화면에서 확인. 뺀 칩은 "틀림"일 뿐 싫어함 신호가 아님
    스위치: taste_flags().import(app_config taste_import, 운영자는 늘 켜짐). 꺼져 있으면 아무것도 보이지 않음 */
@@ -47,11 +47,11 @@ async function tsFlags(){if(!USER)return null;if(TS.fat&&Date.now()-TS.fat<3e5)r
 setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
  const anchor=pg.querySelector('#meDuo')||pg.querySelector('#meNew');if(!anchor)return;
  const f=await tsFlags();if(!f||!f.import)return;
- let d=pg.querySelector('#meTaste');
- if(!d){d=document.createElement('section');d.id='meTaste';d.className='ts-me';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
+ let d=pg.querySelector('#meTasteImp');
+ if(!d){d=document.createElement('section');d.id='meTasteImp';d.className='ts-me';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
  else if(d.previousElementSibling!==anchor)anchor.after(d)},800);
 async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}tsPaint(box)}
-function tsPaint(box){box=box||document.getElementById('meTaste');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
+function tsPaint(box){box=box||document.getElementById('meTasteImp');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
  const sumChips=has?tsChipsOf(im.data).slice(0,8).map(c=>`<span class="ts-tag">${esc(c.label)}</span>`).join(''):'';
  const h=`<div class="ts-card"><header><b>AI 취향 가져오기</b><small>평소 쓰는 AI에게 내 드라마, 영화 취향을 물어 붙여 넣으면 캐스트버스가 바로 알아들어요</small></header>
   ${pd&&pd.card?`<div class="ts-pend"><span class="ag-b">AI</span><p><b>${esc(pd.agent||'내 AI')}${jj(pd.agent||'내 AI','이','가').slice((pd.agent||'내 AI').length)} 보낸 취향 카드가 있어요</b><small>확인해야 반영돼요</small></p><button class="b buy" data-act="tspend">확인하기</button></div>`:''}

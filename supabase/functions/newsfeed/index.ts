@@ -199,7 +199,10 @@ Deno.serve(async (req) => {
     const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     // verify_jwt가 켜져 있어 서명은 플랫폼이 이미 확인함. 키 문자열이 달라도(옛 JWT 형식 service role) 역할이 service_role이면 통과. 이 함수는 verify_jwt false로 배포하면 안 됨(서명 없는 토큰이 통과)
     let role = ""; try { role = JSON.parse(atob(auth.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role || ""; } catch (_) { /* */ }
-    if (auth !== SR && role !== "service_role") return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "Content-Type": "application/json" } });
+    // 운영 키(x-buddy-key, ops_secret buddy_wake, buddy_key_ok로 확인)도 받음. cron과 SQL에 남은 토큰은 anon이라 service role로 부를 길이 없어서(buddy, rolecard와 같은 방식)
+    const bk = req.headers.get("x-buddy-key") || "";
+    const okBk = !!bk && await fetch(`${SB}/rest/v1/rpc/buddy_key_ok`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_k: bk }) }).then((r) => r.ok ? r.json() : false).then((v) => v === true).catch(() => false);
+    if (auth !== SR && role !== "service_role" && !okBk) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "Content-Type": "application/json" } });
   }
   // 12/10 이슈 #35: 이미 모은 기사의 판 연결 다시 검증. { relink: 30 } 최근 30일 보이는 기사, { ids: [..] } 지정 기사(숨긴 것 포함, 회귀 확인), dry면 저장 없이 결과만
   // 지금 소식에 싣지 않을 기사(수집 단계 제외 사유가 있거나 AI keep false)는 숨김(hidden, 지우지 않음). 숨긴 기사를 다시 보이게 하지는 않음

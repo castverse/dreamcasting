@@ -83,7 +83,7 @@ function crClean(ch){return String(ch||'').replace(/\s*\(voice\)|\s*\(uncredited
 function credRoll(name,awards,works,prof){
  const ws=(works||[]).filter(w=>w&&w.title),H=PAGE&&PAGE.hon,pid=PAGE&&PAGE.pid;
  const ew=((PAGE&&PAGE.etcWorks)||[]).filter(w=>w&&w.title);
- if(!ws.length&&!(awards||[]).length&&!ew.length)return '';
+ if(!ws.length&&!(awards||[]).length&&!ew.length&&!((window.PUP&&PUP.pid===pid&&PUP.list)||[]).length)return '';
  const yrs=ws.map(w=>+w.year).filter(y=>y>1900&&y<=NOW_Y),y0=yrs.length?Math.min(...yrs):null;
  const disp=esc(dnS(ORIG[name]||name));
  const mOf=w=>w.type==='영화'?'movie':'tv';
@@ -106,7 +106,11 @@ function credRoll(name,awards,works,prof){
    <span class="cr-act">${heartBtn(m,w.id,w.title,w.year,w.poster,'person:'+pid)}<button class="fc-best${PAGE&&PAGE.fan&&+PAGE.fan.my_best===+w.id?' on':''}" data-act="best" data-i="${i}" aria-label="${esc(w.title)} 대표작으로 뽑기" title="대표작으로 뽑기">${IC.crown}</button></span>
   </div></div>`};
  const list=ws.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999));
+ /* 12/10 David: TMDB에 아직 없는 공식 출연 확정 작품(확정 보도, 오보로 거른 것 제외). TMDB에 같은 제목이 올라오면 서버가 빼서 TMDB 줄로 넘어감 */
+ const up=(window.PUP&&PUP.pid===pid&&PUP.list)||[];
+ const upRow=u=>`<div class="cr-it aw cr-up"><em>출연 확정</em><b>${esc(u.title)}</b>${u.ch?`<span>${esc(u.ch)} 역</span>`:''}<small>공개 전${u.url?`, <a href="${esc(goURL('','news','film_up',u.url))}" target="_blank" rel="noopener">${esc(u.src||'보도')}</a>`:u.src?`, ${esc(u.src)}`:''}</small></div>`;
  const body=`<div class="cr-name"><small>starring</small><b>${disp}</b></div>
+  ${up.length?`<div class="cr-sec"><b>출연 확정</b><small> 공식 발표 보도 기준</small></div>${up.slice(0,6).map(upRow).join('')}`:''}
   ${list.length?`<div class="cr-sec"><b>필모그래피</b></div>${list.map(row).join('')}`:`<div class="cr-sec"><b>필모그래피</b></div><div class="cr-it aw cr-pre"><b>연기 데뷔 전</b><span>아직 드라마, 영화 연기 출연작이 없어요. 첫 배역을 상상해 보세요</span></div>`}
   ${ew.length?`<div class="cr-sec"><b>기타 출연</b><small> 공연, 다큐, 본인 출연</small></div>${ew.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999)).slice(0,12).map(w=>`<div class="cr-it aw cr-nf"><em>${esc(w.year||'')}</em><button class="cr-ln b1" data-act="wk-open" data-m="${w.type==='영화'?'movie':'tv'}" data-id="${w.id}">${esc(w.title)}</button><small>${w.nf==='music'?'공연 실황':w.nf==='doc'?'다큐':'본인 출연'}</small></div>`).join('')}`:''}
   ${etc.length?`<div class="cr-sec">${lau}<b>그 밖의 수상</b></div>${etc.map(a=>`<div class="cr-it aw"><em>${esc(a.y||'')}</em><b>${esc(a.n)}</b>${a.wk?`<span>《${esc(a.wk)}》</span>`:''}</div>`).join('')}`:''}

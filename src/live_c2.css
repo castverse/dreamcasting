@@ -591,3 +591,8 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2w .c2hot.sw-out .c2c{opacity:0;filter:blur(12px) saturate(.6);transform:scale(.94) translateY(6px);transition-duration:.38s}
 .c2w .c2hot.sw-in .c2c{opacity:0;filter:blur(16px);transform:scale(1.06) translateY(-4px);transition:none}
 @media (prefers-reduced-motion:reduce){.c2sh-tr .bz,.c2sh-k,.c2w .c2hot .c2c{transition:none}}
+
+/* 12/10 필모 맨 위 공식 출연 확정 줄 */
+.cr-up em{color:var(--up)}
+.cr-up span{display:block;font-size:12px;opacity:.85}
+.cr-up small a{color:inherit;text-decoration:underline}

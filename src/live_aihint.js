@@ -13,7 +13,7 @@ const AH_HAS={at:0,v:null,n:-1};
 /* 12/8 QA: AG.list가 로그인 전에 빈 배열로 채워지면 짝꿍이 있어도 말풍선과 클로디 픽이 영영 안 뜨던 것을 고침. 빈 목록은 믿지 않고, "없음"은 1분만 캐시 */
 async function ahHasAgent(){const L=(typeof AG!=='undefined'&&AG.list)||null;if(L&&L.length){const v=L.some(a=>!a.paused&&a.connected!==false);if(v||L.length!==AH_HAS.n){AH_HAS.v=v;AH_HAS.n=L.length;AH_HAS.at=Date.now()}return v}
  if(AH_HAS.v!==null&&Date.now()-AH_HAS.at<(AH_HAS.v?3e5:6e4))return AH_HAS.v;try{const l=await rpc('my_agents',{})||[];if(typeof AG!=='undefined')AG.list=l;AH_HAS.v=l.some(a=>!a.paused&&a.connected!==false);AH_HAS.n=l.length}catch(e){AH_HAS.v=true}AH_HAS.at=Date.now();return AH_HAS.v}
-async function ahNeed(rids,mids){if(!USER)return;if(!(await ahHasAgent())){const now=Date.now();rids.forEach(x=>{if(x){AH.r[x]=null;AH.at['r'+x]=now}});mids.forEach(x=>{if(x){AH.m[x]=null;AH.at['m'+x]=now}});return}const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
+async function ahNeed(rids,mids){if(!USER)return;if(!(await ahHasAgent())){const now=Date.now();rids.forEach(x=>{if(x){AH.r[x]=null;AH.at['r'+x]=now}});mids.forEach(x=>{if(x){AH.m[x]=null;AH.at['m'+x]=now}});ahScan();return}const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
  const R=[...new Set(rids.filter(x=>x&&fr(AH.r,'r'+x)&&!AH.busy.has('r'+x)))],M=[...new Set(mids.filter(x=>x&&fr(AH.m,'m'+x)&&!AH.busy.has('m'+x)))];
  if(!R.length&&!M.length)return;R.forEach(x=>AH.busy.add('r'+x));M.forEach(x=>AH.busy.add('m'+x));
  let d=null;try{d=await rpc('my_ai_hints',{rids:R,mids:M})}catch(e){}
@@ -32,9 +32,9 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
 AH.wait={};
 /* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
 /* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
-const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name?c:null}catch(e){return null}}
- const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{if(a)localStorage.setItem('dc_ahmine',JSON.stringify({name:a.name,avatar:a.avatar}));else localStorage.removeItem('dc_ahmine')}catch(e){}return a};
-function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name&&c.uid===USER.id?c:null}catch(e){return null}}
+ const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{const v=a&&USER?JSON.stringify({uid:USER.id,name:a.name,avatar:a.avatar}):null;if(v!==localStorage.getItem('dc_ahmine')){if(v)localStorage.setItem('dc_ahmine',v);else localStorage.removeItem('dc_ahmine')}}catch(e){}return a};
+function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
  const steps=[real[0],W[0],real[1],W[1],real[2],W[2],real[3]];
@@ -47,7 +47,7 @@ function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&h
  if(AH.nope&&AH.nope[id]){if(el){el.remove();return true}return false}
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}
- if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f)return false;if(el)el.remove();
+ if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f&&(f!=='1'||el.dataset.a===((h&&h.agent)||(ahMine()||{}).name)))return false;if(el)el.remove();
  const html=f==='w'?ahLoadHTML(id):f==='0'?ahBubble('r',id,h):ahFold(id,h);if(!html)return false;host.insertAdjacentHTML(where,html);
  if(f==='w')ahSteps(id);return true}
 function ahSteps(id){const el=document.querySelector(`.aih-load[data-id="${+id}"] .aih-st`);if(!el||el.dataset.run)return;el.dataset.run=1;let i=0;const L=JSON.parse(el.dataset.steps||'[]');

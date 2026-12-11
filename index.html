@@ -154,7 +154,7 @@ details.rules summary{font:400 22px 'Black Han Sans',sans-serif;cursor:pointer;m
 details.rules ul{margin:6px 0 0;padding-left:1.2em;max-width:76ch}
 details.rules li{margin:6px 0}
 .foot{color:var(--mute);font-size:13px;margin-top:24px;max-width:90ch}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:12px 18px;font-weight:700;border-left:6px solid var(--hi);max-width:min(92vw,520px);z-index:9;display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b0b;color:#fff;padding:12px 18px;font-weight:700;border-left:6px solid var(--hi);max-width:min(92vw,520px);z-index:1000;display:none}
 .desk{grid-template-columns:minmax(0,1fr)}
 .tabs{grid-template-columns:minmax(0,1fr)}.tab{min-height:0;padding:10px 14px}.cand{grid-template-columns:minmax(0,1fr)}.acts{justify-content:stretch}.acts .b{flex:1}.talkf{grid-template-columns:minmax(0,1fr)}.worth{margin-left:0;text-align:left}.th .clock{margin-left:0;text-align:left}table{font-size:13px}th,td{padding:6px 5px}
 .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -3097,6 +3097,8 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 #flSheet .fl-num{flex:none;display:flex;flex-direction:column;align-items:flex-end;min-width:38px}#flSheet .fl-num b{font-size:15px;color:var(--info)}#flSheet .fl-num small{font-size:10px;color:var(--mute);white-space:nowrap}
 #flSheet .fl-num.c b{color:#fff}
 #flSheet .fl-help{margin:8px 0 2px;font-size:12px;color:var(--mute)}#flSheet .fl-help summary{cursor:pointer}#flSheet .fl-help p{margin:6px 0 0;line-height:1.5}
+
+#flSheet .fl-top{flex-wrap:wrap}#flSheet .fl-lock{flex-basis:100%;color:var(--mute);font-size:12px;line-height:1.4}
 
 /* 4단계 화면: 제안판, 주간 리포트 */
 .s6view{display:none;margin:8px 0 0}
@@ -8761,7 +8763,7 @@ async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.qu
  try{FLGM=await rpc('fl_market',{q:q||null,lim:200})||[]}catch(e){FLGM=[]}await loadNames(FLGM.map(x=>x.name)).catch(()=>{});flMkPaint()}
 function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.querySelector('.fl-mk');
  const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
- const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`;
+ const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(FLG&&+FLG.week>=2&&!FLG.adds_left?`<small class="fl-lock">이번 주 영입을 썼어요. 다음 주 월요일에 다시 영입할 수 있어요</small>`:'');
  /* 보기 탭과 칩 */
  const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
  const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['rec','추천'],['hot','지금 뜨는'],['pop','많이 영입'],['all','전체']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
@@ -8773,10 +8775,12 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  else if(FLM.v==='pop')L=L.slice().sort((a,b)=>(+b.adds-+a.adds)||(+b.sel-+a.sel)||(+b.pts7-+a.pts7));
  else L=L.slice().sort((a,b)=>(+b.cost-+a.cost)||(+b.pts7-+a.pts7));
  const HM=Math.max(1,...L.flatMap(x=>(x.hist||[]).map(y=>+y.pts||0)));
- const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
+ /* 12/10 David: 2주차부터 이번 주 영입을 이미 썼으면 영입 버튼을 처음부터 막고 이유를 보여 줌(전엔 눌러도 오류 안내가 시트 뒤에 가려져 아무 반응이 없어 보였음) */
+ const wkLock=!!(FLG&&+FLG.week>=2&&!FLG.adds_left);
+ const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left||wkLock,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
   return `<li><button class="fl-star${st.has(+x.pid)?' on':''}" data-act="flstar" data-pid="${+x.pid}" aria-label="${esc(nm)} 관심 배우${st.has(+x.pid)?'에서 빼기':'로 담기'}">${st.has(+x.pid)?'★':'☆'}</button><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
    <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b class="num">${+x.cost}</b><small>비용</small></span>
-   <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':x.cost>left?'예산 초과':full?'자리 없음':'영입'}</button></li>`};
+   <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?'다음 주에':x.cost>left?'예산 초과':'영입'}</button></li>`};
  let h='';if(FLM.v==='all'){for(const c of [30,24,18,12,8]){const g=L.filter(x=>+x.cost===c);if(g.length)h+=`<li class="fl-grp">비용 ${c}, ${FL_TIER[c]} <small>${g.length}명</small></li>`+g.map(row).join('')}}else h=L.slice(0,60).map(row).join('');
  list.innerHTML=h||`<li class="me-e">${FLM.v==='rec'?'남은 예산 안에서 조건에 맞는 배우가 없어요. 칩을 풀거나 전체를 봐 주세요':'조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요'}</li>`}
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}
@@ -11105,7 +11109,9 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
    짝꿍(또는 외부 AI)이 있는 유저라면 미리 계산된 추천이 없는 배역에도 버튼이 보임 */
 AH.wait={};
 /* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
-const ahMine=()=>{const L=(typeof AG!=='undefined'&&AG.list)||[];return L.find(a=>!a.paused&&a.provider==='house')||L.find(a=>!a.paused&&a.connected!==false)||null};
+/* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
+const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name?c:null}catch(e){return null}}
+ const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{if(a)localStorage.setItem('dc_ahmine',JSON.stringify({name:a.name,avatar:a.avatar}));else localStorage.removeItem('dc_ahmine')}catch(e){}return a};
 function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
@@ -11298,6 +11304,12 @@ new MutationObserver(()=>{if(!USER){clearTimeout(GH.s);GH.s=setTimeout(ghScan,15
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="aihgopen"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.act==='aihgopen'){const id=+b.dataset.id;GH.open[id]=true;track('guest_casty_open',{r:id});ghScan()}
  else{track('guest_casty_login');needLogin()}},true);
+/* 12/10 David: 작품 넘기기를 누르면 "<짝꿍>에게 추천받아 볼까요?" 버튼이 MutationObserver, my_ai_hints 뒤에 늦게 붙어 카드 높이를 다시 줄였음(사진이 두 번 그려지는 느낌).
+   덱을 그리는 바로 그 자리(같은 프레임)에서 버튼을 붙이고 hcFit을 다시 돌려, 카드가 처음부터 버튼 자리를 뺀 크기로 그려지게 함. 추천 내용은 지금처럼 나중에 채움 */
+function ahFoldNow(r){try{if(!USER||!r||!r.id||r.mine||(typeof HC!=='undefined'&&HC.voted))return;if(AH.nope&&AH.nope[r.id])return;
+ const hc=document.querySelector('#deck .hc:not(.hcd)'),hint=hc&&hc.querySelector('#hcHint');if(!hint)return;
+ const h=AH.r[r.id];if(ahPutR(hint,'afterend',r.id,h&&!h.mine_cid?h:null))hcFit()}catch(e){}}
+(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(box,t,r){const out=f.apply(this,arguments);ahFoldNow(r);return out}})();
 
 /* 12/8 짝꿍 픽(231, 233): 홈 덱 배역 카드에 "<짝꿍> 픽" 배지, 말풍선 아래 "왜 이 배우?" "다른 후보 순서",
    덱 앞 배역 6개를 짝꿍이 미리 골라 둠(buddy_prefetch, 하루 20개), 후보 추가 시트 맨 위 "새 후보 5명"(우리 후보 풀에서만, 7일 캐시).
@@ -11372,7 +11384,7 @@ async function pkAddLoad(rid,box,again){if(!box||!box.isConnected)return;let d=n
  const card=x=>{const u=typeof hcImg==='function'?hcImg(x.name):'';return `<div class="cpk-c" data-nm="${esc(x.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><b>${esc(dnS(x.name))}</b>${x.why?`<small>${esc(x.why)}</small>`:''}<button class="cpk-go" data-act="pkadd" data-rid="${+rid}" data-pid="${+x.pid}" data-nm="${esc(x.name)}">후보로 올리고 한 표</button></div>`};
  box.innerHTML=`<p class="cpk-h">${typeof agBadge==='function'?agBadge():''}<b>${esc(jj(A.name,'이','가'))} 찾은 새 후보</b><small>후보에 아직 없는 배우예요</small></p><div class="cpk-g">${L.map(card).join('')}</div><p class="cpk-or">직접 찾기</p>`;
  track('addcands_view',{r:rid,m:{n:L.length}});
- if(typeof loadNames==='function'){await loadNames(L.map(x=>x.name)).catch(()=>{});if(!box.isConnected)return;box.querySelectorAll('.cpk-c').forEach(el=>{const u=hcImg(el.dataset.nm),ph=el.querySelector('.ph');if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(box,true)}}
+ if(typeof loadNames==='function'){await loadNames(L.map(x=>x.name)).catch(()=>{});if(!box.isConnected)return;box.querySelectorAll('.cpk-c').forEach(el=>{const u=hcImg(el.dataset.nm),ph=el.querySelector('.ph'),nb=el.querySelector(':scope > b');if(nb)nb.textContent=dnS(el.dataset.nm);if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(box,true)}}
 document.addEventListener('click',async e=>{const g=e.target.closest('[data-act="pkadd"]');if(!g)return;e.preventDefault();const sh=$('#hcAddSheet'),t=curTopic(),r=curRole(),rid=+g.dataset.rid,pid=+g.dataset.pid,nm=g.dataset.nm;
  if(!USER||!PROF){if(sh)sh.remove();openLoginSheet();return}
  g.disabled=true;try{const cid=await rpc('add_candidate',{rid,nm,pitch:null,pid});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{from:'buddy'}});toast(`${dnS(nm)} 후보를 올리고 한 표 넣었어요`);if(r&&r.id===rid&&!r.mine)r.mine=cid;

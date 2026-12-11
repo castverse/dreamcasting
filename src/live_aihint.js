@@ -31,7 +31,9 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
    짝꿍(또는 외부 AI)이 있는 유저라면 미리 계산된 추천이 없는 배역에도 버튼이 보임 */
 AH.wait={};
 /* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
-const ahMine=()=>{const L=(typeof AG!=='undefined'&&AG.list)||[];return L.find(a=>!a.paused&&a.provider==='house')||L.find(a=>!a.paused&&a.connected!==false)||null};
+/* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
+const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name?c:null}catch(e){return null}}
+ const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{if(a)localStorage.setItem('dc_ahmine',JSON.stringify({name:a.name,avatar:a.avatar}));else localStorage.removeItem('dc_ahmine')}catch(e){}return a};
 function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
@@ -224,3 +226,9 @@ new MutationObserver(()=>{if(!USER){clearTimeout(GH.s);GH.s=setTimeout(ghScan,15
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="aihgopen"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.act==='aihgopen'){const id=+b.dataset.id;GH.open[id]=true;track('guest_casty_open',{r:id});ghScan()}
  else{track('guest_casty_login');needLogin()}},true);
+/* 12/10 David: 작품 넘기기를 누르면 "<짝꿍>에게 추천받아 볼까요?" 버튼이 MutationObserver, my_ai_hints 뒤에 늦게 붙어 카드 높이를 다시 줄였음(사진이 두 번 그려지는 느낌).
+   덱을 그리는 바로 그 자리(같은 프레임)에서 버튼을 붙이고 hcFit을 다시 돌려, 카드가 처음부터 버튼 자리를 뺀 크기로 그려지게 함. 추천 내용은 지금처럼 나중에 채움 */
+function ahFoldNow(r){try{if(!USER||!r||!r.id||r.mine||(typeof HC!=='undefined'&&HC.voted))return;if(AH.nope&&AH.nope[r.id])return;
+ const hc=document.querySelector('#deck .hc:not(.hcd)'),hint=hc&&hc.querySelector('#hcHint');if(!hint)return;
+ const h=AH.r[r.id];if(ahPutR(hint,'afterend',r.id,h&&!h.mine_cid?h:null))hcFit()}catch(e){}}
+(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(box,t,r){const out=f.apply(this,arguments);ahFoldNow(r);return out}})();

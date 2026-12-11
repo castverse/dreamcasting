@@ -175,7 +175,7 @@ async function addCands(owner: string, rid: number) {
   if (!ctx) return { items: [], nobuddy: true };
   const nick = String(ctx.nick || "").slice(0, 16), model = ctx.agent.model || "gemini";
   const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 배역에 지금 후보로 없는 배우를 새로 올리려 해요.
-아래 pool에서만 5명을 고르세요(pool에 없는 배우는 절대 쓰지 마세요). 가장 중요한 기준은 이 배역과 작품이에요(12/9): 작품 장르(genres)와 같은 장르에서 주요 배역을 맡은 경험(genre_hits), 원작 배우가 이 배역을 맡을 때 나이(orig_age_then)와 비슷한 나이대(born은 태어난 해), 배역 요약(summary)과 맞는 결. 그다음이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)이에요.
+아래 pool에서만 7명을 고르세요(앞의 5명이 보여 줄 후보이고 나머지 2명은 예비예요. pool에 없는 배우는 절대 쓰지 마세요). 가장 중요한 기준은 이 배역과 작품이에요(12/9): 작품 장르(genres)와 같은 장르에서 주요 배역을 맡은 경험(genre_hits), 원작 배우가 이 배역을 맡을 때 나이(orig_age_then)와 비슷한 나이대(born은 태어난 해), 배역 요약(summary)과 맞는 결. 그다음이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)이에요.
 already_suggested_elsewhere는 이 유저에게 다른 배역 새 후보로 이미 보여 준 배우예요. 이 배역에 특히 잘 맞을 때만 다시 고르고, 다섯 명 중 최대 1명까지만. 다섯 명이 서로 다른 결이면 더 좋아요.
 이유는 70자 안, 두 가지 이상을 엮어(이 배역이나 작품과 맞는 점은 꼭, 여기에 취향이나 장르 경험, 나이대 같은 다른 요소 하나 이상. 예: 맡았던 비슷한 배역 + 같은 장르 대표작). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 말고, 취향 연결은 배역 근거 뒤에 짧게 덧붙이세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
 ${RULES}
@@ -193,8 +193,25 @@ pool: ${JSON.stringify(pool).slice(0, 7000)}`;
   await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "addcands", p_model: r.model, p_ms: r.ms, p_ok: true, p_note: `role ${rid}` }).catch(() => null);
   const ids = new Set(pool.map((x: any) => +x.id));
   const seen = new Set<number>();
+  // 12/10 David: 이유가 빈 카드가 나오지 않게. AI 이유가 검사를 못 넘으면 pool의 대표작, 장르 경험으로 짧은 근거를 대신 넣고,
+  // 그것도 없으면 그 배우를 빼고 예비 후보로 채움. 걸러진 원문은 buddy_log(kind addcands_why)에 남김
+  const byId = new Map<number, any>(pool.map((x: any) => [+x.id, x]));
+  const dropped: string[] = [];
+  const fallbackWhy = (p: any) => {
+    const ws = (Array.isArray(p?.works) ? p.works : []).map((w: any) => String(w || "").replace(/\s*\(\d{4}\)\s*$/, "").trim()).filter(Boolean).slice(0, 2);
+    if (!ws.length) return "";
+    const t = ws.map((w: string) => `《${w}》`).join(", ");
+    return +p.genre_hits > 0 ? `${t}에서 주요 배역을 맡았고, 이 작품과 같은 장르 경험이 있어요.` : `${t}에서 주요 배역을 맡은 배우예요.`;
+  };
   const items = (parse(r.text).picks || []).filter((x: any) => ids.has(+x.id) && !seen.has(+x.id) && seen.add(+x.id))
-    .map((x: any) => { const w = clean(x.why, nick).slice(0, 110); return { id: +x.id, why: okWhy(w) ? w : "" }; }).slice(0, 5);
+    .map((x: any) => {
+      const w = clean(x.why, nick).slice(0, 110);
+      if (okWhy(w)) return { id: +x.id, why: w };
+      const fb = fallbackWhy(byId.get(+x.id));
+      dropped.push(`${+x.id}:${fb ? "fb" : "drop"}:${w.slice(0, 40)}`);
+      return fb ? { id: +x.id, why: fb } : null;
+    }).filter(Boolean).slice(0, 5);
+  if (dropped.length) await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "addcands_why", p_model: r.model, p_ms: 0, p_ok: true, p_note: `role ${rid} ${dropped.join(" | ")}`.slice(0, 200) }).catch(() => null);
   const saved = await rpc("buddy_addcands_put", { p_owner: owner, p_rid: rid, p_items: items, p_model: r.model });
   return { items: saved };
 }

@@ -50,3 +50,17 @@
 #flSheet .fl-help{margin:8px 0 2px;font-size:12px;color:var(--mute)}#flSheet .fl-help summary{cursor:pointer}#flSheet .fl-help p{margin:6px 0 0;line-height:1.5}
 
 #flSheet .fl-top{flex-wrap:wrap}#flSheet .fl-lock{flex-basis:100%;color:var(--mute);font-size:12px;line-height:1.4}
+/* 12/11 #55 리그 조, 주목 배우, 라운드 카드, 조 대화 */
+.fl-spot{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--tier,#E8C35A);text-decoration:none;color:var(--ink)}
+.fl-spot small{font-size:11.5px;color:var(--tier,#E8C35A);font-weight:700}.fl-spot b{font-size:17px}.fl-spot span{font-size:12px;color:var(--mute)}
+.fl-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl-cards li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.fl-cards b{font-size:14px}.fl-cards small{font-size:11.5px;color:var(--mute);flex:1}.fl-cards .b{align-self:flex-start}
+.fl-used{font-size:11.5px;color:var(--mute);font-weight:700}
+.fl-num.c b i{font-style:normal;font-weight:600;color:var(--mute);margin-left:2px}
+.fl-pod .fl-pn{flex:1;display:flex;flex-direction:column;min-width:0}.fl-pod .fl-pn small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-chat{margin-top:8px}.fl-chat ul{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+.fl-chat li{display:flex;align-items:baseline;gap:6px;padding:5px 0;font-size:13px;border-top:1px solid var(--line)}.fl-chat li:first-child{border-top:0}
+.fl-chat li b{flex:none;font-size:12.5px}.fl-chat li span{flex:1;min-width:0;word-break:break-all}.fl-chat li.me b{color:var(--info,#F3EBD3)}
+.fl-rep{flex:none;border:0;background:none;color:var(--mute);font-size:11px;cursor:pointer;padding:2px 4px}
+.fl-say{display:flex;gap:6px;margin-top:8px}.fl-say input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}

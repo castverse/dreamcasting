@@ -431,3 +431,12 @@ function ckFit(){const ck=document.querySelector('#duel .ck'),dk=ck&&ck.querySel
 }
 (function(){const f=ckPaint;ckPaint=async function(){const r=await f.apply(this,arguments);try{requestAnimationFrame(ckFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()});try{visualViewport.addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()})}catch(e){}
+/* 12/11 점검: 극장 관객 수, 넷플릭스 순위 촉은 작품 포스터가 비어 글자 포스터(큰 회색 제목)로 보였음.
+   이미지가 없는 작품 칸은 제목으로 TMDB를 찾아(wsearch) 포스터를 채우고 이 기기에 7일 기억(dc_ckpo) */
+const CKPO=(()=>{try{const o=JSON.parse(localStorage.getItem('dc_ckpo')||'{}');const now=Date.now();for(const k in o)if(now-(o[k].t||0)>6048e5)delete o[k];return o}catch(e){return {}}})(),CKPQ={};
+function ckPoLook(t){t=String(t||'').trim();if(!t||CKPO[t]||CKPQ[t])return;CKPQ[t]=1;
+ fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q:t})}).then(r=>r.ok?r.json():[]).then(L=>{
+  const n=s=>String(s||'').normalize('NFKC').replace(/[\s:,.\-·!?'"]/g,'').toLowerCase(),hit=(L||[]).find(x=>x.poster&&(n(x.title)===n(t)||n(x.orig)===n(t)))||(L||[]).find(x=>x.poster);
+  CKPO[t]={u:hit?hit.poster.replace('/w342/','/w500/'):'',t:Date.now()};try{localStorage.setItem('dc_ckpo',JSON.stringify(CKPO))}catch(e){}
+  if(hit&&document.querySelector('#duel .ck')){clearTimeout(CKPQ._t);CKPQ._t=setTimeout(()=>{try{const b=document.getElementById('duel');if(b)ckPaint(b)}catch(e){}},200)}}).catch(()=>{})}
+(function(){const f=ckImg;ckImg=function(m,k){const u=f.apply(this,arguments);if(u||ckType(m)!=='work')return u;const t=(m[k]&&m[k].name)||ckLab(m,k);const c=CKPO[String(t||'').trim()];if(c)return c.u;ckPoLook(t);return u}})();

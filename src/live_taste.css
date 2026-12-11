@@ -1,0 +1,29 @@
+/* 12/10 이슈 #32 3단계: AI 취향 가져오기(나 탭 #meTaste와 시트). 라임 --cta는 누르는 것(주 버튼, 켠 칩)만, AI 표시는 --ai 배지만 */
+.ts-me{margin:12px 0}
+.ts-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card,var(--panel))}
+.ts-card header{display:flex;flex-direction:column;gap:2px}.ts-card header b{font-size:16px}.ts-card header small{color:var(--mute);font-size:13px;line-height:1.5}
+.ts-go{align-self:flex-start}
+.ts-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ts-fine{margin:0;font-size:12px;line-height:1.5;color:var(--mute)}
+.ts-pend{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--ai);border-radius:14px}
+.ts-pend p{flex:1;margin:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.ts-pend small{color:var(--mute);font-size:12px}
+.ts-tags{display:flex;flex-wrap:wrap;gap:6px}
+.ts-tag{padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--ink);font-size:12px}
+.ts-s{display:flex;flex-direction:column;gap:10px}
+.ts-h{margin:6px 0 0;display:flex;align-items:center;gap:8px;font-size:15px}
+.ts-h b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:12px}
+.ts-lang{display:flex;gap:6px}
+.ts-lang button{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.ts-lang button.on{background:var(--cta);border-color:var(--cta);color:#0A0A0A;font-weight:700}
+.ts-pre{margin:0;max-height:180px;overflow:auto;padding:10px 12px;border-radius:12px;background:var(--panel);color:var(--ink);font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#tsIn{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;resize:vertical}
+.ts-q{margin:0;padding:10px 12px;border-left:3px solid var(--ai);background:var(--panel);border-radius:0 12px 12px 0;font-size:14px;line-height:1.5}
+.ts-q small{display:block;margin-top:2px;color:var(--mute);font-size:11px}
+.ts-g{display:flex;flex-direction:column;gap:6px}.ts-g>small{color:var(--mute);font-size:12px}
+.ts-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ts-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:line-through;cursor:pointer}
+.ts-chip i{font-style:normal;font-size:11px;opacity:.8}
+.ts-chip.on{border-color:var(--cta);color:var(--ink);text-decoration:none}
+.ts-chip.miss{border-style:dashed;cursor:default;text-decoration:none;opacity:.7}
+.ts-add{display:flex;gap:8px}
+#tsAdd{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}

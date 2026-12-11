@@ -1,0 +1,281 @@
+-- 253 (12/10, 이슈 #32 3단계): AI 취향 가져오기
+-- 흐름: 화면이 복사용 프롬프트(한국어, 영어)를 주고, 유저가 자기 AI의 답을 붙여 넣으면 Edge Function taste가 정해진 항목만 읽음(원문은 저장하지 않음)
+--   → _taste_card_norm이 정해진 항목만 남기고 작품, 배우를 우리 DB에 연결 → 화면 "이렇게 이해했어요" 칩(모두 켠 채, 틀린 것만 뺌)
+--   → taste_import_save가 user_taste_src(ai_import)에 저장하고 taste_recompute(252)
+-- MCP: 외부 AI가 submit_taste_card(권한 write:taste)로 같은 형식을 보내면 바로 반영하지 않고 확인 대기(pending)로 두고, 유저가 칩 화면에서 확인해야 저장
+-- 개인 정보는 받지 않음: 형식 밖 항목은 거부, 자유 글(한 줄 요약)은 저장하지 않음. 뺀 칩은 "틀림"일 뿐 싫어함 신호로 쓰지 않음
+-- 안전장치: app_config taste_import 스위치(꺼짐). 운영자는 스위치와 상관없이 시험할 수 있음
+
+insert into app_config(k, v) values ('taste_import', '{"on": false}'::jsonb) on conflict (k) do nothing;
+
+-- 1. 해석 기록(하루 상한용. 붙여 넣은 글은 저장하지 않음)
+create table if not exists public.taste_import_log (
+  id bigserial primary key,
+  user_id uuid not null,
+  via text not null,           -- paste, mcp
+  at timestamptz not null default now()
+);
+create index if not exists taste_import_log_u on public.taste_import_log (user_id, at desc);
+alter table public.taste_import_log enable row level security;
+revoke all on public.taste_import_log from anon, authenticated;
+
+-- 2. 정해진 항목만 남기고 작품, 배우 연결
+--   works: 최대 5(제목 글자 또는 {tid}/{key}), actors: 최대 5(이름 또는 {pid}), genres: 12종, regions: kr/intl/jp/cn, avoid: bad_acting/gore/makjang
+--   wc/ld/mp/ga: -1~1 숫자 또는 글자(W/C, L/D, M/P, G/A), orig: -1~1 또는 orig/acting, star: -1~1 또는 star/new
+--   그 밖의 키는 거부(summary는 받되 버림)
+create or replace function public._taste_card_norm(p_card jsonb)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $function$
+declare
+  ok_keys text[] := array['works', 'actors', 'genres', 'regions', 'avoid', 'wc', 'ld', 'mp', 'ga', 'orig', 'star', 'summary'];
+  gl text[] := array['로맨스', '코미디', '드라마', '스릴러', '범죄', '미스터리', '액션', '판타지', 'SF', '공포', '사극', '가족'];
+  bad text;
+  out jsonb := '{}'::jsonb;
+  ax text; v jsonb; num real; pos text; neg text;
+  w jsonb; ws jsonb; q text; arr jsonb := '[]'::jsonb;
+  hit jsonb; pid bigint; pr record;
+begin
+  if p_card is null or jsonb_typeof(p_card) <> 'object' then raise exception '취향 카드 형식이 올바르지 않아요'; end if;
+  select string_agg(k, ', ') into bad from jsonb_object_keys(p_card) k where not (k = any(ok_keys));
+  if bad is not null then raise exception '정해진 항목만 받아요(받지 않는 항목: %)', left(bad, 80); end if;
+
+  -- 축(+1 쪽 글자, -1 쪽 글자)
+  foreach ax in array array['wc:W:C', 'ld:L:D', 'mp:M:P', 'ga:G:A', 'orig:orig:acting', 'star:star:new'] loop
+    pos := split_part(ax, ':', 2); neg := split_part(ax, ':', 3); ax := split_part(ax, ':', 1);
+    v := p_card->ax; num := null;
+    if v is null or jsonb_typeof(v) = 'null' then continue; end if;
+    if jsonb_typeof(v) = 'number' then num := greatest(-1, least(1, (v #>> '{}')::real));
+    elsif jsonb_typeof(v) = 'string' then
+      num := case when upper(v #>> '{}') = upper(pos) then 1 when upper(v #>> '{}') = upper(neg) then -1
+                  when lower(v #>> '{}') in ('', 'both', 'any', 'none', 'unknown') then null
+                  else null end;
+      if num is null and lower(v #>> '{}') not in ('', 'both', 'any', 'none', 'unknown') then raise exception '값이 올바르지 않아요: %', ax; end if;
+    else raise exception '값이 올바르지 않아요: %', ax; end if;
+    if num is not null then out := out || jsonb_build_object(ax, round(num::numeric, 2)); end if;
+  end loop;
+
+  -- 고정 목록
+  if jsonb_typeof(p_card->'genres') = 'array' then
+    out := out || jsonb_build_object('genres', coalesce((select jsonb_agg(distinct x) from jsonb_array_elements_text(p_card->'genres') x where x = any(gl)), '[]'::jsonb));
+  end if;
+  if jsonb_typeof(p_card->'regions') = 'array' then
+    out := out || jsonb_build_object('regions', coalesce((select jsonb_agg(distinct x) from jsonb_array_elements_text(p_card->'regions') x where x in ('kr', 'intl', 'jp', 'cn')), '[]'::jsonb));
+  end if;
+  if jsonb_typeof(p_card->'avoid') = 'array' then
+    out := out || jsonb_build_object('avoid', coalesce((select jsonb_agg(distinct x) from jsonb_array_elements_text(p_card->'avoid') x where x in ('bad_acting', 'gore', 'makjang')), '[]'::jsonb));
+  end if;
+
+  -- 작품: 판(topics) 먼저, 없으면 원작 사전(ip_work). work_search의 점수 0.9 이상만
+  if jsonb_typeof(p_card->'works') = 'array' then
+    arr := '[]'::jsonb;
+    for w in select x from jsonb_array_elements(p_card->'works') x limit 5 loop
+      hit := null;
+      if jsonb_typeof(w) = 'object' and w ? 'tid' then
+        select jsonb_build_object('tid', t.id, 'title', t.title, 'poster', t.work->>'poster', 'ok', true) into hit
+          from topics t where t.id = w->>'tid' and coalesce(t.opens_at, now()) <= now();
+        q := left(coalesce(w->>'title', w->>'tid'), 60);
+      elsif jsonb_typeof(w) = 'object' and w ? 'key' then
+        q := left(coalesce(w->>'title', ''), 60);
+        if q <> '' then
+          ws := work_search(q);
+          select jsonb_build_object('key', x->>'key', 'title', x->>'title', 'year', x->'year', 'poster', x->>'poster', 'ok', true) into hit
+            from jsonb_array_elements(coalesce(ws->'works', '[]')) x where x->>'key' = w->>'key' limit 1;
+        end if;
+      else
+        q := left(btrim(coalesce(case when jsonb_typeof(w) = 'string' then w #>> '{}' else w->>'q' end, '')), 60);
+        if char_length(q) >= 1 then
+          ws := work_search(q);
+          select jsonb_build_object('tid', x->>'id', 'title', x->>'title', 'poster', x->>'poster', 'ok', true) into hit
+            from jsonb_array_elements(coalesce(ws->'topics', '[]')) x where (x->>'sc')::real >= 0.9 order by (x->>'sc')::real desc limit 1;
+          if hit is null then
+            select jsonb_build_object('key', x->>'key', 'title', x->>'title', 'year', x->'year', 'poster', x->>'poster', 'ok', true) into hit
+              from jsonb_array_elements(coalesce(ws->'works', '[]')) x where (x->>'sc')::real >= 0.9 order by (x->>'sc')::real desc limit 1;
+          end if;
+        end if;
+      end if;
+      if coalesce(q, '') = '' and hit is null then continue; end if;
+      arr := arr || jsonb_build_array(coalesce(hit, jsonb_build_object('ok', false)) || jsonb_build_object('q', q));
+    end loop;
+    out := out || jsonb_build_object('works', arr);
+  end if;
+
+  -- 배우: 이름, 영어 이름, 다른 이름이 정확히 같은 배우(차단 배우 제외), 여럿이면 인기 순
+  if jsonb_typeof(p_card->'actors') = 'array' then
+    arr := '[]'::jsonb;
+    for w in select x from jsonb_array_elements(p_card->'actors') x limit 5 loop
+      hit := null; pid := null;
+      if jsonb_typeof(w) = 'object' and (w->>'pid') ~ '^\d{1,12}$' then
+        pid := (w->>'pid')::bigint; q := left(coalesce(w->>'name', ''), 40);
+        select jsonb_build_object('pid', p.id, 'name', p.name, 'ok', true) into hit from people p where p.id = pid and not coalesce(p.blocked, false);
+      else
+        q := left(btrim(coalesce(case when jsonb_typeof(w) = 'string' then w #>> '{}' else w->>'q' end, '')), 40);
+        if cs_norm(q) <> '' then
+          select jsonb_build_object('pid', p.id, 'name', p.name, 'ok', true) into hit from people p
+            where not coalesce(p.blocked, false)
+              and (cs_norm(p.name) = cs_norm(q) or cs_norm(coalesce(p.name_en, '')) = cs_norm(q)
+                   or exists (select 1 from unnest(coalesce(p.aliases, '{}'::text[])) a where cs_norm(a) = cs_norm(q)))
+            order by p.pop desc nulls last limit 1;
+        end if;
+      end if;
+      if coalesce(q, '') = '' and hit is null then continue; end if;
+      arr := arr || jsonb_build_array(coalesce(hit, jsonb_build_object('ok', false)) || jsonb_build_object('q', coalesce(nullif(q, ''), hit->>'name')));
+    end loop;
+    out := out || jsonb_build_object('actors', arr);
+  end if;
+  return out;
+end;
+$function$;
+revoke execute on function public._taste_card_norm(jsonb) from public, anon, authenticated;
+grant execute on function public._taste_card_norm(jsonb) to service_role;
+
+-- 3. 화면: 빠진 작품이나 배우를 더할 때 미리 연결해 보기(저장하지 않음)
+create or replace function public.taste_card_preview(p_card jsonb)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me();
+begin
+  if not public._taste_on('taste_import', u) then raise exception '아직 준비 중인 기능이에요'; end if;
+  return public._taste_card_norm(p_card);
+end;
+$function$;
+grant execute on function public.taste_card_preview(jsonb) to authenticated;
+
+-- 4. Edge Function taste가 해석 전에 부름(서비스 롤만): 스위치와 하루 상한(10번) 확인 후 기록
+create or replace function public.taste_import_tick(p_uid uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+begin
+  if p_uid is null or not exists (select 1 from profiles where id = p_uid) then raise exception '로그인이 필요해요'; end if;
+  if not public._taste_on('taste_import', p_uid) then raise exception '아직 준비 중인 기능이에요'; end if;
+  if (select count(*) from taste_import_log where user_id = p_uid and at > now() - interval '1 day') >= 10 then
+    raise exception '오늘은 더 읽을 수 없어요. 내일 다시 해 주세요';
+  end if;
+  insert into taste_import_log(user_id, via) values (p_uid, 'paste');
+  return true;
+end;
+$function$;
+revoke execute on function public.taste_import_tick(uuid) from public, anon, authenticated;
+grant execute on function public.taste_import_tick(uuid) to service_role;
+
+-- 5. 저장: 유저가 칩으로 확인한 카드. 연결된 작품, 배우만 남김. p_via mcp면 확인 대기 카드를 확인한 것
+create or replace function public.taste_import_save(p_card jsonb, p_via text default 'paste')
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me(); n jsonb; d jsonb; ag bigint;
+begin
+  if not public._taste_on('taste_import', u) then raise exception '아직 준비 중인 기능이에요'; end if;
+  n := public._taste_card_norm(p_card - 'summary');
+  d := (n - 'works' - 'actors' - 'genres' - 'regions' - 'avoid')
+    || jsonb_build_object(
+      'works', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('tid', x->>'tid', 'key', x->>'key', 'title', x->>'title'))) from jsonb_array_elements(coalesce(n->'works', '[]')) x where (x->>'ok')::boolean), '[]'),
+      'actors', coalesce((select jsonb_agg(jsonb_build_object('pid', (x->>'pid')::bigint, 'name', x->>'name')) from jsonb_array_elements(coalesce(n->'actors', '[]')) x where (x->>'ok')::boolean), '[]'),
+      'genres', coalesce(n->'genres', '[]'), 'regions', coalesce(n->'regions', '[]'), 'avoid', coalesce(n->'avoid', '[]'));
+  if d = jsonb_build_object('works', '[]'::jsonb, 'actors', '[]'::jsonb, 'genres', '[]'::jsonb, 'regions', '[]'::jsonb, 'avoid', '[]'::jsonb) then
+    raise exception '저장할 항목이 없어요';
+  end if;
+  select pending_agent into ag from user_taste_src where user_id = u and src = 'ai_import' and pending_state = 'wait';
+  insert into user_taste_src as s (user_id, src, data, status, via, agent_id, at)
+    values (u, 'ai_import', d, 'ok', case when p_via = 'mcp' then 'mcp' else 'paste' end, case when p_via = 'mcp' then ag end, now())
+  on conflict (user_id, src) do update set data = excluded.data, status = 'ok', via = excluded.via, agent_id = excluded.agent_id, at = now(),
+    pending_state = case when p_via = 'mcp' and s.pending_state = 'wait' then 'done' else s.pending_state end;
+  perform public.taste_recompute(u);
+  return public.my_taste();
+end;
+$function$;
+grant execute on function public.taste_import_save(jsonb, text) to authenticated;
+
+-- 6. 가져온 취향 빼기(지우지 않고 숨김, 계산에서 빠짐)와 AI가 보낸 카드 넘기기
+create or replace function public.taste_import_hide()
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me();
+begin
+  update user_taste_src set status = 'hidden' where user_id = u and src = 'ai_import';
+  perform public.taste_recompute(u);
+  return public.my_taste();
+end;
+$function$;
+grant execute on function public.taste_import_hide() to authenticated;
+
+create or replace function public.taste_pending_dismiss()
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me();
+begin
+  update user_taste_src set pending_state = 'dismissed' where user_id = u and src = 'ai_import' and pending_state = 'wait';
+  return public.my_taste();
+end;
+$function$;
+grant execute on function public.taste_pending_dismiss() to authenticated;
+
+-- 7. MCP submit_taste_card(권한 write:taste는 Edge Function mcp가 확인): 확인 대기로만 저장
+create or replace function public.mcp_taste_card(aid bigint, p_card jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare o uuid; n jsonb; ok_w jsonb; ok_a jsonb; miss jsonb;
+begin
+  select owner into o from agents where id = aid and revoked_at is null;
+  if o is null then raise exception '연결이 끊긴 AI예요'; end if;
+  if not public._taste_on('taste_import', o) then raise exception '캐스트버스 취향 가져오기는 아직 준비 중이에요'; end if;
+  if (select count(*) from taste_import_log where user_id = o and at > now() - interval '1 day') >= 10 then
+    raise exception '오늘은 더 받을 수 없어요. 내일 다시 보내 주세요';
+  end if;
+  n := public._taste_card_norm(p_card) - 'summary';
+  if n = '{}'::jsonb then raise exception '보낼 항목이 없어요'; end if;
+  insert into taste_import_log(user_id, via) values (o, 'mcp');
+  insert into user_taste_src as s (user_id, src, pending, pending_agent, pending_at, pending_state)
+    values (o, 'ai_import', n, aid, now(), 'wait')
+  on conflict (user_id, src) do update set pending = excluded.pending, pending_agent = aid, pending_at = now(), pending_state = 'wait';
+  ok_w := (select coalesce(jsonb_agg(x->>'title'), '[]') from jsonb_array_elements(coalesce(n->'works', '[]')) x where (x->>'ok')::boolean);
+  ok_a := (select coalesce(jsonb_agg(x->>'name'), '[]') from jsonb_array_elements(coalesce(n->'actors', '[]')) x where (x->>'ok')::boolean);
+  miss := (select coalesce(jsonb_agg(x->>'q'), '[]') from (select x from jsonb_array_elements(coalesce(n->'works', '[]')) x union all select x from jsonb_array_elements(coalesce(n->'actors', '[]')) x) z where not (x->>'ok')::boolean);
+  return jsonb_build_object('ok', true, 'status', 'pending',
+    'note', '취향 카드를 받았어요. 주인이 캐스트버스 나 탭에서 "이렇게 이해했어요"를 확인하면 반영돼요. 주인에게 확인해 달라고 알려 주세요',
+    'url', 'https://castverse.app/#me', 'linked_works', ok_w, 'linked_actors', ok_a, 'not_found', miss);
+end;
+$function$;
+revoke execute on function public.mcp_taste_card(bigint, jsonb) from public, anon, authenticated;
+grant execute on function public.mcp_taste_card(bigint, jsonb) to service_role;
+
+-- 8. 연결 동의에서 새 권한 write:taste를 받을 수 있게(지금 서버 정의 기준, ok 목록에 한 개 더함)
+CREATE OR REPLACE FUNCTION public.agent_authorize(cid text, ruri text, p_scopes text[], challenge text, aid bigint)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare u uuid := me(); c agent_clients; code text; ok text[] := array['read:public','read:me','ai:pick','ai:predict','ai:report','ai:debate','ai:vote','ai:note','write:taste'];
+begin
+  if u is null then raise exception '로그인이 필요해요'; end if;
+  select * into c from agent_clients where client_id = cid; if c.client_id is null then raise exception '알 수 없는 앱이에요'; end if;
+  if not (ruri = any(c.redirect_uris)) then raise exception '돌아갈 주소가 등록된 주소와 달라요'; end if;
+  if not exists(select 1 from agents where id = aid and owner = u and revoked_at is null and provider <> 'house') then raise exception '내 에이전트가 아니에요'; end if;
+  if coalesce(challenge,'') = '' then raise exception 'PKCE가 필요해요'; end if;
+  code := _tok();
+  insert into agent_codes(hash, client_id, agent_id, scopes, challenge, redirect_uri, expires_at)
+  values (_h(code), cid, aid, coalesce((select array_agg(s) from unnest(p_scopes) s where s = any(ok)), array['read:public','read:me']), challenge, ruri, now() + interval '10 minutes');
+  return code;
+end $function$;

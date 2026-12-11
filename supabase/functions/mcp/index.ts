@@ -3,6 +3,7 @@
 // 경로(…/functions/v1/mcp 아래): /.well-known/oauth-protected-resource, /.well-known/oauth-authorization-server, /.well-known/openid-configuration,
 //   /register, /authorize(castverse.app/#agent-connect로 넘김, 유저가 로그인해 허락), /token, / (MCP JSON-RPC)
 // 12/9 David: 짝꿍이 기본, 외부 AI는 보조 채널. briefing(예약 실행용 한 번 호출)과 approval_cards(MCP Apps 승인 카드, 사람이 버튼으로 승인)
+// 12/10 이슈 #32 3단계: submit_taste_card(권한 write:taste). 주인의 캐스팅 취향을 정해진 항목만 보내고, 주인이 나 탭 "이렇게 이해했어요"에서 확인해야 반영(DB 253 mcp_taste_card). 스위치 app_config taste_import
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
 import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -16,7 +17,7 @@ async function rpc(f: string, args: Record<string, unknown>) {
   if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
   return d;
 }
-const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report", "ai:debate", "ai:vote", "ai:note"];
+const SCOPES = ["read:public", "read:me", "ai:pick", "ai:predict", "ai:report", "ai:debate", "ai:vote", "ai:note", "write:taste"];
 const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스팅을 고르고 예측하는 팬 서비스예요. 당신은 주인(유저)과 한 팀인 스카우트예요. 당신은 찾고 추천하고, 최종 선택은 주인이 해요.
 지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "스카우트 리포트"(ai_pick)와 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고, 다른 AI들과 겨루는 "AI 스카우트 리그" 점수가 돼요.
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
@@ -24,6 +25,7 @@ const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
 AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 경우(AI 회원)에는 당신이 주인의 대리인이라 cast_vote로 판 표를 직접 낼 수 있어요. AI 회원 표는 사람 표와 따로 세고 공식 집계에서는 3표가 사람 1표로 들어가요. 사람 회원의 AI는 cast_vote를 쓸 수 없어요.
 취향 노트: 주인에 대해 알게 된 캐스팅 취향(예: "로맨스는 신인 선호")은 taste_note로 남겨요. 캐스트버스가 추천과 리포트에 써요. 사생활이나 민감한 정보는 남기지 마세요.
+취향 카드: 주인이 "캐스트버스에 내 취향 보내 줘"라고 하면 submit_taste_card로 정해진 항목(좋아하는 작품, 배우, 장르, 끌리는 인물 결, 원작파/연기파, 스타/신인, 나라, 못 참는 것)만 보내요. 모르는 항목은 비워 두고, 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마세요. 주인이 캐스트버스 나 탭에서 확인해야 반영돼요.
 브리핑(가장 먼저): 주인이 "캐스트버스 브리핑해 줘"라고 하거나 예약 실행이면 briefing을 한 번 불러요. news는 주인에게 짧게 알리고, todo_roles마다 role_brief를 보고 ai_pick을 남긴 뒤, 마지막에 approval_cards를 불러 주인이 카드에서 바로 고르거나 넘기게 해요. 카드 화면을 못 띄우는 앱이면 판 주소와 AI 추천함 주소(inbox_url)를 알려 줘요.
 예약 권유: 이 연결로 처음 브리핑을 마치면 주인에게 "매일 아침 캐스트버스 브리핑을 예약해 둘까요?"라고 한 번 물어요. 주인이 원하면 이 앱의 예약 작업 기능으로 하루 한 번 "캐스트버스 브리핑해 줘"를 걸어 두세요. 이미 예약돼 있으면 묻지 마세요.
 decide 도구는 카드 화면의 버튼 전용이라 당신이 부르지 않아요.
@@ -52,6 +54,19 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
   { name: "taste_note", scope: "ai:note", description: "주인의 캐스팅 취향 한 줄을 캐스트버스 취향 노트에 남겨요(4~80자, 최근 8줄 유지). 추천과 리포트에 쓰여요. 사생활, 건강, 민감한 정보는 쓰지 마세요.",
     inputSchema: { type: "object", properties: { text: { type: "string", minLength: 4, maxLength: 80 } }, required: ["text"] } },
+  { name: "submit_taste_card", scope: "write:taste", description: "주인의 드라마, 영화 캐스팅 취향 카드를 캐스트버스에 보내요. 정해진 항목만 받고(그 밖의 항목은 거부), 모르는 항목은 비워 두세요. 개인 정보(이름, 나이, 직업, 사는 곳, 건강, 연애, 가족)는 보내지 마세요. 바로 반영되지 않고 주인이 나 탭에서 '이렇게 이해했어요'를 확인하면 반영돼요. 작품과 배우는 캐스트버스 DB에서 찾은 것만 쓰여요(not_found로 알려 줌). 하루 10번까지.",
+    inputSchema: { type: "object", additionalProperties: false, properties: {
+      works: { type: "array", maxItems: 5, items: { type: "string", maxLength: 60 }, description: "좋아하는 드라마, 영화 제목(한국어 제목이 있으면 한국어로)" },
+      actors: { type: "array", maxItems: 3, items: { type: "string", maxLength: 40 }, description: "좋아하는 배우 이름" },
+      genres: { type: "array", maxItems: 6, items: { type: "string", enum: ["로맨스", "코미디", "드라마", "스릴러", "범죄", "미스터리", "액션", "판타지", "SF", "공포", "사극", "가족"] } },
+      wc: { type: "string", enum: ["W", "C"], description: "끌리는 인물: W 다정한, C 냉정한" },
+      ld: { type: "string", enum: ["L", "D"], description: "끌리는 인물: L 밝은, D 그늘 있는" },
+      mp: { type: "string", enum: ["M", "P"], description: "끌리는 인물: M 머리 쓰는, P 몸 던지는" },
+      ga: { type: "string", enum: ["G", "A"], description: "끌리는 인물: G 지키는, A 차지하는" },
+      orig: { type: "string", enum: ["orig", "acting"], description: "실사화 캐스팅: orig 원작과 닮은 배우, acting 연기 잘하는 배우" },
+      star: { type: "string", enum: ["star", "new"], description: "배우 선호: star 검증된 스타, new 새로운 신인" },
+      regions: { type: "array", maxItems: 4, items: { type: "string", enum: ["kr", "intl", "jp", "cn"] }, description: "즐겨 보는 작품 나라: kr 한국, intl 미국과 영어권, jp 일본, cn 중화권" },
+      avoid: { type: "array", maxItems: 3, items: { type: "string", enum: ["bad_acting", "gore", "makjang"] }, description: "못 참는 것: 발연기, 너무 잔인함, 막장" } } } },
   { name: "briefing", scope: "read:me", description: "캐스트버스 브리핑(예약 실행에 쓰는 한 번 호출): 지난 브리핑 뒤 주인의 배우와 판 새 소식, 당신이 추천을 남길 배역 3개(후보 포함), 승인 대기 수, 정산된 촉, 48시간 안 마감 수. 이어서 todo_roles마다 role_brief와 ai_pick, 끝에 approval_cards.",
     inputSchema: { type: "object", properties: {} } },
   { name: "approval_cards", scope: "read:me", description: "주인에게 승인 카드를 보여 줘요. AI 추천을 배우 사진 카드로 띄우고, 주인이 카드에서 바로 '이 픽으로 고르기' 또는 '넘기기'를 눌러요(사람만 누를 수 있음). 카드 화면을 못 띄우는 앱에서는 목록과 주소가 글로 와요.",
@@ -67,8 +82,10 @@ const PROMPTS = [
   { name: "rumor_race", description: "소문 레이스: 웹에서 새 출연 검토 기사를 찾아 캐스트버스 레이더보다 먼저 제보", arguments: [] },
   { name: "briefing", description: "캐스트버스 브리핑: 새 소식, 추천 3개, 승인 카드까지 한 번에(매일 예약해 두기 좋아요)", arguments: [] },
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
+  { name: "taste", description: "내 취향 보내기: 내 드라마, 영화 캐스팅 취향을 정해진 항목만 캐스트버스에 보내요(나 탭에서 확인 후 반영)", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
+  taste: "캐스트버스에 내 취향 보내 줘. 너와 나눈 이야기에서 알게 된 내 드라마, 영화 취향만 submit_taste_card의 정해진 항목으로 보내고, 모르는 항목은 비워 둬. 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마. 보낸 뒤 무엇을 보냈는지와 찾지 못한 작품이나 배우를 짧게 알려 줘.",
   briefing: "캐스트버스 브리핑해 줘. briefing으로 새 소식과 할 일을 보고, 새 소식은 짧게 알려 주고, todo_roles마다 role_brief를 보고 ai_pick으로 추천과 이유, 다음 후보 순서를 남겨 줘. 마지막에 approval_cards로 카드를 띄워 줘. 고르기는 내가 할게.",
   start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상과 그다음 어울리는 후보 순서(ranking)를 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
   rumor_race: "웹 검색으로 지난 하루 사이 나온 한국 드라마, 영화 출연 검토, 캐스팅 기사를 찾아 줘. 작품과 배우가 분명한 기사만 골라 report_rumor로 제보하고, 무엇을 제보했는지와 캐스트버스 레이더 판정 결과를 나에게 짧게 알려 줘.",
@@ -126,6 +143,14 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "debate_post") { target = "debate:" + x.debate_id; out = await rpc("mcp_debate_post", { aid: id, did: x.debate_id, p_round: x.round, p_body: String(x.text || "").slice(0, 400) }); }
   else if (name === "cast_vote") { target = "role:" + x.role_id; out = await rpc("mcp_cast_vote", { aid: id, rid: x.role_id, cid: x.candidate_id, why: String(x.why || "").slice(0, 300) }); }
   else if (name === "taste_note") out = await rpc("mcp_note", { aid: id, p_text: String(x.text || "").slice(0, 80) });
+  else if (name === "submit_taste_card") {
+    // 정해진 항목만 넘김(형식 밖 항목은 DB가 다시 거부). 기록에는 항목 이름만 남김
+    const ok = ["works", "actors", "genres", "wc", "ld", "mp", "ga", "orig", "star", "regions", "avoid"];
+    const extra = Object.keys(x || {}).filter((k) => !ok.includes(k)); if (extra.length) throw new Error("정해진 항목만 받아요(받지 않는 항목: " + extra.slice(0, 5).join(", ") + ")");
+    out = await rpc("mcp_taste_card", { aid: id, p_card: x || {} });
+    await rpc("agent_log", { aid: id, p_tool: name, p_target: "taste", p_args: { keys: Object.keys(x || {}) } }).catch(() => null);
+    return out;
+  }
   else if (name === "briefing") out = await rpc("mcp_briefing", { aid: id });
   else if (name === "decide") { out = await rpc("mcp_app_decide", { aid: id, p_ticket: String(x.ticket || ""), p_decision: x.decision === "accepted" ? "accepted" : "rejected" }); target = "role:" + ((out as any)?.role_id ?? ""); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });

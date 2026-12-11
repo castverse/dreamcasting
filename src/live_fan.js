@@ -106,7 +106,14 @@ function credRoll(name,awards,works,prof){
    <span class="cr-act">${heartBtn(m,w.id,w.title,w.year,w.poster,'person:'+pid)}<button class="fc-best${PAGE&&PAGE.fan&&+PAGE.fan.my_best===+w.id?' on':''}" data-act="best" data-i="${i}" aria-label="${esc(w.title)} 대표작으로 뽑기" title="대표작으로 뽑기">${IC.crown}</button></span>
   </div></div>`};
  const list=ws.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999));
+ /* 12/10 David: TMDB에 아직 없는 공식 출연 확정 작품(확정 보도, 오보로 거른 것 제외). TMDB에 같은 제목이 올라오면 서버가 빼서 TMDB 줄로 넘어감 */
+ /* 12/10 밤 리뷰(PR #52): 확정 보도는 관리자 확인 전이라 기사 출처가 있는 줄만, "출연 보도"로 표시(오보 방지) */
+ const upN=t=>String(t||'').replace(/[^가-힣A-Za-z0-9]/g,'').toLowerCase();
+ /* 기사 제목에 배우 이름과 작품 제목이 모두 있고 1년 안의 보도만(묶음 기사의 잘못된 연결, 이미 공개된 작품 거르기) */
+ const up=((window.PUP&&PUP.pid===pid&&PUP.list)||[]).filter(u=>u&&u.url&&Date.now()-(Date.parse(u.at||'')||0)<365*864e5&&upN(u.nt).includes(upN(u.title))&&upN(u.nt).includes(upN(name)));
+ const upRow=u=>`<div class="cr-it aw cr-up"><em>출연 보도</em><b>${esc(u.title)}</b>${u.ch?`<span>${esc(u.ch)} 역</span>`:''}<small>공개 전, <a href="${esc(goURL('','news','film_up',u.url))}" target="_blank" rel="noopener">${esc(u.src||'보도')}</a></small></div>`;
  const body=`<div class="cr-name"><small>starring</small><b>${disp}</b></div>
+  ${up.length?`<div class="cr-sec"><b>출연 보도</b><small> 기사 기준, 공식 발표 전일 수 있어요</small></div>${up.slice(0,6).map(upRow).join('')}`:''}
   ${list.length?`<div class="cr-sec"><b>필모그래피</b></div>${list.map(row).join('')}`:`<div class="cr-sec"><b>필모그래피</b></div><div class="cr-it aw cr-pre"><b>연기 데뷔 전</b><span>아직 드라마, 영화 연기 출연작이 없어요. 첫 배역을 상상해 보세요</span></div>`}
   ${ew.length?`<div class="cr-sec"><b>기타 출연</b><small> 공연, 다큐, 본인 출연</small></div>${ew.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999)).slice(0,12).map(w=>`<div class="cr-it aw cr-nf"><em>${esc(w.year||'')}</em><button class="cr-ln b1" data-act="wk-open" data-m="${w.type==='영화'?'movie':'tv'}" data-id="${w.id}">${esc(w.title)}</button><small>${w.nf==='music'?'공연 실황':w.nf==='doc'?'다큐':'본인 출연'}</small></div>`).join('')}`:''}
   ${etc.length?`<div class="cr-sec">${lau}<b>그 밖의 수상</b></div>${etc.map(a=>`<div class="cr-it aw"><em>${esc(a.y||'')}</em><b>${esc(a.n)}</b>${a.wk?`<span>《${esc(a.wk)}》</span>`:''}</div>`).join('')}`:''}

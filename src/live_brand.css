@@ -610,6 +610,10 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .nw-b{display:inline-block;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.07);color:inherit;text-decoration:none;font-weight:800;font-size:14px}
 .nw-b1{background:var(--cta);color:#111}
 .nw-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.nw-bg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.nw-vs{display:flex;flex-wrap:wrap;gap:6px}
+.nw-vs a{padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.14);color:#111;font-weight:700;font-size:12px;text-decoration:none}
+.nw-rep{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:11px;text-decoration:underline;cursor:pointer}
 .nw-orig{display:block;margin-top:20px;text-align:center;font-size:12px;color:var(--mute);text-decoration:underline}
 
 /* 12/6 VS 한판: 두 후보 얼굴을 같은 크기, 같은 눈높이로 반반(live_photo.js --nocover). 비는 가장자리는 흐린 배경 칸이 채움 */

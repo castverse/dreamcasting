@@ -64,7 +64,12 @@ async function renderActor(){const pid=PAGE.pid;
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
  try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}
  try{await loadOrig([name])}catch(e){}
- let prof=pg.person.profile;if(!prof||prof.v!==6){try{prof=(await meta({person:pid})).profile||prof}catch(e){prof=null}}
+ /* 12/10 David: 필모는 항상 최신으로. 버전이 다르거나 저장한 지 7일이 지났으면 meta로 다시 받음(서버도 7일 지난 것만 새로 받음). 공식 출연 확정 보도는 person_upcoming으로 필모 맨 위에 */
+ let prof=pg.person.profile;const pAt=Date.parse(pg.person.profile_at||'')||0;
+ const upP=rpc('person_upcoming',{pid}).catch(()=>[]);
+ if(!prof||prof.v!==6||Date.now()-pAt>7*864e5){try{prof=(await meta({person:pid})).profile||prof}catch(e){prof=prof&&prof.v===6?prof:null}}
+ const upL=(await upP)||[];
+ if(PAGE&&PAGE.pid===pid)window.PUP={pid,list:upL};
  if(!PAGE||PAGE.pid!==pid)return;
  const p=pg.person,fan=(mine.data||[]).length>0,name=p.name;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}

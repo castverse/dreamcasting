@@ -5,6 +5,7 @@
 // 사건 사고는 "보도에 따르면"으로 보도 내용만 옮기고 추측하지 않음. 열애, 결혼 등 사생활 소식은 모으지 않음
 // POST {} 실행(예약 작업 dc-newsfeed, 하루 3번). POST { dry: true } 저장 없이 결과만. POST { n: 12, yt: 2 } 조절
 // 12/6 비용 계측(187): 이 함수가 부르는 바깥 API(AI, 유튜브, X, fal)를 api_usage에 하루 단위로 기록. 관리자 화면 "비용" 탭에서 봄
+// 12/10 이슈 #12: 요약에 인용 화자 구분과 '확인된 출연자만' 규칙. 이슈 #35: 판 연결 검증(link_check), POST { relink: 30 } 또는 { ids: [..], dry: true }
 // 12/8 캐스팅 단계(207): cast, decline, replace 기사에서 AI가 작품, 배역, 배우, 단계(검토, 확정, 고사)를 뽑아 cast_signal_add로. POST { casting: 30 } 은 지난 30일 기사 다시 읽기
 const __FN = "newsfeed", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true }
@@ -107,6 +108,62 @@ async function ai(prompt: string): Promise<string> {
   }
   return "";
 }
+// 12/10 이슈 #35: 기사와 판 연결 검증. 제목에 작품명이 있다고 바로 잇지 않음
+// (a) 작품명이 따옴표나 《》로 표기되거나 독립 낱말로 나옴 (b) 그 작품의 출연진, 만든 사람, 배역명, 후보가 함께 나옴
+// (c) 매체가 맞음(게임 기사, 예능 출연자 별명은 드라마, 영화 판에 잇지 않음) (d) AI 판정 yes
+// 보통 작품: c가 통과하고 a, b, d 중 2개 이상. 흔한 낱말 작품명(ambiguous_title, 3글자 이하): c와 d가 통과하고 b 또는 따옴표 표기
+// AI 판정이 없으면(키 없음, 실패) 흔한 낱말 작품은 잇지 않고, 보통 작품은 a와 b가 모두 있어야 이음
+const GAME = /게임플레이|게임 플레이|신작 게임|게임 신작|게임사|모바일 게임|PC 게임|콘솔 게임|스팀|Steam|플레이스테이션|닌텐도|엑스박스|Xbox|펄어비스|넥슨|넷마블|엔씨소프트|크래프톤|스마일게이트|카카오게임즈|위메이드|컴투스|지스타|게임쇼|사전 등록|사전예약|베타 테스트|CBT|OBT/;
+const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const QO = "[《〈「『'‘\"“]", QC = "[》〉」』'’\"”]";
+const quoted = (t: string, w: string) => new RegExp(`${QO}\\s*${reEsc(w)}\\s*${QC}`).test(t);
+// 예능 출연자 별명: '낭만 도깨비', '트롯 도깨비'처럼 따옴표 안에서 작품명 앞에 꾸밈말이 붙은 꼴
+const nick = (t: string, w: string) => new RegExp(`${QO}[^'’"”》]{1,10}\\s${reEsc(w)}${QC}`).test(t) || new RegExp(`${reEsc(w)}['’"”]?\\s?(의\\s)?(정체|가면)`).test(t);
+type Ctx = { title: string; cat: string; kind: string; year: string; amb: boolean; people: string[]; chars: string[] };
+type Judge = { keep?: boolean; medium?: string; works?: string[]; links?: Record<string, string>; why?: string };
+async function linkCtx(tids: string[]): Promise<Record<string, Ctx>> {
+  if (!tids.length) return {};
+  try { const r = await rest("rpc/news_link_ctx", { method: "POST", body: JSON.stringify({ p_tids: [...new Set(tids)] }) }); return r.ok ? await r.json() : {}; } catch (_) { return {}; }
+}
+// AI 판정: 기사마다 실을지(keep), 매체, 기사가 실제로 다루는 작품 제목(works), 후보 판마다 yes/no/unsure
+async function judge(list: { title: string; text: string; cands: { k: string; c: Ctx }[] }[]): Promise<Record<number, Judge>> {
+  const out: Record<number, Judge> = {};
+  if (!(GEM || ANT) || !list.length) return out;
+  const starts: number[] = []; for (let i = 0; i < list.length; i += 15) starts.push(i);
+  // 15건씩 묶어 동시에 판정(다시 검증할 때 200건도 시간 안에)
+  await Promise.all(starts.map(async (i) => {
+    const part = list.slice(i, i + 15);
+    const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 소개글이야. 캐스팅 앱 "지금 소식"에 실을지와, 함께 적은 후보 작품을 다루는 기사인지 판단해.
+- keep: 배우 소식, 드라마, 영화, 웹툰, 소설 원작 작품의 캐스팅, 제작, 촬영, 공개, 수상, 배우가 나온 예능이나 인터뷰면 true. 게임 기사, 연예와 무관한 기사(경제, 기술, 정치, 군사, 작품명을 비유로 쓴 칼럼), 패션 화보나 행사 의상 사진 기사, 노래 경연 출연자 별명 기사면 false.
+- medium: 기사가 다루는 대상의 매체 하나(drama, film, webtoon, novel, game, variety, music, other).
+- works: 기사가 실제로 다루는 드라마, 영화, 시리즈, 웹툰 제목(기사 표기 그대로). 별명, 게임, 비유로 쓴 제목은 넣지 마.
+- links: 후보 작품 키마다 "yes"(그 작품 자체나 그 작품의 리메이크, 출연진 이야기), "no"(같은 낱말이지만 다른 대상: 게임, 별명, 일반 명사, 비유), "unsure".
+JSON 배열로만 답해: [{"i":번호,"keep":true,"medium":"drama","works":["제목"],"links":{"키":"yes"}}]
+${part.map((x, k) => `${i + k}. ${x.title}${x.text ? " / " + x.text.slice(0, 220) : ""}${x.cands.length ? "\n   후보: " + x.cands.map((c) => `[${c.k}] 《${c.c.title}》(${c.c.kind || "작품"}${c.c.year ? ", " + c.c.year : ""}${c.c.people.length ? ", " + c.c.people.slice(0, 6).join(", ") : ""})`).join(" ") : ""}`).join("\n")}`;
+    try { const a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); for (const o of a) if (Number.isFinite(+o.i)) out[+o.i] = { keep: o.keep !== false, medium: String(o.medium || ""), works: Array.isArray(o.works) ? o.works.map(String).slice(0, 4) : [], links: o.links || {} }; } catch (_) { /* 판정 없이 */ }
+  }));
+  return out;
+}
+function decide(title: string, text: string, tids: string[], ctx: Record<string, Ctx>, jd: Judge | undefined) {
+  const all = title + " " + text, ok: string[] = [], why: Record<string, string> = {};
+  for (const id of tids) {
+    const c = ctx[id]; if (!c) continue;
+    const w = c.title, aq = quoted(all, w), a = aq || hasWord(title, w);
+    const b = [...c.people, ...c.chars].some((p) => p.length >= 2 && all.includes(p));
+    const isGame = /게임/.test(c.kind);
+    const cBad = (!isGame && (GAME.test(all) || jd?.medium === "game")) || nick(title, w);
+    const v = jd?.links?.[id]; const d = v === "yes";
+    let pass = false;
+    if (cBad) pass = false;
+    else if (c.amb) pass = d && (b || aq);
+    else if (jd) pass = [a, b, d].filter(Boolean).length >= 2 && v !== "no";
+    else pass = a && b;
+    why[id] = `${pass ? "ok" : "no"} a${+a}${aq ? "q" : ""} b${+b} c${cBad ? 0 : 1} d${v || "-"}${c.amb ? " amb" : ""}`;
+    if (pass) ok.push(id);
+  }
+  return { tids: ok.slice(0, 4), check: { v: 1, at: new Date().toISOString(), keep: jd ? jd.keep !== false : null, medium: jd?.medium || null, works: jd?.works || [], why } };
+}
+
 const KINDS = "cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
 
 // 12/6: 수상 기사에서 "배우 본인이 실제로 받은 상"만 뽑아 award_news에 넣음. honors가 Wikidata 기록과 합쳐 배우 페이지 수상 칸에 보여 줌
@@ -160,7 +217,31 @@ ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[] };
+  // 12/10 이슈 #35: 이미 모은 기사의 판 연결 다시 검증. { relink: 30 } 최근 30일 보이는 기사, { ids: [..] } 지정 기사(숨긴 것 포함, 회귀 테스트), dry면 저장 없이 결과만
+  // 지금 소식에 싣지 않을 기사(keep false)는 숨김(hidden, 지우지 않음). 숨긴 기사를 다시 보이게 하지는 않음
+  if (b.relink || b.ids?.length) {
+    try {
+      const q = b.ids?.length ? `id=in.(${b.ids.map(Number).filter(Number.isFinite).join(",")})` : `hidden=not.is.true&pub=gt.${new Date(Date.now() - Math.min(60, +b.relink!) * 864e5).toISOString()}`;
+      const xs = await (await rest(`news_item?select=id,title,summary,tids,link_check,hidden&${q}&order=id&limit=400`)).json() as { id: number; title: string; summary: string | null; tids: string[]; link_check: any; hidden: boolean }[];
+      const tps = await (await rest(`topics?select=id,title&limit=3000`)).json() as { id: string; title: string }[];
+      const cand = xs.map((x) => [...new Set([...(x.tids || []), ...((x.link_check?.reported_tids as string[]) || []), ...tps.filter((t) => t.title.length >= 2 && hasWord(x.title, t.title)).map((t) => t.id)])].slice(0, 6));
+      const ctx = await linkCtx(cand.flat());
+      const jd = await judge(xs.map((x, i) => ({ title: x.title, text: x.summary || "", cands: cand[i].filter((k) => ctx[k]).map((k) => ({ k, c: ctx[k] })) })));
+      const res: unknown[] = []; let changed = 0, hid = 0;
+      for (let i = 0; i < xs.length; i++) {
+        const x = xs[i]; const r = decide(x.title, x.summary || "", cand[i], ctx, jd[i]);
+        if (x.link_check?.reported) r.tids = r.tids.filter((t) => !(x.link_check.reported_tids || []).includes(t)); // 신고로 끊은 연결은 다시 잇지 않음
+        const hide = !x.hidden && r.check.keep === false;
+        const diff = JSON.stringify([...(x.tids || [])].sort()) !== JSON.stringify([...r.tids].sort());
+        res.push({ id: x.id, t: x.title.slice(0, 60), from: x.tids, to: r.tids, keep: r.check.keep, medium: r.check.medium, why: r.check.why, hide });
+        if (b.dry) continue;
+        if (diff) changed++; if (hide) hid++;
+        await rest(`news_item?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ tids: r.tids, link_check: { ...(x.link_check || {}), ...r.check }, ...(hide ? { hidden: true } : {}) }) });
+      }
+      return j({ n: xs.length, changed, hidden: hid, dry: !!b.dry, res });
+    } catch (e) { return j({ error: String(e) }, 502); }
+  }
   // 지난 캐스팅 기사 다시 읽기: { casting: 30 } (최근 30일)
   if (b.casting) {
     try {
@@ -212,14 +293,32 @@ Deno.serve(async (req) => {
       kind: kindOf(it.title + " " + (it.media === "yt" ? "유튜브" : "")),
       tids: topics.filter((t) => t.title.length >= 2 && hasWord(it.title, t.title)).map((t) => t.id).slice(0, 4),
       names: names.filter((p) => hasWord(it.title, p) || (it.media === "yt" && it.title.includes(p))).slice(0, 6),
-    })).filter((x) => x.kind !== "etc" || x.tids.length);
+    })).filter((x) => x.kind !== "etc" || x.tids.length) as { url: string; title: string; source: string; pub: string; media: string; thumb: string | null; desc: string; kind: string; tids: string[]; names: string[]; lc?: unknown }[];
+    // 12/10 이슈 #35: 연결 검증과 기사 적합성. 게임 기사(게임 원작 판이 아닌 경우)와 AI가 싣지 않기로 한 기사는 버림
+    {
+      const ctx = await linkCtx(items.flatMap((x) => x.tids));
+      const jd = await judge(items.map((x) => ({ title: x.title, text: x.desc || "", cands: x.tids.filter((k) => ctx[k]).map((k) => ({ k, c: ctx[k] })) })));
+      const keep: typeof items = [];
+      items.forEach((x, i) => {
+        const gameOk = x.tids.some((t) => /게임/.test(ctx[t]?.kind || ""));
+        if (GAME.test(x.title + " " + x.desc) && !gameOk) return;
+        if (jd[i] && jd[i].keep === false) return;
+        const r = decide(x.title, x.desc || "", x.tids, ctx, jd[i]);
+        x.tids = r.tids; x.lc = r.check;
+        if (x.kind === "etc" && !x.tids.length) return;
+        keep.push(x);
+      });
+      items.length = 0; items.push(...keep);
+    }
     // 요약: 제목과 짧은 소개글에 있는 내용만으로 2~3줄. 종류도 한 번 더 확인
     let sum: Record<number, { s?: string; k?: string }> = {};
     if (items.length && (GEM || ANT)) {
       for (let i = 0; i < items.length; i += 20) {
         const part = items.slice(i, i + 20);
         const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 짧은 소개글이야. 각 항목마다 한국어 요약 2~3문장을 써 줘.
-규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(—)와 가운뎃점(·)을 쓰지 마. 존댓말 "~해요"체로.
+규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마.
+화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
+출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
 그리고 종류를 하나 골라: ${KINDS}
 JSON 배열로만 답해: [{"i":번호,"s":"요약","k":"종류"}]
 ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.source}] ${x.title}${x.desc ? " / " + x.desc.slice(0, 200) : ""}`).join("\n")}`;
@@ -227,7 +326,7 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
       }
     }
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);
-    const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[—·]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names }));
+    const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
     // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
     await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
     let ids: Record<string, number> = {};

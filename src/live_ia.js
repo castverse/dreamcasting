@@ -31,7 +31,7 @@ function iaSeg(){const v=curView(),grp=['deck','vs','pm','league'].includes(v)?'
  if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false}
 /* ---- 이야기 탭: 맨 위 "지금 이야기"(여러 판의 근거 한마디와 토론), 아래로 상상 CF, 작품 제안판, 결산 ---- */
 const IATK={d:null,at:0};
-async function talkMount(){if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
+async function talkMount(){const want=(IATK.n||6)>12?40:20;/* 12/11: 더 보기로 20개를 넘기면 서버 상한 40까지 다시 받음 */if(!IATK.d||Date.now()-IATK.at>60e3||(IATK.lim||20)<want){try{IATK.d=await rpc('talk_feed',{lim:want})||[];IATK.lim=want;IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
  const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
  const L=IATK.d||[],ago=a=>{const m=(Date.now()-new Date(a))/6e4;return m<60?Math.max(1,Math.round(m))+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
  const h=`<section class="tk-feed" id="tkFeed"><header><small>이야기</small><h2>지금 이야기</h2><p>표를 준 이유와 캐스팅 토론이 모이는 곳이에요</p></header>

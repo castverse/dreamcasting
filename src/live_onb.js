@@ -79,15 +79,18 @@ const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'
 /* 체험 투표: 비로그인도 계속 고를 수 있음(12/3 이탈 점검). 표는 기기에 두고, 3표부터 저장 권유는 하되 막지 않음. GUEST_MAX표에서만 로그인 필요 */
 const GUEST_MAX=20;
 async function guestPick(t,r,cid){const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:cid,m:{n:a.length}});
- const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length)}
-function showPeek(r,me,pk,n){const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
+ const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length,t)}
+function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
  const msg=!tot?'아직 아무도 고르지 않은 배역이에요. 내 표가 첫 표!':same?`지금 전체 1위도 <b>${dispHTML(me)}</b>예요. 민심과 같은 눈!`:`지금 전체 1위는 <b>${dispHTML(top.name)}</b> ${pct(top.v)}%. 내 픽이 뒤집을 수 있을까요?`;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.innerHTML=`<div class="peek-in"><small>${esc(r.ch)} 역, 체험 투표 ${n}표째</small>
   <div class="peek-me"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div><small>내 픽</small><b>${dispHTML(me)}</b></div></div>
   <p>${msg}</p>${tot?`<div class="peek-bars">${(pk.top||[]).map(x=>`<div class="${x.name===me?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div><small class="sub">지금까지 ${fmt(tot)}표</small>`:''}
   ${n<3?`<div class="peek-dots">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`:''}
-  ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button><button class="lk" data-act="peek-save">${n}표 저장하고 결과 받기</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}</div>`;
+  ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button><button class="lk" data-act="peek-save">${n}표 저장하고 결과 받기</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}${gs?`<button class="lk" data-act="peek-share">지금까지 내 캐스팅 공유 (${gs.rows.length}배역)</button>`:''}</div>`;
  document.body.appendChild(el)}
+/* 12/11 David: 게스트도 이 판에서 지금까지 고른 배우로 내 캐스팅 카드 공유(득표 없이, 기기에 둔 체험 표 기준) */
+let GSH=null;function gShData(t){try{if(!t||!Array.isArray(t.roles))return null;const rows=pend().filter(p=>p.tid===t.id).map(p=>{const r=t.roles.find(x=>x.id===p.rid),c=r&&(r.cands||[]).find(x=>x.id===p.cid);return r&&c?{ch:chS(r.ch||''),name:shNm(c.name)}:null}).filter(Boolean);GSH=rows.length?{tid:t.id,title:t.title,rows}:null;return GSH}catch(e){return null}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="peek-share"]')||!GSH)return;e.preventDefault();e.stopPropagation();track&&track('hc_share',{t:GSH.tid,m:{guest:1}});shOpen('team',GSH)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="peek-x"],[data-act="peek-save"]');if(!b)return;const el=$('#dkPeek');if(el)el.remove();
  if(b.dataset.act==='peek-save'){openLoginSheet(true);return}nextRole()});
 

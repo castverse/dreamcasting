@@ -6833,15 +6833,18 @@ const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'
 /* 체험 투표: 비로그인도 계속 고를 수 있음(12/3 이탈 점검). 표는 기기에 두고, 3표부터 저장 권유는 하되 막지 않음. GUEST_MAX표에서만 로그인 필요 */
 const GUEST_MAX=20;
 async function guestPick(t,r,cid){const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:cid,m:{n:a.length}});
- const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length)}
-function showPeek(r,me,pk,n){const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
+ const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length,t)}
+function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old)old.remove();const tot=pk?+pk.total:0,top=pk&&pk.top&&pk.top[0],pct=x=>tot?Math.round(x/tot*100):0,same=top&&top.name===me,u=IMG['p:'+me];
  const msg=!tot?'아직 아무도 고르지 않은 배역이에요. 내 표가 첫 표!':same?`지금 전체 1위도 <b>${dispHTML(me)}</b>예요. 민심과 같은 눈!`:`지금 전체 1위는 <b>${dispHTML(top.name)}</b> ${pct(top.v)}%. 내 픽이 뒤집을 수 있을까요?`;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.innerHTML=`<div class="peek-in"><small>${esc(r.ch)} 역, 체험 투표 ${n}표째</small>
   <div class="peek-me"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div><small>내 픽</small><b>${dispHTML(me)}</b></div></div>
   <p>${msg}</p>${tot?`<div class="peek-bars">${(pk.top||[]).map(x=>`<div class="${x.name===me?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div><small class="sub">지금까지 ${fmt(tot)}표</small>`:''}
   ${n<3?`<div class="peek-dots">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`:''}
-  ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button><button class="lk" data-act="peek-save">${n}표 저장하고 결과 받기</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}</div>`;
+  ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button><button class="lk" data-act="peek-save">${n}표 저장하고 결과 받기</button>`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}${gs?`<button class="lk" data-act="peek-share">지금까지 내 캐스팅 공유 (${gs.rows.length}배역)</button>`:''}</div>`;
  document.body.appendChild(el)}
+/* 12/11 David: 게스트도 이 판에서 지금까지 고른 배우로 내 캐스팅 카드 공유(득표 없이, 기기에 둔 체험 표 기준) */
+let GSH=null;function gShData(t){try{if(!t||!Array.isArray(t.roles))return null;const rows=pend().filter(p=>p.tid===t.id).map(p=>{const r=t.roles.find(x=>x.id===p.rid),c=r&&(r.cands||[]).find(x=>x.id===p.cid);return r&&c?{ch:chS(r.ch||''),name:shNm(c.name)}:null}).filter(Boolean);GSH=rows.length?{tid:t.id,title:t.title,rows}:null;return GSH}catch(e){return null}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="peek-share"]')||!GSH)return;e.preventDefault();e.stopPropagation();track&&track('hc_share',{t:GSH.tid,m:{guest:1}});shOpen('team',GSH)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="peek-x"],[data-act="peek-save"]');if(!b)return;const el=$('#dkPeek');if(el)el.remove();
  if(b.dataset.act==='peek-save'){openLoginSheet(true);return}nextRole()});
 
@@ -9100,11 +9103,13 @@ function bzpHTML(L){if(!L||!L.length)return '';
 /* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 캐스트버스의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
 const YRC={d:null,y:null,i:0,at:0};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='yrView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
-(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');if(m&&!YR_ON){setTimeout(()=>{location.hash='#talk'},0);return true}
  if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='recap';renderTabbar();scrollTo({top:0});yrOpen(m[1]?+m[1]:null);track('recap_view',{m:{y:m[1]||''}});return}f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='recap'&&a[0])a[0][3]=true;return a}})();
 function yrYear(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===0&&k.getUTCDate()<=15?k.getUTCFullYear()-1:k.getUTCFullYear()}
-function yrSeason(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===11||(k.getUTCMonth()===0&&k.getUTCDate()<=15)}
+/* 12/11 David: 연말 결산은 모두 숨김, 나중에 다시 검토. 다시 켜려면 YR_ON=true */
+const YR_ON=false;
+function yrSeason(){if(!YR_ON)return false;const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===11||(k.getUTCMonth()===0&&k.getUTCDate()<=15)}
 async function yrOpen(y){y=y||yrYear();const box=$('#yrView');if(!box)return;if(YRC.y!==y||!YRC.d||Date.now()-YRC.at>120000){YRC.y=y;YRC.i=0;YRC.d=null;box.innerHTML='<p class="hb-e">결산을 불러오는 중</p>';
   try{YRC.d=await rpc('year_recap',{y});YRC.at=Date.now();const p=YRC.d.plaza||{},me=YRC.d.me||{};await loadNames([...(p.actors||[]).map(x=>x.name),me.fav&&me.fav.name,me.fast&&me.fast.name,p.close&&p.close.a,p.close&&p.close.b].filter(Boolean)).catch(()=>{})}catch(e){YRC.d=null}}
  yrRender()}
@@ -10298,7 +10303,7 @@ function iaSeg(){const v=curView(),grp=['deck','vs','pm','league'].includes(v)?'
  if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false}
 /* ---- 이야기 탭: 맨 위 "지금 이야기"(여러 판의 근거 한마디와 토론), 아래로 상상 CF, 작품 제안판, 결산 ---- */
 const IATK={d:null,at:0};
-async function talkMount(){if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
+async function talkMount(){const want=(IATK.n||6)>12?40:20;/* 12/11: 더 보기로 20개를 넘기면 서버 상한 40까지 다시 받음 */if(!IATK.d||Date.now()-IATK.at>60e3||(IATK.lim||20)<want){try{IATK.d=await rpc('talk_feed',{lim:want})||[];IATK.lim=want;IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
  const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
  const L=IATK.d||[],ago=a=>{const m=(Date.now()-new Date(a))/6e4;return m<60?Math.max(1,Math.round(m))+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
  const h=`<section class="tk-feed" id="tkFeed"><header><small>이야기</small><h2>지금 이야기</h2><p>표를 준 이유와 캐스팅 토론이 모이는 곳이에요</p></header>
@@ -11281,7 +11286,7 @@ AH.wait={};
 /* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
 const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name&&c.uid===USER.id?c:null}catch(e){return null}}
  const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{const v=a&&USER?JSON.stringify({uid:USER.id,name:a.name,avatar:a.avatar}):null;if(v!==localStorage.getItem('dc_ahmine')){if(v)localStorage.setItem('dc_ahmine',v);else localStorage.removeItem('dc_ahmine')}}catch(e){}return a};
-function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)} 픽, 살짝 볼까요?</b><small>고민될 땐 커닝도 실력이에요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
  const steps=[real[0],W[0],real[1],W[1],real[2],W[2],real[3]];

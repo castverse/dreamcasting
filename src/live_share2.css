@@ -22,3 +22,13 @@
 .sl-bars small{color:var(--mute);font-size:12px;margin-bottom:2px}
 .sl-bars i{background:linear-gradient(90deg,var(--info,#F5E6C8) var(--p),var(--line) var(--p))}
 .sl-in .b.big{width:100%;padding:14px;font-size:15px;border-radius:14px}
+/* 친구 비교 시트 */
+.pr{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.pr-t{margin:0;font-size:15px;font-weight:800;color:var(--info,#F5E6C8)}
+.pr-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pr-c{position:relative;border-radius:14px;overflow:hidden;background:#1d1d1d}
+.pr-c small{position:absolute;left:10px;top:8px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:10px}
+.pr-c b{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.pr-s{margin:0;text-align:center;color:var(--mute);font-size:13px}
+.pr .b.big{width:100%;padding:14px;font-size:15px;border-radius:14px}
+.pr .lk{text-align:center;color:var(--mute);font-size:13px}

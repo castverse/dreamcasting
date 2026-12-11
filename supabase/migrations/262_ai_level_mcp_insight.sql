@@ -1,6 +1,7 @@
 -- 12/10 David 승인 이슈 #54 1, 3(글 버전), 4, 7번: AI 연동 수준과 MCP 데이터 질문 도구
 -- 원칙: 숫자는 서버가 계산하고 AI는 해설만. 배우 사진 없음. TMDB 원자료를 통째로 넘기지 않고 분석 결과 + 짧은 사실 + 출처
--- 표와 열 변경 없음(함수만). 리포트 열람은 ux_events kind mcp_report(sid 'mcp_agent_<agent id>', 8자 이상 제약)에 남김
+-- 표와 열 변경 없음(함수만). 리포트 열람은 Edge Function mcp가 이미 남기는 agent_acts(tool 이름)로 집계함.
+-- ux_events에 넣으면 방문, 활성 회원 지표(ops_bi, buddy_daily 등)가 AI 호출로 부풀어서 넣지 않음(리뷰 지적 2)
 -- 다음 번호 확인: 261은 PR #53(share_land)이 씀
 
 -- 1. 연동 수준: 0 사이트만, 1 취향 카드 가져옴, 2 커넥터 연결(짝꿍 house 제외), 3 커넥터 + 최근 4주 매주 MCP 사용
@@ -26,7 +27,7 @@ create or replace function public.my_ai_level() returns jsonb language sql stabl
 revoke all on function public.my_ai_level() from public, anon;
 grant execute on function public.my_ai_level() to authenticated;
 
--- 공통: 에이전트 주인 확인, 배우 이름 찾기, 열람 기록
+-- 공통: 에이전트 주인 확인, 배우 이름 찾기
 create or replace function public._mcp_owner(aid bigint) returns uuid language plpgsql stable security definer set search_path to 'public' as $$
 declare o uuid;
 begin
@@ -37,15 +38,15 @@ end $$;
 revoke all on function public._mcp_owner(bigint) from public, anon, authenticated;
 
 create or replace function public._mcp_person(p_name text) returns bigint language sql stable security definer set search_path to 'public' as $$
-  select id from people
-  where (name = btrim(p_name) or btrim(p_name) = any(coalesce(aliases, '{}')) or name_en ilike btrim(p_name))
-    and not coalesce(blocked, false) and died is null
-  order by (name = btrim(p_name)) desc, pop desc nulls last limit 1 $$;
+  -- 이름 그대로, 별칭, 영어 이름(대소문자만 무시, 패턴 아님), 중화권 "한자 (발음)" 이름의 괄호 앞뒤. 세상을 떠난 배우도 찾음(사이트 배우 페이지와 같게)
+  with q as (select btrim(p_name) n)
+  select x.id from people x, q
+  where q.n <> '' and not coalesce(x.blocked, false)
+    and (x.name = q.n or q.n = any(coalesce(x.aliases, '{}')) or lower(x.name_en) = lower(q.n)
+      or regexp_replace(x.name, '\s*\(.*\)$', '') = q.n or substring(x.name from '\(([^()]+)\)\s*$') = q.n)
+  order by (x.name = q.n) desc, x.pop desc nulls last limit 1 $$;
 revoke all on function public._mcp_person(text) from public, anon, authenticated;
 
-create or replace function public._mcp_seen(aid bigint, o uuid, p_tool text, p_meta jsonb) returns void language sql security definer set search_path to 'public' as $$
-  insert into ux_events (sid, user_id, kind, meta) values ('mcp_agent_' || aid, o, 'mcp_report', jsonb_build_object('tool', p_tool, 'agent', aid) || coalesce(p_meta, '{}'::jsonb)) $$;
-revoke all on function public._mcp_seen(bigint, uuid, text, jsonb) from public, anon, authenticated;
 
 -- 배역 결 코드 설명(156 roles.rtype, 155 film_type과 같은 축)
 create or replace function public._rtype_words(c text) returns text language sql immutable as $$
@@ -64,7 +65,7 @@ begin
   select * into p from people where id = pid;
   t := actor_types(pid);
   out := jsonb_build_object('ok', true, 'name', p.name, 'url', 'https://castverse.app/#a/' || p.name,
-    'acting_works', p.profile->'n_works', 'debut_year', p.profile->'first_year', 'fans', coalesce(p.fans, 0),
+    'remembered', p.died is not null, 'acting_works', p.profile->'n_works', 'debut_year', p.profile->'first_year', 'fans', coalesce(p.fans, 0),
     'role_type', case when coalesce((t->>'n')::int, 0) = 0 then null else jsonb_build_object(
       'analyzed_roles', t->'n', 'main_type', t->'top', 'main_type_words', _rtype_words(t->>'top'),
       'count_by_type', t->'by',
@@ -78,7 +79,6 @@ begin
     'type_legend', '결 코드 4글자: W 다정한/C 냉정한, L 밝은/D 그늘 있는, M 머리 쓰는/P 몸 던지는, G 지키는/A 차지하는',
     'how', '숫자는 캐스트버스가 계산한 값이에요. 주인에게는 연기 결과 대표 배역으로 풀어 설명하고, 배우를 깎아내리거나 사생활은 다루지 마세요. 나이와 출생연도는 말하지 마세요',
     'source', '출연 기록 TMDB, 배역 결 분석 캐스트버스');
-  perform _mcp_seen(aid, o, 'actor_insight', jsonb_build_object('pid', pid));
   return out;
 end $$;
 revoke all on function public.mcp_actor_insight(bigint, text) from public, anon, authenticated;
@@ -108,7 +108,6 @@ begin
          from costars(pid, 8) c));
   end if;
   out := out || jsonb_build_object('how', '함께한 작품 수와 제목은 사실이에요. 호흡은 작품 속 관계로만 설명하고 실제 사생활과 연결하지 마세요', 'source', '출연 기록 TMDB');
-  perform _mcp_seen(aid, o, 'chemistry', jsonb_build_object('pid', pid, 'with', wid));
   return out;
 end $$;
 revoke all on function public.mcp_chemistry(bigint, text, text) from public, anon, authenticated;
@@ -124,20 +123,19 @@ begin
   select h.idx into old_i from hype_day h where h.kind = 'p' and h.ref = pid::text
     and h.day <= (select max(day) from hype_day where kind = 'p' and ref = pid::text) - 7 order by h.day desc limit 1;
   out := jsonb_build_object('ok', true, 'name', nm,
-    'now', last_i, 'change_7d', case when old_i is not null then round((last_i - old_i)::numeric, 1) end,
+    'now', last_i, 'as_of', (select max(day) from hype_day where kind = 'p' and ref = pid::text), 'change_7d', case when old_i is not null then round((last_i - old_i)::numeric, 1) end,
     'level', case when last_i is null then null when last_i >= 90 then '최고조' when last_i >= 70 then '뜨거움' when last_i >= 45 then '따뜻함' when last_i >= 20 then '미지근' else '조용함' end,
     'series', (select coalesce(jsonb_agg(jsonb_build_object('day', day, 'idx', idx) order by day), '[]')
        from hype_day where kind = 'p' and ref = pid::text and day > current_date - 35),
     'how', '지수는 0~100(캐스트버스가 기사, 검색, 팬 활동을 합쳐 매일 계산). 오르내림과 그 무렵 작품 소식으로만 해설하세요',
     'source', '캐스트버스 화제성 지수');
-  perform _mcp_seen(aid, o, 'hype_trend', jsonb_build_object('pid', pid));
   return out;
 end $$;
 revoke all on function public.mcp_hype_trend(bigint, text) from public, anon, authenticated;
 
 -- 주인 취향 결 코드: user_taste가 있으면 그것, 없으면 고른 배역의 결(roles.rtype) 축별 다수
 create or replace function public._owner_code(o uuid) returns text language sql stable security definer set search_path to 'public' as $$
-  select coalesce((select code from user_taste where user_id = o and code ~ '^[WC][LD][MP][GA]$'),
+  select coalesce((select code from user_taste where user_id = o and code ~ '^[WC][LD][MP][GA]$' and (_taste_on('user_taste', o) or _taste_on('taste_import', o))),
     (select case when count(*) < 3 then null else
        (case when count(*) filter (where substr(r.rtype,1,1) = 'W') * 2 >= count(*) then 'W' else 'C' end) ||
        (case when count(*) filter (where substr(r.rtype,2,1) = 'L') * 2 >= count(*) then 'L' else 'D' end) ||
@@ -173,7 +171,6 @@ begin
        order by (r.rtype = c) desc, t.closes_at asc nulls last limit v_n) z),
     'how', '배우와 배역마다 근거 한 줄로 소개하고, 판 주소를 함께 줘 주인이 직접 고르게 하세요. 배우 사진은 보내지 않아요',
     'source', '배역 결 분석 캐스트버스, 출연 기록 TMDB');
-  perform _mcp_seen(aid, o, 'taste_match', null);
   return out;
 end $$;
 revoke all on function public.mcp_taste_match(bigint, int) from public, anon, authenticated;
@@ -182,7 +179,15 @@ revoke all on function public.mcp_taste_match(bigint, int) from public, anon, au
 create or replace function public.mcp_taste_dna(aid bigint) returns jsonb language plpgsql security definer set search_path to 'public' as $$
 declare o uuid := _mcp_owner(aid); u user_taste; out jsonb;
 begin
-  select * into u from user_taste where user_id = o;
+  -- 취향 프로필은 스위치가 켜졌을 때만, 읽기 전에 my_user_taste와 같은 기준으로 새로 계산(리뷰 지적 1)
+  if _taste_on('user_taste', o) or _taste_on('taste_import', o) then
+    begin
+      if exists(select 1 from user_taste where user_id = o and (dirty_at <= clock_timestamp() or updated_at < now() - interval '1 day'))
+         or not exists(select 1 from user_taste where user_id = o) then perform taste_recompute(o); end if;
+    exception when others then null;
+    end;
+    select * into u from user_taste where user_id = o;
+  end if;
   out := jsonb_build_object('ok', true, 'owner', (select nickname from profiles where id = o),
     'ai_level', _ai_level(o),
     'taste_type', _owner_code(o), 'taste_words', _rtype_words(_owner_code(o)),
@@ -194,14 +199,13 @@ begin
        from (select r.rtype, count(*) k from votes v join roles r on r.id = v.role_id where v.user_id = o and r.rtype ~ '^[WC][LD][MP][GA]$' group by r.rtype order by count(*) desc limit 3) z),
     'unique_picks', (select coalesce(jsonb_agg(jsonb_build_object('work', z.title, 'role', z.ch, 'my_pick', z.name, 'share_pct', z.pct, 'url', 'https://castverse.app/#' || z.tid) order by z.pct), '[]')
        from (select t.title, t.id tid, r.ch, cd.name,
-               round(100.0 * (select coalesce(sum(v2.weight), 0) from votes v2 where v2.role_id = v.role_id and v2.candidate_id = v.candidate_id)
-                 / nullif((select sum(v3.weight) from votes v3 where v3.role_id = v.role_id), 0)) pct
+               round(100.0 * (select coalesce(sum(v2.weight), 0) from votes v2 left join profiles q2 on q2.id = v2.user_id where v2.role_id = v.role_id and v2.candidate_id = v.candidate_id and q2.test_tag is distinct from 'qa')
+                 / nullif((select sum(v3.weight) from votes v3 left join profiles q3 on q3.id = v3.user_id where v3.role_id = v.role_id and q3.test_tag is distinct from 'qa'), 0)) pct
              from votes v join roles r on r.id = v.role_id join topics t on t.id = r.topic_id join candidates cd on cd.id = v.candidate_id
-             where v.user_id = o and (select count(*) from votes v4 where v4.role_id = v.role_id) >= 5
+             where v.user_id = o and (select coalesce(sum(v4.weight), 0) from votes v4 left join profiles q4 on q4.id = v4.user_id where v4.role_id = v.role_id and q4.test_tag is distinct from 'qa') >= 5
              order by pct asc nulls last limit 5) z),
     'how', '숫자는 캐스트버스가 계산했어요. 축 값은 -1~1. 주인에게 취향을 이야기처럼 풀어 주고, unique_picks는 "남들과 다른 눈"으로 칭찬하는 톤으로. 다른 배우를 깎아내리지 마세요',
     'url', 'https://castverse.app/#me');
-  perform _mcp_seen(aid, o, 'taste_dna', null);
   return out;
 end $$;
 revoke all on function public.mcp_taste_dna(bigint) from public, anon, authenticated;

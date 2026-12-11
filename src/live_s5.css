@@ -90,3 +90,6 @@
 .fl-ss-t b{color:var(--info,#F3EBDD)}
 .fl-ss-t .fl-spb{flex-basis:auto}
 .fl-ss-b{display:flex;gap:8px}.fl-ss-b .b{flex:1;justify-content:center;text-align:center;min-height:42px;display:inline-flex;align-items:center}
+
+.fl-x2{display:inline-block;margin-left:3px;padding:0 5px;border-radius:6px;background:var(--tier,#E8C46A);color:#1a1408;font-size:10.5px;font-weight:900;line-height:16px;vertical-align:1px}
+.fl-used.on{color:var(--tier,#E8C46A);line-height:1.45}

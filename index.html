@@ -3142,6 +3142,9 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .fl-ss-t .fl-spb{flex-basis:auto}
 .fl-ss-b{display:flex;gap:8px}.fl-ss-b .b{flex:1;justify-content:center;text-align:center;min-height:42px;display:inline-flex;align-items:center}
 
+.fl-x2{display:inline-block;margin-left:3px;padding:0 5px;border-radius:6px;background:var(--tier,#E8C46A);color:#1a1408;font-size:10.5px;font-weight:900;line-height:16px;vertical-align:1px}
+.fl-used.on{color:var(--tier,#E8C46A);line-height:1.45}
+
 /* 4단계 화면: 제안판, 주간 리포트 */
 .s6view{display:none;margin:8px 0 0}
 body[data-view=props] #ppView,body[data-view=report] #rpView{display:block}
@@ -8926,15 +8929,19 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
 /* 12/11 David A안: 내 팀을 별 다섯 꼭짓점 좌석으로. 주목 배우는 맨 위 금색 자리, 가운데는 내 점수, 빈자리는 점선 금색 "모시기".
    좌석을 누르면 같은 화면 시트(큰 사진, 섭외 등급, 모신 뒤 점수, 배우 페이지 보기, 자리 비우기). 존중 문구: 모시기, 자리 비우기 */
+function flRkOn(){return !!(FLP&&FLP.cards&&FLP.cards.rookie&&FLP.cards.rookie.now)}
+function flRkNames(){return ((FLG&&FLG.picks)||[]).filter(x=>+x.cost<=12).map(x=>dnS(x.name))}
+function flWkEnd(){const b=Date.parse('2026-11-29T15:00:00Z'),w=6048e5,n=Date.now();return new Date(b+Math.ceil((n-b+1)/w)*w)}
+function flWkEndTx(){const d=flWkEnd();return `${d.getMonth()+1}월 ${d.getDate()}일 ${['일','월','화','수','목','금','토'][d.getDay()]}요일 ${d.getHours()<12?'오전':'오후'} ${d.getHours()%12||12}시`}
 const FL_SEAT=[[50,0],[15,30],[85,30],[28,66],[72,66]],FL_LN=[[50,20],[15,42],[85,42],[28,78],[72,78]];
 function flSeatPh(n){const u=hcImg(n);return `<span class="ph" data-n="${esc(n)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i class="ini">${esc(dispName(n).slice(0,1))}</i>`}</span>`}
-function flStarHTML(picks,f){const sp=FLP&&FLP.spot?+FLP.spot.pid:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
+function flStarHTML(picks,f){const rk=flRkOn();const sp=FLP&&FLP.spot?+FLP.spot.pid:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
  const pts=FL_LN.map(([x,y])=>`${x},${y}`);const line=[0,3,2,1,4,0].map(i=>pts[i]).join(' ');
  return `<div class="fl-star5" role="list" aria-label="내 팀 좌석 5개"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}"/></svg>
  <div class="fl-mid"><b>${fmt(+f.total||0)}</b><small>내 팀 점수</small></div>
  ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;
   if(!p)return `<button class="fl-seat empty" role="listitem" ${st} data-act="flmkt" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`;
-  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 배우':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점</small></button>`}).join('')}</div>`}
+  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 배우':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점${rk&&+p.cost<=12?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;
  const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
  dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>섭외 등급 <b>${esc(FL_TIER[+p.cost]||'')} ${+p.cost}</b></span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
@@ -8946,8 +8953,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#dSheet .fl-seatsh a[
    서버 스위치 app_config fl_league가 꺼져 있으면 fl_pod_me가 {on:false}를 돌려줘 아무것도 그리지 않음. 존중 문구: 자리 비우기, 섭외 등급 */
 function flSpotHTML(){const p=FLP;if(!p||!p.on||!p.spot)return '';const s=p.spot;
  return `<a class="fl-spot" href="#a/${encodeURIComponent(s.name)}~${+s.pid}"><small>이번 주 주목 배우</small><b>${esc(dnS(s.name))}</b><span>이번 주에 받은 점수가 2배예요. 영입하면 내 팀 점수에 더해져요</span></a>`}
+function flCardNow(k,ex){const t=flWkEndTx();if(k==='wildcard')return `사용 중: ${t}까지 영입 횟수 제한 없음`;
+ const ns=flRkNames();return `사용 중: ${ns.length?esc(ns.join(', '))+' 점수 2배':'지금 팀에 라이징, 원석 배우가 없어요'}, ${t}까지${+ex.rookie?`<br>지금까지 더 받은 점수 +${fmt(+ex.rookie)}점`:'<br>새로 받는 점수부터 2배로 쌓여요'}`}
 function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p.extra||{};
- const card=(k,t,d)=>{const u=c[k];return `<li><b>${t}</b><small>${d}</small>${u?`<span class="fl-used">${u.now?'이번 주 사용 중':'이번 라운드에 썼어요'}</span>`:`<button class="b sm" data-act="flcard" data-k="${k}">쓰기</button>`}</li>`};
+ const card=(k,t,d)=>{const u=c[k];return `<li><b>${t}</b><small>${d}</small>${u?`<span class="fl-used${u.now?' on':''}">${u.now?flCardNow(k,ex):'이번 라운드에 썼어요'}</span>`:`<button class="b sm" data-act="flcard" data-k="${k}">쓰기</button>`}</li>`};
  const ms=p.members||[],mg=p.msgs||[];
  return `<h4 class="s3h4">라운드 카드</h4><ul class="fl-cards">${card('rookie','신인 발굴','쓴 때부터 이번 주 끝까지 라이징, 원석 배우 점수 2배')}${card('wildcard','전원 교체','쓴 주(2주차부터)에 영입 횟수 제한 없음')}</ul>
  ${+ex.total?`<p class="fl-note">새 규칙 점수 ${fmt(+ex.total)}점(주목 배우 ${fmt(+ex.spot||0)}, 신인 발굴 ${fmt(+ex.rookie||0)}, 캐스팅 소식 ${fmt(+ex.news||0)})이 내 점수에 들어 있어요</p>`:''}
@@ -8959,7 +8968,7 @@ function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="flcard"],[data-act="flrep"]');if(!b)return;e.preventDefault();if(needLogin())return;
  const a=b.dataset.act;
  if(a==='flcard'){const k=b.dataset.k,nm=k==='rookie'?'신인 발굴':'전원 교체';if(!confirmSoft(b,`${nm} 카드는 라운드에 한 번만 쓸 수 있어요. 이번 주에 쓸까요?`,'한 번 더 누르면 써요'))return;
-  b.disabled=true;try{FLP=await rpc('fl_card_use',{p_kind:k});toast(`${nm} 카드를 썼어요`);track('fl_card',{m:{k}});try{FLG=await rpc('fl_me')}catch(x){}flPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}return}
+  b.disabled=true;try{FLP=await rpc('fl_card_use',{p_kind:k});toast(k==='rookie'?(flRkNames().length?`${flRkNames().join(', ')} 점수 2배 시작, ${flWkEndTx()}까지`:'신인 발굴 카드를 썼어요. 라이징, 원석 배우를 모시면 점수가 2배예요'):`전원 교체 시작, ${flWkEndTx()}까지 영입 횟수 제한 없음`);track('fl_card',{m:{k}});try{FLG=await rpc('fl_me')}catch(x){}flPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}return}
  if(!confirmSoft(b,'이 글을 신고할까요?','한 번 더 누르면 신고해요'))return;b.disabled=true;
  try{const r=await rpc('fl_pod_report',{p_id:+b.dataset.id});toast(r&&r.hidden?'신고했어요. 글이 숨겨졌어요':'신고했어요. 3건이 모이면 숨겨져요');FLP=await rpc('fl_pod_me');flPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-act="flsay"]');if(!f)return;e.preventDefault();if(needLogin())return;

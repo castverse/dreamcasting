@@ -3633,6 +3633,11 @@ a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-co
 .ck-auto{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:#15161a;font-size:12.5px;color:var(--mute);line-height:1.45}
 /* 12/11: 긴 제목은 이름만 줄이고 배당은 항상 보이게 */
 .ck-bt:has(>em){display:flex;align-items:center;justify-content:center;gap:4px}.ck-bt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.ck-bt>em{flex:none}
+/* 12/11 촉 한 화면: 낮은 화면에서는 설명 줄을 숨기고 머리와 탭 줄 여백을 줄임(ckFit) */
+#duel .ck.tight .ck-top p{display:none}
+#duel .ck.tight .ck-top h2{font-size:26px}
+#duel .ck.tight .ck-seg{margin-top:6px;margin-bottom:8px}
+#duel .ck.tight .ck-seg button{height:32px}
 
 /* 광장 카드 피드: 섹션 하나가 카드 한 장, 세로로 넘기면 가운데 카드만 선명(틸트 시프트) */
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
@@ -9645,6 +9650,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
   const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
   if(w&&typeof openWork==='function'){openWork(w.m,+w.id);return}toast&&toast(`《${q}》 작품 정보를 찾지 못했어요`)}catch(x){}});
+
+/* 12/11 David: 촉 카드 화면은 스크롤 없이 한 화면에(기기 높이와 상관없이). 실제 보이는 높이에서 탭바 위까지 카드(.ck-hero) 높이를 맞추고,
+   모자라면 .ck.tight(설명 줄 숨김, 머리와 탭 줄을 낮춤). 카드 최소 280px, 최대 520px. 상세, 내 촉, 촉 순위 화면은 그대로 스크롤 */
+function ckFit(){const ck=document.querySelector('#duel .ck'),dk=ck&&ck.querySelector('.ck-deck'),hero=dk&&dk.querySelector('.ck-hero'),nav=dk&&dk.querySelector('.ck-nav');
+ if(!hero||!nav||VSMODE!=='pm'){if(ck)ck.classList.remove('tight');return}
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,vh=(window.visualViewport&&visualViewport.height)||innerHeight,lim=(tr&&tr.top>vh*.5?tr.top:vh)-10;
+ const put=()=>{hero.style.minHeight='0';hero.style.height='auto';const top=hero.getBoundingClientRect().top+scrollY,gap=nav.getBoundingClientRect().top-hero.getBoundingClientRect().bottom;
+  const h=Math.round(lim-top-gap-nav.offsetHeight);hero.style.height=Math.max(280,Math.min(520,h))+'px';return h};
+ ck.classList.remove('tight');if(put()<380){ck.classList.add('tight');put()}
+ if(scrollY>0&&dk.getBoundingClientRect().bottom<=lim+2)scrollTo({top:0})}
+(function(){const f=ckPaint;ckPaint=async function(){const r=await f.apply(this,arguments);try{requestAnimationFrame(ckFit)}catch(e){}return r}})();
+addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()});try{visualViewport.addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()})}catch(e){}
 
 /* ---------- 광장 카드 피드: 섹션마다 카드 한 장. 화면 가운데서 멀어질수록 작아지고 흐려짐(틸트 시프트). 동작 줄이기 설정이면 스냅만 ---------- */
 (function(){const FB=10,RM=matchMedia('(prefers-reduced-motion: reduce)');let on=false,raf=0,cards=[],cur=null;

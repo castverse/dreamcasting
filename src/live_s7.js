@@ -419,3 +419,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
   const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
   if(w&&typeof openWork==='function'){openWork(w.m,+w.id);return}toast&&toast(`《${q}》 작품 정보를 찾지 못했어요`)}catch(x){}});
+
+/* 12/11 David: 촉 카드 화면은 스크롤 없이 한 화면에(기기 높이와 상관없이). 실제 보이는 높이에서 탭바 위까지 카드(.ck-hero) 높이를 맞추고,
+   모자라면 .ck.tight(설명 줄 숨김, 머리와 탭 줄을 낮춤). 카드 최소 280px, 최대 520px. 상세, 내 촉, 촉 순위 화면은 그대로 스크롤 */
+function ckFit(){const ck=document.querySelector('#duel .ck'),dk=ck&&ck.querySelector('.ck-deck'),hero=dk&&dk.querySelector('.ck-hero'),nav=dk&&dk.querySelector('.ck-nav');
+ if(!hero||!nav||VSMODE!=='pm'){if(ck)ck.classList.remove('tight');return}
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,vh=(window.visualViewport&&visualViewport.height)||innerHeight,lim=(tr&&tr.top>vh*.5?tr.top:vh)-10;
+ const put=()=>{hero.style.minHeight='0';hero.style.height='auto';const top=hero.getBoundingClientRect().top+scrollY,gap=nav.getBoundingClientRect().top-hero.getBoundingClientRect().bottom;
+  const h=Math.round(lim-top-gap-nav.offsetHeight);hero.style.height=Math.max(280,Math.min(520,h))+'px';return h};
+ ck.classList.remove('tight');if(put()<380){ck.classList.add('tight');put()}
+ if(scrollY>0&&dk.getBoundingClientRect().bottom<=lim+2)scrollTo({top:0})}
+(function(){const f=ckPaint;ckPaint=async function(){const r=await f.apply(this,arguments);try{requestAnimationFrame(ckFit)}catch(e){}return r}})();
+addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()});try{visualViewport.addEventListener('resize',()=>{if(VSMODE==='pm')ckFit()})}catch(e){}

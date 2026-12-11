@@ -93,7 +93,7 @@ vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS
    for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
     if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
     const o1=os.splice(Math.floor(Math.random()*os.length),1)[0],o2=os[Math.floor(Math.random()*os.length)];
-    DUEL={kind:'ad',pk:'ad:'+x.tg,t:x.t,tg:x.tg,a:o1,b:o2,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{t:x.t.id,m:{k:'ad'}});return true}}}catch(e){console.error(e)}
+    const cp=await rpc('cf_parody_get',{tg:x.tg}).catch(()=>({}))||{};DUEL={kind:'ad',pk:'ad:'+x.tg,t:x.t,tg:x.tg,a:o1,b:o2,cp,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{t:x.t.id,m:{k:'ad'}});return true}}}catch(e){console.error(e)}
  return false};
 (function(){const f=vsStreakHTML;vsStreakHTML=function(){const nx=VSROT_L[VSROT[(VS_N+1)%VSROT.length]];
  return f.apply(this,arguments).replace(/<div class="vstk-s">[\s\S]*?<\/div>/,`<div class="vstk-s nx"><small>다음 판</small><span>${nx}</span></div>`)}})();
@@ -105,7 +105,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
  if(d.kind==='cf'){const c=d.cf,card=(k,p)=>{const u=cfdPh(p.name);return `<button class="xk-c ${cls(k)}" data-act="xkp" data-v="${k}" aria-label="${esc(cfdNm(p.name))} 고르기"><span class="xk-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(cfdNm(p.name)[0]||'')}</i>`}</span><b class="xk-nm">${esc(cfdNm(p.name))}</b>${tag(k)}</button>`};
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
   body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
- else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>`<button class="xk-o ${cls(k)}" data-act="xkp" data-v="${k}"><small>상상 CF</small><b>${esc(o.label)}</b>${tag(k)}</button>`;
+ else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>{const cp=(d.cp||{})[o.id]||'';return `<button class="xk-o ${cls(k)}${cp?' has-cp':''}" data-act="xkp" data-v="${k}"><small>${esc(o.label)} 광고</small>${cp?`<q class="xk-cp">${esc(cp)}</q>`:`<b>${esc(o.label)}</b>`}${tag(k)}</button>`};
   hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품과 가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
  const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';

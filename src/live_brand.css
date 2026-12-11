@@ -613,6 +613,7 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .nw-bg{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .nw-vs{display:flex;flex-wrap:wrap;gap:6px}
 .nw-vs a{padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.14);color:#111;font-weight:700;font-size:12px;text-decoration:none}
+.nw-none{opacity:.6;cursor:default}
 .nw-rep{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:11px;text-decoration:underline;cursor:pointer}
 .nw-orig{display:block;margin-top:20px;text-align:center;font-size:12px;color:var(--mute);text-decoration:underline}
 

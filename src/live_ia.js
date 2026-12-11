@@ -93,7 +93,9 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
 async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)return;
  /* 12/10 이슈 #35: 서버 연결 검증(link_check)을 거친 기사는 AI가 실제로 다룬다고 본 작품(lc.works)만 버튼을 붙이고 게임 기사는 버튼 없이. 검증 전 옛 기사는 예전 규칙(따옴표 속 제목) 그대로 */
  const lc=x.lc,ntw=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~《》「」『』‘’“”]/g,'');if(lc&&lc.medium==='game')return;const okw=lc?new Set((lc.works||[]).map(ntw)):null;if(okw&&!okw.size)return;
- const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>(!okw||okw.has(ntw(t)))&&!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
+ const txt=(x.title||'')+' '+(x.summary||''),quoted=[...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim());
+ /* 12/11 David(라인의 법칙): 검증된 기사는 AI가 뽑은 기사 속 작품(lc.works)을 따옴표가 없어도 그대로 후보로. 검증 전 기사는 따옴표 속 제목 */
+ const qs=[...new Set(okw?[...(lc.works||[]).map(v=>String(v).trim()),...quoted.filter(t=>okw.has(ntw(t)))]:quoted)].filter(t=>t&&!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
  const nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,''),have=new Set((tps||[]).map(t=>nt(t.title)));
  const found=[];
  for(const q of qs){if(have.has(nt(q)))continue;
@@ -101,9 +103,9 @@ async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)retu
    const tp=((ws&&ws.topics)||[]).find(t=>nt(t.title)===nt(q));
    const w=((ws&&ws.works)||[]).find(v=>nt(v.title)===nt(q)),L=(Array.isArray(tm)?tm:[]).find(v=>nt(v.title)===nt(q)||nt(v.orig)===nt(q));
    const key=w&&w.key?w.key.split(':'):L?[L.m,L.id]:null;
-   if(tp||key)found.push({q,tp,key})}catch(e){}}
+   if(tp||key||okw)found.push({q,tp,key})}catch(e){if(okw)found.push({q})}}
  if(!found.length||!d.isConnected)return;
- box.innerHTML=`<small>작품</small>${found.map(f=>f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 캐스팅 판 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
+ box.innerHTML=`<small>작품</small>${found.map(f=>!f.tp&&!f.key?`<span class="nw-b nw-none" title="TMDB에 아직 등록되지 않은 작품이에요">《${esc(f.q)}》 작품 정보 준비 중</span>`:f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 캐스팅 판 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
 document.addEventListener('click',e=>{if(e.target.closest('.nw-sheet [data-act="wk-open"]'))setTimeout(()=>document.querySelector('.nw-sheet')?.remove(),30)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]');if(!a)return;const k=a.dataset.act;
  if(k==='nwf'){e.preventDefault();NW.f=a.dataset.k;NW.n=5;newsMount()}

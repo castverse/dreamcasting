@@ -5,7 +5,7 @@
 // 사건 사고는 "보도에 따르면"으로 보도 내용만 옮기고 추측하지 않음. 열애, 결혼 등 사생활 소식은 모으지 않음
 // POST {} 실행(예약 작업 dc-newsfeed, 하루 3번). POST { dry: true } 저장 없이 결과만. POST { n: 12, yt: 2 } 조절
 // 12/6 비용 계측(187): 이 함수가 부르는 바깥 API(AI, 유튜브, X, fal)를 api_usage에 하루 단위로 기록. 관리자 화면 "비용" 탭에서 봄
-// 12/10 이슈 #12: 요약에 인용 화자 구분과 '확인된 출연자만' 규칙. 이슈 #35: 판 연결 검증(link_check, 판정 함수는 link.ts), POST { relink: 30 } 또는 { ids: [..], dry: true }
+// 12/10 이슈 #12: 요약에 인용 화자 구분과 '확인된 출연자만' 규칙. 이슈 #35: 판 연결 검증(link_check, 판정 함수는 link.ts), POST { relink: 30 } 또는 { ids: [..], dry: true }, { relink: 30, nohide: true }는 숨기지 않고 연결과 기사 속 작품만 저장
 // 12/8 캐스팅 단계(207): cast, decline, replace 기사에서 AI가 작품, 배역, 배우, 단계(검토, 확정, 고사)를 뽑아 cast_signal_add로. POST { casting: 30 } 은 지난 30일 기사 다시 읽기
 const __FN = "newsfeed", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /generativelanguage\.googleapis\.com/.test(u) ? { s: "gemini", ai: true } : /api\.anthropic\.com/.test(u) ? { s: "anthropic", ai: true }
@@ -193,7 +193,7 @@ ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[] };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[]; nohide?: boolean };
   // 12/10 밤 리뷰(PR #52): 다시 검증, 지정 기사, 지난 기사 다시 읽기는 운영 호출만(service role). 공개 키로는 비용이 드는 일괄 작업과 숨김을 부를 수 없게
   if (b.relink || b.ids?.length || b.casting || b.awards) {
     const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -219,12 +219,13 @@ Deno.serve(async (req) => {
         const x = xs[i]; const r = decide(x.title, x.summary || "", cand[i], ctx, jd[i], amb);
         if (x.link_check?.reported) r.tids = r.tids.filter((t) => !(x.link_check.reported_tids || []).includes(t)); // 신고로 끊은 연결은 다시 잇지 않음
         const drop = dropReason({ title: x.title, desc: x.summary || "" }, cand[i].some((t) => /게임/.test(ctx[t]?.kind || "")));
-        const hide = !x.hidden && (r.check.keep === false || !!drop);
+        // 12/11: nohide면 숨기지 않고 숨김 후보만 표시(hide_suggest). 판 연결과 기사 속 작품(works)만 저장
+        const hideWant = !x.hidden && (r.check.keep === false || !!drop), hide = hideWant && !b.nohide;
         const diff = JSON.stringify([...(x.tids || [])].sort()) !== JSON.stringify([...r.tids].sort());
         res.push({ id: x.id, t: x.title.slice(0, 60), from: x.tids, to: r.tids, keep: r.check.keep, drop, medium: r.check.medium, reason: r.check.reason, why: r.check.why, hide });
         if (b.dry) continue;
         if (diff) changed++; if (hide) hid++;
-        await rest(`news_item?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ tids: r.tids, link_check: { ...(x.link_check || {}), ...r.check, ...(drop ? { drop } : {}) }, ...(hide ? { hidden: true } : {}) }) });
+        await rest(`news_item?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ tids: r.tids, link_check: { ...(x.link_check || {}), ...r.check, ...(drop ? { drop } : {}), ...(hideWant && !hide ? { hide_suggest: true } : {}) }, ...(hide ? { hidden: true } : {}) }) });
       }
       return j({ n: xs.length, changed, hidden: hid, dry: !!b.dry, res });
     } catch (e) { return j({ error: String(e) }, 502); }

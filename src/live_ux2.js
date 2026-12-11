@@ -496,3 +496,21 @@ const nmLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(nmFitAll)
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 (function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+/* 12/11 David: VS 한판 버튼 줄은 솟은 탭 원 바로 위에 고정(--vbb, 실제 위치를 재서), 그 위 내용은 줄을 침범하지 않게 사진 칸 높이를 줄임(배역 .fight, 커플 --chh, CF --xkh) */
+function vsBarFit(){const box=document.getElementById('duel'),vsf=box&&box.querySelector('.vsf'),bar=vsf&&vsf.querySelector('.vsf-bar');if(!bar||!box.offsetParent)return;
+ const vh=(window.visualViewport&&visualViewport.height)||innerHeight,tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect().top:vh,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:vh,top=Math.min(tr,it);
+ document.documentElement.style.setProperty('--vbb',Math.max(70,Math.round(vh-top+8))+'px');
+ const bt=bar.getBoundingClientRect().top-8,last=()=>{let b=0;for(const el of vsf.querySelectorAll(':scope>*:not(.vsf-bar)')){const q=el.getBoundingClientRect();if(q.height&&q.bottom>b)b=q.bottom}return b};
+ for(let k=0;k<3;k++){const over=last()-bt;if(over<=1)break;
+  const fg=vsf.querySelector('.fight.chem2'),xp=vsf.querySelector('.xk-pair'),xo=vsf.querySelector('.xk-po'),f=vsf.querySelector('.fight:not(.chem2)');
+  if(fg){const c=parseFloat(getComputedStyle(fg).getPropertyValue('--chh'))||230;fg.style.setProperty('--chh',Math.max(120,Math.round(c-over/2-1))+'px')}
+  else if(xp){const c=xp.getBoundingClientRect().height;xp.style.setProperty('--xkh',Math.max(200,Math.round(c-over-1))+'px')}
+  else if(xo){const c=xo.getBoundingClientRect().height;xo.style.height=Math.max(160,Math.round(c-over-1))+'px'}
+  else if(f){const c=f.getBoundingClientRect().height;f.style.setProperty('height',Math.max(240,Math.round(c-over-1))+'px','important')}
+  else break}
+ if(scrollY>0)scrollTo({top:0})}
+const vsBarLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(vsBarFit))}catch(e){}};
+(function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+(function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resize',vsBarLater)}catch(e){}

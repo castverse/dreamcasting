@@ -4583,7 +4583,7 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vh-src{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink)}.vh-d{margin:0;font-size:13.5px;line-height:1.55;color:var(--mute)}
 .vh-bt{display:flex;gap:8px;margin-top:16px}.vh-bt .hb{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 /* 12/11 David: VS 한판 "둘 다 별로, 다른 대결(다음 대결)" 줄은 어떤 판이든 같은 자리(탭바 바로 위)에 고정 */
-#duel .vsf .vsf-bar{position:fixed!important;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 104px);width:calc(min(100vw,var(--appw,480px)) - 24px);margin:0!important;z-index:40}
+#duel .vsf .vsf-bar{position:fixed!important;left:50%;transform:translateX(-50%);bottom:var(--vbb,calc(env(safe-area-inset-bottom) + 104px))!important;width:calc(min(100vw,var(--appw,480px)) - 24px);margin:0!important;z-index:40}
 #duel .vsf{padding-bottom:76px}
 .vsf-hd .vh-r em{margin-left:-8px}
 
@@ -11044,6 +11044,24 @@ const nmLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(nmFitAll)
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 (function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+/* 12/11 David: VS 한판 버튼 줄은 솟은 탭 원 바로 위에 고정(--vbb, 실제 위치를 재서), 그 위 내용은 줄을 침범하지 않게 사진 칸 높이를 줄임(배역 .fight, 커플 --chh, CF --xkh) */
+function vsBarFit(){const box=document.getElementById('duel'),vsf=box&&box.querySelector('.vsf'),bar=vsf&&vsf.querySelector('.vsf-bar');if(!bar||!box.offsetParent)return;
+ const vh=(window.visualViewport&&visualViewport.height)||innerHeight,tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect().top:vh,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:vh,top=Math.min(tr,it);
+ document.documentElement.style.setProperty('--vbb',Math.max(70,Math.round(vh-top+8))+'px');
+ const bt=bar.getBoundingClientRect().top-8,last=()=>{let b=0;for(const el of vsf.querySelectorAll(':scope>*:not(.vsf-bar)')){const q=el.getBoundingClientRect();if(q.height&&q.bottom>b)b=q.bottom}return b};
+ for(let k=0;k<3;k++){const over=last()-bt;if(over<=1)break;
+  const fg=vsf.querySelector('.fight.chem2'),xp=vsf.querySelector('.xk-pair'),xo=vsf.querySelector('.xk-po'),f=vsf.querySelector('.fight:not(.chem2)');
+  if(fg){const c=parseFloat(getComputedStyle(fg).getPropertyValue('--chh'))||230;fg.style.setProperty('--chh',Math.max(120,Math.round(c-over/2-1))+'px')}
+  else if(xp){const c=xp.getBoundingClientRect().height;xp.style.setProperty('--xkh',Math.max(200,Math.round(c-over-1))+'px')}
+  else if(xo){const c=xo.getBoundingClientRect().height;xo.style.height=Math.max(160,Math.round(c-over-1))+'px'}
+  else if(f){const c=f.getBoundingClientRect().height;f.style.setProperty('height',Math.max(240,Math.round(c-over-1))+'px','important')}
+  else break}
+ if(scrollY>0)scrollTo({top:0})}
+const vsBarLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(vsBarFit))}catch(e){}};
+(function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+(function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
+addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resize',vsBarLater)}catch(e){}
 
 /* ===== 12/8 적중 인증(#hit/배역id, 207 cast_reveal): 공식 캐스팅 발표 전에 그 배우를 고른 팬이 자랑하는 화면과 공유 카드 =====
    알림(kind hit, link #hit/ID)에서 들어옴. 숫자는 서버가 계산(my_hit): 발표 며칠 전에 골랐는지, 몇 번째로 맞혔는지, 첫 검토 보도보다 먼저였는지

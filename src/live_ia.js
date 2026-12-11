@@ -96,16 +96,32 @@ async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)retu
  const txt=(x.title||'')+' '+(x.summary||''),quoted=[...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim());
  /* 12/11 David(라인의 법칙): 검증된 기사는 AI가 뽑은 기사 속 작품(lc.works)을 따옴표가 없어도 그대로 후보로. 검증 전 기사는 따옴표 속 제목 */
  const qs=[...new Set(okw?[...(lc.works||[]).map(v=>String(v).trim()),...quoted.filter(t=>okw.has(ntw(t)))]:quoted)].filter(t=>t&&!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
- const nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,''),have=new Set((tps||[]).map(t=>nt(t.title)));
- const found=[];
- for(const q of qs){if(have.has(nt(q)))continue;
-  try{const [ws,tm]=await Promise.all([rpc('work_search',{q}).catch(()=>null),fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
-   const tp=((ws&&ws.topics)||[]).find(t=>nt(t.title)===nt(q));
-   const w=((ws&&ws.works)||[]).find(v=>nt(v.title)===nt(q)),L=(Array.isArray(tm)?tm:[]).find(v=>nt(v.title)===nt(q)||nt(v.orig)===nt(q));
-   const key=w&&w.key?w.key.split(':'):L?[L.m,L.id]:null;
-   if(tp||key||okw)found.push({q,tp,key})}catch(e){if(okw)found.push({q})}}
+ const nt=nwNt,have=(tps||[]).map(t=>t.title);
+ const found=[],keys=new Set();
+ for(const q of qs){if(have.some(h=>nwMatch(q,h)))continue;
+  try{const look=qq=>Promise.all([rpc('work_search',{q:qq}).catch(()=>null),fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q:qq})}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+   let [ws,tm]=await look(q);
+   /* 시즌 숫자가 붙은 제목("시그널2", "지옥판사2")은 TMDB에 시즌 없는 제목으로 있어서 숫자를 떼고 한 번 더 찾음 */
+   const q0=q.replace(/\s*(시즌\s*)?\d+$/,'');if(q0!==q&&q0.length>=2&&!((ws&&ws.topics)||[]).concat((ws&&ws.works)||[],Array.isArray(tm)?tm:[]).some(v=>nwMatch(q,v.title))){const [w2,t2]=await look(q0);ws={topics:((ws&&ws.topics)||[]).concat((w2&&w2.topics)||[]),works:((ws&&ws.works)||[]).concat((w2&&w2.works)||[])};tm=(Array.isArray(tm)?tm:[]).concat(Array.isArray(t2)?t2:[])}
+   const tp=nwBest(q,(ws&&ws.topics)||[],t=>[t.title]);
+   const w=nwBest(q,(ws&&ws.works)||[],v=>[v.title]),L=nwBest(q,Array.isArray(tm)?tm:[],v=>[v.title,v.orig]);
+   const key=w&&w.key?w.key.split(':'):L?[L.m,L.id]:null,k=tp?'t'+tp.id:key?key.join(':'):'q'+nt(q);
+   if(keys.has(k))continue;keys.add(k);
+   if(tp||key||okw)found.push({q,tp,key,t:(tp&&tp.title)||(w&&w.title)||(L&&L.title)||''})}catch(e){if(okw)found.push({q})}}
+ /* 같은 기사에서 다른 표기가 이미 작품을 찾았으면("지판사2"와 "지옥에서 온 판사2") 못 찾은 줄임말은 빼기 */
+ for(let i=found.length-1;i>=0;i--){const f=found[i];if(!f.tp&&!f.key&&found.some(g=>g!==f&&(g.tp||g.key)&&(nwMatch(f.q,g.t)||nwMatch(f.q,g.q))))found.splice(i,1)}
  if(!found.length||!d.isConnected)return;
  box.innerHTML=`<small>작품</small>${found.map(f=>!f.tp&&!f.key?`<span class="nw-b nw-none" title="TMDB에 아직 등록되지 않은 작품이에요">《${esc(f.q)}》 작품 정보 준비 중</span>`:f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 캐스팅 판 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
+/* 12/11 David(라인의 법칙 등 전수 점검): 기사 속 제목과 작품 제목 맞추기. 같은 제목 3점, 부제(콜론, 괄호, 줄표 뒤)나 시즌 숫자를 뺀 제목이 같으면 2점, 5글자 이하 줄임말(첫 글자가 같고 글자가 순서대로 들어 있음) 1점.
+   예: "찐한 고백"과 "찐한 고백: 183Hz", "시그널2"와 "시그널", "나 홀로 집에 2"와 "나 홀로 집에 2: 뉴욕을 헤매다", "궁개꽃"과 "궁에는 개꽃이 산다", "지판사2"와 "지옥에서 온 판사". 앞부분만 같은 다른 작품("어벤져스"와 "어벤져스 2" 말고 "라이어"와 "라이어 게임")은 잇지 않고, 줄임말 규칙도 글자가 붙어서 들어 있으면 다른 작품으로 봄("007"과 "007 스카이폴", "도깨비"와 "도깨비 신부") */
+function nwNt(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[\s:\-'".,!?~《》「」『』‘’“”·]/g,'')}
+function nwMatch(q,t){const a=nwNt(q),b=nwNt(t);if(!a||!b)return 0;if(a===b)return 3;
+ const a0=a.replace(/(시즌)?\d+$/,''),b0=b.replace(/(시즌)?\d+$/,'');if(a0&&a0===b0&&a0.length>=2)return 2;
+ const base=v=>nwNt(String(v||'').normalize('NFKC').split(/\s*[:(]|\s+-\s+/)[0]);
+ if(a.length>=3&&(base(t)===a||base(q)===b))return 2;
+ const s=a0||a;if(s.length>=2&&s.length<=5&&s[0]===b[0]&&b.length>s.length&&!b.includes(s)&&b.length<=s.length*4){let i=0;for(const ch of b)if(ch===s[i])i++;if(i===s.length)return 1}
+ return 0}
+function nwBest(q,list,f){let best=null,bs=0;for(const x of list||[]){const sc=Math.max(...f(x).map(t=>nwMatch(q,t)));if(sc>bs){bs=sc;best=x}}return best}
 document.addEventListener('click',e=>{if(e.target.closest('.nw-sheet [data-act="wk-open"]'))setTimeout(()=>document.querySelector('.nw-sheet')?.remove(),30)});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]');if(!a)return;const k=a.dataset.act;
  if(k==='nwf'){e.preventDefault();NW.f=a.dataset.k;NW.n=5;newsMount()}

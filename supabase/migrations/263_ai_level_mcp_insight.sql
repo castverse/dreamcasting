@@ -2,7 +2,7 @@
 -- 원칙: 숫자는 서버가 계산하고 AI는 해설만. 배우 사진 없음. TMDB 원자료를 통째로 넘기지 않고 분석 결과 + 짧은 사실 + 출처
 -- 표와 열 변경 없음(함수만). 리포트 열람은 Edge Function mcp가 이미 남기는 agent_acts(tool 이름)로 집계함.
 -- ux_events에 넣으면 방문, 활성 회원 지표(ops_bi, buddy_daily 등)가 AI 호출로 부풀어서 넣지 않음(리뷰 지적 2)
--- 다음 번호 확인: 261은 PR #53(share_land)이 씀
+-- 번호: 261 share_land(#53), 262 topic_recent_hide(#56)
 
 -- 1. 연동 수준: 0 사이트만, 1 취향 카드 가져옴, 2 커넥터 연결(짝꿍 house 제외), 3 커넥터 + 최근 4주 매주 MCP 사용
 create or replace function public._ai_level(p_uid uuid) returns jsonb language sql stable security definer set search_path to 'public' as $$

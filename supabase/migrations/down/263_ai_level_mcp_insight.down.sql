@@ -1,4 +1,4 @@
--- 262 되돌리기: 새 함수만 지움(표와 데이터는 건드리지 않음. 열람 기록은 agent_acts에 있음)
+-- 263 되돌리기: 새 함수만 지움(표와 데이터는 건드리지 않음. 열람 기록은 agent_acts에 있음)
 drop function if exists public.mcp_taste_dna(bigint);
 drop function if exists public.mcp_taste_match(bigint, int);
 drop function if exists public._owner_code(uuid);

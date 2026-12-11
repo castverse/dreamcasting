@@ -1,10 +1,12 @@
--- 252 (12/10, 이슈 #35): 지금 소식 기사와 작품 판 연결 검증
--- 원칙: 작품과 무관한 기사는 싣지 않고, 연관 없는 작품과 잇지 않음(펄어비스 게임 '도깨비'가 드라마 《도깨비》 판에 붙던 문제)
--- 1) news_item.link_check: newsfeed가 남기는 연결 판정과 근거(AI 판정, 사람 동시 언급, 매체, 흔한 낱말 엄격 모드)
--- 2) ambiguous_title: 흔한 낱말 작품명. 3글자 이하 제목도 자동으로 엄격 모드
--- 3) news_link_ctx: 판별에 쓰는 판 정보(매체, 연도, 원작 출연진, 만든 사람, 배역명, 후보)
--- 4) news_link_report: 기사 시트 "연결 오류 신고"(로그인 유저, 하루 10건). 바로 연결을 끊고 회귀 테스트 세트에 남김
--- 5) news_feed: 판 버튼을 작품마다 하나로 합치려고 topics에 cat과 wk(작품 키)를 더함
+-- 252 (12/10, 이슈 #35): 지금 소식 기사와 판 연결 검증
+-- 기록용: 이 파일 내용은 12/10 23:11 UTC에 다른 작업 세션이 서버에 이미 적용함(schema_migrations 20261210231155 252_news_link_check).
+-- 저장소에 파일이 없어 PR(이슈 #35 1~5, 8번) 작업에서 서버 기록과 현재 정의(pg_get_functiondef)를 그대로 옮겨 적음.
+-- news_link_ctx는 적용 뒤 서버에서 한 번 더 고친 현재 정의(work.cast 이름 포함)로 적음
+-- 이 PR이 새로 바꾸는 DB 구조는 없음. 다시 실행해도 같은 결과(if not exists, on conflict do nothing, create or replace)
+-- news_item.link_check(jsonb): newsfeed가 판정 결과를 저장
+--   {v, at, keep, medium, reason, works, about_work{판id: yes|no|unsure}, why{판id: 판정 요약}, drop?, reported?, reported_tids?}
+-- ambiguous_title: 흔한 낱말 작품명(엄격 모드) 목록. newsfeed가 코드 목록(link.ts AMBIGUOUS), app_config news_ambiguous와 합쳐 읽음
+-- news_link_report: 기사 카드 "오류 신고"로 연결을 끊은 기록(화면 연결은 후속, 이슈 #35 7번)
 
 alter table public.news_item add column if not exists link_check jsonb;
 
@@ -37,8 +39,12 @@ returns boolean language sql stable set search_path = public as $$
     or exists (select 1 from ambiguous_title a where a.t = p)
 $$;
 
-create or replace function public.news_link_ctx(p_tids text[])
-returns jsonb language sql stable security definer set search_path = public as $$
+CREATE OR REPLACE FUNCTION public.news_link_ctx(p_tids text[])
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
   select coalesce(jsonb_object_agg(t.id, jsonb_build_object(
     'title', t.title,
     'cat', t.cat,
@@ -54,7 +60,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'chars', (select coalesce(jsonb_agg(distinct split_part(r.ch, ' (', 1)), '[]'::jsonb) from roles r where r.topic_id = t.id and char_length(split_part(r.ch, ' (', 1)) >= 2)
   )), '{}'::jsonb)
   from topics t where t.id = any(p_tids)
-$$;
+$function$;
 revoke all on function public.news_link_ctx(text[]) from public, anon, authenticated;
 
 create table if not exists public.news_link_report (
@@ -86,7 +92,7 @@ end $$;
 revoke all on function public.news_link_report(bigint, text) from public, anon;
 grant execute on function public.news_link_report(bigint, text) to authenticated;
 
--- news_feed: 판마다 cat(권역판)과 wk(같은 작품 묶음 키)를 더하고, link_check의 works(기사가 실제로 다루는 작품 제목)와 nolink(잇지 말 제목)를 내보냄
+-- news_feed: 판마다 cat(권역판 라벨), wk(같은 작품 묶기), 기사마다 lc(AI가 본 작품 제목 works, 매체 medium)를 더함
 create or replace function public.news_feed(lim integer default 30, k text default null::text, who text[] default null::text[])
 returns jsonb language sql stable security definer set search_path to 'public' as $function$
   with ot as (select t.id from topics t where t.closed_at is null and (t.closes_at is null or t.closes_at > now())),

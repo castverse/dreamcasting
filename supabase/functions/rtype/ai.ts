@@ -17,6 +17,7 @@ export type AiOpt = {
   temperature?: number; // Gemini에만 보냄
   fallback?: boolean; // 예비 경로 사용(기본 true)
   extraModelEnv?: string[]; // GEMINI_MODEL_<기능> 다음, GEMINI_MODEL 전에 볼 환경 변수(meta의 GEMINI_MODEL_LITE 등)
+  deadline?: number; // 이 시각(ms)까지 끝내야 함. 없으면 callAi 시작 + 140초(함수 제한 150초). 예비 호출과 Claude 자리 기다리기가 이 안에서만
 };
 export class AiError extends Error {
   status: number; svc: Svc;
@@ -33,13 +34,26 @@ export function gemModel(feature: string, extra: string[] = []) {
 export const claudeModel = (feature: string) => env(`CLAUDE_MODEL_${up(feature)}`) || "claude-haiku-5-5";
 const gemThinking = (feature: string) => (env(`GEMINI_THINKING_${up(feature)}`) || "low").toLowerCase();
 
-// Claude 동시 3개 제한(인스턴스 안 세마포어)
+// Claude 동시 3개 제한(인스턴스 안 세마포어). 자리가 나면 기다리던 호출에 바로 넘김(그 사이 새 호출이 끼어들지 못함)
+// 기다리는 시간에 상한(마감 15초 전, 마감이 없으면 30초). 넘으면 429로 실패
 const CLAUDE_MAX = 3;
-let active = 0; const waiters: (() => void)[] = [];
-async function slot<T>(fn: () => Promise<T>): Promise<T> {
-  if (active >= CLAUDE_MAX) await new Promise<void>((r) => waiters.push(r));
-  active++;
-  try { return await fn(); } finally { active--; const w = waiters.shift(); if (w) w(); }
+let active = 0; const waiters: { go: () => void; done: boolean }[] = [];
+async function slot<T>(fn: () => Promise<T>, waitUntil: number): Promise<T> {
+  if (active < CLAUDE_MAX) active++;
+  else {
+    const w = { go: () => {}, done: false };
+    const got = await new Promise<boolean>((res) => {
+      let tm = 0;
+      w.go = () => { if (w.done) return; w.done = true; clearTimeout(tm); res(true); };
+      waiters.push(w);
+      tm = setTimeout(() => { if (w.done) return; w.done = true; const i = waiters.indexOf(w); if (i >= 0) waiters.splice(i, 1); res(false); }, Math.max(0, waitUntil - Date.now()));
+    });
+    if (!got) throw new AiError("claude", 429, "local queue timeout");
+  }
+  try { return await fn(); } finally {
+    let w; while ((w = waiters.shift()) && w.done) { /* 이미 시간 초과로 떠난 대기자 */ }
+    if (w) w.go(); else active--;
+  }
 }
 
 export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
@@ -50,18 +64,22 @@ export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
     ...(opt.temperature != null ? { temperature: opt.temperature } : {}),
     ...(thinking && lvl !== "off" ? { thinkingConfig: { thinkingLevel: lvl } } : {}),
   });
-  const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEM_KEY}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(opt.timeoutMs || 60000),
+  // 키는 주소가 아니라 헤더로(연결 실패 오류 메시지에 주소가 그대로 들어가도 키가 남지 않게)
+  const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEM_KEY }, signal: AbortSignal.timeout(opt.timeoutMs || 60000),
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: gc(thinking) }),
   });
   let r = await call(true); let o: any = await r.json().catch(() => ({}));
   if (!r.ok && r.status === 400 && /thinking/i.test(JSON.stringify(o))) { r = await call(false); o = await r.json().catch(() => ({})); }
   if (!r.ok) throw new AiError("gemini", r.status, JSON.stringify(o).slice(0, 200));
-  return o.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("") || "";
+  const t = o.candidates?.[0]?.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("") || "";
+  if (!t.trim()) throw new AiError("gemini", 502, "empty " + String(o.candidates?.[0]?.finishReason || ""));
+  return t;
 }
 
 export async function callClaude(prompt: string, opt: AiOpt): Promise<string> {
   if (!ANT_KEY) throw new AiError("claude", 0, "no ANTHROPIC_API_KEY");
+  const waitUntil = opt.deadline ? opt.deadline - 15000 : Date.now() + 30000;
   return await slot(async () => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST", signal: AbortSignal.timeout(opt.timeoutMs || 60000),
@@ -74,8 +92,10 @@ export async function callClaude(prompt: string, opt: AiOpt): Promise<string> {
     });
     const o: any = await r.json().catch(() => ({}));
     if (!r.ok) throw new AiError("claude", r.status, JSON.stringify(o).slice(0, 200));
-    return (o.content || []).filter((c: { type?: string }) => !c.type || c.type === "text").map((c: { text?: string }) => c.text || "").join("");
-  });
+    const t = (o.content || []).filter((c: { type?: string }) => !c.type || c.type === "text").map((c: { text?: string }) => c.text || "").join("");
+    if (!t.trim()) throw new AiError("claude", 502, "empty " + String(o.stop_reason || ""));
+    return t;
+  }, waitUntil);
 }
 
 // 예비 경로로 넘길 오류: 402(잔액), 408, 429(한도), 5xx, 시간 초과나 연결 실패, 키 없음(status 0). 400 같은 요청 오류는 넘기지 않음
@@ -90,23 +110,28 @@ function noteOutage(feature: string, svc: Svc, e: unknown, to: Svc) {
   const k = feature + ":" + svc, now = Date.now();
   if (lastNote[k] && now - lastNote[k] < 600000) return; lastNote[k] = now;
   const SB = env("SUPABASE_URL"), SR = env("SUPABASE_SERVICE_ROLE_KEY"); if (!SB || !SR) return;
-  const st = e instanceof AiError ? e.status : 0, msg = e instanceof Error ? e.message : String(e);
+  const st = e instanceof AiError ? e.status : 0, kind = e instanceof AiError && st === 0 ? "nokey" : st || "net";
+  const msg = (e instanceof Error ? e.message : String(e)).replace(/key=[^&\s)]+/gi, "key=***").replace(/AIza[0-9A-Za-z_-]{10,}/g, "***").replace(/sk-ant-[0-9A-Za-z_-]+/g, "***");
   const p = fetch(`${SB}/rest/v1/health_log`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ fn: `ai:${feature}:${svc}`, err: `${st || "net"} 예비 ${to}로 전환: ${msg.slice(0, 160)}` }) }).catch(() => {});
+    body: JSON.stringify({ fn: `ai:${feature}:${svc}`, err: `${kind} 예비 ${to}로 전환: ${msg.slice(0, 160)}` }) }).catch(() => {});
   try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ }
 }
 
 // 주 모델로 부르고, 넘길 수 있는 오류면 예비 모델로. 실제로 답한 모델을 돌려줌
-export async function callAi(prompt: string, opt: AiOpt & { primary?: Svc }): Promise<{ text: string; svc: Svc; model: string; ms: number }> {
+// 마감(deadline)까지 15초 넘게 남았을 때만 예비로 넘기고, 예비 호출 시간 제한은 남은 시간 - 5초 안으로 줄임
+export async function callAi(prompt: string, opt0: AiOpt & { primary?: Svc }): Promise<{ text: string; svc: Svc; model: string; ms: number }> {
+  const opt = { ...opt0, deadline: opt0.deadline || Date.now() + 140000 };
   const first: Svc = opt.primary || "gemini", second: Svc = first === "gemini" ? "claude" : "gemini";
-  const run = (s: Svc) => s === "gemini" ? callGemini(prompt, opt) : callClaude(prompt, opt);
+  const run = (s: Svc, o: AiOpt) => s === "gemini" ? callGemini(prompt, o) : callClaude(prompt, o);
   const name = (s: Svc) => s === "gemini" ? gemModel(opt.feature, opt.extraModelEnv) : claudeModel(opt.feature);
   let t0 = Date.now();
-  try { return { text: await run(first), svc: first, model: name(first), ms: Date.now() - t0 }; } catch (e) {
+  try { return { text: await run(first, opt), svc: first, model: name(first), ms: Date.now() - t0 }; } catch (e) {
     if (opt.fallback === false || !canFallback(e)) throw e;
     if (!(second === "gemini" ? GEM_KEY : ANT_KEY)) throw e;
+    const left = opt.deadline - Date.now();
+    if (left < 15000) throw e;
     noteOutage(opt.feature, first, e, second);
     t0 = Date.now();
-    return { text: await run(second), svc: second, model: name(second), ms: Date.now() - t0 };
+    return { text: await run(second, { ...opt, timeoutMs: Math.min(opt.timeoutMs || 60000, left - 5000) }), svc: second, model: name(second), ms: Date.now() - t0 };
   }
 }

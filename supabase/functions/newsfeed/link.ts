@@ -28,7 +28,8 @@ export const AMBIGUOUS: readonly string[] = [
 ];
 
 // 작품명 뒤에 올 수 있는 조사, 문장부호(가운뎃점은 \u00b7로 씀)
-export const PART = /^(은|는|이|가|을|를|의|에|와|과|도|로|으로|에서|처럼|까지|만|보다|,|\s|'|"|’|”|\u00b7|$)/;
+// 12/10 밤 리뷰: 말줄임표, 마침표, 물음표, 느낌표, 괄호, 꺾쇠, 콜론, 슬래시도 경계로(한국 기사 제목의 "송혜교\u2026" 등)
+export const PART = /^(은|는|이|가|을|를|의|에|와|과|도|로|으로|에서|처럼|까지|만|보다|,|\s|'|"|’|”|\u00b7|\u2026|\.|\?|!|\(|\)|\[|\]|》|」|』|:|\/|~|$)/;
 export function hasWord(h: string, w: string): boolean {
   if (!w) return false;
   let i = h.indexOf(w);
@@ -43,14 +44,19 @@ export function hasWord(h: string, w: string): boolean {
 // 게임 기사 표지
 export const GAME = /게임플레이|게임 플레이|신작 게임|게임 신작|게임사|모바일 게임|PC 게임|콘솔 게임|스팀|Steam|플레이스테이션|닌텐도|엑스박스|Xbox|펄어비스|넥슨|넷마블|엔씨소프트|크래프톤|스마일게이트|카카오게임즈|위메이드|컴투스|지스타|게임쇼|사전 등록|사전예약|베타 테스트|CBT|OBT/;
 // 연예와 무관한 기사 표지(경제, 군사, 칼럼). 제목에서만 봄
-export const NONENT = /증시|주가|영업이익|어닝|실적 발표|방산|국방|무기 박람회|에어쇼|전투기|미사일|\[사설\]|\[칼럼\]|\[기고\]|\[시론\]|\[오피니언\]|\[데스크칼럼\]/;
+// 12/10 밤 리뷰: 낱말 앞에 한글이 없을 때만(로다주가, 김현주가 같은 이름과 조사를 거르지 않게). 군사 낱말은 연예 낱말이 함께 있으면 거르지 않음
+export const NONENT = /(?<![가-힣])(증시|주가|영업이익|어닝|실적 발표|방산|무기 박람회|에어쇼)|\[사설\]|\[칼럼\]|\[기고\]|\[시론\]|\[오피니언\]|\[데스크칼럼\]/;
+export const MILIT = /(?<![가-힣])(국방|전투기|미사일)/;
+export const ENTW = /영화|드라마|배우|출연|캐스팅|감독|주연|개봉|촬영|예고편|시리즈/;
 
 export const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const QO = "[《〈「『'‘\"“]", QC = "[》〉」』'’\"”]";
 export const quoted = (t: string, w: string) => !!w && new RegExp(`${QO}\\s*${reEsc(w)}\\s*${QC}`).test(t);
 // 예능 출연자 별명: '낭만 도깨비', '트롯 도깨비'처럼 따옴표 안에서 작품명 앞에 꾸밈말이 붙은 꼴, '도깨비' 정체, 가면
+// 12/10 밤 리뷰: 꾸밈말이 권역판, 리메이크, 시즌 표기('미국판 도깨비', '한국판 슈츠')면 별명이 아님
+const REGIONAL = /^(한국|미국|일본|중국|대만|홍콩|태국|인도|할리우드|K-?|리메이크|넷플릭스|극장|영화|드라마|시즌\s?\d*)판?$|판$/i;
 export const nick = (t: string, w: string) => !!w && (
-  new RegExp(`${QO}[^'’"”》]{1,10}\\s${reEsc(w)}${QC}`).test(t) ||
+  [...t.matchAll(new RegExp(`${QO}([^'’"”》]{1,10})\\s${reEsc(w)}${QC}`, "g"))].some((m) => !REGIONAL.test(m[1].trim())) ||
   new RegExp(`${reEsc(w)}['’"”]?\\s?(의\\s)?(정체|가면)`).test(t));
 
 const isGameBoard = (c: Ctx | undefined) => !!c && /게임/.test(c.kind || "");
@@ -61,7 +67,7 @@ const normV = (v: unknown): Verdict | undefined => v === "yes" || v === "no" || 
 export function dropReason(it: { title: string; desc?: string; q?: string; qIsTopic?: boolean }, gameOk = false): string | null {
   const all = it.title + " " + (it.desc || "");
   if (GAME.test(all) && !gameOk) return "game";
-  if (NONENT.test(it.title)) return "nonent";
+  if (NONENT.test(it.title) || (MILIT.test(it.title) && !ENTW.test(all))) return "nonent";
   if (it.qIsTopic && it.q && nick(it.title, it.q)) return "nick";
   return null;
 }

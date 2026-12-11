@@ -140,7 +140,7 @@ ${part.map((x, k) => `${i + k}. ${x.title}${x.text ? " / " + x.text.slice(0, 220
   return out;
 }
 
-const KINDS ="cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
+const KINDS = "cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
 
 // 12/6: 수상 기사에서 "배우 본인이 실제로 받은 상"만 뽑아 award_news에 넣음. honors가 Wikidata 기록과 합쳐 배우 페이지 수상 칸에 보여 줌
 type AwIn = { id?: number; url: string; title: string; summary: string | null; names: string[]; pub?: string | null };

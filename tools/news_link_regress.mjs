@@ -53,6 +53,19 @@ for (const it of F.items) {
   ok(same(decide(t, "", ["g1"], c, { keep: true, medium: "game", links: { g1: "yes" } }, amb).tids, ["g1"]), "게임 원작 판은 게임 기사와 이어야 함");
   ok(dropReason({ title: t }, true) === null && dropReason({ title: t }, false) === "game", "게임 원작 판이 있을 때만 게임 기사 수집");
 }
+// 12/10 밤 리뷰(PR #41): 이름+조사 속 경제 낱말, 권역판 표기, 말줄임표 경계
+{
+  ok(dropReason({ title: "'아이언맨' 로다주가 악당으로?\u2026'캡틴 아메리카' 크리스 에반스도 출연" }) === null, "로다주가의 '주가'는 비연예가 아님(242)");
+  ok(dropReason({ title: "김현주가 돌아온다, 새 드라마 주연" }) === null, "김현주가는 비연예가 아님");
+  ok(dropReason({ title: "'탑건' 톰 크루즈, 전투기 조종 장면 직접 촬영" }) === null, "연예 낱말과 함께인 전투기는 비연예가 아님");
+  ok(dropReason({ title: "방산 수출 늘어, 전투기 계약" }) === "nonent", "군사 기사는 거름");
+  ok(dropReason({ title: "증시 급락에 코스피 2% 하락" }) === "nonent", "증시 기사는 거름");
+  ok(dropReason({ title: "'미국판 도깨비' 캐스팅 공개", q: "도깨비", qIsTopic: true }) === null, "권역판 표기는 예능 별명이 아님");
+  ok(dropReason({ title: "'한국판 슈츠' 장동건 박형식 출연", q: "슈츠", qIsTopic: true }) === null, "한국판 표기는 예능 별명이 아님");
+  ok(dropReason({ title: "복면가왕 '낭만 도깨비' 정체는", q: "도깨비", qIsTopic: true }) === "nick", "예능 별명은 계속 거름");
+  const c = { tg: { title: "더 글로리", kind: "드라마", people: ["송혜교"], chars: [] } };
+  ok(same(decide("송혜교\u2026'더 글로리' 美 리메이크", "", ["tg"], c, undefined, amb).tids, ["tg"]), "말줄임표 뒤 사람 언급(AI 없음)");
+}
 // AI 답 해석
 {
   const p = parseJudge('```json\n[{"i":0,"keep":false,"medium":"game","links":{"goblin":"no","x":"maybe"},"reason":"게임 기사"},{"i":"1","links":{"a":{"about_work":"yes"}}},{"bad":1}]\n```');

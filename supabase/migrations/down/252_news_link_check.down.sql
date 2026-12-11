@@ -1,6 +1,7 @@
 -- 252 되돌리기: news_feed를 248 정의(cat, wk, lc 없음)로 돌리고 252가 만든 함수를 지움
 -- 표(ambiguous_title, news_link_report)와 news_item.link_check 열은 데이터 보존을 위해 남김. 지우는 것은 C 사업(결정 요청 이슈)
--- 함께 할 일: newsfeed Edge Function을 이 PR 이전 판으로 다시 배포(news_link_ctx가 없으면 새 newsfeed는 어떤 판에도 잇지 않음)
+-- 함께 할 일: newsfeed Edge Function을 252 이전 판(커밋 436be44의 supabase/functions/newsfeed/index.ts, news_link_ctx를 부르지 않는 판)으로 다시 배포하고,
+-- 화면도 #35 이전으로(src/live_ia.js의 nwTpBtns는 news_feed의 cat, wk를 씀). 252 이후 판은 모두 news_link_ctx를 불러 이 함수가 없으면 어떤 판에도 잇지 않음
 CREATE OR REPLACE FUNCTION public.news_feed(lim integer DEFAULT 30, k text DEFAULT NULL::text, who text[] DEFAULT NULL::text[])
  RETURNS jsonb
  LANGUAGE sql

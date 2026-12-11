@@ -99,5 +99,5 @@ revoke all on function fl_reprice_now() from public, anon, authenticated;
 
 -- 적용 기록(12/11): backup_table('fl_price'), backup_table('fl_pick') 뒤 fl_fame_fetch, fl_fame_collect(1,312명 중 1,229명 찾음), fl_reprice_now()로 907명 값이 바뀜
 -- 새 분포: 스타 30 79명, 주연급 24 157명, 중견 18 289명, 라이징 12 393명, 원석 8 394명
--- cron: dc-fl-fame-fetch(매일 20:23 UTC), dc-fl-fame-collect(20:28 UTC). 새로 들어온 배우는 fl_prices가 들어올 때 새 점수로 값을 매김
+-- cron(아직 등록 안 함, David 승인 대기): dc-fl-fame-fetch(매일 20:23 UTC), dc-fl-fame-collect(20:28 UTC). 새로 들어온 배우는 fl_prices가 들어올 때 새 점수로 값을 매김
 -- select cron.schedule('dc-fl-fame-fetch','23 20 * * *',$$select fl_fame_fetch()$$); select cron.schedule('dc-fl-fame-collect','28 20 * * *',$$select fl_fame_collect()$$);

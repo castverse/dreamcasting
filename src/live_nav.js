@@ -83,5 +83,5 @@ function hashGo(v){v=String(v==null?'':v);const h=v?(v[0]==='#'?v:'#'+v):'';if((
 setTimeout(()=>document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href^="#"]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h==='#'&&a.dataset.act)return;e.preventDefault();hashGo(h==='#'?'':h)}),0);/* 다른 처리기 뒤에 붙도록 */
 (function(){let LAST=location.href;try{history.replaceState({cvb:1},'',location.href);history.pushState({cvt:1},'',location.href)}catch(e){}
  addEventListener('hashchange',()=>{LAST=location.href});
- addEventListener('popstate',e=>{if(e.state&&e.state.cvt){LAST=location.href;return}/* 뒤로 가기: 마지막 화면 주소로 되돌리고 다시 덫을 놓음 */
+ addEventListener('popstate',e=>{if(!(e.state&&e.state.cvb)){LAST=location.href;return}/* 바꾸기 이동도 popstate가 오므로 덫 아래 칸(cvb)으로 돌아온 경우만 뒤로 가기로 봄 *//* 뒤로 가기: 마지막 화면 주소로 되돌리고 다시 덫을 놓음 */
   try{history.replaceState({cvb:1},'',LAST);history.pushState({cvt:1},'',LAST)}catch(_){}})})();

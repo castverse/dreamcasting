@@ -177,10 +177,10 @@ async function addCands(owner: string, rid: number) {
   const prompt = `당신은 "${ctx.agent.name}", 이 유저와 한 팀인 캐스팅 스카우트예요. 아래 배역에 지금 후보로 없는 배우를 새로 올리려 해요.
 아래 pool에서만 7명을 고르세요(앞의 5명이 보여 줄 후보이고 나머지 2명은 예비예요. pool에 없는 배우는 절대 쓰지 마세요). 가장 중요한 기준은 이 배역과 작품이에요(12/9): 작품 장르(genres)와 같은 장르에서 주요 배역을 맡은 경험(genre_hits), 원작 배우가 이 배역을 맡을 때 나이(orig_age_then)와 비슷한 나이대(born은 태어난 해), 배역 요약(summary)과 맞는 결. 그다음이 유저 취향(최애 fan, 전에 고른 picked_before, 배운 것)이에요.
 already_suggested_elsewhere는 이 유저에게 다른 배역 새 후보로 이미 보여 준 배우예요. 이 배역에 특히 잘 맞을 때만 다시 고르고, 일곱 명 중 최대 1명까지만. 일곱 명이 서로 다른 결이면 더 좋아요.
-이유는 70자 안, 두 가지 이상을 엮어(이 배역이나 작품과 맞는 점은 꼭, 여기에 취향이나 장르 경험, 나이대 같은 다른 요소 하나 이상. 예: 맡았던 비슷한 배역 + 같은 장르 대표작). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 말고, 취향 연결은 배역 근거 뒤에 짧게 덧붙이세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
+12/11 David: 카드가 좁아 긴 이유는 안 읽혀요. 배우마다 두 줄로 나눠 쓰세요. fact는 객관적인 근거 한 줄(20자 안, 명사형, works에 있는 작품과 배역이나 장르 경험. 예: "《도깨비》 김신 역", "의학 드라마 주연 3편", "사극 주연 경험"). why는 이 배역과 이어지는 위트 있는 한 줄(30자 안, 해요체, 과장 없이. 예: "교복보다 교단이 더 잘 어울려요", "칼보다 눈빛으로 이기는 타입"). why에 유저 취향을 넣을 땐 짧게("${nick ? nick + "님" : ""} 최애답게"). "전에 고르셨던 배우예요"처럼 유저 기록만으로 된 이유는 쓰지 마세요. 배우에 대한 근거는 works(대표작)에 있는 것만 쓰세요. 나이, 외모, 사생활은 쓰지 마세요.
 ${RULES}
 ${VOICE(nick)}
-출력 형식: {"picks":[{"id":pool의 id 숫자,"why":"..."}]}
+출력 형식: {"picks":[{"id":pool의 id 숫자,"fact":"...","why":"..."}]}
 배역: ${JSON.stringify(src.role)}
 이미 후보: ${JSON.stringify(src.existing).slice(0, 800)}
 유저 취향: ${JSON.stringify({ taste: ctx.taste, notes: ctx.learn?.notes || [] }).slice(0, 2000)}
@@ -201,17 +201,17 @@ pool: ${JSON.stringify(pool).slice(0, 7000)}`;
   const fallbackWhy = (p: any) => {
     const ws = (Array.isArray(p?.works) ? p.works : []).map((w: any) => String(w || "").replace(/\s*\(\d{4}\)\s*$/, "").replace(/[\u30fb\u00b7\u2014]/g, " ").trim()).filter((w: string) => w && w.length <= 18).slice(0, 2);
     if (!ws.length) return "";
-    const t = ws.map((w: string) => `《${w}》`).join(", ");
-    const out = clean(+p.genre_hits > 0 ? `${t}에 출연했고, 같은 장르 작품에서 주연급으로 나온 적이 있어요.` : `${t}에 출연한 배우예요.`, nick);
-    return BAD.test(out) ? "" : out.slice(0, 80);
+    const out = clean(`《${ws[0]}》 출연${+p.genre_hits > 0 ? ", 같은 장르 주연급" : ""}`, nick);
+    return BAD.test(out) ? "" : out.slice(0, 24);
   };
   const items = (parse(r.text).picks || []).filter((x: any) => ids.has(+x.id) && !seen.has(+x.id) && seen.add(+x.id))
     .map((x: any) => {
-      const w = clean(x.why, nick).slice(0, 110);
-      if (okWhy(w)) return { id: +x.id, why: w };
-      const fb = fallbackWhy(byId.get(+x.id));
-      dropped.push(`${+x.id}:${fb ? "fb" : "drop"}:${w.slice(0, 25)}`);
-      return fb ? { id: +x.id, why: fb } : null;
+      // 12/11: fact(객관 근거, 24자)와 why(위트 한 줄, 40자). 둘을 합쳐 배역 근거 검사를 하고, 길면 문장 끝에서 자름
+      const cut = (t: string, n: number) => { t = t.replace(/[.\s]+$/, ""); if (t.length <= n) return t; const k = t.slice(0, n).search(/[,.][^,.]*$/); return k > n * 0.5 ? t.slice(0, k) : ""; };
+      let f = cut(clean(x.fact, nick), 24), w = cut(clean(x.why, nick), 40);
+      if (BAD.test(w)) w = ""; if (BAD.test(f)) f = "";
+      if (!f || !okWhy(f + " " + w)) { const fb = fallbackWhy(byId.get(+x.id)); dropped.push(`${+x.id}:${fb ? "fb" : "drop"}:${(f + "/" + w).slice(0, 25)}`); if (!fb) return null; f = fb; }
+      return { id: +x.id, fact: f, why: w };
     }).filter(Boolean).slice(0, 5);
   if (dropped.length) await rpc("buddy_log_put", { p_owner: owner, p_aid: ctx.agent.id, p_kind: "addcands_why", p_model: r.model, p_ms: null, p_ok: true, p_note: `role ${rid} ${dropped.join(" | ")}`.slice(0, 300) }).catch(() => null);
   if (!items.length) return { items: [] };

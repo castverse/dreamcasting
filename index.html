@@ -4773,7 +4773,10 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .cpk-c{flex:0 0 46%;max-width:180px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;background:#17171b;border-radius:14px;overflow:hidden;padding-bottom:8px}
 .cpk-c .ph{display:block;width:100%;aspect-ratio:3/4;background:#26262c center/cover no-repeat}
 .cpk-c b{padding:2px 10px 0;font-size:15px;color:var(--info,#F3EBDD)}
-.cpk-c small{padding:0 10px;font-size:12px;line-height:1.4;color:#bbb;min-height:2.8em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cpk-c small{padding:0 10px;font-size:12.5px;line-height:1.45;color:#ccc;word-break:keep-all;overflow-wrap:anywhere}
+/* 12/11: 객관 근거 한 줄(fact)은 크림 글자로 위에, 위트 한 줄(why)은 아래. 자르지 않음 */
+.cpk-c .cpk-f{display:block;margin:0 10px;font-style:normal;font-size:12px;font-weight:700;line-height:1.35;color:var(--info,#F3EBDD);word-break:keep-all}
+.cpk-c .cpk-go{margin-top:auto}
 .cpk-go{margin:4px 8px 0;min-height:44px;border-radius:10px;border:0;background:var(--cta,#D4FF3A);color:#111;font-weight:800;font-size:13px}
 .cpk-go:disabled{opacity:.5}
 .cpk-or{margin:12px 0 0;font-size:12px;color:#888}
@@ -7289,7 +7292,7 @@ function hcTodoFocus(){const row=$('#tdRow'),c=row&&row.querySelector('.td.cur')
 function openHcAdd(rid){const t=curTopic(),r=curRole();if(!t||!r)return;const old=$('#hcAddSheet');if(old)old.remove();
  const el=document.createElement('div');el.id='hcAddSheet';el.className='wsheet';const ch=esc(chS(r.ch));
  el.innerHTML=`<div class="ws-in hca" role="dialog" aria-label="${ch} 역 후보 추가"><div class="ws-h"><b>${ch} 역, 내가 미는 배우</b><button class="x" data-act="hca-x" aria-label="닫기">✕</button></div>
- <p class="hca-sub">${esc(t.title)}. 지금 후보에 없는 배우를 골라 올리면 내 한 표가 바로 들어가요.</p>
+ <p class="hca-sub">《${esc(t.title)}》</p>
  <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="예: 김태리" aria-autocomplete="list"></span></label>
  <label class="hca-l">한 줄 이유 (선택)<input id="dlPitch" maxlength="80" placeholder="예: 눈빛이 원작 그대로"></label>
  <button class="hca-go" data-act="hca-go" data-rid="${rid}">후보로 올리고 한 표</button>
@@ -11555,8 +11558,8 @@ async function pkAddLoad(rid,box,again){if(!box||!box.isConnected)return;let d=n
    const r=await fetch(SB_URL+'/functions/v1/buddy',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+tk},body:JSON.stringify({addcands:{rid}})});await r.json().catch(()=>null)}catch(e){}
   return pkAddLoad(rid,box,true)}
  const L=(d.items||[]).slice(0,5);if(!L.length){box.remove();return}
- const card=x=>{const u=typeof hcImg==='function'?hcImg(x.name):'';return `<div class="cpk-c" data-nm="${esc(x.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><b>${esc(dnS(x.name))}</b>${x.why?`<small>${esc(x.why)}</small>`:''}<button class="cpk-go" data-act="pkadd" data-rid="${+rid}" data-pid="${+x.pid}" data-nm="${esc(x.name)}">후보로 올리고 한 표</button></div>`};
- box.innerHTML=`<p class="cpk-h">${typeof agBadge==='function'?agBadge():''}<b>${esc(jj(A.name,'이','가'))} 찾은 새 후보</b><small>후보에 아직 없는 배우예요</small></p><div class="cpk-g">${L.map(card).join('')}</div><p class="cpk-or">직접 찾기</p>`;
+ const card=x=>{const u=typeof hcImg==='function'?hcImg(x.name):'';return `<div class="cpk-c" data-nm="${esc(x.name)}"><span class="ph"${u?` style="background-image:url('${u.replace(/'/g,'%27')}')"`:''}></span><b>${esc(dnS(x.name))}</b>${x.fact?`<em class="cpk-f">${esc(x.fact)}</em>`:''}${x.why?`<small>${esc(x.why)}</small>`:''}<button class="cpk-go" data-act="pkadd" data-rid="${+rid}" data-pid="${+x.pid}" data-nm="${esc(x.name)}">후보로 올리고 한 표</button></div>`};
+ box.innerHTML=`<p class="cpk-h">${typeof agBadge==='function'?agBadge():''}<b>${esc(jj(A.name,'이','가'))} 찾은 새 후보</b></p><div class="cpk-g">${L.map(card).join('')}</div><p class="cpk-or">직접 찾기</p>`;
  track('addcands_view',{r:rid,m:{n:L.length}});
  if(typeof loadNames==='function'){await loadNames(L.map(x=>x.name)).catch(()=>{});if(!box.isConnected)return;box.querySelectorAll('.cpk-c').forEach(el=>{const u=hcImg(el.dataset.nm),ph=el.querySelector('.ph'),nb=el.querySelector(':scope > b');if(nb)nb.textContent=dnS(el.dataset.nm);if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(box,true)}}
 document.addEventListener('click',async e=>{const g=e.target.closest('[data-act="pkadd"]');if(!g)return;e.preventDefault();const sh=$('#hcAddSheet'),t=curTopic(),r=curRole(),rid=+g.dataset.rid,pid=+g.dataset.pid,nm=g.dataset.nm;

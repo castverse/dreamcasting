@@ -318,7 +318,7 @@ Deno.serve(async (req) => {
         const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 짧은 소개글이야. 각 항목마다 한국어 요약 2~3문장을 써 줘.
 규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마.
 화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
-출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(—)와 가운뎃점(·)을 쓰지 마. 존댓말 "~해요"체로.
+출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
 그리고 종류를 하나 골라: ${KINDS}
 JSON 배열로만 답해: [{"i":번호,"s":"요약","k":"종류"}]
 ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.source}] ${x.title}${x.desc ? " / " + x.desc.slice(0, 200) : ""}`).join("\n")}`;
@@ -326,7 +326,7 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
       }
     }
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);
-    const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[—·]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
+    const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
     // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
     await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
     let ids: Record<string, number> = {};

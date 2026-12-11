@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
   // 12/10 밤 리뷰(PR #52): 다시 검증, 지정 기사, 지난 기사 다시 읽기는 운영 호출만(service role). 공개 키로는 비용이 드는 일괄 작업과 숨김을 부를 수 없게
   if (b.relink || b.ids?.length || b.casting || b.awards) {
     const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    // verify_jwt가 켜져 있어 서명은 플랫폼이 이미 확인함. 키 문자열이 달라도(옛 JWT 형식 service role) 역할이 service_role이면 통과
+    // verify_jwt가 켜져 있어 서명은 플랫폼이 이미 확인함. 키 문자열이 달라도(옛 JWT 형식 service role) 역할이 service_role이면 통과. 이 함수는 verify_jwt false로 배포하면 안 됨(서명 없는 토큰이 통과)
     let role = ""; try { role = JSON.parse(atob(auth.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role || ""; } catch (_) { /* */ }
     if (auth !== SR && role !== "service_role") return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "Content-Type": "application/json" } });
   }

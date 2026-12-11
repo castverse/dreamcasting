@@ -62,6 +62,8 @@ for (const it of F.items) {
   ok(dropReason({ title: "증시 급락에 코스피 2% 하락" }) === "nonent", "증시 기사는 거름");
   ok(dropReason({ title: "'미국판 도깨비' 캐스팅 공개", q: "도깨비", qIsTopic: true }) === null, "권역판 표기는 예능 별명이 아님");
   ok(dropReason({ title: "'한국판 슈츠' 장동건 박형식 출연", q: "슈츠", qIsTopic: true }) === null, "한국판 표기는 예능 별명이 아님");
+  ok(dropReason({ title: "'美 더 글로리' 캐스팅 공개", q: "더 글로리", qIsTopic: true }) === null, "한자 약칭 권역판은 예능 별명이 아님");
+  ok(dropReason({ title: "'실사 원피스' 시즌2 촬영", q: "원피스", qIsTopic: true }) === null, "실사 표기는 예능 별명이 아님");
   ok(dropReason({ title: "복면가왕 '낭만 도깨비' 정체는", q: "도깨비", qIsTopic: true }) === "nick", "예능 별명은 계속 거름");
   const c = { tg: { title: "더 글로리", kind: "드라마", people: ["송혜교"], chars: [] } };
   ok(same(decide("송혜교\u2026'더 글로리' 美 리메이크", "", ["tg"], c, undefined, amb).tids, ["tg"]), "말줄임표 뒤 사람 언급(AI 없음)");

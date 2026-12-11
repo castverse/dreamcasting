@@ -265,3 +265,5 @@ a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-co
 .dsh .ld-it{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}.dsh .ld-it i{margin-left:auto;color:var(--mute);font-style:normal}
 .rt-roles>div[data-act]{cursor:pointer}
 .ck-auto{margin:4px 0 12px;padding:10px 14px;border-radius:12px;background:#15161a;font-size:12.5px;color:var(--mute);line-height:1.45}
+/* 12/11: 긴 제목은 이름만 줄이고 배당은 항상 보이게 */
+.ck-bt:has(>em){display:flex;align-items:center;justify-content:center;gap:4px}.ck-bt>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.ck-bt>em{flex:none}

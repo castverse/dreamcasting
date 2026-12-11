@@ -31,7 +31,7 @@ function ckChart(m){const h=(m.hist||[]).slice(),now=Date.now()/1000,cur=ckPa(m)
 /* ---------- 목록 ---------- */
 function ckTabs(){return `<div class="ck-seg" role="tablist">${[['list','열린 촉'],['mine','내 촉'],['rank','촉 순위']].map(([k,l])=>`<button role="tab" aria-selected="${CK.v===k||(k==='list'&&CK.v==='det')}" class="${CK.v===k||(k==='list'&&CK.v==='det')?'on':''}" data-act="ckview" data-v="${k}">${l}</button>`).join('')}</div>`}
 function ckHead(){const pts=PROF?+PROF.points||0:null;return `<div class="ck-top"><div><h2>촉</h2><p>모두와 바깥 세상의 다음 일을 먼저 맞혀 보세요</p></div>${pts!=null?`<div class="ck-pts"><b>${fmt(pts)}</b><small>내 포인트</small></div>`:''}</div>${ckTabs()}`}
-function ckOddsBtn(m,k,cls){const o=pmOdds(m,k,30);return `<button class="ck-bt ${cls}" data-act="ckopen" data-id="${+m.id}" data-k="${k}">${esc(ckLab(m,k))} <em>${o.toFixed(1)}배</em></button>`}
+function ckOddsBtn(m,k,cls){const o=pmOdds(m,k,30);return `<button class="ck-bt ${cls}" data-act="ckopen" data-id="${+m.id}" data-k="${k}"><span>${esc(ckLab(m,k))}</span><em>${o.toFixed(1)}배</em></button>`}
 function ckHero(m){const t=ckType(m),pa=ckPa(m);
  const bg=t==='yn'?ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'full'):`${ckPh(ckImg(m,'a'),ckLab(m,'a'),'half l')}${ckPh(ckImg(m,'b'),ckLab(m,'b'),'half r')}`;
  const ch=ckChart(m);
@@ -357,7 +357,7 @@ const _ckListHTML=ckListHTML;
 function ckSorted(){const L=ckList().slice().sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at)),G=new Map();
  for(const m of L){const f=CK_F.find(f=>f[2]&&f[2].includes(m.kind)),k=f?f[0]:'etc';if(!G.has(k))G.set(k,[]);G.get(k).push(m)}
  const Q=[...G.values()],out=[];while(Q.some(q=>q.length))for(const q of Q)if(q.length)out.push(q.shift());return out}
-ckListHTML=function(){if(CK.listMode)return _ckListHTML().replace('<p class="ck-foot">','<button class="ck-lm" data-act="cklist">카드로 넘겨 보기</button><p class="ck-foot">');
+ckListHTML=function(){CK.listMode=false;/* 12/11 David: 목록 보기 없앰. 한 장씩 고르거나 넘겨야 다음 촉 */if(CK.listMode)return _ckListHTML().replace('<p class="ck-foot">','<button class="ck-lm" data-act="cklist">카드로 넘겨 보기</button><p class="ck-foot">');
  const all=(PM.list||[]).filter(m=>new Date(m.closes_at)>Date.now()),s=ckSorted();
  if(!s.length)return _ckListHTML();
  const chips=CK_F.filter(f=>!f[2]||all.some(m=>f[2].includes(m.kind))).map(f=>`<button class="${CK.f===f[0]?'on':''}" data-act="ckf" data-f="${f[0]}">${f[1]}</button>`).join('');
@@ -365,7 +365,7 @@ ckListHTML=function(){if(CK.listMode)return _ckListHTML().replace('<p class="ck-
  return `<div class="ck-deck" data-i="${CK.i}">${ckHero(m)}
   <div class="ck-nav"><button class="ck-pv" data-act="ckprev" aria-label="이전 촉"${CK.i?'':' disabled'}>‹</button><span class="ck-cnt"><b class="num">${CK.i+1}</b> / ${s.length}</span><button class="ck-nx" data-act="cknext">${CK.i<s.length-1?'관심 없어요, 다음 촉 ›':'처음 촉으로 ›'}</button></div>
 </div>
-  <button class="ck-lm" data-act="cklist">목록으로 보기</button><p class="ck-foot">예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`};
+  <p class="ck-foot">예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`};
 function ckGo(d,abs){const box=$('#duel');const n=ckSorted().length;if(!box||!n)return;const prev=CK.i;CK.i=abs!=null?abs:(CK.i+d+n)%n;ckPaint(box);
  const dk=box.querySelector('.ck-deck');if(dk){dk.classList.add(abs!=null||d>0?'in-r':'in-l');setTimeout(()=>dk.classList.remove('in-r','in-l'),400);const top=box.querySelector('.ck-chips');if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})}
  track&&track('ck_swipe',{m:{from:prev,to:CK.i}})}

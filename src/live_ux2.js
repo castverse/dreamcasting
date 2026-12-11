@@ -87,8 +87,8 @@ const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플
 let VSAD_DONE=(()=>{try{return JSON.parse(localStorage.getItem('vsAdDone')||'[]')}catch(e){return[]}})();
 vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length];if(k==='role')return false;
  try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
-   if(s&&s.kind){await duelImgs([s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
-  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();const d=CFDU.q.shift();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
+   if(s&&s.kind){const nn=[s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name];await duelImgs(nn);if(nn.some(n=>!hcImg(n)))return false;DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
+  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();let d=null;for(let k=0;k<6&&CFDU.q.length;k++){const x=CFDU.q.shift();try{await loadNames([x.a.name,x.b.name])}catch(_){}if(cfdPh(x.a.name)&&cfdPh(x.b.name)){d=x;break}}if(CFDU.q.length<2)cfdFill();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
   if(k==='ad'){const ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
    for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
     if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
@@ -460,8 +460,8 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
 function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
- const last=()=>{let b=0;for(const el of vsf.querySelectorAll('button,a,.vs-streak,[class*="strk"]')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
- fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-lim;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
+ const bar=vsf.querySelector('.vsf-bar'),bt=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top-8:null;const last=()=>{let b=0;for(const el of vsf.querySelectorAll('.vsf>*:not(.vsf-bar)')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
+ fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-(bt!=null?bt:lim);if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
  if(scrollY>0)scrollTo({top:0})}
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
@@ -484,3 +484,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]')
  track&&track('vs_bad',{t:d.t?d.t.id:null,m:{k:d.kind,pk:d.pk||'',a:(d.kind==='cf'?d.cf.a.name:d.a&&d.a.id)||'',b:(d.kind==='cf'?d.cf.b.name:d.b&&d.b.id)||''}});
  if(d.kind==='ad'&&d.tg&&!VSAD_DONE.includes(d.tg)){VSAD_DONE.push(d.tg);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE.slice(-300)))}catch(_){}}
  toast&&toast('둘 다 별로, 기록했어요');const nx=document.querySelector('#duel [data-act="vsNext"]');if(nx)nx.click()},true);
+/* 12/11 David: 미국 등 해외 배우는 영어 이름 먼저(dnS 그대로). 칸에 넘치면 이름 첫 낱말(first name)만. 배역명(한국어 읽기)도 넘치면 첫 낱말만 */
+const nmFirst=t=>{t=String(t||'').trim();const w=t.split(/\s+/);return w.length>1?w[0]:t};
+function nmOver(el){if(!el||!el.clientWidth)return false;if(el.scrollWidth>el.clientWidth+1)return true;const lh=parseFloat(getComputedStyle(el).lineHeight)||el.offsetHeight;const bs=el.querySelectorAll('b');if(bs.length>1&&Math.abs(bs[0].offsetTop-bs[bs.length-1].offsetTop)>4)return true;return el.offsetHeight>lh*1.6&&!bs.length}
+function nmFitAll(){const box=document.getElementById('duel');if(!box)return;
+ const hb=box.querySelector('.vsf.chem .vsf-hd>b');if(hb&&nmOver(hb)){const m=/^(.+?) × (.+?), (.*)$/.exec(hb.textContent);if(m)hb.textContent=`${nmFirst(m[1])} × ${nmFirst(m[2])}, ${m[3]}`}
+ box.querySelectorAll('.ch-nm').forEach(el=>{if(nmOver(el))el.querySelectorAll('b').forEach(b=>{b.title=b.textContent;b.textContent=nmFirst(b.textContent)})});
+ box.querySelectorAll('.xk-nm,.vsf .fight .nm>b').forEach(el=>{if(nmOver(el)){el.title=el.textContent;el.textContent=nmFirst(el.textContent)}})}
+const nmLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(nmFitAll))}catch(e){}};
+(function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+(function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();

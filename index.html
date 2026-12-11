@@ -4582,6 +4582,9 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vh-sh{display:flex;gap:14px;align-items:flex-start}.vh-big{flex:none;width:96px;aspect-ratio:3/4;border-radius:12px;background:#222 center 20%/cover no-repeat}
 .vh-src{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink)}.vh-d{margin:0;font-size:13.5px;line-height:1.55;color:var(--mute)}
 .vh-bt{display:flex;gap:8px;margin-top:16px}.vh-bt .hb{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* 12/11 David: VS 한판 "둘 다 별로, 다른 대결(다음 대결)" 줄은 어떤 판이든 같은 자리(탭바 바로 위)에 고정 */
+#duel .vsf .vsf-bar{position:fixed!important;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 104px);width:calc(min(100vw,var(--appw,480px)) - 24px);margin:0!important;z-index:40}
+#duel .vsf{padding-bottom:76px}
 
 /* 12/8 AI 짝꿍. 보라 --ai는 "AI가 한 것" 표시 전용(누르는 색 라임, 정보 크림과 섞지 않음) */
 :root{--ai:#B9A8FF}
@@ -7142,11 +7145,12 @@ var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=
 function vsSkipGet(){try{const o=JSON.parse(localStorage.getItem('dc_vsskip')||'{}'),now=Date.now(),r={};for(const k in o)if(now-o[k]<216e5)r[k]=o[k];return r}catch(e){return {}}}
 function vsSkipAdd(rid){if(!rid)return;try{const o=vsSkipGet();o[rid]=Date.now();localStorage.setItem('dc_vsskip',JSON.stringify(o))}catch(e){}}
 function vsfAvoid(){const a=Object.keys(vsSkipGet()).map(Number).filter(Boolean);if(VSF_ROLE&&VSF_RUN>=(VSF_FROMT?3:2))a.push(VSF_ROLE);return [...new Set(a)]}
-const _vsfNew=newDuel;
+const _vsfNew=newDuel;const VS_NOPH=[];
 newDuel=async function(first){if(duelLoading)return;duelLoading=true;try{
  if(!VSF_PREF&&await vsTrySpecial(first))return;
  const t=topic(),pf=VSF_PREF||((curView()==='topic'||curView()==='page')&&t?t.id:(VSF_FROMT&&DUEL&&DUEL.tid)||null);
- const p=await rpc('vs_pair',{s:SID||'',prefer:pf,avoid:vsfAvoid()}).catch(()=>null);
+ /* 12/11 David: 사진이 없는 배우는 VS 한판에 내지 않음(사진을 한 번 찾아보고 없으면 그 배역을 이 세션에서 빼고 다시 뽑음, 최대 5번) */
+ let p=null;for(let k=0;k<5;k++){p=await rpc('vs_pair',{s:SID||'',prefer:pf,avoid:[...vsfAvoid(),...VS_NOPH]}).catch(()=>null);if(!p||!p.a||!p.b)break;await duelImgs([p.a.name,p.b.name]);if(hcImg(p.a.name)&&hcImg(p.b.name))break;VS_NOPH.push(p.rid);track&&track('vs_nophoto',{r:p.rid});p=null}
  if(!p||!p.a||!p.b){DUEL=null;VSF_EMPTY=true;VSF_PREF=null;return}
  if(VSF_PREF&&p.tid!==VSF_PREF){VSF_PREF=null;try{toast('이 작품의 대결은 다 골랐어요. 다른 작품 대결로 이어 가요')}catch(x){}}
  VSF_EMPTY=false;if(p.rid===VSF_ROLE)VSF_RUN++;else{VSF_ROLE=p.rid;VSF_RUN=1}
@@ -10626,8 +10630,8 @@ const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플
 let VSAD_DONE=(()=>{try{return JSON.parse(localStorage.getItem('vsAdDone')||'[]')}catch(e){return[]}})();
 vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length];if(k==='role')return false;
  try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
-   if(s&&s.kind){await duelImgs([s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
-  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();const d=CFDU.q.shift();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
+   if(s&&s.kind){const nn=[s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name];await duelImgs(nn);if(nn.some(n=>!hcImg(n)))return false;DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
+  if(k==='cf'){if(CFDU.q.length<2)await cfdFill();let d=null;for(let k=0;k<6&&CFDU.q.length;k++){const x=CFDU.q.shift();try{await loadNames([x.a.name,x.b.name])}catch(_){}if(cfdPh(x.a.name)&&cfdPh(x.b.name)){d=x;break}}if(CFDU.q.length<2)cfdFill();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
   if(k==='ad'){const ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
    for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
     if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
@@ -10999,8 +11003,8 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
 function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
- const last=()=>{let b=0;for(const el of vsf.querySelectorAll('button,a,.vs-streak,[class*="strk"]')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
- fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-lim;if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
+ const bar=vsf.querySelector('.vsf-bar'),bt=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top-8:null;const last=()=>{let b=0;for(const el of vsf.querySelectorAll('.vsf>*:not(.vsf-bar)')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
+ fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-(bt!=null?bt:lim);if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
  if(scrollY>0)scrollTo({top:0})}
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
@@ -11023,6 +11027,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]')
  track&&track('vs_bad',{t:d.t?d.t.id:null,m:{k:d.kind,pk:d.pk||'',a:(d.kind==='cf'?d.cf.a.name:d.a&&d.a.id)||'',b:(d.kind==='cf'?d.cf.b.name:d.b&&d.b.id)||''}});
  if(d.kind==='ad'&&d.tg&&!VSAD_DONE.includes(d.tg)){VSAD_DONE.push(d.tg);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE.slice(-300)))}catch(_){}}
  toast&&toast('둘 다 별로, 기록했어요');const nx=document.querySelector('#duel [data-act="vsNext"]');if(nx)nx.click()},true);
+/* 12/11 David: 미국 등 해외 배우는 영어 이름 먼저(dnS 그대로). 칸에 넘치면 이름 첫 낱말(first name)만. 배역명(한국어 읽기)도 넘치면 첫 낱말만 */
+const nmFirst=t=>{t=String(t||'').trim();const w=t.split(/\s+/);return w.length>1?w[0]:t};
+function nmOver(el){if(!el||!el.clientWidth)return false;if(el.scrollWidth>el.clientWidth+1)return true;const lh=parseFloat(getComputedStyle(el).lineHeight)||el.offsetHeight;const bs=el.querySelectorAll('b');if(bs.length>1&&Math.abs(bs[0].offsetTop-bs[bs.length-1].offsetTop)>4)return true;return el.offsetHeight>lh*1.6&&!bs.length}
+function nmFitAll(){const box=document.getElementById('duel');if(!box)return;
+ const hb=box.querySelector('.vsf.chem .vsf-hd>b');if(hb&&nmOver(hb)){const m=/^(.+?) × (.+?), (.*)$/.exec(hb.textContent);if(m)hb.textContent=`${nmFirst(m[1])} × ${nmFirst(m[2])}, ${m[3]}`}
+ box.querySelectorAll('.ch-nm').forEach(el=>{if(nmOver(el))el.querySelectorAll('b').forEach(b=>{b.title=b.textContent;b.textContent=nmFirst(b.textContent)})});
+ box.querySelectorAll('.xk-nm,.vsf .fight .nm>b').forEach(el=>{if(nmOver(el)){el.title=el.textContent;el.textContent=nmFirst(el.textContent)}})}
+const nmLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(nmFitAll))}catch(e){}};
+(function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+(function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
+(function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);nmLater();return r}})();
 
 /* ===== 12/8 적중 인증(#hit/배역id, 207 cast_reveal): 공식 캐스팅 발표 전에 그 배우를 고른 팬이 자랑하는 화면과 공유 카드 =====
    알림(kind hit, link #hit/ID)에서 들어옴. 숫자는 서버가 계산(my_hit): 발표 며칠 전에 골랐는지, 몇 번째로 맞혔는지, 첫 검토 보도보다 먼저였는지

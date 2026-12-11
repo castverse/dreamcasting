@@ -63,11 +63,12 @@ var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=
 function vsSkipGet(){try{const o=JSON.parse(localStorage.getItem('dc_vsskip')||'{}'),now=Date.now(),r={};for(const k in o)if(now-o[k]<216e5)r[k]=o[k];return r}catch(e){return {}}}
 function vsSkipAdd(rid){if(!rid)return;try{const o=vsSkipGet();o[rid]=Date.now();localStorage.setItem('dc_vsskip',JSON.stringify(o))}catch(e){}}
 function vsfAvoid(){const a=Object.keys(vsSkipGet()).map(Number).filter(Boolean);if(VSF_ROLE&&VSF_RUN>=(VSF_FROMT?3:2))a.push(VSF_ROLE);return [...new Set(a)]}
-const _vsfNew=newDuel;
+const _vsfNew=newDuel;const VS_NOPH=[];
 newDuel=async function(first){if(duelLoading)return;duelLoading=true;try{
  if(!VSF_PREF&&await vsTrySpecial(first))return;
  const t=topic(),pf=VSF_PREF||((curView()==='topic'||curView()==='page')&&t?t.id:(VSF_FROMT&&DUEL&&DUEL.tid)||null);
- const p=await rpc('vs_pair',{s:SID||'',prefer:pf,avoid:vsfAvoid()}).catch(()=>null);
+ /* 12/11 David: 사진이 없는 배우는 VS 한판에 내지 않음(사진을 한 번 찾아보고 없으면 그 배역을 이 세션에서 빼고 다시 뽑음, 최대 5번) */
+ let p=null;for(let k=0;k<5;k++){p=await rpc('vs_pair',{s:SID||'',prefer:pf,avoid:[...vsfAvoid(),...VS_NOPH]}).catch(()=>null);if(!p||!p.a||!p.b)break;await duelImgs([p.a.name,p.b.name]);if(hcImg(p.a.name)&&hcImg(p.b.name))break;VS_NOPH.push(p.rid);track&&track('vs_nophoto',{r:p.rid});p=null}
  if(!p||!p.a||!p.b){DUEL=null;VSF_EMPTY=true;VSF_PREF=null;return}
  if(VSF_PREF&&p.tid!==VSF_PREF){VSF_PREF=null;try{toast('이 작품의 대결은 다 골랐어요. 다른 작품 대결로 이어 가요')}catch(x){}}
  VSF_EMPTY=false;if(p.rid===VSF_ROLE)VSF_RUN++;else{VSF_ROLE=p.rid;VSF_RUN=1}

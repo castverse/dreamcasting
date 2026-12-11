@@ -749,3 +749,11 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vsf-hd .vh-r em{margin-left:-8px}
 /* 12/11 David: 개인 수상, 수상한 출연작 칸 오른쪽 위 화살표 없앰(칸 전체를 누르면 그대로 상세) */
 #cred .cr-stat .gold .aw-go{display:none!important}
+/* 12/11 David: VS 한판 공통 규칙(배역, 커플, CF): 고르기 전에는 모두 흑백, 고른 쪽은 컬러, 고르지 않은 쪽은 흑백 + 어둡게 + 살짝 흐리게 */
+.vsf .fight .dim .ph:not(.bgc),.vsf .fight .lose .ph:not(.bgc){filter:blur(2.5px)}
+.vsf .fight.chem2>.ch-card .ch-ph{transition:filter .35s}
+.vsf .fight.chem2>.ch-card.idle .ch-ph{filter:grayscale(1) contrast(1.05) brightness(.9)}
+.vsf .fight.chem2>.ch-card.hi .ch-ph,.vsf .fight.chem2>.ch-card.win .ch-ph{filter:none}
+.vsf .fight.chem2>.ch-card.dim,.vsf .fight.chem2>.ch-card.lose{opacity:1!important;filter:none!important}
+.vsf .fight.chem2>.ch-card.dim .ch-ph,.vsf .fight.chem2>.ch-card.lose .ch-ph{filter:grayscale(1) brightness(.55) blur(2.5px)}
+.vsf.xk-cf .xk-c.dim .xk-ph,.vsf.xk-cf .xk-c.lose .xk-ph{filter:blur(2.5px)}

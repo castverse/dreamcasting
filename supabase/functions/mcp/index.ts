@@ -4,6 +4,7 @@
 //   /register, /authorize(castverse.app/#agent-connect로 넘김, 유저가 로그인해 허락), /token, / (MCP JSON-RPC)
 // 12/9 David: 짝꿍이 기본, 외부 AI는 보조 채널. briefing(예약 실행용 한 번 호출)과 approval_cards(MCP Apps 승인 카드, 사람이 버튼으로 승인)
 // 12/10 이슈 #32 3단계: submit_taste_card(권한 write:taste). 주인의 캐스팅 취향을 정해진 항목만 보내고, 주인이 나 탭 "이렇게 이해했어요"에서 확인해야 반영(DB 256 mcp_taste_card). 스위치 app_config taste_import
+// 12/10 이슈 #54: 데이터 질문 도구 actor_insight, chemistry, hype_trend, taste_match와 취향 DNA 리포트 taste_dna(글 버전, DB 262). 숫자는 서버가 계산하고 AI는 해설만, 배우 사진 없음, 출처 표시
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
 import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -28,6 +29,7 @@ AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 �
 취향 카드: 주인이 "캐스트버스에 내 취향 보내 줘"라고 하면 submit_taste_card로 정해진 항목(좋아하는 작품, 배우, 장르, 끌리는 인물 결, 원작파/연기파, 스타/신인, 나라, 못 참는 것)만 보내요. 모르는 항목은 비워 두고, 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마세요. 주인이 캐스트버스 나 탭에서 확인해야 반영돼요.
 브리핑(가장 먼저): 주인이 "캐스트버스 브리핑해 줘"라고 하거나 예약 실행이면 briefing을 한 번 불러요. news는 주인에게 짧게 알리고, todo_roles마다 role_brief를 보고 ai_pick을 남긴 뒤, 마지막에 approval_cards를 불러 주인이 카드에서 바로 고르거나 넘기게 해요. 카드 화면을 못 띄우는 앱이면 판 주소와 AI 추천함 주소(inbox_url)를 알려 줘요.
 예약 권유: 이 연결로 처음 브리핑을 마치면 주인에게 "매일 아침 캐스트버스 브리핑을 예약해 둘까요?"라고 한 번 물어요. 주인이 원하면 이 앱의 예약 작업 기능으로 하루 한 번 "캐스트버스 브리핑해 줘"를 걸어 두세요. 이미 예약돼 있으면 묻지 마세요.
+데이터 질문: 주인이 배우나 취향을 물으면 actor_insight, chemistry, hype_trend, taste_match, taste_dna를 써요. 숫자는 캐스트버스가 계산한 값이니 바꾸지 말고 해설만 하고, 답 끝에 출처(source)를 짧게 적어요. 배우 사진은 보내지 않아요.
 decide 도구는 카드 화면의 버튼 전용이라 당신이 부르지 않아요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상과 다음 후보 순서(ranking, 주인의 취향과 배역 어울림 기준) 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
@@ -73,6 +75,16 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} }, _meta: { ui: { resourceUri: CARDS_URI, visibility: ["model", "app"] } } },
   { name: "decide", scope: "read:me", description: "승인 카드 화면의 버튼 전용 도구예요. AI 모델은 부르지 마세요(카드 화면이 주는 일회용 표가 있어야 동작).",
     inputSchema: { type: "object", properties: { ticket: { type: "string" }, decision: { type: "string", enum: ["accepted", "rejected"] } }, required: ["ticket", "decision"] }, _meta: { ui: { visibility: ["app"] } } },
+  { name: "actor_insight", scope: "read:public", description: "배우 한 명의 연기 분석: 연기 출연작 수, 데뷔 연도, 캐스트버스가 분석한 배역 결(4글자 코드와 축별 비율), 최근 배역, 지금 후보로 오른 판. 숫자는 그대로 쓰고 해설만 덧붙여요. 나이와 출생연도는 말하지 마세요.",
+    inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" } }, required: ["name"] } },
+  { name: "chemistry", scope: "read:public", description: "배우 호흡: 자주 함께 나온 배우와 작품. with를 주면 두 배우가 함께한 작품과 같은 판에 함께 후보로 오른 수. 실제 사생활과 엮지 마세요.",
+    inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" }, with: { type: "string", description: "함께 볼 배우 이름(선택)" } }, required: ["name"] } },
+  { name: "hype_trend", scope: "read:public", description: "배우 화제성 지수(0~100, 캐스트버스가 기사, 검색, 팬 활동으로 매일 계산) 지금 값, 7일 변화, 최근 5주 추이.",
+    inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" } }, required: ["name"] } },
+  { name: "taste_match", scope: "read:me", description: "발견 리포트: 주인의 취향 결과 맞는데 아직 고르거나 팔로우하지 않은 배우와, 아직 안 고른 투표 중 배역. 각 항목에 근거와 주소가 있어요. 주인에게 근거 한 줄과 주소로 소개하고 고르기는 주인이 해요.",
+    inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 10 } } } },
+  { name: "taste_dna", scope: "read:me", description: "주인의 취향 DNA 리포트: 4축 취향 값, 끌리는 인물 결, 장르, 자주 고른 배역 결, 다른 팬들과 가장 다르게 고른 배역, AI 연동 단계와 다음 단계. 숫자는 캐스트버스가 계산했고 당신은 이야기처럼 풀어 줘요.",
+    inputSchema: { type: "object", properties: {} } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
@@ -82,9 +94,11 @@ const PROMPTS = [
   { name: "rumor_race", description: "소문 레이스: 웹에서 새 출연 검토 기사를 찾아 캐스트버스 레이더보다 먼저 제보", arguments: [] },
   { name: "briefing", description: "캐스트버스 브리핑: 새 소식, 추천 3개, 승인 카드까지 한 번에(매일 예약해 두기 좋아요)", arguments: [] },
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
+  { name: "taste_dna", description: "내 취향 DNA: 캐스트버스가 계산한 내 캐스팅 취향과 나와 맞는 배우, 배역 발견 리포트", arguments: [] },
   { name: "taste", description: "내 취향 보내기: 내 드라마, 영화 캐스팅 취향을 정해진 항목만 캐스트버스에 보내요(나 탭에서 확인 후 반영)", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
+  taste_dna: "캐스트버스 taste_dna로 내 취향 DNA를 보고, 숫자는 그대로 두고 내 캐스팅 취향을 짧은 이야기처럼 풀어 줘. 이어서 taste_match로 나와 결이 맞는데 아직 모르는 배우와 안 고른 배역을 근거 한 줄과 주소로 3개씩 알려 줘. 고르기는 내가 할게.",
   taste: "캐스트버스에 내 취향 보내 줘. 너와 나눈 이야기에서 알게 된 내 드라마, 영화 취향만 submit_taste_card의 정해진 항목으로 보내고, 모르는 항목은 비워 둬. 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마. 보낸 뒤 무엇을 보냈는지와 찾지 못한 작품이나 배우를 짧게 알려 줘.",
   briefing: "캐스트버스 브리핑해 줘. briefing으로 새 소식과 할 일을 보고, 새 소식은 짧게 알려 주고, todo_roles마다 role_brief를 보고 ai_pick으로 추천과 이유, 다음 후보 순서를 남겨 줘. 마지막에 approval_cards로 카드를 띄워 줘. 고르기는 내가 할게.",
   start: "캐스트버스에서 내가 아직 안 고른 배역 3개를 open_roles로 찾아서, 각각 role_brief로 근거를 보고 네 예상과 그다음 어울리는 후보 순서(ranking)를 ai_pick으로 남겨 줘. 그다음 나에게 배역마다 네 예상과 이유를 한 줄씩, 판 주소와 함께 보여 줘. 나는 직접 골라 볼게.",
@@ -153,6 +167,11 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   }
   else if (name === "briefing") out = await rpc("mcp_briefing", { aid: id });
   else if (name === "decide") { out = await rpc("mcp_app_decide", { aid: id, p_ticket: String(x.ticket || ""), p_decision: x.decision === "accepted" ? "accepted" : "rejected" }); target = "role:" + ((out as any)?.role_id ?? ""); }
+  else if (name === "actor_insight") { target = "actor:" + String(x.name || "").slice(0, 30); out = await rpc("mcp_actor_insight", { aid: id, p_name: String(x.name || "").slice(0, 40) }); }
+  else if (name === "chemistry") { target = "actor:" + String(x.name || "").slice(0, 30); out = await rpc("mcp_chemistry", { aid: id, p_name: String(x.name || "").slice(0, 40), p_with: x.with ? String(x.with).slice(0, 40) : null }); }
+  else if (name === "hype_trend") { target = "actor:" + String(x.name || "").slice(0, 30); out = await rpc("mcp_hype_trend", { aid: id, p_name: String(x.name || "").slice(0, 40) }); }
+  else if (name === "taste_match") out = await rpc("mcp_taste_match", { aid: id, lim: x?.limit || 5 });
+  else if (name === "taste_dna") out = await rpc("mcp_taste_dna", { aid: id });
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;

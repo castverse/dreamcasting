@@ -10180,7 +10180,7 @@ function pfTint(el,u,p){const set=c=>{el.style.setProperty('--tc',c);const card=
  if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);pfStat(p,x.getImageData(0,0,8,8).data);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
   PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);pfGrade(e,p);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
- im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w185/')}
+ im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w185/')+(u.includes('?')?'&':'?')+'cvc=1'}/* 12/11 점검: 같은 w185 주소를 CORS 없이 먼저 받아 둔 캐시와 섞이면 색 읽기가 CORS 오류로 실패해 따로 받음 */
 /* 12/3 배우 사진 보정 규칙(시안 "사진 톤과 색"): 원본은 그대로, 화면에서만
    1) 노출: 평균 밝기를 목표(0.42)에 맞춰 0.85~1.15배  2) 색 기울기: 채도를 0.8~0.95로, 기운 만큼 더 낮춤
    3) 인물 강조: 얼굴 중심 둥근 어둠(배경이 밝을수록 강하게, 최대 0.6). 포스터, 팬 이미지는 보정하지 않음

@@ -351,17 +351,20 @@ function ckRelHTML(m){const t=ckType(m),L=[];const ppl=t==='duel'?[m.a&&m.a.name
 /* ---------- 12/3 촉 목록을 카드 한 장으로: 스크롤 대신 넘기며 둘러보고, 관심 있는 촉에서 바로 고름 ----------
    한 화면에 촉 하나(큰 카드), 아래 "다음 촉" 버튼과 몇 번째인지, 다음에 올 촉 제목 미리보기. 옆으로 밀어도 넘어감
    예전처럼 훑어보고 싶은 사람을 위해 "목록으로 보기"를 남김 */
-CK.i=0;CK.listMode=false;
+CK.i=0;CK.listMode=false;CK.f='all';
 const _ckListHTML=ckListHTML;
-function ckSorted(){return ckList().slice().sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at))}
+/* 12/11 David: 종류 칩(전체, 팬 투표, 화제성, 극장 등)과 다음에 올 촉 미리보기를 뺌. 종류는 우리가 돌려 가며 섞어 보여 줌(종류마다 마감 순, 한 장씩 번갈아) */
+function ckSorted(){const L=ckList().slice().sort((x,y)=>new Date(x.closes_at)-new Date(y.closes_at)),G=new Map();
+ for(const m of L){const f=CK_F.find(f=>f[2]&&f[2].includes(m.kind)),k=f?f[0]:'etc';if(!G.has(k))G.set(k,[]);G.get(k).push(m)}
+ const Q=[...G.values()],out=[];while(Q.some(q=>q.length))for(const q of Q)if(q.length)out.push(q.shift());return out}
 ckListHTML=function(){if(CK.listMode)return _ckListHTML().replace('<p class="ck-foot">','<button class="ck-lm" data-act="cklist">카드로 넘겨 보기</button><p class="ck-foot">');
  const all=(PM.list||[]).filter(m=>new Date(m.closes_at)>Date.now()),s=ckSorted();
  if(!s.length)return _ckListHTML();
  const chips=CK_F.filter(f=>!f[2]||all.some(m=>f[2].includes(m.kind))).map(f=>`<button class="${CK.f===f[0]?'on':''}" data-act="ckf" data-f="${f[0]}">${f[1]}</button>`).join('');
  CK.i=Math.max(0,Math.min(CK.i,s.length-1));const m=s[CK.i],nx=s.slice(CK.i+1,CK.i+4);
- return `<div class="ck-chips">${chips}</div><div class="ck-deck" data-i="${CK.i}">${ckHero(m)}
+ return `<div class="ck-deck" data-i="${CK.i}">${ckHero(m)}
   <div class="ck-nav"><button class="ck-pv" data-act="ckprev" aria-label="이전 촉"${CK.i?'':' disabled'}>‹</button><span class="ck-cnt"><b class="num">${CK.i+1}</b> / ${s.length}</span><button class="ck-nx" data-act="cknext">${CK.i<s.length-1?'관심 없어요, 다음 촉 ›':'처음 촉으로 ›'}</button></div>
-  ${nx.length?`<div class="ck-up"><small>다음에 올 촉</small>${nx.map((x,j)=>`<button data-act="ckjump" data-i="${CK.i+1+j}"><span>${esc((PMK[x.kind]||PMK.role).tag)}</span><b>${esc(x.kind==='role'||x.kind==='vs'?ckSub(x)+', '+ckQ(x):ckQ(x))}</b></button>`).join('')}</div>`:''}</div>
+</div>
   <button class="ck-lm" data-act="cklist">목록으로 보기</button><p class="ck-foot">예측 놀이예요. 포인트는 현금이나 상품으로 바꿀 수 없어요</p>`};
 function ckGo(d,abs){const box=$('#duel');const n=ckSorted().length;if(!box||!n)return;const prev=CK.i;CK.i=abs!=null?abs:(CK.i+d+n)%n;ckPaint(box);
  const dk=box.querySelector('.ck-deck');if(dk){dk.classList.add(abs!=null||d>0?'in-r':'in-l');setTimeout(()=>dk.classList.remove('in-r','in-l'),400);const top=box.querySelector('.ck-chips');if(top&&top.getBoundingClientRect().top<0)top.scrollIntoView({block:'start'})}

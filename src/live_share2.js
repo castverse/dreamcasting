@@ -69,7 +69,7 @@ function slRender(){const d=SL.d,q=SL.q;if(!d)return;let el=document.getElementB
  <p class="sl-n">${USER?'고르면 내 표로 들어가요':'로그인 없이 한 표, 고르면 모두의 선택이 열려요'}</p></div>`;
  el.onclick=slClick;try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */}
 async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
- if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});location.hash=d.tid}return}
+ if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});hashGo(d.tid)}return}
  if(a!=='slpick'||SL.done)return;SL.done=true;const cid=+b.dataset.c,me=d.cands.find(c=>+c.id===cid);b.classList.add('on');
  try{if(USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'board'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(x){}
  const [ans,pk]=await Promise.all([rpc('share_answer',{p_ref:q.r,p_rid:d.rid,p_cid:cid,p_sid:SID}).catch(()=>null),rpc('role_peek',{rid:d.rid,cid}).catch(()=>null)]);

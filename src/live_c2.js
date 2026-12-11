@@ -553,7 +553,7 @@ const PMVS={};
  setTimeout(async()=>{if(!(d.pk in PMVS)){PMVS[d.pk]=null;try{PMVS[d.pk]=await rpc('pm_vs_open',{pk:d.pk})}catch(e){}}const id=PMVS[d.pk],el=$('#pmhint');if(!el||DUEL!==d||!id)return;
   el.innerHTML=`<button class="hb" data-act="pmjump" data-id="${+id}"><span class="pm-kind">촉</span>이 대결, 일주일 뒤 누가 이길까? 예측하기</button>`},0);
  return h+'<div class="pmhint" id="pmhint"></div>'}})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;track&&track('pm_jump',{m:{id:PM.want}});location.hash='pm';try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;track&&track('pm_jump',{m:{id:PM.want}});hashGo('pm');try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
 
 /* ================= 팬 포스터(11/28): 내 팀 캐스팅을 끝낸 유저가 직접 만든 포스터를 올리고 공감, 공유 =================
    우리는 이미지를 만들지 않음. 올릴 때 동의 체크, AI 표시, 신고 3건이면 자동 숨김(운영자 검토). 위치 정보 등 사진 메타데이터는 다시 그려서 지움 */
@@ -588,7 +588,7 @@ function faSheet(tid){if(needLogin())return;let m=$('#faUp');if(!m){m=document.c
 function faPrep(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('이미지를 읽지 못했어요')),'image/jpeg',.88)};im.onerror=()=>no(new Error('이미지를 읽지 못했어요'));im.src=URL.createObjectURL(f)})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="fa-"]');if(!b)return;const a=b.dataset.act;
  if(a==='fa-up'){e.preventDefault();faSheet(b.dataset.tid);return}
- if(a==='fa-see'){e.preventDefault();const tid=b.dataset.tid;location.hash='#'+tid;setTimeout(()=>{try{setTTab('fan');$('#tTabs').scrollIntoView({block:'start'})}catch(x){}},700);return}
+ if(a==='fa-see'){e.preventDefault();const tid=b.dataset.tid;hashGo('#'+tid);setTimeout(()=>{try{setTTab('fan');$('#tTabs').scrollIntoView({block:'start'})}catch(x){}},700);return}
  if(a==='fa-srt'){faLoad(FA.tid,b.dataset.s);return}
  if(a==='fa-open'){faView(+b.dataset.i);return}
  if(a==='fa-x'){$('#faView').classList.remove('on');return}

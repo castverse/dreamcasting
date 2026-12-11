@@ -115,7 +115,7 @@ function xlSoon(){clearTimeout(XL.t);XL.t=setTimeout(()=>{if(XL.busy)return;XL.b
 XL.obs=new MutationObserver(xlSoon);XL.obs.observe(document.body,{childList:true,subtree:true});xlSoon();
 document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[data-act="xl-w"]');if(!a)return;e.preventDefault();const t=a.dataset.t||'';const nt=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
  try{track&&track('xl_work',{m:{t}})}catch(x){}
- try{const r=await rpc('work_search',{q:t});const tp=(r&&r.topics||[]).find(x=>nt(x.title)===nt(t));if(tp){location.hash=tp.id;return}
+ try{const r=await rpc('work_search',{q:t});const tp=(r&&r.topics||[]).find(x=>nt(x.title)===nt(t));if(tp){hashGo(tp.id);return}
   const w=(r&&r.works||[]).find(x=>nt(x.title)===nt(t))||((r&&r.works||[])[0]&&+(r.works[0].sc)>=.8?r.works[0]:null);
   if(w&&w.key&&typeof openWork==='function'){const[m,id]=w.key.split(':');openWork(m,+id);return}
   if(typeof toast==='function')toast(`《${t}》 작품 정보를 아직 찾지 못했어요`)}catch(x){}});

@@ -34,7 +34,7 @@ function wkParse(h){const x=/^#?w\/(movie|tv):(\d+)$/.exec(h||'');return x?{m:x[
 async function openWork(m,id,i,o){o=o||{};if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
  /* 주소 남기기: 시트 안에서 다른 작품으로 넘어가면 바꾸기만, 처음 열 때는 한 칸 쌓기 */
  if(!o.fromHash&&location.hash!==wkHash(m,id)){const u=location.pathname+location.search+wkHash(m,id);
-  if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.pushState(null,'',u)}}
+  if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.replaceState(null,'',u)}}/* 12/11 David: 뒤로 가기 없음. 기록을 쌓지 않음 */
  $('#wkModal').classList.add('on');$('#wkBox').innerHTML='<p class="dl" style="padding:24px">작품 정보를 불러오는 중이에요</p>';track('work_open',{m:{media:m,id,via:o.fromHash?'link':'app'}});
  try{const d=await wdetail(m,id);WK={...d,i};renderWorkSheet()}catch(e){$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
 const WDC={};async function wdetail(m,id){const k=m+':'+id;if(WDC[k])return WDC[k];const r=await fetch(SB_URL+'/functions/v1/wdetail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({media:m,id})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'불러오지 못했어요');return WDC[k]=d}
@@ -43,7 +43,7 @@ function hideWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null}
 /* 닫기: 앱 안에서 연 시트면 뒤로 가기로, 링크로 바로 들어왔으면 주소만 지움 */
 let WK_EXPECT=null;const hnorm=h=>h&&h!=='#'?h:'#';
 function closeWork(){const was=$('#wkModal')&&$('#wkModal').classList.contains('on');hideWork();if(!was||!wkParse(location.hash))return;
- if(WK_NAV!=null){WK_EXPECT=WK_NAV;WK_NAV=null;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
+ if(WK_NAV!=null){const b=WK_NAV;WK_NAV=null;WK_EXPECT=null;history.replaceState(null,'',location.pathname+location.search+(b==='#'?'':b))}else history.replaceState(null,'',location.pathname+location.search)}
 /* 주소 바뀜을 다른 처리보다 먼저 받아서, 시트 열고 닫기로 뒤 화면이 다시 그려지지 않게 함 */
 addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(new URL(e.oldURL).hash);
  if(nw){e.stopImmediatePropagation();if(!old)WK_NAV=hnorm(new URL(e.oldURL).hash);if(!WK||WK.media!==nw.m||+WK.id!==nw.id)openWork(nw.m,nw.id,null,{fromHash:true});return}

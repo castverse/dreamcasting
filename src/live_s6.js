@@ -166,7 +166,7 @@ function bzpHTML(L){if(!L||!L.length)return '';
 /* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 캐스트버스의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
 const YRC={d:null,y:null,i:0,at:0};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='yrView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
-(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');if(m&&!YR_ON){setTimeout(()=>{location.hash='#talk'},0);return true}
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');if(m&&!YR_ON){setTimeout(()=>{hashGo('#talk')},0);return true}
  if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='recap';renderTabbar();scrollTo({top:0});yrOpen(m[1]?+m[1]:null);track('recap_view',{m:{y:m[1]||''}});return}f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='recap'&&a[0])a[0][3]=true;return a}})();
 function yrYear(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===0&&k.getUTCDate()<=15?k.getUTCFullYear()-1:k.getUTCFullYear()}

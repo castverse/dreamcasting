@@ -46,4 +46,4 @@ function showHome(on){HOMEV=on;const h=$('#home'),s=$('#topicView');if(h)h.hidde
 /* 특수 주소: 홈, 탐색, 만들기, 배우, 나 */
 document.addEventListener('submit',e=>{if(e.target.id!=='gs')return;e.preventDefault();const q=$('#gq').value.trim();if(!q)return;
  const t=TOPICS.find(x=>x.title.replace(/\s/g,'')===q.replace(/\s/g,''))||TOPICS.find(x=>x.title.includes(q));
- location.hash=t?t.id:'a/'+encodeURIComponent(q);$('#gq').value=''});
+ hashGo(t?t.id:'a/'+encodeURIComponent(q));$('#gq').value=''});

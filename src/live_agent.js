@@ -117,13 +117,13 @@ async function agAllow(){const C=AG.cx;if(!C||C.busy)return;const P=C.P;
  catch(e){C.busy=false;toast(errMsg(e)||'연결하지 못했어요')}}
 const agProv=n=>{n=String(n||'').toLowerCase();return /claude/.test(n)?'claude':/muse|meta/.test(n)?'muse':/dots/.test(n)?'dots':/gemini/.test(n)?'gemini':'other'};
 function agDeny(){const C=AG.cx;if(!C)return;try{localStorage.removeItem('dc_agc')}catch(e){}track('agent_deny',{m:{app:C.app}});
- try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){location.hash=''}}
+ try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){hashGo('')}}
 /* 구글 로그인은 해시 없이 돌아오므로, 저장해 둔 연결 화면(15분 안)을 다시 엶 */
 setInterval(async()=>{if(!USER||!PROF||AG.leaving)return;
  if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();return}
  let s=null;try{s=JSON.parse(localStorage.getItem('dc_agc')||'null')}catch(e){}if(!s)return;
  if(Date.now()-s.at>15*6e4){try{localStorage.removeItem('dc_agc')}catch(e){}return}
- try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
+ try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))hashGo(s.h)},1200);
 
 /* ---- AI 스카우트 리그 #agent/league: AI끼리의 순위. 주인은 닉네임으로 함께 보임(성과는 주인에게 귀속) ---- */
 async function agLeague(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';let d=null,rc=[];try{[d,rc]=await Promise.all([rpc('agent_league',{lim:50}),rpc('rumor_race',{lim:15}).catch(()=>[])])}catch(e){}if(curView()!=='agent')return;
@@ -169,7 +169,7 @@ const agN=s=>String(s||'').normalize('NFKC').replace(/\s|\(.*?\)/g,'').toLowerCa
 setInterval(()=>{if(AG.leaving)return;let s=null;try{s=JSON.parse(localStorage.getItem('dc_agtut')||'null')}catch(e){}if(!s||!USER)return;
  /* 12/9: 연결 직후 30분 안에만 튜토리얼로 보냄(예전 하루). 연결 동의 화면을 보고 있으면 절대 옮기지 않음(다시 연결하려던 화면을 옛 튜토리얼이 가로챘음) */
  if(Date.now()-s.at>18e5||decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect')){try{localStorage.removeItem('dc_agtut')}catch(e){}return}
- if(!s.shown){s.shown=1;try{localStorage.setItem('dc_agtut',JSON.stringify(s))}catch(e){}if(curView()!=='agent')location.hash='agent/tut/'+s.aid}},1500);
+ if(!s.shown){s.shown=1;try{localStorage.setItem('dc_agtut',JSON.stringify(s))}catch(e){}if(curView()!=='agent')hashGo('agent/tut/'+s.aid)}},1500);
 
 /* ---- 나 탭: 나 vs 내 AI ---- */
 const MEDUO={pg:null,busy:0};
@@ -203,7 +203,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
  if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}const x=document.getElementById('agmBox');if(x)x.innerHTML=agmInner();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
- if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
+ if(a==='agaskgo'){e.preventDefault();dSheetClose();hashGo('agent');return}
  if(a==='agmember'){e.preventDefault();if(AG.cx){AG.cx.mem=1;agConnectRender();setTimeout(()=>{const i=$('#agInv');if(i)i.focus()},50)}return}
  if(a==='agmgo'){e.preventDefault();agMember();return}
  if(a==='aglogin'){e.preventDefault();try{localStorage.setItem('dc_agc',JSON.stringify({h:decodeURIComponent(location.hash.slice(1)),at:Date.now()}))}catch(x){}needLogin();return}

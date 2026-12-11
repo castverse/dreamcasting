@@ -154,7 +154,7 @@ async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&String(PAGE.name||'
  NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
  hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dnS(nm))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
- NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}location.hash='talk'});
+ NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}hashGo('talk')});
 (function(){const f=newsMount;newsMount=async function(){const r=await f.apply(this,arguments);if(NW.open){const id=NW.open;NW.open=null;const x=(NW.d||[]).find(y=>String(y.id)===String(id))||(NW.ac||[]).find(y=>String(y.id)===String(id))||(NW.acf||[]).find(y=>String(y.id)===String(id));const el=document.getElementById('nwFeed');if(el)el.scrollIntoView({block:'start'});if(x)nwSheet(x)}return r}})();
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{acNewsMount()}catch(e){}return r}})();
 /* ================= 12/6 David 결정: 배우 페이지 네 덩어리 =================

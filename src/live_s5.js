@@ -135,7 +135,7 @@ function qPaint(){const d=$('#meDir');if(!d)return;const put=(id,h,first)=>{cons
  put('qBox',qHTML(QST));put('dirHead',MEID?dirHead(MEID):'')}
 (function(){const f=meDirHTML;meDirHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{qPaint();qLoad().then(qPaint)},0);return h}})();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="qclaim"],[data-act="qgo"]');if(!b)return;e.preventDefault();
- if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}if(curView()==='hub'){location.hash=PROF?'u/'+encodeURIComponent(PROF.nickname):'me';return}meApply();scrollTo({top:0,behavior:'smooth'})}else location.hash=g;return}
+ if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}if(curView()==='hub'){hashGo(PROF?'u/'+encodeURIComponent(PROF.nickname):'me');return}meApply();scrollTo({top:0,behavior:'smooth'})}else hashGo(g);return}
  b.disabled=true;try{const r=await rpc('quest_claim',{k:b.dataset.k});toast(`${+r.got}P를 받았어요`);if(PROF)PROF.points=r.points;track('quest_claim',{m:{k:b.dataset.k}});await qLoad();qPaint();hubQPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 /* 광장: 시즌 카드 아래 한 줄 */
 function hubQPaint(){if(curView()!=='hub'||!QST)return;const sn=$('#hbSeason');if(!sn)return;const its=QST.items||[],ok=its.filter(i=>qDone(QST,i.k)).length,ready=its.filter(i=>!qDone(QST,i.k)&&+i.cur>=+i.goal).length;

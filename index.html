@@ -5699,7 +5699,7 @@ function showHome(on){HOMEV=on;const h=$('#home'),s=$('#topicView');if(h)h.hidde
 /* 특수 주소: 홈, 탐색, 만들기, 배우, 나 */
 document.addEventListener('submit',e=>{if(e.target.id!=='gs')return;e.preventDefault();const q=$('#gq').value.trim();if(!q)return;
  const t=TOPICS.find(x=>x.title.replace(/\s/g,'')===q.replace(/\s/g,''))||TOPICS.find(x=>x.title.includes(q));
- location.hash=t?t.id:'a/'+encodeURIComponent(q);$('#gq').value=''});
+ hashGo(t?t.id:'a/'+encodeURIComponent(q));$('#gq').value=''});
 
 /* 대체 불가(원작 그대로)는 후보 id가 음수(-배역id). 일반 후보는 기존 투표 */
 function castPick(rid,cid){return cid<0?rpc('cast_keep',{rid}):rpc('cast_vote_src',{rid,cid,src:'wheel'})}
@@ -5890,7 +5890,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   try{const cid=await rpc('add_candidate',{rid,nm,pitch:pitch||null});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{pitch:!!pitch}});toast(`${nm} 후보를 올리고 한 표 반영`);if(r&&r.id===rid&&!r.mine)r.mine=cid;
    const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&t&&fresh.find(x=>x.id===t.id);if(ft)Object.assign(t,{seen:ft.seen,roles:ft.roles});const c=$('#dkCard');if(c){c.classList.add('fly-r');await new Promise(o=>setTimeout(o,220))}nextRole()}catch(err){toast(errMsg(err))}return}
  if(a==='dk-skip'){const t=curTopic(),r=curRole();track('skip',{t:t&&t.id,r:r&&r.id});const c=$('#dkCard');if(c){c.classList.add('fly-l');setTimeout(nextRole,200)}else nextRole();return}
- if(a==='dk-goto'){e.preventDefault();/* 12/3: href="#"가 광장 첫 화면(연말 결산 배너)으로 보내던 문제. 투표 화면(#cast)에 머물며 그 판을 엶 */cardLeave();DI=+b.dataset.i;const t=curTopic();DR=t?firstOpenRole(t):0;track('topic_jump',{t:t&&t.id});if(!DECKV||location.hash!=='#cast'){if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast'}else renderDeck();scrollTo({top:0,behavior:'smooth'});return}
+ if(a==='dk-goto'){e.preventDefault();/* 12/3: href="#"가 광장 첫 화면(연말 결산 배너)으로 보내던 문제. 투표 화면(#cast)에 머물며 그 판을 엶 */cardLeave();DI=+b.dataset.i;const t=curTopic();DR=t?firstOpenRole(t):0;track('topic_jump',{t:t&&t.id});if(!DECKV||location.hash!=='#cast'){if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else hashGo('cast')}else renderDeck();scrollTo({top:0,behavior:'smooth'});return}
  if(a==='dk-nexttopic'){const t=curTopic();track('topic_skip',{t:t&&t.id});if(t&&!t.done)markPass(t.id);nextTopic();return}
  if(a==='dk-restart'){DI=0;DR=0;await loadDeck();const t=curTopic();if(t)DR=firstOpenRole(t);renderDeck();return}
  if(a==='sheet-close'){$('#loginSheet').classList.remove('on');return}
@@ -5984,7 +5984,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="hex-key"]'
 function openWorks(){const old=$('#worksSheet');if(old)old.remove();const el=document.createElement('div');el.id='worksSheet';el.className='wsheet';
  el.innerHTML=`<div class="ws-in" role="dialog" aria-label="오늘의 작품"><div class="ws-h"><b>오늘의 작품 ${DECK.length}</b><button class="x" data-act="ws-x" aria-label="닫기">×</button></div><div class="ws-g">${DECK.map((d,i)=>{const n=d.roles.length,m=d.roles.filter(r=>r.mine).length;return `<button class="wc${i===DI?' on':''}" data-act="dk-goto" data-i="${i}"><span class="ps"${d.vposter||d.poster?` style="background-image:url('${esc(d.vposter||d.poster)}')"`:''}>${stTag(d)}${m?`<i>${m===n?'✓':m+'/'+n}</i>`:''}</span><b>${esc(d.title)}</b><small>${esc(verLabel(d.cat)||'')}${verLabel(d.cat)?', ':''}${roundLeft(d)}</small></button>`}).join('')}<a class="wc add" href="#make"><span class="ps">+</span><b>작품 추가</b><small>보고 싶은 판 열기</small></a></div></div>`;
  document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-act="ws-x"],[data-act="dk-goto"],a'))el.remove()})}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="works"]');if(b){openWorks();return}const g=e.target.closest('[data-go="me"]');if(g)setTimeout(()=>{location.hash='me'},0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="works"]');if(b){openWorks();return}const g=e.target.closest('[data-go="me"]');if(g)setTimeout(()=>{hashGo('me')},0)});
 function castStamp(){const c=$('#dkCard');if(!c)return;const s=document.createElement('span');s.className='cast-stamp';s.textContent='CAST!';c.appendChild(s);setTimeout(()=>s.remove(),1400)}
 document.addEventListener('click',e=>{const p=e.target.closest('.dk2 .dl-pick');if(p&&!e.target.closest('a'))p.classList.toggle('open')});
 
@@ -6303,7 +6303,7 @@ function wkParse(h){const x=/^#?w\/(movie|tv):(\d+)$/.exec(h||'');return x?{m:x[
 async function openWork(m,id,i,o){o=o||{};if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
  /* 주소 남기기: 시트 안에서 다른 작품으로 넘어가면 바꾸기만, 처음 열 때는 한 칸 쌓기 */
  if(!o.fromHash&&location.hash!==wkHash(m,id)){const u=location.pathname+location.search+wkHash(m,id);
-  if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.pushState(null,'',u)}}
+  if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.replaceState(null,'',u)}}/* 12/11 David: 뒤로 가기 없음. 기록을 쌓지 않음 */
  $('#wkModal').classList.add('on');$('#wkBox').innerHTML='<p class="dl" style="padding:24px">작품 정보를 불러오는 중이에요</p>';track('work_open',{m:{media:m,id,via:o.fromHash?'link':'app'}});
  try{const d=await wdetail(m,id);WK={...d,i};renderWorkSheet()}catch(e){$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
 const WDC={};async function wdetail(m,id){const k=m+':'+id;if(WDC[k])return WDC[k];const r=await fetch(SB_URL+'/functions/v1/wdetail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({media:m,id})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'불러오지 못했어요');return WDC[k]=d}
@@ -6312,7 +6312,7 @@ function hideWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null}
 /* 닫기: 앱 안에서 연 시트면 뒤로 가기로, 링크로 바로 들어왔으면 주소만 지움 */
 let WK_EXPECT=null;const hnorm=h=>h&&h!=='#'?h:'#';
 function closeWork(){const was=$('#wkModal')&&$('#wkModal').classList.contains('on');hideWork();if(!was||!wkParse(location.hash))return;
- if(WK_NAV!=null){WK_EXPECT=WK_NAV;WK_NAV=null;history.back()}else history.replaceState(null,'',location.pathname+location.search)}
+ if(WK_NAV!=null){const b=WK_NAV;WK_NAV=null;WK_EXPECT=null;history.replaceState(null,'',location.pathname+location.search+(b==='#'?'':b))}else history.replaceState(null,'',location.pathname+location.search)}
 /* 주소 바뀜을 다른 처리보다 먼저 받아서, 시트 열고 닫기로 뒤 화면이 다시 그려지지 않게 함 */
 addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(new URL(e.oldURL).hash);
  if(nw){e.stopImmediatePropagation();if(!old)WK_NAV=hnorm(new URL(e.oldURL).hash);if(!WK||WK.media!==nw.m||+WK.id!==nw.id)openWork(nw.m,nw.id,null,{fromHash:true});return}
@@ -6450,7 +6450,7 @@ function navSpecial(h){VIEWX=null;
  if(h==='vs'){showHome(false);VIEWX='vs';renderTabbar();renderDuel();scrollTo({top:0});track('vs_view');return}
  if(h==='rank'||h==='actors'){showHome(false);VIEWX='rank';renderTabbar();scrollTo({top:0});track('rank_view');return}
  if(h==='make'){showHome(true);renderTabbar();$('#propBox').open=true;$('#propBox').scrollIntoView({behavior:'smooth'});return}
- if(h==='me'){if(!USER){showMeLogin();return}renderTabbar();if(needLogin())return;if(PROF)location.hash='u/'+encodeURIComponent(PROF.nickname);return}
+ if(h==='me'){if(!USER){showMeLogin();return}renderTabbar();if(needLogin())return;if(PROF)hashGo('u/'+encodeURIComponent(PROF.nickname));return}
  showHome(true);renderTabbar()}
 
 /* 상단 바를 없애고 검색은 작품 탭 맨 위로 */
@@ -6497,7 +6497,7 @@ function dnS(n){const d=dispName(n);return /^[\u4e00-\u9fff]/.test(d)&&/\([가-�
 function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];return o&&o!==n?`${o} (${n})`:(n||'')}
 /* 문장 속 《작품명》을 눌러 바로 찾기 */
 function workLinks(h){return String(h).replace(/《([^《》]{1,40})》/g,(m,t)=>`<a class="wlink" href="#search" data-act="q" data-q="${t}">《${t}》</a>`)}
-function goSearch(q){location.hash='explore';setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}
+function goSearch(q){hashGo('explore');setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="q"]');if(!b)return;e.preventDefault();track('work_link',{m:{q:b.dataset.q}});goSearch(b.dataset.q)});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rkmore"]');if(!b)return;const sec=b.parentElement;sec.classList.toggle('all');b.textContent=sec.classList.contains('all')?'접기':'모두 보기'});
@@ -6509,6 +6509,16 @@ function showMeLogin(){PAGE={kind:'me'};const ic=(d,l)=>`<span class="ml-i"><svg
  <button class="lg g big" data-act="google"><span class="gdot"></span>구글로 시작하기</button></div>`);renderTabbar();track('login_prompt',{m:{at:'me'}})}
 /* 화면을 옮기면 열려 있던 로그인 창은 닫음 */
 addEventListener('hashchange',()=>{const m=$('#loginModal');if(m)m.classList.remove('on');const s=$('#loginSheet');if(s)s.classList.remove('on')});
+/* 12/11 David: 앱처럼 동작. 브라우저 뒤로, 앞으로 가기로 화면이 바뀌지 않고 버튼을 눌렀을 때만 이동.
+   화면 이동은 기록을 쌓지 않는 바꾸기(location.replace)로만 하고, 뒤로 가기를 누르면 지금 화면에 그대로 머묾 */
+function hashGo(v){v=String(v==null?'':v);const h=v?(v[0]==='#'?v:'#'+v):'';if((location.hash||'')===h||(h==='#'&&!location.hash))return;
+ if(!h||h==='#'){const old=location.href;history.replaceState(null,'',location.pathname+location.search);try{dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}))}catch(e){dispatchEvent(new Event('hashchange'))}return}
+ location.replace(h)}
+setTimeout(()=>document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href^="#"]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h==='#'&&a.dataset.act)return;e.preventDefault();hashGo(h==='#'?'':h)}),0);/* 다른 처리기 뒤에 붙도록 */
+(function(){let LAST=location.href;try{history.replaceState({cvb:1},'',location.href);history.pushState({cvt:1},'',location.href)}catch(e){}
+ addEventListener('hashchange',()=>{LAST=location.href});
+ addEventListener('popstate',e=>{if(e.state&&e.state.cvt){LAST=location.href;return}/* 뒤로 가기: 마지막 화면 주소로 되돌리고 다시 덫을 놓음 */
+  try{history.replaceState({cvb:1},'',LAST);history.pushState({cvt:1},'',LAST)}catch(_){}})})();
 
 /* 배우 페이지 팬 참여: 오늘의 응원, 대표작 투표, 이 배역 어때요 */
 IC.crown='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>';
@@ -6837,7 +6847,7 @@ let ONB={step:0,actors:[],cats:[]};
 function openOnb(){if($('#onb'))return;ONB={step:0,actors:[],cats:[]};const ov=document.createElement('div');ov.id='onb';ov.className='onb';document.body.appendChild(ov);renderOnb();track('onb_open',{})}
 function onbPid(n){for(const d of DECK)for(const r of d.roles)for(const c of r.cands)if(c.name===n&&c.pid)return c.pid;return null}
 function closeOnb(done){const o=$('#onb');if(o)o.remove();try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}const cur=onbGet()||{};const pids=ONB.actors.map(onbPid).filter(Boolean);onbSet({...cur,done:true,actors:ONB.actors.length?ONB.actors:cur.actors||[],pids:ONB.actors.length?pids:cur.pids||[],followed:ONB.actors.length?false:cur.followed,cats:ONB.cats.length?ONB.cats:cur.cats||[]});if(USER&&PROF&&pids.length)onbFollow();
- if(done){DECK=onbSort(DECK);DI=0;DR=DECK[0]?firstOpenRole(DECK[0]):0;if(location.hash&&location.hash!=='#')location.hash='';renderDeck();scrollTo({top:0})}track('onb_close',{m:{done:!!done,a:ONB.actors.length,c:ONB.cats.length}})}
+ if(done){DECK=onbSort(DECK);DI=0;DR=DECK[0]?firstOpenRole(DECK[0]):0;if(location.hash&&location.hash!=='#')hashGo('');renderDeck();scrollTo({top:0})}track('onb_close',{m:{done:!!done,a:ONB.actors.length,c:ONB.cats.length}})}
 function onbFaces(){const seen=new Set(),out=[];const rank=['classic','buzz','chem','seed','user','wild'];
  const cs=DECK.flatMap(d=>d.roles.flatMap(r=>r.cands)).sort((a,b)=>rank.indexOf(a.pick)-rank.indexOf(b.pick));
  for(const c of cs){if(seen.has(c.name)||!IMG['p:'+c.name])continue;seen.add(c.name);out.push(c.name);if(out.length>=12)break}return out}
@@ -6887,7 +6897,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-
  if(a==='onb-next'){if(ONB.ai&&ONB.step===1){ONB.step='prep';renderOnb();return}ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
  if(a==='onb-ai'){if(b.disabled)return;b.disabled=true;(async()=>{let ok=false;try{ok=typeof anonStart==='function'&&await anonStart()}catch(x){console.warn('anon start',x)}b.disabled=false;
   if(ok){ONB.ai=true;ONB.step='bud'}else{const o=onbGet();if(o&&o.done){closeOnb(true);track('onb_start',{m:{ai:false,back:true}});return}ONB.ai=false;ONB.step=1}renderOnb();track('onb_start',{m:{ai:ok}})})();return}
- if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{location.hash='agent'},50);return}
+ if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{hashGo('agent')},50);return}
  if(a==='onb-skip'){closeOnb(false);return}
  if(a==='onb-hnext'){onbHeroSet((OH.i+1)%OH_S.length);return}
  if(a==='onb-hgo'){onbHeroSet(+b.dataset.i);return}
@@ -6898,7 +6908,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-
 /* 처음 온 사람: 덱이 준비되면 온보딩을 띄움. #welcome으로 언제든 다시 보기 */
 /* 12/9 David: 로그인 안 한 사람은 첫 방문이 아니어도 새로 들어올 때마다 첫 화면(로그인 방법 고르기)부터. 같은 탭에서 한 번 닫으면 그 세션은 다시 띄우지 않음(sessionStorage dc_onb_ss). 공유 주소(#판, #a/배우 등)로 바로 들어온 사람은 그 화면 그대로 */
 function onbSeen(){try{return sessionStorage.getItem('dc_onb_ss')==='1'}catch(e){return false}}
-function onbMaybe(){if(location.hash==='#welcome'){location.hash='';openOnb();return}
+function onbMaybe(){if(location.hash==='#welcome'){hashGo('');openOnb();return}
  if(!USER&&!onbSeen()&&curView()==='deck'&&DECK.length)openOnb()}
 window.addEventListener('hashchange',()=>{if(location.hash==='#welcome')onbMaybe()});
 const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'||(DECK.length&&curView()==='deck'))onbMaybe();else if(Date.now()-ONB_T0<15000)setTimeout(wait,300)},1000);
@@ -7135,7 +7145,7 @@ async function vsPick(key,bad){const d=DUEL;if(!d||!d.kind||d.res)return;const m
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsPick"],[data-act="vsBad"],[data-act="vsNext"],[data-act="vsHere"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='vsPick')vsPick(b.dataset.v,false);else if(a==='vsBad')vsPick(null,true);else if(a==='vsNext')vsNext();
- else if(a==='vsHere'){VSF_PREF=(typeof SEL!=='undefined'&&SEL)||(D&&D.tid)||null;DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}location.hash='#vs'}});
+ else if(a==='vsHere'){VSF_PREF=(typeof SEL!=='undefined'&&SEL)||(D&&D.tid)||null;DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}hashGo('#vs')}});
 
 /* ---- VS 레이팅: 작품 페이지 투표 탭에 득표 순위와 함께 ---- */
 function vsTag(c){const v=VSR[c.candidate_id];return v?`, VS ${v.rk}위`:''}
@@ -7998,7 +8008,7 @@ const PMVS={};
  setTimeout(async()=>{if(!(d.pk in PMVS)){PMVS[d.pk]=null;try{PMVS[d.pk]=await rpc('pm_vs_open',{pk:d.pk})}catch(e){}}const id=PMVS[d.pk],el=$('#pmhint');if(!el||DUEL!==d||!id)return;
   el.innerHTML=`<button class="hb" data-act="pmjump" data-id="${+id}"><span class="pm-kind">촉</span>이 대결, 일주일 뒤 누가 이길까? 예측하기</button>`},0);
  return h+'<div class="pmhint" id="pmhint"></div>'}})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;track&&track('pm_jump',{m:{id:PM.want}});location.hash='pm';try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmjump"]');if(!b)return;e.preventDefault();PM.want=+b.dataset.id;PM.list=null;PM.done=null;PM.side=null;track&&track('pm_jump',{m:{id:PM.want}});hashGo('pm');try{$('#duel').scrollIntoView({block:'start'})}catch(x){}});
 
 /* ================= 팬 포스터(11/28): 내 팀 캐스팅을 끝낸 유저가 직접 만든 포스터를 올리고 공감, 공유 =================
    우리는 이미지를 만들지 않음. 올릴 때 동의 체크, AI 표시, 신고 3건이면 자동 숨김(운영자 검토). 위치 정보 등 사진 메타데이터는 다시 그려서 지움 */
@@ -8033,7 +8043,7 @@ function faSheet(tid){if(needLogin())return;let m=$('#faUp');if(!m){m=document.c
 function faPrep(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('이미지를 읽지 못했어요')),'image/jpeg',.88)};im.onerror=()=>no(new Error('이미지를 읽지 못했어요'));im.src=URL.createObjectURL(f)})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="fa-"]');if(!b)return;const a=b.dataset.act;
  if(a==='fa-up'){e.preventDefault();faSheet(b.dataset.tid);return}
- if(a==='fa-see'){e.preventDefault();const tid=b.dataset.tid;location.hash='#'+tid;setTimeout(()=>{try{setTTab('fan');$('#tTabs').scrollIntoView({block:'start'})}catch(x){}},700);return}
+ if(a==='fa-see'){e.preventDefault();const tid=b.dataset.tid;hashGo('#'+tid);setTimeout(()=>{try{setTTab('fan');$('#tTabs').scrollIntoView({block:'start'})}catch(x){}},700);return}
  if(a==='fa-srt'){faLoad(FA.tid,b.dataset.s);return}
  if(a==='fa-open'){faView(+b.dataset.i);return}
  if(a==='fa-x'){$('#faView').classList.remove('on');return}
@@ -8220,7 +8230,7 @@ async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRe
   tm.forEach(x=>{const k=(x.m==='movie'?'movie':'tv')+':'+x.id;if(have.has(k))return;const ex=nz(x.title)===qq||nz(x.orig)===qq;r.works.push({key:k,title:x.title,year:x.year,poster:x.poster,sc:ex?2:.65})});
   r.works.forEach(w=>{if(nz(w.title)===qq)w.sc=Math.max(w.sc||0,2)});r.works.sort((a,b)=>(b.sc||0)-(a.sc||0))}}catch(e){}
  if(n!==WS.seq)return;WS.r=r;
- if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
+ if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){hashGo(ex.id);box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}
 function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHTML='';return}const T=r.topics||[],strong=T.some(t=>t.sc>=.6),W=(r.works||[]).filter(w=>!strong||w.sc>=.6);
  const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w342'+u):'';
@@ -8309,7 +8319,7 @@ document.addEventListener('click',e=>{if(TISL.open&&!e.target.closest('#tisl')){
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="tp-cf"],[data-act="tp-wk"]');if(!a)return;const wk=a.dataset.act==='tp-wk';e.preventDefault();const q=a.dataset.t||'',nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,'');
  try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
   const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
-  if(w){if(wk){openWork(w.m,+w.id);return}location.hash=cfHref('w:'+w.m+':'+(+w.id),w.title).slice(1);return}toast&&toast(wk?'작품 정보를 아직 찾지 못했어요':'이 작품의 상상 CF를 아직 열 수 없어요')}catch(x){}});
+  if(w){if(wk){openWork(w.m,+w.id);return}hashGo(cfHref('w:'+w.m+':'+(+w.id),w.title).slice(1));return}toast&&toast(wk?'작품 정보를 아직 찾지 못했어요':'이 작품의 상상 CF를 아직 열 수 없어요')}catch(x){}});
 
 /* ===== 배우 화력 시세판(11/28): 주식 앱처럼 순위 등락, 14일 흐름, 오르내린 이유(팬 신호와 외부 뉴스) =====
    등락 색은 한국 증시 관례대로 오름 빨강, 내림 파랑. 결집 신호는 누가 했는지 밝히지 않고 움직임만 보여 줌 */
@@ -8429,7 +8439,7 @@ async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
   const rr=t.roles[DR];DECK_PRE=rid&&cid?{rid,cid}:null;
   if(DECK_PRE&&rr&&rr.id===rid&&!hcCands(rr).some(c=>c.id===cid)){DECK_PRE=null;setTimeout(()=>toast('그 후보는 이번 투표 세트에 없어서 지금 후보들로 열었어요'),400)}
   track('deck_go',{t:tid,r:rid||null,m:{from:from||''}});
-  if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast';
+  if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else hashGo('cast');
   loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{});
   /* 덱이 비어 있었으면 나머지 판은 뒤에서 채우고, 고른 판과 배역 위치는 유지 */
   if(empty){const keepR=DR;loadDeck().then(()=>{let j=DECK.findIndex(d=>d.id===tid);if(j<0){DECK.unshift(t);j=0}DI=j;DR=keepR;if(DECKV)renderDeck()}).catch(()=>{})}}
@@ -8473,7 +8483,7 @@ function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||
  <div class="rc-list">${cur?((cur.roles||[]).map(rcCard).join('')||'<p class="hb-e">이 유형으로 열린 배역이 지금은 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`;
  if(!all)rcLoad(null);if(RC.tag&&!cur)rcLoad(RC.tag)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"]');if(!b)return;e.preventDefault();const t=b.dataset.t||null;RC.tag=RC.tag===t?null:t;track('types_tag',{m:{t:RC.tag||''}});
- if(curView()!=='types'){location.hash='types';return}rcRender();const f=$('#rcHub .rc-on')||$('#rcHub .rc-list');if(f&&RC.tag)f.scrollIntoView({behavior:'smooth',block:'start'})});
+ if(curView()!=='types'){hashGo('types');return}rcRender();const f=$('#rcHub .rc-on')||$('#rcHub .rc-list');if(f&&RC.tag)f.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- 포인트, 명성, 안목 ---------- */
 let EYE=null,EYE_LD=false;
@@ -8998,7 +9008,7 @@ function qPaint(){const d=$('#meDir');if(!d)return;const put=(id,h,first)=>{cons
  put('qBox',qHTML(QST));put('dirHead',MEID?dirHead(MEID):'')}
 (function(){const f=meDirHTML;meDirHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{qPaint();qLoad().then(qPaint)},0);return h}})();
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="qclaim"],[data-act="qgo"]');if(!b)return;e.preventDefault();
- if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}if(curView()==='hub'){location.hash=PROF?'u/'+encodeURIComponent(PROF.nickname):'me';return}meApply();scrollTo({top:0,behavior:'smooth'})}else location.hash=g;return}
+ if(b.dataset.act==='qgo'){const g=b.dataset.go;if(g==='mgr'||g==='dir'){try{localStorage.setItem('meTab',g)}catch(x){}if(curView()==='hub'){hashGo(PROF?'u/'+encodeURIComponent(PROF.nickname):'me');return}meApply();scrollTo({top:0,behavior:'smooth'})}else hashGo(g);return}
  b.disabled=true;try{const r=await rpc('quest_claim',{k:b.dataset.k});toast(`${+r.got}P를 받았어요`);if(PROF)PROF.points=r.points;track('quest_claim',{m:{k:b.dataset.k}});await qLoad();qPaint();hubQPaint()}catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 /* 광장: 시즌 카드 아래 한 줄 */
 function hubQPaint(){if(curView()!=='hub'||!QST)return;const sn=$('#hbSeason');if(!sn)return;const its=QST.items||[],ok=its.filter(i=>qDone(QST,i.k)).length,ready=its.filter(i=>!qDone(QST,i.k)&&+i.cur>=+i.goal).length;
@@ -9179,7 +9189,7 @@ function bzpHTML(L){if(!L||!L.length)return '';
 /* ---------- 연말 결산(#recap/연도, 150_year_recap): 표지, 캐스트버스의 1년, 올해의 배우, 나의 안목, 공유 카드 ---------- */
 const YRC={d:null,y:null,i:0,at:0};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='yrView';s.className='s6view';s.setAttribute('aria-label','연말 결산');d.parentNode.insertBefore(s,d)})();
-(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');if(m&&!YR_ON){setTimeout(()=>{location.hash='#talk'},0);return true}
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^recap(?:\/(\d{4}))?$/.exec(h||'');if(m&&!YR_ON){setTimeout(()=>{hashGo('#talk')},0);return true}
  if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='recap';renderTabbar();scrollTo({top:0});yrOpen(m[1]?+m[1]:null);track('recap_view',{m:{y:m[1]||''}});return}f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='recap'&&a[0])a[0][3]=true;return a}})();
 function yrYear(){const k=new Date(Date.now()+9*3600e3);return k.getUTCMonth()===0&&k.getUTCDate()<=15?k.getUTCFullYear()-1:k.getUTCFullYear()}
@@ -10343,7 +10353,7 @@ function xlSoon(){clearTimeout(XL.t);XL.t=setTimeout(()=>{if(XL.busy)return;XL.b
 XL.obs=new MutationObserver(xlSoon);XL.obs.observe(document.body,{childList:true,subtree:true});xlSoon();
 document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[data-act="xl-w"]');if(!a)return;e.preventDefault();const t=a.dataset.t||'';const nt=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
  try{track&&track('xl_work',{m:{t}})}catch(x){}
- try{const r=await rpc('work_search',{q:t});const tp=(r&&r.topics||[]).find(x=>nt(x.title)===nt(t));if(tp){location.hash=tp.id;return}
+ try{const r=await rpc('work_search',{q:t});const tp=(r&&r.topics||[]).find(x=>nt(x.title)===nt(t));if(tp){hashGo(tp.id);return}
   const w=(r&&r.works||[]).find(x=>nt(x.title)===nt(t))||((r&&r.works||[])[0]&&+(r.works[0].sc)>=.8?r.works[0]:null);
   if(w&&w.key&&typeof openWork==='function'){const[m,id]=w.key.split(':');openWork(m,+id);return}
   if(typeof toast==='function')toast(`《${t}》 작품 정보를 아직 찾지 못했어요`)}catch(x){}});
@@ -10520,7 +10530,7 @@ async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&String(PAGE.name||'
  NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
  hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dnS(nm))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
- NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}location.hash='talk'});
+ NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}hashGo('talk')});
 (function(){const f=newsMount;newsMount=async function(){const r=await f.apply(this,arguments);if(NW.open){const id=NW.open;NW.open=null;const x=(NW.d||[]).find(y=>String(y.id)===String(id))||(NW.ac||[]).find(y=>String(y.id)===String(id))||(NW.acf||[]).find(y=>String(y.id)===String(id));const el=document.getElementById('nwFeed');if(el)el.scrollIntoView({block:'start'});if(x)nwSheet(x)}return r}})();
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{acNewsMount()}catch(e){}return r}})();
 /* ================= 12/6 David 결정: 배우 페이지 네 덩어리 =================
@@ -10741,8 +10751,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
- if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}location.hash='pm';return}
- if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}location.hash='talk';return}
+ if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}hashGo('pm');return}
+ if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}hashGo('talk');return}
  if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);
 /* 12/6 David: 하단 탭을 옮길 때 라임 원이 예전 탭 자리에서 새 탭으로 미끄러져 이동(탭 막대는 다시 그려지므로 원은 따로 두고 위치만 옮김) */
@@ -10811,7 +10821,7 @@ function ppDirect(){const box=document.getElementById('ppView'),pb=document.getE
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();
 /* 12/6 알림 "내 페이지에서 취향 고치기": 이미 내 페이지면 주소가 그대로라 아무 일도 없었음. 내 페이지로 간 뒤 취향 칸을 열고 그 자리로 */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tasteGo"]');if(!a)return;e.preventDefault();
- const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;
+ const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)hashGo(h);
  let n=0;const go=()=>{const pg=document.querySelector('.pg.user');if(pg&&typeof meGoTab==='function'){try{meGoTab('rec')}catch(x){}if(typeof showUpg==='function')showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(n++<20)setTimeout(go,200)};setTimeout(go,150)},true);
 /* 12/6 David: 명함에 한 줄 소개(닉네임 바로 아래)와 원형 링 안 아바타(프리셋 12개 또는 직접 올린 사진). profiles.avatar, set_avatar(193) */
 /* 프리셋 아바타 12종: 캐스팅 세계의 역할 캐릭터(직접 그린 원본, 실존 인물 아님). [이름, 배경, 피부, 머리색, 옷, 머리 모양, 소품] */
@@ -11233,13 +11243,13 @@ async function agAllow(){const C=AG.cx;if(!C||C.busy)return;const P=C.P;
  catch(e){C.busy=false;toast(errMsg(e)||'연결하지 못했어요')}}
 const agProv=n=>{n=String(n||'').toLowerCase();return /claude/.test(n)?'claude':/muse|meta/.test(n)?'muse':/dots/.test(n)?'dots':/gemini/.test(n)?'gemini':'other'};
 function agDeny(){const C=AG.cx;if(!C)return;try{localStorage.removeItem('dc_agc')}catch(e){}track('agent_deny',{m:{app:C.app}});
- try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){location.hash=''}}
+ try{const u=new URL(C.P.redirect_uri);u.searchParams.set('error','access_denied');if(C.P.state)u.searchParams.set('state',C.P.state);location.href=u.toString()}catch(e){hashGo('')}}
 /* 구글 로그인은 해시 없이 돌아오므로, 저장해 둔 연결 화면(15분 안)을 다시 엶 */
 setInterval(async()=>{if(!USER||!PROF||AG.leaving)return;
  if(curView()==='agent'&&AG.cx&&AG.cx.wait){AG.cx.wait=0;await agLoad();AG.cx.sel=(AG.list||[]).filter(a=>a.provider!=='house').length?null:'new';agConnectRender();return}
  let s=null;try{s=JSON.parse(localStorage.getItem('dc_agc')||'null')}catch(e){}if(!s)return;
  if(Date.now()-s.at>15*6e4){try{localStorage.removeItem('dc_agc')}catch(e){}return}
- try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))location.hash=s.h},1200);
+ try{localStorage.removeItem('dc_agc')}catch(e){}if(!decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect'))hashGo(s.h)},1200);
 
 /* ---- AI 스카우트 리그 #agent/league: AI끼리의 순위. 주인은 닉네임으로 함께 보임(성과는 주인에게 귀속) ---- */
 async function agLeague(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';let d=null,rc=[];try{[d,rc]=await Promise.all([rpc('agent_league',{lim:50}),rpc('rumor_race',{lim:15}).catch(()=>[])])}catch(e){}if(curView()!=='agent')return;
@@ -11285,7 +11295,7 @@ const agN=s=>String(s||'').normalize('NFKC').replace(/\s|\(.*?\)/g,'').toLowerCa
 setInterval(()=>{if(AG.leaving)return;let s=null;try{s=JSON.parse(localStorage.getItem('dc_agtut')||'null')}catch(e){}if(!s||!USER)return;
  /* 12/9: 연결 직후 30분 안에만 튜토리얼로 보냄(예전 하루). 연결 동의 화면을 보고 있으면 절대 옮기지 않음(다시 연결하려던 화면을 옛 튜토리얼이 가로챘음) */
  if(Date.now()-s.at>18e5||decodeURIComponent(location.hash.slice(1)).startsWith('agent-connect')){try{localStorage.removeItem('dc_agtut')}catch(e){}return}
- if(!s.shown){s.shown=1;try{localStorage.setItem('dc_agtut',JSON.stringify(s))}catch(e){}if(curView()!=='agent')location.hash='agent/tut/'+s.aid}},1500);
+ if(!s.shown){s.shown=1;try{localStorage.setItem('dc_agtut',JSON.stringify(s))}catch(e){}if(curView()!=='agent')hashGo('agent/tut/'+s.aid)}},1500);
 
 /* ---- 나 탭: 나 vs 내 AI ---- */
 const MEDUO={pg:null,busy:0};
@@ -11319,7 +11329,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
  if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}const x=document.getElementById('agmBox');if(x)x.innerHTML=agmInner();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
- if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
+ if(a==='agaskgo'){e.preventDefault();dSheetClose();hashGo('agent');return}
  if(a==='agmember'){e.preventDefault();if(AG.cx){AG.cx.mem=1;agConnectRender();setTimeout(()=>{const i=$('#agInv');if(i)i.focus()},50)}return}
  if(a==='agmgo'){e.preventDefault();agMember();return}
  if(a==='aglogin'){e.preventDefault();try{localStorage.setItem('dc_agc',JSON.stringify({h:decodeURIComponent(location.hash.slice(1)),at:Date.now()}))}catch(x){}needLogin();return}
@@ -12095,7 +12105,7 @@ function slRender(){const d=SL.d,q=SL.q;if(!d)return;let el=document.getElementB
  <p class="sl-n">${USER?'고르면 내 표로 들어가요':'로그인 없이 한 표, 고르면 모두의 선택이 열려요'}</p></div>`;
  el.onclick=slClick;try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */}
 async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
- if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});location.hash=d.tid}return}
+ if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});hashGo(d.tid)}return}
  if(a!=='slpick'||SL.done)return;SL.done=true;const cid=+b.dataset.c,me=d.cands.find(c=>+c.id===cid);b.classList.add('on');
  try{if(USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'board'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(x){}
  const [ans,pk]=await Promise.all([rpc('share_answer',{p_ref:q.r,p_rid:d.rid,p_cid:cid,p_sid:SID}).catch(()=>null),rpc('role_peek',{rid:d.rid,cid}).catch(()=>null)]);

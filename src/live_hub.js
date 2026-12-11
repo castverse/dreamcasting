@@ -121,7 +121,7 @@ async function wsRun(q,go){q=(q||'').trim();WS.q=q;const n=++WS.seq,box=$('#gsRe
   tm.forEach(x=>{const k=(x.m==='movie'?'movie':'tv')+':'+x.id;if(have.has(k))return;const ex=nz(x.title)===qq||nz(x.orig)===qq;r.works.push({key:k,title:x.title,year:x.year,poster:x.poster,sc:ex?2:.65})});
   r.works.forEach(w=>{if(nz(w.title)===qq)w.sc=Math.max(w.sc||0,2)});r.works.sort((a,b)=>(b.sc||0)-(a.sc||0))}}catch(e){}
  if(n!==WS.seq)return;WS.r=r;
- if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){location.hash=ex.id;box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
+ if(go){const ex=(r.topics||[]).find(t=>t.sc>=1&&!t.closed);if(ex&&(r.topics||[]).filter(t=>t.sc>=1).length===1){hashGo(ex.id);box.innerHTML='';$('#gq').value='';return}track&&track('work_search',{m:{q,t:(r.topics||[]).length,w:(r.works||[]).length}})}
  wsRender()}
 function wsRender(){const box=$('#gsRes'),r=WS.r;if(!box||!r){if(box)box.innerHTML='';return}const T=r.topics||[],strong=T.some(t=>t.sc>=.6),W=(r.works||[]).filter(w=>!strong||w.sc>=.6);
  const ph=u=>u?(/^https?:/.test(u)?u:'https://image.tmdb.org/t/p/w342'+u):'';
@@ -210,4 +210,4 @@ document.addEventListener('click',e=>{if(TISL.open&&!e.target.closest('#tisl')){
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="tp-cf"],[data-act="tp-wk"]');if(!a)return;const wk=a.dataset.act==='tp-wk';e.preventDefault();const q=a.dataset.t||'',nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,'');
  try{const L=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}).then(r=>r.ok?r.json():[]);
   const w=(Array.isArray(L)?L:[]).find(x=>nt(x.title)===nt(q)||nt(x.orig)===nt(q))||(Array.isArray(L)?L[0]:null);
-  if(w){if(wk){openWork(w.m,+w.id);return}location.hash=cfHref('w:'+w.m+':'+(+w.id),w.title).slice(1);return}toast&&toast(wk?'작품 정보를 아직 찾지 못했어요':'이 작품의 상상 CF를 아직 열 수 없어요')}catch(x){}});
+  if(w){if(wk){openWork(w.m,+w.id);return}hashGo(cfHref('w:'+w.m+':'+(+w.id),w.title).slice(1));return}toast&&toast(wk?'작품 정보를 아직 찾지 못했어요':'이 작품의 상상 CF를 아직 열 수 없어요')}catch(x){}});

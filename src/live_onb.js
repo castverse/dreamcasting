@@ -10,7 +10,7 @@ let ONB={step:0,actors:[],cats:[]};
 function openOnb(){if($('#onb'))return;ONB={step:0,actors:[],cats:[]};const ov=document.createElement('div');ov.id='onb';ov.className='onb';document.body.appendChild(ov);renderOnb();track('onb_open',{})}
 function onbPid(n){for(const d of DECK)for(const r of d.roles)for(const c of r.cands)if(c.name===n&&c.pid)return c.pid;return null}
 function closeOnb(done){const o=$('#onb');if(o)o.remove();try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}const cur=onbGet()||{};const pids=ONB.actors.map(onbPid).filter(Boolean);onbSet({...cur,done:true,actors:ONB.actors.length?ONB.actors:cur.actors||[],pids:ONB.actors.length?pids:cur.pids||[],followed:ONB.actors.length?false:cur.followed,cats:ONB.cats.length?ONB.cats:cur.cats||[]});if(USER&&PROF&&pids.length)onbFollow();
- if(done){DECK=onbSort(DECK);DI=0;DR=DECK[0]?firstOpenRole(DECK[0]):0;if(location.hash&&location.hash!=='#')location.hash='';renderDeck();scrollTo({top:0})}track('onb_close',{m:{done:!!done,a:ONB.actors.length,c:ONB.cats.length}})}
+ if(done){DECK=onbSort(DECK);DI=0;DR=DECK[0]?firstOpenRole(DECK[0]):0;if(location.hash&&location.hash!=='#')hashGo('');renderDeck();scrollTo({top:0})}track('onb_close',{m:{done:!!done,a:ONB.actors.length,c:ONB.cats.length}})}
 function onbFaces(){const seen=new Set(),out=[];const rank=['classic','buzz','chem','seed','user','wild'];
  const cs=DECK.flatMap(d=>d.roles.flatMap(r=>r.cands)).sort((a,b)=>rank.indexOf(a.pick)-rank.indexOf(b.pick));
  for(const c of cs){if(seen.has(c.name)||!IMG['p:'+c.name])continue;seen.add(c.name);out.push(c.name);if(out.length>=12)break}return out}
@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-
  if(a==='onb-next'){if(ONB.ai&&ONB.step===1){ONB.step='prep';renderOnb();return}ONB.step=Math.min(2,ONB.step+1);renderOnb();return}
  if(a==='onb-ai'){if(b.disabled)return;b.disabled=true;(async()=>{let ok=false;try{ok=typeof anonStart==='function'&&await anonStart()}catch(x){console.warn('anon start',x)}b.disabled=false;
   if(ok){ONB.ai=true;ONB.step='bud'}else{const o=onbGet();if(o&&o.done){closeOnb(true);track('onb_start',{m:{ai:false,back:true}});return}ONB.ai=false;ONB.step=1}renderOnb();track('onb_start',{m:{ai:ok}})})();return}
- if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{location.hash='agent'},50);return}
+ if(a==='onb-myai'){closeOnb(false);setTimeout(()=>{hashGo('agent')},50);return}
  if(a==='onb-skip'){closeOnb(false);return}
  if(a==='onb-hnext'){onbHeroSet((OH.i+1)%OH_S.length);return}
  if(a==='onb-hgo'){onbHeroSet(+b.dataset.i);return}
@@ -71,7 +71,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="onb-
 /* 처음 온 사람: 덱이 준비되면 온보딩을 띄움. #welcome으로 언제든 다시 보기 */
 /* 12/9 David: 로그인 안 한 사람은 첫 방문이 아니어도 새로 들어올 때마다 첫 화면(로그인 방법 고르기)부터. 같은 탭에서 한 번 닫으면 그 세션은 다시 띄우지 않음(sessionStorage dc_onb_ss). 공유 주소(#판, #a/배우 등)로 바로 들어온 사람은 그 화면 그대로 */
 function onbSeen(){try{return sessionStorage.getItem('dc_onb_ss')==='1'}catch(e){return false}}
-function onbMaybe(){if(location.hash==='#welcome'){location.hash='';openOnb();return}
+function onbMaybe(){if(location.hash==='#welcome'){hashGo('');openOnb();return}
  if(!USER&&!onbSeen()&&curView()==='deck'&&DECK.length)openOnb()}
 window.addEventListener('hashchange',()=>{if(location.hash==='#welcome')onbMaybe()});
 const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'||(DECK.length&&curView()==='deck'))onbMaybe();else if(Date.now()-ONB_T0<15000)setTimeout(wait,300)},1000);

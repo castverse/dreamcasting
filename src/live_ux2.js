@@ -183,8 +183,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
- if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}location.hash='pm';return}
- if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}location.hash='talk';return}
+ if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}hashGo('pm');return}
+ if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}hashGo('talk');return}
  if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);
 /* 12/6 David: 하단 탭을 옮길 때 라임 원이 예전 탭 자리에서 새 탭으로 미끄러져 이동(탭 막대는 다시 그려지므로 원은 따로 두고 위치만 옮김) */
@@ -253,7 +253,7 @@ function ppDirect(){const box=document.getElementById('ppView'),pb=document.getE
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();
 /* 12/6 알림 "내 페이지에서 취향 고치기": 이미 내 페이지면 주소가 그대로라 아무 일도 없었음. 내 페이지로 간 뒤 취향 칸을 열고 그 자리로 */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tasteGo"]');if(!a)return;e.preventDefault();
- const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;
+ const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)hashGo(h);
  let n=0;const go=()=>{const pg=document.querySelector('.pg.user');if(pg&&typeof meGoTab==='function'){try{meGoTab('rec')}catch(x){}if(typeof showUpg==='function')showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(n++<20)setTimeout(go,200)};setTimeout(go,150)},true);
 /* 12/6 David: 명함에 한 줄 소개(닉네임 바로 아래)와 원형 링 안 아바타(프리셋 12개 또는 직접 올린 사진). profiles.avatar, set_avatar(193) */
 /* 프리셋 아바타 12종: 캐스팅 세계의 역할 캐릭터(직접 그린 원본, 실존 인물 아님). [이름, 배경, 피부, 머리색, 옷, 머리 모양, 소품] */

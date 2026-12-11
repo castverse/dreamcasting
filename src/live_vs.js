@@ -42,7 +42,7 @@ async function vsPick(key,bad){const d=DUEL;if(!d||!d.kind||d.res)return;const m
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="vsPick"],[data-act="vsBad"],[data-act="vsNext"],[data-act="vsHere"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='vsPick')vsPick(b.dataset.v,false);else if(a==='vsBad')vsPick(null,true);else if(a==='vsNext')vsNext();
- else if(a==='vsHere'){VSF_PREF=(typeof SEL!=='undefined'&&SEL)||(D&&D.tid)||null;DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}location.hash='#vs'}});
+ else if(a==='vsHere'){VSF_PREF=(typeof SEL!=='undefined'&&SEL)||(D&&D.tid)||null;DUEL=null;try{track('vs_from_topic',{t:SEL})}catch(x){}hashGo('#vs')}});
 
 /* ---- VS 레이팅: 작품 페이지 투표 탭에 득표 순위와 함께 ---- */
 function vsTag(c){const v=VSR[c.candidate_id];return v?`, VS ${v.rk}위`:''}

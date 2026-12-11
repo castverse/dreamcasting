@@ -33,7 +33,7 @@ async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
   const rr=t.roles[DR];DECK_PRE=rid&&cid?{rid,cid}:null;
   if(DECK_PRE&&rr&&rr.id===rid&&!hcCands(rr).some(c=>c.id===cid)){DECK_PRE=null;setTimeout(()=>toast('그 후보는 이번 투표 세트에 없어서 지금 후보들로 열었어요'),400)}
   track('deck_go',{t:tid,r:rid||null,m:{from:from||''}});
-  if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else location.hash='cast';
+  if(location.hash==='#cast'){navSpecial('cast');renderTabbar()}else hashGo('cast');
   loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{});
   /* 덱이 비어 있었으면 나머지 판은 뒤에서 채우고, 고른 판과 배역 위치는 유지 */
   if(empty){const keepR=DR;loadDeck().then(()=>{let j=DECK.findIndex(d=>d.id===tid);if(j<0){DECK.unshift(t);j=0}DI=j;DR=keepR;if(DECKV)renderDeck()}).catch(()=>{})}}
@@ -77,7 +77,7 @@ function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||
  <div class="rc-list">${cur?((cur.roles||[]).map(rcCard).join('')||'<p class="hb-e">이 유형으로 열린 배역이 지금은 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`;
  if(!all)rcLoad(null);if(RC.tag&&!cur)rcLoad(RC.tag)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"]');if(!b)return;e.preventDefault();const t=b.dataset.t||null;RC.tag=RC.tag===t?null:t;track('types_tag',{m:{t:RC.tag||''}});
- if(curView()!=='types'){location.hash='types';return}rcRender();const f=$('#rcHub .rc-on')||$('#rcHub .rc-list');if(f&&RC.tag)f.scrollIntoView({behavior:'smooth',block:'start'})});
+ if(curView()!=='types'){hashGo('types');return}rcRender();const f=$('#rcHub .rc-on')||$('#rcHub .rc-list');if(f&&RC.tag)f.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---------- 포인트, 명성, 안목 ---------- */
 let EYE=null,EYE_LD=false;

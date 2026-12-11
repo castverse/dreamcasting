@@ -16,7 +16,7 @@ function navSpecial(h){VIEWX=null;
  if(h==='vs'){showHome(false);VIEWX='vs';renderTabbar();renderDuel();scrollTo({top:0});track('vs_view');return}
  if(h==='rank'||h==='actors'){showHome(false);VIEWX='rank';renderTabbar();scrollTo({top:0});track('rank_view');return}
  if(h==='make'){showHome(true);renderTabbar();$('#propBox').open=true;$('#propBox').scrollIntoView({behavior:'smooth'});return}
- if(h==='me'){if(!USER){showMeLogin();return}renderTabbar();if(needLogin())return;if(PROF)location.hash='u/'+encodeURIComponent(PROF.nickname);return}
+ if(h==='me'){if(!USER){showMeLogin();return}renderTabbar();if(needLogin())return;if(PROF)hashGo('u/'+encodeURIComponent(PROF.nickname));return}
  showHome(true);renderTabbar()}
 
 /* 상단 바를 없애고 검색은 작품 탭 맨 위로 */
@@ -63,7 +63,7 @@ function dnS(n){const d=dispName(n);return /^[\u4e00-\u9fff]/.test(d)&&/\([가-�
 function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];return o&&o!==n?`${o} (${n})`:(n||'')}
 /* 문장 속 《작품명》을 눌러 바로 찾기 */
 function workLinks(h){return String(h).replace(/《([^《》]{1,40})》/g,(m,t)=>`<a class="wlink" href="#search" data-act="q" data-q="${t}">《${t}》</a>`)}
-function goSearch(q){location.hash='explore';setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}
+function goSearch(q){hashGo('explore');setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="q"]');if(!b)return;e.preventDefault();track('work_link',{m:{q:b.dataset.q}});goSearch(b.dataset.q)});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rkmore"]');if(!b)return;const sec=b.parentElement;sec.classList.toggle('all');b.textContent=sec.classList.contains('all')?'접기':'모두 보기'});
@@ -75,3 +75,13 @@ function showMeLogin(){PAGE={kind:'me'};const ic=(d,l)=>`<span class="ml-i"><svg
  <button class="lg g big" data-act="google"><span class="gdot"></span>구글로 시작하기</button></div>`);renderTabbar();track('login_prompt',{m:{at:'me'}})}
 /* 화면을 옮기면 열려 있던 로그인 창은 닫음 */
 addEventListener('hashchange',()=>{const m=$('#loginModal');if(m)m.classList.remove('on');const s=$('#loginSheet');if(s)s.classList.remove('on')});
+/* 12/11 David: 앱처럼 동작. 브라우저 뒤로, 앞으로 가기로 화면이 바뀌지 않고 버튼을 눌렀을 때만 이동.
+   화면 이동은 기록을 쌓지 않는 바꾸기(location.replace)로만 하고, 뒤로 가기를 누르면 지금 화면에 그대로 머묾 */
+function hashGo(v){v=String(v==null?'':v);const h=v?(v[0]==='#'?v:'#'+v):'';if((location.hash||'')===h||(h==='#'&&!location.hash))return;
+ if(!h||h==='#'){const old=location.href;history.replaceState(null,'',location.pathname+location.search);try{dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}))}catch(e){dispatchEvent(new Event('hashchange'))}return}
+ location.replace(h)}
+setTimeout(()=>document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href^="#"]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h==='#'&&a.dataset.act)return;e.preventDefault();hashGo(h==='#'?'':h)}),0);/* 다른 처리기 뒤에 붙도록 */
+(function(){let LAST=location.href;try{history.replaceState({cvb:1},'',location.href);history.pushState({cvt:1},'',location.href)}catch(e){}
+ addEventListener('hashchange',()=>{LAST=location.href});
+ addEventListener('popstate',e=>{if(e.state&&e.state.cvt){LAST=location.href;return}/* 뒤로 가기: 마지막 화면 주소로 되돌리고 다시 덫을 놓음 */
+  try{history.replaceState({cvb:1},'',LAST);history.pushState({cvt:1},'',LAST)}catch(_){}})})();

@@ -8929,7 +8929,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
 const FL_SEAT=[[50,0],[15,30],[85,30],[28,66],[72,66]],FL_LN=[[50,20],[15,42],[85,42],[28,78],[72,78]];
 function flSeatPh(n){const u=hcImg(n);return `<span class="ph" data-n="${esc(n)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i class="ini">${esc(dispName(n).slice(0,1))}</i>`}</span>`}
 function flStarHTML(picks,f){const sp=FLP&&FLP.spot?+FLP.spot.pid:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
- const pts=FL_LN.map(([x,y])=>`${x},${y}`);const line=[0,3,1,2,4,0].map(i=>pts[i]).join(' ');
+ const pts=FL_LN.map(([x,y])=>`${x},${y}`);const line=[0,3,2,1,4,0].map(i=>pts[i]).join(' ');
  return `<div class="fl-star5" role="list" aria-label="내 팀 좌석 5개"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}"/></svg>
  <div class="fl-mid"><b>${fmt(+f.total||0)}</b><small>내 팀 점수</small></div>
  ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;

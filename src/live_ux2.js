@@ -106,7 +106,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
   body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
  else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>{const cp=(d.cp||{})[o.id]||'';return `<button class="xk-o ${cls(k)}${cp?' has-cp':''}" data-act="xkp" data-v="${k}"><small>${esc(o.label)} 광고</small>${cp?`<q class="xk-cp">${esc(cp)}</q>`:`<b>${esc(o.label)}</b>`}${tag(k)}</button>`};
-  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품과 가장 어울리는 광고는?</b>`;
+  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
  const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
@@ -214,7 +214,7 @@ const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='un
 /* 12/6 David: 캐스팅 첫 화면(스크롤 없이)에서 다음 배역, 후보 추가, 다음 작품 버튼이 하단 탭바에 가리지 않게.
    그린 뒤 버튼 줄 아래끝이 탭바 위보다 내려가면 그만큼 카드 높이(--ch)를 줄임(최소 180px) */
 function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector('.hc-bar');if(!bar)return;
- const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('.tb-ind'),ir=ind&&ind.getClientRects().length?ind.getBoundingClientRect():null,lim=Math.min(tr&&tr.top>innerHeight*.5?tr.top:innerHeight,ir&&ir.top>innerHeight*.5?ir.top:innerHeight)-8;/* 12/11 점검: 솟은 탭 원 위까지(전엔 탭바 위까지라 375x667에서 원이 다음 배역 버튼을 가렸음) */
  if(!hc.dataset.ch0)hc.dataset.ch0=parseFloat(hc.style.getPropertyValue('--ch'))||300;
  const setCh=n=>{hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')};
  hc.classList.remove('tight');setCh(+hc.dataset.ch0);
@@ -224,7 +224,9 @@ function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector
   return bar.getBoundingClientRect().bottom+scrollY-lim<=2};
  /* 낮은 화면: 카드가 너무 작아지기 전에 실시간 줄과 안내 한 줄을 접고 위 동그라미 줄을 줄임 */
  if(!fit(230)){hc.classList.add('tight');setCh(+hc.dataset.ch0);fit(160)}}
-(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400)}catch(e){}return r}})();
+(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400);setTimeout(hcFit,1600);setTimeout(hcFit,3500)}catch(e){}return r}})();
+/* 12/11 점검: 캐스티 추천 칸처럼 늦게 붙는 칸이 생기면 다시 맞춤 */
+(function(){let t=0;new MutationObserver(ms=>{if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&n.closest&&n.closest('.hc')&&!n.closest('.hc-bar'))))return;clearTimeout(t);t=setTimeout(()=>{try{hcFit()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true})})();
 addEventListener('resize',()=>{try{hcFit()}catch(e){}});
 /* 12/6 David: 탐색 > 작품 "어떤 작품을 캐스팅할까요" 칩 줄. 고른 칩 자리에서 멈추고(다시 그려도 가로 위치 유지),
    오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
@@ -489,6 +491,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]')
 const nmFirst=t=>{t=String(t||'').trim();const w=t.split(/\s+/);return w.length>1?w[0]:t};
 function nmOver(el){if(!el||!el.clientWidth)return false;if(el.scrollWidth>el.clientWidth+1)return true;const lh=parseFloat(getComputedStyle(el).lineHeight)||el.offsetHeight;const bs=el.querySelectorAll('b');if(bs.length>1&&Math.abs(bs[0].offsetTop-bs[bs.length-1].offsetTop)>4)return true;return el.offsetHeight>lh*1.6&&!bs.length}
 function nmFitAll(){const box=document.getElementById('duel');if(!box)return;
+ /* 12/11 점검: 머리 제목이 넘치면 글자를 줄여 한 줄에(최소 15px) */
+ box.querySelectorAll('.vsf-hd b, .vsf-hd h2').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize)||20,k=0;while(b.scrollWidth>b.clientWidth+1&&f>15&&k<12){f-=1;b.style.fontSize=f+'px';k++}});
  const hb=box.querySelector('.vsf.chem .vsf-hd>b');if(hb&&nmOver(hb)){const m=/^(.+?) × (.+?), (.*)$/.exec(hb.textContent);if(m)hb.textContent=`${nmFirst(m[1])} × ${nmFirst(m[2])}, ${m[3]}`}
  box.querySelectorAll('.ch-nm').forEach(el=>{if(nmOver(el))el.querySelectorAll('b').forEach(b=>{b.title=b.textContent;b.textContent=nmFirst(b.textContent)})});
  box.querySelectorAll('.xk-nm,.vsf .fight .nm>b').forEach(el=>{if(nmOver(el)){el.title=el.textContent;el.textContent=nmFirst(el.textContent)}})}

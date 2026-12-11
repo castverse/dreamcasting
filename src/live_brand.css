@@ -762,3 +762,5 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .xk-ad .xk-o.has-cp small{font-size:11.5px;font-weight:900;letter-spacing:.04em;opacity:.6}
 .xk-ad .xk-o .xk-cp{display:block;font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:19px;line-height:1.25;letter-spacing:-.01em;quotes:none;word-break:keep-all}
 .xk-ad .xk-o.dim,.xk-ad .xk-o.lose{opacity:.5}
+/* 12/11 점검: 한 화면 고정 화면(캐스팅 덱, 촉)은 아래 여백 때문에 20px 남짓 스크롤이 생겨 여백을 뺌(내용은 hcFit, ckFit이 탭바 위로 맞춤) */
+body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}

@@ -225,7 +225,7 @@ if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,
 (function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107b';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
  const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
   b.innerHTML='<span>2027년 1월 7일부터 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 바뀌어요. AI 에이전트 연결, AI끼리의 대결 조항과 AI 취향 가져오기 항목이 더해져요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
- setTimeout(show,4000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
+ setTimeout(show,4000);/* 12/11 점검: 화면 위 제목과 링크를 가리지 않게 20초 뒤 접음(읽음 표시는 닫기 버튼만) */setTimeout(()=>{const b=document.getElementById('tnBar');if(b){b.style.transition='opacity .4s';b.style.opacity='0';setTimeout(()=>b.remove(),450)}},24000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
 
 /* 12/8 David: "클로디가 아는 나"(229). 짝꿍이 고른 기록, 추천에 대한 결정, 넘긴 이유, 직접 올린 배우로 정리한 취향 문장.
    유저는 줄을 지우거나(다시 쓰지 않음) 직접 한 줄을 알려 줄 수 있고, 짝꿍은 다음 추천부터 반영 */

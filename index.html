@@ -4631,6 +4631,8 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .xk-ad .xk-o.has-cp small{font-size:11.5px;font-weight:900;letter-spacing:.04em;opacity:.6}
 .xk-ad .xk-o .xk-cp{display:block;font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:19px;line-height:1.25;letter-spacing:-.01em;quotes:none;word-break:keep-all}
 .xk-ad .xk-o.dim,.xk-ad .xk-o.lose{opacity:.5}
+/* 12/11 점검: 한 화면 고정 화면(캐스팅 덱, 촉)은 아래 여백 때문에 20px 남짓 스크롤이 생겨 여백을 뺌(내용은 hcFit, ckFit이 탭바 위로 맞춤) */
+body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 
 /* 12/8 AI 짝꿍. 보라 --ai는 "AI가 한 것" 표시 전용(누르는 색 라임, 정보 크림과 섞지 않음) */
 :root{--ai:#B9A8FF}
@@ -4862,6 +4864,9 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .aih-gb p{margin:0;font-size:13px;line-height:1.45;color:var(--sub,#A8A39A)}
 .aih-gt{display:flex;gap:4px;flex-wrap:wrap}.aih-gt i{font-style:normal;font-size:11px;border:1px solid #3A3A3A;border-radius:99px;padding:2px 8px;color:var(--ink,#F4F1EA)}
 .aih-glog{align-self:flex-start;margin-top:4px;background:var(--cta,#D4FF3A);color:#111;border:0;border-radius:10px;padding:9px 12px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+/* 12/11 점검: 낮은 화면(667px 등)에서는 캐스티 접힘 칸을 한 줄로(설명 줄 숨김), 탭 원이 아래 버튼을 가리지 않게 */
+@media (max-height:760px){.hc .aih-fold small{display:none}.hc .aih-fold{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}}
+.hc.tight .aih-fold small{display:none}
 
 /* 12/8 짝꿍 픽: 배지는 번호 자리(왼쪽 위)만, 얼굴은 가리지 않음 */
 .hc-arc .card.cpk-on .no{display:none}
@@ -10732,7 +10737,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
   body=`<div class="xk-brief"><small>광고주 브리프</small><p>${esc(cfdBrief(c))}</p></div><div class="xk-pair">${card('a',c.a)}<span class="xk-vs">VS</span>${card('b',c.b)}</div>`}
  else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>{const cp=(d.cp||{})[o.id]||'';return `<button class="xk-o ${cls(k)}${cp?' has-cp':''}" data-act="xkp" data-v="${k}"><small>${esc(o.label)} 광고</small>${cp?`<q class="xk-cp">${esc(cp)}</q>`:`<b>${esc(o.label)}</b>`}${tag(k)}</button>`};
-  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>이 작품과 가장 어울리는 광고는?</b>`;
+  hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
  const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
@@ -10840,7 +10845,7 @@ const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='un
 /* 12/6 David: 캐스팅 첫 화면(스크롤 없이)에서 다음 배역, 후보 추가, 다음 작품 버튼이 하단 탭바에 가리지 않게.
    그린 뒤 버튼 줄 아래끝이 탭바 위보다 내려가면 그만큼 카드 높이(--ch)를 줄임(최소 180px) */
 function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector('.hc-bar');if(!bar)return;
- const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,lim=(tr&&tr.top>innerHeight*.5?tr.top:innerHeight)-8;
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('.tb-ind'),ir=ind&&ind.getClientRects().length?ind.getBoundingClientRect():null,lim=Math.min(tr&&tr.top>innerHeight*.5?tr.top:innerHeight,ir&&ir.top>innerHeight*.5?ir.top:innerHeight)-8;/* 12/11 점검: 솟은 탭 원 위까지(전엔 탭바 위까지라 375x667에서 원이 다음 배역 버튼을 가렸음) */
  if(!hc.dataset.ch0)hc.dataset.ch0=parseFloat(hc.style.getPropertyValue('--ch'))||300;
  const setCh=n=>{hc.style.setProperty('--ch',n+'px');hc.style.setProperty('--cw',Math.round(Math.min(n*.66,(hc.clientWidth||innerWidth)*.6))+'px')};
  hc.classList.remove('tight');setCh(+hc.dataset.ch0);
@@ -10850,7 +10855,9 @@ function hcFit(){const hc=document.querySelector('.hc'),bar=hc&&hc.querySelector
   return bar.getBoundingClientRect().bottom+scrollY-lim<=2};
  /* 낮은 화면: 카드가 너무 작아지기 전에 실시간 줄과 안내 한 줄을 접고 위 동그라미 줄을 줄임 */
  if(!fit(230)){hc.classList.add('tight');setCh(+hc.dataset.ch0);fit(160)}}
-(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400)}catch(e){}return r}})();
+(function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(){const r=f.apply(this,arguments);try{hcFit();requestAnimationFrame(hcFit);setTimeout(hcFit,400);setTimeout(hcFit,1600);setTimeout(hcFit,3500)}catch(e){}return r}})();
+/* 12/11 점검: 캐스티 추천 칸처럼 늦게 붙는 칸이 생기면 다시 맞춤 */
+(function(){let t=0;new MutationObserver(ms=>{if(!ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&n.closest&&n.closest('.hc')&&!n.closest('.hc-bar'))))return;clearTimeout(t);t=setTimeout(()=>{try{hcFit()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true})})();
 addEventListener('resize',()=>{try{hcFit()}catch(e){}});
 /* 12/6 David: 탐색 > 작품 "어떤 작품을 캐스팅할까요" 칩 줄. 고른 칩 자리에서 멈추고(다시 그려도 가로 위치 유지),
    오른쪽으로 계속 밀면 다시 "전체"가 이어서 나오게(칩 묶음을 한 번 더 붙여 끝없이 돌게) */
@@ -11115,6 +11122,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]')
 const nmFirst=t=>{t=String(t||'').trim();const w=t.split(/\s+/);return w.length>1?w[0]:t};
 function nmOver(el){if(!el||!el.clientWidth)return false;if(el.scrollWidth>el.clientWidth+1)return true;const lh=parseFloat(getComputedStyle(el).lineHeight)||el.offsetHeight;const bs=el.querySelectorAll('b');if(bs.length>1&&Math.abs(bs[0].offsetTop-bs[bs.length-1].offsetTop)>4)return true;return el.offsetHeight>lh*1.6&&!bs.length}
 function nmFitAll(){const box=document.getElementById('duel');if(!box)return;
+ /* 12/11 점검: 머리 제목이 넘치면 글자를 줄여 한 줄에(최소 15px) */
+ box.querySelectorAll('.vsf-hd b, .vsf-hd h2').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize)||20,k=0;while(b.scrollWidth>b.clientWidth+1&&f>15&&k<12){f-=1;b.style.fontSize=f+'px';k++}});
  const hb=box.querySelector('.vsf.chem .vsf-hd>b');if(hb&&nmOver(hb)){const m=/^(.+?) × (.+?), (.*)$/.exec(hb.textContent);if(m)hb.textContent=`${nmFirst(m[1])} × ${nmFirst(m[2])}, ${m[3]}`}
  box.querySelectorAll('.ch-nm').forEach(el=>{if(nmOver(el))el.querySelectorAll('b').forEach(b=>{b.title=b.textContent;b.textContent=nmFirst(b.textContent)})});
  box.querySelectorAll('.xk-nm,.vsf .fight .nm>b').forEach(el=>{if(nmOver(el)){el.title=el.textContent;el.textContent=nmFirst(el.textContent)}})}
@@ -11409,7 +11418,7 @@ if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,
 (function(){const END=Date.UTC(2027,0,7,15),K='dc_tn20270107b';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
  const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
   b.innerHTML='<span>2027년 1월 7일부터 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 바뀌어요. AI 에이전트 연결, AI끼리의 대결 조항과 AI 취향 가져오기 항목이 더해져요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
- setTimeout(show,4000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
+ setTimeout(show,4000);/* 12/11 점검: 화면 위 제목과 링크를 가리지 않게 20초 뒤 접음(읽음 표시는 닫기 버튼만) */setTimeout(()=>{const b=document.getElementById('tnBar');if(b){b.style.transition='opacity .4s';b.style.opacity='0';setTimeout(()=>b.remove(),450)}},24000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
 
 /* 12/8 David: "클로디가 아는 나"(229). 짝꿍이 고른 기록, 추천에 대한 결정, 넘긴 이유, 직접 올린 배우로 정리한 취향 문장.
    유저는 줄을 지우거나(다시 쓰지 않음) 직접 한 줄을 알려 줄 수 있고, 짝꿍은 다음 추천부터 반영 */

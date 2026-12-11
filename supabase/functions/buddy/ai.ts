@@ -66,7 +66,7 @@ export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
   });
   // 키는 주소가 아니라 헤더로(연결 실패 오류 메시지에 주소가 그대로 들어가도 키가 남지 않게)
   const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEM_KEY }, signal: AbortSignal.timeout(opt.timeoutMs || 60000),
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEM_KEY }, signal: AbortSignal.timeout(Math.max(1000, Math.min(opt.timeoutMs || 60000, opt.deadline ? opt.deadline - Date.now() - 5000 : 1e9))),
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: gc(thinking) }),
   });
   let r = await call(true); let o: any = await r.json().catch(() => ({}));
@@ -79,10 +79,11 @@ export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
 
 export async function callClaude(prompt: string, opt: AiOpt): Promise<string> {
   if (!ANT_KEY) throw new AiError("claude", 0, "no ANTHROPIC_API_KEY");
-  const waitUntil = opt.deadline ? opt.deadline - 15000 : Date.now() + 30000;
+  const waitUntil = opt.deadline ? opt.deadline - 20000 : Date.now() + 30000;
   return await slot(async () => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST", signal: AbortSignal.timeout(opt.timeoutMs || 60000),
+      // 호출 시간 제한은 자리를 얻은 뒤 마감까지 남은 시간 안으로
+      method: "POST", signal: AbortSignal.timeout(Math.max(1000, Math.min(opt.timeoutMs || 60000, opt.deadline ? opt.deadline - Date.now() - 5000 : 1e9))),
       headers: { "x-api-key": ANT_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: claudeModel(opt.feature), max_tokens: Math.max(opt.maxTokens || 4000, 4000),
@@ -111,7 +112,8 @@ function noteOutage(feature: string, svc: Svc, e: unknown, to: Svc) {
   if (lastNote[k] && now - lastNote[k] < 600000) return; lastNote[k] = now;
   const SB = env("SUPABASE_URL"), SR = env("SUPABASE_SERVICE_ROLE_KEY"); if (!SB || !SR) return;
   const st = e instanceof AiError ? e.status : 0, kind = e instanceof AiError && st === 0 ? "nokey" : st || "net";
-  const msg = (e instanceof Error ? e.message : String(e)).replace(/key=[^&\s)]+/gi, "key=***").replace(/AIza[0-9A-Za-z_-]{10,}/g, "***").replace(/sk-ant-[0-9A-Za-z_-]+/g, "***");
+  const msg0 = (e instanceof Error ? e.message : String(e)).replace(/key=[^&\s)]+/gi, "key=***").replace(/AIza[0-9A-Za-z_-]{10,}/g, "***").replace(/sk-ant-[0-9A-Za-z_-]+/g, "***");
+  const msg = /local queue/.test(msg0) ? "우리 쪽 대기열 시간 초과 " + msg0 : msg0;
   const p = fetch(`${SB}/rest/v1/health_log`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({ fn: `ai:${feature}:${svc}`, err: `${kind} 예비 ${to}로 전환: ${msg.slice(0, 160)}` }) }).catch(() => {});
   try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ }

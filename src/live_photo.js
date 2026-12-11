@@ -79,6 +79,8 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
 function pfPoster(el,box,u,p){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<8)return false;const dpr=Math.min(window.devicePixelRatio||1,3);
  const nat=PF.nat[p];if(!nat){if(nat===0)return true;PF.nat[p]=0;const im=new Image();im.onload=()=>{PF.nat[p]=im.naturalWidth/im.naturalHeight;delete el.dataset.pk;pfScan(el.parentElement||document.body,true)};im.src=u;return true}
  const s=Math.max(W/nat,H);const nu=pfSized(u,nat*s*dpr,0);if(nu!==u)pfSetSrc(el,nu);
+ /* 12/11 David: VS 한판(배역, 커플, CF)은 얼굴 정보가 없어도 포스터처럼 가운데 두고 양옆을 흐리게 하지 않고 칸을 꽉 채움(다른 배우 사진과 같은 모양) */
+ const vsC=!!el.closest('#duel .vsf');if(vsC&&el.tagName!=='IMG'){el.classList.remove('pf-ext');el.style.backgroundSize='cover';el.style.backgroundPosition=el.closest('.l,[data-v="a"]')?'35% 22%':el.closest('.r,[data-v="b"]')?'65% 22%':'center 22%';el.style.backgroundRepeat='no-repeat';return true}
  const mis=nat<.8&&Math.abs(Math.log((W/H)/nat))>.18&&!el.closest('.mp-row');
  if(mis&&el.tagName!=='IMG'){const busy=['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'})&&!el.classList.contains('pf-ext');
   if(busy){el.style.backgroundSize='contain';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.style.backgroundColor='var(--tc,#141414)'}

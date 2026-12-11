@@ -68,6 +68,8 @@ function tsStep1(){return `<div class="ts-s">
  <div class="ts-lang" role="tablist"><button role="tab" class="${TS.lang==='ko'?'on':''}" data-act="tslang" data-k="ko">한국어</button><button role="tab" class="${TS.lang==='en'?'on':''}" data-act="tslang" data-k="en">English</button></div>
  <pre class="ts-pre">${esc(TS_P[TS.lang])}</pre>
  <button class="b" data-act="tscopy">질문 복사하기</button>
+ <div class="ts-ask"><small>바로 묻기(질문을 복사하고 그 앱을 열어요)</small><a class="b" data-act="tsask" data-k="claude" href="https://claude.ai/new?q=${encodeURIComponent(TS_P[TS.lang])}" target="_blank" rel="noopener">Claude에서 묻기</a><a class="b" data-act="tsask" data-k="gpt" href="https://chatgpt.com/?q=${encodeURIComponent(TS_P[TS.lang])}" target="_blank" rel="noopener">ChatGPT에서 묻기</a></div>
+ <p class="ts-fine">앱에 따라 질문이 미리 채워져 있어요. 비어 있으면 복사한 질문을 붙여 넣으세요</p>
  <p class="ts-h"><b>2</b> AI의 답을 여기에 붙여 넣으세요</p>
  <textarea id="tsIn" maxlength="4000" rows="6" placeholder="[캐스트버스 취향 카드]로 시작하는 답을 그대로 붙여 넣기" aria-label="AI의 답 붙여 넣기"></textarea>
  <p class="ts-fine">답을 한 번 읽어 보고 붙여 넣어 주세요. 이름, 직업 같은 개인 정보가 있으면 지우고 붙여 넣어요. 붙여 넣은 글은 저장하지 않아요. 형식이 맞지 않으면 Google Gemini로 정해진 항목만 읽어요</p>
@@ -109,10 +111,11 @@ async function tsAdd(b){const q=(($('#tsAdd')||{}).value||'').trim();if(q.length
   tsStep2()}catch(e){toast(errMsg(e));b.disabled=false}}
 async function tsSave(b){const card={};TS.chips.filter(c=>c.on&&c.ok&&c.v!=null).forEach(c=>{if(c.g==='ax')card[c.k]=c.v;else(card[c.k]=card[c.k]||[]).push(c.v)});
  if(!Object.keys(card).length){toast('남은 칩이 없어요');return}
- b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
+ b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');if(typeof aiRwAfterCard==='function')aiRwAfterCard();track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
  catch(e){b.disabled=false;toast(errMsg(e))}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ts"]');if(!b)return;const a=b.dataset.act;
+ if(a==='tsask'){/* 12/10 #54 5번: 미리 채운 주소를 열되(새 탭) 질문도 복사해 둠 */try{navigator.clipboard.writeText(TS_P[TS.lang])}catch(x){}track('taste_import_ask',{m:{k:b.dataset.k}});return}
  if(!['tsopen','tspend','tslang','tscopy','tsread','tschip','tsadd','tssave','tsback','tsdismiss','tshide'].includes(a))return;e.preventDefault();
  if(a==='tsopen'){if(needLogin())return;tsOpen();track('taste_import_open');return}
  if(a==='tspend'){const p=TS.d&&TS.d.pending;if(!p||!p.card)return;TS.via='mcp';TS.sum='';tsChipsInit(p.card);tsStep2();track('taste_import_pending');return}

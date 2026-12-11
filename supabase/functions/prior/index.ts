@@ -7,7 +7,7 @@
 //   { live: true, titles: [...] }          : DB에 쓰지 않고 찾기만(ipgen이 판을 저장하기 전에 불러 work.live를 넣음, 트리거가 바로 숨김)
 //   { live: true, tid }                    : 한 판. 찾으면 work.live를 채우고 열린 판이면 topic_recent_hide로 숨김(dry: true면 쓰지 않음)
 //   { live: true, all: true, dry?, after?, limit? } : 원작이 영상이 아닌 열린 판과 대기 초안(이미 숨김, 반려 제외). 시간 예산을 넘기면 next
-//   live 모드는 service role 호출만. 캐스팅을 따라가는 판(연결된 보도, 소문 시각, 발표된 배역)은 건드리지 않음
+//   live 모드에서 판에 쓰는 호출은 service role만(titles, dry 찾기는 anon 키도 됨). 캐스팅을 따라가는 판(연결된 보도, 소문 시각, 발표된 배역)은 건드리지 않음
 //   같은 작품 판정: TMDB 제목(또는 원제)이 판 제목(부제 뗀 것 포함)과 정확히 같고, 애니메이션 장르가 아니고, 취소된 작품이 아니고,
 //     TMDB 키워드에 매체 원작 표시(based on manga, video game, novel, webtoon 등, live action)가 있어야 함. 근거는 work.live.matched에
 //   날짜: 영화는 개봉일, 드라마는 다음 방영일이나 마지막 방영일. 공개 전(In Production, Planned, Post Production)이고 날짜가 없거나 지났으면 오늘
@@ -25,7 +25,7 @@ async function tm(path: string, q: Record<string, string> = {}) {
   for (let i = 0; i < 3; i++) { const r = await fetch(u, { headers: h }); if (r.status === 429) { await new Promise((x) => setTimeout(x, 800 * (i + 1))); continue; } return r.ok ? await r.json() : null; }
   return null;
 }
-const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9가-힣\s]/g, " ").replace(/\s+/g, " ").trim();
+const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9가-힣\s]/g, " ").replace(/\s+/g, " ").trim();
 // 배역 이름 조각: "Peter Parker / Spider-Man" -> ["peter parker", "spider man"]. 성만 같은 경우를 막으려고 두 단어 이상이거나 6자 이상인 조각만
 const parts = (s: string) => s.split(/\/|\(|\)|,| aka | as /i).map(norm).filter((x) => x && (x.includes(" ") || x.length >= 6));
 const VOICE = /\(voice\)|voice|목소리|narrat/i;
@@ -169,7 +169,8 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({})) as { tid?: string; all?: boolean; alias?: Record<string, string>; live?: boolean; titles?: string[]; dry?: boolean; after?: string; limit?: number };
   try {
     if (b.live) {
-      if (!isService(req)) return j({ err: "service role only" }, 403);
+      // 찾기만 하는 호출(titles, dry)은 anon 키로도 됨(cron과 운영 SQL은 anon 키를 씀). 판에 쓰는 호출은 service role만
+      if (!isService(req) && !b.titles && !b.dry) return j({ err: "service role only" }, 403);
       if (b.titles) return j({ live: await findLive(b.titles.slice(0, 4)) });
       if (b.tid) return j(await liveTopic(b.tid, !!b.dry));
       if (b.all) {

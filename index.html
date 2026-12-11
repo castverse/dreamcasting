@@ -11710,15 +11710,15 @@ const MO={busy:false};
 function moSeen(k){try{return localStorage.getItem('dc_mo_'+k)==='1'}catch(e){return true}}
 function moMark(k){try{localStorage.setItem('dc_mo_'+k,'1')}catch(e){}}
 async function moShow(key,kind,d,title,sub){if(MO.busy||!USER||moSeen(key)||document.querySelector('#shSheet.on,#dSheet.in,#shLand'))return;MO.busy=true;moMark(key);
- try{const code=typeof shInvite==='function'?await shInvite():'';const cv=shStory(shDraw(kind,d,code)),src=cv.toDataURL('image/png');MO.cur={kind,d,cv,code};
+ try{const code=typeof shInvite==='function'?await shInvite():'';const cv=shStory(shDraw(kind,d,code)),src=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png'));let url='';try{url=shText(kind,d,code).url}catch(x){}MO.cur={kind,d,cv,code,blob,url};
   dSheet(title,`<div class="mo"><p class="mo-s">${esc(sub||'')}</p><img class="mo-img" src="${src}" alt="${esc(title)}"><button class="b buy big" data-act="mostory">스토리에 올리기</button><button class="lk" data-act="moother">다른 곳에 공유</button></div>`);
   track('share_view',{t:d&&d.tid||null,r:d&&+d.rid||null,m:{s:kind,mo:key.split(':')[0]}})}catch(e){console.warn('moment',e)}MO.busy=false}
-document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [data-act="mostory"],#dSheet [data-act="moother"]');if(!b||!MO.cur)return;e.preventDefault();const {kind,d,cv,code}=MO.cur;
+document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [data-act="mostory"],#dSheet [data-act="moother"]');if(!b||!MO.cur)return;e.preventDefault();const {kind,d,blob,url}=MO.cur;
  if(b.dataset.act==='moother'){dSheetClose();setTimeout(()=>shOpen(kind,d),280);return}
- let url='';try{url=shText(kind,d,code).url}catch(x){}
- const mob=matchMedia('(pointer:coarse)').matches,blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`castverse-${kind}-story.png`,{type:'image/png'});
+ const mob=matchMedia('(pointer:coarse)').matches,f=blob&&new File([blob],`castverse-${kind}-story.png`,{type:'image/png'});
  track('share_done',{m:{s:kind,via:'mo_story'}});
- if(mob&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.clipboard.writeText(url)}catch(x){}toast('주소를 복사해 두었어요. 스토리의 링크 스티커에 붙여 넣어 주세요');try{await navigator.share({files:[f]})}catch(x){}return}
+ if(f&&mob&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{});/* 탭 직후 바로 share(iOS 권한 유지, 리뷰 반영) */
+  try{await navigator.share({files:[f]});toast('스토리의 링크 스티커에 복사한 주소를 붙여 넣어 주세요');return}catch(x){if(x&&x.name==='AbortError')return}}
  dSheetClose();setTimeout(()=>shOpen(kind,d),280)});
 /* 적중: 적중 화면이 처음 그려질 때 */
 (function(){if(typeof hitRender!=='function')return;const f=hitRender;hitRender=function(){const r=f.apply(this,arguments);try{const d=HIT.d;if(d&&d.me&&d.me.hit){
@@ -11734,10 +11734,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [d
 const SL={q:null,d:null,done:false};
 (function(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const s=q.get('s'),r=q.get('r');if(!s||!r)return;
  SL.q={s:s.slice(0,12),r:r.slice(0,40),ro:+q.get('ro')||0,c:+q.get('c')||0};
- try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}/* 공유로 온 사람에게는 로그인 첫 화면 대신 이 화면 */
  const keep=new URLSearchParams();if(q.get('invite'))keep.set('invite',q.get('invite'));try{history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:'')+location.hash)}catch(e){}
  let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);return}slStart()};setTimeout(go,300)})();
-async function slStart(){const q=SL.q;track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r}});if(!q.ro)return;
+async function slStart(){const q=SL.q;track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */if(!q.ro)return;
  let d=null;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r,p_cid:q.c||null})}catch(e){d=null}
  if(!d||!d.open||!(d.cands||[]).length)return;SL.d=d;
  try{await duelImgs(d.cands.map(c=>c.name))}catch(e){}slRender()}
@@ -11747,7 +11746,7 @@ function slRender(){const d=SL.d,q=SL.q;if(!d)return;let el=document.getElementB
  el.innerHTML=`<div class="sl-in"><header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header><h2>${h}</h2>
  <div class="sl-g">${d.cands.slice(0,8).map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
  <p class="sl-n">${USER?'고르면 내 표로 들어가요':'로그인 없이 한 표, 고르면 모두의 선택이 열려요'}</p></div>`;
- el.onclick=slClick}
+ el.onclick=slClick;try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */}
 async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
  if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});location.hash=d.tid}return}
  if(a!=='slpick'||SL.done)return;SL.done=true;const cid=+b.dataset.c,me=d.cands.find(c=>+c.id===cid);b.classList.add('on');

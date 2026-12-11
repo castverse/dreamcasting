@@ -1,9 +1,9 @@
 -- 261 (12/10 밤, 이슈 #50 SNS 공유 개선 3, 4, 7번)
 -- 표와 열은 새로 만들지 않음(B 등급: 함수만). 기록은 기존 ux_events, 알림은 기존 notices(kind share)
 -- 1) share_land(rid, ref, cid): 공유 링크로 들어온 사람의 한 장 화면 자료. 로그인 없이 읽기만
---    배역 이름, 작품, 열린 판인지, 세트 후보, 공유한 사람의 픽(링크의 c가 그 배역 후보면 그것, 없으면 공유자의 실제 표)
+--    배역 이름, 작품, 열린 판인지, 세트 후보, 공유한 사람의 픽(공개 프로필의 실제 표만)
 -- 2) share_answer(ref, rid, cid, sid): 그 화면에서 고른 뒤 부름. 공유자와 같은 배우인지 돌려주고,
---    공유자에게 사이트 안 알림 "누가 당신의 캐스팅에 답했어요"(같은 기기와 배역은 30일에 한 번, 공유자당 하루 30건)
+--    공유자에게 사이트 안 알림 "누가 당신의 캐스팅에 답했어요"(그 주소로 들어온 기기만, 같은 기기와 배역은 30일에 한 번, 기기당 하루 20건, 공유자당 하루 10건, 작품당 3건)
 --    ux_events kind share_vote도 여기서 남김(화면에서 따로 남기지 않음)
 -- 3) admin_share_funnel(days): 관리자 화면 공유 깔때기(노출, 완료, 방문, 첫 표, 가입). QA 기기(sid qa_)와 테스트 계정 제외
 -- 되돌리기: down/261_share_land.down.sql
@@ -21,9 +21,8 @@ begin
   if not found then return null; end if;
   select id, title, cat, closed_at, opens_at, closes_at into t from topics where id = r.topic_id;
   if not found or (t.opens_at is not null and t.opens_at > now()) then return null; end if;
-  if p_cid is not null and exists(select 1 from candidates where id = p_cid and role_id = p_rid) then
-    v_pick := p_cid;
-  elsif p_ref is not null then
+  -- 공유자의 픽은 공개 프로필의 실제 표만(링크의 c는 꾸며낼 수 있어 쓰지 않음, 리뷰 반영). p_cid는 호환용으로만 받음
+  if p_ref is not null then
     select id into v_uid from profiles where nickname = p_ref and coalesce(private, false) = false;
     if v_uid is not null then select candidate_id into v_pick from votes where user_id = v_uid and role_id = p_rid limit 1; end if;
   end if;
@@ -50,12 +49,18 @@ begin
   if v_uid is not null then select candidate_id into v_pick from votes where user_id = v_uid and role_id = p_rid limit 1; end if;
   v_same := v_pick is not null and v_pick = p_cid;
   select name into v_nm from candidates where id = v_pick;
+  -- 남용 막기(리뷰 반영): 이 기기가 하루 안에 이 공유 주소(배역, 공유자)로 들어온 기록(share_land)이 있어야 하고, 기기당 하루 20건
+  if not exists(select 1 from ux_events where kind = 'share_land' and sid = p_sid and role_id = p_rid and meta->>'r' = p_ref and created_at > now() - interval '1 day')
+     or (select count(*) from ux_events where kind = 'share_vote' and sid = p_sid and created_at > now() - interval '1 day') >= 20 then
+    return jsonb_build_object('same', v_same, 'pick', v_pick, 'pick_name', v_nm, 'sent', false);
+  end if;
   -- 같은 기기, 같은 배역, 같은 공유자는 30일에 한 번만 기록하고 알림
   if not exists(select 1 from ux_events where kind = 'share_vote' and sid = p_sid and role_id = p_rid and meta->>'r' = p_ref and created_at > now() - interval '30 days') then
     insert into ux_events(sid, user_id, kind, topic_id, role_id, candidate_id, meta)
     values (p_sid, v_me, 'share_vote', r.topic_id, p_rid, p_cid, jsonb_build_object('r', left(p_ref, 40), 'same', v_same));
     if v_uid is not null and v_uid is distinct from v_me
-       and (select count(*) from notices where user_id = v_uid and kind = 'share' and created_at > now() - interval '1 day') < 30 then
+       and (select count(*) from notices where user_id = v_uid and kind = 'share' and created_at > now() - interval '1 day') < 10
+       and (select count(*) from notices where user_id = v_uid and kind = 'share' and topic_id = r.topic_id and created_at > now() - interval '1 day') < 3 then
       select nickname into v_my from profiles where id = v_me;
       insert into notices(user_id, kind, topic_id, body, link)
       values (v_uid, 'share', r.topic_id,

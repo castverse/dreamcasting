@@ -19,10 +19,12 @@ async function rpc(f: string, args: Record<string, unknown>) {
 // 12/11 #46: 주 모델 Claude Haiku 5.5(생각 끔, effort low. 시험에서 후보 누락 없고 가장 저렴), 402, 429, 5xx, 시간 초과면 Gemini(생각 low)로
 // 공통 ai.ts가 Claude 동시 호출을 3개로 묶음. 카드에는 실제로 답한 모델을 기록. 주 모델은 환경 변수 ROLECARD_PRIMARY(gemini)로 되돌릴 수 있음
 const PRIMARY = (Deno.env.get("ROLECARD_PRIMARY") || "claude").trim() === "gemini" ? "gemini" : "claude";
-async function gen(prompt: string, deadline: number) { return await callAi(prompt, { feature: "rolecard", primary: PRIMARY, json: true, temperature: 0.2, timeoutMs: 70000, maxTokens: 8000, deadline }); }
+async function gen(prompt: string, deadline: number) { return await callAi(prompt, { feature: "rolecard", primary: PRIMARY, json: true, temperature: 0.2, timeoutMs: 70000, maxTokens: 12000, deadline }); }
 // 12/11 #46 후처리: summary에 인물 관계어가 있는데 배역 설명(descr)이나 배역명에 같은 말이 없으면 summary를 비움(시험에서 대부 소니를 마이클의 장남으로 씀)
-const REL = /장남|차남|삼남|막내아들|막내딸|장녀|차녀|외아들|외동딸|양아들|양녀|의붓|아들|딸(?!기)|아내|남편|동생|오빠|누나|언니|형(?=[이과을가의은도]|\s|$)|아버지|어머니|할머니|할아버지|손자|손녀|조카|삼촌|이모|고모|사촌|약혼자|전처|전남편|시어머니|장모|사위|며느리/g;
+const REL = /장남|차남|삼남|막내아들|막내딸|장녀|차녀|외아들|외동딸|양아들|양녀|의붓|아들|(?<![가-힣])딸(?![기린려])|아내|남편|동생|오빠|누나|언니|(?<![가-힣])형(?=[이과을가의은도]|\s|$)|아버지|어머니|할머니|할아버지|손자(?!병)|손녀|조카|삼촌|(?<![가-힣])이모(?![티저])|고모|사촌|약혼자|전처|전남편|시어머니|장모|사위|며느리/g;
+// descr가 비었거나 한글이 없으면(외국 작품 영어 설명) 대조할 수 없어 검사를 건너뜀
 function relBad(summary: string, it: any) {
+  if (!/[가-힣]/.test(String(it.descr || ""))) return false;
   const ref = String(it.descr || "") + " " + String(it.role || "");
   return [...new Set(summary.match(REL) || [])].some((w) => !ref.includes(w));
 }
@@ -46,10 +48,16 @@ cands에는 자료에 있는 후보를 한 명도 빠뜨리지 말고 모두 넣
 출력 형식: {"roles":[{"role_id":숫자,"summary":"...","tags":["..."],"cands":[{"id":숫자,"tags":["..."],"similar":{"work":"...","ch":"..."}|null,"orig_gap":"...","line":"..."}]}]}
 자료: ${JSON.stringify(items).slice(0, 24000)}`;
 
-async function doChunk(items: any[], deadline: number) {
+async function doChunk(items: any[], deadline: number): Promise<any> {
   const t0 = Date.now();
   const g = await gen(mkPrompt(items), deadline);
-  const o = parse(g.text);
+  let o: any;
+  try { o = parse(g.text); } catch (e) {
+    // 출력이 잘려 JSON이 깨지면 묶음을 반으로 나눠 한 번 더(한 배역 묶음이면 포기하고 다음 회차)
+    if (items.length < 2 || deadline - Date.now() < 50000) throw e;
+    const h = Math.ceil(items.length / 2), a = await doChunk(items.slice(0, h), deadline), b = await doChunk(items.slice(h), deadline);
+    return { n: a.n + b.n, ms: Date.now() - t0, model: a.model, missing: a.missing + b.missing, retried: a.retried + b.retried, relCleared: a.relCleared + b.relCleared, split: true };
+  }
   const outs: any[] = (o.roles || []).filter((x: any) => items.some((y) => +y.role_id === +x.role_id));
   // 12/11 #46: 빠진 후보(또는 빠진 배역)만 한 번 더 요청해 합침
   const miss: any[] = [];
@@ -70,7 +78,7 @@ async function doChunk(items: any[], deadline: number) {
       }
     } catch (_) { /* 다음 회차에 다시(서명이 같으면 카드가 이미 있어 넘어가므로 빠진 후보는 tags 없이 남음) */ }
   }
-  let n = 0;
+  let n = 0, relCleared = 0;
   for (const x of outs) {
     const it = items.find((y) => +y.role_id === +x.role_id); if (!it) continue;
     const ids = new Set((it.candidates || []).map((c: any) => +c.id));
@@ -79,11 +87,12 @@ async function doChunk(items: any[], deadline: number) {
       return { id: +c.id, tags: (c.tags || []).map((g: unknown) => cl(g, 12)).filter(okt).slice(0, 3), similar: sim, orig_gap: GAP.has(String(c.orig_gap)) ? String(c.orig_gap) : null, line: okt(line) ? line : null };
     });
     const card = { summary: cl(x.summary, 100), tags: (x.tags || []).map((g: unknown) => cl(g, 12)).filter(okt).slice(0, 4), cands, v: 2 };
-    if (!okt(card.summary) || relBad(card.summary, it)) card.summary = "";
+    if (!okt(card.summary)) card.summary = "";
+    else if (relBad(card.summary, it)) { card.summary = ""; relCleared++; }
     await rpc("rolecard_put", { p_rid: +it.role_id, p_sig: it.sig, p_card: card, p_model: g.model });
     n++;
   }
-  return { n, ms: Date.now() - t0, model: g.model, missing: miss.reduce((a, m) => a + m.candidates.length, 0), retried };
+  return { n, ms: Date.now() - t0, model: g.model, missing: miss.reduce((a, m) => a + m.candidates.length, 0), retried, relCleared };
 }
 
 Deno.serve(async (req) => {

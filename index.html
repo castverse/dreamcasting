@@ -6421,7 +6421,7 @@ function crClean(ch){return String(ch||'').replace(/\s*\(voice\)|\s*\(uncredited
 function credRoll(name,awards,works,prof){
  const ws=(works||[]).filter(w=>w&&w.title),H=PAGE&&PAGE.hon,pid=PAGE&&PAGE.pid;
  const ew=((PAGE&&PAGE.etcWorks)||[]).filter(w=>w&&w.title);
- if(!ws.length&&!(awards||[]).length&&!ew.length&&!((window.PUP&&PUP.pid===pid&&PUP.list)||[]).filter(u=>u&&u.url).length)return '';
+ if(!ws.length&&!(awards||[]).length&&!ew.length)return '';
  const yrs=ws.map(w=>+w.year).filter(y=>y>1900&&y<=NOW_Y),y0=yrs.length?Math.min(...yrs):null;
  const disp=esc(dnS(ORIG[name]||name));
  const mOf=w=>w.type==='영화'?'movie':'tv';
@@ -6446,7 +6446,9 @@ function credRoll(name,awards,works,prof){
  const list=ws.slice().sort((a,b)=>(+b.year||9999)-(+a.year||9999));
  /* 12/10 David: TMDB에 아직 없는 공식 출연 확정 작품(확정 보도, 오보로 거른 것 제외). TMDB에 같은 제목이 올라오면 서버가 빼서 TMDB 줄로 넘어감 */
  /* 12/10 밤 리뷰(PR #52): 확정 보도는 관리자 확인 전이라 기사 출처가 있는 줄만, "출연 보도"로 표시(오보 방지) */
- const up=((window.PUP&&PUP.pid===pid&&PUP.list)||[]).filter(u=>u&&u.url);
+ const upN=t=>String(t||'').replace(/[^가-힣A-Za-z0-9]/g,'').toLowerCase();
+ /* 기사 제목에 배우 이름과 작품 제목이 모두 있고 1년 안의 보도만(묶음 기사의 잘못된 연결, 이미 공개된 작품 거르기) */
+ const up=((window.PUP&&PUP.pid===pid&&PUP.list)||[]).filter(u=>u&&u.url&&Date.now()-(Date.parse(u.at||'')||0)<365*864e5&&upN(u.nt).includes(upN(u.title))&&upN(u.nt).includes(upN(name)));
  const upRow=u=>`<div class="cr-it aw cr-up"><em>출연 보도</em><b>${esc(u.title)}</b>${u.ch?`<span>${esc(u.ch)} 역</span>`:''}<small>공개 전, <a href="${esc(goURL('','news','film_up',u.url))}" target="_blank" rel="noopener">${esc(u.src||'보도')}</a></small></div>`;
  const body=`<div class="cr-name"><small>starring</small><b>${disp}</b></div>
   ${up.length?`<div class="cr-sec"><b>출연 보도</b><small> 기사 기준, 공식 발표 전일 수 있어요</small></div>${up.slice(0,6).map(upRow).join('')}`:''}

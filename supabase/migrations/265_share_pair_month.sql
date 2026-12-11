@@ -27,7 +27,7 @@ begin
   -- 같은 기기, 같은 배역, 같은 공유자는 30일에 한 번만 기록하고 알림
   if not exists(select 1 from ux_events where kind = 'share_vote' and sid = p_sid and role_id = p_rid and meta->>'r' = p_ref and created_at > now() - interval '30 days') then
     insert into ux_events(sid, user_id, kind, topic_id, role_id, candidate_id, meta)
-    values (p_sid, v_me, 'share_vote', r.topic_id, p_rid, p_cid, jsonb_build_object('r', left(p_ref, 40), 'same', v_same))
+    values (p_sid, v_me, 'share_vote', r.topic_id, p_rid, p_cid, jsonb_build_object('r', left(p_ref, 40), 'same', v_same, 'ru', v_uid))
     returning id into v_eid;
     if v_uid is not null and v_uid is distinct from v_me
        and (select count(*) from notices where user_id = v_uid and kind = 'share' and created_at > now() - interval '1 day') < 10
@@ -51,11 +51,11 @@ stable
 security definer
 set search_path to 'public'
 as $function$
-declare v_me uuid := auth.uid(); v_nick text; e record; r record; v_mine bigint; v_fr text;
+declare v_me uuid := auth.uid(); e record; r record; v_mine bigint; v_fr text;
 begin
   if v_me is null then return null; end if;
-  select nickname into v_nick from profiles where id = v_me;
-  select id, role_id, candidate_id, user_id, created_at into e from ux_events where id = p_eid and kind = 'share_vote' and meta->>'r' = v_nick;
+  -- 공유자 판정은 닉네임이 아니라 기록 때 넣은 공유자 uid(ru)로(닉네임을 바꾸거나 다른 사람이 옛 닉네임을 가져가도 안전, 리뷰 반영)
+  select id, role_id, candidate_id, user_id, created_at into e from ux_events where id = p_eid and kind = 'share_vote' and meta->>'ru' = v_me::text;
   if not found then return null; end if;
   select ro.id, ro.ch, ro.topic_id, tp.title, tp.cat into r from roles ro join topics tp on tp.id = ro.topic_id where ro.id = e.role_id;
   if not found then return null; end if;

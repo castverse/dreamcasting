@@ -11772,8 +11772,10 @@ async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;co
 /* ===== 12/10 #50 두 번째 묶음: 6번 카드마다 다른 링크 미리보기, 4번 친구 비교 카드, 5번 이달의 내 캐스팅 ===== */
 /* 6. 공유 시트를 열면 피드 카드(1080x1350)를 Edge Function share에 올려 짧은 주소를 만듦. X, 카카오, 메시지 앱은 그 카드를 미리보기로 보여 주고 누르면 원래 주소로.
    로그인한 사람만, 같은 주소는 한 번만(SHORT), 실패하면 원래 주소 그대로. 서버는 한 사람 하루 60개 */
-const SHORT={};
-async function shShort(kind,feed,url,text){try{if(!USER||!feed||!url)return null;const base=location.origin+location.pathname.replace(/index\.html$/,'');if(url.indexOf(base)!==0)return null;
+/* 12/10 리뷰: supabase.co 기본 도메인은 Edge Function의 HTML 응답을 text/plain으로 바꿔 짧은 주소를 누르면 HTML 글자만 보임.
+   자체 도메인(api.castverse.app, 또는 Cloudflare Worker)을 붙이기 전까지 끔. 켤 때는 SHORT_ON=true와 받는 곳을 누를 때 만들기(리뷰 보통 1)를 함께 */
+const SHORT_ON=false,SHORT={};
+async function shShort(kind,feed,url,text){try{if(!SHORT_ON||!USER||!feed||!url)return null;const base=location.origin+location.pathname.replace(/index\.html$/,'');if(url.indexOf(base)!==0)return null;
  if(SHORT[url])return SHORT[url];const dest=url.slice(base.length);if(dest&&!/^[?#]/.test(dest))return null;
  const p=(async()=>{const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)return null;
   const r=await fetch(`${SB_URL}/functions/v1/share`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok,apikey:ANON},body:JSON.stringify({kind,dest,title:String(text||'캐스트버스').slice(0,110),desc:'다시 캐스팅한다면, 당신의 선택은? 캐스트버스에서 골라 보세요',img:feed.toDataURL('image/jpeg',.86)})});
@@ -11789,7 +11791,7 @@ function monthLabel(d){const r=d.same_rate;return r==null?'첫 달을 연 감독
  c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);const X=72,W=SH_W-144;let y=210;
  const ey=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=90};
  if(kind==='pair'){ey('친구와 나의 캐스팅');c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y,W,74,2)+50;
-  [[d.fnick?`${d.fnick}님`:'친구',d.friend,'#F5E6C8'],['나',d.mine,'#ffffff']].forEach(([who,nm,col])=>{c.fillStyle='#151515';c.fillRect(X,y,W,190);c.fillStyle=col;c.fillRect(X,y,10,190);
+  [['친구',d.friend,'#F5E6C8'],['나',d.mine,'#ffffff']]/* 외부 카드에는 친구 닉네임을 싣지 않음(리뷰 반영) */.forEach(([who,nm,col])=>{c.fillStyle='#151515';c.fillRect(X,y,W,190);c.fillStyle=col;c.fillRect(X,y,10,190);
    c.fillStyle='#a8a8a8';c.font=`600 34px ${SH_F}`;c.fillText(who,X+44,y+62);c.fillStyle=col;shFit(c,nm||'아직 안 골랐어요',W-90,84,900);c.fillText(nm||'아직 안 골랐어요',X+44,y+150);y+=220});
   c.fillStyle='#cfcfcf';c.font=`600 42px ${SH_F}`;y+=30;shWrap(c,d.mine&&d.friend&&d.mine===d.friend?'같은 배우를 골랐어요. 통했네요':'서로 다른 눈, 당신이라면 누구?',X,y,W,58,2)}
  else{const [yy,mm]=String(d.ym||'').split('-');ey(`${+yy}년 ${+mm}월 내 캐스팅`);
@@ -11800,7 +11802,7 @@ function monthLabel(d){const r=d.same_rate;return r==null?'첫 달을 연 감독
  sh2Foot(c,code);return cv}})();
 (function(){const f=shText;shText=function(kind,d,code){if(kind!=='pair'&&kind!=='month')return f.apply(this,arguments);
  const base=location.origin+location.pathname.replace(/index\.html$/,''),url=code?`${base}?invite=${code}`:base;let t,u=url;
- if(kind==='pair'){t=`《${d.title}》 ${d.ch} 역, ${d.fnick?d.fnick+'님은':'친구는'} ${d.friend||'?'}, 나는 ${d.mine||'?'}. 당신의 픽은?`;u=`${url}#${d.tid}`}
+ if(kind==='pair'){t=`《${d.title}》 ${d.ch} 역, 친구는 ${d.friend||'?'}, 나는 ${d.mine||'?'}. 당신의 픽은?`;u=`${url}#${d.tid}`}
  else{const [yy,mm]=String(d.ym||'').split('-');t=`${+yy}년 ${+mm}월, 캐스트버스에서 ${d.picks||0}표로 ${d.titles||0}개 작품을 캐스팅했어요. 나는 ${monthLabel(d)}. 당신의 이달은?`}
  return {text:code?`${t} 초대 코드 ${code}`:t,url:shRefUrl(u,kind,d)}}})();
 
@@ -11822,8 +11824,10 @@ async function monthOpen(ym,force){if(!USER)return;let d=null;try{d=await rpc('m
  if(!d||!(+d.picks>=(force?1:3))){if(force)toast('이 달에 고른 배역이 아직 없어요');return}
  const [yy,mm]=d.ym.split('-'),k='month:'+d.ym;if(force)try{localStorage.removeItem('dc_mo_'+k)}catch(e){}
  moShow(k,'month',d,`${+mm}월의 내 캐스팅`,`${+yy}년 ${+mm}월, ${d.picks}표로 ${d.titles}개 작품을 캐스팅했어요`)}
-(function(){const f=navSpecial;navSpecial=function(h){const m=/^(pair)\/(\d+)$/.exec(h||'')||/^(month)(?:\/(now))?$/.exec(h||'');if(!m)return f(h);
- try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}f('');
+/* 리뷰 반영: 보던 화면 위에 시트만 엶(주소는 바로 전 화면 주소로 되돌림). 처음 들어온 주소가 이것이면 홈을 깔고 엶 */
+let NAV2={booted:false,prev:''};addEventListener('hashchange',e=>{try{const o=new URL(e.oldURL).hash;if(!/^#(pair|month)/.test(o))NAV2.prev=o}catch(x){}});
+(function(){const f=navSpecial;navSpecial=function(h){const m=/^(pair)\/(\d+)$/.exec(h||'')||/^(month)(?:\/(now))?$/.exec(h||'');if(!m){NAV2.booted=true;return f(h)}
+ try{history.replaceState(null,'',location.pathname+location.search+(NAV2.booted?NAV2.prev:''))}catch(e){}if(!NAV2.booted){NAV2.booted=true;f('')}
  if(m[1]==='pair')setTimeout(()=>pairOpen(+m[2]),300);else{const n=kstNow(),ym=m[2]==='now'?`${n.getUTCFullYear()}-${String(n.getUTCMonth()+1).padStart(2,'0')}`:null;setTimeout(()=>monthOpen(ym,true),300)}}})();
 (function(){let n=0;const go=()=>{if(typeof USER==='undefined'||!USER){if(++n<40)setTimeout(go,500);return}const k=kstNow();if(k.getUTCDate()>7)return;
  const p=new Date(Date.UTC(k.getUTCFullYear(),k.getUTCMonth()-1,1)),ym=`${p.getUTCFullYear()}-${String(p.getUTCMonth()+1).padStart(2,'0')}`;if(moSeen('month:'+ym))return;setTimeout(()=>monthOpen(ym,false),2500)};setTimeout(go,1500)})();

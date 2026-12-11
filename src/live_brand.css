@@ -745,7 +745,7 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vh-bt{display:flex;gap:8px;margin-top:16px}.vh-bt .hb{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 /* 12/11 David: VS 한판 "둘 다 별로, 다른 대결(다음 대결)" 줄은 어떤 판이든 같은 자리(탭바 바로 위)에 고정 */
 #duel .vsf .vsf-bar{position:fixed!important;left:50%;transform:translateX(-50%);bottom:var(--vbb,calc(env(safe-area-inset-bottom) + 104px))!important;width:calc(min(100vw,var(--appw,480px)) - 24px);margin:0!important;z-index:40}
-#duel .vsf{padding-bottom:76px}
+#duel .vsf{padding-bottom:0}
 .vsf-hd .vh-r em{margin-left:-8px}
 /* 12/11 David: 개인 수상, 수상한 출연작 칸 오른쪽 위 화살표 없앰(칸 전체를 누르면 그대로 상세) */
 #cred .cr-stat .gold .aw-go{display:none!important}

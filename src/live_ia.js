@@ -7,7 +7,7 @@ const IAIC={
  cast:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12" height="16" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v12"/></svg>',
  exp:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
  talk:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>'};
-const IA_CAST=['deck','vs','pm','cf'],IA_EXP=['explore','topic','actors','types','rank'],IA_TALK=['hub','props','report','season','recap'];
+const IA_CAST=['deck','vs','pm','cf','league'],IA_EXP=['explore','topic','actors','types','rank'],IA_TALK=['hub','props','report','season','recap'];
 function iaVotes(){if(USER&&PROF)return 99;let n=0;try{n=+localStorage.getItem('dialVotes')||0}catch(e){}try{n=Math.max(n,(typeof pend==='function'?pend():[]).length)}catch(e){}return n}
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',pg=v==='page'&&PAGE,
  myPage=pg&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me'),unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
@@ -22,12 +22,12 @@ navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nick
  if(h==='talk'||h==='hub'){f('');talkMount();return}
  return f(h)}})();
 /* ---- 위쪽 유리 칸 고르기: 캐스팅과 탐색 안의 세부 화면 ---- */
-const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',3],['#pm','촉','pm',10]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역','types',0],['#rank','랭킹','rank',0]]};
-function iaSeg(){const v=curView(),grp=['deck','vs','pm'].includes(v)?'cast':['explore','actors','types','rank'].includes(v)?'exp':null;let el=document.getElementById('iaSeg');
+const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',3],['#pm','촉','pm',10],['#league','리그','league',20]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역','types',0],['#rank','랭킹','rank',0]]};
+function iaSeg(){const v=curView(),grp=['deck','vs','pm','league'].includes(v)?'cast':['explore','actors','types','rank'].includes(v)?'exp':null;let el=document.getElementById('iaSeg');
  document.body.classList.toggle('ia-seg',!!grp);if(!grp){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('nav');el.id='iaSeg';el.setAttribute('aria-label','세부 화면');document.body.appendChild(el)}
  const n=iaVotes(),L=IA_SEG[grp].filter(x=>n>=x[3]);
- const html=L.map(([h,l,k])=>`<a href="${h}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}>${l}</a>`).join('')+(grp==='cast'&&L.length<3?`<span class="ia-lock">${n<3?`${3-n}표 더 하면 VS 한판`:`${10-n}표 더 하면 촉`}</span>`:'');
+ const html=L.map(([h,l,k])=>`<a href="${h}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}>${l}</a>`).join('')+(grp==='cast'&&L.length<4?`<span class="ia-lock">${n<3?`${3-n}표 더 하면 VS 한판`:n<10?`${10-n}표 더 하면 촉`:`${20-n}표 더 하면 리그`}</span>`:'');
  if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false}
 /* ---- 이야기 탭: 맨 위 "지금 이야기"(여러 판의 근거 한마디와 토론), 아래로 상상 CF, 작품 제안판, 결산 ---- */
 const IATK={d:null,at:0};

@@ -19,8 +19,15 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  ${(FLGB||[]).length?`<h4 class="s3h4">리그 순위</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
  <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P. 포인트는 캐스트버스 안에서만 쓰는 점수예요</p>
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
-function flPaint(){const box=$('#meMgr');if(!box)return;const o=$('#flBox'),h=flHTML();if(o)o.outerHTML=h;else box.insertAdjacentHTML('afterbegin',h)}
-(function(){const f=meMgrHTML;meMgrHTML=function(x){const h=f.apply(this,arguments);setTimeout(()=>{flPaint();flLoad().then(flPaint)},0);return h}})();
+/* 12/10 David 결정: 판타지 리그는 캐스팅 유형 콘텐츠라 나 탭(매니지먼트 대표)에서 캐스팅 탭 위 유리 칸 네 번째(#league, 20표부터)로 옮김 */
+(function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='flView';s.className='s6view';s.setAttribute('aria-label','판타지 캐스팅 리그');d.parentNode.insertBefore(s,d)})();
+(function(){const f=navSpecial;navSpecial=function(h){if(h==='league'){VIEWX=null;showDeck(false);showHome(false);VIEWX='league';renderTabbar();scrollTo({top:0});flOpen();track('league_view');return}return f(h)}})();
+function flPaint(){const box=$('#flView');if(!box||curView()!=='league')return;
+ if(!USER){box.innerHTML=`<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3></header><p class="me-e">배우 5명을 영입해 4주 동안 키우는 가상 매니지먼트 게임이에요. 로그인하면 내 팀을 꾸릴 수 있어요</p><button class="b buy fl-go" data-act="fllogin">로그인하고 시작</button></section>`;return}
+ const o=box.querySelector('#flBox'),h=flHTML();if(o)o.outerHTML=h;else box.innerHTML=h}
+function flOpen(){flPaint();if(USER)flLoad().then(flPaint)}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="fllogin"]'))return;e.preventDefault();openLoginSheet()});
+addEventListener('dc:auth',()=>{if(curView()==='league')flOpen()});
 
 /* 최근 4개 시즌 점수(시즌 1 전은 그 주 월요일 날짜로 표시). 이번 시즌은 진행 중 */
 function flHist(h,gm){if(!h||!h.length)return '';const mx=Math.max(1,gm||0,...h.map(x=>+x.pts||0));

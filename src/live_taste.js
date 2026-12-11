@@ -45,11 +45,13 @@ async function tsFlags(){if(!USER)return null;if(TS.fat&&Date.now()-TS.fat<3e5)r
 
 /* ---- 나 탭 카드 ---- */
 setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
- const anchor=pg.querySelector('#meDuo')||pg.querySelector('#meNew');if(!anchor)return;
+ /* 12/10: meLayout이 #meId를 #meDuo 바로 뒤에 두므로 그 사이에 넣으면 서로 자리를 뺏음. 캐스팅 감독 탭 안, 내 캐스팅 성향 카드 아래에 둠 */
+ const anchor=pg.querySelector('#meId #meTaste')||pg.querySelector('#meId .me-sw');if(!anchor)return;
  const f=await tsFlags();if(!f||!f.import)return;
  let d=pg.querySelector('#meTasteImp');
- if(!d){d=document.createElement('section');d.id='meTasteImp';d.className='ts-me';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
- else if(d.previousElementSibling!==anchor)anchor.after(d)},800);
+ if(!d){d=document.createElement('section');d.id='meTasteImp';d.className='ts-me';d.dataset.mt='dir';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
+ else if(d.previousElementSibling!==anchor)anchor.after(d);
+ if(d.dataset.mt!=='dir')d.dataset.mt='dir'},800);
 async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}tsPaint(box)}
 function tsPaint(box){box=box||document.getElementById('meTasteImp');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
  const sumChips=has?tsChipsOf(im.data).slice(0,8).map(c=>`<span class="ts-tag">${esc(c.label)}</span>`).join(''):'';

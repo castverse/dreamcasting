@@ -250,13 +250,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 const AIRW={d:null,at:0};
 async function aiRwLoad(force){if(!USER)return null;if(!force&&AIRW.at&&Date.now()-AIRW.at<6e4)return AIRW.d;AIRW.at=Date.now();try{AIRW.d=await rpc('my_ai_rewards',{})}catch(e){AIRW.d=null}return AIRW.d}
 const AIRW_ST=['사이트','취향 카드','AI 연결','매주 함께'];
+const AIRW_LK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function aiLvHTML(d){if(!d||!d.on)return '';const L=d.level||{},lv=+L.level||0;
  const steps=AIRW_ST.map((t,i)=>`<li class="${i<=lv?'on':''}${i===lv?' now':''}"><i>${i}</i><span>${t}</span></li>`).join('');
- const bd=(d.badges||[]).map(b=>`<span class="airw-bd${b.got?' got':''}">${b.got?'':'<i aria-hidden="true">🔒</i>'}${esc(b.name)}</span>`).join('');
+ const bd=(d.badges||[]).map(b=>`<span class="airw-bd${b.got?' got':''}">${b.got?'':AIRW_LK}${esc(b.name)}</span>`).join('');
  const imp=typeof TS!=='undefined'&&TS.f&&TS.f.import;
  const go=lv===0?(imp?`<button class="b buy" data-act="tsopen">내 AI에게 취향 카드 받기</button>`:''):lv===1?`<a class="b buy" href="#agent">내 AI 연결하기</a>`:lv===2?`<button class="b" data-act="agcopy" data-t="${esc(AG_BRIEF)}">"${esc(AG_BRIEF)}" 복사</button>`:'';
  return `<div class="airw" id="aiRw"><header><b>AI 연동 ${lv}단계</b><button class="lk" data-act="agrw">보상 보기 ›</button></header><ol class="airw-st">${steps}</ol><div class="airw-bds">${bd}</div>${L.next?`<p class="airw-nx">${esc(L.next)}</p>`:''}${go}</div>`}
-function aiRwLock(n){return `<p class="airw-lock">🔒 ${n}단계에서 열려요</p>`}
+function aiRwLock(n,t){return `<p class="airw-lock">${AIRW_LK}${t||`${n}단계에서 열려요`}</p>`}
 function aiRwDna(x){if(!x||!x.ok)return '<p class="airw-nx">배역을 몇 개 더 고르면 나와 결이 맞는 배우와 작품이 나와요</p>';
  const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'w342'):'';
  return `<p class="airw-dna">내가 끌리는 인물 <b>${esc(x.taste_words||'')}</b></p>
@@ -266,7 +267,9 @@ function aiRwSheet(first){const d=AIRW.d;if(!d||!d.on)return;const L=d.level||{}
  const fd=t=>{try{const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}catch(e){return ''}};
  const ft=t=>{try{const x=new Date(t);return `${x.getMonth()+1}월 ${x.getDate()}일 ${x.getHours()}시`}catch(e){return ''}};
  const bd=(d.badges||[]).map(b=>`<div class="airw-bdr${b.got?' got':''}"><span class="airw-bd${b.got?' got':''}">${esc(b.name)}</span><small>${b.got?'받았어요':esc(b.how||'')}</small></div>`).join('');
- const sec=(n,t,body)=>`<section class="airw-s"><h3>${t}<small>${n}단계</small></h3>${lv>=n||pv?(lv<n?'<p class="airw-pv">운영자 미리 보기</p>':'')+body:aiRwLock(n)}</section>`;
+ /* 1단계 칸은 단계 숫자가 아니라 취향 카드를 가져왔는지로 엶(커넥터만 연결해도 2단계라서). 서버 dna 기준과 같음 */
+ const open=n=>n===1?!!L.taste_card:lv>=n;
+ const sec=(n,t,body)=>`<section class="airw-s"><h3>${t}<small>${n}단계</small></h3>${open(n)||pv?(!open(n)?'<p class="airw-pv">운영자 미리 보기</p>':'')+body:aiRwLock(n,n===1?'내 AI의 취향 카드를 가져오면 열려요':null)}</section>`;
  const ach=(d.achievements||[]);const early=(d.early||[]);
  dSheet(first?'취향 DNA 첫 판':'AI 연동 보상',`<div class="airw-sh">
   ${first?'<p class="airw-new">배지 <b>취향 공개</b>를 받았어요</p>':''}
@@ -278,5 +281,6 @@ function aiRwSheet(first){const d=AIRW.d;if(!d||!d.on)return;const L=d.level||{}
   <p class="ag-fine">보상은 더 깊은 정보와 꾸미기만이에요. 리그 점수와 촉 포인트는 연동 단계와 상관없이 같아요</p></div>`);
  track('ai_rw_open',{m:{lv,first:first?1:0}})}
 /* 취향 카드 저장 직후(1단계 보상): live_taste.js tsSave가 부름 */
-async function aiRwAfterCard(){const d=await aiRwLoad(true);if(!d||!d.on)return;MEDUO.html=null;const box=document.getElementById('meDuo');if(box)agMeLoad(box);if(d.level&&d.level.taste_card)aiRwSheet(true)}
+async function aiRwAfterCard(had){const d=await aiRwLoad(true);if(!d||!d.on)return;MEDUO.html=null;const box=document.getElementById('meDuo');if(box)agMeLoad(box);
+ /* "첫 판"과 배지 문구는 처음 가져왔을 때만(다시 가져오면 토스트만) */if(d.level&&d.level.taste_card&&!had)aiRwSheet(true)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="agrw"]');if(!b)return;e.preventDefault();await aiRwLoad();aiRwSheet(false)});

@@ -60,6 +60,7 @@ function ach(){var A=D.achievements||[];var h=head("업적 이야기");
  if(D.share_text)h+='<div class="sec"><h3>글자 공유 카드</h3><pre id="sh">'+esc(D.share_text)+'</pre><button class="lk" id="cp">글 복사</button></div>';
  return h}
 function render(){var a=document.getElementById("app");if(!D){a.innerHTML='<p class="e">불러오는 중</p>';return}
+ if(D.ok===false){a.innerHTML='<p class="e">'+esc(D.note||"지금은 볼 수 없어요")+'</p><button class="lk" data-u="'+esc(D.site||"https://castverse.app/#me")+'">캐스트버스에서 보기</button>';size();return}
  var k=D.kind;a.innerHTML=(k==="taste_dna"?dna():k==="discover"?disc():k==="achievements"?ach():dash())
   +'<button class="lk" data-u="'+esc(D.site||"https://castverse.app/#me")+'">캐스트버스에서 보기</button><p class="ft">숫자는 캐스트버스가 계산했어요. AI는 해설만 해요</p>';size()}
 document.addEventListener("click",function(e){var u=e.target.closest("[data-u]");if(u){rq("ui/open-link",{url:u.getAttribute("data-u")}).catch(function(){});return}

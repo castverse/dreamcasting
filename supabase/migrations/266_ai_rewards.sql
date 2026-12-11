@@ -60,7 +60,7 @@ create or replace function public._achv_o(o uuid) returns jsonb language sql sta
     union all select jsonb_build_object('at', min(created_at), 'k', 'first_pm_win', 'title', '첫 촉 적중', 'line', '처음으로 촉을 맞혔어요') from pm_bet where user_id = o and result = 'win' having count(*) > 0
     union all select jsonb_build_object('at', at, 'k', 'taste_card', 'title', '취향 공개', 'line', '내 AI가 본 내 취향을 캐스트버스로 가져왔어요') from user_taste_src where user_id = o and src = 'ai_import' and status = 'ok' and data is not null
     union all select jsonb_build_object('at', min(created_at), 'k', 'ai_partner', 'title', 'AI 파트너', 'line', '평소 쓰는 AI를 캐스트버스에 연결했어요') from agents where owner = o and provider <> 'house' having count(*) > 0
-    union all select jsonb_build_object('at', min(at), 'k', 'first_ai_ok', 'title', '첫 팀 플레이', 'line', 'AI 추천을 보고 처음으로 내가 골랐어요') from agent_decisions where owner = o and decision = 'accepted' having count(*) > 0
+    union all select jsonb_build_object('at', min(at), 'k', 'first_ai_ok', 'title', '첫 팀 플레이', 'line', 'AI 추천을 보고 처음으로 내가 골랐어요') from agent_decisions where owner = o and decision in ('accepted', 'edited') having count(*) > 0
   ) z $$;
 revoke all on function public._achv_o(uuid) from public, anon, authenticated;
 
@@ -98,13 +98,16 @@ grant execute on function public.my_ai_rewards() to authenticated;
 
 -- 6. MCP 심화 리포트 한 곳: dashboard(연결 보상 대시보드), taste_dna, discover, achievements. MCP Apps 카드 화면(ui://castverse/report.html)과 글 둘 다 이 결과를 씀
 create or replace function public.mcp_report(aid bigint, p_kind text) returns jsonb language plpgsql security definer set search_path to 'public' as $$
-declare o uuid := _mcp_owner(aid); lv jsonb := _ai_level(o); k text := coalesce(nullif(p_kind, ''), 'dashboard'); out jsonb;
+declare o uuid := _mcp_owner(aid); lv jsonb := _ai_level(o); k text := coalesce(nullif(p_kind, ''), 'dashboard'); out jsonb; adm boolean;
 begin
+  -- 사이트와 같은 스위치 뒤(운영자는 늘 열림). 업적 이야기는 사이트처럼 3단계 또는 운영자만(리뷰 지적)
+  if not _taste_on('ai_rewards', o) then return jsonb_build_object('ok', false, 'kind', k, 'note', '아직 준비 중인 기능이에요. 캐스트버스 사이트에서 확인해 주세요', 'site', 'https://castverse.app/#me'); end if;
+  adm := coalesce((select is_admin from profiles where id = o), false);
   out := jsonb_build_object('kind', k, 'owner', (select nickname from profiles where id = o), 'agent', (select name from agents where id = aid),
     'level', lv, 'badges', _ai_badges(lv), 'site', 'https://castverse.app/#me');
   if k = 'dashboard' then
     out := out || jsonb_build_object('score', agent_score(aid),
-      'waiting_approval', (select count(*) from agent_picks p join roles r on r.id = p.role_id where p.owner = o and r.stage in ('dream','rumor') and role_open(r.id)
+      'waiting_approval', (select count(distinct p.role_id) from agent_picks p join agents g on g.id = p.agent_id and g.revoked_at is null join roles r on r.id = p.role_id where p.owner = o and r.stage in ('dream','rumor') and role_open(r.id)
          and not exists(select 1 from votes v where v.role_id = p.role_id and v.user_id = o)
          and not exists(select 1 from agent_decisions d where d.owner = o and d.kind = 'pick' and d.ref_id = p.role_id)),
       'open_unpicked', (select count(*) from roles r where r.stage in ('dream','rumor') and role_open(r.id) and not exists(select 1 from votes v where v.role_id = r.id and v.user_id = o)),
@@ -114,6 +117,7 @@ begin
   elsif k = 'discover' then
     out := out || jsonb_build_object('discover', _taste_match_o(o, 5));
   elsif k = 'achievements' then
+    if coalesce((lv->>'level')::int, 0) < 3 and not adm then return out || jsonb_build_object('ok', false, 'note', '업적 이야기는 AI 연동 3단계(최근 4주 매주 함께)에서 열려요'); end if;
     out := out || jsonb_build_object('achievements', _achv_o(o),
       'share_text', (select string_agg(to_char((e->>'at')::timestamptz at time zone 'Asia/Seoul', 'YYYY.MM.DD') || ' ' || (e->>'title'), E'\n' order by (e->>'at')::timestamptz)
          from jsonb_array_elements(_achv_o(o)) e) || E'\n캐스트버스 castverse.app');

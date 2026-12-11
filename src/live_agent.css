@@ -129,7 +129,7 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .airw-st li.on i{background:var(--info);color:var(--bg);border-color:var(--info)}.airw-st li.now span{color:var(--ink);font-weight:700}
 .airw-bds{display:flex;flex-wrap:wrap;gap:6px}
 .airw-bd{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mute)}
-.airw-bd i{font-style:normal;font-size:10px}.airw-bd.got{border-color:var(--tier);color:var(--tier);font-weight:700}
+.airw-bd svg{flex:none}.airw-lock svg{vertical-align:-1px;margin-right:4px}.airw-bd.got{border-color:var(--tier);color:var(--tier);font-weight:700}
 .airw-nx{margin:0;color:var(--mute);font-size:13px;line-height:1.5}.airw .b{text-align:center;text-decoration:none}
 .airw-sh{display:flex;flex-direction:column;gap:14px}.airw-new{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--tier);color:var(--tier)}
 .airw-bdg{display:flex;flex-direction:column;gap:6px}.airw-bdr{display:flex;align-items:center;gap:10px}.airw-bdr small{color:var(--mute);font-size:12px}

@@ -111,7 +111,8 @@ async function tsAdd(b){const q=(($('#tsAdd')||{}).value||'').trim();if(q.length
   tsStep2()}catch(e){toast(errMsg(e));b.disabled=false}}
 async function tsSave(b){const card={};TS.chips.filter(c=>c.on&&c.ok&&c.v!=null).forEach(c=>{if(c.g==='ax')card[c.k]=c.v;else(card[c.k]=card[c.k]||[]).push(c.v)});
  if(!Object.keys(card).length){toast('남은 칩이 없어요');return}
- b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');if(typeof aiRwAfterCard==='function')aiRwAfterCard();track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
+ const had=!!(TS.d&&TS.d.src&&TS.d.src.ai_import&&TS.d.src.ai_import.status==='ok'&&TS.d.src.ai_import.data);
+ b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');if(typeof aiRwAfterCard==='function')aiRwAfterCard(had);track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
  catch(e){b.disabled=false;toast(errMsg(e))}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ts"]');if(!b)return;const a=b.dataset.act;

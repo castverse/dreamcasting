@@ -685,3 +685,12 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 #nickModal:not(.must) .nick-must{display:none}#nickModal .nick-must{margin:-2px 0 8px;font-size:13px;color:var(--info);line-height:1.45}
 /* 12/6 David: 고른 탭 아이콘을 라임 원 한가운데로(원 중심보다 4px 위에 있었음) */
 .tabbar a.on svg{transform:translateY(-16px)!important}.tabbar a.on:active svg{transform:translateY(-16px) scale(.94)!important}
+/* 12/11 인스타그램 올리기 그림 3컷 안내(live_ux2.js igSend) */
+.igs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.igs-c{position:relative;background:#151515;border-radius:16px;padding:16px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.igs-c i svg{width:34px;height:34px;fill:none;stroke:#D4FF3A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.igs-c b{position:absolute;top:8px;left:10px;font-size:12px;color:var(--info,#F5E6C8)}
+.igs-c span{font-size:12.5px;line-height:1.4;color:#cfcfcf}
+.igs-c em{font-style:normal;color:#fff;font-weight:700}
+.igs-n{font-size:12.5px;color:var(--mute,#9a9a9a);margin:0 0 14px;line-height:1.5}
+.igp{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.7}

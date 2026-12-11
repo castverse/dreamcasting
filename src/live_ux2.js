@@ -334,27 +334,42 @@ function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1
  if((img.naturalHeight||img.height)===1920){c.drawImage(img,0,0);return cv}/* 12/10 #50: 공유 시트 카드가 이미 스토리 규격이면 그대로 */
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
  const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
- const y=Math.min(1920-300,150+h+70);c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.75)';c.lineWidth=5;
- const r=36,x0=170,x1=910,y0=y,y1=y+170;c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();c.stroke();c.restore();
- c.fillStyle='#D4FF3A';c.textAlign='center';c.font=`800 44px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('링크 스티커를 여기에',540,y+75);
- c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${typeof SH_F!=='undefined'?SH_F:'sans-serif'}`;c.fillText('누르면 캐스트버스로 가요',540,y+128);return cv}
+ igFoot(c,Math.min(1920-300,150+h+70));return cv}
 function shQR(url){return new Promise(res=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();res(q.createSvgTag({cellSize:5,margin:2,scalable:true}))}catch(e){res('')}};
  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>res('');document.head.appendChild(s)})}
+/* 12/11 David: 인스타그램은 버튼 하나로. 링크를 미리 넣어 보낼 방법은 인스타그램이 열어 두지 않아서(스토리 링크 스티커는 직접 붙여야 하고 피드는 링크 불가)
+   카드 아래에 공식 계정 @castverse.app을 크게 넣어 스티커 없이도 찾아오게 하고, 주소는 복사해 두어 원하면 링크 스티커에 붙이게 함.
+   휴대폰: 처음 한 번만 그림 3컷 안내 + "인스타그램으로 보내기"(공유 목록), 다음부터는 바로 공유 목록. PC와 파일 공유가 안 되는 곳: QR 없이 이미지 저장과 문구 복사, 인스타그램 웹 열기 */
+const IG_HANDLE='castverse.app';
+function igFoot(c,y){const F=typeof SH_F!=='undefined'?SH_F:'sans-serif';c.save();c.textAlign='center';
+ c.fillStyle='rgba(255,255,255,.08)';const x0=150,x1=930,r=40;c.beginPath();c.moveTo(x0+r,y);c.arcTo(x1,y,x1,y+190,r);c.arcTo(x1,y+190,x0,y+190,r);c.arcTo(x0,y+190,x0,y,r);c.arcTo(x0,y,x1,y,r);c.closePath();c.fill();
+ c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${F}`;c.fillText('인스타그램에서 같이 골라요',540,y+66);
+ c.fillStyle='#D4FF3A';c.font=`800 64px ${F}`;c.fillText('@'+IG_HANDLE,540,y+148);c.restore()}
+function igCaption(text){const t=String(text||'').replace(/\s*초대 코드 \S+/,'');return `${t}\n\n같이 골라 보고 싶다면 @${IG_HANDLE} 프로필 링크에서\n#캐스트버스 #가상캐스팅`}
+const IG_STEPS=`<div class="igs"><div class="igs-c"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></i><b>1</b><span>공유 목록에서 <em>인스타그램</em>, <em>스토리</em></span></div>
+ <div class="igs-c"><i><svg viewBox="0 0 24 24"><path d="M6 4h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M15 4v5h5"/></svg></i><b>2</b><span>위쪽 <em>스티커</em> 버튼에서 <em>링크</em></span></div>
+ <div class="igs-c"><i><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i><b>3</b><span><em>붙여넣기</em>, 주소는 복사해 뒀어요</span></div></div>
+ <p class="igs-n">링크 스티커를 건너뛰어도 괜찮아요. 카드 아래 @${IG_HANDLE}로 찾아올 수 있어요</p>`;
+async function igSend(cv,url,text,from){const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`castverse-story.png`,{type:'image/png'});
+ try{await navigator.clipboard.writeText(url)}catch(x){}
+ const mob=matchMedia('(pointer:coarse)').matches,canF=!!(mob&&navigator.canShare&&navigator.canShare({files:[f]}));
+ const dl=(bl,name)=>{const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+ try{track('share_card',{m:{k:SHX.kind||from,via:'ig'}})}catch(x){}
+ if(canF){let seen=false;try{seen=localStorage.getItem('dc_ig_seen')==='1'}catch(x){}
+  const go=async()=>{try{localStorage.setItem('dc_ig_seen','1')}catch(x){}try{await navigator.share({files:[f]});toast('주소를 복사해 두었어요. 링크 스티커에 붙여 넣으면 돼요')}catch(x){}};
+  if(seen)return go();
+  dSheet('인스타그램 스토리로 올리기',`${IG_STEPS}<button class="b buy big" data-act="iggo">인스타그램으로 보내기</button>`);
+  const bt=document.querySelector('#dSheet [data-act="iggo"]');if(bt)bt.onclick=ev=>{ev.preventDefault();go();setTimeout(()=>{try{dSheetClose()}catch(x){}},400)};return}
+ /* PC 또는 파일 공유가 안 되는 곳: 인스타그램 웹은 피드 올리기만 됨. 피드용 이미지 저장 + 문구 복사 + 인스타그램 열기 */
+ const cap=igCaption(text);try{await navigator.clipboard.writeText(cap+'\n'+url)}catch(x){}
+ dl(blob,'castverse-story.png');
+ dSheet('인스타그램에 올리기',`<ol class="igp"><li>카드 이미지를 저장했어요</li><li>올릴 문구와 주소를 복사해 두었어요(@${IG_HANDLE} 포함)</li><li>인스타그램에서 <b>만들기(+)</b>를 누르고 이미지를 끌어 놓은 뒤 문구 칸에 붙여넣기</li></ol>
+  <p class="igs-n">스토리 링크 스티커는 휴대폰 인스타그램 앱에서만 붙일 수 있어요. 휴대폰으로 캐스트버스에 들어와 공유하면 바로 이어져요</p>
+  <a class="b buy big" href="${SB_URL}/functions/v1/go?p=instagram&k=share_ig&u=${encodeURIComponent('https://www.instagram.com/')}&s=${encodeURIComponent(SID)}" target="_blank" rel="noopener">인스타그램 열기</a>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest('#shSheet [data-act="shto"][data-k="ig"]');if(!b)return;e.stopPropagation();e.preventDefault();
- const el=document.getElementById('shSheet');let url=location.href;try{url=shText(SHX.kind,SHX.d,typeof INV_CODE!=='undefined'?INV_CODE:'').url||url}catch(x){}
- let cp=false;try{navigator.clipboard.writeText(url).then(()=>{},()=>{});cp=true}catch(x){}
- const mob=matchMedia('(pointer:coarse)').matches;track&&track('share_card',{m:{k:SHX.kind,via:'ig_story'}});
+ const el=document.getElementById('shSheet');let url=location.href,text='';try{const o=shText(SHX.kind,SHX.d,typeof INV_CODE!=='undefined'?INV_CODE:'');url=o.url||url;text=o.text||''}catch(x){}
  const img=new Image();img.src=el.querySelector('.sh-img').src;await img.decode().catch(()=>{});const cv=shStoryCanvas(img);
- const blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],`dreamcasting-story-${SHX.kind||'card'}.png`,{type:'image/png'});
- const guide=(h,body)=>{el.querySelector('.sh-guide')?.remove();el.querySelector('.sh-to').insertAdjacentHTML('afterend',`<div class="sh-guide"><b>${h}</b>${body}</div>`);el.querySelector('.sh-guide').scrollIntoView({block:'nearest',behavior:'smooth'})};
- const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
- if(mob&&navigator.canShare&&navigator.canShare({files:[f]})){
-  guide('인스타그램 스토리로 올리기',`<ol><li>공유 목록에서 <b>인스타그램</b>, 그다음 <b>스토리</b>를 골라요</li><li>위쪽 스티커 버튼에서 <b>링크</b>를 누르고 붙여넣기 하세요. 주소는 ${cp?'복사해 두었어요':'아래 "링크 복사"로 복사해 주세요'}</li><li>스티커를 카드 아래 점선 칸에 놓으면 끝이에요. 보는 사람이 누르면 캐스트버스로 와요</li></ol>`);
-  try{await navigator.share({files:[f]})}catch(x){}return}
- if(mob){dl();guide('인스타그램 스토리로 올리기',`<ol><li>스토리 크기 카드를 사진첩에 저장했어요</li><li>인스타그램 스토리에서 그 카드를 고르고, 스티커의 <b>링크</b>에 붙여넣기 하세요(주소는 복사해 두었어요)</li></ol>`);return}
- const svg=await shQR(url);
- guide('인스타그램 스토리는 휴대폰에서 올려요',`<p class="shq-t">인스타그램 웹에는 스토리 올리기가 없어요. 휴대폰 카메라로 아래 QR을 찍으면 이 페이지가 열려요. 거기서 공유, 인스타그램을 누르면 스토리 카드와 링크가 한 번에 준비돼요</p>${svg?`<div class="shq">${svg}</div>`:''}<button class="b" data-act="shstorysave">스토리 크기 카드 저장</button>`);
- el.querySelector('[data-act="shstorysave"]').onclick=ev=>{ev.stopPropagation();dl();toast('스토리 크기 카드를 저장했어요')}},true);
+ el.classList.remove('on');igSend(cv,url,text,'sheet')},true);
 
 /* ===== 12/7 David: 커뮤니티 규칙과 페이지마다 오류 신고(myCast 참고) =====
    규칙은 글 쓰는 칸마다 한 줄과 시트, 오류 신고는 화면 주소를 붙여 report_bug(201)로. 관리자 화면 "신고와 점검" 탭에서 봄 */

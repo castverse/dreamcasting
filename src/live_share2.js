@@ -10,11 +10,8 @@ function shStory(cv){if(!cv||cv.width!==1080||cv.height!==1350)return cv;
  const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),F=typeof SH_F!=='undefined'?SH_F:'sans-serif';
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.drawImage(cv,0,SHS_PAD);
  c.fillStyle='#0b0b0b';c.fillRect(0,SHS_PAD,1080,14);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
- /* 아래 여백: 인스타그램 링크 스티커 자리 */
- const y0=SHS_PAD+1350+44,y1=y0+160,x0=170,x1=910,r=34;c.save();c.setLineDash([18,14]);c.strokeStyle='rgba(212,255,58,.7)';c.lineWidth=5;
- c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();c.stroke();c.restore();
- c.textAlign='center';c.fillStyle='#D4FF3A';c.font=`800 42px ${F}`;c.fillText('링크 스티커를 여기에',540,y0+70);
- c.fillStyle='rgba(255,255,255,.65)';c.font=`600 30px ${F}`;c.fillText('누르면 캐스트버스로 가요',540,y0+120);c.textAlign='left';
+ /* 아래 여백: 12/11 인스타그램 공식 계정 안내(링크 스티커를 안 붙여도 찾아오게) */
+ if(typeof igFoot==='function')igFoot(c,SHS_PAD+1350+44);
  return s}
 
 /* ---- 3. 공유 주소에 공유자와 카드 종류 ---- */
@@ -36,15 +33,14 @@ function moSeen(k){try{return localStorage.getItem('dc_mo_'+k)==='1'}catch(e){re
 function moMark(k){try{localStorage.setItem('dc_mo_'+k,'1')}catch(e){}}
 async function moShow(key,kind,d,title,sub){if(MO.busy||!USER||moSeen(key)||document.querySelector('#shSheet.on,#dSheet.in,#shLand'))return;MO.busy=true;moMark(key);
  try{const code=typeof shInvite==='function'?await shInvite():'';const cv=shStory(shDraw(kind,d,code)),src=cv.toDataURL('image/png'),blob=await new Promise(r=>cv.toBlob(r,'image/png'));let url='';try{url=shText(kind,d,code).url}catch(x){}MO.cur={kind,d,cv,code,blob,url};
-  dSheet(title,`<div class="mo"><p class="mo-s">${esc(sub||'')}</p><img class="mo-img" src="${src}" alt="${esc(title)}"><button class="b buy big" data-act="mostory">스토리에 올리기</button><button class="lk" data-act="moother">다른 곳에 공유</button></div>`);
+  dSheet(title,`<div class="mo"><p class="mo-s">${esc(sub||'')}</p><img class="mo-img" src="${src}" alt="${esc(title)}"><button class="b buy big" data-act="mostory">인스타그램에 올리기</button><button class="lk" data-act="moother">다른 곳에 공유</button></div>`);
   track('share_view',{t:d&&d.tid||null,r:d&&+d.rid||null,m:{s:kind,mo:key.split(':')[0]}})}catch(e){console.warn('moment',e)}MO.busy=false}
 document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [data-act="mostory"],#dSheet [data-act="moother"]');if(!b||!MO.cur)return;e.preventDefault();const {kind,d,blob,url}=MO.cur;
  if(b.dataset.act==='moother'){dSheetClose();setTimeout(()=>shOpen(kind,d),280);return}
- const mob=matchMedia('(pointer:coarse)').matches,f=blob&&new File([blob],`castverse-${kind}-story.png`,{type:'image/png'});
  track('share_done',{m:{s:kind,via:'mo_story'}});
- if(f&&mob&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{});/* 탭 직후 바로 share(iOS 권한 유지, 리뷰 반영) */
-  try{await navigator.share({files:[f]});toast('스토리의 링크 스티커에 복사한 주소를 붙여 넣어 주세요');return}catch(x){if(x&&x.name==='AbortError')return}}
- dSheetClose();setTimeout(()=>shOpen(kind,d),280)});
+ /* 12/11: 인스타그램 흐름 하나로(live_ux2.js igSend). 스토리 카드 그대로 */
+ let text='';try{text=shText(kind,d,MO.cur.code).text||''}catch(x){}
+ dSheetClose();setTimeout(()=>igSend(MO.cur.cv,url,text,'moment'),280)});
 /* 적중: 적중 화면이 처음 그려질 때 */
 (function(){if(typeof hitRender!=='function')return;const f=hitRender;hitRender=function(){const r=f.apply(this,arguments);try{const d=HIT.d;if(d&&d.me&&d.me.hit){
  moShow('hit:'+(+d.role_id),'hit',{tid:d.tid,rid:d.role_id,title:d.title,ch:chS(d.ch||''),name:dnS(d.name),days:d.me.days,rank:d.me.rank,rumor:!!d.me.before_rumor,at:hitDay(d.me.at),ann:hitDay(d.ann_at),hash:`#hit/${+d.role_id}`},'공식 발표 전에 맞혔어요','이 순간을 스토리에 남겨 보세요')}}catch(e){}return r}})();

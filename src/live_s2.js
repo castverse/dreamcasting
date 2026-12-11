@@ -171,7 +171,7 @@ async function shOpen(kind,d){const guest=typeof USER==='undefined'||!USER;if(gu
  let el=$('#shSheet');if(!el){el=document.createElement('div');el.id='shSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','공유 카드');document.body.appendChild(el)}
  const src=cv.toDataURL('image/png');
  el.innerHTML=`<div class="s1sh-in"><header><h3>공유 카드</h3><button data-act="shx" aria-label="닫기">닫기</button></header><img class="sh-img" src="${src}" alt="${esc(text)}">
- <p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 사이트 주소만 넣었어요'}</p>
+ ${guest?'':`<p class="sh-cap">${code?`카드와 링크에 내 초대 코드 <b>${esc(code)}</b>가 들어가요. 친구가 이 코드로 가입하면 초대 기록에 남아요`:'남은 초대 코드가 없어 사이트 주소만 넣었어요'}</p>`}
  <div class="sh-to">${[['ig','인스타그램','<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>'],['x','X','<b>X</b>'],['kk','카카오톡','<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.3c.6.1 1.3.2 2 .2 5 0 9-3.1 9-7s-4-7-9-7Z"/></svg>'],['more','더보기','<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>']].map(([k,l,ic])=>`<button class="sh-t t-${k}" data-act="shto" data-k="${k}"><i>${ic}</i><span>${l}</span></button>`).join('')}</div>
  <div class="sh-btns two"><a class="b" download="castverse-${kind}-story.png" href="${src}" data-act="shsave">이미지 저장</a><button class="b" data-act="shcopy">링크 복사</button></div>${cv!==feed?'<button class="lk sh-feed" data-act="shfeed">피드용(4:5) 이미지 저장</button>':''}`;
  el.classList.add('on');track('share_card_open',{m:{k:kind}});

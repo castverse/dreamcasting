@@ -621,8 +621,9 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .vsf .fight .ph:not(.bgc){--nocover:1;--fs:.26!important;--fy:.36!important;--free:1;background-color:#0A0A0A}
 .vsf .fight .l .ph:not(.bgc){--fx:.26}.vsf .fight .r .ph:not(.bgc){--fx:.74}
 /* 얼굴 위치(actor_meta.face)가 없는 사진(새 판 후보): 사진 칸을 자기 쪽 절반 폭으로 줄여 두 얼굴이 가운데에서 겹치지 않게 */
-.vsf .fight .l .ph:not(.al):not(.bgc){right:16%;--fx:.5}.vsf .fight .r .ph:not(.al):not(.bgc){left:16%;--fx:.5}
-.vsf .fight .ph:not(.al):not(.bgc){background-size:cover;background-position:center 22%}
+/* 12/11 David: 칸을 16% 줄이던 방식은 처음 등장(한 사람씩 칸 전체를 보여 줌)과 고른 뒤에 사진 옆 검은 바탕이 드러났음. 칸 전체를 덮고 위치만 자기 쪽으로 */
+.vsf .fight .ph:not(.al):not(.bgc){background-size:cover!important;background-position:center 22%}
+.vsf .fight .l .ph:not(.al):not(.bgc){background-position:35% 22%}.vsf .fight .r .ph:not(.al):not(.bgc){background-position:65% 22%}
 
 /* 12/6 지금 뜨는 배우 탭 설명 */
 #acFire .am-note{margin:-2px 16px 10px;font-size:12.5px;line-height:1.5;color:var(--mute)}#acFire .am-note small{font-size:11.5px;opacity:.8}

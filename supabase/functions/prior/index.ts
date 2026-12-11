@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       if (b.all) {
         // 열린 판과 대기 초안 중 이미 숨기거나 반려한 것 빼고. id 순서로 after(마지막 처리 id) 다음부터 limit개, 시간 예산(110초)을 넘기면 next
         // (숫자 위치 대신 id 커서: 앞 쪽에서 숨긴 판이 목록에서 빠져도 건너뛰는 판이 없게)
-        const lim = Math.min(60, Math.max(1, b.limit || 30)), t0 = Date.now();
+        const lim = Math.min(isService(req) ? 60 : 10, Math.max(1, b.limit || 30)), t0 = Date.now(); // anon 키 dry 호출은 한 번에 10판까지
         const af = b.after ? `&id=gt.${encodeURIComponent(b.after)}` : "";
         const ts = (await (await rest(`topics?select=id,cat,work,auto&closed_at=is.null&settled_at=is.null&order=id&limit=1000${af}`)).json() as { id: string; cat: string | null; work: { kind?: string } | null; auto: { status?: string } | null }[])
           .filter((x) => isIpTopic(x) && !["excluded", "rejected"].includes(x.auto?.status || ""));

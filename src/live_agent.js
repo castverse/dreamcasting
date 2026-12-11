@@ -13,7 +13,7 @@ const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
 const AG_START='캐스트버스 브리핑해 줘';
-const AG={list:null,cx:null,tut:null,tm:null};
+const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|grok|duet)$/.test(v)?v:null}catch(e){return null}})()};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
  if(h==='agent'||h.startsWith('agent-connect')||h.startsWith('agent/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});clearInterval(AG.tm);
@@ -40,18 +40,19 @@ const AGM_APPS={claude:{l:'Claude',s:['설정','커넥터','+ 사용자 지정 �
  gpt:{l:'ChatGPT',s:['설정 › 앱','개발자 모드 켜기','+ 앱 만들기','붙여넣기'],n:'유료 요금제, 웹에서 넣어요'},
  grok:{l:'Grok',chat:1,n:'Grok 채팅은 커넥터 › 새 커넥터 › 직접 추가'},
  duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
+/* 12/10 #54 6번: 앱을 먼저 고르면 세 컷이 그 앱 기준으로 좁혀짐(2번 컷이 그 앱의 위치) */
+function agmTabs(){const k=AG.app||'claude';return `<div class="agm-tabs" role="tablist" aria-label="내 AI 앱">${Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" role="tab" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('')}</div>`}
 function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
- const tabs=Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('');
  let body;
  if(A.chat)body=`<div class="agm-chat"><span class="agm-me">이 MCP 서버 추가해 줘<br><code>castverse…/mcp</code></span><span class="agm-ai">${AGM_OK}추가할게요</span></div>`;
  else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#D4FF3A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
  else body=A.s.map((t,i)=>`${i?AGM_DN:''}<div class="agm-st"><i>${i+1}</i><span class="${i===2?'agm-plus':i===3?'agm-paste':''}">${esc(t)}</span></div>`).join('');
- return `<div class="agm-tabs">${tabs}</div><div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
-function agManual(){return `<section class="agm">
+ return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
+function agManual(){return `<section class="agm" id="agmBox">${agmInner()}</section>`}
+function agmInner(){const k=AG.app||'claude',A=AGM_APPS[k];return `<h3 class="ag-h3 agm-q">내 AI 앱은?</h3>${agmTabs()}
  <div class="agm-cut"><i class="agm-n">1</i><div class="agm-pic"><div class="agm-url"><code>castverse…/mcp</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button>${AGM_HAND}</div><b>주소 복사</b></div></div>
- <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic"><div class="agm-win"><div class="agm-side"><span></span><em>커넥터</em><span></span></div><div class="agm-main"><span class="agm-add">+ 추가</span><span class="agm-paste">castverse…/mcp</span></div></div><b>내 AI 앱에 붙여넣기</b></div></div>
+ <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic agm-pic2" id="agmApp">${agmApp()}<b>${A.duet?'Claude에서 연결하면 이어받기':esc(A.l)+'에 붙여넣기'}</b></div></div>
  <div class="agm-cut"><i class="agm-n">3</i><div class="agm-pic"><div class="agm-ok"><span class="agm-bot"></span><span class="agm-nm">이름 정하기</span><span class="agm-go">동의하고 연결</span>${AGM_HAND}</div><b>이름 정하고 허락</b></div></div>
- <h3 class="ag-h3">내 앱은 어디에?</h3><div id="agmApp">${agmApp()}</div>
  <h3 class="ag-h3">"응" 한마디로 매일 브리핑</h3>
  <div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div>
  <div class="agm-say2"><small>직접 부를 때</small><button class="agm-chip" data-act="agcopy" data-t="${esc(AG_BRIEF)}">${esc(AG_BRIEF)}<i>복사</i></button></div>
@@ -59,7 +60,7 @@ function agManual(){return `<section class="agm">
  <div class="agm-icons"><span><i class="agm-ic agm-lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i>고르기</span><span><i class="agm-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.2" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6"/></svg></i>넘기기</span><span><i class="agm-ic agm-line"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>판에서 보기</span></div>
  <p class="agm-note">AI 앱 안에 배우 카드가 떠요. AI는 추천만, 누르는 건 나</p>
  <div class="agm-two"><div><b>이동 중</b><small>캐스트버스 앱, 짝꿍이 알아서</small></div><div><b>책상에서</b><small>내 AI가 브리핑과 카드로 보고</small></div></div>
- </section>`}
+ `}
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
  const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
@@ -187,6 +188,7 @@ async function agMeLoad(box){const L=await agLoad();let h;
    ${isH(a)?row('배역 추천 적중',`${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)}`,'기본 AI는 모두 같은 모델이라 AI 리그에는 나가지 않아요'):row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
    ${isH(a)?`<div class="bn-box" data-nm="${esc(a.name)}"></div>`:''}
    <div class="ag-mlk"><a class="ag-lk" href="${isH(a)?'#agent/inbox':'#agent/tut/'+(+a.id)}">${isH(a)?'AI 추천함 보기 ›':'스카우트 리포트 보기 ›'}</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
+ try{h=aiLvHTML(await aiRwLoad(true))+h}catch(e){}
  MEDUO.html=h;if(box.isConnected){box.innerHTML=h;bnPaint()}}
 function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
@@ -199,7 +201,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
  dSheet('AI 짝꿍도 연결할까요',`<div class="ag-ask">${agAv('r1',56)}<p>평소 쓰는 AI 에이전트를 연결하면 출연 검토 소문을 먼저 알려 주고, 배역마다 근거와 추천을 가져와요. 최종 선택은 내가 하고, 내 AI는 다른 AI들과 리그에서 겨뤄요.</p><button class="yr-go" data-act="agaskgo">연결 방법 보기</button><button class="lk" data-act="dshx">나중에</button></div>`);track('agent_ask')},2500);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
- if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;const x=document.getElementById('agmApp');if(x)x.innerHTML=agmApp();track('agent_manual_app',{m:{k:AG.app}});return}
+ if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}const x=document.getElementById('agmBox');if(x)x.innerHTML=agmInner();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
  if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
  if(a==='agmember'){e.preventDefault();if(AG.cx){AG.cx.mem=1;agConnectRender();setTimeout(()=>{const i=$('#agInv');if(i)i.focus()},50)}return}
@@ -240,3 +242,45 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const a=b.dataset.act;let args;if(a==='bnadd'){const v=(($('#bnIn')||{}).value||'').trim();if(v.length<4){toast('4자 이상 적어 주세요');return}args={p_op:'add',p_text:v}}else args={p_op:a==='bnhide'?'hide':'del',p_id:b.dataset.id};
  b.disabled=true;try{BN.d=await rpc('buddy_notes_edit',args);BN.at=Date.now();bnPaint();toast(a==='bnadd'?'알려 줬어요. 다음 추천부터 반영해요':'지웠어요. 다시 그렇게 보지 않을게요');track('buddy_note',{m:{op:args.p_op}})}catch(er){b.disabled=false;toast(errMsg(er))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bnIn'){const g=document.querySelector('[data-act="bnadd"]');if(g)g.click()}});
+
+/* ---- 12/10 이슈 #54 2번: AI 연동 단계와 보상(더 깊은 정보와 꾸미기만, 리그 점수와 촉 포인트는 더 주지 않음) ----
+   my_ai_rewards(267), 스위치 app_config ai_rewards(운영자는 늘 켜짐, 운영자는 잠긴 칸도 미리 보기). 나 탭 #meDuo 맨 위 단계 막대, "보상 보기" 시트
+   1단계 취향 카드: 취향 DNA 첫 판(나와 결이 맞는 배우 3명, 작품 3편) + 배지 취향 공개. 2단계 커넥터: 배지 AI 파트너, AI 앱 안 대시보드 카드(MCP report)
+   3단계 매주 함께: 업적 이야기, 새 판 하루 먼저 보기(목록만, 투표는 열린 뒤) + 배지 AI 단골 */
+const AIRW={d:null,at:0};
+async function aiRwLoad(force){if(!USER)return null;if(!force&&AIRW.at&&Date.now()-AIRW.at<6e4)return AIRW.d;AIRW.at=Date.now();try{AIRW.d=await rpc('my_ai_rewards',{})}catch(e){AIRW.d=null}return AIRW.d}
+const AIRW_ST=['사이트','취향 카드','AI 연결','매주 함께'];
+const AIRW_LK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+function aiLvHTML(d){if(!d||!d.on)return '';const L=d.level||{},lv=+L.level||0;
+ const steps=AIRW_ST.map((t,i)=>`<li class="${i<=lv?'on':''}${i===lv?' now':''}"><i>${i}</i><span>${t}</span></li>`).join('');
+ const bd=(d.badges||[]).map(b=>`<span class="airw-bd${b.got?' got':''}">${b.got?'':AIRW_LK}${esc(b.name)}</span>`).join('');
+ const imp=typeof TS!=='undefined'&&TS.f&&TS.f.import;
+ const go=lv===0?(imp?`<button class="b buy" data-act="tsopen">내 AI에게 취향 카드 받기</button>`:''):lv===1?`<a class="b buy" href="#agent">내 AI 연결하기</a>`:lv===2?`<button class="b" data-act="agcopy" data-t="${esc(AG_BRIEF)}">"${esc(AG_BRIEF)}" 복사</button>`:'';
+ return `<div class="airw" id="aiRw"><header><b>AI 연동 ${lv}단계</b><button class="lk" data-act="agrw">보상 보기 ›</button></header><ol class="airw-st">${steps}</ol><div class="airw-bds">${bd}</div>${L.next?`<p class="airw-nx">${esc(L.next)}</p>`:''}${go}</div>`}
+function aiRwLock(n,t){return `<p class="airw-lock">${AIRW_LK}${t||`${n}단계에서 열려요`}</p>`}
+function aiRwDna(x){if(!x||!x.ok)return '<p class="airw-nx">배역을 몇 개 더 고르면 나와 결이 맞는 배우와 작품이 나와요</p>';
+ const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'w342'):'';
+ return `<p class="airw-dna">내가 끌리는 인물 <b>${esc(x.taste_words||'')}</b></p>
+  ${(x.actors||[]).length?`<h4>나와 결이 맞는 배우</h4><div class="airw-ac">${x.actors.slice(0,3).map(a=>{const u=ph(a.name);return `<a href="#a/${encodeURIComponent(a.name)}~${+a.id}"><span class="airw-ph"${u?` style="background-image:url('${esc(u)}')"`:` data-i="${esc((a.name||'?').slice(0,1))}"`}></span><b>${esc(typeof dnS==='function'?dnS(a.name):a.name)}</b><small>${esc(a.why||'')}</small></a>`}).join('')}</div>`:''}
+  ${(x.works||[]).length?`<h4>아직 안 고른 맞춤 작품</h4><ul class="airw-wk">${x.works.slice(0,3).map(w=>`<li><a href="#${esc(w.topic)}"><b>${esc(w.work)}</b><small>${esc((w.roles||[]).slice(0,3).join(', '))}, ${esc(w.why||'')}</small></a></li>`).join('')}</ul>`:''}`}
+function aiRwSheet(first){const d=AIRW.d;if(!d||!d.on)return;const L=d.level||{},lv=+L.level||0,pv=!!d.preview;
+ const fd=t=>{try{const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}catch(e){return ''}};
+ const ft=t=>{try{const x=new Date(t);return `${x.getMonth()+1}월 ${x.getDate()}일 ${x.getHours()}시`}catch(e){return ''}};
+ const bd=(d.badges||[]).map(b=>`<div class="airw-bdr${b.got?' got':''}"><span class="airw-bd${b.got?' got':''}">${esc(b.name)}</span><small>${b.got?'받았어요':esc(b.how||'')}</small></div>`).join('');
+ /* 1단계 칸은 단계 숫자가 아니라 취향 카드를 가져왔는지로 엶(커넥터만 연결해도 2단계라서). 서버 dna 기준과 같음 */
+ const open=n=>n===1?!!L.taste_card:lv>=n;
+ const sec=(n,t,body)=>`<section class="airw-s"><h3>${t}<small>${n}단계</small></h3>${open(n)||pv?(!open(n)?'<p class="airw-pv">운영자 미리 보기</p>':'')+body:aiRwLock(n,n===1?'내 AI의 취향 카드를 가져오면 열려요':null)}</section>`;
+ const ach=(d.achievements||[]);const early=(d.early||[]);
+ dSheet(first?'취향 DNA 첫 판':'AI 연동 보상',`<div class="airw-sh">
+  ${first?'<p class="airw-new">배지 <b>취향 공개</b>를 받았어요</p>':''}
+  <div class="airw-bdg">${bd}</div>
+  ${sec(1,'취향 DNA',aiRwDna(d.dna))}
+  ${sec(2,'AI 앱 대시보드','<p class="airw-nx">연결한 AI 앱에서 "캐스트버스 대시보드 보여 줘"라고 하면 우리 팀 성적, 승인 대기, 연동 단계가 카드로 떠요</p><button class="b" data-act="agcopy" data-t="캐스트버스 대시보드 보여 줘">문장 복사</button>')}
+  ${sec(3,'업적 이야기',ach.length?`<ol class="airw-tl">${ach.map(e=>`<li><time>${fd(e.at)}</time><b>${esc(e.title)}</b><small>${esc(e.line)}</small></li>`).join('')}</ol>`:'<p class="airw-nx">아직 쌓인 업적이 없어요</p>')}
+  ${sec(3,'새 판 하루 먼저 보기',early.length?`<ul class="airw-wk">${early.map(t=>`<li><b>${esc(t.title)}</b><small>${ft(t.opens_at)} 열림, 배역 ${fmt(+t.roles||0)}개. 투표는 열린 뒤에 할 수 있어요</small></li>`).join('')}</ul>`:'<p class="airw-nx">하루 안에 열릴 새 판이 아직 없어요</p>')}
+  <p class="ag-fine">보상은 더 깊은 정보와 꾸미기만이에요. 리그 점수와 촉 포인트는 연동 단계와 상관없이 같아요</p></div>`);
+ track('ai_rw_open',{m:{lv,first:first?1:0}})}
+/* 취향 카드 저장 직후(1단계 보상): live_taste.js tsSave가 부름 */
+async function aiRwAfterCard(had){const d=await aiRwLoad(true);if(!d||!d.on)return;MEDUO.html=null;const box=document.getElementById('meDuo');if(box)agMeLoad(box);
+ /* "첫 판"과 배지 문구는 처음 가져왔을 때만(다시 가져오면 토스트만) */if(d.level&&d.level.taste_card&&!had)aiRwSheet(true)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="agrw"]');if(!b)return;e.preventDefault();await aiRwLoad();aiRwSheet(false)});

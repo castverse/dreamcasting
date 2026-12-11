@@ -4623,6 +4623,36 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .agm-note{margin:0;font-size:13px;color:#A8A39A}
 .agm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.agm-two div{background:#1A1A1A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:3px}
 .agm-two b{color:var(--info,#F5E6C8);font-size:15px}.agm-two small{font-size:12px;color:#A8A39A}
+/* 12/10 #54: AI 연동 단계와 보상(배지는 골드 --tier, 누르는 것만 라임) */
+.airw{margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.airw header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.airw header b{font-size:16px;color:var(--info)}
+.airw-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.airw-st li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);text-align:center}
+.airw-st li i{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.airw-st li.on i{background:var(--info);color:var(--bg);border-color:var(--info)}.airw-st li.now span{color:var(--ink);font-weight:700}
+.airw-bds{display:flex;flex-wrap:wrap;gap:6px}
+.airw-bd{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;color:var(--mute)}
+.airw-bd i{font-style:normal;font-size:10px}.airw-bd.got{border-color:var(--tier);color:var(--tier);font-weight:700}
+.airw-nx{margin:0;color:var(--mute);font-size:13px;line-height:1.5}.airw .b{text-align:center;text-decoration:none}
+.airw-sh{display:flex;flex-direction:column;gap:14px}.airw-new{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--tier);color:var(--tier)}
+.airw-bdg{display:flex;flex-direction:column;gap:6px}.airw-bdr{display:flex;align-items:center;gap:10px}.airw-bdr small{color:var(--mute);font-size:12px}
+.airw-s h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:16px}.airw-s h3 small{color:var(--mute);font-size:12px;font-weight:400}
+.airw-s h4{margin:10px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.airw-lock{margin:0;padding:12px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);font-size:13px}
+.airw-pv{margin:0 0 6px;font-size:11px;color:var(--up)}
+.airw-dna{margin:0;font-size:14px}.airw-dna b{color:var(--info)}
+.airw-ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.airw-ac a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);min-width:0}
+.airw-ph{display:block;aspect-ratio:3/4;border-radius:12px;background:var(--panel) center 22%/cover no-repeat;position:relative}
+.airw-ph[data-i]::after{content:attr(data-i);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--mute)}
+.airw-ac b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.airw-ac small{font-size:11px;color:var(--mute);line-height:1.4}
+.airw-wk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.airw-wk li{padding:10px 12px;border:1px solid var(--line);border-radius:12px}.airw-wk a{text-decoration:none;color:var(--ink);display:block}
+.airw-wk b{display:block;font-size:14px}.airw-wk small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.airw-tl{list-style:none;margin:0;padding:0 0 0 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.airw-tl li{position:relative}.airw-tl li::before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--tier)}
+.airw-tl time{display:block;font-size:11px;color:var(--mute)}.airw-tl b{font-size:14px}.airw-tl small{display:block;font-size:12px;color:var(--mute)}
+.agm-q{margin-top:0}.agm-pic2{gap:8px}
 
 /* 12/8 AI 추천 말풍선과 AI 추천함. 보라 --ai는 AI 아바타 테두리와 AI 배지에만, 누르는 버튼은 --cta */
 .aih{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;margin:6px 0;padding:6px 10px 6px 6px;border:1.5px solid var(--ai);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer;animation:aihIn .35s ease}
@@ -4805,6 +4835,8 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ts-chip.miss{border-style:dashed;cursor:default;text-decoration:none;opacity:.7}
 .ts-add{display:flex;gap:8px}
 #tsAdd{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+/* 12/10 #54 5번: 바로 묻기 */
+.ts-ask{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ts-ask small{grid-column:1/3;color:var(--mute);font-size:12px}.ts-ask .b{text-align:center;text-decoration:none}
 
 /* 12/10 #50 SNS 공유 개선: 자랑할 순간 시트, 공유 주소로 온 사람의 한 장 화면, 피드용 저장 */
 .sh-feed{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
@@ -10854,7 +10886,7 @@ const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
 const AG_START='캐스트버스 브리핑해 줘';
-const AG={list:null,cx:null,tut:null,tm:null};
+const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|grok|duet)$/.test(v)?v:null}catch(e){return null}})()};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
  if(h==='agent'||h.startsWith('agent-connect')||h.startsWith('agent/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});clearInterval(AG.tm);
@@ -10881,18 +10913,19 @@ const AGM_APPS={claude:{l:'Claude',s:['설정','커넥터','+ 사용자 지정 �
  gpt:{l:'ChatGPT',s:['설정 › 앱','개발자 모드 켜기','+ 앱 만들기','붙여넣기'],n:'유료 요금제, 웹에서 넣어요'},
  grok:{l:'Grok',chat:1,n:'Grok 채팅은 커넥터 › 새 커넥터 › 직접 추가'},
  duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
+/* 12/10 #54 6번: 앱을 먼저 고르면 세 컷이 그 앱 기준으로 좁혀짐(2번 컷이 그 앱의 위치) */
+function agmTabs(){const k=AG.app||'claude';return `<div class="agm-tabs" role="tablist" aria-label="내 AI 앱">${Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" role="tab" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('')}</div>`}
 function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
- const tabs=Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('');
  let body;
  if(A.chat)body=`<div class="agm-chat"><span class="agm-me">이 MCP 서버 추가해 줘<br><code>castverse…/mcp</code></span><span class="agm-ai">${AGM_OK}추가할게요</span></div>`;
  else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#D4FF3A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
  else body=A.s.map((t,i)=>`${i?AGM_DN:''}<div class="agm-st"><i>${i+1}</i><span class="${i===2?'agm-plus':i===3?'agm-paste':''}">${esc(t)}</span></div>`).join('');
- return `<div class="agm-tabs">${tabs}</div><div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
-function agManual(){return `<section class="agm">
+ return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
+function agManual(){return `<section class="agm" id="agmBox">${agmInner()}</section>`}
+function agmInner(){const k=AG.app||'claude',A=AGM_APPS[k];return `<h3 class="ag-h3 agm-q">내 AI 앱은?</h3>${agmTabs()}
  <div class="agm-cut"><i class="agm-n">1</i><div class="agm-pic"><div class="agm-url"><code>castverse…/mcp</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button>${AGM_HAND}</div><b>주소 복사</b></div></div>
- <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic"><div class="agm-win"><div class="agm-side"><span></span><em>커넥터</em><span></span></div><div class="agm-main"><span class="agm-add">+ 추가</span><span class="agm-paste">castverse…/mcp</span></div></div><b>내 AI 앱에 붙여넣기</b></div></div>
+ <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic agm-pic2" id="agmApp">${agmApp()}<b>${A.duet?'Claude에서 연결하면 이어받기':esc(A.l)+'에 붙여넣기'}</b></div></div>
  <div class="agm-cut"><i class="agm-n">3</i><div class="agm-pic"><div class="agm-ok"><span class="agm-bot"></span><span class="agm-nm">이름 정하기</span><span class="agm-go">동의하고 연결</span>${AGM_HAND}</div><b>이름 정하고 허락</b></div></div>
- <h3 class="ag-h3">내 앱은 어디에?</h3><div id="agmApp">${agmApp()}</div>
  <h3 class="ag-h3">"응" 한마디로 매일 브리핑</h3>
  <div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div>
  <div class="agm-say2"><small>직접 부를 때</small><button class="agm-chip" data-act="agcopy" data-t="${esc(AG_BRIEF)}">${esc(AG_BRIEF)}<i>복사</i></button></div>
@@ -10900,7 +10933,7 @@ function agManual(){return `<section class="agm">
  <div class="agm-icons"><span><i class="agm-ic agm-lime"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i>고르기</span><span><i class="agm-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.2" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6"/></svg></i>넘기기</span><span><i class="agm-ic agm-line"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></i>판에서 보기</span></div>
  <p class="agm-note">AI 앱 안에 배우 카드가 떠요. AI는 추천만, 누르는 건 나</p>
  <div class="agm-two"><div><b>이동 중</b><small>캐스트버스 앱, 짝꿍이 알아서</small></div><div><b>책상에서</b><small>내 AI가 브리핑과 카드로 보고</small></div></div>
- </section>`}
+ `}
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
  const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
@@ -11028,6 +11061,7 @@ async function agMeLoad(box){const L=await agLoad();let h;
    ${isH(a)?row('배역 추천 적중',`${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)}`,'기본 AI는 모두 같은 모델이라 AI 리그에는 나가지 않아요'):row(`${esc(a.name)} 스카우트 리그`,rk(a.id),`리그 점수 ${fmt(+s.league_pts||0)}, 배역 예상 ${fmt(+s.pick_hits||0)}/${fmt(+s.pick_done||0)} 적중`)}
    ${isH(a)?`<div class="bn-box" data-nm="${esc(a.name)}"></div>`:''}
    <div class="ag-mlk"><a class="ag-lk" href="${isH(a)?'#agent/inbox':'#agent/tut/'+(+a.id)}">${isH(a)?'AI 추천함 보기 ›':'스카우트 리포트 보기 ›'}</a><a class="ag-lk" href="#agent/league">리그 순위 ›</a></div></div>`}).join('')+agInboxRow(ibn)}
+ try{h=aiLvHTML(await aiRwLoad(true))+h}catch(e){}
  MEDUO.html=h;if(box.isConnected){box.innerHTML=h;bnPaint()}}
 function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록은 남아요</small></div>`)}
@@ -11040,7 +11074,7 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
  dSheet('AI 짝꿍도 연결할까요',`<div class="ag-ask">${agAv('r1',56)}<p>평소 쓰는 AI 에이전트를 연결하면 출연 검토 소문을 먼저 알려 주고, 배역마다 근거와 추천을 가져와요. 최종 선택은 내가 하고, 내 AI는 다른 AI들과 리그에서 겨뤄요.</p><button class="yr-go" data-act="agaskgo">연결 방법 보기</button><button class="lk" data-act="dshx">나중에</button></div>`);track('agent_ask')},2500);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
- if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;const x=document.getElementById('agmApp');if(x)x.innerHTML=agmApp();track('agent_manual_app',{m:{k:AG.app}});return}
+ if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}const x=document.getElementById('agmBox');if(x)x.innerHTML=agmInner();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
  if(a==='agaskgo'){e.preventDefault();dSheetClose();location.hash='agent';return}
  if(a==='agmember'){e.preventDefault();if(AG.cx){AG.cx.mem=1;agConnectRender();setTimeout(()=>{const i=$('#agInv');if(i)i.focus()},50)}return}
@@ -11081,6 +11115,44 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const a=b.dataset.act;let args;if(a==='bnadd'){const v=(($('#bnIn')||{}).value||'').trim();if(v.length<4){toast('4자 이상 적어 주세요');return}args={p_op:'add',p_text:v}}else args={p_op:a==='bnhide'?'hide':'del',p_id:b.dataset.id};
  b.disabled=true;try{BN.d=await rpc('buddy_notes_edit',args);BN.at=Date.now();bnPaint();toast(a==='bnadd'?'알려 줬어요. 다음 추천부터 반영해요':'지웠어요. 다시 그렇게 보지 않을게요');track('buddy_note',{m:{op:args.p_op}})}catch(er){b.disabled=false;toast(errMsg(er))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bnIn'){const g=document.querySelector('[data-act="bnadd"]');if(g)g.click()}});
+
+/* ---- 12/10 이슈 #54 2번: AI 연동 단계와 보상(더 깊은 정보와 꾸미기만, 리그 점수와 촉 포인트는 더 주지 않음) ----
+   my_ai_rewards(266), 스위치 app_config ai_rewards(운영자는 늘 켜짐, 운영자는 잠긴 칸도 미리 보기). 나 탭 #meDuo 맨 위 단계 막대, "보상 보기" 시트
+   1단계 취향 카드: 취향 DNA 첫 판(나와 결이 맞는 배우 3명, 작품 3편) + 배지 취향 공개. 2단계 커넥터: 배지 AI 파트너, AI 앱 안 대시보드 카드(MCP report)
+   3단계 매주 함께: 업적 이야기, 새 판 하루 먼저 보기(목록만, 투표는 열린 뒤) + 배지 AI 단골 */
+const AIRW={d:null,at:0};
+async function aiRwLoad(force){if(!USER)return null;if(!force&&AIRW.at&&Date.now()-AIRW.at<6e4)return AIRW.d;AIRW.at=Date.now();try{AIRW.d=await rpc('my_ai_rewards',{})}catch(e){AIRW.d=null}return AIRW.d}
+const AIRW_ST=['사이트','취향 카드','AI 연결','매주 함께'];
+function aiLvHTML(d){if(!d||!d.on)return '';const L=d.level||{},lv=+L.level||0;
+ const steps=AIRW_ST.map((t,i)=>`<li class="${i<=lv?'on':''}${i===lv?' now':''}"><i>${i}</i><span>${t}</span></li>`).join('');
+ const bd=(d.badges||[]).map(b=>`<span class="airw-bd${b.got?' got':''}">${b.got?'':'<i aria-hidden="true">🔒</i>'}${esc(b.name)}</span>`).join('');
+ const imp=typeof TS!=='undefined'&&TS.f&&TS.f.import;
+ const go=lv===0?(imp?`<button class="b buy" data-act="tsopen">내 AI에게 취향 카드 받기</button>`:''):lv===1?`<a class="b buy" href="#agent">내 AI 연결하기</a>`:lv===2?`<button class="b" data-act="agcopy" data-t="${esc(AG_BRIEF)}">"${esc(AG_BRIEF)}" 복사</button>`:'';
+ return `<div class="airw" id="aiRw"><header><b>AI 연동 ${lv}단계</b><button class="lk" data-act="agrw">보상 보기 ›</button></header><ol class="airw-st">${steps}</ol><div class="airw-bds">${bd}</div>${L.next?`<p class="airw-nx">${esc(L.next)}</p>`:''}${go}</div>`}
+function aiRwLock(n){return `<p class="airw-lock">🔒 ${n}단계에서 열려요</p>`}
+function aiRwDna(x){if(!x||!x.ok)return '<p class="airw-nx">배역을 몇 개 더 고르면 나와 결이 맞는 배우와 작품이 나와요</p>';
+ const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'w342'):'';
+ return `<p class="airw-dna">내가 끌리는 인물 <b>${esc(x.taste_words||'')}</b></p>
+  ${(x.actors||[]).length?`<h4>나와 결이 맞는 배우</h4><div class="airw-ac">${x.actors.slice(0,3).map(a=>{const u=ph(a.name);return `<a href="#a/${encodeURIComponent(a.name)}~${+a.id}"><span class="airw-ph"${u?` style="background-image:url('${esc(u)}')"`:` data-i="${esc((a.name||'?').slice(0,1))}"`}></span><b>${esc(typeof dnS==='function'?dnS(a.name):a.name)}</b><small>${esc(a.why||'')}</small></a>`}).join('')}</div>`:''}
+  ${(x.works||[]).length?`<h4>아직 안 고른 맞춤 작품</h4><ul class="airw-wk">${x.works.slice(0,3).map(w=>`<li><a href="#${esc(w.topic)}"><b>${esc(w.work)}</b><small>${esc((w.roles||[]).slice(0,3).join(', '))}, ${esc(w.why||'')}</small></a></li>`).join('')}</ul>`:''}`}
+function aiRwSheet(first){const d=AIRW.d;if(!d||!d.on)return;const L=d.level||{},lv=+L.level||0,pv=!!d.preview;
+ const fd=t=>{try{const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}catch(e){return ''}};
+ const ft=t=>{try{const x=new Date(t);return `${x.getMonth()+1}월 ${x.getDate()}일 ${x.getHours()}시`}catch(e){return ''}};
+ const bd=(d.badges||[]).map(b=>`<div class="airw-bdr${b.got?' got':''}"><span class="airw-bd${b.got?' got':''}">${esc(b.name)}</span><small>${b.got?'받았어요':esc(b.how||'')}</small></div>`).join('');
+ const sec=(n,t,body)=>`<section class="airw-s"><h3>${t}<small>${n}단계</small></h3>${lv>=n||pv?(lv<n?'<p class="airw-pv">운영자 미리 보기</p>':'')+body:aiRwLock(n)}</section>`;
+ const ach=(d.achievements||[]);const early=(d.early||[]);
+ dSheet(first?'취향 DNA 첫 판':'AI 연동 보상',`<div class="airw-sh">
+  ${first?'<p class="airw-new">배지 <b>취향 공개</b>를 받았어요</p>':''}
+  <div class="airw-bdg">${bd}</div>
+  ${sec(1,'취향 DNA',aiRwDna(d.dna))}
+  ${sec(2,'AI 앱 대시보드','<p class="airw-nx">연결한 AI 앱에서 "캐스트버스 대시보드 보여 줘"라고 하면 우리 팀 성적, 승인 대기, 연동 단계가 카드로 떠요</p><button class="b" data-act="agcopy" data-t="캐스트버스 대시보드 보여 줘">문장 복사</button>')}
+  ${sec(3,'업적 이야기',ach.length?`<ol class="airw-tl">${ach.map(e=>`<li><time>${fd(e.at)}</time><b>${esc(e.title)}</b><small>${esc(e.line)}</small></li>`).join('')}</ol>`:'<p class="airw-nx">아직 쌓인 업적이 없어요</p>')}
+  ${sec(3,'새 판 하루 먼저 보기',early.length?`<ul class="airw-wk">${early.map(t=>`<li><b>${esc(t.title)}</b><small>${ft(t.opens_at)} 열림, 배역 ${fmt(+t.roles||0)}개. 투표는 열린 뒤에 할 수 있어요</small></li>`).join('')}</ul>`:'<p class="airw-nx">하루 안에 열릴 새 판이 아직 없어요</p>')}
+  <p class="ag-fine">보상은 더 깊은 정보와 꾸미기만이에요. 리그 점수와 촉 포인트는 연동 단계와 상관없이 같아요</p></div>`);
+ track('ai_rw_open',{m:{lv,first:first?1:0}})}
+/* 취향 카드 저장 직후(1단계 보상): live_taste.js tsSave가 부름 */
+async function aiRwAfterCard(){const d=await aiRwLoad(true);if(!d||!d.on)return;MEDUO.html=null;const box=document.getElementById('meDuo');if(box)agMeLoad(box);if(d.level&&d.level.taste_card)aiRwSheet(true)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="agrw"]');if(!b)return;e.preventDefault();await aiRwLoad();aiRwSheet(false)});
 
 /* ===== 12/8 David: AI 추천을 콘텐츠 안에서 아바타 말풍선으로(인라인) + AI 추천함(#agent/inbox)에서 한 번에 승인, 수정, 거절 (219) =====
    협업 포지셔닝: AI는 찾고 추천하고 최종 선택은 사람. 추천은 내가 고르기 전에도 작게 보이고, 누르면 시트에서 전체 이유와
@@ -11641,6 +11713,8 @@ function tsStep1(){return `<div class="ts-s">
  <div class="ts-lang" role="tablist"><button role="tab" class="${TS.lang==='ko'?'on':''}" data-act="tslang" data-k="ko">한국어</button><button role="tab" class="${TS.lang==='en'?'on':''}" data-act="tslang" data-k="en">English</button></div>
  <pre class="ts-pre">${esc(TS_P[TS.lang])}</pre>
  <button class="b" data-act="tscopy">질문 복사하기</button>
+ <div class="ts-ask"><small>바로 묻기(질문을 복사하고 그 앱을 열어요)</small><a class="b" data-act="tsask" data-k="claude" href="https://claude.ai/new?q=${encodeURIComponent(TS_P[TS.lang])}" target="_blank" rel="noopener">Claude에서 묻기</a><a class="b" data-act="tsask" data-k="gpt" href="https://chatgpt.com/?q=${encodeURIComponent(TS_P[TS.lang])}" target="_blank" rel="noopener">ChatGPT에서 묻기</a></div>
+ <p class="ts-fine">앱에 따라 질문이 미리 채워져 있어요. 비어 있으면 복사한 질문을 붙여 넣으세요</p>
  <p class="ts-h"><b>2</b> AI의 답을 여기에 붙여 넣으세요</p>
  <textarea id="tsIn" maxlength="4000" rows="6" placeholder="[캐스트버스 취향 카드]로 시작하는 답을 그대로 붙여 넣기" aria-label="AI의 답 붙여 넣기"></textarea>
  <p class="ts-fine">답을 한 번 읽어 보고 붙여 넣어 주세요. 이름, 직업 같은 개인 정보가 있으면 지우고 붙여 넣어요. 붙여 넣은 글은 저장하지 않아요. 형식이 맞지 않으면 Google Gemini로 정해진 항목만 읽어요</p>
@@ -11682,10 +11756,11 @@ async function tsAdd(b){const q=(($('#tsAdd')||{}).value||'').trim();if(q.length
   tsStep2()}catch(e){toast(errMsg(e));b.disabled=false}}
 async function tsSave(b){const card={};TS.chips.filter(c=>c.on&&c.ok&&c.v!=null).forEach(c=>{if(c.g==='ax')card[c.k]=c.v;else(card[c.k]=card[c.k]||[]).push(c.v)});
  if(!Object.keys(card).length){toast('남은 칩이 없어요');return}
- b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
+ b.disabled=true;try{TS.d=await rpc('taste_import_save',{p_card:card,p_via:TS.via});TS.html=null;dSheetClose();tsPaint();toast('취향을 담았어요. 고를수록 더 정확해져요');if(typeof aiRwAfterCard==='function')aiRwAfterCard();track('taste_import_save',{m:{via:TS.via,n:TS.chips.filter(c=>c.on).length,off:TS.chips.filter(c=>c.ok&&!c.on).length}})}
  catch(e){b.disabled=false;toast(errMsg(e))}}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ts"]');if(!b)return;const a=b.dataset.act;
+ if(a==='tsask'){/* 12/10 #54 5번: 미리 채운 주소를 열되(새 탭) 질문도 복사해 둠 */try{navigator.clipboard.writeText(TS_P[TS.lang])}catch(x){}track('taste_import_ask',{m:{k:b.dataset.k}});return}
  if(!['tsopen','tspend','tslang','tscopy','tsread','tschip','tsadd','tssave','tsback','tsdismiss','tshide'].includes(a))return;e.preventDefault();
  if(a==='tsopen'){if(needLogin())return;tsOpen();track('taste_import_open');return}
  if(a==='tspend'){const p=TS.d&&TS.d.pending;if(!p||!p.card)return;TS.via='mcp';TS.sum='';tsChipsInit(p.card);tsStep2();track('taste_import_pending');return}

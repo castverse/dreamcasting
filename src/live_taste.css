@@ -27,3 +27,5 @@
 .ts-chip.miss{border-style:dashed;cursor:default;text-decoration:none;opacity:.7}
 .ts-add{display:flex;gap:8px}
 #tsAdd{flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+/* 12/10 #54 5번: 바로 묻기 */
+.ts-ask{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ts-ask small{grid-column:1/3;color:var(--mute);font-size:12px}.ts-ask .b{text-align:center;text-decoration:none}

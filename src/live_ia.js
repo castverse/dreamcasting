@@ -91,9 +91,9 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));track&&track('news_open',{m:{id:x.id,k:x.kind}});nwWorks(x,d,tps)}
 /* 12/6: 기사 속 작품('제목', 《제목》)을 찾아 작품 버튼을 붙임. 열린 판이 있으면 판으로, 없으면 작품 상세(TMDB). 제목이 정확히 같은 것만(비슷한 다른 작품을 잇지 않음) */
 async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)return;
- /* 12/10 이슈 #35: 서버가 기사를 판정했으면(lc) 기사가 실제로 다루는 작품(lc.works)만 잇고, 게임 기사는 작품 버튼을 붙이지 않음 */
- const lc=x.lc||null;if(lc&&lc.medium==='game')return;
- const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).filter(t=>!lc||!lc.medium||!Array.isArray(lc.works)||lc.works.some(w=>String(w).replace(/[\s:\-'".,!?~《》]/g,'').toLowerCase()===t.replace(/[\s:\-'".,!?~]/g,'').toLowerCase())).slice(0,3);
+ /* 12/10 이슈 #35: 서버 연결 검증(link_check)을 거친 기사만, AI가 이 기사가 실제로 다룬다고 본 작품(lc.works)만 버튼을 붙임. 게임 기사나 검증 전 기사는 버튼 없이 */
+ const lc=x.lc,ntw=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~《》「」『』‘’“”]/g,'');if(!lc||lc.medium==='game')return;const okw=new Set((lc.works||[]).map(ntw));if(!okw.size)return;
+ const txt=(x.title||'')+' '+(x.summary||''),qs=[...new Set([...txt.matchAll(/[《「『‘']([^》」』’'"]{2,30})[》」』’']/g)].map(m=>m[1].trim()))].filter(t=>okw.has(ntw(t))&&!/^(AAA|MAMA|KBS|MBC|SBS)\b|\d{4}$|시상식|어워즈|상$/i.test(t)).slice(0,3);
  const nt=v=>String(v||'').toLowerCase().replace(/[\s:\-'".,!?~]/g,''),have=new Set((tps||[]).map(t=>nt(t.title)));
  const found=[];
  for(const q of qs){if(have.has(nt(q)))continue;

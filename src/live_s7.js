@@ -424,7 +424,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
    모자라면 .ck.tight(설명 줄 숨김, 머리와 탭 줄을 낮춤). 카드 최소 280px, 최대 520px. 상세, 내 촉, 촉 순위 화면은 그대로 스크롤 */
 function ckFit(){const ck=document.querySelector('#duel .ck'),dk=ck&&ck.querySelector('.ck-deck'),hero=dk&&dk.querySelector('.ck-hero'),nav=dk&&dk.querySelector('.ck-nav');
  if(!hero||!nav||VSMODE!=='pm'){if(ck)ck.classList.remove('tight');return}
- const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,vh=(window.visualViewport&&visualViewport.height)||innerHeight,lim=(tr&&tr.top>vh*.5?tr.top:vh)-10;
+ const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,vh=(window.visualViewport&&visualViewport.height)||innerHeight,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,top0=Math.min(tr?tr.top:vh,it),lim=(top0>vh*.5?top0:vh)-8;/* 솟은 탭 원에 이전 버튼이 가리지 않게 */
  const put=()=>{hero.style.minHeight='0';hero.style.height='auto';const top=hero.getBoundingClientRect().top+scrollY,gap=nav.getBoundingClientRect().top-hero.getBoundingClientRect().bottom;
   const h=Math.round(lim-top-gap-nav.offsetHeight);hero.style.height=Math.max(280,Math.min(520,h))+'px';return h};
  ck.classList.remove('tight');if(put()<380){ck.classList.add('tight');put()}

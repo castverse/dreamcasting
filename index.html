@@ -4473,7 +4473,8 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .ac-nw:first-of-type{border-top:0}.ac-nw em{flex:none;font-style:normal;font-size:11px;font-weight:800;color:var(--up);padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.06)}
 .ac-nw b{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ac-nw i{flex:none;color:var(--mute);font-style:normal}
 /* 12/6: VS에서 한쪽을 고르면 그쪽 칸이 넓어지므로 사진이 넓어진 구간까지 덮게(live_photo.js --cov0, --cov1) */
-.vsf .fight .l .ph:not(.bgc){--cov0:0;--cov1:.84}.vsf .fight .r .ph:not(.bgc){--cov0:.16;--cov1:1}
+/* 12/11 David: 고른 쪽 칸이 넓어지면 칸 가장자리 16%가 드러나 검게 보였음. 칸 전체를 덮음 */
+.vsf .fight .ph:not(.bgc){--cov0:0;--cov1:1}
 .vid-ch{font-style:normal;color:var(--mute);font-size:11px;margin-left:4px}
 /* 12/6 David: 기념일 알림 스위치 아이콘을 상태에 맞게. 꺼짐은 어두운 바탕에 달(잠듦), 켜짐은 라임 바탕에 해(깨어 있음) */
 .mc-sw i{background:#0d1220}
@@ -10048,6 +10049,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(nc)s=Math.min(H*2.6,Math.max(H,share*H/f[5],hasC?(c1-c0)*W/ar:0));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
+ if(hasC)s=Math.max(s,(c1-c0)*W/ar);/* 12/11: 해상도 상한으로 줄여도 덮어야 할 폭은 지킴(VS 칸 옆 검은 띠) */
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;
  let oy=ay*H-f[7]*dh;oy=dh<H?Math.min(H-dh,Math.max(H*.08,oy)):Math.min(0,Math.max(H-dh,oy));el.style.setProperty('--pfgap',Math.max(0,oy).toFixed(0)+'px');if(dh>=H){if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh)}

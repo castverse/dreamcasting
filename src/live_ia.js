@@ -84,7 +84,7 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
  ${x.summary?`<p class="nw-sum">${esc(x.summary)}</p>`:''}
  ${x.kind==='incident'?'<p class="nw-note">보도 내용 기준이에요. 확인되지 않은 내용은 단정하지 않아요</p>':''}
  ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${nwTpBtns(tps)}</div>`:''}
- ${nms.length?`<div class="nw-acts"><small>배우 페이지</small><div class="nw-ppl">${nms.map(n=>`<a class="nw-b" href="#a/${encodeURIComponent(n)}" data-act="nwclose">${esc(typeof dispName==='function'?dispName(n):n)}</a>`).join('')}</div></div>`:''}
+ ${nms.length?`<div class="nw-acts"><small>배우 페이지</small><div class="nw-ppl">${nms.map(n=>`<a class="nw-b" href="#a/${encodeURIComponent(n)}" data-act="nwclose">${esc(typeof dnS==='function'?dnS(n):n)}</a>`).join('')}</div></div>`:''}
  <div class="nw-acts nw-wk" hidden></div>
  <a class="nw-orig" href="${esc(go)}" target="_blank" rel="noopener">원문 보기 (${esc(x.source||'외부 사이트')})</a>
  ${tps.length?`<button class="nw-rep" data-act="nwrep" data-id="${x.id}">작품 연결이 틀렸어요</button>`:''}</div>`;

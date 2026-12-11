@@ -194,6 +194,11 @@ ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join
 
 Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[] };
+  // 12/10 밤 리뷰(PR #52): 다시 검증, 지정 기사, 지난 기사 다시 읽기는 운영 호출만(service role). 공개 키로는 비용이 드는 일괄 작업과 숨김을 부를 수 없게
+  if (b.relink || b.ids?.length || b.casting || b.awards) {
+    const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    if (auth !== SR) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   // 12/10 이슈 #35: 이미 모은 기사의 판 연결 다시 검증. { relink: 30 } 최근 30일 보이는 기사, { ids: [..] } 지정 기사(숨긴 것 포함, 회귀 확인), dry면 저장 없이 결과만
   // 지금 소식에 싣지 않을 기사(수집 단계 제외 사유가 있거나 AI keep false)는 숨김(hidden, 지우지 않음). 숨긴 기사를 다시 보이게 하지는 않음
   if (b.relink || b.ids?.length) {

@@ -199,7 +199,7 @@ pool: ${JSON.stringify(pool).slice(0, 7000)}`;
   const dropped: string[] = [];
   // 대체 이유는 사실만: 출연작 이름(공연, 예능이 섞일 수 있어 "주요 배역"이라고 하지 않음)과, 같은 장르 주연급 경험은 작품명과 떼어 말함
   const fallbackWhy = (p: any) => {
-    const ws = (Array.isArray(p?.works) ? p.works : []).map((w: any) => String(w || "").replace(/\s*\(\d{4}\)\s*$/, "").replace(/[・·—]/g, " ").trim()).filter((w: string) => w && w.length <= 18).slice(0, 2);
+    const ws = (Array.isArray(p?.works) ? p.works : []).map((w: any) => String(w || "").replace(/\s*\(\d{4}\)\s*$/, "").replace(/[\u30fb\u00b7\u2014]/g, " ").trim()).filter((w: string) => w && w.length <= 18).slice(0, 2);
     if (!ws.length) return "";
     const t = ws.map((w: string) => `《${w}》`).join(", ");
     const out = clean(+p.genre_hits > 0 ? `${t}에 출연했고, 같은 장르 작품에서 주연급으로 나온 적이 있어요.` : `${t}에 출연한 배우예요.`, nick);

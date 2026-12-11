@@ -1,3 +1,4 @@
+import { callAi } from "./ai.ts";
 // 12/8 David: 우리 쪽 AI 짝꿍(house agent, 223). 기본 Gemini, 성능을 보고 바꾸거나 유저가 고름(buddy_models, agents.model)
 // buddy_queue에 들어온 유저만 처리(buddy_now가 앱을 열 때 넣고, cron dc-buddy-daily가 매일 넣고, dc-buddy-drain이 남은 큐를 10분마다 깨움). verify_jwt 끔
 // 한 유저에 하루 3개 추천(덱 미리 고르기 buddy_prefetch면 하루 80개까지, 231, 238). 배역 근거(role_brief_ai)는 배역과 모델 단위로 한 번 만들어 7일 동안 모든 유저가 같이 씀
@@ -9,8 +10,6 @@ const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const m = __svc(url); if (m) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(m.s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(m.s, true, 0, 0)); else __rec(m.s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim(), CMODEL = "claude-haiku-5-5";
 const ORIGINS = ["https://castverse.app", "https://www.castverse.app"];
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const j = (o: unknown, s = 200, origin = "") => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...(ORIGINS.includes(origin) ? { "Access-Control-Allow-Origin": origin } : {}) } });
@@ -21,29 +20,10 @@ async function rpc(f: string, args: Record<string, unknown>) {
   return d;
 }
 
-// 모델 추상화: 고른 모델로 부르고, 실패하면 다른 모델로(실제로 답한 모델을 돌려줌)
-async function callOne(model: string, prompt: string): Promise<string> {
-  if (model === "claude") {
-    if (!ANT) throw new Error("no ANTHROPIC_API_KEY");
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(60000), headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: CMODEL, max_tokens: 2000, temperature: 0.3, messages: [{ role: "user", content: prompt + "\n\nJSON만 출력하세요." }] }) });
-    const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
-    return (o.content || []).map((c: { text?: string }) => c.text || "").join("");
-  }
-  if (!GEM) throw new Error("no GEMINI_API_KEY");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", signal: AbortSignal.timeout(60000), headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.3 } }) });
-  const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-  return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-}
+// 모델 추상화: 고른 모델로 부르고, 넘길 수 있는 오류(402, 429, 5xx, 시간 초과)면 다른 모델로(실제로 답한 모델을 돌려줌). 12/11 #44 #45: 공통 ai.ts(Gemini 생각 low, Claude 생각 끔과 temperature 없음, 동시 3개)
 async function callModel(model: string, prompt: string): Promise<{ text: string; model: string; ms: number }> {
-  const order = model === "claude" ? ["claude", "gemini"] : ["gemini", "claude"];
-  let last: unknown = null;
-  for (const m of order) {
-    const t0 = Date.now();
-    try { return { text: await callOne(m, prompt), model: m, ms: Date.now() - t0 }; } catch (e) { last = e; }
-  }
-  throw last instanceof Error ? last : new Error("ai failed");
+  const r = await callAi(prompt, { feature: "buddy", primary: model === "claude" ? "claude" : "gemini", json: true, temperature: 0.3, timeoutMs: 60000, maxTokens: 4000 });
+  return { text: r.text, model: r.svc, ms: r.ms };
 }
 const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
 // 12/8 말투와 근거 품질: 유저를 "유저님"으로 부르지 않고 닉네임+님(없으면 생략), 내부 출처나 수치(TMDB, %, 1위) 금지

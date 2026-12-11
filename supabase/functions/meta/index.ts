@@ -1,3 +1,4 @@
+import { callGemini, GEM_KEY } from "./ai.ts";
 // 메타 정보 Edge Function (TMDB + Wikidata)
 // 요청 (POST, 하나만):
 //   { person: 12 }                 people.id 배우 페이지용 프로필. 필모(TMDB)와 수상(Wikidata P166)을 people.profile에 7일 캐시
@@ -140,7 +141,6 @@ async function person(id: number, token: string) {
 // 12/6 David 요청: 한국 작품의 배역 이름은 한국어로. TMDB는 배역 이름을 로마자로 적은 경우가 많아(예: Kim Sook-hee)
 // 원어가 한국어(ol=ko)인 작품의 로마자 배역명을 AI로 한글 이름으로 바꾸고, 영어는 che에 남김. 결과는 tmdb_cache(chko:)에 영구 저장해 한 번만 부름
 type KW = { id: number; type: string; title: string; ch: string; che?: string; chk?: string; ol?: string };
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL_LITE") || Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
 async function koChars(ws: KW[], read = false) {
   const need = ws.filter((w) => (read ? w.ol !== "ko" : w.ol === "ko") && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
   if (!need.length) return;
@@ -163,16 +163,15 @@ async function koChars(ws: KW[], read = false) {
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
 ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(40000),
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-      const o = await r.json(); const t = o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "[]";
+      // 12/11 #45: 공통 ai.ts(생각 low, 기능별 모델 GEMINI_MODEL_META, 없으면 GEMINI_MODEL_LITE, GEMINI_MODEL). 예비 경로 없음(실패하면 다음에 다시)
+      const t = (await callGemini(prompt, { feature: "meta", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000 })) || "[]";
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
       for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣\s()]{0,20}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   };
-  if (miss.length && GEM) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
+  if (miss.length && GEM_KEY) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
   for (const w of need) { const v = hit[key(w)]; if (v) { if (read) w.chk = v; else { w.che = w.ch; w.ch = v; } } }
 }
 

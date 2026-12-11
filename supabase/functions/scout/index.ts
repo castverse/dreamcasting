@@ -1,3 +1,4 @@
+import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // 12/8 David: "기존 DB가 아니라 뉴스나 커뮤니티 동향을 지속적으로 모니터링". 판이 없는 작품도 실사화 신호를 먼저 잡음
 // 1) 넓은 검색어로 뉴스를 모음(출연 검토, 물망, 낙점, 드라마화 확정, 판권, 실사화). 빙 뉴스 RSS, 실패하면 구글 뉴스 RSS. NAVER_CLIENT_ID/SECRET 비밀값이 있으면 네이버 뉴스 검색도
 // 2) 커뮤니티: 네이버 검색 키가 있으면 카페와 블로그에서 "드라마화 됐으면", "가상캐스팅" 같은 글을 모아 원작 인기 신호로, 감시 중인 작품의 언급 수도 셈
@@ -10,8 +11,6 @@ const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com|naverapihub\.apigw\.ntruss\.com/.test(url) ? "naver" : null; if (s === "naver") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
 const NID = (Deno.env.get("NAVER_CLIENT_ID") || "").trim(), NSEC = (Deno.env.get("NAVER_CLIENT_SECRET") || "").trim();
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -52,20 +51,10 @@ async function naver(kind: "news" | "cafearticle" | "blog", q: string, n = 20): 
     return { total: d.total || 0, items: (d.items || []).map((x: any) => ({ title: strip(x.title || ""), url: x.originallink || x.link, source: x.cafename || x.bloggername || "", pub: x.pubDate || (x.postdate ? `${x.postdate.slice(0, 4)}-${x.postdate.slice(4, 6)}-${x.postdate.slice(6, 8)}` : null), desc: strip(x.description || "").slice(0, 300), kind: kind === "news" ? "news" : "comm" })) };
   } catch (_) { return { items: [], total: 0 }; }
 }
+// 12/11 #44 #45: 공통 ai.ts(Gemini 생각 low, Claude 생각 끔과 temperature 없음, 동시 3개). Gemini가 402, 429, 5xx, 시간 초과면 Claude로
 async function ai(prompt: string): Promise<string> {
-  if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(100000),
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-  }
-  if (ANT) {
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 6000, messages: [{ role: "user", content: prompt }] }) });
-    const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
-    return (o.content || []).map((c: { text?: string }) => c.text || "").join("");
-  }
-  return "";
+  if (!GEM_KEY && !ANT_KEY) return "";
+  return (await callAi(prompt, { feature: "scout", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, timeoutMs: 100000, maxTokens: 6000 })).text;
 }
 type Row = { i: number; work: string; src_medium?: string; src_title?: string; stage: string; name?: string; ch?: string; platform?: string; sum?: string };
 async function extract(xs: It[]): Promise<Row[]> {

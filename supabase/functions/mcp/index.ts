@@ -5,7 +5,7 @@
 // 12/9 David: 짝꿍이 기본, 외부 AI는 보조 채널. briefing(예약 실행용 한 번 호출)과 approval_cards(MCP Apps 승인 카드, 사람이 버튼으로 승인)
 // 12/10 이슈 #32 3단계: submit_taste_card(권한 write:taste). 주인의 캐스팅 취향을 정해진 항목만 보내고, 주인이 나 탭 "이렇게 이해했어요"에서 확인해야 반영(DB 256 mcp_taste_card). 스위치 app_config taste_import
 // 12/10 이슈 #54: 데이터 질문 도구 actor_insight, chemistry, hype_trend, taste_match와 취향 DNA 리포트 taste_dna(글 버전, DB 263). 숫자는 서버가 계산하고 AI는 해설만, 배우 사진 없음, 출처 표시
-// 12/10 이슈 #54 2, 3번: report 도구(대시보드, 취향 DNA, 발견, 업적)와 MCP Apps 리포트 카드 ui://castverse/report.html(DB 266 mcp_report). 연결 직후 대시보드 한 장이 2단계 보상
+// 12/10 이슈 #54 2, 3번: report 도구(대시보드, 취향 DNA, 발견, 업적)와 MCP Apps 리포트 카드 ui://castverse/report.html(DB 267 mcp_report). 연결 직후 대시보드 한 장이 2단계 보상
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
 import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 import { REPORT_URI, REPORT_HTML } from "./report_ui.ts";

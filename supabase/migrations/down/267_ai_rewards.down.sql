@@ -1,4 +1,4 @@
--- 266 되돌리기: 보상과 리포트 함수를 지움. app_config ai_rewards 줄은 지우지 않고 끔
+-- 267 되돌리기: 보상과 리포트 함수를 지움. app_config ai_rewards 줄은 지우지 않고 끔
 -- 순서: 먼저 Edge Function mcp를 이 PR 이전 저장소 기준(report 도구 없음)으로 재배포한 뒤 이 파일을 실행. 그러지 않으면 연결한 AI가 report를 부를 때 함수 없음 오류
 drop function if exists public.mcp_report(bigint, text);
 drop function if exists public.my_ai_rewards();

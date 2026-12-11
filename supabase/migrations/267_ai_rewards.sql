@@ -1,7 +1,7 @@
 -- 12/10 David 승인 이슈 #54 2, 3번(남은 부분): AI 연동 단계별 보상과 MCP 심화 리포트
 -- 원칙: 보상은 더 깊은 정보와 꾸미기만(리그 점수, 촉 포인트를 더 주지 않음). 숫자는 서버가 계산하고 AI는 해설만. AI 화면에는 배우 사진 없음
 -- 스위치: app_config ai_rewards(꺼진 채 추가, 운영자는 _taste_on 규칙대로 늘 켜짐). 표와 열 변경 없음
--- 번호: 264는 PR #61(taste_switch_prep), 265는 #59(share_pair_month)
+-- 번호: 264 taste_switch_prep(#61), 265 share_pair_month(#59), 266 taste_events(#63)
 -- 적용 전: select backup_table('app_config');
 
 insert into public.app_config (k, v) values ('ai_rewards', '{"on": false}'::jsonb) on conflict (k) do nothing;

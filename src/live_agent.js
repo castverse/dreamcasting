@@ -244,7 +244,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='bnIn'){const g=document.querySelector('[data-act="bnadd"]');if(g)g.click()}});
 
 /* ---- 12/10 이슈 #54 2번: AI 연동 단계와 보상(더 깊은 정보와 꾸미기만, 리그 점수와 촉 포인트는 더 주지 않음) ----
-   my_ai_rewards(266), 스위치 app_config ai_rewards(운영자는 늘 켜짐, 운영자는 잠긴 칸도 미리 보기). 나 탭 #meDuo 맨 위 단계 막대, "보상 보기" 시트
+   my_ai_rewards(267), 스위치 app_config ai_rewards(운영자는 늘 켜짐, 운영자는 잠긴 칸도 미리 보기). 나 탭 #meDuo 맨 위 단계 막대, "보상 보기" 시트
    1단계 취향 카드: 취향 DNA 첫 판(나와 결이 맞는 배우 3명, 작품 3편) + 배지 취향 공개. 2단계 커넥터: 배지 AI 파트너, AI 앱 안 대시보드 카드(MCP report)
    3단계 매주 함께: 업적 이야기, 새 판 하루 먼저 보기(목록만, 투표는 열린 뒤) + 배지 AI 단골 */
 const AIRW={d:null,at:0};

@@ -1,5 +1,5 @@
 // 12/10 이슈 #54 3번: MCP Apps 심화 리포트 카드(ui://castverse/report.html). 대시보드(2단계 연결 보상), 취향 DNA, 발견 리포트, 업적 이야기
-// 배우 사진 없음(글자와 막대만). 숫자는 서버(mcp_report, DB 266)가 계산한 값을 그대로 보여 줌. 링크는 ui/open-link로 캐스트버스를 엶
+// 배우 사진 없음(글자와 막대만). 숫자는 서버(mcp_report, DB 267)가 계산한 값을 그대로 보여 줌. 링크는 ui/open-link로 캐스트버스를 엶
 export const REPORT_URI = "ui://castverse/report.html";
 export const REPORT_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>

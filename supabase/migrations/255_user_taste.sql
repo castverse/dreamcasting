@@ -1,12 +1,22 @@
--- 252 (12/10, 이슈 #32 1단계, 설계 프로젝트 문서 dreamcasting/taste-profiling-2026-12-09.md): 유저 취향 프로필 user_taste
+-- 255 (12/10, 이슈 #32 1단계, 설계 프로젝트 문서 dreamcasting/taste-profiling-2026-12-09.md): 유저 취향 프로필 user_taste
 -- 유저를 배역 유형 16개의 4축(다정/냉정 W/C, 밝음/그늘 L/D, 머리/몸 M/P, 지킨다/쥔다 G/A, 155 film_type, 156 roles.rtype과 같은 축)에 놓음.
 --   각 축 -1~1(W, L, M, G 쪽이 +1), 근거 수(n)와 함께. 한 유형으로 바꾸지 않고 축 점수로 두며, code는 카드 표시용 대표 유형
 -- 나머지 취향 항목: 원작파/연기파(orig), 스타/신인(star), 장르, 권역, 피하는 것, 최애 배우와 작품
--- 출처별 근거(user_taste_src): quiz(2단계 30초 질문, 아직 없음), ai_import(3단계 AI 취향 가져오기, 253). 실제 표(votes)는 표에서 바로 계산
+-- 출처별 근거(user_taste_src): quiz(2단계 30초 질문, 아직 없음), ai_import(3단계 AI 취향 가져오기, 256). 실제 표(votes)는 표에서 바로 계산
 -- 처음 입력(quiz, ai_import)은 표 5개 무게로 시작하고 표가 늘수록 비중이 줄어듦: 축 = (5 x 처음 입력 + 표 신호 합) / (5 + 표 수)
 -- 취향만 다룸: 성격, 건강 같은 민감한 추정은 하지 않고, 배우의 나이나 외모 속성은 쓰지 않음
 -- 안전장치: app_config user_taste 스위치(꺼짐)가 켜져야 표 입력 때 다시 계산(운영자 본인 표는 테스트용으로 스위치와 상관없이 계산).
---   기존 추천과 점수 함수는 건드리지 않음(4단계에서 연결). 표 저장은 이 트리거가 실패해도 막히지 않음
+--   기존 추천과 점수 함수는 건드리지 않음(4단계에서 연결)
+-- 표 저장 경로는 가볍게: 표 트리거는 user_taste.dirty_at만 찍고, 다시 계산은 읽을 때(my_user_taste)와 taste_recompute_dirty(cron은 켠 뒤에 따로)
+-- 서버에 이미 my_taste()와 my_taste(int)(176, 206)가 있어 새 읽기 함수 이름은 my_user_taste. 같은 이름이 있으면 멈춤
+-- 무인 적용을 위해 이 파일에는 drop 문장이 없음(정책은 있을 때 건너뜀, 트리거는 create or replace)
+
+do $$
+begin
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'my_user_taste') then
+    raise exception '255: public.my_user_taste가 이미 있음. 이름 충돌을 먼저 확인할 것';
+  end if;
+end $$;
 
 insert into app_config(k, v) values ('user_taste', '{"on": false}'::jsonb) on conflict (k) do nothing;
 
@@ -26,12 +36,19 @@ create table if not exists public.user_taste (
   votes_n int not null default 0,
   prior_w real,                                         -- 처음 입력 비중 5/(5+표 수), 처음 입력이 없으면 null
   evidence jsonb not null default '{}',                 -- {votes:{n}, quiz:{at}, ai_import:{at, via}}
+  dirty_at timestamptz,                                 -- 표가 바뀌어 다시 계산할 때(null이면 최신)
   updated_at timestamptz not null default now()
 );
+create index if not exists user_taste_dirty on public.user_taste (dirty_at) where dirty_at is not null;
 alter table public.user_taste enable row level security;
-drop policy if exists "user_taste own" on public.user_taste;
-create policy "user_taste own" on public.user_taste for select using (user_id = auth.uid());
-revoke insert, update, delete on public.user_taste from anon, authenticated;
+revoke all on public.user_taste from anon, authenticated;
+grant select on public.user_taste to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'user_taste' and policyname = 'user_taste own') then
+    create policy "user_taste own" on public.user_taste for select using (user_id = auth.uid());
+  end if;
+end $$;
 
 -- 출처별 처음 입력(정해진 항목만, 원문은 저장하지 않음). 숨김(status hidden)은 지우지 않고 계산에서만 뺌
 -- pending: 외부 AI(MCP submit_taste_card)가 보낸 카드. 유저가 "이렇게 이해했어요" 화면에서 확인해야 data로 옮김
@@ -47,12 +64,28 @@ create table if not exists public.user_taste_src (
   pending_agent bigint,
   pending_at timestamptz,
   pending_state text check (pending_state in ('wait', 'done', 'dismissed')),
+  prev jsonb,                                           -- 다시 가져오기 전에 확인했던 카드(덮어쓰지 않고 한 판 남김)
+  prev_at timestamptz,
   primary key (user_id, src)
 );
 alter table public.user_taste_src enable row level security;
-drop policy if exists "user_taste_src own" on public.user_taste_src;
-create policy "user_taste_src own" on public.user_taste_src for select using (user_id = auth.uid());
-revoke insert, update, delete on public.user_taste_src from anon, authenticated;
+revoke all on public.user_taste_src from anon, authenticated;
+grant select on public.user_taste_src to authenticated;
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'user_taste_src' and policyname = 'user_taste_src own') then
+    create policy "user_taste_src own" on public.user_taste_src for select using (user_id = auth.uid());
+  end if;
+end $$;
+
+-- 배우 인기 기준(스타 상위 20%, 신인 하위 절반)을 하루 한 번만 계산해 둠
+create table if not exists public.taste_stat (
+  k text primary key,
+  v jsonb not null,
+  at timestamptz not null default now()
+);
+alter table public.taste_stat enable row level security;
+revoke all on public.taste_stat from anon, authenticated;
 
 -- 2. 스위치: 켜져 있거나 운영자면 true
 create or replace function public._taste_on(p_k text, p_uid uuid default null)
@@ -112,6 +145,25 @@ immutable
 as $function$
   select case r when 'kr' then 'kr' when 'intl' then 'intl' when 'jp' then 'jp' when 'cn' then 'cn' when 'hk' then 'cn' when 'tw' then 'cn' else null end
 $function$;
+
+-- 배우 인기 기준(하루 캐시)
+create or replace function public._taste_pop_cut()
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare r jsonb;
+begin
+  select v into r from taste_stat where k = 'pop_cut' and at > now() - interval '1 day';
+  if r is not null then return r; end if;
+  select jsonb_build_object('p50', percentile_cont(0.5) within group (order by pop), 'p80', percentile_cont(0.8) within group (order by pop))
+    into r from people where pop is not null and coalesce(acted, true);
+  insert into taste_stat(k, v, at) values ('pop_cut', r, now()) on conflict (k) do update set v = excluded.v, at = now();
+  return r;
+end;
+$function$;
+revoke execute on function public._taste_pop_cut() from public, anon, authenticated;
 
 -- 4. 표 신호(한 표에 한 줄): 축 4개, 원작파, 스타, 장르, 권역
 create or replace function public._taste_vote_sig(p_uid uuid, p50 real, p80 real)
@@ -186,6 +238,8 @@ declare
   out_g jsonb; out_r jsonb;
   v_code text;
   has_prior boolean := false;
+  pc jsonb;
+  t0 timestamptz := clock_timestamp();
 begin
   if p_uid is null then return null; end if;
 
@@ -205,8 +259,7 @@ begin
     pr := jsonb_set(pr, '{works}', coalesce(pr->'works', '[]'::jsonb) || coalesce(s.data->'works', '[]'::jsonb));
   end loop;
 
-  select percentile_cont(0.5) within group (order by pop), percentile_cont(0.8) within group (order by pop)
-    into p50, p80 from people where pop is not null and coalesce(acted, true);
+  pc := public._taste_pop_cut(); p50 := (pc->>'p50')::real; p80 := (pc->>'p80')::real;
 
   -- 5-2. 표 신호(한 표에 한 줄). 축은 고른 배우의 필모 유형(3편 이상일 때 축마다 평균)과 그 배역의 유형을 같은 무게로
   select coalesce(jsonb_agg(to_jsonb(z)), '[]'::jsonb) into tv from public._taste_vote_sig(p_uid, p50, p80) z;
@@ -270,6 +323,7 @@ begin
     code = excluded.code, orig = excluded.orig, orig_n = excluded.orig_n, star = excluded.star, star_n = excluded.star_n,
     genres = excluded.genres, regions = excluded.regions, avoid = excluded.avoid, fav_people = excluded.fav_people,
     fav_works = excluded.fav_works, votes_n = excluded.votes_n, prior_w = excluded.prior_w, evidence = excluded.evidence,
+    dirty_at = case when u.dirty_at > t0 then u.dirty_at else null end,
     updated_at = now();
 
   return (select to_jsonb(u) - 'user_id' from user_taste u where u.user_id = p_uid);
@@ -277,8 +331,26 @@ end;
 $function$;
 revoke execute on function public.taste_recompute(uuid) from public, anon, authenticated;
 
--- 스위치를 켠 날 한 번: 표가 있는 유저 모두 다시 계산(서비스 롤만, 테스트 계정 포함. 데이터 상품 집계는 따로 테스트 계정을 뺌)
-create or replace function public.taste_recompute_all(lim int default 5000)
+-- 다시 계산할 유저 표시(서비스 롤). 스위치를 켠 날 한 번 불러 표가 있는 유저를 모두 표시한 뒤 taste_recompute_dirty를 여러 번
+create or replace function public.taste_mark_all()
+returns int
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare n int;
+begin
+  insert into user_taste(user_id, dirty_at)
+    select distinct v.user_id, now() from votes v join auth.users au on au.id = v.user_id
+  on conflict (user_id) do update set dirty_at = now();
+  get diagnostics n = row_count;
+  return n;
+end;
+$function$;
+revoke execute on function public.taste_mark_all() from public, anon, authenticated;
+
+-- 표시된 유저를 오래된 순으로 lim명만 다시 계산(서비스 롤, 켠 뒤 cron에서). 한 유저 실패는 건너뜀
+create or replace function public.taste_recompute_dirty(lim int default 200)
 returns int
 language plpgsql
 security definer
@@ -286,27 +358,33 @@ set search_path to 'public'
 as $function$
 declare u uuid; n int := 0;
 begin
-  for u in select distinct v.user_id from votes v where v.user_id is not null limit greatest(1, lim) loop
-    perform taste_recompute(u); n := n + 1;
+  for u in select t.user_id from user_taste t where t.dirty_at is not null order by t.dirty_at limit greatest(1, least(lim, 1000)) loop
+    begin
+      perform public.taste_recompute(u); n := n + 1;
+    exception when others then
+      raise warning 'taste_recompute 실패 %: %', u, sqlerrm;
+    end;
   end loop;
   return n;
 end;
 $function$;
-revoke execute on function public.taste_recompute_all(int) from public, anon, authenticated;
+revoke execute on function public.taste_recompute_dirty(int) from public, anon, authenticated;
 
--- 6. 표가 들어오거나 바뀔 때 갱신(스위치가 켜져 있을 때만). 계산이 실패해도 표 저장은 그대로
+-- 6. 표가 들어오거나, 바뀌거나, 지워질 때 다시 계산 표시만(스위치가 켜져 있을 때). 표 저장 경로에서는 계산하지 않음
 create or replace function public.votes_taste_t()
 returns trigger
 language plpgsql
 security definer
 set search_path to 'public'
 as $function$
+declare u uuid := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
 begin
-  if new.user_id is not null and public._taste_on('user_taste', new.user_id) then
+  if u is not null and public._taste_on('user_taste', u) then
     begin
-      perform public.taste_recompute(new.user_id);
+      insert into user_taste(user_id, dirty_at) values (u, now())
+      on conflict (user_id) do update set dirty_at = now();
     exception when others then
-      raise warning 'taste_recompute 실패 %: %', new.user_id, sqlerrm;
+      raise warning 'votes_taste 표시 실패 %: %', u, sqlerrm;
     end;
   end if;
   return null;
@@ -314,12 +392,12 @@ end;
 $function$;
 revoke execute on function public.votes_taste_t() from public, anon, authenticated;
 
-drop trigger if exists votes_taste on public.votes;
-create trigger votes_taste after insert or update of candidate_id on public.votes
+create or replace trigger votes_taste after insert or delete or update of candidate_id on public.votes
   for each row execute function public.votes_taste_t();
 
--- 7. 내 취향 읽기(본인만). 처음이거나 하루가 지났으면 다시 계산. 스위치가 꺼져 있으면 아무것도 돌려주지 않음
-create or replace function public.my_taste()
+-- 7. 내 취향 읽기(본인만). 처음이거나, 표가 바뀌었거나, 하루가 지났으면 다시 계산. 스위치가 꺼져 있으면 null
+--    서버의 기존 my_taste()와 my_taste(int)(176, 206)와 겹치지 않게 이름이 my_user_taste
+create or replace function public.my_user_taste()
 returns jsonb
 language plpgsql
 security definer
@@ -329,12 +407,13 @@ declare u uuid := me(); t user_taste;
 begin
   if not (public._taste_on('user_taste', u) or public._taste_on('taste_import', u)) then return null; end if;
   select * into t from user_taste where user_id = u;
-  if t.user_id is null or t.updated_at < now() - interval '1 day' then perform taste_recompute(u); end if;
-  return (select to_jsonb(x) - 'user_id' from user_taste x where x.user_id = u)
+  if t.user_id is null or t.dirty_at is not null or t.updated_at < now() - interval '1 day' then perform taste_recompute(u); end if;
+  return (select to_jsonb(x) - 'user_id' - 'dirty_at' from user_taste x where x.user_id = u)
     || jsonb_build_object('src', coalesce((select jsonb_object_agg(s.src, jsonb_build_object('data', s.data, 'status', s.status, 'via', s.via, 'at', s.at))
          from user_taste_src s where s.user_id = u and s.data is not null), '{}'::jsonb),
        'pending', (select jsonb_build_object('card', s.pending, 'at', s.pending_at, 'agent', (select a.name from agents a where a.id = s.pending_agent))
          from user_taste_src s where s.user_id = u and s.src = 'ai_import' and s.pending_state = 'wait' and s.pending is not null));
 end;
 $function$;
-grant execute on function public.my_taste() to authenticated;
+revoke execute on function public.my_user_taste() from public, anon;
+grant execute on function public.my_user_taste() to authenticated;

@@ -11472,7 +11472,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 
 /* 12/10 이슈 #32 3단계: AI 취향 가져오기(설계 dreamcasting/taste-profiling-2026-12-09.md 2-2)
    나 탭 내 페이지에 카드 한 장(#meTaste). 복사용 프롬프트(한국어, English) → 내 AI의 답 붙여 넣기 → Edge Function taste가 정해진 항목만 읽음(원문 저장 안 함)
-   → "이렇게 이해했어요" 칩(모두 켠 채, 틀린 것만 눌러 빼기, 빠진 작품이나 배우는 더하기) → taste_import_save(252 user_taste에 반영)
+   → "이렇게 이해했어요" 칩(모두 켠 채, 틀린 것만 눌러 빼기, 빠진 작품이나 배우는 더하기) → taste_import_save(255 user_taste에 반영)
    외부 AI가 MCP submit_taste_card로 보낸 카드는 확인 대기로 와서 같은 칩 화면에서 확인. 뺀 칩은 "틀림"일 뿐 싫어함 신호가 아님
    스위치: taste_flags().import(app_config taste_import, 운영자는 늘 켜짐). 꺼져 있으면 아무것도 보이지 않음 */
 const TS={f:null,fat:0,d:null,pg:null,html:null,lang:'ko',chips:[],via:'paste',sum:''};
@@ -11513,7 +11513,7 @@ const TS_AX={wc:['다정한 인물에 끌려요','냉정한 인물에 끌려요'
 const TS_RG={kr:'한국 작품',intl:'미국과 영어권 작품',jp:'일본 작품',cn:'중화권 작품'},TS_AV={bad_acting:'발연기는 못 참아요',gore:'너무 잔인한 건 못 참아요',makjang:'막장은 못 참아요'};
 const TS_G=[['works','좋아하는 작품'],['actors','좋아하는 배우'],['genres','끌리는 장르'],['ax','끌리는 인물과 캐스팅'],['regions','즐겨 보는 나라'],['avoid','못 참는 것']];
 
-async function tsFlags(){if(!USER)return null;if(TS.f&&Date.now()-TS.fat<3e5)return TS.f;try{TS.f=await rpc('taste_flags',{});TS.fat=Date.now()}catch(e){TS.f=null}return TS.f}
+async function tsFlags(){if(!USER)return null;if(TS.fat&&Date.now()-TS.fat<3e5)return TS.f;TS.fat=Date.now();/* 실패도 5분 기억(0.8초마다 다시 부르지 않게) */try{TS.f=await rpc('taste_flags',{})}catch(e){TS.f=null}return TS.f}
 
 /* ---- 나 탭 카드 ---- */
 setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
@@ -11522,7 +11522,7 @@ setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PRO
  let d=pg.querySelector('#meTaste');
  if(!d){d=document.createElement('section');d.id='meTaste';d.className='ts-me';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
  else if(d.previousElementSibling!==anchor)anchor.after(d)},800);
-async function tstLoad(box){try{TS.d=await rpc('my_taste',{})}catch(e){TS.d=null}tsPaint(box)}
+async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}tsPaint(box)}
 function tsPaint(box){box=box||document.getElementById('meTaste');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
  const sumChips=has?tsChipsOf(im.data).slice(0,8).map(c=>`<span class="ts-tag">${esc(c.label)}</span>`).join(''):'';
  const h=`<div class="ts-card"><header><b>AI 취향 가져오기</b><small>평소 쓰는 AI에게 내 드라마, 영화 취향을 물어 붙여 넣으면 캐스트버스가 바로 알아들어요</small></header>
@@ -11540,11 +11540,11 @@ function tsStep1(){return `<div class="ts-s">
  <button class="b" data-act="tscopy">질문 복사하기</button>
  <p class="ts-h"><b>2</b> AI의 답을 여기에 붙여 넣으세요</p>
  <textarea id="tsIn" maxlength="4000" rows="6" placeholder="[캐스트버스 취향 카드]로 시작하는 답을 그대로 붙여 넣기" aria-label="AI의 답 붙여 넣기"></textarea>
- <p class="ts-fine">답을 한 번 읽어 보고 붙여 넣어 주세요. 이름, 직업 같은 개인 정보가 있으면 지우고 붙여 넣어요. 붙여 넣은 글은 저장하지 않아요</p>
+ <p class="ts-fine">답을 한 번 읽어 보고 붙여 넣어 주세요. 이름, 직업 같은 개인 정보가 있으면 지우고 붙여 넣어요. 붙여 넣은 글은 저장하지 않아요. 형식이 맞지 않으면 Google Gemini로 정해진 항목만 읽어요</p>
  <button class="b buy" data-act="tsread">읽어 보기</button></div>`}
 async function tsRead(b){const t=(($('#tsIn')||{}).value||'').trim();if(t.length<10){toast('AI의 답을 붙여 넣어 주세요');return}
  b.disabled=true;b.textContent='읽는 중...';
- try{const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk){needLogin();return}
+ try{const {data}=await sb.auth.getSession();const tk=data&&data.session&&data.session.access_token;if(!tk){b.disabled=false;b.textContent='읽어 보기';needLogin();return}
   const r=await fetch(SB_URL+'/functions/v1/taste',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+tk},body:JSON.stringify({text:t})});
   const o=await r.json().catch(()=>({}));if(!o||!o.card){toast((o&&o.error)||'답을 읽지 못했어요');b.disabled=false;b.textContent='읽어 보기';return}
   TS.via='paste';TS.sum=o.summary||'';tsChipsInit(o.card);tsStep2();track('taste_import_read',{m:{how:o.how||''}})}

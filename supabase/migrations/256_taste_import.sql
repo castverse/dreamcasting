@@ -1,10 +1,11 @@
--- 253 (12/10, 이슈 #32 3단계): AI 취향 가져오기
+-- 256 (12/10, 이슈 #32 3단계): AI 취향 가져오기
 -- 흐름: 화면이 복사용 프롬프트(한국어, 영어)를 주고, 유저가 자기 AI의 답을 붙여 넣으면 Edge Function taste가 정해진 항목만 읽음(원문은 저장하지 않음)
 --   → _taste_card_norm이 정해진 항목만 남기고 작품, 배우를 우리 DB에 연결 → 화면 "이렇게 이해했어요" 칩(모두 켠 채, 틀린 것만 뺌)
---   → taste_import_save가 user_taste_src(ai_import)에 저장하고 taste_recompute(252)
+--   → taste_import_save가 user_taste_src(ai_import)에 저장하고 taste_recompute(255)
 -- MCP: 외부 AI가 submit_taste_card(권한 write:taste)로 같은 형식을 보내면 바로 반영하지 않고 확인 대기(pending)로 두고, 유저가 칩 화면에서 확인해야 저장
 -- 개인 정보는 받지 않음: 형식 밖 항목은 거부, 자유 글(한 줄 요약)은 저장하지 않음. 뺀 칩은 "틀림"일 뿐 싫어함 신호로 쓰지 않음
--- 안전장치: app_config taste_import 스위치(꺼짐). 운영자는 스위치와 상관없이 시험할 수 있음
+-- 안전장치: app_config taste_import 스위치(꺼짐). 운영자는 스위치와 상관없이 시험할 수 있음. 무인 적용을 위해 drop 문장 없음
+-- 하루 상한(_taste_tick): 붙여 넣기 해석 10번, 확인 화면에서 더하기 30번, MCP 카드 10번
 
 insert into app_config(k, v) values ('taste_import', '{"on": false}'::jsonb) on conflict (k) do nothing;
 
@@ -12,7 +13,7 @@ insert into app_config(k, v) values ('taste_import', '{"on": false}'::jsonb) on 
 create table if not exists public.taste_import_log (
   id bigserial primary key,
   user_id uuid not null,
-  via text not null,           -- paste, mcp
+  via text not null,           -- paste, preview, mcp
   at timestamptz not null default now()
 );
 create index if not exists taste_import_log_u on public.taste_import_log (user_id, at desc);
@@ -132,24 +133,8 @@ $function$;
 revoke execute on function public._taste_card_norm(jsonb) from public, anon, authenticated;
 grant execute on function public._taste_card_norm(jsonb) to service_role;
 
--- 3. 화면: 빠진 작품이나 배우를 더할 때 미리 연결해 보기(저장하지 않음)
-create or replace function public.taste_card_preview(p_card jsonb)
-returns jsonb
-language plpgsql
-stable
-security definer
-set search_path to 'public'
-as $function$
-declare u uuid := me();
-begin
-  if not public._taste_on('taste_import', u) then raise exception '아직 준비 중인 기능이에요'; end if;
-  return public._taste_card_norm(p_card);
-end;
-$function$;
-grant execute on function public.taste_card_preview(jsonb) to authenticated;
-
--- 4. Edge Function taste가 해석 전에 부름(서비스 롤만): 스위치와 하루 상한(10번) 확인 후 기록
-create or replace function public.taste_import_tick(p_uid uuid)
+-- 3. 하루 상한(내부): 스위치 확인 후 경로별 지난 하루 횟수가 p_max 미만이면 기록
+create or replace function public._taste_tick(p_uid uuid, p_via text, p_max int)
 returns boolean
 language plpgsql
 security definer
@@ -158,24 +143,53 @@ as $function$
 begin
   if p_uid is null or not exists (select 1 from profiles where id = p_uid) then raise exception '로그인이 필요해요'; end if;
   if not public._taste_on('taste_import', p_uid) then raise exception '아직 준비 중인 기능이에요'; end if;
-  if (select count(*) from taste_import_log where user_id = p_uid and at > now() - interval '1 day') >= 10 then
-    raise exception '오늘은 더 읽을 수 없어요. 내일 다시 해 주세요';
+  if (select count(*) from taste_import_log where user_id = p_uid and via = p_via and at > now() - interval '1 day') >= p_max then
+    raise exception '오늘은 더 할 수 없어요. 내일 다시 해 주세요';
   end if;
-  insert into taste_import_log(user_id, via) values (p_uid, 'paste');
+  insert into taste_import_log(user_id, via) values (p_uid, p_via);
   return true;
 end;
 $function$;
+revoke execute on function public._taste_tick(uuid, text, int) from public, anon, authenticated;
+
+-- Edge Function taste가 해석 전에 부름(서비스 롤만): 붙여 넣기 하루 10번
+create or replace function public.taste_import_tick(p_uid uuid)
+returns boolean
+language sql
+security definer
+set search_path to 'public'
+as $function$ select public._taste_tick(p_uid, 'paste', 10) $function$;
 revoke execute on function public.taste_import_tick(uuid) from public, anon, authenticated;
 grant execute on function public.taste_import_tick(uuid) to service_role;
 
--- 5. 저장: 유저가 칩으로 확인한 카드. 연결된 작품, 배우만 남김. p_via mcp면 확인 대기 카드를 확인한 것
+-- 4. 화면: 빠진 작품이나 배우를 더할 때 미리 연결해 보기(저장하지 않음). 한 번에 이름 5개까지, 하루 30번
+create or replace function public.taste_card_preview(p_card jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me(); nw int; na int;
+begin
+  nw := case when jsonb_typeof(p_card->'works') = 'array' then jsonb_array_length(p_card->'works') else 0 end;
+  na := case when jsonb_typeof(p_card->'actors') = 'array' then jsonb_array_length(p_card->'actors') else 0 end;
+  if nw + na > 5 then raise exception '한 번에 5개까지 찾을 수 있어요'; end if;
+  perform public._taste_tick(u, 'preview', 30);
+  return public._taste_card_norm(p_card);
+end;
+$function$;
+revoke execute on function public.taste_card_preview(jsonb) from public, anon;
+grant execute on function public.taste_card_preview(jsonb) to authenticated;
+
+-- 5. 저장: 유저가 칩으로 확인한 카드. 연결된 작품, 배우만 남김. 이전에 확인한 카드는 prev에 한 판 남김
+--    p_via mcp는 확인 대기(wait) 줄이 있어야 하고, 출처(via, agent_id)는 서버가 그 줄에서 정함
 create or replace function public.taste_import_save(p_card jsonb, p_via text default 'paste')
 returns jsonb
 language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-declare u uuid := me(); n jsonb; d jsonb; ag bigint;
+declare u uuid := me(); n jsonb; d jsonb; ag bigint; v_via text := 'paste';
 begin
   if not public._taste_on('taste_import', u) then raise exception '아직 준비 중인 기능이에요'; end if;
   n := public._taste_card_norm(p_card - 'summary');
@@ -187,13 +201,20 @@ begin
   if d = jsonb_build_object('works', '[]'::jsonb, 'actors', '[]'::jsonb, 'genres', '[]'::jsonb, 'regions', '[]'::jsonb, 'avoid', '[]'::jsonb) then
     raise exception '저장할 항목이 없어요';
   end if;
-  select pending_agent into ag from user_taste_src where user_id = u and src = 'ai_import' and pending_state = 'wait';
+  if p_via = 'mcp' then
+    select pending_agent into ag from user_taste_src where user_id = u and src = 'ai_import' and pending_state = 'wait' for update;
+    if not found then raise exception '확인할 AI 취향 카드가 없어요'; end if;
+    v_via := 'mcp';
+  end if;
   insert into user_taste_src as s (user_id, src, data, status, via, agent_id, at)
-    values (u, 'ai_import', d, 'ok', case when p_via = 'mcp' then 'mcp' else 'paste' end, case when p_via = 'mcp' then ag end, now())
-  on conflict (user_id, src) do update set data = excluded.data, status = 'ok', via = excluded.via, agent_id = excluded.agent_id, at = now(),
-    pending_state = case when p_via = 'mcp' and s.pending_state = 'wait' then 'done' else s.pending_state end;
+    values (u, 'ai_import', d, 'ok', v_via, ag, now())
+  on conflict (user_id, src) do update set
+    prev = case when s.data is not null then jsonb_build_object('data', s.data, 'status', s.status, 'via', s.via, 'agent_id', s.agent_id, 'at', s.at) else s.prev end,
+    prev_at = case when s.data is not null then now() else s.prev_at end,
+    data = excluded.data, status = 'ok', via = excluded.via, agent_id = excluded.agent_id, at = now(),
+    pending_state = case when v_via = 'mcp' then 'done' else s.pending_state end;
   perform public.taste_recompute(u);
-  return public.my_taste();
+  return public.my_user_taste();
 end;
 $function$;
 grant execute on function public.taste_import_save(jsonb, text) to authenticated;
@@ -209,7 +230,7 @@ declare u uuid := me();
 begin
   update user_taste_src set status = 'hidden' where user_id = u and src = 'ai_import';
   perform public.taste_recompute(u);
-  return public.my_taste();
+  return public.my_user_taste();
 end;
 $function$;
 grant execute on function public.taste_import_hide() to authenticated;
@@ -223,7 +244,7 @@ as $function$
 declare u uuid := me();
 begin
   update user_taste_src set pending_state = 'dismissed' where user_id = u and src = 'ai_import' and pending_state = 'wait';
-  return public.my_taste();
+  return public.my_user_taste();
 end;
 $function$;
 grant execute on function public.taste_pending_dismiss() to authenticated;
@@ -240,18 +261,20 @@ begin
   select owner into o from agents where id = aid and revoked_at is null;
   if o is null then raise exception '연결이 끊긴 AI예요'; end if;
   if not public._taste_on('taste_import', o) then raise exception '캐스트버스 취향 가져오기는 아직 준비 중이에요'; end if;
-  if (select count(*) from taste_import_log where user_id = o and at > now() - interval '1 day') >= 10 then
-    raise exception '오늘은 더 받을 수 없어요. 내일 다시 보내 주세요';
-  end if;
   n := public._taste_card_norm(p_card) - 'summary';
   if n = '{}'::jsonb then raise exception '보낼 항목이 없어요'; end if;
-  insert into taste_import_log(user_id, via) values (o, 'mcp');
-  insert into user_taste_src as s (user_id, src, pending, pending_agent, pending_at, pending_state)
-    values (o, 'ai_import', n, aid, now(), 'wait')
-  on conflict (user_id, src) do update set pending = excluded.pending, pending_agent = aid, pending_at = now(), pending_state = 'wait';
+  perform public._taste_tick(o, 'mcp', 10);
   ok_w := (select coalesce(jsonb_agg(x->>'title'), '[]') from jsonb_array_elements(coalesce(n->'works', '[]')) x where (x->>'ok')::boolean);
   ok_a := (select coalesce(jsonb_agg(x->>'name'), '[]') from jsonb_array_elements(coalesce(n->'actors', '[]')) x where (x->>'ok')::boolean);
   miss := (select coalesce(jsonb_agg(x->>'q'), '[]') from (select x from jsonb_array_elements(coalesce(n->'works', '[]')) x union all select x from jsonb_array_elements(coalesce(n->'actors', '[]')) x) z where not (x->>'ok')::boolean);
+  -- 연결된 작품, 배우도 없고 다른 항목도 비었으면 확인 대기로 두지 않음(유저가 저장할 수 없는 빈 카드)
+  if jsonb_array_length(ok_w) = 0 and jsonb_array_length(ok_a) = 0
+     and not exists (select 1 from jsonb_each(n - 'works' - 'actors') e where e.value not in ('[]'::jsonb, 'null'::jsonb)) then
+    return jsonb_build_object('ok', false, 'status', 'nothing_linked', 'note', '캐스트버스에서 찾은 항목이 없어 저장하지 않았어요. 한국어 제목이나 이름으로 다시 보내 주세요', 'not_found', miss);
+  end if;
+  insert into user_taste_src as s (user_id, src, pending, pending_agent, pending_at, pending_state)
+    values (o, 'ai_import', n, aid, now(), 'wait')
+  on conflict (user_id, src) do update set pending = excluded.pending, pending_agent = aid, pending_at = now(), pending_state = 'wait';
   return jsonb_build_object('ok', true, 'status', 'pending',
     'note', '취향 카드를 받았어요. 주인이 캐스트버스 나 탭에서 "이렇게 이해했어요"를 확인하면 반영돼요. 주인에게 확인해 달라고 알려 주세요',
     'url', 'https://castverse.app/#me', 'linked_works', ok_w, 'linked_actors', ok_a, 'not_found', miss);

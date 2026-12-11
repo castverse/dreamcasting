@@ -1,5 +1,6 @@
 // 12/10 이슈 #32 3단계: AI 취향 가져오기. 유저가 자기 AI(ChatGPT, Claude, Gemini 등)에 우리 프롬프트를 물어 받은 답을 붙여 넣으면
-// 정해진 항목만 읽어 취향 카드로 돌려줌(DB 253 _taste_card_norm이 작품, 배우를 우리 DB에 연결). 저장은 유저가 칩으로 확인한 뒤 화면이 taste_import_save로
+// 정해진 항목만 읽어 취향 카드로 돌려줌(DB 256 _taste_card_norm이 작품, 배우를 우리 DB에 연결). 저장은 유저가 칩으로 확인한 뒤 화면이 taste_import_save로
+// 12/10 리뷰: 형식이 무너진 글은 Gemini로 보냄(화면에 안내). 켜기 전 개인정보처리방침 위탁 목적 추가 필요(C 사업)
 // 원칙: 붙여 넣은 원문은 어디에도 저장하지 않음(로그, DB, 기록 모두). 개인 정보 항목은 읽지 않고 정해진 항목 밖은 버림
 // 순서: 1) 우리 형식(키: 값 줄)을 그대로 읽음 2) 형식이 무너져 두 항목 미만이면 Gemini로 정해진 항목만 뽑음
 // 스위치: app_config taste_import(운영자는 스위치와 상관없이). 하루 10번(taste_import_tick). verify_jwt 끔(아래에서 유저 JWT를 직접 확인)
@@ -58,7 +59,7 @@ function parseFormat(text: string): { card: Card; summary: string; n: number } {
     const line = raw.replace(/^\s*[-*>]+\s*/, "").trim(); const i = line.search(/[:：]/); if (i < 1 || i > 60) continue;
     const label = line.slice(0, i).replace(/\*\*/g, ""), val = line.slice(i + 1).replace(/\*\*/g, "").trim(); if (!val || isEcho(val)) continue;
     const hit = KEYS.find(([re]) => re.test(label)); if (!hit) continue; const k = hit[1];
-    if (k === "summary") { summary = val.slice(0, 40); continue; }
+    if (k === "summary") { summary = val.slice(0, 60); continue; }
     if (k === "works") { const v = names(val, 5); if (v.length) { card.works = v; n++; } }
     else if (k === "actors") { const v = names(val, 5); if (v.length) { card.actors = v; n++; } }
     else if (k === "genres") { const v = pickList(GENRE, val); if (v.length) { card.genres = v; n++; } }
@@ -98,7 +99,7 @@ ${text}
   const rs = pickList(REGION, arr(x.regions).join("|")); if (rs.length) card.regions = rs;
   const av = pickList(AVOID, arr(x.avoid).join("|")); if (av.length) card.avoid = av;
   for (const k of ["wc", "ld", "mp", "ga", "orig", "star"]) { const v = pickAxis(k, String(x[k] || "")); if (v) (card as any)[k] = v; }
-  return { card, summary: String(x.summary || "").slice(0, 40) };
+  return { card, summary: String(x.summary || "").slice(0, 60) };
 }
 
 Deno.serve(async (req) => {

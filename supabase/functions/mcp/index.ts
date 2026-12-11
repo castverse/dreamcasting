@@ -3,7 +3,7 @@
 // 경로(…/functions/v1/mcp 아래): /.well-known/oauth-protected-resource, /.well-known/oauth-authorization-server, /.well-known/openid-configuration,
 //   /register, /authorize(castverse.app/#agent-connect로 넘김, 유저가 로그인해 허락), /token, / (MCP JSON-RPC)
 // 12/9 David: 짝꿍이 기본, 외부 AI는 보조 채널. briefing(예약 실행용 한 번 호출)과 approval_cards(MCP Apps 승인 카드, 사람이 버튼으로 승인)
-// 12/10 이슈 #32 3단계: submit_taste_card(권한 write:taste). 주인의 캐스팅 취향을 정해진 항목만 보내고, 주인이 나 탭 "이렇게 이해했어요"에서 확인해야 반영(DB 253 mcp_taste_card). 스위치 app_config taste_import
+// 12/10 이슈 #32 3단계: submit_taste_card(권한 write:taste). 주인의 캐스팅 취향을 정해진 항목만 보내고, 주인이 나 탭 "이렇게 이해했어요"에서 확인해야 반영(DB 256 mcp_taste_card). 스위치 app_config taste_import
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
 import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

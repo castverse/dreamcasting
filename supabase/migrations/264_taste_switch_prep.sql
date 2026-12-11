@@ -8,7 +8,9 @@
 --    cron은 스위치를 켠 뒤 `call public.taste_recompute_dirty_run(200)`으로 등록(이 마이그레이션은 cron을 만들지 않음).
 --    procedure는 SECURITY DEFINER나 SET 절이 있으면 COMMIT을 못 하므로 invoker이고 이름은 모두 public.으로 씀.
 --    예전 함수는 남겨 둠(손으로 적은 수만 돌릴 때)
--- 3. my_user_taste: 다시 계산이 실패하면 dirty_at을 뒤로 미뤄(1시간 x 2^fail_n, 최대 하루) 그동안은 읽을 때마다 다시 시도하지 않음
+-- 3. my_user_taste: 다시 계산이 실패하면 dirty_at을 뒤로 미뤄(1시간 x 2^fail_n, 최대 하루) 그동안은 읽을 때마다 다시 시도하지 않음.
+--    단 새 표가 들어오면 표 트리거가 dirty_at을 지금으로 찍으므로 다시 시도함(의도. 비용은 그 유저의 투표 빈도에 묶임)
+-- 주의: call은 다른 문장 없이 단독으로 보낼 것(여러 문장을 한 번에 보내면 암묵 트랜잭션이라 COMMIT이 실패). cron 명령도 call 한 문장만
 
 -- 1
 create or replace function public._taste_tick(p_uid uuid, p_via text, p_max integer)
@@ -83,9 +85,10 @@ begin
       perform taste_recompute(u);
     exception when others then
       raise warning 'my_user_taste 다시 계산 실패 %: %', u, sqlerrm;
-      update user_taste set fail_n = fail_n + 1,
-        dirty_at = clock_timestamp() + least(interval '1 hour' * power(2, least(fail_n, 5)), interval '1 day')
-        where user_id = u;
+      -- 줄이 아직 없는 유저도 미루기가 걸리게 줄을 만듦(fail_n 1, 1시간 뒤)
+      insert into user_taste as x (user_id, dirty_at, fail_n) values (u, clock_timestamp() + interval '1 hour', 1)
+      on conflict (user_id) do update set fail_n = x.fail_n + 1,
+        dirty_at = clock_timestamp() + least(interval '1 hour' * power(2, least(x.fail_n, 5)), interval '1 day');
     end;
   end if;
   return (select to_jsonb(x) - 'user_id' - 'dirty_at' - 'fail_n' from user_taste x where x.user_id = u)

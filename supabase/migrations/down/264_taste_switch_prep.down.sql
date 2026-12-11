@@ -1,4 +1,5 @@
 -- 264 되돌리기: 프로시저를 지우고 _taste_tick, my_user_taste를 264 전 서버 정의(12/11 07시 UTC 읽음)로 되돌림
+-- 먼저: taste_recompute_dirty_run을 부르는 cron을 등록했다면 cron.unschedule로 먼저 끄고 실행(안 그러면 cron이 매번 실패해 서버 점검 알림이 감)
 drop procedure if exists public.taste_recompute_dirty_run(integer);
 
 create or replace function public._taste_tick(p_uid uuid, p_via text, p_max integer)

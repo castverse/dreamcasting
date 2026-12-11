@@ -115,8 +115,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]
 const NW_CAT={k2us:'미국판',us2k:'한국판',jp2k:'한국판',k2cn:'중국판',k2jp:'일본판',k2tw:'대만판',k2hk:'홍콩판',k2:'리메이크',wn:'실사화',ip2live:'실사화',bio:'전기 영화'};
 function nwTpBtns(tps){const g=new Map();for(const t of tps){const k=t.wk||t.title;if(!g.has(k))g.set(k,[]);g.get(k).push(t)}
  return [...g.values()].map(L=>{const t0=L[0],any=L.some(t=>t.open);
-  if(L.length===1)return `<a class="nw-b nw-b1" href="#${esc(t0.id)}" data-act="nwclose">《${esc(t0.title)}》 ${t0.open?'투표하러 가기':'결과 보기'} ›</a>`;
-  return `<div class="nw-b nw-b1 nw-bg"><span>《${esc(t0.title)}》 ${any?'투표하러 가기':'결과 보기'}</span><span class="nw-vs">${L.map(t=>`<a href="#${esc(t.id)}" data-act="nwclose">${esc(NW_CAT[t.cat]||'판')} ›</a>`).join('')}</span></div>`}).join('')}
+  /* 12/11 David: 판 버튼 옆에 그 판 작품의 상세 정보도. 같은 제목의 다른 작품(애니와 실사 등)과 헷갈리지 않게 연도를 붙임 */
+  const tm=String(t0.wk||'').match(/themoviedb\.org\/(movie|tv)\/(\d+)/),info=tm?`<button class="nw-b" data-act="wk-open" data-m="${tm[1]}" data-id="${+tm[2]}">《${esc(t0.title)}》${t0.y?`(${esc(t0.y)})`:''} 작품 정보 ›</button>`:'';
+  if(L.length===1)return `<a class="nw-b nw-b1" href="#${esc(t0.id)}" data-act="nwclose">《${esc(t0.title)}》 ${t0.open?'투표하러 가기':'결과 보기'} ›</a>${info}`;
+  return `<div class="nw-b nw-b1 nw-bg"><span>《${esc(t0.title)}》 ${any?'투표하러 가기':'결과 보기'}</span><span class="nw-vs">${L.map(t=>`<a href="#${esc(t.id)}" data-act="nwclose">${esc(NW_CAT[t.cat]||'판')} ›</a>`).join('')}</span></div>${info}`}).join('')}
 /* 연결 오류 신고: 로그인 유저가 누르면 서버가 바로 연결을 끊고 회귀 테스트 세트에 남김 */
 async function nwReport(a){if(typeof needLogin==='function'&&needLogin())return;
  if(a.dataset.on)return;a.dataset.on='1';

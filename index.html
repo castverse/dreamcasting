@@ -8608,13 +8608,13 @@ async function shOpen(kind,d){if(needLogin())return;const h0=location.hash,code=
    const dl=()=>{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
    try{if(k==='x'&&kind==='cast'&&typeof xQuotes==='function'){/* 12/6: 고른 배우 한 명. 그 배우 본인의 사진 글을 인용해 X가 배우 사진을 크게 보여 줌 */
      const mb=canF&&matchMedia('(pointer:coarse)').matches;let clp=false;if(!mb&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clp=true}catch(x){}}
-     const qs=await xQuotes([d.raw||d.name]).catch(()=>['']);const q=qs[0]||'';const xt=`${text}\n#캐스트버스 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''}\n${url}${q?'\n'+q:''}`;
+     const qs=await xQuotes([d.raw||d.name]).catch(()=>['']);const q=qs[0]||'';const xt=`${text}\n#캐스트버스 #가상캐스팅${d.title?' #'+String(d.title).replace(/\s+/g,''):''} @castverse_app\n${url}${q?'\n'+q:''}`;
      if(mb){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:xt});return}
      if(clp)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(⌘V) 하면 이미지가 붙어요');
      window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_cast${q?'_q':''}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     if(k==='x'){let clip=false;if(!(canF&&matchMedia('(pointer:coarse)').matches)&&navigator.clipboard&&window.ClipboardItem){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);clip=true}catch(x){}}/* 12/5: X 투표 단계 없이 글+사이트 링크로 유입. VS는 두 배우 공식 계정 @언급, 휴대폰은 카드 이미지까지 붙여 공유 목록으로 */
      let xt=text;if(kind==='vs'&&typeof xHandles==='function'){const D=typeof DUEL!=='undefined'&&DUEL&&DUEL.tid===d.tid?DUEL:null;const h=await xHandles(D?[D.a.name,D.b.name]:[d.a,d.b]).catch(()=>[]);const at=h.filter(Boolean).map(x=>'@'+x).join(' ');if(at)xt+=`\n${at}`}
-     xt+=`\n#캐스트버스 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''}`;
+     xt+=`\n#캐스트버스 #가상캐스팅${d&&d.title?' #'+String(d.title).replace(/\s+/g,''):''} @castverse_app`;
      if(canF&&matchMedia('(pointer:coarse)').matches){toast('공유 목록에서 X를 골라 주세요');await navigator.share({files:[f],text:`${xt}\n${url}`});return}
      if(clip)toast('카드 이미지를 복사했어요. X 글쓰기 창에서 붙여넣기(Ctrl+V, ⌘V) 하면 이미지가 붙어요');window.open(`${SB_URL}/functions/v1/go?p=xcom&k=share_${kind}&u=${encodeURIComponent('https://x.com/intent/post?text='+encodeURIComponent(xt)+'&url='+encodeURIComponent(url))}&s=${encodeURIComponent(SID)}`,'_blank','noopener');return}
     const mob=matchMedia('(pointer:coarse)').matches;

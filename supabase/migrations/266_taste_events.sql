@@ -13,7 +13,8 @@
 --   ai_accept actor   AI 추천 후보          0.0   agent_decisions pick accepted(표가 이미 vote로 들어가므로 0, 맥락 기록용)
 --   ai_edit   actor   AI 추천 후보         -0.2   agent_decisions pick edited(유저가 다른 후보를 골랐음, 고른 쪽은 vote)
 --   ai_skip   actor   AI 추천 후보         -0.3   agent_decisions pick rejected 등 나머지(reason에 넘긴 이유 칩)
---     AI 추천 후보는 accepted면 cid, 아니면 agent_picks(같은 AI, 주인, 배역)의 candidate_id(넘길 때는 cid가 비어 있음)
+--     AI 추천 후보는 accepted면 cid, 아니면 agent_picks(같은 AI, 주인, 배역)의 candidate_id(넘길 때는 cid가 비어 있음).
+--     agent_picks는 다시 추천하면 덮어쓰므로 결정 시각 전에 만든 추천일 때만 씀(아니면 그 줄은 뺌)
 --   fan       actor   person_id             2.0   fan_follows(최애)
 --   quiz, ai_import  user  null            0.0   user_taste_src(status ok만. 내용은 복사하지 않고 있다는 사실과 시각만)
 -- 배우 줄은 후보에 person_id가 있는 것만(이름만 있는 후보는 뺌)
@@ -62,6 +63,7 @@ ev as (
          case a.decision when 'accepted' then 0 when 'edited' then -0.2 else -0.3 end
     from public.agent_decisions a
     left join public.agent_picks ap on ap.agent_id = a.agent_id and ap.owner = a.owner and ap.role_id = a.ref_id
+                                    and ap.created_at <= a.at  -- 결정 뒤에 AI가 다시 추천해 덮어쓴 후보에는 붙이지 않음
     join public.candidates c on c.id = case when a.decision = 'accepted' then coalesce(a.cid, ap.candidate_id) else ap.candidate_id end
    where a.kind = 'pick'
      and not (a.decision = 'edited' and ap.candidate_id is not distinct from a.cid)

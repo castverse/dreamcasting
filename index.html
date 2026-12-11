@@ -6241,7 +6241,7 @@ function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workF
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
  ${(()=>{const byN={};(d.races||[]).forEach(r=>(byN[r.name]=byN[r.name]||[]).push(r));const inCast=new Set(d.cast.map(c=>c.name)),rest=(d.races||[]).filter(r=>!inCast.has(r.name));
  const rows=d.cast.map((c,i)=>{const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=wkChName(d,c),rs=byN[c.name]||[],h='#a/'+encodeURIComponent(c.name);
-  return `<div class="wk-cr"><a class="wk-crph" href="${h}" data-act="wk-go" aria-label="${esc(c.name)} 배우 페이지"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(c.name[0]||'')}</i>`}</a><div class="wk-crt"><a class="wk-crn" href="${h}" data-act="wk-go">${esc(c.name)}</a>${ch?`<small>${esc(ch)} 역</small>`:''}${rs.length?`<div class="wk-crr"><span class="wk-crl">가상 캐스팅 후보 ${rs.length}</span>${rs.map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:''}</div></div>`}).join('');
+  return `<div class="wk-cr"><a class="wk-crph" href="${h}" data-act="wk-go" aria-label="${esc(c.name)} 배우 페이지"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(c.name[0]||'')}</i>`}</a><div class="wk-crt"><a class="wk-crn" href="${h}" data-act="wk-go" data-nm="${esc(c.name)}">${typeof dispHTML==='function'?dispHTML(c.name):esc(c.name)}</a>${ch?`<small>${esc(ch)} 역</small>`:''}${rs.length?`<div class="wk-crr"><span class="wk-crl">가상 캐스팅 후보 ${rs.length}</span>${rs.map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:''}</div></div>`}).join('');
  /* 12/6: 애니메이션은 출연진이 목소리 배우(성우). 실사 배우로 오해하지 않게 제목과 안내를 바꿈 */
  const ani=(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g))||/애니/.test(d.genre||'');
  return (d.cast.length?`<div class="wk-sec"><b>${ani?'목소리 출연(성우)':'주요 출연진'}</b>${ani?'<p class="wk-ani">애니메이션의 목소리 배우예요. 실사판 출연진이 아니에요</p>':''}<div class="wk-crs">${rows}</div></div>`:'')+(rest.length?`<div class="wk-sec"><b>이 작품 배우가 후보로 오른 가상 캐스팅</b>${rest.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)}, 《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:'')})()}
@@ -6294,6 +6294,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='collect'){e.preventDefault();e.stopPropagation();if(needLogin())return;try{const on=await rpc('toggle_collect',{media:b.dataset.m,tmdb_id:+b.dataset.id,title:b.dataset.t,yr:+b.dataset.y||null,poster:b.dataset.p||null,via:b.dataset.via||null});const k=colKey(b.dataset.m,b.dataset.id);if(on)MYCOL.add(k);else{MYCOL.delete(k);if(typeof MYLIFE!=='undefined')MYLIFE.delete(k)}if(typeof paintLove==='function')paintLove();document.querySelectorAll(`.hrt[data-m="${b.dataset.m}"][data-id="${b.dataset.id}"]`).forEach(h=>{h.classList.toggle('on',on);h.setAttribute('aria-pressed',on);if(on){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}});toast(on?`${b.dataset.t}, 내 시네마 서재에 담았어요`:'시네마 서재에서 뺐어요');if($('#avroom')&&PROF&&PAGE&&PAGE.nick===PROF.nickname)loadAvRoom(PROF.nickname,true)}catch(err){toast(errMsg(err))}return}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#wkModal')&&$('#wkModal').classList.contains('on'))closeWork()});
+/* 12/10 David(배우 이름 B안): 좁은 카드는 원어 이름만(dnS), 작품 상세 출연진처럼 공간이 있는 목록은 "원어 (병기)"(dispHTML).
+   원어 이름(ORIG)이 아직 없으면 불러온 뒤 그 줄만 다시 씀 */
+let WKNM_T=0;
+new MutationObserver(()=>{clearTimeout(WKNM_T);WKNM_T=setTimeout(async()=>{const L=[...document.querySelectorAll('.wk-crn[data-nm]:not([data-nmok])')];if(!L.length)return;L.forEach(a=>a.dataset.nmok='1');
+ const names=[...new Set(L.map(a=>a.dataset.nm))].filter(n=>!(n in ORIG));if(names.length&&typeof loadOrig==='function'){try{await loadOrig(names)}catch(e){}}
+ L.forEach(a=>{if(a.isConnected&&typeof dispHTML==='function')a.innerHTML=dispHTML(a.dataset.nm)})},150)}).observe(document.body,{childList:true,subtree:true});
 
 /* 글로벌 내비게이션: 모바일은 하단 탭 5개, 데스크탑은 상단 메뉴. 화면 상태는 body[data-view] 하나로 관리 */
 var VIEWX=null;
@@ -11091,7 +11097,7 @@ const AH_HAS={at:0,v:null,n:-1};
 /* 12/8 QA: AG.list가 로그인 전에 빈 배열로 채워지면 짝꿍이 있어도 말풍선과 클로디 픽이 영영 안 뜨던 것을 고침. 빈 목록은 믿지 않고, "없음"은 1분만 캐시 */
 async function ahHasAgent(){const L=(typeof AG!=='undefined'&&AG.list)||null;if(L&&L.length){const v=L.some(a=>!a.paused&&a.connected!==false);if(v||L.length!==AH_HAS.n){AH_HAS.v=v;AH_HAS.n=L.length;AH_HAS.at=Date.now()}return v}
  if(AH_HAS.v!==null&&Date.now()-AH_HAS.at<(AH_HAS.v?3e5:6e4))return AH_HAS.v;try{const l=await rpc('my_agents',{})||[];if(typeof AG!=='undefined')AG.list=l;AH_HAS.v=l.some(a=>!a.paused&&a.connected!==false);AH_HAS.n=l.length}catch(e){AH_HAS.v=true}AH_HAS.at=Date.now();return AH_HAS.v}
-async function ahNeed(rids,mids){if(!USER)return;if(!(await ahHasAgent())){const now=Date.now();rids.forEach(x=>{if(x){AH.r[x]=null;AH.at['r'+x]=now}});mids.forEach(x=>{if(x){AH.m[x]=null;AH.at['m'+x]=now}});return}const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
+async function ahNeed(rids,mids){if(!USER)return;if(!(await ahHasAgent())){const now=Date.now();rids.forEach(x=>{if(x){AH.r[x]=null;AH.at['r'+x]=now}});mids.forEach(x=>{if(x){AH.m[x]=null;AH.at['m'+x]=now}});ahScan();return}const now=Date.now(),fr=(o,k)=>!(k in o)||now-(AH.at[k]||0)>AH_TTL;
  const R=[...new Set(rids.filter(x=>x&&fr(AH.r,'r'+x)&&!AH.busy.has('r'+x)))],M=[...new Set(mids.filter(x=>x&&fr(AH.m,'m'+x)&&!AH.busy.has('m'+x)))];
  if(!R.length&&!M.length)return;R.forEach(x=>AH.busy.add('r'+x));M.forEach(x=>AH.busy.add('m'+x));
  let d=null;try{d=await rpc('my_ai_hints',{rids:R,mids:M})}catch(e){}
@@ -11110,9 +11116,9 @@ function ahPut(host,where,k,id,h){if(!host)return false;let el=host.parentNode&&
 AH.wait={};
 /* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
 /* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
-const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name?c:null}catch(e){return null}}
- const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{if(a)localStorage.setItem('dc_ahmine',JSON.stringify({name:a.name,avatar:a.avatar}));else localStorage.removeItem('dc_ahmine')}catch(e){}return a};
-function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name&&c.uid===USER.id?c:null}catch(e){return null}}
+ const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{const v=a&&USER?JSON.stringify({uid:USER.id,name:a.name,avatar:a.avatar}):null;if(v!==localStorage.getItem('dc_ahmine')){if(v)localStorage.setItem('dc_ahmine',v);else localStorage.removeItem('dc_ahmine')}}catch(e){}return a};
+function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)}에게 추천받아 볼까요?</b><small>내 취향과 이 배역을 맞춰 한 명을 골라 줘요. 받아 본 뒤 고른 표는 AI 도움 표로 따로 세요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
 function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
  const steps=[real[0],W[0],real[1],W[1],real[2],W[2],real[3]];
@@ -11125,7 +11131,7 @@ function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&h
  if(AH.nope&&AH.nope[id]){if(el){el.remove();return true}return false}
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}
- if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f)return false;if(el)el.remove();
+ if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f&&(f!=='1'||el.dataset.a===((h&&h.agent)||(ahMine()||{}).name)))return false;if(el)el.remove();
  const html=f==='w'?ahLoadHTML(id):f==='0'?ahBubble('r',id,h):ahFold(id,h);if(!html)return false;host.insertAdjacentHTML(where,html);
  if(f==='w')ahSteps(id);return true}
 function ahSteps(id){const el=document.querySelector(`.aih-load[data-id="${+id}"] .aih-st`);if(!el||el.dataset.run)return;el.dataset.run=1;let i=0;const L=JSON.parse(el.dataset.steps||'[]');

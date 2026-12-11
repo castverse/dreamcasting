@@ -110,7 +110,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
  const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
- <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
+ <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb" data-act="xkBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
 document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
  if(!b){if(d.hi2&&!d.res&&e.target.closest('#duel')&&!e.target.closest('[data-act]')){d.hi2=null;renderDuel()}return}
  e.preventDefault();if(d.res||d.busy)return;const k=b.dataset.v;if(d.hi2!==k){d.hi2=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}renderDuel();return}
@@ -466,3 +466,21 @@ function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2
 (function(){const f=chemFight;chemFight=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{chemFit()}catch(e){}});
+/* 12/11 David: 배역 대결 머리에서 작품과 배역이 생소한 사람을 위해 작품명은 작품 정보로, 배역은 원작 배우가 그 배역으로 나온 작은 사진과 함께 배역 안내 시트로 */
+function vhRole(d){try{const t=(TOPICS||[]).find(x=>x.id===d.tid);if(!t)return null;const r=(t.roles||[]).find(x=>(d.rid&&+x.id===+d.rid)||x.ch===d.ch);return {t,r}}catch(e){return null}}
+function vhMedia(t){const w=t&&t.work||{};return w.tmdb_id?{m:w.media||(w.kind==='영화'?'movie':'tv'),id:+w.tmdb_id}:null}
+function vhDeco(box){const d=DUEL;if(!d||d.vsf===false)return;const hd=box.querySelector('.vsf-hd');if(!hd||hd.dataset.vh)return;const x=vhRole(d);if(!x||!x.r)return;hd.dataset.vh='1';
+ const md=vhMedia(x.t),a=hd.querySelector(':scope>a:not(.vs-pmc)');if(a&&md){a.outerHTML=`<button class="vh-w" data-act="wk-open" data-m="${md.m}" data-id="${md.id}">${a.innerHTML}<i aria-hidden="true">›</i></button>`}
+ const b=hd.querySelector(':scope>b');const o=x.r.orig||'',u=o?hcImg(o):'';
+ if(b)b.outerHTML=`<button class="vh-r" data-act="vhrole"><span class="vh-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(chS(d.ch))} 역</b><em>, 둘 중 누구?</em></button>`;
+ if(o&&!u&&typeof loadNames==='function')loadNames([o]).then(()=>{const p=hd.querySelector('.vh-ph'),v=hcImg(o);if(p&&v)p.style.backgroundImage=`url('${v}')`}).catch(()=>{})}
+(function(){const f=vsfRender;vsfRender=function(box){const r=f.apply(this,arguments);try{vhDeco(box)}catch(e){}return r}})();
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="vhrole"]'))return;e.preventDefault();const d=DUEL,x=d&&vhRole(d);if(!x||!x.r)return;const t=x.t,r=x.r,o=r.orig||'',u=o?hcImg(o):'',md=vhMedia(t);
+ dSheet(`${chS(r.ch)} 역`,`<div class="vh-sh">${u?`<span class="vh-big" style="background-image:url('${esc(u)}')"></span>`:''}<div><p class="vh-src">《${esc(t.title)}》${t.work&&t.work.year?` (${esc(t.work.year)})`:''}${o?`<br>원작에서 <b>${esc(dnS(o))}</b>${typeof jj==='function'?esc(jj(dnS(o),'이','가').slice(dnS(o).length)):'이'} 연기`:''}</p>${r.descr?`<p class="vh-d">${esc(r.descr)}</p>`:''}</div></div>
+ <div class="vh-bt">${md?`<button class="hb" data-act="wk-open" data-m="${md.m}" data-id="${md.id}">작품 정보</button>`:''}<a class="hb main" href="#${esc(t.id)}">이 판의 다른 배역</a></div>`);track&&track('vs_role_info',{t:t.id})});
+
+/* 12/11 David: CF 캐스팅, 작품 광고에도 "둘 다 별로". 기록만 남기고(지표) 다음 대결로. 작품 광고는 그 작품을 다시 내지 않음 */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]'))return;e.preventDefault();e.stopPropagation();const d=DUEL;if(!d)return;
+ track&&track('vs_bad',{t:d.t?d.t.id:null,m:{k:d.kind,pk:d.pk||'',a:(d.kind==='cf'?d.cf.a.name:d.a&&d.a.id)||'',b:(d.kind==='cf'?d.cf.b.name:d.b&&d.b.id)||''}});
+ if(d.kind==='ad'&&d.tg&&!VSAD_DONE.includes(d.tg)){VSAD_DONE.push(d.tg);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE.slice(-300)))}catch(_){}}
+ toast&&toast('둘 다 별로, 기록했어요');const nx=document.querySelector('#duel [data-act="vsNext"]');if(nx)nx.click()},true);

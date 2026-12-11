@@ -6,7 +6,7 @@
 // 12/11 #48 최근 실사판 찾기(work.live): 게임, 애니, 만화, 소설, 웹툰 원작 판의 같은 작품 실사 영화, 드라마를 TMDB에서 찾아
 //   { live: true, titles: [...] }          : DB에 쓰지 않고 찾기만(ipgen이 판을 저장하기 전에 불러 work.live를 넣음, 트리거가 바로 숨김)
 //   { live: true, tid }                    : 한 판. 찾으면 work.live를 채우고 열린 판이면 topic_recent_hide로 숨김(dry: true면 쓰지 않음)
-//   { live: true, all: true, dry?, offset?, limit? } : 원작이 영상이 아닌 열린 판과 대기 초안(이미 숨김, 반려 제외). 시간 예산을 넘기면 next
+//   { live: true, all: true, dry?, after?, limit? } : 원작이 영상이 아닌 열린 판과 대기 초안(이미 숨김, 반려 제외). 시간 예산을 넘기면 next
 //   live 모드는 service role 호출만. 캐스팅을 따라가는 판(연결된 보도, 소문 시각, 발표된 배역)은 건드리지 않음
 //   같은 작품 판정: TMDB 제목(또는 원제)이 판 제목(부제 뗀 것 포함)과 정확히 같고, 애니메이션 장르가 아니고, 취소된 작품이 아니고,
 //     TMDB 키워드에 매체 원작 표시(based on manga, video game, novel, webtoon 등, live action)가 있어야 함. 근거는 work.live.matched에
@@ -157,6 +157,7 @@ async function liveTopic(tid: string, dry: boolean) {
   return { tid, title: t.title, live: lv, hidden: hr.ok ? await hr.json() : await hr.text() };
 }
 // 쓰는 모드는 service role 호출만(공개 anon 키로 판을 숨기거나 TMDB를 부르지 못하게)
+// 주의: JWT 서명 확인은 게이트웨이(verify_jwt)가 함. prior는 verify_jwt를 켠 채 배포해야 함(끄면 role 위조 가능)
 function isService(req: Request) {
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!tok) return false;
@@ -165,20 +166,22 @@ function isService(req: Request) {
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { tid?: string; all?: boolean; alias?: Record<string, string>; live?: boolean; titles?: string[]; dry?: boolean; offset?: number; limit?: number };
+  const b = await req.json().catch(() => ({})) as { tid?: string; all?: boolean; alias?: Record<string, string>; live?: boolean; titles?: string[]; dry?: boolean; after?: string; limit?: number };
   try {
     if (b.live) {
       if (!isService(req)) return j({ err: "service role only" }, 403);
       if (b.titles) return j({ live: await findLive(b.titles.slice(0, 4)) });
       if (b.tid) return j(await liveTopic(b.tid, !!b.dry));
       if (b.all) {
-        // 열린 판과 대기 초안 중 이미 숨기거나 반려한 것 빼고. offset, limit으로 나눠 부르고 시간 예산(110초)을 넘기면 next를 돌려줌
-        const off = Math.max(0, b.offset || 0), lim = Math.min(60, Math.max(1, b.limit || 30)), t0 = Date.now();
-        const ts = (await (await rest("topics?select=id,cat,work,auto&closed_at=is.null&settled_at=is.null&order=id&limit=1000")).json() as { id: string; cat: string | null; work: { kind?: string } | null; auto: { status?: string } | null }[])
+        // 열린 판과 대기 초안 중 이미 숨기거나 반려한 것 빼고. id 순서로 after(마지막 처리 id) 다음부터 limit개, 시간 예산(110초)을 넘기면 next
+        // (숫자 위치 대신 id 커서: 앞 쪽에서 숨긴 판이 목록에서 빠져도 건너뛰는 판이 없게)
+        const lim = Math.min(60, Math.max(1, b.limit || 30)), t0 = Date.now();
+        const af = b.after ? `&id=gt.${encodeURIComponent(b.after)}` : "";
+        const ts = (await (await rest(`topics?select=id,cat,work,auto&closed_at=is.null&settled_at=is.null&order=id&limit=1000${af}`)).json() as { id: string; cat: string | null; work: { kind?: string } | null; auto: { status?: string } | null }[])
           .filter((x) => isIpTopic(x) && !["excluded", "rejected"].includes(x.auto?.status || ""));
-        const res = []; let i = off;
-        for (; i < Math.min(ts.length, off + lim); i++) { if (Date.now() - t0 > 110000) break; res.push(await liveTopic(ts[i].id, !!b.dry)); }
-        return j({ total: ts.length, done: res, next: i < ts.length ? i : null });
+        const res = []; let i = 0, last: string | null = null;
+        for (; i < Math.min(ts.length, lim); i++) { if (Date.now() - t0 > 110000) break; res.push(await liveTopic(ts[i].id, !!b.dry)); last = ts[i].id; }
+        return j({ left: ts.length - i, done: res, next: i < ts.length ? last : null });
       }
       return j({ err: "titles, tid or all" }, 400);
     }

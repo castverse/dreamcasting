@@ -10,7 +10,7 @@ language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-declare n int := 0; m int := 0; u int := 0; tr boolean;
+declare n int := 0; m int := 0; u int := 0; tr boolean; st0 text;
 begin
   if p_live is null or coalesce(p_live->>'date', '') !~ '^\d{4}-\d{2}-\d{2}' then
     return jsonb_build_object('err', 'live date');
@@ -19,14 +19,18 @@ begin
      or exists (select 1 from roles where topic_id = p_id and (rumor_at is not null or stage = 'cast'));
   if tr then return jsonb_build_object('tracking', true); end if;
 
-  -- live 합치기(더 늦은 날짜일 때만)
+  select coalesce(auto->>'status', '') into st0 from topics where id = p_id;
+  -- live 합치기(더 늦은 날짜이거나 저장된 날짜 형식이 틀렸을 때). 대기 초안은 이 수정에 입력 트리거가 바로 숨김
   update topics t set work = coalesce(t.work, '{}'::jsonb) || jsonb_build_object('live', p_live)
   where t.id = p_id
-    and coalesce(t.work->'live'->>'date', '') < (p_live->>'date');
+    and (coalesce(t.work->'live'->>'date', '') !~ '^\d{4}-\d{2}-\d{2}'
+      or left(t.work->'live'->>'date', 10) < left(p_live->>'date', 10));
 
   -- 이미 too_recent로 숨긴 판: until과 근거만 새로
-  update topics t set auto = jsonb_set(jsonb_set(t.auto, '{hide,until}', to_jsonb(public.topic_recent_until(t.work))), '{hide,live}', t.work->'live')
-  where t.id = p_id and t.auto->>'status' = 'excluded' and t.auto->'hide'->>'reason' = 'too_recent';
+  update topics t set auto = jsonb_set(jsonb_set(t.auto, '{hide,until}',
+      coalesce(to_jsonb(public.topic_recent_until(t.work)), t.auto->'hide'->'until', 'null'::jsonb)),
+    '{hide,live}', coalesce(t.work->'live', p_live))
+  where t.id = p_id and st0 = 'excluded' and t.auto->>'status' = 'excluded' and t.auto->'hide'->>'reason' = 'too_recent';
   get diagnostics u = row_count;
 
   update topics t set
@@ -38,6 +42,8 @@ begin
     and coalesce(t.auto->>'status', '') not in ('rejected', 'excluded')
     and public.topic_too_recent(t.work, t.auto);
   get diagnostics n = row_count;
+  -- 대기 초안이 위 합치기에서 트리거로 숨겨진 경우도 숨긴 것으로 셈
+  if n = 0 and st0 <> 'excluded' and exists (select 1 from topics where id = p_id and auto->>'status' = 'excluded') then n := 1; end if;
   if n > 0 then
     update pm_market pm set
       ref = coalesce(pm.ref, '{}'::jsonb) || jsonb_build_object('hide_prev', jsonb_build_object('status', pm.status, 'closes_at', pm.closes_at, 'at', now())),

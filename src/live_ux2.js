@@ -467,7 +467,8 @@ function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);try{requestAnimationFrame(chemFit)}catch(e){}return r}})();
 addEventListener('resize',()=>{try{chemFit()}catch(e){}});
 /* 12/11 David: 배역 대결 머리에서 작품과 배역이 생소한 사람을 위해 작품명은 작품 정보로, 배역은 원작 배우가 그 배역으로 나온 작은 사진과 함께 배역 안내 시트로 */
-function vhRole(d){try{const t=(TOPICS||[]).find(x=>x.id===d.tid);if(!t)return null;const r=(t.roles||[]).find(x=>(d.rid&&+x.id===+d.rid)||x.ch===d.ch);return {t,r}}catch(e){return null}}
+function vhRole(d){let t=null,r=null;try{t=(typeof TOPICS!=='undefined'&&TOPICS||[]).find(x=>x.id===d.tid)||null;r=t&&(t.roles||[]).find(x=>(d.rid&&+x.id===+d.rid)||x.ch===d.ch)||null}catch(e){}
+ t=t||{id:d.tid,title:d.title,work:null};r=Object.assign({ch:d.ch,orig:d.orig},r||{});if(!r.orig)r.orig=d.orig;return {t,r}}
 function vhMedia(t){const w=t&&t.work||{};return w.tmdb_id?{m:w.media||(w.kind==='영화'?'movie':'tv'),id:+w.tmdb_id}:null}
 function vhDeco(box){const d=DUEL;if(!d||d.vsf===false)return;const hd=box.querySelector('.vsf-hd');if(!hd||hd.dataset.vh)return;const x=vhRole(d);if(!x||!x.r)return;hd.dataset.vh='1';
  const md=vhMedia(x.t),a=hd.querySelector(':scope>a:not(.vs-pmc)');if(a&&md){a.outerHTML=`<button class="vh-w" data-act="wk-open" data-m="${md.m}" data-id="${md.id}">${a.innerHTML}<i aria-hidden="true">›</i></button>`}

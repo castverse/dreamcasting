@@ -36,7 +36,7 @@ async function igdb(ep: string, body: string) {
 }
 // 12/11 #48: 저장 전에 같은 작품의 최근 실사판(work.live)을 찾아 넣음. 24개월 안이면 입력 트리거가 판을 숨긴 채 저장
 async function liveOf(titles: string[]) {
-  try { const r = await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ live: true, titles }) }); return r.ok ? (await r.json()).live || null : null; } catch (_) { return null; }
+  try { const r = await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ live: true, titles }), signal: AbortSignal.timeout(20000) }); return r.ok ? (await r.json()).live || null : null; } catch (_) { return null; }
 }
 const gslot = (g: string | null) => g === "Female" ? 1 : g === "Male" ? 2 : 0;
 /* Wikidata: 게임 항목을 이름으로 찾아 등장인물(P674)의 이름과 성별(P21), 그리고 영어 위키백과 요약문(주연 판단용) */

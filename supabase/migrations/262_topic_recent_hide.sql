@@ -1,15 +1,34 @@
--- 262 (12/11 밤, 이슈 #48): 최근 실사판(work.live)을 찾은 판을 259와 같은 방식으로 숨기는 함수
--- Edge Function prior { live: true }가 work.live를 채운 뒤 부름. 대기 초안은 입력 트리거가 이미 숨기므로 승인된 판과 상태 없는 판용
--- 숨김만(삭제 없음): auto.status excluded, auto.hide에 이전 값, opens_at 2099, 열린 촉은 draft(hide_prev에 이전 값). 판정은 topic_too_recent 그대로
--- 되돌리기: down/262_topic_recent_hide.down.sql (함수 삭제. 숨긴 판 되살리기는 auto.hide.prev_* 값으로 운영자가)
-create or replace function public.topic_recent_hide(p_id text)
+-- 262 (12/11 밤, 이슈 #48): 최근 실사판(work.live)을 판에 넣고, 24개월 안이면 259와 같은 방식으로 숨기는 함수
+-- Edge Function prior { live: true }가 부름. live는 서버에서 work에 합침(다른 세션이 그사이 바꾼 work 항목을 덮지 않게)
+-- 대기 초안은 입력 트리거가 숨기지만 승인된 판과 상태 없는 판은 이 함수가 숨김. 이미 too_recent로 숨긴 판은 until과 근거만 새로
+-- 숨김만(삭제 없음): auto.status excluded, auto.hide에 이전 값과 근거, opens_at 2099, 열린 촉은 draft(hide_prev에 이전 값). 판정은 topic_too_recent 그대로
+-- 캐스팅을 따라가는 판(연결된 보도, 소문 시각, 발표된 배역)은 함수 쪽에서도 다시 걸러 건드리지 않음
+-- 되돌리기: down/262_topic_recent_hide.down.sql
+create or replace function public.topic_recent_hide(p_id text, p_live jsonb)
 returns jsonb
 language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-declare n int; m int;
+declare n int := 0; m int := 0; u int := 0; tr boolean;
 begin
+  if p_live is null or coalesce(p_live->>'date', '') !~ '^\d{4}-\d{2}-\d{2}' then
+    return jsonb_build_object('err', 'live date');
+  end if;
+  tr := exists (select 1 from cast_signal where topic_id = p_id and coalesce(status, '') <> 'rejected')
+     or exists (select 1 from roles where topic_id = p_id and (rumor_at is not null or stage = 'cast'));
+  if tr then return jsonb_build_object('tracking', true); end if;
+
+  -- live 합치기(더 늦은 날짜일 때만)
+  update topics t set work = coalesce(t.work, '{}'::jsonb) || jsonb_build_object('live', p_live)
+  where t.id = p_id
+    and coalesce(t.work->'live'->>'date', '') < (p_live->>'date');
+
+  -- 이미 too_recent로 숨긴 판: until과 근거만 새로
+  update topics t set auto = jsonb_set(jsonb_set(t.auto, '{hide,until}', to_jsonb(public.topic_recent_until(t.work))), '{hide,live}', t.work->'live')
+  where t.id = p_id and t.auto->>'status' = 'excluded' and t.auto->'hide'->>'reason' = 'too_recent';
+  get diagnostics u = row_count;
+
   update topics t set
     auto = coalesce(t.auto, '{}'::jsonb) || jsonb_build_object('status', 'excluded',
       'hide', jsonb_build_object('reason', 'too_recent', 'at', now(), 'until', public.topic_recent_until(t.work),
@@ -19,7 +38,6 @@ begin
     and coalesce(t.auto->>'status', '') not in ('rejected', 'excluded')
     and public.topic_too_recent(t.work, t.auto);
   get diagnostics n = row_count;
-  m := 0;
   if n > 0 then
     update pm_market pm set
       ref = coalesce(pm.ref, '{}'::jsonb) || jsonb_build_object('hide_prev', jsonb_build_object('status', pm.status, 'closes_at', pm.closes_at, 'at', now())),
@@ -27,8 +45,8 @@ begin
     where pm.topic_id = p_id and pm.status = 'open';
     get diagnostics m = row_count;
   end if;
-  return jsonb_build_object('topic', n, 'markets', m);
+  return jsonb_build_object('hidden', n, 'markets', m, 'until_updated', u);
 end $function$;
 
-revoke all on function public.topic_recent_hide(text) from public, anon, authenticated;
-grant execute on function public.topic_recent_hide(text) to service_role;
+revoke all on function public.topic_recent_hide(text, jsonb) from public, anon, authenticated;
+grant execute on function public.topic_recent_hide(text, jsonb) to service_role;

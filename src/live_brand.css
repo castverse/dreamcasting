@@ -699,3 +699,14 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 
 /* 12/11 David: 촉 종류 칩은 숨김(종류는 카드 순서에서 번갈아 섞음) */
 #duel .ck-chips{display:none!important}
+/* 12/11 David: 커플 대결 다시 만듦. 커플 카드마다 두 사람 사진을 좌우 반반으로 카드 폭 끝까지(여백 없음), 이름은 사진 아래쪽 위에.
+   카드 높이(--chh)는 chemFit이 화면에 맞춤: 아래 연속 칸과 "둘 다 별로, 다른 대결" 버튼이 탭바에 가리지 않고 스크롤 없이 한 화면 */
+.vsf .fight.chem2{gap:0!important}
+.vsf .fight.chem2>.ch-card{padding:0!important;gap:0;overflow:hidden;border-radius:20px;background:#121212}
+.vsf .fight.chem2 .ch-pair{height:var(--chh,min(26vh,230px));gap:0;align-items:stretch;justify-content:stretch}
+.vsf .fight.chem2 .ch-ph{flex:1 1 50%;width:50%;height:100%;aspect-ratio:auto;border-radius:0;transform:none!important;box-shadow:none}
+.vsf .fight.chem2 .ch-ph:first-child{border-right:1.5px solid #0A0A0A}
+.vsf .fight.chem2 .ch-nm{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 10px 9px;background:linear-gradient(transparent,rgba(0,0,0,.78));text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.vsf .fight.chem2 .ch-x{bottom:auto;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;font-size:13px}
+.vsf .fight.chem2 .ch-vs{margin:-11px 0;padding:3px 12px;font-size:13px}
+.vsf .fight.chem2>.ch-card.hi{transform:none}

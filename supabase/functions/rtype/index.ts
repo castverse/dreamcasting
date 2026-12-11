@@ -1,3 +1,4 @@
+import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // 배우 필모를 배역 유형 16(4축)으로 나누는 Edge Function (155_film_types)
 // 요청: POST { pid: 배우 id } 한 명, 또는 POST { batch: 5 } 팬이 지정한 배우 중 아직 안 한 배우부터
 // 출연작은 TMDB combined_credits(배역 이름, 줄거리)를 쓰고, 유형 판단은 GEMINI_API_KEY 또는 ANTHROPIC_API_KEY가 있을 때만 함
@@ -10,8 +11,6 @@ const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /ge
 const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const m = __svc(url); if (m) { if (m.ai && r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(m.s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(m.s, true, 0, 0)); else __rec(m.s, r.ok, m.n || 1, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TK = (Deno.env.get("TMDB_TOKEN") || "").trim();
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim(); // 구글이 옛 모델을 새 사용자에게 막으면 비밀값 GEMINI_MODEL로 바꿀 수 있음
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const cors = (o: string | null) => ({ "Access-Control-Allow-Origin": o && ORIGINS.some((r) => r.test(o)) ? o : "https://castverse.app", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info", "Vary": "Origin" });
@@ -33,20 +32,11 @@ const GUIDE = `배역 유형 16은 네 축의 조합이에요. 각 축에서 한
 예: 아이언맨 토니 스타크 CLMG, 올드보이 이우진 CDMA, 나의 아저씨 박동훈 WDMG, 캡틴 아메리카 스티브 로저스 WLPG, 노인을 위한 나라는 없다 안톤 시거 CDPA.`;
 
 function parse(t: string) { const m = t.match(/\[[\s\S]*\]/); if (!m) throw new Error("no json: " + t.slice(0, 120)); return JSON.parse(m[0]) as { i: number; code: string }[]; }
+// 12/11 #44 #45: 공통 ai.ts(Gemini 생각 low, 모델이 이 설정을 모르면 설정 없이 한 번 더. Claude는 생각 끔, temperature 없음)
+// Gemini가 402, 429, 5xx, 시간 초과면 Claude로. Gemini 키가 없으면 Claude가 주 모델(전과 같음)
 async function ask(prompt: string) {
-  if (GEM) {
-    // 생각 단계를 짧게(low) 해서 함수 시간 제한(150초) 안에 끝나게 함. 모델이 이 설정을 모르면 설정 없이 한 번 더
-    const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(110000),
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0, ...(thinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}) } }) });
-    let r = await call(true); let o = await r.json();
-    if (!r.ok && r.status === 400 && /thinking/i.test(JSON.stringify(o))) { r = await call(false); o = await r.json(); }
-    if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return { rows: parse(o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || ""), by: "gemini" };
-  }
-  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 1500, messages: [{ role: "user", content: prompt }] }) });
-  const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
-  return { rows: parse((o.content || []).map((c: { text?: string }) => c.text || "").join("")), by: "claude" };
+  const r = await callAi(prompt, { feature: "rtype", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, timeoutMs: 110000, maxTokens: 4000 });
+  return { rows: parse(r.text), by: r.svc };
 }
 
 type Cr = { id: number; media_type: string; title?: string; name?: string; character?: string; overview?: string; popularity?: number; release_date?: string; first_air_date?: string; poster_path?: string; genre_ids?: number[]; episode_count?: number; vote_count?: number };
@@ -74,7 +64,7 @@ async function one(pid: number, force = false) {
 Deno.serve(async (req) => {
   const c = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers: c });
-  if (!GEM && !ANT) return j({ error: "no_key" }, c);
+  if (!GEM_KEY && !ANT_KEY) return j({ error: "no_key" }, c);
   if (!TK) return j({ error: "no_tmdb_token" }, c);
   const b = await req.json().catch(() => ({})) as { pid?: number; batch?: number; force?: boolean };
   try {

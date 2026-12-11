@@ -1,3 +1,4 @@
+import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // 12/8 David(개선안 1, 계기: 궁에는 개꽃이 산다를 놓침): 제작 중, 기획 중인 한국 드라마와 영화에서 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // 대상: work 중 연도가 비어 있는(아직 공개 전) 한국 작품, 판이 없는 것. TMDB 상태가 In Production, Planned, Post Production인 것만
 // 신호 순서: 캐스팅 보도(cast_signal) 있는 작품 먼저, 그다음 TMDB 인기
@@ -10,8 +11,6 @@ const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : null; if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TK = (Deno.env.get("TMDB_TOKEN") || "").trim();
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 const get = async (p: string) => { const r = await fetch(`${SB}/rest/v1/${p}`, { headers: H }); if (!r.ok) throw new Error(p + " " + await r.text()); return await r.json(); };
@@ -25,20 +24,10 @@ async function tmdb(path: string, q: Record<string, string> = {}) {
   const h: Record<string, string> = { accept: "application/json" }; if (TK.length > 60) h.Authorization = "Bearer " + TK; else u.searchParams.set("api_key", TK);
   const r = await fetch(u, { headers: h }); return r.ok ? await r.json() : null;
 }
+// 12/11 #44 #45: 공통 ai.ts(Gemini 생각 low, Claude 생각 끔과 temperature 없음, 동시 3개). Gemini가 402, 429, 5xx, 시간 초과면 Claude로
 async function ai(prompt: string): Promise<string> {
-  if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-  }
-  if (ANT) {
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 2000, messages: [{ role: "user", content: prompt }] }) });
-    const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
-    return (o.content || []).map((c: { text?: string }) => c.text || "").join("");
-  }
-  return "";
+  if (!GEM_KEY && !ANT_KEY) return "";
+  return (await callAi(prompt, { feature: "prodgen", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, timeoutMs: 90000, maxTokens: 4000 })).text;
 }
 const norm = (s: string) => String(s || "").normalize("NFKC").replace(/\([^)]*\)/g, "").toLowerCase().replace(/[^가-힣a-z0-9]/g, "");
 const LIVE = new Set(["In Production", "Planned", "Post Production", "Pilot"]);

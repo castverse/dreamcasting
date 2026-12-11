@@ -1,13 +1,13 @@
+import { callAi } from "./ai.ts";
 // 12/9 이슈 15 1번: 배역 분석 카드(role_card, 240). 열린 배역마다 후보 묶음이 바뀔 때만 다시 만듦
 // cron dc-rolecard(10분마다 _rolecard_wake)가 깨우고, 한 번에 최대 30배역을 5개씩 묶어 3묶음 병렬. verify_jwt 끔, service role 또는 x-buddy-key만
 // 재료는 우리 데이터만(배역, 작품 장르, 원작 배우, 후보가 실제로 맡은 배역 이력 ip_cast). 지어내지 않음. 외모, 나이 숫자, 사생활 언급 금지
 // 비용 계측: 바깥 AI 호출을 api_usage(fn rolecard)에 기록
 const __FN = "rolecard", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } };
-globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { if (/generativelanguage\.googleapis\.com/.test(url)) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}; __rec("gemini", true, g.promptTokenCount || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0)); }).catch(() => __rec("gemini", true, 0, 0)); else __rec("gemini", false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const sv = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : null; if (sv) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(sv, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(sv, true, 0, 0)); else __rec(sv, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 async function rpc(f: string, args: Record<string, unknown>) {
@@ -16,13 +16,8 @@ async function rpc(f: string, args: Record<string, unknown>) {
   if (!r.ok) throw new Error(typeof d === "object" && d?.message ? d.message : String(t).slice(0, 200));
   return d;
 }
-async function gem(prompt: string): Promise<string> {
-  if (!GEM) throw new Error("no GEMINI_API_KEY");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", signal: AbortSignal.timeout(70000), headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }) });
-  const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-  return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-}
+// 12/11 #44 #45: 공통 ai.ts. Gemini(생각 low)가 402, 429, 5xx, 시간 초과면 Claude Haiku(생각 끔)로. 카드에는 실제로 답한 모델을 기록
+async function gen(prompt: string) { return await callAi(prompt, { feature: "rolecard", primary: "gemini", json: true, temperature: 0.2, timeoutMs: 70000, maxTokens: 8000 }); }
 const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}"); return JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t); };
 const BAD = /TMDB|tmdb|\d+\s*%|\d+\s*위|\d+\s*살|외모|얼굴|잘생|예쁘|몸매|키가/;
 const cl = (t: unknown, n: number) => String(t || "").replace(/[—·]/g, ", ").replace(/\s{2,}/g, " ").trim().slice(0, n);
@@ -43,7 +38,8 @@ async function doChunk(items: any[]) {
 출력 형식: {"roles":[{"role_id":숫자,"summary":"...","tags":["..."],"cands":[{"id":숫자,"tags":["..."],"similar":{"work":"...","ch":"..."}|null,"orig_gap":"...","line":"..."}]}]}
 자료: ${JSON.stringify(items).slice(0, 24000)}`;
   const t0 = Date.now();
-  const o = parse(await gem(prompt));
+  const g = await gen(prompt);
+  const o = parse(g.text);
   let n = 0;
   for (const x of o.roles || []) {
     const it = items.find((y) => +y.role_id === +x.role_id); if (!it) continue;
@@ -54,7 +50,7 @@ async function doChunk(items: any[]) {
     });
     const card = { summary: cl(x.summary, 100), tags: (x.tags || []).map((g: unknown) => cl(g, 12)).filter(okt).slice(0, 4), cands, v: 2 };
     if (!okt(card.summary)) card.summary = "";
-    await rpc("rolecard_put", { p_rid: +it.role_id, p_sig: it.sig, p_card: card, p_model: GMODEL });
+    await rpc("rolecard_put", { p_rid: +it.role_id, p_sig: it.sig, p_card: card, p_model: g.model });
     n++;
   }
   return { n, ms: Date.now() - t0 };

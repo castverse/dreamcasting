@@ -46,5 +46,8 @@ done
 DUP=$(ls supabase/migrations | grep -oE '^[0-9]+' | sort | uniq -d | awk '$1>=248')
 if [ -n "$DUP" ]; then echo "마이그레이션 번호 중복: $DUP"; FAIL=1; fi
 
+# 5. AI 호출 공통 모듈 복사본이 정본(supabase/functions/_shared/ai.ts)과 같은지(12/11 #44)
+if [ -f supabase/functions/_shared/ai.ts ]; then if bash tools/sync_ai.sh check; then echo "ai.ts 복사본 확인"; else FAIL=1; fi; fi
+
 [ $FAIL = 0 ] && echo "자동 검사 모두 통과" || echo "자동 검사 실패"
 exit $FAIL

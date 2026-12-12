@@ -37,10 +37,10 @@ function flTrendHTML(){const t=FLT;if(!t||!t.mine||!(t.days||[]).length)return '
  <div class="fl-tr-h"><b>내 팀 vs 전체 평균</b><small>라운드 ${+t.round}, ${n}일째${solo?'':`, ${fmt(+t.teams)}팀 평균`}</small></div>
  <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="내 팀 ${fmt(lm)}점, 전체 평균 ${fmt(la)}점">
   ${wk.map(i=>`<line class="g" x1="${px(i)}" x2="${px(i)}" y1="4" y2="${H-8}"/>`).join('')}
-  <polyline class="av" points="${ln(av)}"/><polyline class="me" points="${ln(me)}"/>
+  <polyline class="bm" points="${ln(av)}"/><polyline class="me" points="${ln(me)}"/>
   <circle class="me" cx="${px(n-1)}" cy="${py(lm)}" r="3"/></svg>
  <div class="fl-tr-x"><span>${esc(D[0].d.replace('-','/'))}</span><span>${esc(D[n-1].d.replace('-','/'))}</span></div>
- <div class="fl-tr-lg"><span class="me">내 팀 ${fmt(lm)}점</span><span class="av">전체 평균 ${fmt(la)}점</span></div>
+ <div class="fl-tr-lg"><span class="me">내 팀 ${fmt(lm)}점</span><span class="bm">전체 평균 ${fmt(la)}점</span></div>
  <p class="fl-tr-m">${msg}</p>
  <p class="fl-note">표, 대결 승리, 새 팬으로 얻은 점수 기준이에요(주목 배우, 원석 카드, 보도 가산점 제외)</p></div>`}
 function flRkOn(){return !!(FLP&&FLP.cards&&FLP.cards.rookie&&FLP.cards.rookie.now)}

@@ -3154,13 +3154,13 @@ body[data-view=season] .desk,body[data-view=season] #tabs,body[data-view=season]
 .fl-tr line.g{stroke:#fff;stroke-opacity:.06;stroke-width:1;vector-effect:non-scaling-stroke}
 .fl-tr polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .fl-tr polyline.me{stroke:var(--info,#F3EBDD);stroke-width:2.5}
-.fl-tr polyline.av{stroke:#8a857c;stroke-width:1.6;stroke-dasharray:4 4}
+.fl-tr polyline.bm{stroke:#8a857c;stroke-width:1.6;stroke-dasharray:4 4}
 .fl-tr circle.me{fill:var(--info,#F3EBDD)}
 .fl-tr-x{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:2px}
 .fl-tr-lg{display:flex;gap:14px;font-size:12px;margin-top:6px}
 .fl-tr-lg span:before{content:"";display:inline-block;width:14px;height:0;border-top:2.5px solid var(--info,#F3EBDD);vertical-align:middle;margin-right:5px}
-.fl-tr-lg span.av:before{border-top:1.6px dashed #8a857c}
-.fl-tr-lg .me{color:var(--info,#F3EBDD)}.fl-tr-lg .av{color:var(--mute)}
+.fl-tr-lg span.bm:before{border-top:1.6px dashed #8a857c}
+.fl-tr-lg .me{color:var(--info,#F3EBDD)}.fl-tr-lg .bm{color:var(--mute)}
 .fl-tr-m{margin:6px 0 2px;font-size:13px}.fl-tr-m b.up{color:var(--up,#FF4F7B)}
 
 /* 4단계 화면: 제안판, 주간 리포트 */
@@ -8967,10 +8967,10 @@ function flTrendHTML(){const t=FLT;if(!t||!t.mine||!(t.days||[]).length)return '
  <div class="fl-tr-h"><b>내 팀 vs 전체 평균</b><small>라운드 ${+t.round}, ${n}일째${solo?'':`, ${fmt(+t.teams)}팀 평균`}</small></div>
  <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="내 팀 ${fmt(lm)}점, 전체 평균 ${fmt(la)}점">
   ${wk.map(i=>`<line class="g" x1="${px(i)}" x2="${px(i)}" y1="4" y2="${H-8}"/>`).join('')}
-  <polyline class="av" points="${ln(av)}"/><polyline class="me" points="${ln(me)}"/>
+  <polyline class="bm" points="${ln(av)}"/><polyline class="me" points="${ln(me)}"/>
   <circle class="me" cx="${px(n-1)}" cy="${py(lm)}" r="3"/></svg>
  <div class="fl-tr-x"><span>${esc(D[0].d.replace('-','/'))}</span><span>${esc(D[n-1].d.replace('-','/'))}</span></div>
- <div class="fl-tr-lg"><span class="me">내 팀 ${fmt(lm)}점</span><span class="av">전체 평균 ${fmt(la)}점</span></div>
+ <div class="fl-tr-lg"><span class="me">내 팀 ${fmt(lm)}점</span><span class="bm">전체 평균 ${fmt(la)}점</span></div>
  <p class="fl-tr-m">${msg}</p>
  <p class="fl-note">표, 대결 승리, 새 팬으로 얻은 점수 기준이에요(주목 배우, 원석 카드, 보도 가산점 제외)</p></div>`}
 function flRkOn(){return !!(FLP&&FLP.cards&&FLP.cards.rookie&&FLP.cards.rookie.now)}

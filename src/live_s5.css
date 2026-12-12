@@ -103,11 +103,11 @@
 .fl-tr line.g{stroke:#fff;stroke-opacity:.06;stroke-width:1;vector-effect:non-scaling-stroke}
 .fl-tr polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .fl-tr polyline.me{stroke:var(--info,#F3EBDD);stroke-width:2.5}
-.fl-tr polyline.av{stroke:#8a857c;stroke-width:1.6;stroke-dasharray:4 4}
+.fl-tr polyline.bm{stroke:#8a857c;stroke-width:1.6;stroke-dasharray:4 4}
 .fl-tr circle.me{fill:var(--info,#F3EBDD)}
 .fl-tr-x{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:2px}
 .fl-tr-lg{display:flex;gap:14px;font-size:12px;margin-top:6px}
 .fl-tr-lg span:before{content:"";display:inline-block;width:14px;height:0;border-top:2.5px solid var(--info,#F3EBDD);vertical-align:middle;margin-right:5px}
-.fl-tr-lg span.av:before{border-top:1.6px dashed #8a857c}
-.fl-tr-lg .me{color:var(--info,#F3EBDD)}.fl-tr-lg .av{color:var(--mute)}
+.fl-tr-lg span.bm:before{border-top:1.6px dashed #8a857c}
+.fl-tr-lg .me{color:var(--info,#F3EBDD)}.fl-tr-lg .bm{color:var(--mute)}
 .fl-tr-m{margin:6px 0 2px;font-size:13px}.fl-tr-m b.up{color:var(--up,#FF4F7B)}

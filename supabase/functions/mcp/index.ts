@@ -105,7 +105,7 @@ const PROMPTS = [
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
   { name: "dashboard", description: "캐스트버스 대시보드: 우리 팀 성적, 승인 대기, 연동 단계와 배지를 카드 한 장으로", arguments: [] },
   { name: "taste_dna", description: "내 취향 DNA: 캐스트버스가 계산한 내 캐스팅 취향과 나와 맞는 배우, 배역 발견 리포트", arguments: [] },
-  { name: "analyst", description: "캐스트버스 분석 리포트: 전체 현황, 촉 확률 흐름, 리그 시장, 배우 화력에 내 성적을 더해 인포그래픽 한 장으로", arguments: [] },
+  { name: "analyst", description: "캐스트버스 분석 리포트: 지금 열린 판, 촉, 리그 시장, 화력 순위에 내 성적을 더해 인포그래픽 한 장으로", arguments: [] },
   { name: "taste", description: "내 취향 보내기: 내 드라마, 영화 캐스팅 취향을 정해진 항목만 캐스트버스에 보내요(나 탭에서 확인 후 반영)", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {

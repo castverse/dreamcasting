@@ -7,7 +7,7 @@
 
 -- 1. market_data: roles 삭제, 시계열 삭제, 표 수 삭제, 한 번에 최대 10개
 create or replace function public.mcp_market_data(aid bigint, p_kind text default 'overview', lim int default 10)
-returns jsonb language plpgsql stable security definer set search_path to 'public' as $$
+returns jsonb language plpgsql volatile security definer set search_path to 'public' as $$
 declare k text := coalesce(nullif(p_kind, ''), 'overview'); n int := least(greatest(coalesce(lim, 10), 1), 10); site text := 'https://castverse.app/';
 begin
   if k = 'overview' then
@@ -53,9 +53,11 @@ language plpgsql stable security definer set search_path to 'public' as $$
 declare o uuid := _mcp_owner(aid); b jsonb := mcp_role_brief(rid); voted boolean;
 begin
   if b is null then return jsonb_build_object('ok', false, 'note', '배역을 찾지 못했어요'); end if;
-  voted := o is not null and exists(select 1 from votes v where v.role_id = rid and v.user_id = o);
+  -- AI 회원(member_kind agent)은 AI가 직접 표를 내므로 표를 낸 뒤에도 득표율을 주지 않음(배역마다 표를 내고 득표율을 모으는 길을 막음)
+  voted := o is not null and exists(select 1 from votes v where v.role_id = rid and v.user_id = o)
+    and coalesce((select member_kind from profiles where id = o), '') <> 'agent';
   if not voted then
-    b := b || jsonb_build_object('candidates', (select coalesce(jsonb_agg(c - 'share'), '[]') from jsonb_array_elements(b->'candidates') c),
+    b := b || jsonb_build_object('candidates', (select coalesce(jsonb_agg(c - 'share' order by i), '[]') from jsonb_array_elements(b->'candidates') with ordinality e(c, i)),
       'share_note', '득표율은 주인이 이 배역을 고른 뒤에 보여요');
   end if;
   return b;

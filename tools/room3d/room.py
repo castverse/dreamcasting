@@ -114,7 +114,7 @@ M['popcorn'] = mat('popcorn', '#f6e7bf', 0.8, bump=.5, bscale=40)
 M['bowl'] = mat('bowl', '#e9e4da', 0.25, coat=.5)
 M['amber'] = mat('amber', '#7a3a10', 0.05, trans=.9)
 M['green'] = mat('green', '#1c3a22', 0.05, trans=.9)
-M['projector'] = mat('projector', '#2a2a30', 0.35)
+M['projector'] = mat('projector', '#d9d9de', 0.4)
 M['opal'] = emit('opal', '#ffd9a8', 6.0)
 M['shadow'] = mat('shadow', '#0b0b10', 1.0)
 
@@ -130,13 +130,20 @@ E['led'] = emit('led', ACC, 30.0)
 E['ledp'] = emit('ledp', '#ff6fa8', 30.0)
 
 # ---------------- 도형 ----------------
+CUR = None
+LAYERS = {}
+PIVOT = {}
+def track(o):
+    if CUR: LAYERS.setdefault(CUR, []).append(o)
+    return o
+
 def obj(name, bm, m, smooth=False):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     if smooth:
         for p in me.polygons: p.use_smooth = True
     o = bpy.data.objects.new(name, me); COL.objects.link(o)
     if m: me.materials.append(m)
-    return o
+    return track(o)
 
 def box(name, size, loc, m, bev=0.0, seg=3, sub=0, rot=(0, 0, 0)):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
@@ -160,7 +167,7 @@ def sph(name, r, loc, m, seg=32, scale=(1, 1, 1)):
 
 def torus(name, R, r, loc, m, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=48, minor_segments=12, location=loc, rotation=rot)
-    o = bpy.context.object; o.name = name; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+    o = bpy.context.object; o.name = name; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return track(o)
 
 def plane(name, w, h, loc, m, rot=(math.pi / 2, 0, 0)):
     bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=.5)
@@ -287,7 +294,7 @@ def tower(x):
     fy = y0 - D_ / 2 - .002
     tweeter(x, fy, 1.02, .016); driver(x, fy, .86, .07); driver(x, fy, .6, .085); driver(x, fy, .33, .085)
     box('twled', (.008, .004, .008), (x + .1, fy, .1), E['led'])
-tower(-1.88); tower(1.88)
+CUR = 'towerL'; tower(-1.88); CUR = 'towerR'; tower(1.88); CUR = None
 # 서브우퍼
 SBX, SBY = -2.25, Y1 - .7
 box('sub', (.42, .42, .42), (SBX, SBY, .25), M['gloss'], bev=.025, seg=4)
@@ -320,6 +327,7 @@ cyl('srRbase', .15, .17, .02, (RX, RY, .01), M['bronze'])
 # ---------------- 리클라이너(원래 디자인) ----------------
 RCX, RCY = 0.0, -.15
 L = M['leather']
+CUR = 'chair'
 parts = []
 parts.append(box('plinth', (.74, .78, .07), (0, 0, .035), M['black'], bev=.01))
 parts.append(box('band', (.78, .82, .012), (0, 0, .075), M['bronze'], bev=.004))
@@ -334,7 +342,7 @@ bk.append(box('backframe', (.66, .17, .76), (0, 0, 0), L, bev=.05, seg=5, sub=1)
 for i, zz in enumerate((-.22, .02, .25)):
     bk.append(box('backc', (.6, .13, .23), (0, .1, zz), L, bev=.055, seg=6, sub=2))
 bk.append(box('head', (.52, .12, .17), (0, .13, .43), L, bev=.05, seg=6, sub=2))
-backg = group('back', bk, (0, -.4, .7), (math.radians(-18), 0, 0))
+backg = group('back', bk, (0, -.44, .66), (math.radians(26), 0, 0))
 parts.append(backg)
 lg = []
 lg.append(box('legrest', (.6, .5, .1), (0, 0, 0), L, bev=.04, seg=5, sub=2))
@@ -348,6 +356,7 @@ parts.append(bl)
 bl2 = box('throw2', (.06, .5, .34), (-.5, -.1, .48), M['boucle'], bev=.02, seg=4, sub=2)
 parts.append(bl2)
 REC = group('recliner', parts, (RCX, RCY, 0), (0, 0, 0))
+CUR = None
 
 # ---------------- 사이드 테이블 ----------------
 TX_, TY_ = .7, .05
@@ -363,10 +372,39 @@ for i in range(46):
 # 잔
 cyl('glass', .035, .03, .1, (TX_ + .1, TY_ - .07, .628), M['glass'], seg=32)
 cyl('drink', .03, .027, .055, (TX_ + .1, TY_ - .07, .61), M['amber'], seg=24)
-# AI 짝꿍(캐스티)
-torus('aiRing', .045, .006, (TX_ + .08, TY_ + .12, .585), M['bronze'])
-sph('ai', .04, (TX_ + .08, TY_ + .12, .625), E['ai'], seg=32)
-light('POINT', (TX_ + .08, TY_ + .12, .66), 4, '#b9a8ff', size=.04)
+# AI 짝꿍 인형(캐스티)
+PL = mat('plush', '#8e76ee', 0.95, sheen=1.0, bump=.35, bscale=900)
+PL2 = mat('plush2', '#d9d0ff', 0.95, sheen=1.0, bump=.35, bscale=900)
+EYE = mat('eye', '#0a0a12', 0.08, coat=1.0)
+BLU = mat('blush', '#ff8fb8', 0.9)
+DOLL = Vector((1.15, -.4, 1.02)); DROT = .78
+def doll(happy):
+    ch = []
+    ch.append(sph('dBody', .085, (0, 0, -.06), PL, scale=(1, .95, 1.0)))
+    ch.append(sph('dBelly', .06, (0, -.045, -.07), PL2, scale=(1, .5, 1.05)))
+    ch.append(sph('dHead', .102, (0, 0, .085), PL, scale=(1.1, 1, .95)))
+    for sx in (-1, 1):
+        ch.append(sph('dArm', .028, (sx * .088, -.01, -.045), PL, scale=(.8, .8, 1.2)))
+        ch.append(sph('dFoot', .03, (sx * .04, -.02, -.14), PL2, scale=(1, 1.2, .7)))
+        ch.append(sph('dEar', .028, (sx * .085, 0, .16), PL, scale=(.8, .6, 1.1)))
+        ch.append(sph('dBlush', .017 if not happy else .021, (sx * .062, -.087, .062), BLU, scale=(1, .35, .7)))
+        if happy:
+            t = torus('dEyeH', .014, .0035, (sx * .036, -.099, .098), EYE, rot=(math.pi / 2, 0, 0)); ch.append(t)
+            ch.append(box('dEyeCut', (.034, .01, .016), (sx * .036, -.1, .09), PL))
+        else:
+            ch.append(sph('dEye', .016, (sx * .036, -.094, .095), EYE, scale=(1, .45, 1.3)))
+            ch.append(sph('dHi', .0045, (sx * .036 + .005, -.1, .103), emit('hi' + str(happy), '#ffffff', 3)))
+    if happy:
+        ch.append(sph('dMouth', .014, (0, -.098, .058), mat('mouth', '#3a1020', .6), scale=(1, .3, .8)))
+    else:
+        ch.append(torus('dSmile', .009, .0025, (0, -.098, .066), EYE, rot=(math.pi / 2, 0, 0)))
+        ch.append(box('dSmCut', (.022, .01, .011), (0, -.1, .071), PL))
+    ch.append(cyl('dStalk', .004, .004, .06, (0, 0, .2), mat('stalk', '#c9b8ff', .5), seg=10))
+    ch.append(sph('dTip', .018, (0, 0, .24), emit('tip' + str(happy), '#d8ff3e', 8)))
+    return group('doll' + str(happy), ch, DOLL, (0, 0, DROT))
+CUR = 'doll'; doll(False).scale = (1.5, 1.5, 1.5); CUR = 'doll2'; doll(True).scale = (1.5, 1.5, 1.5); CUR = None
+dl = light('AREA', (DOLL.x + .5, DOLL.y - .6, DOLL.z + .4), 6, '#fff2e6', size=.4); aim(dl, DOLL)
+light('POINT', (DOLL.x, DOLL.y, DOLL.z - .25), 2.5, '#b9a8ff', size=.05)
 
 # ---------------- 플로어 램프 ----------------
 FX, FY = -.72, -.05
@@ -383,11 +421,13 @@ for i in range(3):
     lgo = cyl('pleg', .008, .008, 1.12, (PX + math.cos(ang) * .17, PY + math.sin(ang) * .17, .53), M['bronze'], seg=10, rot=(math.sin(ang) * .3, -math.cos(ang) * .3, 0))
 cyl('pplat', .2, .2, .025, (PX, PY, 1.05), M['walnut'], seg=48)
 torus('pring', .2, .006, (PX, PY, 1.05), M['bronze'])
+CUR = 'proj'
 box('proj', (.46, .38, .14), (PX, PY, 1.135), M['projector'], bev=.03, seg=4)
 box('projFront', (.46, .01, .1), (PX, PY + .19, 1.13), M['grille'] if 'grille' in M else M['black'])
 cyl('lens', .045, .05, .03, (PX + .12, PY + .2, 1.13), M['gloss'], rot=(math.pi / 2, 0, 0))
 cyl('lensGlass', .032, .032, .004, (PX + .12, PY + .216, 1.13), emit('lensE', '#cfe0ff', 8 if MODE == 'play' else .5), rot=(math.pi / 2, 0, 0))
 box('projLED', (.08, .004, .004), (PX - .1, PY + .192, 1.18), E['led'])
+CUR = None
 
 # ---------------- 왼쪽 벽 갤러리 ----------------
 def picture_light(y, ztop, width):
@@ -397,9 +437,11 @@ def picture_light(y, ztop, width):
     l = light('SPOT', (X0 + .2, y, ztop - .03), 14, '#ffd59a', size=.03, spot=math.radians(80), blend=.8)
     aim(l, (X0, y, ztop - .7))
 def frame_img(name, y, z, w, h, path, fm, mat_w=.06, depth=.04):
+    global CUR; CUR = name; PIVOT[name] = Vector((X0 + depth, y, z + h / 2))
     box(name + 'F', (depth, w, h), (X0 + depth / 2, y, z), fm, bev=.004)
     box(name + 'M', (depth + .004, w - .04, h - .04), (X0 + depth / 2 + .001, y, z), mat(name + 'mat', '#f1ebdd', .9))
     plane(name + 'I', w - .04 - mat_w * 2, h - .04 - mat_w * 2, (X0 + depth + .004, y, z), imgmat(name + 'im', path, rough=.35), rot=(math.pi / 2, 0, math.pi / 2))
+    CUR = None
 frame_img('p0', .1, 1.55, .62, .88, TEX + 'poster0.png', M['black'])
 picture_light(.1, 2.12, .4)
 frame_img('p1', -.72, 1.55, .62, .88, TEX + 'poster1.png', M['black'])
@@ -439,8 +481,10 @@ picture_light(BY, 2.0, .9)
 
 # ---------------- 네온 ----------------
 NY = 1.75
-plane('neon', 1.9, .475, (X0 + .085, NY, 2.12), imgmat('neonM', TEX + 'neon.png', emission=16, alpha_emit=True, tint='#ff6fa8'), rot=(math.pi / 2, 0, math.pi / 2))
+SIGN = [Vector((X0 + .09, NY - .95, 2.36)), Vector((X0 + .09, NY + .95, 2.36)), Vector((X0 + .09, NY + .95, 1.88)), Vector((X0 + .09, NY - .95, 1.88))]
 box('neonBack', (.01, 2.0, .55), (X0 + .066, NY, 2.12), mat('acryl', '#ffffff', .05, trans=1))
+for zz in (1.88, 2.36):
+    for yy in (NY - .9, NY + .9): cyl('stand', .008, .008, .05, (X0 + .045, yy, zz), M['bronze'], seg=10, rot=(0, math.pi / 2, 0))
 light('AREA', (X0 + .35, NY, 2.12), 22, '#ff6fa8', size=1.8, shape='RECTANGLE', sy=.4, rot=(0, math.radians(-90), 0))
 
 # ---------------- 바 카트 ----------------
@@ -484,7 +528,7 @@ for i in range(8):
 W = bpy.data.worlds.new('W'); S.world = W; W.use_nodes = True
 W.node_tree.nodes['Background'].inputs['Color'].default_value = (.002, .002, .004, 1); W.node_tree.nodes['Background'].inputs['Strength'].default_value = 1
 # 화면 빛(스크린 앞 면광원으로 보강)
-scrL = light('AREA', (0, Y1 - .25, SCZ), 160 if MODE == 'play' else 40, '#9ab4ff' if MODE == 'play' else '#c8e86a', size=SCW, shape='RECTANGLE', sy=SCH, rot=(math.radians(90), 0, math.pi))
+scrL = light('AREA', (0, Y1 - .25, SCZ), 160 if MODE == 'play' else 18, '#9ab4ff' if MODE == 'play' else '#b8c0d0', size=SCW, shape='RECTANGLE', sy=SCH, rot=(math.radians(90), 0, math.pi))
 # 매입 다운라이트(천장은 잘라 냈지만 빛은 남김)
 DL=[]
 for (x,y,t,pw) in [((0,-.15),(0,-.15,0),0,45),((-1.1,1.4),(-1.1,1.4,0),0,22),((1.1,1.4),(1.1,1.4,0),0,22),((2.15,1.3),(2.15,1.3,0),0,18),((2.25,2.1),(2.25,2.1,0),0,22),((0,2.4),(0,2.4,.6),0,14)]:
@@ -525,7 +569,43 @@ S.view_settings.view_transform = 'AgX'
 try: S.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
 S.view_settings.exposure = float(ARGS.get('exp', '0.7'))
-S.render.filepath = OUT; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'
-if ARGS.get('save'): bpy.ops.wm.save_as_mainfile(filepath=ARGS['save'])
-bpy.ops.render.render(write_still=True)
-print('DONE', OUT)
+import json
+from bpy_extras.object_utils import world_to_camera_view
+OUTD = ARGS.get('outd', '/tmp/layers'); os.makedirs(OUTD, exist_ok=True)
+S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'
+bpy.context.view_layer.update()
+RW, RH = S.render.resolution_x, S.render.resolution_y
+def proj(co):
+    v = world_to_camera_view(S, camo, co); return [v.x * RW, (1 - v.y) * RH]
+LAYOBJ = {o for L in LAYERS.values() for o in L}
+DOLLS = set(LAYERS.get('doll', []) + LAYERS.get('doll2', []))
+ALL = [o for o in S.objects if o.type == 'MESH']
+def setpass(name):
+    for o in ALL:
+        o.is_holdout = False; o.visible_camera = True; o.hide_render = False
+        if o in DOLLS: o.hide_render = True
+        elif o in LAYOBJ: o.visible_camera = False
+        if name != 'base':
+            if o in LAYERS[name]: o.hide_render = False; o.visible_camera = True
+            elif o not in LAYOBJ: o.is_holdout = True
+meta = {'W': RW, 'H': RH, 'layers': {}, 'sign': [proj(v) for v in SIGN],
+        'screen': [proj(Vector(v)) for v in [(-SCW / 2, Y1 - .1, SCZ + SCH / 2), (SCW / 2, Y1 - .1, SCZ + SCH / 2), (SCW / 2, Y1 - .1, SCZ - SCH / 2), (-SCW / 2, Y1 - .1, SCZ - SCH / 2)]]}
+passes = ARGS.get('passes', 'base,' + ','.join(LAYERS.keys())).split(',')
+for name in passes:
+    setpass(name)
+    if name == 'base':
+        S.render.use_border = False; S.render.filepath = f'{OUTD}/base_{MODE}.png'
+    else:
+        pts = []
+        for o in LAYERS[name]:
+            for c in o.bound_box: pts.append(proj(o.matrix_world @ Vector(c)))
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+        x0 = max(0, int(min(xs)) - 16); x1 = min(RW, int(max(xs)) + 16); y0 = max(0, int(min(ys)) - 16); y1 = min(RH, int(max(ys)) + 16)
+        S.render.use_border = True; S.render.use_crop_to_border = True
+        S.render.border_min_x = x0 / RW; S.render.border_max_x = x1 / RW; S.render.border_min_y = 1 - y1 / RH; S.render.border_max_y = 1 - y0 / RH
+        pv = proj(PIVOT[name]) if name in PIVOT else [(x0 + x1) / 2, (y0 + y1) / 2]
+        meta['layers'][name] = {'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0, 'pivot': pv}
+        S.render.filepath = f'{OUTD}/{name}_{MODE}.png'
+    bpy.ops.render.render(write_still=True); print('PASS', name, flush=True)
+json.dump(meta, open(f'{OUTD}/meta_{MODE}.json', 'w'))
+print('DONE')

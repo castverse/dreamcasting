@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캐스트버스 내 상영관 시안</title>
+<meta name="claude:search" content="캐스트버스 나 탭의 내 상영관 시안. 블렌더로 렌더한 어두운 시청각실 모형 위에서 물건을 누르면 반응한다. 포스터 액자가 흔들리고, 코냑 리클라이너가 푹 꺼지고, 스피커가 울리고, 프로젝터를 누르면 상영이 시작된다. 리클라이너 옆에 떠 있는 AI 짝꿍 인형 캐스티를 누르면 간지러워한다. 벽 네온에 내 닉네임이 걸린다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f2f5;--mut:#9a9aab;--cta:#d8ff3e;--info:#f4ecd8;--up:#ff6fa8;--tier:#f2c14e;--ai:#b9a8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0b10;color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+.top{padding:14px 16px 0;position:relative;z-index:3}
+.top h1{margin:0;font:400 26px/1.1 "Black Han Sans",sans-serif}
+.top p{margin:3px 0 0;color:var(--mut);font-size:13px}
+.nick{display:flex;gap:8px;align-items:center;margin-top:10px}
+.nick label{color:var(--mut);font-size:12px;white-space:nowrap}
+.nick input{flex:1;min-height:40px;border-radius:12px;border:1px solid #2a2a33;background:#14141b;color:var(--ink);padding:0 12px;font:16px "Noto Sans KR",sans-serif}
+.nick input:focus-visible{outline:2px solid var(--cta);outline-offset:1px}
+.stageWrap{flex:1;display:grid;place-items:center;overflow:hidden;position:relative}
+#stage{position:relative;aspect-ratio:1080/1350;width:min(100%,calc((100dvh - 190px)*0.8));touch-action:manipulation;user-select:none}
+#stage img{position:absolute;display:block;pointer-events:none;-webkit-user-drag:none}
+.base{inset:0;width:100%;height:100%;transition:opacity .9s ease}
+.lay{position:absolute;transform-origin:var(--px) var(--py);will-change:transform}
+.lay img{inset:0;width:100%;height:100%;transition:opacity .9s ease}
+.v-play{opacity:0}
+#stage.play .v-play{opacity:1}#stage.play .v-idle{opacity:0}
+/* 반응 */
+.swing{animation:swing 1.6s cubic-bezier(.3,.7,.3,1)}
+@keyframes swing{0%{transform:rotate(0)}12%{transform:rotate(3.2deg)}30%{transform:rotate(-2.4deg)}48%{transform:rotate(1.6deg)}66%{transform:rotate(-.9deg)}84%{transform:rotate(.4deg)}100%{transform:rotate(0)}}
+.sink{animation:sink .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes sink{0%{transform:scale(1)}25%{transform:scale(1.02,.955)}55%{transform:scale(.995,1.015)}100%{transform:scale(1)}}
+.thump{animation:thump .9s ease-out}
+@keyframes thump{0%,100%{transform:scale(1)}10%{transform:scale(1.035)}22%{transform:scale(1)}34%{transform:scale(1.03)}46%{transform:scale(1)}58%{transform:scale(1.02)}70%{transform:scale(1)}}
+.blink{animation:blink .8s ease-out}
+@keyframes blink{0%,100%{filter:none}30%{filter:brightness(1.6)}}
+/* 인형 */
+#doll{animation:hover 3.2s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+#doll .wig{position:absolute;inset:0;transform-origin:50% 80%}
+#doll.tk .wig{animation:tickle 1.4s ease-in-out}
+@keyframes tickle{0%,100%{transform:rotate(0) scale(1)}8%{transform:rotate(-9deg) scale(1.04,.96)}18%{transform:rotate(8deg) scale(.97,1.04)}28%{transform:rotate(-7deg) scale(1.04,.96)}38%{transform:rotate(6deg)}50%{transform:rotate(-5deg) translateY(-4%)}62%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}88%{transform:rotate(1deg)}}
+#doll .d2{opacity:0;transition:opacity .12s}#doll.tk .d2{opacity:1}#doll.tk .d1{opacity:0}
+#dshadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(185,168,255,.35),rgba(0,0,0,.55) 45%,transparent);pointer-events:none;animation:shad 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes shad{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.8);opacity:.6}}
+.pop{position:absolute;pointer-events:none;font:700 13px "Noto Sans KR",sans-serif;color:#fff;background:#2a2342;border:1px solid #6e5fc0;border-radius:12px;padding:3px 10px;white-space:nowrap;transform:translate(-50%,-100%);animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-80%) scale(.8)}15%{opacity:1;transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+.heart{position:absolute;pointer-events:none;color:var(--up);font-size:14px;animation:heart 1.3s ease-out forwards}
+@keyframes heart{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-46px) scale(1.1)}}
+.ring{position:absolute;border:2px solid var(--cta);border-radius:50%;pointer-events:none;animation:ring .9s ease-out forwards}
+@keyframes ring{0%{opacity:.8;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+/* 닉네임 네온 */
+#sign{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;line-height:1.05}
+#sign small{font:400 1px "Black Han Sans",sans-serif;color:#ffe6f0;letter-spacing:.12em;text-shadow:0 0 .08em #fff,0 0 .3em #ff6fa8,0 0 .7em #ff6fa8}
+#sign b{font:400 1px "Black Han Sans",sans-serif;color:#fff2f7;white-space:nowrap;text-shadow:0 0 .05em #fff,0 0 .18em #ff6fa8,0 0 .45em #ff6fa8,0 0 .9em #ff2f86;animation:flick 7s infinite}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}94%{opacity:1}96%{opacity:.75}97%{opacity:1}}
+/* 조작 */
+.ctl{display:flex;gap:8px;padding:8px 16px 12px;z-index:3}
+.ctl button{flex:1;min-height:46px;border-radius:14px;border:1px solid #2a2a33;background:#15151c;color:var(--ink);font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.ctl #play{background:var(--cta);color:#0b0b10;border-color:var(--cta)}
+button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.sheet{position:absolute;left:10px;right:10px;bottom:72px;background:#121218f4;border:1px solid #26262f;border-radius:20px;padding:16px;transition:transform .35s cubic-bezier(.2,.9,.2,1);backdrop-filter:blur(12px);z-index:5}
+.sheet.off{transform:translateY(calc(100% + 90px))}
+.sheet small{color:var(--mut);font-size:12px}
+.sheet h2{margin:2px 0 6px;font:400 21px/1.2 "Black Han Sans",sans-serif;color:var(--info)}
+.sheet p{margin:0;color:#d0d0da;font-size:14px}
+.sheet .row{display:flex;gap:8px;margin-top:12px}
+.sheet .row button{flex:1;min-height:44px;border-radius:14px;border:0;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;background:#22222b;color:var(--ink)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0b0b10;z-index:9;transition:opacity .5s}
+</style>
+<div id="app">
+  <div class="top">
+    <h1>내 상영관</h1>
+    <p>물건을 눌러 보세요. 캐스티도요</p>
+    <div class="nick"><label for="nk">네온에 걸 이름</label><input id="nk" maxlength="10" value="캐스터" autocomplete="off"></div>
+  </div>
+  <div class="stageWrap"><div id="stage" role="img" aria-label="어두운 시청각실 모형. 리클라이너 옆에 AI 짝꿍 인형이 떠 있음"></div></div>
+  <div class="ctl"><button id="play" aria-pressed="false">▶ 상영 시작</button></div>
+  <div class="sheet off" id="sheet" role="dialog" aria-live="polite"><small id="sK"></small><h2 id="sT"></h2><p id="sB"></p><div class="row"><button id="sX">닫기</button></div></div>
+  <div class="load" id="load">조명을 켜는 중이에요</div>
+</div>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id),st=$('#stage'.slice(1));
+const INFO={
+ p0:['내 캐스팅 포스터','도깨비 미국판','내가 고른 배우로 만든 캐스팅이 글자 포스터로 걸려요. 지금 내 캐스팅 2위.'],
+ p1:['내 캐스팅 포스터','궁에는 개꽃이 산다 실사화','공식 발표 전에 맞힌 판이라 액자 위 조명이 켜져 있어요.'],
+ p2:['내 캐스팅 포스터','찐한 고백: 183Hz 실사화','캐스팅 적중. 끝난 판은 아래 블루레이 줄에도 한 장씩 꽂혀요.'],
+ a0:['최애 배우','최애 배우 1','팬이 된 배우 사진이 금색 액자에 걸려요(앱에서는 TMDB 사진). 생일에는 리본이 달려요.'],
+ a1:['최애 배우','최애 배우 2','헌정 배너가 열리면 액자 아래 명판이 빛나요.'],
+ chair:['내 자리','코냑 가죽 리클라이너','편하게 젖힌 내 자리예요. 상영 중에는 이 자리에서 보는 시점으로 바뀌게 할 수 있어요.'],
+ towerL:['5.1 채널','프런트 스피커 왼쪽','왼쪽, 오른쪽 프런트가 기본으로 켜져 있어요.'],
+ towerR:['5.1 채널','프런트 스피커 오른쪽','촉을 맞힐 때마다 채널이 하나씩 켜져 7.1까지 늘어요.'],
+ proj:['상영','프로젝터','누르면 상영이 시작되고 방 조명이 낮아져요.'],
+ doll:['AI 짝꿍','캐스티','내 취향을 아는 AI 짝꿍이에요. 리클라이너 옆에 떠서 같이 봐요.']};
+const IMGS={};let loaded=0,need=0;
+function img(src,cls){const i=new Image();i.src=src;i.className=cls||'';i.alt='';need++;i.onload=i.onerror=()=>{if(++loaded>=need){$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500)}};return i}
+const pct=(v,t)=>(v/t*100)+'%';
+['idle','play'].forEach(m=>st.appendChild(img(`base_${m}.webp`,'base v-'+m)));
+const ORDER=['towerL','towerR','proj','p0','p1','p2','a0','a1','chair','doll'];
+const EL={};
+for(const n of ORDER){const L=D.L[n];if(!L)continue;const e=document.createElement('div');e.className='lay';e.id=n==='doll'?'doll':'L_'+n;
+ Object.assign(e.style,{left:pct(L.x,D.W),top:pct(L.y,D.H),width:pct(L.w,D.W),height:pct(L.h,D.H)});
+ e.style.setProperty('--px',((L.pivot[0]-L.x)/L.w*100)+'%');e.style.setProperty('--py',((L.pivot[1]-L.y)/L.h*100)+'%');
+ if(n==='doll'){const sh=document.createElement('div');sh.id='dshadow';const w=L.w*1.1;Object.assign(sh.style,{left:pct(L.x+L.w/2-w/2,D.W),top:pct(L.y+L.h*1.12,D.H),width:pct(w,D.W),height:pct(w*.32,D.H)});st.appendChild(sh);
+  const wg=document.createElement('div');wg.className='wig';['idle','play'].forEach(m=>{wg.appendChild(img(`doll_${m}.webp`,'d1 v-'+m));wg.appendChild(img(`doll2_${m}.webp`,'d2 v-'+m))});e.appendChild(wg)}
+ else ['idle','play'].forEach(m=>e.appendChild(img(`${n}_${m}.webp`,'v-'+m)));
+ st.appendChild(e);EL[n]=e;
+ /* 알파 판정용 */
+ const c=document.createElement('canvas'),im=new Image();im.src=`${n}_idle.webp`;im.onload=()=>{c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);IMGS[n]={x,w:im.width,h:im.height}}}
+
+/* 닉네임 네온: 렌더의 아크릴 판 네 꼭짓점에 원근 맞춤 */
+const sign=document.createElement('div');sign.id='sign';sign.innerHTML='<small>CASTVERSE</small><b id="sn"></b>';st.appendChild(sign);
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let k=i;k<n;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=A[i][k]*x[k];x[i]=s/A[i][i]}return x}
+function homo(w,h,q){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}const k=solve(A,b);
+ return `matrix3d(${k[0]},${k[3]},0,${k[6]},${k[1]},${k[4]},0,${k[7]},0,0,1,0,${k[2]},${k[5]},0,1)`}
+function placeSign(){const sw=st.clientWidth/D.W,SW=400,SH=110;const q=D.sign.map(([x,y])=>[x*sw,y*sw]);sign.style.width=SW+'px';sign.style.height=SH+'px';sign.style.transform=homo(SW,SH,q);
+ const nm=($('nk').value.trim()||'캐스터')+'의 상영관';$('sn').textContent=nm;const fs=Math.min(52,(SW*.92)/(nm.length*.92));$('sn').style.fontSize=fs+'px';sign.querySelector('small').style.fontSize='17px'}
+$('nk').addEventListener('input',placeSign);new ResizeObserver(placeSign).observe(st);document.fonts&&document.fonts.ready.then(placeSign);
+
+/* 탭 판정 */
+function hit(ev){const r=st.getBoundingClientRect(),X=(ev.clientX-r.left)/r.width*D.W,Y=(ev.clientY-r.top)/r.height*D.H;
+ for(const n of [...ORDER].reverse()){const L=D.L[n],I=IMGS[n];if(!L)continue;let dy=0;if(n==='doll'){const m=new DOMMatrix(getComputedStyle(EL.doll).transform);dy=m.m42/r.height*D.H}
+  const lx=X-L.x,ly=Y-L.y-dy;if(lx<0||ly<0||lx>=L.w||ly>=L.h)continue;if(n==='doll')return n;if(!I)continue;const a=I.x.getImageData(Math.floor(lx/L.w*I.w),Math.floor(ly/L.h*I.h),1,1).data[3];if(a>40)return n}
+ const [p0,p1,p2,p3]=D.screen;if(X>p0[0]&&X<p1[0]&&Y>p0[1]&&Y<p3[1])return 'screen';return null}
+function again(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+function sheet(n){const i=INFO[n];if(!i)return;$('sK').textContent=i[0];$('sT').textContent=i[1];$('sB').textContent=i[2];$('sheet').classList.remove('off')}
+$('sX').onclick=()=>$('sheet').classList.add('off');
+function fx(cls,x,y,txt,extra){const e=document.createElement('div');e.className=cls;e.style.left=x+'px';e.style.top=y+'px';if(txt)e.textContent=txt;if(extra)extra(e);st.appendChild(e);setTimeout(()=>e.remove(),1700)}
+let tkT=0;
+st.addEventListener('click',ev=>{const n=hit(ev),r=st.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;if(!n){$('sheet').classList.add('off');return}
+ if(n==='screen'||n==='proj'){togglePlay();again(EL.proj,'blink');sheet('proj');return}
+ if(/^[pa]\d$/.test(n))again(EL[n],'swing');
+ else if(n==='chair')again(EL.chair,'sink');
+ else if(n.startsWith('tower')){again(EL[n],'thump');for(let i=0;i<3;i++)setTimeout(()=>fx('ring',x,y,'',e=>{e.style.width=e.style.height='70px'}),i*180)}
+ else if(n==='doll'){const d=EL.doll;d.classList.remove('tk');void d.offsetWidth;d.classList.add('tk');clearTimeout(tkT);tkT=setTimeout(()=>d.classList.remove('tk'),1400);
+  const L=D.L.doll,sw=r.width/D.W;fx('pop',(L.x+L.w/2)*sw,L.y*sw-4,['히히, 간지러워요','꺄, 거기는 안 돼요','히히히'][Math.floor(Math.random()*3)]);
+  for(let i=0;i<4;i++)setTimeout(()=>fx('heart',(L.x+L.w*(.25+Math.random()*.5))*sw,(L.y+L.h*.3)*sw,'♥',e=>e.style.setProperty('--hx',(Math.random()*30-15)+'px')),i*140)}
+ sheet(n)});
+let playing=false;function togglePlay(){playing=!playing;st.classList.toggle('play',playing);$('play').textContent=playing?'❚❚ 상영 멈추기':'▶ 상영 시작';$('play').setAttribute('aria-pressed',playing)}
+$('play').onclick=togglePlay;
+</script>
+</body>
+</html>

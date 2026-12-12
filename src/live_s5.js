@@ -4,7 +4,8 @@
 let FLG=null,FLGB=null,FLGM=null,FLGQ='',FLP=null;
 const FL_TITLES=[[0,'신인 매니저'],[20,'캐스팅 실장'],[60,'매니지먼트 이사'],[150,'스타 메이커'],[400,'전설의 대표']];
 const flTitle=p=>{let t=FL_TITLES[0];for(const x of FL_TITLES)if(p>=x[0])t=x;const i=FL_TITLES.indexOf(t),nx=FL_TITLES[i+1];return {t:t[1],next:nx?nx[1]:null,need:nx?nx[0]-p:0}};
-async function flLoad(){try{const [m,b,pd]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;const ns=[...((FLG&&FLG.picks)||[]).map(x=>x.name)];if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FLG}
+let FLT=null;
+async function flLoad(){try{const [m,b,pd,tr]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>null),rpc('fl_trend').catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;FLT=tr;const ns=[...((FLG&&FLG.picks)||[]).map(x=>x.name)];if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FLG}
 function flDays(iso){const ms=new Date(iso)-Date.now();return ms<=0?0:Math.ceil(ms/864e5)}
 function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3></header><p class="me-e">불러오는 중</p></section>`;
  const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0),slots=[...picks,...Array(Math.max(0,5-picks.length)).fill(null)];
@@ -14,6 +15,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="fl-title"><b>${esc(tt.t)}</b>${tt.next?` <small>${esc(tt.next)}까지 ${fmt(tt.need)}점</small>`:''}</p>
  ${flSpotHTML()}
  ${flStarHTML(picks,f)}
+ ${flTrendHTML()}
  <p class="me-e">${esc(rule)}. 점수는 영입한 뒤에 그 배우가 받은 전체 표(2점), 1:1 대결 승리(1점, 한 사람이 같은 대결에 한 번만), 새 팬(5점)${FLP&&FLP.on?', 캐스팅 확정 보도(20점), 출연 검토 보도(5점)':''}이에요. 포인트를 걸거나 예산을 살 수 없어요</p>
  ${flPodHTML()}
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
@@ -22,6 +24,25 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
 /* 12/11 David A안: 내 팀을 별 다섯 꼭짓점 좌석으로. 주목 배우는 맨 위 금색 자리, 가운데는 내 점수, 빈자리는 점선 금색 "모시기".
    좌석을 누르면 같은 화면 시트(큰 사진, 섭외 비용, 모신 뒤 점수, 배우 페이지 보기, 자리 비우기). 존중 문구: 모시기, 자리 비우기 */
+/* 12/11 David: 내 팀 점수 흐름과 전체 팀 평균(벤치마크)을 한 그래프에. 지수 대비 내 수익률처럼 "평균을 이기고 있나"를 봄.
+   선: 내 팀 크림(핵심 정보), 전체 평균 회색 점선. 차이 숫자는 변화 색(핑크). 점수는 표, 대결, 새 팬 기준(가산점 제외, 서버 fl_trend 281) */
+function flTrendHTML(){const t=FLT;if(!t||!t.mine||!(t.days||[]).length)return '';
+ const D=t.days,n=D.length,me=D.map(x=>+x.me||0),av=D.map(x=>+x.avg||0),mx=Math.max(4,...me,...av);
+ const W=300,H=110,px=i=>n<2?W/2:6+i*(W-12)/(n-1),py=v=>H-8-(v/mx)*(H-20);
+ const ln=a=>a.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
+ const lm=me[n-1],la=av[n-1],df=Math.round((lm-la)*10)/10,solo=(+t.teams||0)<2;
+ const wk=[];for(let i=0;i<n;i+=7)wk.push(i);
+ const msg=solo?'아직 다른 팀이 없어 평균이 내 점수와 같아요. 팀이 모이면 비교돼요':df>0?`전체 평균보다 <b class="up">+${fmt(df)}점</b> 앞서고 있어요`:df<0?`전체 평균보다 <b class="up">${fmt(df)}점</b> 뒤져 있어요. 영입으로 따라잡아 보세요`:'전체 평균과 같아요';
+ return `<div class="fl-tr" aria-label="내 팀 점수 흐름과 전체 평균">
+ <div class="fl-tr-h"><b>내 팀 vs 전체 평균</b><small>라운드 ${+t.round}, ${n}일째${solo?'':`, ${fmt(+t.teams)}팀 평균`}</small></div>
+ <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="내 팀 ${fmt(lm)}점, 전체 평균 ${fmt(la)}점">
+  ${wk.map(i=>`<line class="g" x1="${px(i)}" x2="${px(i)}" y1="4" y2="${H-8}"/>`).join('')}
+  <polyline class="av" points="${ln(av)}"/><polyline class="me" points="${ln(me)}"/>
+  <circle class="me" cx="${px(n-1)}" cy="${py(lm)}" r="3"/></svg>
+ <div class="fl-tr-x"><span>${esc(D[0].d.replace('-','/'))}</span><span>${esc(D[n-1].d.replace('-','/'))}</span></div>
+ <div class="fl-tr-lg"><span class="me">내 팀 ${fmt(lm)}점</span><span class="av">전체 평균 ${fmt(la)}점</span></div>
+ <p class="fl-tr-m">${msg}</p>
+ <p class="fl-note">표, 대결 승리, 새 팬으로 얻은 점수 기준이에요(주목 배우, 원석 카드, 보도 가산점 제외)</p></div>`}
 function flRkOn(){return !!(FLP&&FLP.cards&&FLP.cards.rookie&&FLP.cards.rookie.now)}
 function flRkNames(){return ((FLG&&FLG.picks)||[]).filter(x=>+x.cost<=8).map(x=>dnS(x.name))}
 function flWkEnd(){const b=Date.parse('2026-11-29T15:00:00Z'),w=6048e5,n=Date.now();return new Date(b+Math.ceil((n-b+1)/w)*w)}

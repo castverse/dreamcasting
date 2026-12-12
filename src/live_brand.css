@@ -42,7 +42,6 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
 
 /* 도움말 ?: 화면 오른쪽 위 하나만, 같은 크기 */
-#trHelp{width:30px;height:30px;font-size:13px;border-color:#343434;background:rgba(18,18,18,.85);color:#DADADA}
 
 /* 사진과 포스터를 자르지 않기(live_ux.js가 붙이는 클래스). 남는 자리는 같은 사진을 흐리게 */
 .pf-ext{isolation:isolate;background-size:0 0!important;overflow:hidden}

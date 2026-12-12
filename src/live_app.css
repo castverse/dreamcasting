@@ -1033,7 +1033,6 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .oh-foot .oh-ag{width:100%;margin-top:8px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#F5F3EE;font-size:15px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}.oh-foot .oh-ag small{font-size:11.5px;font-weight:500;color:#a8a8ae}
 .oh-foot .oh-guest{margin-top:6px;font-size:13.5px;padding:8px;min-height:36px;color:#c8c8cc}
 @media (max-height:700px){.oh-scene strong{font-size:84px;margin-bottom:10px}.oh-h{font-size:28px}.oh-scene{bottom:220px}}
-body:has(#onb) #trHelp{display:none}
 
 .hc .mp-tt .hc-sh{display:inline-flex;align-items:center;gap:6px;margin:10px auto 0;padding:9px 16px;border-radius:999px;border:0;background:var(--cta);color:#111;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .hc .mp-tt{display:flex;flex-direction:column;align-items:center}

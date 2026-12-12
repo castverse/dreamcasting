@@ -60,7 +60,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function dispHTML(n){const d=dispName(n),m=d.match(/^(.*?)\s*(\([^()]*\))$/);return m?`${esc(m[1])} <span class="nmp">${esc(m[2])}</span>`:esc(d)}
 /* 12/7 David: 짧은 이름 자리. 괄호(원어나 한국어 이름)를 떼되, 중화권 배우는 한자 뒤 중국어 발음 한글을 남김(刘昊然 (류하오란)) */
 function dnS(n){const d=dispName(n);return /^[\u4e00-\u9fff]/.test(d)&&/\([가-힣 ]+\)$/.test(d)?d:d.replace(/\s*\(.*\)$/,'')}
-function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];return o&&o!==n?`${o} (${n})`:(n||'')}
+/* 12/11 David: 외국 배우는 원어(영문) 먼저 + 한글 병기. 원작 배우처럼 영문만 있는 이름은 orig {ko}로 한글 표기를 받아 괄호에 */
+var KOR={},KOQ=new Set(),KOT=0;
+function koQueue(n){KOR[n]=null;KOQ.add(n);clearTimeout(KOT);KOT=setTimeout(koFlush,250)}
+async function koFlush(){const L=[...KOQ];KOQ.clear();let ch=false;for(let i=0;i<L.length;i+=40){try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({ko:L.slice(i,i+40)})});if(!r.ok)continue;const d=await r.json();for(const k in d)if(d[k]){KOR[k]=d[k];ch=true}}catch(e){}}if(ch&&typeof render==='function')try{render()}catch(e){}}
+function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];if(o&&o!==n)return `${String(o).trim()} (${n})`;
+ if(n&&n.length<=40&&/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.'\-]* [A-Za-zÀ-ÿ]/.test(n)&&!/[가-힣\u3040-\u30ff\u4e00-\u9fff]/.test(n)){if(KOR[n])return `${n} (${KOR[n]})`;if(!(n in KOR))koQueue(n)}return n||''}
 /* 문장 속 《작품명》을 눌러 바로 찾기 */
 function workLinks(h){return String(h).replace(/《([^《》]{1,40})》/g,(m,t)=>`<a class="wlink" href="#search" data-act="q" data-q="${t}">《${t}》</a>`)}
 function goSearch(q){hashGo('explore');setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}

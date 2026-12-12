@@ -6550,7 +6550,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function dispHTML(n){const d=dispName(n),m=d.match(/^(.*?)\s*(\([^()]*\))$/);return m?`${esc(m[1])} <span class="nmp">${esc(m[2])}</span>`:esc(d)}
 /* 12/7 David: 짧은 이름 자리. 괄호(원어나 한국어 이름)를 떼되, 중화권 배우는 한자 뒤 중국어 발음 한글을 남김(刘昊然 (류하오란)) */
 function dnS(n){const d=dispName(n);return /^[\u4e00-\u9fff]/.test(d)&&/\([가-힣 ]+\)$/.test(d)?d:d.replace(/\s*\(.*\)$/,'')}
-function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];return o&&o!==n?`${o} (${n})`:(n||'')}
+/* 12/11 David: 외국 배우는 원어(영문) 먼저 + 한글 병기. 원작 배우처럼 영문만 있는 이름은 orig {ko}로 한글 표기를 받아 괄호에 */
+var KOR={},KOQ=new Set(),KOT=0;
+function koQueue(n){KOR[n]=null;KOQ.add(n);clearTimeout(KOT);KOT=setTimeout(koFlush,250)}
+async function koFlush(){const L=[...KOQ];KOQ.clear();let ch=false;for(let i=0;i<L.length;i+=40){try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({ko:L.slice(i,i+40)})});if(!r.ok)continue;const d=await r.json();for(const k in d)if(d[k]){KOR[k]=d[k];ch=true}}catch(e){}}if(ch&&typeof render==='function')try{render()}catch(e){}}
+function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];if(o&&o!==n)return `${String(o).trim()} (${n})`;
+ if(n&&n.length<=40&&/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ.'\-]* [A-Za-zÀ-ÿ]/.test(n)&&!/[가-힣\u3040-\u30ff\u4e00-\u9fff]/.test(n)){if(KOR[n])return `${n} (${KOR[n]})`;if(!(n in KOR))koQueue(n)}return n||''}
 /* 문장 속 《작품명》을 눌러 바로 찾기 */
 function workLinks(h){return String(h).replace(/《([^《》]{1,40})》/g,(m,t)=>`<a class="wlink" href="#search" data-act="q" data-q="${t}">《${t}》</a>`)}
 function goSearch(q){hashGo('explore');setTimeout(()=>{const i=$('#gq'),f=$('#gs');if(!i||!f)return;i.value=q;if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))},80)}
@@ -7695,7 +7700,7 @@ async function c2EnsureDeck(){if(!(DECK&&DECK.length))try{await loadDeck()}catch
 
 /* ---- P2 22: 팬 투표 중인 배역의 원작 배우를 머리에 표시 (포스터 속 인물 구분은 자동으로 할 수 없어 원작 얼굴로 대신) ---- */
 (function(){const f=renderDeckC;renderDeckC=function(box,t,r){f.apply(this,arguments);if(!r||!r.orig)return;const u=c2Ph(r.orig),hd=box.querySelector('.hc-hd > div');if(!hd||!u)return;
- hd.insertAdjacentHTML('beforeend',`<a class="hc-og" href="#a/${encodeURIComponent(r.orig)}${r.orig_pid?'~'+r.orig_pid:''}"><i style="background-image:url('${esc(u)}')"></i><span>원작 <b>${esc(dnS(r.orig))}</b></span></a>`)}})();
+ hd.insertAdjacentHTML('beforeend',`<a class="hc-og" href="#a/${encodeURIComponent(r.orig)}${r.orig_pid?'~'+r.orig_pid:''}"><i style="background-image:url('${esc(u)}')"></i><span>원작 <b>${esc(dispName(r.orig))}</b></span></a>`)}})();
 
 /* ---- P3 25: 내 팀 안에서 같은 소속사, 레이블, 그룹 출신 찾기 (Wikidata, person_affil) ---- */
 (function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{

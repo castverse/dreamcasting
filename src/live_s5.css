@@ -106,3 +106,9 @@
 .fl-mid-d{font-size:11px;color:var(--mute);margin-top:3px;white-space:nowrap}.fl-mid-d b{color:var(--up,#FF4F7B);font-weight:800}
 .fl-mid-l{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--mute);margin-top:2px;white-space:nowrap}
 .fl-mid-l i{display:inline-block;width:10px;height:0;border-top:2px solid var(--cta,#D4FF3A)}.fl-mid-l i.bm{border-top:1.4px dashed #8a857c;margin-left:6px}
+
+/* 12/12 섭외 비용 주간 조정 */
+.fl-tr{font-style:normal;font-size:10px;margin-left:2px;vertical-align:top}
+.fl-tr.up{color:var(--up)}
+.fl-tr.dn{color:#8fb4ff}
+.fl-nx{display:block;font-size:10.5px;color:var(--up);white-space:nowrap}

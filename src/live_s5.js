@@ -107,6 +107,8 @@ const FL_REG={kr:'한국',intl:'해외',cn:'중국',jp:'일본'},FL_TIER={8:'원
 function flStars(){try{return new Set(JSON.parse(localStorage.getItem('dc_flstar')||'[]'))}catch(e){return new Set()}}
 async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.querySelector('.fl-mk');list.innerHTML='<li class="me-e">불러오는 중</li>';
  try{FLGM=await rpc('fl_market',{q:q||null,lim:200})||[]}catch(e){FLGM=[]}await loadNames(FLGM.map(x=>x.name)).catch(()=>{});flMkPaint()}
+/* 12/12 David 2번안: 섭외 비용 주간 조정. 지난주 순영입이 많으면 +1, 많이 빠지면 -1(라운드 기준값 ±3). trend는 이번 주에 바뀐 방향, nxt는 지금 흐름이면 다음 주 예상. 이미 모신 팀은 모실 때 비용 그대로 */
+function flMv(x){const t=+x.trend||0;return t?`<em class="fl-tr ${t>0?'up':'dn'}" aria-label="이번 주 ${t>0?'1 올랐어요':'1 내렸어요'}">${t>0?'▲':'▼'}</em>`:''}
 function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.querySelector('.fl-mk');
  const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
  const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(FLG&&+FLG.week>=2&&!FLG.adds_left&&!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)?`<small class="fl-lock">이번 주 영입을 썼어요. 다음 주 월요일에 다시 영입할 수 있어요</small>`:'');
@@ -125,7 +127,7 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  const wkLock=!!(FLG&&+FLG.week>=2&&!FLG.adds_left)&&!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now);
  const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left||wkLock,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
   return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
-   <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i></b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'섭외 비용'}</small></span>
+   <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i>${flMv(x)}</b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'섭외 비용'}</small>${+x.nxt?`<small class="fl-nx">다음 주 ${+x.nxt>0?'+1':'-1'} 예상</small>`:''}</span>
    <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?'다음 주에':x.cost>left?'예산 초과':'영입'}</button></li>`};
  let h=L.slice(0,60).map(row).join('');
  list.innerHTML=h||`<li class="me-e">조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>`}
@@ -134,7 +136,7 @@ function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=documen
  <div class="fl-top"></div>
  <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}">
  <div class="fl-vt" role="tablist"></div><div class="fl-ch"></div>
- <details class="fl-help"><summary>숫자 읽는 법</summary><p>섭외 비용: 영입할 때 쓰는 예산(30, 24, 18, 12, 8). 경력과 알려진 정도로 정해요. 8인 배우는 원석이라 부르고, 신인 발굴 카드를 쓰면 점수가 2배예요. 7일 점수: 최근 7일 동안 받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점. 영입률: 이번 라운드 팀 가운데 이 배우를 가진 팀 비율</p></details>
+ <details class="fl-help"><summary>숫자 읽는 법</summary><p>섭외 비용: 영입할 때 쓰는 예산(30, 24, 18, 12, 8). 경력과 알려진 정도로 정해요. 8인 배우는 원석이라 부르고, 신인 발굴 카드를 쓰면 점수가 2배예요. 비용은 매주 월요일에 조금씩 움직여요. 지난주 새로 모신 팀이 많으면 +1, 자리를 비운 팀이 많으면 -1(라운드 시작 값에서 최대 3까지). 먼저 모신 팀은 모실 때 비용 그대로예요. 7일 점수: 최근 7일 동안 받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점. 영입률: 이번 라운드 팀 가운데 이 배우를 가진 팀 비율</p></details>
  <ul class="fl-mk"></ul></div>`;
  el.classList.add('on');flMarket(FLGQ);track('fl_market',{})}
 document.addEventListener('click',e=>{const b=e.target.closest('#flSheet [data-act="flv"],#flSheet [data-act="flc"],#flSheet [data-act="flstar"]');if(!b)return;e.preventDefault();const a=b.dataset.act;

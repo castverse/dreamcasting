@@ -1,0 +1,6 @@
+-- 12/12 David 2번안: 섭외 비용 주간 조정 (라이브에 292, 292b, 292c로 적용)
+-- fl_price.base(라운드 시작 비용), trend(이번 주 변화 -1/0/1), adj_wk(조정한 주)
+-- fl_price_adjust(): fl_week_digest(일 12:07 UTC, 새 주 시작 전)가 부름. 지난 7일 순영입(테스트 계정 제외)이
+--   max(2, 활동 팀 5%) 이상이면 +1, 이하 음수면 -1. base±3, 원석은 8 아래로, 그 외는 9 아래로 내려가지 않음
+-- fl_market에 base, trend, nxt(이번 주 흐름이면 다음 주 예상) 추가. fl_pick.cost는 모실 때 값 그대로
+-- 정의는 서버 pg_get_functiondef 기준(fl_price_adjust, _fl_net, _fl_thr, _fl_step, fl_prices, fl_reprice_now, fl_week_digest, fl_market)

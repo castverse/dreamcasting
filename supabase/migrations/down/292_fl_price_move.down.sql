@@ -1,0 +1,1 @@
+-- 되돌리기: fl_week_digest에서 perform fl_price_adjust(); 줄을 빼고, update fl_price set cost = base where base is not null;

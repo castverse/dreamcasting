@@ -1,8 +1,8 @@
 # src 조각을 합쳐 index.html을 만듦: head(기존 index.html의 <style> 앞부분) + CSS 4개 + body + JS 2개
-import pathlib
+import pathlib,os
 root=pathlib.Path(__file__).resolve().parent.parent
 idx=(root/'index.html').read_text()
-head=idx[:idx.index('<style>')]
+head=idx[:idx.index('<style>')] if '<style>' in idx else idx[:idx.index('<link rel="stylesheet" href="assets/app/')]
 base=(root/'src/live_base.css')
 if not base.exists(): base.write_text(idx[idx.index('<style>')+7:idx.index('/* 확장: 큰 배우 사진')] if '/* 확장: 큰 배우 사진' in idx else '')
 css='\n'.join((root/f'src/{n}').read_text() for n in ['live_base.css','live_ext.css','live_v2.css','live_deck.css','live_nav.css','live_app.css','live_c2.css','live_hub.css','live_s1.css','live_s2.css','live_s3.css','live_s4.css','live_s5.css','live_s6.css','live_s7.css','live_feed.css','live_cf.css','live_brand.css','live_agent.css','live_aihint.css','live_pick.css','live_debate.css','live_buddy.css','live_taste.css','live_share2.css'])
@@ -29,5 +29,23 @@ body=(root/'src/live_body.html').read_text()
 js=(root/'src/live_ext.js').read_text()+'\n'+(root/'src/live_v2.js').read_text()+'\n'+(root/'src/live_deck.js').read_text()+'\n'+(root/'src/live_insight.js').read_text()+'\n'+(root/'src/live_cinema.js').read_text()+'\n'+(root/'src/live_nav.js').read_text()+'\n'+(root/'src/live_fan.js').read_text()+'\n'+(root/'src/live_onb.js').read_text()+'\n'+(root/'src/live_topic.js').read_text()+'\n'+(root/'src/live_shelves.js').read_text()+'\n'+(root/'src/live_reel.js').read_text()+'\n'+(root/'src/live_vs.js').read_text()+'\n'+(root/'src/live_home.js').read_text()+'\n'+(root/'src/live_c2.js').read_text()+'\n'+(root/'src/live_hub.js').read_text()+'\n'+(root/'src/live_fire.js').read_text()+'\n'+(root/'src/live_s1.js').read_text()+'\n'+(root/'src/live_s2.js').read_text()+'\n'+(root/'src/live_s3.js').read_text()+'\n'+(root/'src/live_s4.js').read_text()+'\n'+(root/'src/live_s5.js').read_text()+'\n'+(root/'src/live_s6.js').read_text()+'\n'+(root/'src/live_s7.js').read_text()+'\n'+(root/'src/live_feed.js').read_text()+'\n'+(root/'src/live_cf.js').read_text()+'\n'+(root/'src/live_cf_hub.js').read_text()+'\n'+(root/'src/live_cf_duel.js').read_text()+'\n'+(root/'src/live_cf_share.js').read_text()+'\n'+(root/'src/live_ux.js').read_text()+'\n'+(root/'src/live_photo.js').read_text()+'\n'+(root/'src/live_pdeck.js').read_text()+'\n'+(root/'src/live_acx.js').read_text()+'\n'+(root/'src/live_ia.js').read_text()+'\n'+(root/'src/live_ux2.js').read_text()+'\n'+(root/'src/live_hit.js').read_text()+'\n'+(root/'src/live_agent.js').read_text()+'\n'+(root/'src/live_aihint.js').read_text()+'\n'+(root/'src/live_pick.js').read_text()+'\n'+(root/'src/live_debate.js').read_text()+'\n'+(root/'src/live_buddy.js').read_text()+'\n'+(root/'src/live_taste.js').read_text()+'\n'+(root/'src/live_share2.js').read_text()
 k=body.rindex('}\n</script>')
 body=body[:k]+js+'\n'+body[k:]
-(root/'index.html').write_text(head+'<style>\n'+css+'\n</style>\n</head>\n<body>\n'+body+'\n</body>\n</html>\n')
+# 12/11 로딩 개선: 큰 스크립트와 스타일을 index.html 밖의 파일(내용 해시 이름)로 빼서 브라우저가 다음 방문에 다시 받지 않게 하고, 공백을 줄임
+import hashlib,subprocess,shutil
+a0=body.rindex('<script>\n{');a1=body.index('</script>',a0)
+appjs=body[a0+len('<script>'):a1]
+def mini(src,ext):
+    if os.environ.get('DC_NOMIN'):return src
+    try:
+        r=subprocess.run(['npx','--yes','esbuild@0.24.0','--loader='+ext,'--charset=utf8']+(['--minify'] if ext=='css' else ['--minify-whitespace','--minify-syntax']),input=src.encode(),capture_output=True,timeout=180)
+        if r.returncode==0 and len(r.stdout)>len(src)*.5:return r.stdout.decode()
+    except Exception:pass
+    return src
+appjs=mini(appjs,'js');appcss=mini(css,'css')
+ad=root/'assets/app';ad.mkdir(parents=True,exist_ok=True)
+hj=hashlib.sha1(appjs.encode()).hexdigest()[:10];hc=hashlib.sha1(appcss.encode()).hexdigest()[:10]
+for f in ad.glob('app.*'):
+    if f.name not in (f'app.{hj}.js',f'app.{hc}.css'):f.unlink()
+(ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
+body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
+(root/'index.html').write_text(head+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+body+'\n</body>\n</html>\n')
 print('built')

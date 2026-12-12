@@ -15,7 +15,7 @@ const PENDING_K='dcPending1';
 function pend(){try{return JSON.parse(localStorage.getItem(PENDING_K)||'[]')}catch(e){return[]}}
 function setPend(a){try{localStorage.setItem(PENDING_K,JSON.stringify(a))}catch(e){}}
 
-async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();DECK=passSort(onbSort(await rpc('vote_deck',{lim:24})||[])).slice(0,16);
+async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;DECK=passSort(onbSort(await (pre||rpc('vote_deck',{lim:24}))||[])).slice(0,16);
  const keep=DECK.findIndex(d=>d.id===(DECK[DI]||{}).id);DI=Math.max(0,keep);
  const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}

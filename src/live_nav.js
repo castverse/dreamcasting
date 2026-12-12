@@ -48,13 +48,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="team-gap"]');if(!b)return;const el=document.querySelector(`#roles .role[data-rid="${b.dataset.rid}"]`)||document.querySelectorAll('#roles .role')[+b.dataset.i];if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}});
 /* 외국 배우는 원어 이름(한국어 표기) */
 var ORIG={};
+/* 12/11 로딩 개선: 원어 이름 표기를 기기에 남겨 두고 다음 방문에 바로 씀(이름이 늦게 바뀌며 줄이 밀리던 것 방지). 못 찾은 이름(null)은 하루만 기억 */
+(function(){try{const o=JSON.parse(localStorage.getItem('dc_c_orig')||'null');if(o&&o.d){const fresh=Date.now()-o.t<864e5;for(const k in o.d)if(o.d[k]||fresh)ORIG[k]=o.d[k]}}catch(e){}})();
+let origSaveT=0;function origSave(){clearTimeout(origSaveT);origSaveT=setTimeout(()=>{try{const d={},ks=Object.keys(ORIG).slice(-4000);ks.forEach(k=>d[k]=ORIG[k]);localStorage.setItem('dc_c_orig',JSON.stringify({t:Date.now(),d}))}catch(e){}},1500)}
 async function loadOrig(names,ctx){const all=[...new Set((names||[]).filter(n=>n&&!(n in ORIG)))];if(!all.length)return false;let any=false;for(let i=0;i<all.length;i+=60){if(await loadOrig1(all.slice(i,i+60),ctx))any=true}return any}
 async function loadOrig1(need,ctx){need.forEach(n=>ORIG[n]=null);
  try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names:need,ctx:ctx||[]})});if(!r.ok)return false;const d=await r.json();let ch=false;
-  for(const n in d){const x=d[n]||{};if(x.o){ORIG[n]=x.o;ch=true}if(x.p&&!IMG['p:'+n]){IMG['p:'+n]=x.p;ch=true}}return ch}catch(e){return false}}
+  for(const n in d){const x=d[n]||{};if(x.o){ORIG[n]=x.o;ch=true}if(x.p&&!IMG['p:'+n]){IMG['p:'+n]=x.p;ch=true}}origSave();return ch}catch(e){return false}}
 /* 배우 표기 이름(actor_meta.disp): 본명이 영어면 "영어명 (한글명)", 한국어면 "한국어 (영어명)", 중국어 등은 "원어 (영어명)" */
 var NM={},AMF={};
-function loadNM(){try{fetch(SB_URL+'/rest/v1/actor_meta?select=name,disp,photo,face,credit&ok=eq.true',{headers:{apikey:ANON,Authorization:'Bearer '+ANON}}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.disp)NM[x.name]=x.disp;/* 12/11 위키미디어 공용 컬러 사진은 전체 주소: TMDB 경로(p)로 쓰지 않고 IMG로, 출처(c)는 배우 페이지 사진 아래 */if(x.photo&&/^https:/.test(x.photo)){AMF[x.name]={p:null,f:null,c:x.credit,u:x.photo};if(typeof IMG!=='undefined')IMG['p:'+x.name]=x.photo}else AMF[x.name]={p:x.photo,f:x.face}});if(a&&a.length&&typeof render==='function')try{render()}catch(e){}}).catch(()=>{})}catch(e){}}
+function nmApply(a){(a||[]).forEach(x=>{if(x.disp)NM[x.name]=x.disp;if(x.photo&&/^https:/.test(x.photo)){AMF[x.name]={p:null,f:null,c:x.credit,u:x.photo};if(typeof IMG!=='undefined')IMG['p:'+x.name]=x.photo}else AMF[x.name]={p:x.photo,f:x.face}})}
+(function(){try{const o=JSON.parse(localStorage.getItem('dc_c_nm')||'null');if(o&&o.d)nmApply(o.d)}catch(e){}})();
+function loadNM(){try{fetch(SB_URL+'/rest/v1/actor_meta?select=name,disp,photo,face,credit&ok=eq.true',{headers:{apikey:ANON,Authorization:'Bearer '+ANON}}).then(r=>r.ok?r.json():[]).then(a=>{try{if(a&&a.length)localStorage.setItem('dc_c_nm',JSON.stringify({t:Date.now(),d:a}))}catch(e){}(a||[]).forEach(x=>{if(x.disp)NM[x.name]=x.disp;/* 12/11 위키미디어 공용 컬러 사진은 전체 주소: TMDB 경로(p)로 쓰지 않고 IMG로, 출처(c)는 배우 페이지 사진 아래 */if(x.photo&&/^https:/.test(x.photo)){AMF[x.name]={p:null,f:null,c:x.credit,u:x.photo};if(typeof IMG!=='undefined')IMG['p:'+x.name]=x.photo}else AMF[x.name]={p:x.photo,f:x.face}});if(a&&a.length&&typeof render==='function')try{render()}catch(e){}}).catch(()=>{})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(loadNM,0));else setTimeout(loadNM,0);
 /* 화면용: 괄호 속 이름은 한 덩어리로 다음 줄에 내려가되, 칸보다 길면 그 안에서 단어 단위로 줄바꿈 */
 function dispHTML(n){const d=dispName(n),m=d.match(/^(.*?)\s*(\([^()]*\))$/);return m?`${esc(m[1])} <span class="nmp">${esc(m[2])}</span>`:esc(d)}

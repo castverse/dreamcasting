@@ -766,3 +766,15 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 /* 12/11 위키미디어 공용 사진 출처 */
 .ph-credit{margin:4px 16px 0;font-size:11px;color:var(--mut,#8a8a8a);line-height:1.4}
 .ph-credit a{color:inherit;text-decoration:underline}
+
+/* 12/11 로딩 덮개: 첫 화면 모양의 빈 틀 */
+#bootCv{position:fixed;inset:0;z-index:9500;background:#0b0b10;padding:14px max(16px,calc(50vw - var(--appw,480px)/2 + 16px)) 0;display:flex;flex-direction:column;gap:12px;transition:opacity .4s ease}
+#bootCv.off{opacity:0;pointer-events:none}
+#bootCv .bc-top{display:flex;gap:12px}#bootCv .bc-top i{width:52px;height:52px;border-radius:50%}
+#bootCv .bc-l{height:14px;border-radius:7px}#bootCv .bc-l.w6{width:60%;margin-top:10px}#bootCv .bc-l.w8{width:80%}#bootCv .bc-l.h{height:28px;border-radius:10px}
+#bootCv .bc-card{align-self:center;width:62%;flex:1;max-height:440px;min-height:240px;border-radius:22px;margin-top:8px}
+#bootCv .bc-bar{display:flex;gap:10px}#bootCv .bc-bar i{flex:1;height:48px;border-radius:16px}
+#bootCv .bc-tab{height:64px;border-radius:32px;margin:6px 0 14px}
+#bootCv i,#bootCv .bc-l,#bootCv .bc-card,#bootCv .bc-tab{display:block;background:linear-gradient(100deg,#16161d 30%,#22222b 50%,#16161d 70%);background-size:300% 100%;animation:bcSh 1.4s ease-in-out infinite}
+@keyframes bcSh{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){#bootCv *{animation:none!important}}

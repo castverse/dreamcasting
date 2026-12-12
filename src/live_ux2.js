@@ -179,7 +179,7 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
 function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megear"]');if(g){e.preventDefault();
-  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><a class="b" href="#welcome">처음 안내 다시 보기</a><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
+  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
@@ -518,3 +518,10 @@ const vsBarLater=()=>{try{requestAnimationFrame(()=>requestAnimationFrame(vsBarF
 (function(){const f=xkRender;xkRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
 (function(){const f=vsfRender;vsfRender=function(){const r=f.apply(this,arguments);vsBarLater();return r}})();
 addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resize',vsBarLater)}catch(e){}
+
+/* 12/11 David 로딩 개선: 화면이 조립되는 모습(빈 탭, 늦게 붙는 칸으로 밀리는 레이아웃)을 보이지 않게, 첫 화면이 자리를 잡을 때까지 같은 모양의 빈 틀(#bootCv)을 덮어 두었다가 걷음 */
+(function(){const cv=document.getElementById('bootCv');if(!cv)return;let done=false,ok=0;const t0=Date.now();
+ const off=()=>{if(done)return;done=true;clearInterval(iv);cv.classList.add('off');setTimeout(()=>cv.remove(),500)};window.bootDone=off;
+ const ready=()=>{if(document.querySelector('#onb'))return 'now';if(BOOT_HOME){const c=document.querySelector('.hc .card.on'),b=document.querySelector('.hc .hc-bar');if(!c||!b)return false;if(!ready.at)ready.at=Date.now();const im=c.querySelector('img');if(im&&!im.complete)return false;/* 늦게 붙는 AI 추천 줄까지 자리 잡은 뒤(최대 1.8초) */return !!document.querySelector('.hc .aih')||Date.now()-ready.at>1800}
+  return TOPICS.length>0&&document.readyState==='complete'&&Date.now()-t0>900};
+ const iv=setInterval(()=>{const r=ready();if(r==='now')return off();if(r){ok+=150;if(ok>=600)off()}else ok=0;if(Date.now()-t0>7000)off()},150)})();

@@ -14,9 +14,13 @@ check_js(){
   python3 - <<'E'
 import re,subprocess,sys,tempfile
 s=open('index.html').read()
-js=re.findall(r'<script>(.*?)</script>',s,re.S)
-if not js: sys.exit('index.html에서 스크립트를 찾지 못함')
-p=tempfile.NamedTemporaryFile('w',suffix='.js',delete=False);p.write(js[-1]);p.close()
+m=re.search(r'<script src="(assets/app/app\.[0-9a-f]+\.js)"></script>',s)
+if m: src=open(m.group(1)).read()
+else:
+    js=re.findall(r'<script>(.*?)</script>',s,re.S)
+    if not js: sys.exit('index.html에서 스크립트를 찾지 못함')
+    src=js[-1]
+p=tempfile.NamedTemporaryFile('w',suffix='.js',delete=False);p.write(src);p.close()
 r=subprocess.run(['node','--check',p.name],capture_output=True,text=True)
 if r.returncode: print(r.stderr[-1500:]);sys.exit('문법 검사 실패: 푸시하지 않음')
 E
@@ -37,14 +41,15 @@ for TRY in 1 2 3; do
     if ! G rebase -q FETCH_HEAD >/dev/null 2>&1; then
       while [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; do
         CONF=$(git diff --name-only --diff-filter=U)
-        OTHER=$(echo "$CONF" | grep -v '^index.html$' || true)
+        OTHER=$(echo "$CONF" | grep -v -e '^index.html$' -e '^assets/app/' || true)
         if [ -n "$OTHER" ]; then
           git rebase --abort
           echo "충돌: 두 세션이 같은 원본 파일을 고쳤어요. 손으로 합쳐야 합니다:"; echo "$OTHER"; exit 1
         fi
         # index.html만 충돌: 원격 쪽을 받아 두고(앞부분 head를 위해) src 조각으로 다시 빌드
         git checkout -q --ours index.html 2>/dev/null || true
-        rebuild; git add index.html
+        git rm -q --cached -r assets/app >/dev/null 2>&1 || true
+        rebuild; git add -A index.html assets/app
         if ! GIT_EDITOR=true G rebase --continue >/dev/null 2>&1; then
           if git diff --cached --quiet && { [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; }; then GIT_EDITOR=true G rebase --skip >/dev/null 2>&1 || true; fi
         fi
@@ -53,7 +58,7 @@ for TRY in 1 2 3; do
   fi
   # 3. 합쳐진 원본으로 다시 빌드
   rebuild
-  if ! git diff --quiet index.html; then git add index.html; G commit -q -m "index.html 다시 빌드(원격 변경과 합친 원본 기준)"; fi
+  if ! git diff --quiet index.html || [ -n "$(git status --porcelain assets/app)" ]; then git add -A index.html assets/app; G commit -q -m "index.html 다시 빌드(원격 변경과 합친 원본 기준)"; fi
   # 4. 문법 검사
   check_js
   # 5. 푸시. 거절되면(그사이 다른 세션이 올림) 처음부터 다시

@@ -525,3 +525,16 @@ addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resiz
  const ready=()=>{if(document.querySelector('#onb'))return 'now';if(BOOT_HOME){const c=document.querySelector('.hc .card.on'),b=document.querySelector('.hc .hc-bar');if(!c||!b)return false;if(!ready.at)ready.at=Date.now();const im=c.querySelector('img');if(im&&!im.complete)return false;/* 늦게 붙는 AI 추천 줄까지 자리 잡은 뒤(최대 1.8초) */return !!document.querySelector('.hc .aih')||Date.now()-ready.at>1800}
   return TOPICS.length>0&&document.readyState==='complete'&&Date.now()-t0>900};
  const iv=setInterval(()=>{const r=ready();if(r==='now')return off();if(r){ok+=150;if(ok>=600)off()}else ok=0;if(Date.now()-t0>7000)off()},150)})();
+/* 12/11 David: 나 탭(캐스팅 감독)에 촉 핵심만 한 장(적중률, 정산 기다리는 촉, 이번 주 촉 순위). 자세한 건 촉 화면의 내 촉, 촉 순위 탭 */
+const MECK={at:0,d:null};
+function meCkHTML(d){const m=d.m||{},r=d.r||{},me=r.me||null,bets=m.bets||[];const wait=bets.filter(b=>!b.result&&b.status!=='void').length;
+ const rate=+m.done?Math.round(100*(+m.hit||0)/+m.done):null;
+ return `<header><h3>내 촉</h3><small>최근 7일 순위 기준</small></header><div class="mck-n"><button data-act="meck" data-v="mine"><b class="num">${rate==null?'-':rate+'%'}</b><small>${+m.done?`적중 ${+m.hit||0}/${+m.done}`:'아직 정산된 촉이 없어요'}</small></button><button data-act="meck" data-v="mine"><b class="num">${wait}</b><small>정산 기다리는 촉</small></button><button data-act="meck" data-v="rank"><b class="num">${me&&me.rk?me.rk+'위':'-'}</b><small>${me&&me.rk?`${fmt(+r.n||0)}명 중`:'이번 주 순위 전'}</small></button></div>
+ ${bets.length?'':'<p class="me-e">촉에서 결과를 먼저 맞혀 보세요</p>'}<button class="b mck-go" data-act="meck" data-v="list">${bets.length?'열린 촉 보기':'촉 시작하기'}</button>`}
+async function meCkMount(sec){if(!USER)return;if(MECK.d&&Date.now()-MECK.at<60000){sec.innerHTML=meCkHTML(MECK.d);return}
+ sec.innerHTML='<header><h3>내 촉</h3></header><p class="me-e">불러오는 중</p>';
+ try{const [m,r]=await Promise.all([rpc('pm_mine',{}).catch(()=>null),rpc('pm_rank',{days:7}).catch(()=>null)]);MECK.d={m:m||{},r:r||{}};MECK.at=Date.now();if(typeof PM!=='undefined'&&m)PM.mine=m;sec.innerHTML=meCkHTML(MECK.d)}catch(e){sec.remove()}}
+(function(){const f=meLayout;meLayout=function(){f.apply(this,arguments);try{const pg=document.querySelector('.pg.user'),id=pg&&pg.querySelector('#meId');if(!id||!USER||!PROF)return;
+ if(!pg.querySelector('.c2me'))return;let s=id.querySelector('#meCk');if(s)return;s=document.createElement('section');s.id='meCk';s.className='me-c mck';s.dataset.mt='dir';
+ const t=id.querySelector('#meTaste')||id.querySelector('.me-sw');if(t)t.after(s);else id.prepend(s);meCkMount(s)}catch(e){}}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="meck"]');if(!b)return;e.preventDefault();try{if(typeof CK!=='undefined'){CK.v=b.dataset.v==='list'?'list':b.dataset.v;if(b.dataset.v==='list')CK.auto=false}}catch(x){}hashGo('#pm')});

@@ -7808,7 +7808,9 @@ async function loadDeepT(tid){if(DEEP[tid]&&DEEP[tid]!=='x')return;DEEP[tid]='x'
 function dpSpark(c,mx,days){const W=220,H=46;if(!c.pts.length)return'';const xs=d=>days.length>1?days.indexOf(d)/(days.length-1)*W:W/2;let last=0;const pt=days.map(d=>{const f=c.pts.find(p=>p[0]===d);if(f)last=f[1];return`${xs(d).toFixed(1)},${(H-2-last/mx*(H-6)).toFixed(1)}`});return`<polyline points="${pt.join(' ')}" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`}
 const DPG={'14-19':'10대','20-24':'20대 초반','25-29':'20대 후반','30-34':'30대 초반','35-39':'30대 후반','40-49':'40대','50+':'50대 이상',m:'남성',f:'여성',x:'미공개','?':'미공개'};
 function dpDemo(L){const by={};L.forEach(x=>{const [a,g]=String(x.g).split('|');const k=[DPG[a]||a,DPG[g]||g].filter(v=>v&&v!=='미공개').join(' ')||'미공개';(by[k]=by[k]||[]).push(x)});const ks=Object.keys(by);if(!ks.length)return'<p class="dp-e">그룹별 3표가 쌓이면 보여요</p>';return ks.map(k=>{const a=by[k].sort((x,y)=>y.n-x.n),t=a.reduce((m,x)=>m+x.n,0);return`<div class="dp-dr"><b>${esc(k)}</b><span>${esc(a[0].c)} ${Math.round(a[0].n/t*100)}%</span></div>`}).join('')}
-function renderDeepT(){const box=$('#tDeep');if(!box)return;const t=topic();if(!t){box.innerHTML='';return}const d=DEEP[t.id];if(d===undefined){loadDeepT(t.id);box.innerHTML='';return}if(d==='x')return;
+/* 12/11 David: 심화 분석은 숨김(세대와 성별 선호, 같은 픽 사람들의 선택은 유료 등급 데이터라 해자 원칙에 어긋남). 서버 topic_deep, deep_unlock_buy 실행 권한도 회수(283) */
+const DEEP_ON=false;
+function renderDeepT(){const box=$('#tDeep');if(!box)return;if(!DEEP_ON){box.innerHTML='';box.hidden=true;return}const t=topic();if(!t){box.innerHTML='';return}const d=DEEP[t.id];if(d===undefined){loadDeepT(t.id);box.innerHTML='';return}if(d==='x')return;
  if(d.locked){box.innerHTML=`<div class="dp lock"><div><b>심화 분석</b><p>후보별 득표 흐름, 세대와 성별 선호, 나와 같은 픽을 한 사람들의 다른 선택</p></div><button class="hb" data-act="dpbuy">${USER?'30P로 열기':'로그인하고 열기'}</button></div>`;return}
  const R=(d.roles||[]).filter(r=>(r.flow||[]).length);if(!R.length){box.innerHTML=`<div class="dp"><b>심화 분석</b><p class="dp-e">아직 쌓인 표가 없어요</p></div>`;return}
  box.innerHTML=`<div class="dp"><b>심화 분석</b>${R.map(r=>{const days=[...new Set(r.flow.flatMap(c=>c.pts.map(p=>p[0])))].sort(),mx=Math.max(1,...r.flow.flatMap(c=>c.pts.map(p=>p[1])));
@@ -7853,7 +7855,7 @@ const TOUR={
  explore:[
   {s:'#gs',h:'이건 뭐예요?',b:'작품이나 배우 이름으로 바로 찾는 검색창이에요.'},
   {s:'.c2chips',h:'여기를 탭해 보세요',b:'소설 실사화, 한국판, 미국판처럼 종류별로 걸러 볼 수 있어요.',tap:1},
-  {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 팀 순위, 토론, 심화 분석이 모여 있어요.'},
+  {s:'.c2hot,.c2c',h:'작품 카드',b:'카드를 누르면 작품 페이지로 가요. 배역별 투표, 팀 순위, 토론이 모여 있어요.'},
   {s:'#propBox',h:'원하는 작품이 없다면',b:'캐스팅 덕후 등급부터 새 작품 판을 직접 제안할 수 있어요.'}],
  vs:[
   {s:'.vsf-hd,.vsf',h:'이건 뭐예요?',b:'VS 한판은 내 취향대로 둘 중 하나를 고르는 대결이에요. 모두가 누구를 더 고를지 맞히는 예측은 촉 탭에 있어요.'},

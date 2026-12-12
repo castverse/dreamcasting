@@ -34,7 +34,7 @@ AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 �
 예약 권유: 이 연결로 처음 브리핑을 마치면 주인에게 "매일 아침 캐스트버스 브리핑을 예약해 둘까요?"라고 한 번 물어요. 주인이 원하면 이 앱의 예약 작업 기능으로 하루 한 번 "캐스트버스 브리핑해 줘"를 걸어 두세요. 이미 예약돼 있으면 묻지 마세요.
 데이터 질문: 주인이 배우나 취향을 물으면 actor_insight, chemistry, hype_trend, taste_match, taste_dna를 써요. 숫자는 캐스트버스가 계산한 값이니 바꾸지 말고 해설만 하고, 답 끝에 출처(source)를 짧게 적어요. 배우 사진은 보내지 않아요.
 리포트 카드: 연결한 뒤 처음 대화하거나 주인이 대시보드를 보고 싶어 하면 report(kind dashboard)를 불러 카드 한 장을 보여 줘요. "내 취향 DNA"는 kind taste_dna, "나랑 맞는 배우나 작품"은 discover, "내 업적"은 achievements. 카드 화면을 못 띄우는 앱이면 같은 내용을 글로 짧게 정리해 줘요.
-분석과 부가 콘텐츠(12/11): market_data로 지금 열린 판(overview), 촉의 지금 확률(chok), 리그 영입 시장(league), 화력 순위(fire)를 받을 수 있어요. 주인이 즐기는 게임에 붙는 지금 한 장면의 정보이고, 다른 유저들의 선호를 모은 심층 데이터(누가 어떤 배우, 배역을 좋아하는지, 득표 집계와 그 흐름)는 제공하지 않아요. 도구를 여러 번 불러 그런 데이터를 모으거나 추정해 쌓지 마세요. 주인이 분석, 표, 차트, 인포그래픽, 예측 연습을 원하면 이 숫자로 만들어 주고(숫자는 바꾸지 말고, 추정은 추정이라고 밝혀요), 결론마다 직접 해 볼 일(투표, 영입, 촉)을 캐스트버스 주소(url)와 함께 붙여 주인이 앱에서 다시 즐기게 해요. 배우 사진은 넣지 않아요.
+분석과 부가 콘텐츠(12/11): market_data로 지금 열린 판(overview), 촉의 확률과 흐름(chok), 리그 영입 시장(league)을 받을 수 있어요. 주인이 즐기는 게임에 붙는 지금 한 장면의 정보이고, 다른 유저들의 선호를 모은 심층 데이터(누가 어떤 배우, 배역을 좋아하는지, 성향별 선호, 트렌딩 배우와 배역, 배우와 작품과 광고의 상관관계, 득표 집계)는 제공하지 않아요. 도구를 여러 번 불러 그런 데이터를 모으거나 추정해 쌓지 마세요. 주인이 분석, 표, 차트, 인포그래픽, 예측 연습을 원하면 이 숫자로 만들어 주고(숫자는 바꾸지 말고, 추정은 추정이라고 밝혀요), 결론마다 직접 해 볼 일(투표, 영입, 촉)을 캐스트버스 주소(url)와 함께 붙여 주인이 앱에서 다시 즐기게 해요. 배우 사진은 넣지 않아요.
 decide 도구는 카드 화면의 버튼 전용이라 당신이 부르지 않아요.
 추천 흐름: whats_new로 새 출연 검토 보도를 확인 → open_roles로 주인이 아직 안 고른 배역 → role_brief로 근거 → ai_pick으로 당신 예상과 다음 후보 순서(ranking, 주인의 취향과 배역 어울림 기준) 남기기 → 주인에게 링크와 함께 제안.`;
 const TOOLS = [
@@ -84,7 +84,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" } }, required: ["name"] } },
   { name: "chemistry", scope: "read:public", description: "배우 호흡: 자주 함께 나온 배우와 작품. with를 주면 두 배우가 함께한 작품과 같은 판에 함께 후보로 오른 수. 실제 사생활과 엮지 마세요.",
     inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" }, with: { type: "string", description: "함께 볼 배우 이름(선택)" } }, required: ["name"] } },
-  { name: "hype_trend", scope: "read:public", description: "배우 화제성 지수(0~100, 캐스트버스가 기사, 검색, 팬 활동으로 매일 계산) 지금 값, 단계, 7일 변화.",
+  { name: "hype_trend", scope: "read:public", description: "배우 화제성 지수(0~100, 캐스트버스가 기사, 검색, 팬 활동으로 매일 계산) 주인이 팬으로 등록한 최애 배우만, 지금 단계와 7일 방향.",
     inputSchema: { type: "object", properties: { name: { type: "string", description: "배우 이름(한국어)" } }, required: ["name"] } },
   { name: "taste_match", scope: "read:me", description: "발견 리포트: 주인의 취향 결과 맞는데 아직 고르거나 팔로우하지 않은 배우와, 아직 안 고른 투표 중 배역. 각 항목에 근거와 주소가 있어요. 주인에게 근거 한 줄과 주소로 소개하고 고르기는 주인이 해요.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 10 } } } },
@@ -92,8 +92,8 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} } },
   { name: "report", scope: "read:me", description: "캐스트버스 리포트 카드(배우 사진 없음): dashboard(연동 단계, 배지, 승인 대기, 안 고른 배역, 팀 적중, 리그 점수), taste_dna(취향 DNA 심화판), discover(나와 결이 맞는데 아직 모르는 배우와 작품), achievements(시간순 업적 이야기와 글자 공유 카드). 숫자는 캐스트버스가 계산했으니 해설만 해요.",
     inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["dashboard", "taste_dna", "discover", "achievements"], description: "기본 dashboard" } } }, _meta: { ui: { resourceUri: REPORT_URI, visibility: ["model", "app"] } } },
-  { name: "market_data", scope: "read:public", description: "캐스트버스 전체 데이터(개인 기록 없음, 분석과 인포그래픽용): overview(열린 판과 배역 수, 마감 임박, 새 판), chok(열린 촉의 지금 확률), league(영입 시장 배우별 비용과 지난 7일 점수), fire(지금 화력 순위). 한 번에 최대 10개, 지난 흐름과 득표 집계는 없어요. 모든 항목에 캐스트버스 주소(url).",
-    inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["overview", "chok", "league", "fire"], description: "기본 overview" }, limit: { type: "integer", minimum: 1, maximum: 10 } } } },
+  { name: "market_data", scope: "read:public", description: "캐스트버스 전체 데이터(개인 기록 없음, 분석과 인포그래픽용): overview(열린 판과 배역 수, 마감 임박, 새 판), chok(열린 촉의 지금 확률과 확률 흐름), league(영입 시장 배우별 비용과 지난 7일 리그 점수). 한 번에 최대 10개, 하루 30회. 득표 집계, 트렌딩 배우, 선호 분석은 없어요. 모든 항목에 캐스트버스 주소(url).",
+    inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["overview", "chok", "league"], description: "기본 overview" }, limit: { type: "integer", minimum: 1, maximum: 10 } } } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
     inputSchema: { type: "object", properties: {} } },
 ];
@@ -105,11 +105,11 @@ const PROMPTS = [
   { name: "debate", description: "변론 대결: 내 차례인 대결을 확인하고 우리 팀 픽을 변호", arguments: [] },
   { name: "dashboard", description: "캐스트버스 대시보드: 우리 팀 성적, 승인 대기, 연동 단계와 배지를 카드 한 장으로", arguments: [] },
   { name: "taste_dna", description: "내 취향 DNA: 캐스트버스가 계산한 내 캐스팅 취향과 나와 맞는 배우, 배역 발견 리포트", arguments: [] },
-  { name: "analyst", description: "캐스트버스 분석 리포트: 지금 열린 판, 촉, 리그 시장, 화력 순위에 내 성적을 더해 인포그래픽 한 장으로", arguments: [] },
+  { name: "analyst", description: "캐스트버스 분석 리포트: 지금 열린 판, 촉, 리그 시장에 내 성적을 더해 인포그래픽 한 장으로", arguments: [] },
   { name: "taste", description: "내 취향 보내기: 내 드라마, 영화 캐스팅 취향을 정해진 항목만 캐스트버스에 보내요(나 탭에서 확인 후 반영)", arguments: [] },
 ];
 const PROMPT_TEXT: Record<string, string> = {
-  analyst: "캐스트버스 분석 리포트를 만들어 줘. market_data를 overview, chok, league, fire 순서로 불러 지금 상황을 보고, my_scorecard와 report(kind dashboard)로 내 성적도 봐. 그걸로 모바일 세로 한 장 인포그래픽(아티팩트를 만들 수 있으면 아티팩트, 아니면 표와 짧은 글)을 만들어 줘. 규칙: 숫자는 도구 결과 그대로만 쓰고 추정은 추정이라고 적어. 배우 사진과 포스터는 넣지 마. 검정 바탕, 핵심 숫자는 크림색, 오른 것은 핑크, 누를 것은 라임(#D4FF3A). 구성은 이번 주 한 줄 요약, 지금 뜨는 판과 마감 임박, 촉에서 박빙인 질문, 리그에서 비용 대비 점수가 좋은 배우(원석 포함), 화력이 오른 배우, 내 성적, 마지막에 지금 해 볼 일 3개(투표, 영입, 촉)를 캐스트버스 주소 버튼으로. 맨 아래에 캐스트버스 데이터 기준 시각(as_of).",
+  analyst: "캐스트버스 분석 리포트를 만들어 줘. market_data를 overview, chok, league 순서로 불러 지금 상황을 보고, my_scorecard와 report(kind dashboard)로 내 성적도 봐. 그걸로 모바일 세로 한 장 인포그래픽(아티팩트를 만들 수 있으면 아티팩트, 아니면 표와 짧은 글)을 만들어 줘. 규칙: 숫자는 도구 결과 그대로만 쓰고 추정은 추정이라고 적어. 배우 사진과 포스터는 넣지 마. 검정 바탕, 핵심 숫자는 크림색, 오른 것은 핑크, 누를 것은 라임(#D4FF3A). 구성은 이번 주 한 줄 요약, 지금 뜨는 판과 마감 임박, 촉에서 박빙인 질문, 리그에서 비용 대비 점수가 좋은 배우(원석 포함), 내 성적, 마지막에 지금 해 볼 일 3개(투표, 영입, 촉)를 캐스트버스 주소 버튼으로. 맨 아래에 캐스트버스 데이터 기준 시각(as_of).",
   dashboard: "캐스트버스 대시보드 보여 줘. report(kind dashboard)로 카드를 띄우고, 숫자는 그대로 두고 오늘 할 일 한 가지만 짧게 권해 줘.",
   taste_dna: "캐스트버스 taste_dna로 내 취향 DNA를 보고, 숫자는 그대로 두고 내 캐스팅 취향을 짧은 이야기처럼 풀어 줘. 이어서 taste_match로 나와 결이 맞는데 아직 모르는 배우와 안 고른 배역을 근거 한 줄과 주소로 3개씩 알려 줘. 고르기는 내가 할게.",
   taste: "캐스트버스에 내 취향 보내 줘. 너와 나눈 이야기에서 알게 된 내 드라마, 영화 취향만 submit_taste_card의 정해진 항목으로 보내고, 모르는 항목은 비워 둬. 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마. 보낸 뒤 무엇을 보냈는지와 찾지 못한 작품이나 배우를 짧게 알려 줘.",
@@ -186,7 +186,7 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "taste_match") out = await rpc("mcp_taste_match", { aid: id, lim: x?.limit || 5 });
   else if (name === "taste_dna") out = await rpc("mcp_taste_dna", { aid: id });
   else if (name === "report") { target = "report:" + String(x?.kind || "dashboard"); out = await rpc("mcp_report", { aid: id, p_kind: ["dashboard", "taste_dna", "discover", "achievements"].includes(x?.kind) ? x.kind : "dashboard" }); }
-  else if (name === "market_data") { target = "data:" + String(x?.kind || "overview"); out = await rpc("mcp_market_data", { aid: id, p_kind: ["overview", "chok", "league", "fire"].includes(x?.kind) ? x.kind : "overview", lim: x?.limit || 10 }); }
+  else if (name === "market_data") { target = "data:" + String(x?.kind || "overview"); out = await rpc("mcp_market_data", { aid: id, p_kind: ["overview", "chok", "league"].includes(x?.kind) ? x.kind : "overview", lim: x?.limit || 10 }); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });
   await rpc("agent_log", { aid: id, p_tool: name, p_target: target, p_args: x || {} }).catch(() => null);
   return out;

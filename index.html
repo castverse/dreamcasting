@@ -5141,7 +5141,7 @@ function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
 
 /* ---------- data ---------- */
-async function loadTopics(){const {data,error}=await sb.from('topics').select('*').order('sort');if(error)throw error;TOPICS=data||[];if(!SEL){const h=location.hash.slice(1);SEL=TOPICS.find(t=>t.id===h)?h:(TOPICS.find(t=>t.cat===CAT)||TOPICS[0]).id}CAT=topic().cat}
+async function loadTopics(){const {data,error}=await sb.from('topics').select('*').order('sort');if(error)throw error;TOPICS=data||[];if(!SEL){const h=location.hash.slice(1);SEL=TOPICS.find(t=>t.id===h)?h:(TOPICS.find(t=>t.cat===CAT&&!t.closed_at&&(!t.opens_at||Date.parse(t.opens_at)<=Date.now()))||TOPICS.find(t=>t.cat===CAT)||TOPICS[0]).id}CAT=topic().cat}
 const topic=()=>TOPICS.find(t=>t.id===SEL);
 const isOpen=t=>t&&!t.closed_at&&(!t.opens_at||new Date(t.opens_at)<=new Date())&&new Date(t.closes_at)>new Date();
 async function loadTopic(){
@@ -5411,7 +5411,7 @@ const ro=new ResizeObserver(()=>drawChart());ro.observe($('.fig'));
 
 /* 인증 콜백 안에서 다른 supabase 호출을 await 하면 내부 잠금이 풀리지 않아 로그아웃이 멈춤: 다음 틱으로 미룸 */
 sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;const changed=(u&&u.id)!==(USER&&USER.id);USER=u;if(changed&&TOPICS.length)setTimeout(async()=>{await refresh();if(USER&&!PROF&&!USER.is_anonymous){$('#nickIn').value='';$('#nickModal').classList.add('on')}},0)});
-(async()=>{const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF&&!USER.is_anonymous)$('#nickModal').classList.add('on');
+(async()=>{/* 첫 화면이 캐스팅 덱이면 기본 판(SEL) 화면이 로딩 동안 먼저 보이지 않게 미리 가림 */{const h0=location.hash.slice(1);if(!h0||h0==='home'){const dk=document.querySelector('.desk');if(dk)dk.hidden=true;['tabs','shelf'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=true})}}const {data}=await sb.auth.getSession();USER=data.session?data.session.user:null;await refresh(true);openRoute();{const h0=decodeURIComponent(location.hash.slice(1));if(!h0||!(TOPICS.find(t=>t.id===h0)||h0.startsWith('a/')||h0.startsWith('u/')))navSpecial(h0)}renderTabbar();$('#yIdx').innerHTML=Array.from({length:6},(_,k)=>NOW_Y-k).map(y=>`<option value="${y}">${y}년</option>`).join('');loadYearIndex();loadMatrix();propRows([]);propMode();if(USER&&!PROF&&!USER.is_anonymous)$('#nickModal').classList.add('on');
  setInterval(()=>{if(document.visibilityState==='visible'&&!busy){const f=document.activeElement;if(f&&(f.tagName==='INPUT'||f.tagName==='SELECT'||f.tagName==='TEXTAREA'))return;refresh()}},30000)})();
 /* 12/6 전수 검사(D1): 짧게 보여 주는 자리의 배역 이름. "도민준 (Do Min-joon)"은 도민준, "Touka Kirishima (키리시마 토카)"처럼 원래 이름이 한글이 아니면 한국어 읽기 */
 function chS(v){const s=String(v||'').trim(),m=/^(.*?)\s*\(([^()]*)\)$/.exec(s);if(!m)return s;const a=m[1].trim(),b=m[2].trim();return !/[가-힣]/.test(a)&&/[가-힣]/.test(b)?b:a}

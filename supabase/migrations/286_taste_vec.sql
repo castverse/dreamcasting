@@ -25,7 +25,7 @@ alter table public.vec_space enable row level security;
 revoke all on public.vec_space from anon, authenticated;
 
 insert into public.vec_space(space, dims, entities, note) values
-  ('attr_v1', 4, array['role', 'actor', 'user'], '속성 기반 4축. 차원 순서 ax_wc, ax_ld, ax_mp, ax_ga(-1~1). 7단계 밤 작업이 entity_attr_best에서 계산')
+  ('attr_v1', 4, array['role', 'actor'], '속성 기반 4축. 차원 순서 ax_wc, ax_ld, ax_mp, ax_ga(-1~1). 7단계 밤 작업이 entity_attr_best에서 계산. user는 탈퇴 연동과 개인정보처리방침 반영 뒤 별도 마이그레이션으로 entities에 더함. dims는 바꾸지 않고 새 공간을 만듦')
 on conflict (space) do nothing;
 
 create table if not exists public.model_run (
@@ -68,6 +68,8 @@ begin
   if s.space is null then raise exception 'space 없음'; end if;
   if not (new.entity = any(s.entities)) then raise exception 'entity %는 공간 %에 없음', new.entity, new.space; end if;
   if vector_dims(new.vec) <> s.dims then raise exception '차원 %, 공간 %는 %', vector_dims(new.vec), new.space, s.dims; end if;
+  -- 코사인 공간이라 영벡터는 검색에서 빠지고 거리가 NaN이 됨. 근거 없는 대상은 넣지 않음
+  if vector_norm(new.vec) = 0 then raise exception '영벡터는 넣지 않음'; end if;
   return new;
 end $$;
 revoke execute on function public.entity_vec_check_t() from public, anon, authenticated;
@@ -99,13 +101,15 @@ revoke execute on function public.entity_vec_put(text, text, text, real[], int, 
 -- 가장 가까운 대상 k개(7단계에서 #32 4단계 추천 점수에 연결). p_target이 null이면 모든 종류
 create or replace function public.taste_neighbors(p_entity text, p_id text, p_k int default 10, p_space text default 'attr_v1', p_target text default null)
 returns table(entity text, entity_id text, dist double precision, n_support int)
-language plpgsql stable security definer set search_path to 'public', 'extensions' as $$
+language plpgsql security definer set search_path to 'public', 'extensions' as $$
 declare q vector;
 begin
   if not (coalesce(auth.role(), '') = 'service_role' or (auth.role() is null and session_user in ('postgres', 'supabase_admin'))) then raise exception 'forbidden'; end if;
   if not coalesce((select (c.v->>'on')::boolean from app_config c where c.k = 'taste_vec'), false) then return; end if;
   select e.vec into q from entity_vec e where e.entity = p_entity and e.entity_id = p_id and e.space = p_space and not e.hidden;
   if q is null then return; end if;
+  -- HNSW는 대상 종류와 자기 제외 필터를 스캔 뒤에 거르므로 후보를 넉넉히 훑음
+  perform set_config('hnsw.ef_search', greatest(40, least(coalesce(p_k, 10), 100) * 10)::text, true);
   if p_space = 'attr_v1' then
     -- 인덱스 식과 같은 모양이어야 인덱스를 씀
     return query

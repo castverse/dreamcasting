@@ -26,9 +26,14 @@ if python3 tools/build.py >/dev/null; then
   python3 - <<'E' || FAIL=1
 import re,subprocess,sys,tempfile
 s=open('index.html').read()
-js=re.findall(r'<script>(.*?)</script>',s,re.S)
-if not js: sys.exit('index.html에서 스크립트를 찾지 못함')
-p=tempfile.NamedTemporaryFile('w',suffix='.js',delete=False);p.write(js[-1]);p.close()
+# 12/11부터 스크립트는 assets/app/app.<해시>.js(deploy.sh check_js와 같은 방식)
+m=re.search(r'<script src="(assets/app/app\.[0-9a-f]+\.js)"></script>',s)
+if m: src=open(m.group(1)).read()
+else:
+    js=re.findall(r'<script>(.*?)</script>',s,re.S)
+    if not js: sys.exit('index.html에서 스크립트를 찾지 못함')
+    src=js[-1]
+p=tempfile.NamedTemporaryFile('w',suffix='.js',delete=False);p.write(src);p.close()
 r=subprocess.run(['node','--check',p.name],capture_output=True,text=True)
 if r.returncode: print(r.stderr[-1500:]);sys.exit('문법 검사 실패')
 print('빌드와 문법 검사 통과')

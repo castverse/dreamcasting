@@ -5,9 +5,10 @@
 토큰이 없으면 검사만 하고 결과를 출력합니다(바꾸지 않음).
 열린 판 후보와 리그 시장 배우의 지금 사진(w185)을 받아 채도로 흑백을 가리고,
 흑백이면 Edge Function pimg로 같은 배우의 다른 TMDB 사진을 보고 컬러가 있으면 photo_bw_put으로 바꿉니다.
-컬러 사진이 없으면 흑백 그대로 둡니다(공식 사진이 흑백인 경우).
+TMDB에 컬러 사진이 없으면(12/11 David) pimg {commons}로 위키미디어 공용 자유 라이선스 사진 중 컬러를 찾아 출처와 함께 넣습니다.
+그래도 없으면 흑백 그대로 둡니다. actor_meta.note에 '흑백 유지'가 있는 배우는 건드리지 않습니다.
 """
-import io, json, sys, urllib.request
+import base64, io, json, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -24,10 +25,12 @@ def post(path, body, anon):
         return json.loads(r.read() or b"null")
 
 
-def sat(url):
+def sat(url, raw=None):
     try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            im = Image.open(io.BytesIO(r.read())).convert("RGB")
+        if raw is None:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                raw = r.read()
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
     except Exception:
         return None
     w, h = im.size
@@ -65,6 +68,23 @@ def main():
                 s2 = sat("https://image.tmdb.org/t/p/w185" + c["p"])
                 if s2 is not None and s2 >= COLOR_SAT:
                     r["alt"] = c["p"]
+                    break
+    # TMDB에 컬러가 없으면 위키미디어 공용에서
+    rest = [r for r in bw if not r["alt"]]
+    for i in range(0, len(rest), 5):
+        part = rest[i:i + 5]
+        try:
+            cs = post("/functions/v1/pimg", {"commons": [r["tmdb_id"] for r in part]}, anon) or {}
+        except Exception:
+            cs = {}
+        for r in part:
+            for c in cs.get(str(r["tmdb_id"]), []):
+                if not c.get("t"):
+                    continue
+                s2 = sat(None, base64.b64decode(c["t"]))
+                if s2 is not None and s2 >= COLOR_SAT:
+                    r["alt"] = c["u"].split("?")[0]
+                    r["credit"] = {"by": c.get("by", ""), "lic": c.get("lic", ""), "page": c.get("page", "")}
                     break
     changed = [r for r in rows if r["bw"] and r["alt"]]
     keep = [r for r in rows if r["bw"] and not r["alt"]]

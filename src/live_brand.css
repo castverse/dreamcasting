@@ -764,3 +764,6 @@ a.xl:hover,a.xl:active{text-decoration-color:var(--cta,#D4FF3A)}
 .xk-ad .xk-o.dim,.xk-ad .xk-o.lose{opacity:.5}
 /* 12/11 점검: 한 화면 고정 화면(캐스팅 덱, 촉)은 아래 여백 때문에 20px 남짓 스크롤이 생겨 여백을 뺌(내용은 hcFit, ckFit이 탭바 위로 맞춤) */
 body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
+/* 12/11 위키미디어 공용 사진 출처 */
+.ph-credit{margin:4px 16px 0;font-size:11px;color:var(--mut,#8a8a8a);line-height:1.4}
+.ph-credit a{color:inherit;text-decoration:underline}

@@ -165,6 +165,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"
 const ACB=[['acB1','지금 이 배우',['#acNews','#dream','.cf-line']],['acB2','알아보기',['#cred','#rtAct','#trivia','#costar']],['acB3','팬 공간',['#fz','#dks','#bestw','.acols']]];
 function acLayout(){const pg=document.querySelector('#page .pg.actor');if(!pg)return;const hero=pg.querySelector('.ahero');if(!hero)return;
  if(!pg.querySelector('.ac-jump')){hero.insertAdjacentHTML('afterend',`<nav class="ac-jump" aria-label="배우 페이지 바로 가기">${ACB.map(([id,t])=>`<button data-act="acj" data-id="${id}">${t}</button>`).join('')}</nav>${ACB.map(([id,t])=>`<section id="${id}" class="acb"><h2 class="acb-h">${t}</h2></section>`).join('')}`)}
+ /* 12/11 위키미디어 공용 사진 출처(작성자, 라이선스, 원본) */{const c=PAGE&&AMF[PAGE.name]&&AMF[PAGE.name].c;if(c&&!pg.querySelector('.ph-credit'))hero.insertAdjacentHTML('afterend',`<p class="ph-credit">사진: ${esc(c.by||'')}, ${esc(c.lic||'')}, <a href="${SB_URL}/functions/v1/go?p=commons&k=photo_credit&u=${encodeURIComponent(String(c.page||'').startsWith('https://commons.wikimedia.org/')?c.page:'https://commons.wikimedia.org/')}" target="_blank" rel="noopener nofollow">위키미디어 공용</a></p>`)}
  const fan=!!pg.querySelector('.ahero [data-act="follow"]:not(.buy)');
  for(const [id,,sels] of ACB){const box=pg.querySelector('#'+id);if(!box)continue;
   const want=sels.map(s=>pg.querySelector(s)).filter(Boolean),have=[...box.children].filter(e=>!e.matches('.acb-h,.acb-fold'));

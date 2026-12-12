@@ -95,19 +95,14 @@
 .fl-used.on{color:var(--tier,#E8C46A);line-height:1.45}
 .fl-gem{font-style:normal;font-size:10.5px;font-weight:800;color:#1a1408;background:var(--tier,#E8C46A);border-radius:999px;padding:1px 6px}
 
-/* 12/11 내 팀 vs 전체 평균 흐름 */
-.fl-tr{margin:6px 0 12px;padding:12px;border:1px solid var(--line,#2a2a2a);border-radius:14px;background:rgba(255,255,255,.02)}
-.fl-tr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.fl-tr-h b{font-size:14px;color:var(--info,#F3EBDD)}.fl-tr-h small{font-size:11px;color:var(--mute)}
-.fl-tr svg{width:100%;height:110px;display:block}
-.fl-tr line.g{stroke:#fff;stroke-opacity:.06;stroke-width:1;vector-effect:non-scaling-stroke}
-.fl-tr polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.fl-tr polyline.me{stroke:var(--info,#F3EBDD);stroke-width:2.5}
-.fl-tr polyline.bm{stroke:#8a857c;stroke-width:1.6;stroke-dasharray:4 4}
-.fl-tr circle.me{fill:var(--info,#F3EBDD)}
-.fl-tr-x{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);margin-top:2px}
-.fl-tr-lg{display:flex;gap:14px;font-size:12px;margin-top:6px}
-.fl-tr-lg span:before{content:"";display:inline-block;width:14px;height:0;border-top:2.5px solid var(--info,#F3EBDD);vertical-align:middle;margin-right:5px}
-.fl-tr-lg span.bm:before{border-top:1.6px dashed #8a857c}
-.fl-tr-lg .me{color:var(--info,#F3EBDD)}.fl-tr-lg .bm{color:var(--mute)}
-.fl-tr-m{margin:6px 0 2px;font-size:13px}.fl-tr-m b.up{color:var(--up,#FF4F7B)}
+/* 12/11 David: 별 가운데에 내 팀 점수와 흐름(내 팀 네온, 전체 평균 회색 점선). 내 팀 수치는 하이라이트 네온(--cta, David 지정 예외) */
+.fl-mid2{top:53%;width:42%;gap:1px}
+.fl-mid2>b{color:var(--cta,#D4FF3A);text-shadow:0 0 14px rgba(212,255,58,.35)}
+.fl-mid2 svg{width:100%;height:40px;margin-top:6px;overflow:visible}
+.fl-mid2 polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.fl-mid2 polyline.me{stroke:var(--cta,#D4FF3A);stroke-width:2.2;filter:drop-shadow(0 0 3px rgba(212,255,58,.45))}
+.fl-mid2 polyline.bm{stroke:#8a857c;stroke-width:1.4;stroke-dasharray:3 3}
+.fl-mid2 circle.me{fill:var(--cta,#D4FF3A)}
+.fl-mid-d{font-size:11px;color:var(--mute);margin-top:3px;white-space:nowrap}.fl-mid-d b{color:var(--up,#FF4F7B);font-weight:800}
+.fl-mid-l{display:flex;align-items:center;gap:4px;font-size:9.5px;color:var(--mute);margin-top:2px;white-space:nowrap}
+.fl-mid-l i{display:inline-block;width:10px;height:0;border-top:2px solid var(--cta,#D4FF3A)}.fl-mid-l i.bm{border-top:1.4px dashed #8a857c;margin-left:6px}

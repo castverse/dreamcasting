@@ -1,7 +1,8 @@
 // 12/11 배우 사진 후보(컬러 사진 고르기, 고화질 바꾸기): POST { ids: [TMDB 인물 id, 최대 20] }
 // -> { "<id>": [{ p: "/path.jpg", w, h, v }] } 세로 사진만, 큰 순과 평점 순. 결과를 저장하지 않음(고르기는 예약 작업이 흑백 판별 후 actor_meta에)
 // 12/11 David: TMDB에 흑백 사진뿐이면 다른 출처에서. POST { commons: [TMDB 인물 id, 최대 10] }
-// -> { "<id>": [{ u: 500px 주소, t: 작은 미리보기 base64, w, h, lic, by, page, src: "p18"|"cat" }] }
+// commons 항목은 { id, ko: 한글 이름 }도 됨. 위키데이터에 TMDB 번호가 없으면 파일명에 한글 이름이 그대로 든 사진을 찾음(src "name")
+// -> { "<id>": [{ u: 500px 주소, t: 작은 미리보기 base64, w, h, lic, by, page, src: "p18"|"cat"|"name" }] }
 // 위키데이터에서 TMDB 인물 id(P4985)로 사람을 찾고, 대표 사진(P18)과 위키미디어 공용 분류(P373)의 세로 사진 중 이름이 파일명에 든 것만.
 // 자유 라이선스(CC BY, CC BY-SA, CC0, 퍼블릭 도메인)만. 출처 표시(작성자, 라이선스, 원본 주소)를 함께 돌려줌
 const TOKEN = (Deno.env.get("TMDB_TOKEN") || "").trim();
@@ -12,10 +13,25 @@ const okLic = (s: string) => /^(cc[ -]?by(-sa)?([ -]\d(\.\d)?)?|cc0|public domai
 const strip = (s: unknown) => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
 async function wj(u: string) { const r = await fetch(u, { headers: UA }); return r.ok ? await r.json() : null; }
 
-async function commons(id: number) {
+async function byName(ko: string) {
+  // 위키데이터에 TMDB 번호가 없을 때: 공용 파일 검색에서 파일명에 한글 이름이 그대로 든 것만(동명이인 위험이 있어 src "name"으로 표시)
+  const m = await wj(`https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=${encodeURIComponent('"' + ko + '"')}&srlimit=20&format=json`);
+  const files = new Map<string, string>();
+  for (const x of (m?.query?.search || []) as { title: string }[]) {
+    if (!/\.(jpe?g|png)$/i.test(x.title) || !x.title.includes(ko)) continue;
+    if (/cast|팀|단체|group|meeting/i.test(x.title)) continue;
+    files.set(x.title, "name"); if (files.size >= 10) break;
+  }
+  return files;
+}
+
+async function commons(id: number, ko = "") {
   const s = await wj(`https://www.wikidata.org/w/api.php?action=query&list=search&srsearch=haswbstatement:P4985=${id}&srlimit=2&format=json`);
   const hits = (s?.query?.search || []) as { title: string }[];
-  if (hits.length !== 1) return []; // 없거나 둘 이상이면 건너뜀(엉뚱한 사람 방지)
+  if (hits.length !== 1) { // 없거나 둘 이상이면 이름 검색(한글 이름이 있을 때만)
+    if (hits.length || !ko || ko.length < 2) return [];
+    return await infos(await byName(ko));
+  }
   const q = hits[0].title;
   const e = await wj(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=claims|labels&languages=en|ko&format=json`);
   const ent = e?.entities?.[q]; if (!ent) return [];
@@ -34,7 +50,14 @@ async function commons(id: number) {
       if (files.size >= 14) break;
     }
   }
-  if (!files.size) return [];
+  // 대표 사진이 가로, 흑백, 라이선스 문제로 빠질 수 있어 후보가 적으면 이름 검색 결과를 뒤에 덧붙임(컬러 판별은 호출하는 쪽)
+  const got = await infos(files);
+  if (got.length < 3 && ko && ko.length >= 2) { const seen = new Set(got.map((x) => x.u)); for (const x of await infos(await byName(ko))) if (!seen.has(x.u)) got.push(x); }
+  return got.slice(0, 8);
+}
+
+async function infos(files: Map<string, string>) {
+  if (!files.size) return [] as Record<string, unknown>[];
   const ii = await wj(`https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=500&titles=${encodeURIComponent([...files.keys()].join("|"))}&format=json`);
   const pages = Object.values(ii?.query?.pages || {}) as Record<string, any>[];
   const out: Record<string, unknown>[] = [];
@@ -51,7 +74,8 @@ async function commons(id: number) {
     } catch { /* 미리보기 없음 */ }
     out.push({ u: i.thumburl, t, w: i.width, h: i.height, lic, by: strip(md.Artist?.value) || "Wikimedia Commons", page: i.descriptionurl, src: files.get(pg.title) || "cat" });
   }
-  out.sort((a, z) => (a.src === "p18" ? 0 : 1) - (z.src === "p18" ? 0 : 1) || Number(z.w) - Number(a.w));
+  const rk = (x: Record<string, unknown>) => x.src === "p18" ? 0 : x.src === "cat" ? 1 : 2;
+  out.sort((a, z) => rk(a) - rk(z) || Number(z.w) - Number(a.w));
   return out.slice(0, 8);
 }
 
@@ -62,7 +86,10 @@ Deno.serve(async (req) => {
   const nums = (a: unknown, n: number) => [...new Set((Array.isArray(a) ? a : []).map((x) => +String(x)).filter((x) => Number.isInteger(x) && x > 0 && x < 1e9))].slice(0, n);
   const out: Record<string, unknown> = {};
   if (Array.isArray(b.commons)) {
-    for (const id of nums(b.commons, 10)) { try { out[id] = await commons(id); } catch { out[id] = []; } }
+    // [id, ...] 또는 [{ id, ko }, ...]
+    const L = (b.commons as unknown[]).map((x) => typeof x === "object" && x ? { id: +String((x as Record<string, unknown>).id), ko: String((x as Record<string, unknown>).ko || "").slice(0, 20) } : { id: +String(x), ko: "" })
+      .filter((x) => Number.isInteger(x.id) && x.id > 0 && x.id < 1e9).slice(0, 10);
+    for (const x of L) { try { out[x.id] = await commons(x.id, x.ko); } catch { out[x.id] = []; } }
     return new Response(JSON.stringify(out), { headers: H });
   }
   const ids = nums(b.ids, 20);

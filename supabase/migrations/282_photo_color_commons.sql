@@ -21,27 +21,27 @@ $$;
 grant execute on function photo_bw_todo(int) to anon, authenticated;
 
 create or replace function photo_bw_put(tok text, rows jsonb) returns int language plpgsql security definer set search_path to 'public' as $$
-declare r jsonb; n int := 0; alt text; tm boolean; cm boolean;
+declare r jsonb; n int := 0; v_alt text; tm boolean; cm boolean;
 begin
   if tok is null or tok <> (select v from ops_secret where k = 'face_tok') then raise exception 'no'; end if;
   for r in select jsonb_array_elements(rows) loop
-    alt := nullif(r->>'alt', '');
-    tm := coalesce(alt, '') ~ '^/[A-Za-z0-9]+\.(jpg|png)$';
-    cm := coalesce(alt, '') ~ '^https://upload\.wikimedia\.org/wikipedia/commons/[^?#\s]+\.(jpe?g|png|JPE?G|PNG)$' and r ? 'credit';
-    insert into photo_bw(name, url, sat, bw, alt, at) values (r->>'name', regexp_replace(r->>'url', '/t/p/[a-z0-9]+/', '/t/p/w185/'), (r->>'sat')::real, (r->>'bw')::boolean, alt, now())
+    v_alt := nullif(r->>'alt', '');
+    tm := coalesce(v_alt, '') ~ '^/[A-Za-z0-9]+\.(jpg|png)$';
+    cm := coalesce(v_alt, '') ~ '^https://(upload|thumb)\.wikimedia\.org/wikipedia/commons/[^?#\s]+\.(jpe?g|png|JPE?G|PNG)$' and r ? 'credit';
+    insert into photo_bw(name, url, sat, bw, alt, at) values (r->>'name', regexp_replace(r->>'url', '/t/p/[a-z0-9]+/', '/t/p/w185/'), (r->>'sat')::real, (r->>'bw')::boolean, v_alt, now())
     on conflict (name) do update set url = excluded.url, sat = excluded.sat, bw = excluded.bw, alt = excluded.alt, at = now();
     if (r->>'bw')::boolean and (tm or cm) then
       insert into actor_meta(name, tmdb_id, photo, ok, note, credit, updated_at)
-      values (r->>'name', nullif(r->>'tmdb_id', '')::bigint, alt, true,
+      values (r->>'name', nullif(r->>'tmdb_id', '')::bigint, v_alt, true,
               case when cm then '흑백 대신 컬러 사진(위키미디어 공용, 자동 ' else '흑백 대신 컬러 사진(자동 ' end || to_char(now(), 'MM/DD') || ')',
               case when cm then jsonb_build_object('by', left(r->'credit'->>'by', 120), 'lic', left(r->'credit'->>'lic', 40), 'page', left(r->'credit'->>'page', 300), 'src', 'Wikimedia Commons') end, now())
       on conflict (name) do update set photo = excluded.photo, face = null, ok = true, credit = excluded.credit,
         note = trim(coalesce(actor_meta.note, '') || ' ' || excluded.note), updated_at = now()
       where coalesce(actor_meta.note, '') not like '%흑백 유지%';
-      update photo_bw set url = case when tm then 'https://image.tmdb.org/t/p/w185' || alt else alt end, bw = false where name = r->>'name';
+      update photo_bw set url = case when tm then 'https://image.tmdb.org/t/p/w185' || v_alt else v_alt end, bw = false where name = r->>'name';
       -- 화면 대부분은 tmdb_cache p:이름을 쓰므로 같이 바꾸고 검수 끝난 값(2099)으로 고정
       if coalesce((select note from actor_meta where name = r->>'name'), '') not like '%흑백 유지%' then
-        insert into tmdb_cache(k, url, updated_at) values ('p:' || (r->>'name'), case when tm then 'https://image.tmdb.org/t/p/w342' || alt else alt end, '2099-01-01')
+        insert into tmdb_cache(k, url, updated_at) values ('p:' || (r->>'name'), case when tm then 'https://image.tmdb.org/t/p/w342' || v_alt else v_alt end, '2099-01-01')
         on conflict (k) do update set url = excluded.url, updated_at = excluded.updated_at;
       end if;
       n := n + 1;

@@ -74,7 +74,7 @@ def main():
     for i in range(0, len(rest), 5):
         part = rest[i:i + 5]
         try:
-            cs = post("/functions/v1/pimg", {"commons": [r["tmdb_id"] for r in part]}, anon) or {}
+            cs = post("/functions/v1/pimg", {"commons": [{"id": r["tmdb_id"], "ko": r["name"] if any("\uac00" <= ch <= "\ud7a3" for ch in r["name"]) else ""} for r in part]}, anon) or {}
         except Exception:
             cs = {}
         for r in part:

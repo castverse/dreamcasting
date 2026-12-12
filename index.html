@@ -5503,7 +5503,8 @@ async function renderActor(){const pid=PAGE.pid;
  if(!PAGE||PAGE.pid!==pid)return;
  const p=pg.person,fan=(mine.data||[]).length>0,name=p.name;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
- const photo=hiRes((prof&&prof.photo)||IMG['p:'+name]||'');
+ /* 12/11 검수된 사진(actor_meta: 흑백 대신 컬러, 위키미디어 공용)을 먼저 */const am=(typeof AMF!=='undefined'&&AMF[name])||null;
+ const photo=am&&am.u?am.u:hiRes((am&&am.p?'https://image.tmdb.org/t/p/w500'+am.p:'')||(prof&&prof.photo)||IMG['p:'+name]||'');
  const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
  const lead=open.filter(r=>r.rank===1&&r.votes>0).length;PAGE.open=open;
  const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
@@ -6543,7 +6544,7 @@ async function loadOrig1(need,ctx){need.forEach(n=>ORIG[n]=null);
   for(const n in d){const x=d[n]||{};if(x.o){ORIG[n]=x.o;ch=true}if(x.p&&!IMG['p:'+n]){IMG['p:'+n]=x.p;ch=true}}return ch}catch(e){return false}}
 /* 배우 표기 이름(actor_meta.disp): 본명이 영어면 "영어명 (한글명)", 한국어면 "한국어 (영어명)", 중국어 등은 "원어 (영어명)" */
 var NM={},AMF={};
-function loadNM(){try{fetch(SB_URL+'/rest/v1/actor_meta?select=name,disp,photo,face,credit&ok=eq.true',{headers:{apikey:ANON,Authorization:'Bearer '+ANON}}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.disp)NM[x.name]=x.disp;/* 12/11 위키미디어 공용 컬러 사진은 전체 주소: TMDB 경로(p)로 쓰지 않고 IMG로, 출처(c)는 배우 페이지 사진 아래 */if(x.photo&&/^https:/.test(x.photo)){AMF[x.name]={p:null,f:null,c:x.credit};if(typeof IMG!=='undefined')IMG['p:'+x.name]=x.photo}else AMF[x.name]={p:x.photo,f:x.face}});if(a&&a.length&&typeof render==='function')try{render()}catch(e){}}).catch(()=>{})}catch(e){}}
+function loadNM(){try{fetch(SB_URL+'/rest/v1/actor_meta?select=name,disp,photo,face,credit&ok=eq.true',{headers:{apikey:ANON,Authorization:'Bearer '+ANON}}).then(r=>r.ok?r.json():[]).then(a=>{(a||[]).forEach(x=>{if(x.disp)NM[x.name]=x.disp;/* 12/11 위키미디어 공용 컬러 사진은 전체 주소: TMDB 경로(p)로 쓰지 않고 IMG로, 출처(c)는 배우 페이지 사진 아래 */if(x.photo&&/^https:/.test(x.photo)){AMF[x.name]={p:null,f:null,c:x.credit,u:x.photo};if(typeof IMG!=='undefined')IMG['p:'+x.name]=x.photo}else AMF[x.name]={p:x.photo,f:x.face}});if(a&&a.length&&typeof render==='function')try{render()}catch(e){}}).catch(()=>{})}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(loadNM,0));else setTimeout(loadNM,0);
 /* 화면용: 괄호 속 이름은 한 덩어리로 다음 줄에 내려가되, 칸보다 길면 그 안에서 단어 단위로 줄바꿈 */
 function dispHTML(n){const d=dispName(n),m=d.match(/^(.*?)\s*(\([^()]*\))$/);return m?`${esc(m[1])} <span class="nmp">${esc(m[2])}</span>`:esc(d)}

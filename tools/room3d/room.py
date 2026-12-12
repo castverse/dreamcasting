@@ -552,6 +552,11 @@ if SHOT == 'wide':
 elif SHOT == 'chair':
     tgt = Vector((0.1, -.1, .55)); camo.location = tgt + Vector((1.0, -1.25, .55)).normalized() * 4.3; cam_d.lens = 58
     cam_d.dof.use_dof = True; cam_d.dof.focus_distance = (camo.location - tgt).length; cam_d.dof.aperture_fstop = 2.2
+elif SHOT == 'pov':
+    box('ceil', (X1 - X0 + .4, Y1 - Y0 + .4, .05), ((X0 + X1) / 2, (Y0 + Y1) / 2, HH + .03), mat('ceilm', '#141418', .95))
+    box('wallR', (.1, Y1 - Y0, HH), (X1 + .05, (Y0 + Y1) / 2, HH / 2), M['plaster'])
+    camo.location = Vector((0, -.5, 1.12)); tgt = Vector((0, 2.9, 1.45)); cam_d.lens = 20
+    cam_d.dof.use_dof = True; cam_d.dof.focus_distance = 3.3; cam_d.dof.aperture_fstop = 2.0
 else:
     tgt = Vector((-.4, 1.6, 1.3)); camo.location = Vector((1.6, -2.2, 1.25)); cam_d.lens = 32
     cam_d.dof.use_dof = True; cam_d.dof.focus_distance = (camo.location - Vector((0, 2.8, 1.4))).length; cam_d.dof.aperture_fstop = 2.8
@@ -565,6 +570,7 @@ S.cycles.use_adaptive_sampling = True
 S.render.film_transparent = True
 S.render.resolution_x = int(1080 * RES); S.render.resolution_y = int(1350 * RES)
 if SHOT == 'chair': S.render.resolution_x, S.render.resolution_y = int(1350 * RES), int(1080 * RES)
+if SHOT == 'pov': S.render.resolution_x, S.render.resolution_y = int(1080 * RES), int(1080 * RES)
 S.view_settings.view_transform = 'AgX'
 try: S.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
@@ -585,7 +591,9 @@ def setpass(name):
         o.is_holdout = False; o.visible_camera = True; o.hide_render = False
         if o in DOLLS: o.hide_render = True
         elif o in LAYOBJ: o.visible_camera = False
-        if name != 'base':
+        if name == 'full' and o in LAYOBJ and o not in DOLLS: o.visible_camera = True
+        if name == 'full' and o in set(LAYERS.get('doll', [])): o.hide_render = False
+        if name not in ('base', 'full'):
             if o in LAYERS[name]: o.hide_render = False; o.visible_camera = True
             elif o not in LAYOBJ: o.is_holdout = True
 meta = {'W': RW, 'H': RH, 'layers': {}, 'sign': [proj(v) for v in SIGN],
@@ -593,8 +601,8 @@ meta = {'W': RW, 'H': RH, 'layers': {}, 'sign': [proj(v) for v in SIGN],
 passes = ARGS.get('passes', 'base,' + ','.join(LAYERS.keys())).split(',')
 for name in passes:
     setpass(name)
-    if name == 'base':
-        S.render.use_border = False; S.render.filepath = f'{OUTD}/base_{MODE}.png'
+    if name in ('base', 'full'):
+        S.render.use_border = False; S.render.filepath = f'{OUTD}/{name}_{SHOT}_{MODE}.png'
     else:
         pts = []
         for o in LAYERS[name]:

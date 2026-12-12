@@ -272,3 +272,30 @@ a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-co
 #duel .ck.tight .ck-top h2{font-size:26px}
 #duel .ck.tight .ck-seg{margin-top:6px;margin-bottom:8px}
 #duel .ck.tight .ck-seg button{height:32px}
+/* 12/11 David: 촉 두 사람은 카드와 상세 모두 가운데 사선으로 나눔. 고른 뒤에도 사선을 지키고 고른 쪽이 넓어지며,
+   고르지 않은 쪽은 흑백, 어둡게, 흐리게(VS 한판과 같은 규칙) */
+.ck-hero .ck-ph.half.l{width:58%;clip-path:polygon(0 0,98.3% 0,74.1% 100%,0 100%)}
+.ck-hero .ck-ph.half.r{width:58%;clip-path:polygon(29.3% 0,100% 0,100% 100%,5.2% 100%)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn){display:block;position:relative;aspect-ratio:3/2;border-radius:20px;overflow:hidden;background:#0b0b10}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;background:transparent;transition:clip-path .55s cubic-bezier(.7,0,.25,1),filter .45s ease}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.y{clip-path:polygon(0 0,57% 0,43% 100%,0 100%)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.n{clip-path:polygon(59% 0,100% 0,100% 100%,45% 100%)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick .ck-ph.fill{transition:width .55s cubic-bezier(.7,0,.25,1)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.y .ck-ph.fill{right:auto;width:58%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.n .ck-ph.fill{left:auto;width:58%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pkb{width:50%;padding:44px 14px 12px}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.n .ck-pkb{left:auto;right:0;text-align:right;align-items:flex-end}
+.ck-det:not(.ck-past) .ck-picks:not(.yn) .ck-pick.y .ck-mine{right:auto;left:12px}
+/* 왼쪽(예) 고름 */
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y{clip-path:polygon(0 0,80% 0,66% 100%,0 100%)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y .ck-ph.fill{width:80%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.n{clip-path:polygon(82% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.5) blur(1.5px)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.n .ck-pkb{width:30%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y .ck-pkb{width:62%}
+/* 오른쪽(아니오) 고름 */
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n{clip-path:polygon(34% 0,100% 0,100% 100%,20% 100%)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n .ck-ph.fill{width:80%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.y{clip-path:polygon(0 0,32% 0,18% 100%,0 100%);filter:grayscale(1) brightness(.5) blur(1.5px)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.y .ck-pkb{width:30%}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n .ck-pkb{width:62%}
+@media (prefers-reduced-motion:reduce){.ck-det .ck-pick,.ck-det .ck-pick .ck-ph.fill{transition:none!important}}

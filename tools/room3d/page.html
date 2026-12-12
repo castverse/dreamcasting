@@ -73,6 +73,13 @@ button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
 .sheet p{margin:0;color:#d0d0da;font-size:14px}
 .sheet .row{display:flex;gap:8px;margin-top:12px}
 .sheet .row button{flex:1;min-height:44px;border-radius:14px;border:0;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer;background:#22222b;color:var(--ink)}
+.pov{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .8s ease;overflow:hidden;border-radius:6px}
+.pov img{width:100%;height:100%;object-fit:cover;animation:povIn 1.2s ease-out}
+.pov::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 42%,rgba(160,180,255,.10),transparent 70%);animation:scr 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes scr{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes povIn{from{transform:scale(1.12)}to{transform:scale(1)}}
+#stage.pv .pov{opacity:1;pointer-events:auto}
+.pov button{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #ffffff33;background:#000a;color:var(--ink);font:700 13px "Noto Sans KR",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0b0b10;z-index:9;transition:opacity .5s}
 </style>
 <div id="app">
@@ -95,7 +102,7 @@ const INFO={
  p2:['내 캐스팅 포스터','찐한 고백: 183Hz 실사화','캐스팅 적중. 끝난 판은 아래 블루레이 줄에도 한 장씩 꽂혀요.'],
  a0:['최애 배우','최애 배우 1','팬이 된 배우 사진이 금색 액자에 걸려요(앱에서는 TMDB 사진). 생일에는 리본이 달려요.'],
  a1:['최애 배우','최애 배우 2','헌정 배너가 열리면 액자 아래 명판이 빛나요.'],
- chair:['내 자리','코냑 가죽 리클라이너','편하게 젖힌 내 자리예요. 상영 중에는 이 자리에서 보는 시점으로 바뀌게 할 수 있어요.'],
+ chair:['내 자리','코냑 가죽 리클라이너','편하게 젖힌 내 자리예요. 상영을 시작한 뒤 누르면 이 자리에 앉아서 보는 시점으로 바뀌어요.'],
  towerL:['5.1 채널','프런트 스피커 왼쪽','왼쪽, 오른쪽 프런트가 기본으로 켜져 있어요.'],
  towerR:['5.1 채널','프런트 스피커 오른쪽','촉을 맞힐 때마다 채널이 하나씩 켜져 7.1까지 늘어요.'],
  proj:['상영','프로젝터','누르면 상영이 시작되고 방 조명이 낮아져요.'],
@@ -116,6 +123,10 @@ for(const n of ORDER){const L=D.L[n];if(!L)continue;const e=document.createEleme
  /* 알파 판정용 */
  const c=document.createElement('canvas'),im=new Image();im.src=`${n}_idle.webp`;im.onload=()=>{c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);IMGS[n]={x,w:im.width,h:im.height}}}
 
+/* 내 자리 시점 */
+const pov=document.createElement('div');pov.className='pov';pov.innerHTML='<img src="pov_play.webp" alt="리클라이너에 앉아 큰 스크린을 보는 시점"><button id="povX">자리에서 일어나기</button>';st.appendChild(pov);
+function setPov(on){st.classList.toggle('pv',on);if(on){$('sheet').classList.add('off');const i=pov.querySelector('img');i.style.animation='none';void i.offsetWidth;i.style.animation=''}}
+pov.addEventListener('click',e=>{e.stopPropagation();if(e.target.id==='povX')setPov(false)});
 /* 닉네임 네온: 렌더의 아크릴 판 네 꼭짓점에 원근 맞춤 */
 const sign=document.createElement('div');sign.id='sign';sign.innerHTML='<small>CASTVERSE</small><b id="sn"></b>';st.appendChild(sign);
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let k=i;k<n;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i]}}const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let k=i+1;k<n;k++)s-=A[i][k]*x[k];x[i]=s/A[i][i]}return x}
@@ -138,13 +149,13 @@ let tkT=0;
 st.addEventListener('click',ev=>{const n=hit(ev),r=st.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;if(!n){$('sheet').classList.add('off');return}
  if(n==='screen'||n==='proj'){togglePlay();again(EL.proj,'blink');sheet('proj');return}
  if(/^[pa]\d$/.test(n))again(EL[n],'swing');
- else if(n==='chair')again(EL.chair,'sink');
+ else if(n==='chair'){again(EL.chair,'sink');if(playing){setTimeout(()=>setPov(true),350);return}}
  else if(n.startsWith('tower')){again(EL[n],'thump');for(let i=0;i<3;i++)setTimeout(()=>fx('ring',x,y,'',e=>{e.style.width=e.style.height='70px'}),i*180)}
  else if(n==='doll'){const d=EL.doll;d.classList.remove('tk');void d.offsetWidth;d.classList.add('tk');clearTimeout(tkT);tkT=setTimeout(()=>d.classList.remove('tk'),1400);
   const L=D.L.doll,sw=r.width/D.W;fx('pop',(L.x+L.w/2)*sw,L.y*sw-4,['히히, 간지러워요','꺄, 거기는 안 돼요','히히히'][Math.floor(Math.random()*3)]);
   for(let i=0;i<4;i++)setTimeout(()=>fx('heart',(L.x+L.w*(.25+Math.random()*.5))*sw,(L.y+L.h*.3)*sw,'♥',e=>e.style.setProperty('--hx',(Math.random()*30-15)+'px')),i*140)}
  sheet(n)});
-let playing=false;function togglePlay(){playing=!playing;st.classList.toggle('play',playing);$('play').textContent=playing?'❚❚ 상영 멈추기':'▶ 상영 시작';$('play').setAttribute('aria-pressed',playing)}
+let playing=false;function togglePlay(){playing=!playing;if(!playing)setPov(false);st.classList.toggle('play',playing);$('play').textContent=playing?'❚❚ 상영 멈추기':'▶ 상영 시작';$('play').setAttribute('aria-pressed',playing)}
 $('play').onclick=togglePlay;
 </script>
 </body>

@@ -816,3 +816,6 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 /* 얼굴 정보가 없는 사진도 자기 쪽 칸(왼쪽 0~60%, 오른쪽 40~100%)만 덮고 가운데 정렬 */
 #duel .vsf .fight:not(.chem2)>.l:not(.hi):not(.win) .ph:not(.al):not(.bgc){right:40%!important;left:0!important;width:auto!important;background-position:50% var(--py,20%)!important}
 #duel .vsf .fight:not(.chem2)>.r:not(.hi):not(.win) .ph:not(.al):not(.bgc){left:40%!important;right:0!important;width:auto!important;background-position:50% var(--py,20%)!important}
+/* CF 대결: 한쪽을 탭하면 VS 글자를 숨기고(배역 대결과 같게), 다른 쪽 이름은 그대로 */
+#duel .vsf.xk-cf .xk-pair:has(.hi) .xk-vs,#duel .vsf.xk-cf .xk-pair:has(.win) .xk-vs{opacity:0}
+#duel .vsf.xk-cf .xk-c.dim .xk-nm{opacity:1}

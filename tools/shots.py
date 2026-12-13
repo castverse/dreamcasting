@@ -21,6 +21,21 @@ SCENES = [
     ("13 판 화면", "#gaekkot", {}),
     ("14 AI 연결 안내", "#agent", {}),
     ("15 나(로그인 전)", "#me", {}),
+    ("16 탐색 칩 소설 실사화", "#explore", {"act": "chip:wn"}),
+    ("17 탐색 칩 리메이크 2.0", "#explore", {"act": "chip:k2"}),
+    ("18 탐색 칩 미국판", "#explore", {"act": "chip:k2us"}),
+    ("19 탐색 칩 중국판", "#explore", {"act": "chip:k2cn"}),
+    ("20 탐색 칩 일본판", "#explore", {"act": "chip:k2jp"}),
+    ("21 탐색 칩 IP 실사화", "#explore", {"act": "chip:ip2live"}),
+    ("22 탐색 칩 실화 캐스팅", "#explore", {"act": "chip:bio"}),
+    ("23 열린 판 모두 보기 시트", "#explore", {"act": "allsheet"}),
+    ("24 배역 지도 칸 시트", "#types", {"act": "typecell"}),
+    ("25 다시 연 판(대장금)", "#aut333", {}),
+    ("26 외국 배우 페이지", "#a/%ED%81%AC%EB%A6%AC%EC%8A%A4%20%EC%97%90%EB%B0%98%EC%8A%A4", {}),
+    ("27 작품 제안판", "#props", {}),
+    ("28 CF 캐스팅", "#cf", {}),
+    ("29 리그 영입 시장", "#league", {"act": "market"}),
+    ("30 이야기 소식 시트", "#talk", {"act": "news"}),
 ]
 
 
@@ -51,6 +66,15 @@ async def scene(browser, base, name, hsh, opt, out, i):
                 except Exception:
                     pass
             await page.wait_for_timeout(1800)
+        act = opt.get("act") or ""
+        if act.startswith("chip:"):
+            await page.evaluate("(c)=>{const b=[...document.querySelectorAll('.c2chips button:not(.c2-dup)')].find(x=>x.dataset.c===c);if(b)b.click()}", act[5:]); await page.wait_for_timeout(1800)
+        elif act in ("allsheet", "typecell", "market", "news"):
+            sel = {"allsheet": "[data-act=c2allsh]", "typecell": "#types [data-rtype]", "market": "[data-act=flmkt]", "news": ".nw-it,[data-act=nwopen]"}[act]
+            try:
+                await page.locator(sel).first.click(timeout=4000); await page.wait_for_timeout(1800)
+            except Exception:
+                errs.append("누를 곳을 찾지 못함: " + sel)
         f = f"{i:02d}.png"
         try:
             await page.screenshot(path=os.path.join(out, f), animations="disabled", timeout=20000)
@@ -61,6 +85,8 @@ async def scene(browser, base, name, hsh, opt, out, i):
         # 화면 밖으로 넘친 가로 스크롤, 탭바에 가린 버튼 같은 간단한 점검
         errs += [x[:200] for x in await page.evaluate("(window.__qe||[]).concat(performance.getEntriesByType('resource').filter(r=>r.responseStatus>=400&&!/favicon/.test(r.name)).map(r=>r.responseStatus+' '+r.name.split('?')[0].slice(-90)))")]
         chk = await page.evaluate("""(FIT)=>{const o=[];const W=innerWidth;if(document.documentElement.scrollWidth>W+2)o.push('가로로 넘침 '+document.documentElement.scrollWidth+'px');
+          const ts=[...document.querySelectorAll('.toast,#toast,[role=status]')].filter(e=>e.offsetParent&&/못했|오류|실패|rate_limited/.test(e.textContent||'')).map(e=>e.textContent.trim().slice(0,60));if(ts.length)o.push('오류 알림: '+ts.join(' / '));
+          if(document.body.dataset.view==='explore'&&document.querySelector('#home .c2w.one')){const w=document.querySelector('#home .c2w.one');const f=w.querySelectorAll('.c2f').length;if(f<3)o.push('탐색 타일 '+f+'개(3개 기대)')}
           const imgs=[...document.images].filter(i=>i.offsetParent&&i.complete&&!i.naturalWidth);if(imgs.length)o.push('깨진 이미지 '+imgs.length+'개');
           const tb=document.getElementById('tabbar');if(tb&&FIT){const t=tb.getBoundingClientRect().top;const hid=[...document.querySelectorAll('button,a')].filter(b=>{const r=b.getBoundingClientRect();return b.offsetParent&&r.height>20&&r.top<t&&r.bottom>t+4&&!tb.contains(b)});if(hid.length)o.push('탭바에 걸친 버튼 '+hid.length+'개')}
           return o}""", hsh in ("#cast", "#vs") and not opt.get("act"))

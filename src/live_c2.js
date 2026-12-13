@@ -41,6 +41,34 @@ function c2Curated(open0,soon){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=o
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2hide"]');if(!b)return;e.preventDefault();typeof dSheetClose==='function'&&dSheetClose();const tid=b.dataset.t;c2Hide(tid,true);
   if(typeof toast==='function')toast('추천 줄에서 뺐어요')})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2all"]');if(!b)return;e.preventDefault();C2CUR.all=1;renderShelves()});
+/* 12/12 David: "어떤 작품을 캐스팅할까요"는 위아래 스크롤 없는 한 화면. 위 지금 화제작(크게), 아래 한 줄은 두 갈래(나를 위한 판 / 곧 마감)를 눌러 바꿈.
+   나를 위한 판 = 이어서 고르기(진행 막대) + 취향 판 + 오늘의 발견 1편. 결과 발표, 오늘의 원작, 열린 판 모두는 "전체"와 종류 칩으로. 크기는 c2OneFit이 화면 높이에 맞춤 */
+const C2ONE={tab:'mine'};
+function c2Mini(t,tag){const p=shPoster(t),pr=c2Prog(t),dd=c2Dd(t),hot=dd==='D-DAY'||dd==='D-1';
+ return `<a class="c2c c2m pf-card" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${hot?' hot':''}">${dd}</span>${tag?`<span class="c2m-tg">${tag}</span>`:''}<span class="cap"><b>${esc(t.title)}</b>${pr?`<span class="bar"><i style="width:${pr}%"></i></span>`:''}</span></a>`}
+function c2One(open0,byD){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=open0.filter(t=>!H.has(t.id)),day=c2Day();
+ const hc={},hg={};for(const t of open0)if(H.has(t.id)){hc[t.cat]=(hc[t.cat]||0)+1;for(const g of ((t.work||{}).genres||[]))hg[g]=(hg[g]||0)+1}
+ const ts=(typeof PROF!=='undefined'&&PROF&&PROF.tastes)||{},cats=new Set(ts.cats||[]),gen=new Set(ts.genres||[]),fav=C2CUR.fav||new Set();
+ const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
+ const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
+ const used=new Set(),take=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
+ const cont=take(open.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),3);
+ let mine=take(open.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),6-cont.length);
+ if(cont.length+mine.length<6)mine=mine.concat(take(open.filter(t=>c2Prog(t)<100).sort((a,b)=>(b.votes||b.n_votes||0)-(a.votes||a.n_votes||0)),6-cont.length-mine.length));
+ const disc=take(open.filter(t=>c2Prog(t)===0).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),1);
+ const L1=[...cont.map(t=>c2Mini(t,'이어서')),...mine.map(t=>c2Mini(t)),...disc.map(t=>c2Mini(t,'오늘의 발견'))];
+ const bd=byD.filter(t=>!H.has(t.id)),s3=bd.filter(t=>new Date(t.closes_at)-Date.now()<3*864e5),L2=(s3.length>=3?s3:bd).slice(0,8).map(t=>c2Mini(t));
+ const named=fav.size||cats.size||gen.size,tab=C2ONE.tab==='soon'&&L2.length?'soon':'mine';
+ return `<div class="c2r"><div class="c2rt" role="tablist"><button role="tab" data-act="c2tab" data-v="mine" class="${tab==='mine'?'on':''}" aria-selected="${tab==='mine'}">${named?'나를 위한 판':'지금 많이 고르는 판'}</button>${L2.length?`<button role="tab" data-act="c2tab" data-v="soon" class="${tab==='soon'?'on':''}" aria-selected="${tab==='soon'}">${s3.length>=3?'마감 임박':'곧 마감'}</button>`:''}</div>
+ <div class="c2rs c2cur" data-shelf="${tab==='soon'?'곧 마감':named?'나를 위한 판':'지금 많이 고르는 판'}">${(tab==='soon'?L2:L1).join('')||'<p class="c2sh-e">열린 판을 준비하고 있어요</p>'}</div></div>`}
+function c2OneFit(){const w=document.querySelector('#home .c2w.one');if(!w)return;const tb=document.querySelector('#tabbar'),bot=tb&&tb.getBoundingClientRect().height?tb.getBoundingClientRect().top:innerHeight;
+ const top=w.getBoundingClientRect().top+scrollY,H=Math.max(380,Math.round(bot-top-6));w.style.height=H+'px';
+ const fixed=[...w.children].filter(k=>!k.matches('.c2sh,.c2r,.c2bz,.c2h')).reduce((n,k)=>n+k.getBoundingClientRect().height,0);
+ const R=H-fixed,hero=Math.round(R*.54),row=R-hero;
+ w.style.setProperty('--hph',Math.max(110,hero-96)+'px');w.style.setProperty('--rph',Math.max(100,row-44)+'px')}
+addEventListener('resize',()=>{clearTimeout(C2ONE.rt);C2ONE.rt=setTimeout(c2OneFit,120)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2tab"]');if(!b)return;e.preventDefault();if(C2ONE.tab===b.dataset.v)return;C2ONE.tab=b.dataset.v;track&&track('c2_tab',{m:{v:C2ONE.tab}});renderShelves()});
+(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2OneFit();requestAnimationFrame(c2OneFit);setTimeout(c2OneFit,400)}catch(e){}return r}})();
 const c2Shelf={};
 function c2Card(t,big){const p=shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
  return `<a class="c2c pf-card${big?' big':''}" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${soon?' hot':''}">${dd}</span>
@@ -49,12 +77,12 @@ renderShelves=function(){const box=$('#home');if(!box)return;if(!(DECK&&DECK.len
  const open=all.filter(t=>isOpen(t)),closed=all.filter(t=>!isOpen(t)).sort((a,b)=>new Date(b.closed_at||b.closes_at)-new Date(a.closed_at||a.closes_at));
  const cats=CATS.filter(c=>open.some(t=>t.cat===c.id)),L=EXCAT&&EXCAT!=='_all'?open.filter(t=>t.cat===EXCAT):open;
  const byD=L.slice().sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at)),soon=byD.filter(t=>new Date(t.closes_at)-Date.now()<3*864e5).slice(0,6),rest0=byD.filter(t=>!soon.includes(t)),rest=rest0.length?rest0:byD;/* 12/7 David: 종류의 판이 모두 마감 임박에 있어도 모든 판 칸은 비우지 않음 */
- box.innerHTML=`<div class="c2w"><div class="c2t"><small>지금 열린 판 ${open.length}개</small><h1>어떤 작품을 <em>캐스팅</em>할까요</h1></div>
+ box.innerHTML=`<div class="c2w${EXCAT?'':' one'}"><div class="c2t"><small>지금 열린 판 ${open.length}개</small><h1>어떤 작품을 <em>캐스팅</em>할까요</h1></div>
  <div class="c2chips"><button data-act="excat" data-c="" class="${EXCAT?'':'on'}">추천</button><button data-act="excat" data-c="_all" class="${EXCAT==='_all'?'on':''}">전체</button>${cats.map(c=>`<button data-act="excat" data-c="${esc(c.id)}" class="${EXCAT===c.id?'on':''}">${esc(c.name)}</button>`).join('')}</div>
  ${!EXCAT?c2Buzz():''}
- ${soon.length?`<div class="c2h"><b>마감 임박</b></div><div class="c2hot">${soon.map(t=>c2Card(t,1)).join('')}</div>`:''}
- ${EXCAT?(rest.length?`<div class="c2h"><b>모든 판</b></div><div class="c2g">${rest.map(t=>c2Card(t)).join('')}</div>`:''):c2Curated(open,soon)}
- ${!EXCAT&&closed.length?`<div class="c2h"><b>결과 발표</b></div><div class="c2hot sm">${closed.slice(0,10).map(t=>c2Card(t)).join('')}</div>`:''}
+ ${EXCAT&&soon.length?`<div class="c2h"><b>마감 임박</b></div><div class="c2hot">${soon.map(t=>c2Card(t,1)).join('')}</div>`:''}
+ ${EXCAT?(rest.length?`<div class="c2h"><b>모든 판</b></div><div class="c2g">${rest.map(t=>c2Card(t)).join('')}</div>`:''):c2One(open,byD)}
+ ${false&&closed.length?`<div class="c2h"><b>결과 발표</b></div><div class="c2hot sm">${closed.slice(0,10).map(t=>c2Card(t)).join('')}</div>`:''}
  <a class="c2add" href="#make"><b>+</b>보고 싶은 작품 제안하기</a></div>`};
 
 

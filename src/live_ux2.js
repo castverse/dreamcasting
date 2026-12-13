@@ -438,7 +438,7 @@ function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.query
  const changed=C2SH.cid!==null&&C2SH.cid!==cur.id;c2shShow(cur,changed);setTimeout(()=>c2shChip(cur.id),60);
  cancelAnimationFrame(C2SH.raf);C2SH.last=0;C2SH.raf=requestAnimationFrame(c2shLoop);c2shTick()}
 /* 12/7 David: 종류가 돌면 마감 임박 줄도 그 종류의 판만(3일 안에 마감하는 판, 없으면 마감이 가까운 순으로 "곧 마감"). 같은 흐림 전환 */
-function c2shHot(cid,anim){if(EXCAT)return;const w=document.querySelector('#home .c2w');if(!w)return;let row=w.querySelector('.c2hot:not(.sm)'),h=row&&row.previousElementSibling;
+function c2shHot(cid,anim){if(EXCAT)return;const w=document.querySelector('#home .c2w');if(!w||w.classList.contains('one'))return;/* 한 화면 모드에는 마감 임박 줄을 따로 두지 않음 */let row=w.querySelector('.c2hot:not(.sm)'),h=row&&row.previousElementSibling;
  const L=c2shOpen().filter(t=>!cid||t.cat===cid).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at)),soon=L.filter(t=>new Date(t.closes_at)-Date.now()<3*864e5).slice(0,6),list=soon.length?soon:L.slice(0,6);
  if(!row){const sec=w.querySelector('.c2sh');if(!sec)return;sec.insertAdjacentHTML('afterend','<div class="c2h"><b>마감 임박</b></div><div class="c2hot"></div>');h=sec.nextElementSibling;row=h.nextElementSibling}
  const fill=()=>{DRIFT.delete(row);delete row.dataset.drift;row.innerHTML=list.map(t=>c2Card(t,1)).join('')||'<p class="c2sh-e">이 종류에는 아직 열린 판이 없어요</p>';row.scrollLeft=0;row._pos=0;row.style.scrollSnapType='';

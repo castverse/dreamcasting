@@ -618,3 +618,4 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2w.one.tight .c2t small{display:none}.c2w.one.tight .c2t h1{font-size:20px}.c2w.one.tight .c2t{padding-top:4px}
 .c2w.one.tight .c2sh-tr .bz .tg,.c2w.one.tight .c2sh-tr .bz small{display:none}
 .c2w.one.tight .c2chips{padding-top:6px}
+html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-behavior:none}

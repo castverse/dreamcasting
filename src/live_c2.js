@@ -7,6 +7,26 @@ function c2Faces(t,n){const d=c2Deck(t.id);if(!d)return [];return d.roles.flatMa
 function c2Prog(t){const d=c2Deck(t.id);if(!d||!d.roles.length)return 0;return Math.round(d.roles.filter(r=>r.mine).length/d.roles.length*100)}
 
 /* ---- 작품 목록 ---- */
+/* 12/12 David: 첫 화면에 열린 판 전체를 다 보여 주지 않고 큐레이션 줄만(이어서 고르기, 나를 위한 판, 오늘의 발견, 오늘의 원작). 나머지는 찾기와 종류 칩(=전체 보기), 맨 아래 접힌 "열린 판 모두 보기" */
+const C2CUR={fav:null,ld:0,all:0};
+function c2Day(){return Math.floor((Date.now()+9*3600e3)/864e5)}
+function c2Hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
+function c2CurFav(){if(C2CUR.fav||C2CUR.ld||!USER)return;C2CUR.ld=1;rpc('my_fan_actors',{}).then(a=>{C2CUR.fav=new Set((a||[]).map(x=>x.name));if(typeof HOMEV!=='undefined'&&HOMEV)renderShelves()}).catch(()=>{})}
+function c2Curated(open,soon){c2CurFav();const used=new Set(soon.map(t=>t.id)),day=c2Day(),pick=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
+ const ts=(typeof PROF!=='undefined'&&PROF&&PROF.tastes)||{},cats=new Set(ts.cats||[]),gen=new Set(ts.genres||[]),fav=C2CUR.fav||new Set();
+ const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
+ const cont=pick(open.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),6);
+ const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;return v+(c2Hash(t.id+day)%100)/1000};
+ const mine=pick(open.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),8);
+ const fresh=open.filter(t=>c2Prog(t)===0);const disc=pick(fresh.slice().sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),1);
+ const cl=CATS.filter(c=>open.some(t=>t.cat===c.id&&!used.has(t.id))),tc=cl.length?cl[day%cl.length]:null;
+ const today=tc?pick(open.filter(t=>t.cat===tc.id).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),8):[];
+ const row=(h,arr,more)=>arr.length?`<div class="c2h"><b>${h}</b>${more||''}</div><div class="c2hot">${arr.map(t=>c2Card(t,1)).join('')}</div>`:'';
+ return `${row('이어서 고르기',cont)}${row(fav.size||cats.size||gen.size?'나를 위한 판':'지금 많이 고르는 판',mine.length?mine:pick(open.slice().sort((a,b)=>(b.votes||b.n_votes||0)-(a.votes||a.n_votes||0)),8))}
+ ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one">${c2Card(disc[0],1)}</div>`:''}
+ ${tc?row(`오늘의 원작: ${esc(tc.name)}`,today,`<button class="c2more" data-act="excat" data-c="${esc(tc.id)}">전체 보기</button>`):''}
+ <div class="c2allw">${C2CUR.all?`<div class="c2h"><b>열린 판 모두</b></div><div class="c2g">${open.filter(t=>!used.has(t.id)).map(t=>c2Card(t)).join('')}</div>`:`<button class="c2allb" data-act="c2all">열린 판 모두 보기 (${open.length})</button>`}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2all"]');if(!b)return;e.preventDefault();C2CUR.all=1;renderShelves()});
 const c2Shelf={};
 function c2Card(t,big){const p=shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
  return `<a class="c2c pf-card${big?' big':''}" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${soon?' hot':''}">${dd}</span>
@@ -19,7 +39,7 @@ renderShelves=function(){const box=$('#home');if(!box)return;if(!(DECK&&DECK.len
  <div class="c2chips"><button data-act="excat" data-c="" class="${EXCAT?'':'on'}">전체</button>${cats.map(c=>`<button data-act="excat" data-c="${esc(c.id)}" class="${EXCAT===c.id?'on':''}">${esc(c.name)}</button>`).join('')}</div>
  ${!EXCAT?c2Buzz():''}
  ${soon.length?`<div class="c2h"><b>마감 임박</b></div><div class="c2hot">${soon.map(t=>c2Card(t,1)).join('')}</div>`:''}
- ${rest.length?`<div class="c2h"><b>모든 판</b></div><div class="c2g">${rest.map(t=>c2Card(t)).join('')}</div>`:''}
+ ${EXCAT?(rest.length?`<div class="c2h"><b>모든 판</b></div><div class="c2g">${rest.map(t=>c2Card(t)).join('')}</div>`:''):c2Curated(open,soon)}
  ${!EXCAT&&closed.length?`<div class="c2h"><b>결과 발표</b></div><div class="c2hot sm">${closed.slice(0,10).map(t=>c2Card(t)).join('')}</div>`:''}
  <a class="c2add" href="#make"><b>+</b>보고 싶은 작품 제안하기</a></div>`};
 

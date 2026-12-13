@@ -579,3 +579,9 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .cr-up em{color:var(--up)}
 .cr-up span{display:block;font-size:12px;opacity:.85}
 .cr-up small a{color:inherit;text-decoration:underline}
+/* 12/12 큐레이션 줄 */
+.c2h .c2more{margin-left:auto;border:0;background:none;color:var(--mute,#9a9aab);font-size:12px;font-weight:700;cursor:pointer}
+.c2h:has(.c2more){display:flex;align-items:center}
+.c2one{padding:0 14px}.c2one .c2c{width:100%;max-width:none}
+.c2allw{padding:6px 14px 4px}.c2allb{width:100%;padding:12px;border-radius:14px;border:1px solid #2a2a33;background:#141419;color:#ddd;font-weight:800;font-size:14px;cursor:pointer}
+.c2allw .c2h{padding-left:0}

@@ -54,5 +54,22 @@ if [ -n "$DUP" ]; then echo "마이그레이션 번호 중복: $DUP"; FAIL=1; fi
 # 5. AI 호출 공통 모듈 복사본이 정본(supabase/functions/_shared/ai.ts)과 같은지(12/11 #44)
 if [ -f supabase/functions/_shared/ai.ts ]; then if bash tools/sync_ai.sh check; then echo "ai.ts 복사본 확인"; else FAIL=1; fi; fi
 
+# 6. 반복 사고 막기(12/13 QA 근본 원인): 이번에 더한 src 줄만
+#    - location.hash= 금지(hashGo 사용). 브라우저 기록이 쌓여 뒤로 가기 덫이 깨짐
+#    - 타이머 안에서 rpc를 부르면 화면을 안 볼 때도 돌며 호출 상한을 씀(12/13 topic_tally 상한 소진). document.hidden 확인 필요
+#    - 불러오기 함수가 진행 중 약속 없이 자기 자신을 다시 부르면 끝없는 반복(12/12 renderRank2). 경고만
+GRD=$(git diff -U0 "$MB" HEAD -- 'src/*.js' | python3 -c "
+import sys,re
+f='';out=[]
+for l in sys.stdin.read().splitlines():
+    if l.startswith('+++ '): f=l[6:]; continue
+    if not l.startswith('+') or l.startswith('+++'): continue
+    t=l[1:]
+    if re.search(r'location\.hash\s*=(?!=)',t): out.append('E '+f+': location.hash= 대신 hashGo: '+t.strip()[:100])
+    if re.search(r'setInterval\(',t) and re.search(r'\brpc\(|sb\.rpc\(|fetch\(',t) and 'hidden' not in t: out.append('W '+f+': 타이머 안 호출에 document.hidden 확인 없음: '+t.strip()[:100])
+print('\n'.join(out))
+")
+if echo "$GRD" | grep -q '^E '; then echo "$GRD"; FAIL=1; elif [ -n "$GRD" ]; then echo "$GRD"; echo "(경고만)"; else echo "반복 사고 검사 통과"; fi
+
 [ $FAIL = 0 ] && echo "자동 검사 모두 통과" || echo "자동 검사 실패"
 exit $FAIL

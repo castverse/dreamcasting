@@ -191,3 +191,8 @@
 - 판 수 채우기(12/13 David 승인): 칩마다 열린 판 10개 이상이 목표. 닫힌 판은 dc_round_tick(per_day)로 새 회차를 열고(투표는 votes_archive로 옮김), 승인 대기 초안은 배역을 보고 열고, 모자라면 autogen(bio, remake=k2, titles 기본=k2us, jp+titles=한국 작품의 일본판 k2jp. jp만 주면 일본 작품의 한국판 jp2k라 쓰지 않음)과 ipgen make(ip2live)로 초안. 중국판(k2cn)은 생성 모드가 없어 titles로 만든 k2us 초안의 cat을 k2cn으로 바꾸고 recommend를 다시 부름. recommend는 동시에 3개 넘게 부르면 WORKER_RESOURCE_LIMIT(546)로 일부 배역만 바뀌므로 2개씩 차례로. ipgen 초안은 영어 제목과 로마자 배역명, 엉뚱한 배역(Pes)이 들어오므로 한국어 제목과 배역명으로 고치고 주인공이 빠졌는지 볼 것. autogen 배역은 출연진 순서라 주인공이 빠질 수 있음(응답하라 1994 쓰레기)
 - 판 득표 집계 상한(302, 12/13 David 승인): topic_tally는 계정당, IP당 하루 1,500회(api_quota_hit). 예전 홈 캐스팅 콜(loadHome)이 탐색에서 30초마다 topic_tally를 8번씩 불러 상한을 다 쓰던 것을 끔
 - 마감 알림(303, 12/13 David 승인): close_soon_notify()가 24시간 안에 마감되는 판에 표를 낸 사람에게 회차마다 한 번 사이트 안 알림(kind closing, 남은 배역이 있으면 "남은 배역도 골라 두세요", link #판). cron dc-close-soon 매일 09:17 UTC
+- DB 속도(12/13 QA): 이름으로 찾는 질의 인덱스(304: people.name, aliases gin, person_affil.qid, work.title, cast_links 8.3초에서 0.6초), cs_match 배우 찾기를 이름 인덱스 먼저(305, cs_rematch 20초에서 2.6초), vs_pair는 후보 쌍마다 하위 질의 대신 vs_log 집계와 내가 본 대결을 한 번에(306, 1.8초에서 0.5초, 규칙과 점수 그대로). 새 RPC는 EXPLAIN으로 100ms 넘는지 확인
+- 같은 읽기 호출 묶기(12/13): rpc()가 my_*, face_get 등 읽기 함수의 진행 중 호출을 공유(live_body.html RPC_INF). 불러오기 함수는 진행 중 약속을 돌려줄 것
+- pr_check 6번(12/13): 더한 src 줄의 location.hash= 는 실패, 타이머 안 rpc/fetch에 document.hidden 확인이 없으면 경고. tools/shots.py 탭바 판정은 실제로 보이는 버튼만(elementFromPoint)
+- k2jp 추천 풀에 서양 배우가 섞여 나옴(12/13 여신강림 등에서 숨김). 일본판 판을 만든 뒤 people.region intl, kr 후보를 확인할 것
+- QA, 비용, 성장 제안과 SNS 바이럴 v2: 프로젝트 문서 dreamcasting/qa-cost-growth-2026-12-13.md(공식 계정도 12/6 외부 공유 원칙과 데이터 해자를 따름: 득표 순위, 두 배우 비교, 화력 순위 카드 없음)

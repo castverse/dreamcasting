@@ -70,7 +70,7 @@ async def scene(browser, base, name, hsh, opt, out, i):
         if act.startswith("chip:"):
             await page.evaluate("(c)=>{const b=[...document.querySelectorAll('.c2chips button:not(.c2-dup)')].find(x=>x.dataset.c===c);if(b)b.click()}", act[5:]); await page.wait_for_timeout(1800)
         elif act in ("allsheet", "typecell", "market", "news"):
-            sel = {"allsheet": "[data-act=c2allsh]", "typecell": "#types [data-rtype]", "market": "[data-act=flmkt]", "news": ".nw-it,[data-act=nwopen]"}[act]
+            sel = {"allsheet": "[data-act=c2allsh]", "typecell": ".rm-cell[data-act=rtcell]", "market": "[data-act=flmkt]", "news": ".nw-it,[data-act=nwopen]"}[act]
             try:
                 await page.locator(sel).first.click(timeout=4000); await page.wait_for_timeout(1800)
             except Exception:
@@ -88,7 +88,7 @@ async def scene(browser, base, name, hsh, opt, out, i):
           const ts=[...document.querySelectorAll('.toast,#toast,[role=status]')].filter(e=>e.offsetParent&&/못했|오류|실패|rate_limited/.test(e.textContent||'')).map(e=>e.textContent.trim().slice(0,60));if(ts.length)o.push('오류 알림: '+ts.join(' / '));
           if(document.body.dataset.view==='explore'&&document.querySelector('#home .c2w.one')){const w=document.querySelector('#home .c2w.one');const f=w.querySelectorAll('.c2f').length;if(f<3)o.push('탐색 타일 '+f+'개(3개 기대)')}
           const imgs=[...document.images].filter(i=>i.offsetParent&&i.complete&&!i.naturalWidth);if(imgs.length)o.push('깨진 이미지 '+imgs.length+'개');
-          const tb=document.getElementById('tabbar');if(tb&&FIT){const t=tb.getBoundingClientRect().top;const hid=[...document.querySelectorAll('button,a')].filter(b=>{const r=b.getBoundingClientRect();return b.offsetParent&&r.height>20&&r.top<t&&r.bottom>t+4&&!tb.contains(b)});if(hid.length)o.push('탭바에 걸친 버튼 '+hid.length+'개')}
+          const tb=document.getElementById('tabbar');if(tb&&FIT){const t=tb.getBoundingClientRect().top;const hid=[...document.querySelectorAll('button,a')].filter(b=>{const r=b.getBoundingClientRect();if(!(b.offsetParent&&r.height>20&&r.top<t&&r.bottom>t+4&&!tb.contains(b)))return false;const x=Math.max(2,Math.min(innerWidth-2,(r.left+r.right)/2)),e=document.elementFromPoint(x,t-3);return !!e&&(e===b||b.contains(e))});if(hid.length)o.push('탭바에 걸친 버튼 '+hid.length+'개')}
           return o}""", hsh in ("#cast", "#vs") and not opt.get("act"))
         return {"name": name, "hash": hsh or "(첫 화면)", "file": f, "errs": errs[:6], "chk": chk, "sec": round(time.time() - t0, 1)}
     except Exception as e:

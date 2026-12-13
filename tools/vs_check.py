@@ -25,6 +25,15 @@ SNAP_JS = r"""(props)=>{const root=document.querySelector('#duel');if(!root)retu
 ANIM_JS = """()=>document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#duel')).map(a=>({n:a.animationName||a.transitionProperty||'?',d:Math.round(a.effect.getTiming().duration||0),c:[...a.effect.target.classList].join('.')}))"""
 
 
+async def tap(page, side):
+    """사람처럼 그 쪽 사진 칸의 바깥쪽을 누름(사선으로 겹친 칸은 가운데를 누르면 다른 쪽이 잡힘)"""
+    r = await page.evaluate("(v)=>{const b=document.querySelector('#duel [data-v=\"'+v+'\"][data-act]');if(!b)return null;const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}", side)
+    if not r:
+        raise RuntimeError("고르기 칸 없음 " + side)
+    x, y, w, h = r
+    await page.mouse.click(x + w * (0.22 if side == "a" else 0.78), y + h * 0.5)
+
+
 async def wait_ready(page, n0=None, timeout=20000):
     js = "(n0)=>window.__vsfx&&window.__vsfx.ready&&document.querySelector('#duel .vsf')&&(n0==null||window.__vsfx.n>n0)"
     await page.wait_for_function(js, arg=n0, timeout=timeout)
@@ -43,7 +52,7 @@ async def run_kind(browser, base, kind):
         await page.wait_for_timeout(2200)
         R["idle"] = await page.evaluate(SNAP_JS, PROPS)
         n_before = await page.evaluate("window.__vsfx.n")
-        await page.locator('#duel [data-v="a"][data-act]').first.click(timeout=5000)
+        await tap(page, "a")
         await page.wait_for_timeout(1300)
         R["pick"] = await page.evaluate(SNAP_JS, PROPS)
         R["undo_vis"] = await page.evaluate("(()=>{const u=document.getElementById('vsUndo');if(!u)return false;const s=getComputedStyle(u);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0})()")
@@ -52,7 +61,7 @@ async def run_kind(browser, base, kind):
             await page.wait_for_timeout(1500)
             R["undone"] = await page.evaluate(SNAP_JS, PROPS)
             R["undone_n"] = await page.evaluate("window.__vsfx.n")
-        await page.locator('#duel [data-v="b"][data-act]').first.click(timeout=5000)
+        await tap(page, "b")
         await page.wait_for_timeout(300)
         n_pick = await page.evaluate("window.__vsfx.n")
         try:

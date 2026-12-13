@@ -59,13 +59,13 @@ function c2One(open0,byD){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=open0.
  const L1=[...cont.map(t=>c2Mini(t,'이어서')),...mine.map(t=>c2Mini(t)),...disc.map(t=>c2Mini(t,'오늘의 발견'))];
  const bd=byD.filter(t=>!H.has(t.id)),s3=bd.filter(t=>new Date(t.closes_at)-Date.now()<3*864e5),L2=(s3.length>=3?s3:bd).slice(0,8).map(t=>c2Mini(t));
  const named=fav.size||cats.size||gen.size,tab=C2ONE.tab==='soon'&&L2.length?'soon':'mine';
- return `<div class="c2r"><div class="c2rt" role="tablist"><button role="tab" data-act="c2tab" data-v="mine" class="${tab==='mine'?'on':''}" aria-selected="${tab==='mine'}">${named?'나를 위한 판':'지금 많이 고르는 판'}</button>${L2.length?`<button role="tab" data-act="c2tab" data-v="soon" class="${tab==='soon'?'on':''}" aria-selected="${tab==='soon'}">${s3.length>=3?'마감 임박':'곧 마감'}</button>`:''}</div>
- <div class="c2rs c2cur" data-shelf="${tab==='soon'?'곧 마감':named?'나를 위한 판':'지금 많이 고르는 판'}">${(tab==='soon'?L2:L1).join('')||'<p class="c2sh-e">열린 판을 준비하고 있어요</p>'}</div></div>`}
+ return `<div class="c2o-r"><div class="c2o-t" role="tablist"><button role="tab" data-act="c2tab" data-v="mine" class="${tab==='mine'?'on':''}" aria-selected="${tab==='mine'}">${named?'나를 위한 판':'지금 많이 고르는 판'}</button>${L2.length?`<button role="tab" data-act="c2tab" data-v="soon" class="${tab==='soon'?'on':''}" aria-selected="${tab==='soon'}">${s3.length>=3?'마감 임박':'곧 마감'}</button>`:''}</div>
+ <div class="c2o-s c2cur" data-shelf="${tab==='soon'?'곧 마감':named?'나를 위한 판':'지금 많이 고르는 판'}">${(tab==='soon'?L2:L1).join('')||'<p class="c2sh-e">열린 판을 준비하고 있어요</p>'}</div></div>`}
 function c2OneFit(){const w=document.querySelector('#home .c2w.one');if(!w)return;const tb=document.querySelector('#tabbar'),bot=tb&&tb.getBoundingClientRect().height?tb.getBoundingClientRect().top:innerHeight;
- const top=w.getBoundingClientRect().top+scrollY,H=Math.max(380,Math.round(bot-top-6));w.style.height=H+'px';
- const fixed=[...w.children].filter(k=>!k.matches('.c2sh,.c2r,.c2bz,.c2h')).reduce((n,k)=>n+k.getBoundingClientRect().height,0);
+ const top=w.getBoundingClientRect().top+scrollY,H=Math.max(380,Math.round(bot-top-26));w.style.height=H+'px';
+ const fixed=[...w.children].filter(k=>!k.matches('.c2sh,.c2o-r,.c2bz,.c2h')).reduce((n,k)=>n+k.getBoundingClientRect().height,0);
  const R=H-fixed,hero=Math.round(R*.54),row=R-hero;
- w.style.setProperty('--hph',Math.max(110,hero-96)+'px');w.style.setProperty('--rph',Math.max(100,row-44)+'px')}
+ w.style.setProperty('--hph',Math.max(70,hero-96)+'px');w.style.setProperty('--rph',Math.max(72,row-46)+'px')}
 addEventListener('resize',()=>{clearTimeout(C2ONE.rt);C2ONE.rt=setTimeout(c2OneFit,120)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2tab"]');if(!b)return;e.preventDefault();if(C2ONE.tab===b.dataset.v)return;C2ONE.tab=b.dataset.v;track&&track('c2_tab',{m:{v:C2ONE.tab}});renderShelves()});
 setTimeout(()=>{const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2OneFit();requestAnimationFrame(c2OneFit);setTimeout(c2OneFit,400)}catch(e){}return r};if(typeof HOMEV!=='undefined'&&HOMEV)c2OneFit()},0);/* 이 줄은 renderShelves 정의보다 앞에 있어 모든 감싸기가 끝난 뒤 맨 바깥에서 감쌈 */

@@ -177,6 +177,7 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  const chips=[],un=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
  try{const m=await rpc('pm_mine',{});if(typeof PM!=='undefined')PM.mine=m;const n=((m&&m.bets)||[]).filter(b=>b.settled_at&&new Date(b.settled_at)>seen).length;if(n)chips.push(['ck',`정산된 촉 ${n}`,'결과 보기'])}catch(e){}
  try{const fav=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name);if(fav.length){const L=await rpc('news_feed',{lim:20,who:fav})||[];const n=L.filter(x=>x.pub&&new Date(x.pub)>seen).length;if(n)chips.push(['nw',`내 배우 소식 ${n}`,'지금 소식'])}}catch(e){}
+ try{const D=(typeof DECK!=='undefined'&&DECK)||[],now=Date.now(),sn=(TOPICS||[]).filter(t=>isOpen(t)&&new Date(t.closes_at)>now&&new Date(t.closes_at)-now<864e5&&((D.find(d=>d.id===t.id)||{roles:[]}).roles||[]).some(r=>r.mine)).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));MEN.soon=sn.map(t=>t.id);if(sn.length)chips.push(['soon',sn.length>1?`내가 고른 판 ${sn.length}개 결과가 내일`:`《${sn[0].title}》 결과가 내일`,(D.find(d=>d.id===sn[0].id)||{roles:[]}).roles.some(r=>!r.mine)?'남은 배역 마저 고르기':'판 보기'])}catch(e){}
  if(un)chips.push(['bell',`새 알림 ${un}`,'알림 보기']);
  const h=chips.length?`<b class="mn-h">지난 방문 뒤 새로 온 것</b><div class="mn-row">${chips.map(([k,t,s])=>`<button class="mn-c" data-act="menew" data-k="${k}"><b>${esc(t)}</b><small>${s} ›</small></button>`).join('')}</div>`:`<p class="mn-e">지난 방문 뒤 새로 온 소식은 없어요</p>`;
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
@@ -186,6 +187,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
+ if(k==='soon'){const id=(MEN.soon||[])[0];if(id)hashGo(id);return}/* 12/12: 내가 표를 낸 판이 하루 안에 마감 */
  if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}hashGo('pm');return}
  if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}hashGo('talk');return}
  if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
@@ -423,7 +425,7 @@ function c2shLoop(ts){C2SH.raf=0;const sec=document.querySelector('.c2sh');if(!s
  C2SH.raf=requestAnimationFrame(c2shLoop)}
 function c2shTick(){clearTimeout(C2SH.tm);const sec=document.querySelector('.c2sh');if(!sec)return;
  C2SH.tm=setTimeout(()=>{if(!document.querySelector('.c2sh'))return;if(!EXCAT&&!C2SH.hold&&!c2shRM()&&document.visibilityState==='visible'){const cs=c2shCats();if(cs.length>1){C2SH.i=(C2SH.i+1)%cs.length;c2shShow(cs[C2SH.i],true)}}c2shTick()},6000)}
-function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.querySelector('.c2sh'))return;
+function c2shMount(){const w=document.querySelector('#home .c2w');if(!w||w.querySelector('.c2sh')||w.classList.contains('one'))return;/* 12/12 플립 판에는 흐르는 화제작 줄을 두지 않음 */
  /* 원래 "지금 화제작" 줄(전체일 때만 나오던 것)은 이 모듈로 대신함 */
  const old=w.querySelector('.c2bz');if(old){const h=old.previousElementSibling;if(h&&h.classList.contains('c2h'))h.remove();old.remove()}
  const ch=w.querySelector('.c2cw')||w.querySelector('.c2chips');if(!ch)return;

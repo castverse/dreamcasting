@@ -148,7 +148,7 @@ function qzStore(a){try{if(a)localStorage.setItem('dc_quiz',JSON.stringify({a,at
 /* 불러오는 중이면 진행 중인 약속을 돌려줌(12/12 규칙). 로그인 상태가 바뀌면 다시 받음, 실패는 30초만 기억 */
 function qzFlags(){const who=USER?USER.id||1:0;if(QZ.fu!==who){QZ.fu=who;QZ.fat=0;QZ.fp=null}
  if(QZ.fp)return QZ.fp;if(QZ.fat&&Date.now()-QZ.fat<(QZ.f?3e5:3e4))return Promise.resolve(QZ.f);
- QZ.fp=rpc('taste_flags',{}).then(f=>QZ.f=f,()=>QZ.f=null).finally(()=>{QZ.fat=Date.now();QZ.fp=null});return QZ.fp}
+ const fp=QZ.fp=rpc('taste_flags',{}).then(f=>{if(QZ.fu===who)QZ.f=f;return f},()=>{if(QZ.fu===who)QZ.f=null;return null}).finally(()=>{if(QZ.fp===fp){QZ.fat=Date.now();QZ.fp=null}});return fp}
 function qzNew(){return {actor:null,works:[],orig:null,star:null,mood:null,avoid:null,duels:[]}}
 async function qzOpen(){const f=await qzFlags();if(!f||!f.quiz){toast('아직 준비 중이에요');return}
  QZ.a=qzNew();QZ.i=-1;QZ.res=null;QZ.deck=null;QZ.adv=0;qzPaint();const tok=QZ.tok=(QZ.tok||0)+1;
@@ -180,7 +180,7 @@ function qzNext(){QZ.adv=0;if(QZ.i<QZ_STEPS.length-1){QZ.i++;qzPaint()}else qzPa
 /* 고른 뒤 넘어가는 짧은 틈에는 다른 탭을 받지 않음(두 번 탭으로 질문을 건너뛰거나 대결 판을 잃지 않게) */
 function qzLater(fn,ms){QZ.adv=1;setTimeout(()=>{QZ.adv=0;fn()},ms)}
 function qzPayload(){const a=QZ.a,D=QZ.deck||{};return {actor:a.actor,works:a.works.map(w=>w.tid?{tid:w.tid}:{key:w.key}),orig:a.orig,star:a.star,mood:a.mood,avoid:a.avoid,
- duels:a.duels.filter(d=>d.pick).map(d=>({a:d.a,b:d.b,pick:d.pick}))}}
+ duels:a.duels.filter(d=>d.pick).map(d=>({a:d.a,b:d.b,ax:d.ax,pick:d.pick}))}}
 async function qzSave(b){if(QZ.busy)return;QZ.busy=1;if(b)b.disabled=true;const p=qzPayload();
  try{if(!USER){const empty=!p.actor&&!p.works.length&&p.orig==null&&p.star==null&&!p.mood&&!p.avoid&&!p.duels.length;if(!empty)qzStore(p);QZ.res={guest:1,empty};qzPaint();track('taste_quiz_done',{m:{guest:1,duels:p.duels.length}});return}
   const d=await rpc('taste_quiz_save',{p});QZ.res={d};qzStore(null);if(typeof TS!=='undefined'){TS.d=d}QZ.html=null;qzPaintCard();qzPaint();track('taste_quiz_done',{m:{guest:0,duels:p.duels.length,code:d&&d.code||''}})}
@@ -217,12 +217,12 @@ setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PRO
  else if(c.previousElementSibling!==ref)ref.after(c);
  if(c.dataset.mt!=='dir')c.dataset.mt='dir'},800);
 /* 게스트 답 합치기: 로그인하고 스위치가 켜져 있으면 한 번 저장(이미 계정에 quiz 답이 있으면 기기 답은 버림) */
-setInterval(async()=>{if(!USER||!PROF||QZ.busy||QZ.merging)return;const g=qzLoad();if(!g||!g.a)return;QZ.merging=1;
+setInterval(async()=>{if(!USER||!PROF||QZ.busy||QZ.merging||(QZ.mergeOff&&Date.now()<QZ.mergeOff))return;const g=qzLoad();if(!g||!g.a)return;QZ.merging=1;
  try{const f=await qzFlags();if(!f||!f.quiz)return;let d;try{d=await rpc('my_user_taste',{})}catch(x){return}/* 계정 답을 모르면 이번 차례는 넘김 */
-  if(d&&d.src&&d.src.quiz&&d.src.quiz.data){qzStore(null);return}
+  if(d&&d.src&&d.src.quiz&&d.src.quiz.status==='ok'&&d.src.quiz.data){qzStore(null);return}
   const r=await rpc('taste_quiz_save',{p:{...g.a,via:'guest'}});qzStore(null);if(typeof TS!=='undefined')TS.d=r;QZ.html=null;qzPaintCard();
   const t=qzType(r);toast(t?`게스트로 답한 취향을 담았어요. '${t}'${jj(t,'을','를').slice(t.length)} 캐스팅하는 디렉터예요`:'게스트로 답한 취향을 담았어요');track('taste_quiz_merge')}
- catch(e){/* 서버가 분명히 거절한 답만 버림. 네트워크나 일시 오류면 남겨 두고 다음에 다시 */if(/저장할 답이 없어요|형식|까지/.test(String(e&&e.message||e)))qzStore(null)}finally{QZ.merging=0}},4000);
+ catch(e){/* 서버가 분명히 거절한 답만 버림. 네트워크나 일시 오류면 남겨 두고 다음에 다시 */const m=String(e&&e.message||e);if(/저장할 답이 없어요|형식|까지/.test(m))qzStore(null);else if(/오늘은/.test(m))QZ.mergeOff=Date.now()+36e5/* 하루 상한이면 한 시간 쉼 */}finally{QZ.merging=0}},4000);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="qz"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
  if(QZ.adv&&['qzactor','qzpick','qzduel','qzskip'].includes(a))return;
  if(a==='qzhide'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 빼요';return}try{const d=await rpc('taste_quiz_hide',{});if(typeof TS!=='undefined')TS.d=d;qzPaintCard();toast('질문 답을 뺐어요. 내가 고른 표로만 볼게요');track('taste_quiz_hide')}catch(x){toast(errMsg(x))}return}
@@ -234,7 +234,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='qzwfind'){qzWFind(b);return}
  if(a==='qzwadd'){const x=(QZ.wr||[])[+b.dataset.i];if(x&&QZ.a.works.length<3&&!QZ.a.works.some(w=>w.title===x.title))QZ.a.works.push(x);qzPaint();return}
  if(a==='qzwdel'){QZ.a.works.splice(+b.dataset.i,1);qzPaint();return}
- if(a==='qzduel'){const m=(QZ.deck.duels||[])[QZ.a.duels.length];if(!m)return;QZ.a.duels.push({a:+m.a.pid,b:+m.b.pid,pick:+b.dataset.pid});b.classList.add('on');qzLater(qzPaint,220);return}
+ if(a==='qzduel'){const m=(QZ.deck.duels||[])[QZ.a.duels.length];if(!m)return;QZ.a.duels.push({a:+m.a.pid,b:+m.b.pid,ax:m.ax,pick:+b.dataset.pid});b.classList.add('on');qzLater(qzPaint,220);return}
  if(a==='qzsave'){qzSave(b);return}
  if(a==='qzshare'){qzShare();return}
  if(a==='qzlogin'){dSheetClose();needLogin();return}

@@ -90,8 +90,8 @@ begin
     if b is null then continue; end if;
     used := used || (a->>'pid')::bigint || (b->>'pid')::bigint;
     -- 왼쪽, 오른쪽 자리는 무작위(늘 같은 쪽이 같은 결이 되지 않게)
-    if random() < 0.5 then duels := duels || jsonb_build_array(jsonb_build_object('a', a, 'b', b));
-    else duels := duels || jsonb_build_array(jsonb_build_object('a', b, 'b', a)); end if;
+    if random() < 0.5 then duels := duels || jsonb_build_array(jsonb_build_object('ax', ax, 'a', a, 'b', b));
+    else duels := duels || jsonb_build_array(jsonb_build_object('ax', ax, 'a', b, 'b', a)); end if;
   end loop;
   return jsonb_build_object('grid', grid, 'duels', duels);
 end;
@@ -101,7 +101,7 @@ grant execute on function public.taste_quiz_deck() to anon, authenticated;
 
 -- 저장: 정해진 항목만 읽음. 모든 항목은 건너뛸 수 있음(비어 있으면 저장하지 않음)
 -- p: {actor: pid, works: [{tid}|{key}] 3개까지, orig: 1|-1, star: 1|-1, mood: thriller|romcom|sitcom|human,
---     avoid: bad_acting|gore|makjang|none, duels: [{a, b, pick}] 5개까지}
+--     avoid: bad_acting|gore|makjang|none, duels: [{a, b, pick, ax}] 5개까지}
 create or replace function public.taste_quiz_save(p jsonb)
 returns jsonb
 language plpgsql
@@ -115,7 +115,7 @@ declare
   x jsonb; pa bigint; pb bigint; pk bigint;
   fa record; fb record;
   s_wc real := 0; s_ld real := 0; s_mp real := 0; s_ga real := 0; nd int := 0;
-  n_wc int := 0; n_ld int := 0; n_mp int := 0; n_ga int := 0; dw real; dl real; dm real; dg real; mx real;
+  n_wc int := 0; n_ld int := 0; n_mp int := 0; n_ga int := 0; dw real; dl real; dm real; dg real; dd real; ch text;
   cur record;
 begin
   if u is null or not exists (select 1 from profiles where id = u) then raise exception '로그인이 필요해요'; end if;
@@ -167,14 +167,19 @@ begin
       select * into fa from public._taste_ft_axes(array[pk]);
       select * into fb from public._taste_ft_axes(array[case when pk = pa then pb else pa end]);
       if fa.person_id is null or fb.person_id is null then continue; end if;
-      -- 판마다 두 배우의 차이가 가장 큰 축 하나만 더함(덱은 한 축이 반대인 두 배우를 붙임. 나머지 축의 우연한 차이로 유형을 확정하지 않게)
       dw := (fa.wc - fb.wc) / 2; dl := (fa.ld - fb.ld) / 2; dm := (fa.mp - fb.mp) / 2; dg := (fa.ga - fb.ga) / 2;
-      mx := greatest(abs(dw), abs(dl), abs(dm), abs(dg));
-      if mx < 0.25 then continue; end if;
-      if abs(dw) = mx then s_wc := s_wc + dw; n_wc := n_wc + 1;
-      elsif abs(dl) = mx then s_ld := s_ld + dl; n_ld := n_ld + 1;
-      elsif abs(dm) = mx then s_mp := s_mp + dm; n_mp := n_mp + 1;
-      else s_ga := s_ga + dg; n_ga := n_ga + 1; end if;
+      -- 덱이 노린 축(두 배우 부호가 반대이고 둘 다 0.5 이상)을 먼저 봄. 화면이 보낸 ax는 그 조건을 서버가 다시 확인할 때만 앞세움. 그런 축이 없을 때만 차이가 가장 큰 축
+      select z.k, z.v into ch, dd from (values
+          ('wc', dw, fa.wc * fb.wc < 0 and abs(fa.wc) >= 0.5 and abs(fb.wc) >= 0.5),
+          ('ld', dl, fa.ld * fb.ld < 0 and abs(fa.ld) >= 0.5 and abs(fb.ld) >= 0.5),
+          ('mp', dm, fa.mp * fb.mp < 0 and abs(fa.mp) >= 0.5 and abs(fb.mp) >= 0.5),
+          ('ga', dg, fa.ga * fb.ga < 0 and abs(fa.ga) >= 0.5 and abs(fb.ga) >= 0.5)) z(k, v, aim)
+        order by z.aim desc, (z.aim and z.k = x->>'ax') desc, abs(z.v) desc limit 1;
+      if abs(dd) < 0.25 then continue; end if;
+      if ch = 'wc' then s_wc := s_wc + dd; n_wc := n_wc + 1;
+      elsif ch = 'ld' then s_ld := s_ld + dd; n_ld := n_ld + 1;
+      elsif ch = 'mp' then s_mp := s_mp + dd; n_mp := n_mp + 1;
+      else s_ga := s_ga + dd; n_ga := n_ga + 1; end if;
       nd := nd + 1;
     end loop;
     if n_wc > 0 then d := d || jsonb_build_object('wc', round((s_wc / n_wc)::numeric, 3)); end if;

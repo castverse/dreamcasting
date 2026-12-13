@@ -63,4 +63,4 @@ const VSFIT={k:'',v:null};
   else if(xp){xp.style.setProperty('--xkh',Math.min(640,Math.round(xp.getBoundingClientRect().height+grow))+'px')}
   else if(fi){fi.style.setProperty('height',Math.min(720,Math.round(fi.getBoundingClientRect().height+grow))+'px','important')}}
  VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height};
- if(grow>6&&fi&&!VSFIT.re){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();
+ if(grow>6&&(fi||xp)&&!VSFIT.re){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();

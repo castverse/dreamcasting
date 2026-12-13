@@ -157,7 +157,7 @@ begin
   -- 6. 못 참는 것(none은 빈 목록)
   d := d || jsonb_build_object('avoid', case when p->>'avoid' in ('bad_acting', 'gore', 'makjang') then jsonb_build_array(p->>'avoid') else '[]'::jsonb end);
   if p->>'avoid' = 'none' then d := d || jsonb_build_object('avoid_none', true); end if;
-  -- 빠른 대결: 고른 배우와 안 고른 배우의 필모 축 차이의 절반을 판마다 더해 평균(-1~1)
+  -- 빠른 대결: 판마다 고른 배우와 안 고른 배우의 필모 축 차이(절반) 중 가장 큰 축 하나를 더해 축마다 평균(-1~1)
   if jsonb_typeof(p->'duels') = 'array' then
     if jsonb_array_length(p->'duels') > 5 then raise exception '대결은 5판까지예요'; end if;
     for x in select e from jsonb_array_elements(p->'duels') e loop

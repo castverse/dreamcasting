@@ -1,0 +1,6 @@
+-- 12/12 커플 대결에 남녀 배역인데 남남 배우가 나온 문제(라이브 293, 293b, 293c)
+-- 원인: 288 같은 이름 합치기가 성별이 다른 동명이인 3건을 합침(박수영 남/여, 황보, 지민). 사진이 이름(p:이름)으로 묶여 있어 여성 후보 자리에 남성 사진이 나옴
+-- 1) 3건 되돌림: cast_pool 2391->2896, 1020->1845, 2295->2174, merged_into null, merge_plan done=false
+-- 2) people_merge: 성별이 둘 다 알려져 있고 다르거나 TMDB 번호가 둘 다 있고 다르면 거부
+-- 3) _name_amb(name): 합치지 않은 같은 이름 사람이 둘 이상이면 true. vs_special chem(커플)은 남자 주인공 칸 gender 2, 여자 주인공 칸 gender 1 확인된 배우만, 동명이인 제외. vs_pair도 동명이인 제외
+-- 4) people_name_live_idx(name, merged_into null). p:박수영 사진은 후보 901(TMDB 1454805)로

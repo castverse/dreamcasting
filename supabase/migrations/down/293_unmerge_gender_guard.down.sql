@@ -1,0 +1,1 @@
+-- 되돌리기: 합치기 되돌림은 backup.people_/cast_pool_ 20261212 백업 참고. 함수는 292 이전 정의(백업 없음, pg_get_functiondef 기록은 293 파일 설명 참고)

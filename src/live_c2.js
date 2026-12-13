@@ -58,11 +58,11 @@ function c2Board(L0){c2CurFav();c2HideLoad();const H=C2CUR.hide,L=L0.filter(t=>!
  const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
  const used=new Set(),take=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
  const small=L.length<3,hero=take(L.slice().sort((a,b)=>c2Heat(b)-c2Heat(a)),small?L.length:Math.max(1,Math.min(6,L.length-4)));/* 12/12 David: 모든 칩이 전체와 같은 세 칸. 판이 2개 이하일 때만 큰 타일 하나 */
- const cont=take(L.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),3);
- const named=fav.size||cats.size||gen.size;let mine=named?take(L.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),6-cont.length):[];
+ const capA=Math.max(1,Math.min(6,Math.ceil((L.length-hero.length)/2)));/* 남은 판을 두 작은 타일이 나눠 가짐 */const cont=take(L.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),Math.min(3,capA));
+ const named=fav.size||cats.size||gen.size;let mine=named?take(L.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),capA-cont.length):[];
  const fresh=t=>{const a=new Date(t.opens_at||t.created_at||0).getTime();return now-a<14*864e5};
  const nw=take(L.filter(fresh).sort((a,b)=>new Date(b.opens_at||b.created_at)-new Date(a.opens_at||a.created_at)),6);
- if(!named||cont.length+mine.length<2)mine=mine.concat(take(L.filter(t=>c2Prog(t)<100).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),6-cont.length-mine.length));
+ if(!named||cont.length+mine.length<2)mine=mine.concat(take(L.filter(t=>c2Prog(t)<100).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),capA-cont.length-mine.length));
  const A=[...cont.map(t=>[t,'이어서 고르기']),...mine.map(t=>[t,named?'나를 위한 판':'오늘의 발견'])];let B=nw.map(t=>[t,'새로 열린 판']),bS='새로 열린 판';
  if(!B.length){B=take(L.slice().sort((a,b)=>c2Hash(b.id+day)-c2Hash(a.id+day)),6).map(t=>[t,'다른 판']);bS='다른 판'}/* 새로 열린 판이 없으면 남은 판을 날마다 다르게 */
  const tiles=[{k:'hero',s:'지금 화제작',items:hero.map((t,i)=>[t,`${EXCAT?'이 종류 ':''}화제 ${i+1}위`])}];

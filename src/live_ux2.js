@@ -400,7 +400,7 @@ const c2shRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matc
 function c2shOpen(){return (TOPICS||[]).filter(t=>isOpen(t)&&(!t.opens_at||new Date(t.opens_at)<=new Date()))}
 function c2shCats(){const o=c2shOpen();return [{id:'',name:'전체'}].concat(CATS.filter(c=>o.some(t=>t.cat===c.id)).map(c=>({id:c.id,name:c.name})))}
 function c2shHeat(t){const d=c2Deck(t.id);return d?d.roles.reduce((n,r)=>n+(r.cands||[]).reduce((m,c)=>m+(c.votes||0),0),0):0}
-function c2shItems(cid){
+function c2shItems(cid){if(cid==='_all')cid='';
  if(!cid&&C2BZ&&C2BZ.length)return C2BZ.slice().sort((a,b)=>(b.tid?1:0)-(a.tid?1:0)).slice(0,10).map(x=>{const km=String(x.key||'').split(':');return {p:x.poster?'https://image.tmdb.org/t/p/w342'+x.poster:'',tg:c2BzTag(x),ti:x.title,sm:x.tid?'판 열림':'판 준비 중',href:x.tid?'#'+x.tid:'',m:km[1]?(km[0]==='movie'?'movie':'tv'):'',id:+km[1]||0,on:!!x.tid}});
  const L=c2shOpen().filter(t=>!cid||t.cat===cid).map(t=>[t,c2shHeat(t)]).sort((a,b)=>b[1]-a[1]).slice(0,10);
  return L.map(([t],k)=>({p:String(shPoster(t)||'').replace(/\/t\/p\/w(92|154|185)\//,'/t/p/w342/'),tg:`${cid?'':verLabel(t.cat)+' '}${k+1}위`,ti:t.title,sm:c2Dd(t),href:'#'+t.id,on:true}))}
@@ -408,7 +408,7 @@ function c2shCard(x,k,dup){const ph=`<span class="ph"${x.p?` style="background-i
  return x.href?`<a class="bz on${dup?' dup':''}" href="${esc(x.href)}"${st}${ah}>${ph}</a>`:x.m?`<button class="bz${dup?' dup':''}" data-act="wk-open" data-m="${x.m}" data-id="${x.id}"${st}${ah}${dup?'':` aria-label="${esc(x.ti)} 자세히"`}>${ph}</button>`:`<span class="bz${dup?' dup':''}"${st}${ah}>${ph}</span>`}
 function c2shTrack(items){const a=items.map((x,k)=>c2shCard(x,k)).join('');return items.length>=4?a+items.map((x,k)=>c2shCard(x,k,1)).join(''):a}
 function c2shBg(sec,url){const ls=sec.querySelectorAll('.c2sh-bg i');if(ls.length<2)return;C2SH.bgA=1-C2SH.bgA;const on=ls[C2SH.bgA],off=ls[1-C2SH.bgA];if(url)on.style.backgroundImage=`url('${url}')`;on.classList.add('on');off.classList.remove('on')}
-function c2shChip(cid){const box=document.querySelector('.c2w .c2chips');if(!box)return;if(!EXCAT)box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===cid));
+function c2shChip(cid){return;/* 12/12 David: 칩은 유저가 고른 것만 표시(화제작 줄이 칩 불빛을 옮기면 '전체'가 안 눌리는 것처럼 보였음) */const box=document.querySelector('.c2w .c2chips');if(!box)return;if(!EXCAT)box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.c||'')===cid));
  if(EXCAT||c2shRM())return;const b=[...box.querySelectorAll('button:not(.c2-dup)')].find(x=>(x.dataset.c||'')===cid);if(!b)return;
  const tgt=Math.max(0,b.offsetLeft-box.firstElementChild.offsetLeft-(cid?24:0));box.style.scrollBehavior='smooth';box.scrollLeft=tgt;setTimeout(()=>{box.style.scrollBehavior='auto';if(typeof C2CH!=='undefined')C2CH.x=box.scrollLeft},700)}
 function c2shShow(cat,anim){const sec=document.querySelector('.c2sh');if(!sec)return;const tr=sec.querySelector('.c2sh-tr'),vw=sec.querySelector('.c2sh-v'),lb=sec.querySelector('.c2sh-k'),items=c2shItems(cat.id);C2SH.cid=cat.id;

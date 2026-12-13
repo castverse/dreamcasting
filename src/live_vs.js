@@ -80,12 +80,13 @@ renderDuel=function(){const box=$('#duel');if(!box)return;
  if(DUEL&&DUEL.vsf)return vsfRender(box);
  if(!DUEL&&VSF_EMPTY&&!duelLoading){box.innerHTML='<div class="vsf vsf-empty"><b>지금 열린 대결을 모두 골랐어요</b><span>새 판이 열리거나 후보가 늘면 다시 대결이 생겨요</span></div>';return}
  return _vsfRender()};
-function vsfAl(n,W,H){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=500,ih=750,pad=40,k=(f[2]+f[3])/2;if(k<.09)return '';
+/* 12/12 David: 두 사람 얼굴을 칸 전체 가운데에 맞추면 사선 양쪽이 한 얼굴처럼 이어져 보였음. 얼굴은 자기 쪽 보이는 칸의 가운데(왼쪽 30%, 오른쪽 70%, 고른 쪽은 넓어진 칸의 가운데)로 */
+function vsfAl(n,W,H,side,win){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=500,ih=750,pad=40,k=(f[2]+f[3])/2;if(k<.09)return '';
  /* 12/11 David: 눈 맞춤 사진이 칸을 다 덮지 못하면 뒤의 흐린 같은 사진이 비쳐 두 장이 겹쳐 보였음. 칸(여백 포함) 전체를 덮도록 크기와 위치를 맞춤(기울기 여유 6%) */
- const BW=W+2*pad,BH=H+2*pad,s=Math.max((H*.215)/(k*ih),BW*1.06/iw,BH*1.06/ih),bw=iw*s,bh=ih*s,ex=W/2,ey=H*.41;
+ const BW=W+2*pad,BH=H+2*pad,s=Math.max((H*.215)/(k*ih),BW*1.06/iw,BH*1.06/ih),bw=iw*s,bh=ih*s,ex=W*(side==='l'?(win?.4:.3):side==='r'?(win?.6:.7):.5),ey=H*.41;
  let x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const mx=BW*.03,my=BH*.03;x=Math.min(-mx,Math.max(BW+mx-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));
  return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-size:${Math.round(bw)}px auto;background-position:${Math.round(x)}px ${Math.round(y)}px;transform-origin:${Math.round(ex+pad)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
-function vsfPh(n,W,H){const al=vsfAl(n,W,H),a0=AMF[n];if(al)return `<span class="ph bgc" style="background-image:url('https://image.tmdb.org/t/p/w342${esc(a0.p)}')"></span><span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
+function vsfPh(n,W,H,side,win){const al=vsfAl(n,W,H,side,win),a0=AMF[n];if(al)return `<span class="ph bgc" style="background-image:url('https://image.tmdb.org/t/p/w342${esc(a0.p)}')"></span><span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
@@ -93,7 +94,7 @@ function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);
- const half=(k,c,pos)=>`<button class="${pos} ${cls(k)}" data-act="vsf" data-v="${k}" aria-label="${esc(dispName(c.name))} 고르기">${vsfPh(c.name,W,H)}<span class="hl"></span><span class="nm">${vsfNm(c.name)}${R&&!R.bad&&R.n>0?`<span class="pct">${R.n<LOWN?Math.round((k==='a'?R.pa:1-R.pa)*R.n)+'표':pct(k)+'%'}</span>`:''}</span>${h===k&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.k===k?'<span class="cast2">CAST!</span>':''}</button>`;
+ const half=(k,c,pos)=>`<button class="${pos} ${cls(k)}" data-act="vsf" data-v="${k}" aria-label="${esc(dispName(c.name))} 고르기">${vsfPh(c.name,W,H,pos,R&&R.k===k)}<span class="hl"></span><span class="nm">${vsfNm(c.name)}${R&&!R.bad&&R.n>0?`<span class="pct">${R.n<LOWN?Math.round((k==='a'?R.pa:1-R.pa)*R.n)+'표':pct(k)+'%'}</span>`:''}</span>${h===k&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.k===k?'<span class="cast2">CAST!</span>':''}</button>`;
  box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(chS(d.ch))} 역, 둘 중 누구?</b></div>
 <div class="fight${intro?' intro':''}" style="height:${H}px">${half('a',d.a,'l')}${half('b',d.b,'r')}<span class="vsb">VS</span><span class="wl"></span></div>
 ${R&&!R.bad?vsResHTML(dispName(d.a.name),dispName(d.b.name),R.n?Math.round(R.pa*100):null,R.n,R.k==='a'?0:1):''}${vsStreakHTML()}

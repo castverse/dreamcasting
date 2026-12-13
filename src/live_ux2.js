@@ -100,7 +100,7 @@ vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS
 (function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const d=DUEL;if(d&&(d.kind==='cf'||d.kind==='ad'))return xkRender(box,d);return f.apply(this,arguments)}})();
 function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const pct=k=>R&&R.pa!=null?(k==='a'?R.pa:100-R.pa):null;
- const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${R.n!=null&&R.n<LOWN?Math.round(pct(k)/100*R.n)+'표':pct(k)+'%'}</span>`:''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
+ const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${R.n!=null&&R.n<LOWN?Math.round(pct(k)/100*R.n)+'표':pct(k)+'%'}</span>`:''}${!R&&d.kind==='ad'?'<span class="xk-pc num" aria-hidden="true" style="visibility:hidden">0%</span>':''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
  let hd,body;
  if(d.kind==='cf'){const c=d.cf,card=(k,p)=>{const u=cfdPh(p.name);return `<button class="xk-c ${cls(k)}" data-act="xkp" data-v="${k}" aria-label="${esc(cfdNm(p.name))} 고르기"><span class="xk-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(cfdNm(p.name)[0]||'')}</i>`}</span><b class="xk-nm">${esc(cfdNm(p.name))}</b>${tag(k)}</button>`};
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
@@ -108,7 +108,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
  else{const t=d.t,po=(()=>{const u=(typeof hubPoster==='function'&&hubPoster(t))||'';return u?(/image\.tmdb\.org/.test(u)?ckSz(u,'w780'):u):c2GenPoster(t)})(),card=(k,o)=>{const cp=(d.cp||{})[o.id]||'';return `<button class="xk-o ${cls(k)}${cp?' has-cp':''}" data-act="xkp" data-v="${k}"><small>${esc(o.label)} 광고</small>${cp?`<q class="xk-cp">${esc(cp)}</q>`:`<b>${esc(o.label)}</b>`}${tag(k)}</button>`};
   hd=`<a href="#${esc(t.id)}">《${esc(t.title)}》</a><b>가장 어울리는 광고는?</b>`;
   body=`<div class="xk-po" style="--po:url('${esc(po)}')"><i role="img" aria-label="《${esc(t.title)}》 포스터"></i></div><div class="xk-ops">${card('a',d.a)}<span class="xk-vs">VS</span>${card('b',d.b)}</div>`}
- const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n?`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`:'첫 표를 던졌어요'}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
+ const res=R?(d.kind==='cf'?`<p class="xk-res">${R.n<=1?'첫 표를 던졌어요. 다음 사람을 기다려요':R.n<LOWN?`지금까지 ${R.n}명이 골랐어요. 표가 더 모이면 흐름이 보여요`:`${fmt(R.n)}명 중 ${Math.max(R.pa,100-R.pa)}%가 ${esc(cfdNm((R.pa>=50?d.cf.a:d.cf.b).name))}`}</p>`:`<p class="xk-res">${R.top?`이 작품 광고 1위는 ${esc(R.top.label)} ${R.top.pct}%`:'첫 표를 던졌어요'} <a href="#${esc(d.t.id)}">상상 CF 전체 보기</a></p>`):'';
  box.innerHTML=`<div class="vsf xk xk-${d.kind}"><div class="vsf-hd">${hd}</div>${body}${res}${vsStreakHTML()}
  <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb" data-act="xkBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
 document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
@@ -339,8 +339,7 @@ function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
  const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
  igFoot(c,Math.min(1920-300,150+h+70));return cv}
-function shQR(url){return new Promise(res=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();res(q.createSvgTag({cellSize:5,margin:2,scalable:true}))}catch(e){res('')}};
- if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>res('');document.head.appendChild(s)})}
+
 /* 12/11 David: 인스타그램은 버튼 하나로. 링크를 미리 넣어 보낼 방법은 인스타그램이 열어 두지 않아서(스토리 링크 스티커는 직접 붙여야 하고 피드는 링크 불가)
    카드 아래에 공식 계정 @castverse.app을 크게 넣어 스티커 없이도 찾아오게 하고, 주소는 복사해 두어 원하면 링크 스티커에 붙이게 함.
    휴대폰: 처음 한 번만 그림 3컷 안내 + "인스타그램으로 보내기"(공유 목록), 다음부터는 바로 공유 목록. PC와 파일 공유가 안 되는 곳: QR 없이 이미지 저장과 문구 복사, 인스타그램 웹 열기 */

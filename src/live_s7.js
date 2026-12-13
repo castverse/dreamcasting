@@ -225,7 +225,7 @@ const HBX_K='dc_hbx',HBX_TTL=7*864e5;
 function hbxGet(){try{const o=JSON.parse(localStorage.getItem(HBX_K)||'{}'),n=Date.now(),r={};for(const k in o)if(n-o[k]<HBX_TTL)r[k]=o[k];return r}catch(e){return {}}}
 function hbxSet(o){try{localStorage.setItem(HBX_K,JSON.stringify(o))}catch(e){}}
 function hbxKey(el){const c=(String(el.className||el.id).split(/\s+/).filter(x=>x&&x!=='hb-sec')[0])||el.id||'sec',h=el.querySelector('h1,h2,h3');return c+'|'+(h?h.textContent.replace(/\s+/g,' ').trim().slice(0,40):'')}
-function hbxSecs(box){return [...box.children].filter(el=>!el.matches('.hb-ug,.hbx-bar,script,style')&&el.offsetParent!==null||el.classList.contains('hbx-off'))}
+
 function hbxPaint(){const box=$('#hub');if(!box||curView()!=='hub')return;const H=hbxGet();let n=0;
  [...box.children].forEach(el=>{if(el.matches('.hb-ug,.hbx-bar,script,style'))return;const k=hbxKey(el);el.dataset.hbx=k;
   if(H[k]){el.classList.add('hbx-off');n++;return}el.classList.remove('hbx-off');

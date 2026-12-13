@@ -48,7 +48,7 @@ function renderDeck(){const box=$('#deck');if(!box||!DECKV)return;const t=curTop
 
 /* 오늘의 작품 캐러셀: 관심 있는 작품으로 바로 가고, 없으면 작품 추가 */
 function dialHintOn(){try{return (+localStorage.getItem('dialVotes')||0)<3}catch(e){return true}}
-function deckStrip(){return `<nav class="dkst" id="dkst" aria-label="오늘의 작품">${DECK.map((d,i)=>{const n=d.roles.length,m=d.roles.filter(r=>r.mine).length;return `<button class="st${i===DI?' on':''}${m===n?' done':''}" data-act="dk-goto" data-i="${i}" aria-label="${esc(d.title)}${m===n?', 투표 완료':m?`, ${m}/${n} 배역 투표`:''}"><span class="sp"${d.vposter||d.poster?` style="background-image:url('${esc(d.vposter||d.poster)}')"`:''}>${m===n?'<i>✓</i>':m?`<i>${m}/${n}</i>`:''}</span>${stTag(d)}<b>${esc(d.title)}</b></button>`}).join('')}<a class="st add" href="#make"><span class="sp">+</span><b>작품 추가</b></a></nav>`}
+
 function stripFocus(){const st=$('#dkst'),on=st&&st.querySelector('.st.on');if(on)st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.clientWidth/2)}
 function renderDone(t){const box=$('#deck');track('result_view',{t:t.id});
  box.innerHTML=`<div class="dk">${storyRings()}<div class="dk-top"><span class="dk-count">작품 ${DI+1} / ${DECK.length}</span></div>
@@ -206,10 +206,7 @@ async function loadRounds(){try{RB=await rpc('round_board',{})||RB;if(DECKV)rend
 function roundLeft(t){const ms=new Date(t.closes_at)-Date.now(),h=Math.ceil(ms/36e5);return ms<=0?'마감':h<=24?`오늘 자정 마감`:`마감 D-${Math.ceil(ms/864e5)}`}
 const isNewT=d=>d.opens_at&&Date.now()-new Date(d.opens_at)<864e5;
 function stTag(d){const ms=new Date(d.closes_at)-Date.now();return isNewT(d)?`<em class="tg n">${d.season>1?`${d.season}회차`:'NEW'}</em>`:ms>0&&ms<864e5?'<em class="tg c">오늘 마감</em>':''}
-function roundBanner(){const rs=(RB.results||[]).filter(r=>Date.now()-new Date(r.at)<2*864e5);
- if(!rs.length){const c=RB.closing||[];return c.length?`<p class="rbn-line">오늘 자정 마감: ${c.map(x=>`<a href="#${esc(x.tid)}">${esc(x.title)}</a>`).join(', ')}</p>`:''}
- return `<section class="rbn" aria-label="결과 발표"><div class="rbn-h"><b>📣 결과 발표</b><small>7일 투표가 끝난 판이에요</small></div><div class="rbn-row">${rs.map(r=>{const mine=(r.roles||[]).filter(x=>x.mine),hit=mine.filter(x=>x.mine===x.win).length;
-  return `<button class="rbn-c" data-act="rres" data-t="${esc(r.tid)}" data-s="${r.season}"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><small>${r.season>1?`${r.season}회차`:'결과'}</small><b>${esc(r.title)}</b><span>${mine.length?(hit?`🎯 ${hit}/${mine.length} 적중${r.pts?`, +${r.pts}P`:''}`:`내 픽 ${mine.length}개, 적중 없음`):'결과 보기'}</span></button>`}).join('')}</div></section>`}
+
 function openResult(tid,season){document.querySelectorAll('.rres-ov').forEach(o=>o.remove());try{const a=JSON.parse(localStorage.getItem('dcResSeen')||'[]');if(!a.includes(tid+':'+season)){a.push(tid+':'+season);localStorage.setItem('dcResSeen',JSON.stringify(a.slice(-60)))}}catch(e){}const r=(RB.results||[]).find(x=>x.tid===tid&&String(x.season)===String(season));if(!r)return;
  const mine=r.roles.filter(x=>x.mine),hit=mine.filter(x=>x.mine===x.win).length;
  /* 12/6: 결과 발표가 여러 개면 이전, 다음으로 넘겨 봄(옆으로 밀어도 됨) */

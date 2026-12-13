@@ -784,3 +784,8 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 .mck .mck-n button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px;border-radius:14px;background:var(--panel);border:0;color:var(--ink);font:inherit;cursor:pointer}
 .mck .mck-n b{font-size:22px;color:var(--info,#F3EBDD);line-height:1.1}.mck .mck-n small{font-size:11px;color:var(--mute);text-align:center}
 .mck .mck-go{width:100%;margin-top:10px;min-height:42px;justify-content:center}
+/* 12/12 David: VS 한판 네 종류의 고른 표시를 배역 대결 CAST!와 같은 연출로(글자는 배역 CAST!, 나머지 PICK!). 라임 스티커, -8도 기울기, 튀어나오는 등장, 고른 카드 위쪽 가운데. 고른 카드는 라임 테두리 */
+#duel .vsf .ch-pick{position:absolute;top:22%;left:50%;right:auto;bottom:auto;z-index:5;transform:translate(-50%,-50%) rotate(-8deg);font:400 40px/1.15 Anton,'Black Han Sans',sans-serif;letter-spacing:0;color:#0A0A0A;background:#D4FF3A;padding:0 14px;border-radius:0;box-shadow:none;white-space:nowrap;pointer-events:none;animation:vfSt .45s cubic-bezier(.2,1.6,.4,1) both}
+#duel .vsf .xk-o .ch-pick{top:0;font-size:30px}
+#duel .vsf .fight.chem2>.ch-card.win{box-shadow:inset 0 0 0 3px #D4FF3A}
+#duel .vsf .xk-o.win{box-shadow:0 0 0 3px #D4FF3A}

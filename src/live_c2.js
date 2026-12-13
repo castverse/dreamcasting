@@ -239,8 +239,8 @@ async function vsStreakCheck(){const m=VSM.find(x=>x===STREAK);if(!m||VS_DONE.ha
 function vsResHTML(a,b,pa,n,mine){if(pa==null)return `<div class="vsres wait"><p>전체 표를 세는 중이에요</p></div>`;
  const pb=100-pa,me=mine===0?pa:pb,strip=x=>esc(String(x).replace(/\s*\(.*\)$/,''));
  const say=n<=1?'첫 표를 던졌어요. 다음 사람을 기다려요':me>=50?`${n}명 중 ${me}%가 나와 같은 선택`:`${n}명 중 ${me}%만 고른 소신 픽`;
- return `<div class="vsres"><div class="vr-n"><span class="${mine===0?'me':''}">${strip(a)}<b>${pa}%</b></span><span class="${mine===1?'me':''}"><b>${pb}%</b>${strip(b)}</span></div>
- <div class="vr-bar"><i class="a${mine===0?' me':''}" style="width:${pa}%"></i><i class="b${mine===1?' me':''}" style="width:${pb}%"></i></div><p>${say}</p></div>`}
+ /* 12/12 David: 득표율은 사진 위에 이미 있으니 아래 이름과 막대는 빼고 한 줄 해석만 */
+ return `<div class="vsres one"><p>${say}</p></div>`}
 
 /* ===== VS 탭 나누기(11/25): 내 픽(내 취향) / 민심 픽(모두가 누구를 더 고를지 포인트로 예측) =====
    민심 픽 정답은 그 판 마감 때 실제 득표. 정산할 때 내 표는 빼고 셈. 배역 표가 20표 미만이면 돌려받음

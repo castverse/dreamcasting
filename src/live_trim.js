@@ -26,3 +26,14 @@ const TRIM={fire1:1,rank:1,cf1:1,aiBattle:1,direct:1,fanwall:1,aggr:1};
  if(TRIM.aggr){try{loadYearIndex=async function(){}}catch(e){}try{loadMatrix=async function(){}}catch(e){}}
  const st=document.createElement('style');st.id='trimCss';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);
 })();
+/* 12/12 David: 후보가 누군지 모르는 사람을 위해 VS 한판 사진 아래에 배우 페이지로 가는 작은 줄(고르기 전후 모두) */
+function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a&&d.a.f,d.b&&d.b.m,d.b&&d.b.f].filter(Boolean).map(x=>x.name);
+ if(d.kind==='cf'&&d.cf)return [d.cf.a,d.cf.b].filter(Boolean).map(x=>x.name);
+ if(d.kind==='ad')return [];
+ if(d.a&&d.b&&d.a.name&&d.b.name)return [d.a.name,d.b.name];
+ if(d.c&&d.orig)return [d.orig,d.c.name].filter(Boolean);return []}
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const box=document.getElementById('duel');if(!box)return r;
+ const ns=[...new Set(vsWhoNames(DUEL))].filter(Boolean);const old=box.querySelector('.vs-who');if(old)old.remove();if(!ns.length)return r;
+ const at=box.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
+ at.insertAdjacentHTML('afterend',`<nav class="vs-who" aria-label="후보 배우 알아보기"><small>누군지 궁금하면</small>${ns.map(n=>`<a href="#a/${encodeURIComponent(n)}">${esc(typeof dnS==='function'?dnS(n):n)} ›</a>`).join('')}</nav>`)}catch(e){}return r}})();
+(function(){const st=document.createElement('style');st.textContent='.vs-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:12px}.vs-who small{color:var(--mut,#9a9aab)}.vs-who a{color:#ddd;text-decoration:none;border:1px solid #3a3a46;border-radius:999px;padding:3px 9px;background:#1c1c25}';document.head.appendChild(st)})();

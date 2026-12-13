@@ -124,7 +124,9 @@ document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind&&d.res&&!d.res.bad&&!d.stay){
   if(!d._at){d._at=performance.now();d._t=setTimeout(()=>{if(DUEL===d&&!d.stay&&curView()==='vs'&&!document.hidden&&!document.querySelector('#shSheet.on')){DUEL=null;newDuel(false).then(()=>renderDuel())}},3500)}
   const g=document.querySelector('#duel [data-act="vsNext"]');if(g&&!g.querySelector('.sp-bar')){g.classList.add('sp-auto');g.insertAdjacentHTML('afterbegin','<i class="sp-bar"></i>');const bar=g.querySelector('.sp-bar');bar.style.animationDelay=-(performance.now()-d._at)+'ms'}}}catch(e){}return r}})();
-document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel,#shSheet,[data-act="vsshare"]')||e.target.closest('[data-act="vsNext"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind||!d.res||!d._t||d.stay)return;if(!e.target.closest('#duel,#shSheet,[data-act="vsshare"]')||e.target.closest('[data-act="vsNext"]'))return;
+ /* 12/12: 고른 뒤 사진을 한 번 더 누르는 일이 흔해 자동 넘김이 멈췄음(커플 대결). 사진, 카드 칸을 누른 것은 멈춤으로 보지 않음 */
+ if(e.target.closest('.fight,.xk-pair,.cfd-pair,[data-act="c2sp"],[data-cfd="pick"]'))return;d.stay=true;clearTimeout(d._t);const g=document.querySelector('#duel [data-act="vsNext"]');if(g){g.classList.remove('sp-auto');const b=g.querySelector('.sp-bar');if(b)b.remove()}},true);
 /* ===== 12/5 나 탭 "내 캐스팅 성향": 내 표로 성향을 글로 풀어 주고, 아직 안 고른 판 중 나에게 맞는 판을 이유와 함께 추천(my_taste 176) ===== */
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{if(d&&d.me)tasteMount()}catch(e){console.error(e)}}})();
 const TCAT=id=>((typeof CATS!=='undefined'&&CATS.find(c=>c.id===id))||{}).name||'';

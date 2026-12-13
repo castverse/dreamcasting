@@ -789,3 +789,9 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf .xk-o .ch-pick{top:0;font-size:30px}
 #duel .vsf .fight.chem2>.ch-card.win{box-shadow:inset 0 0 0 3px #D4FF3A}
 #duel .vsf .xk-o.win{box-shadow:0 0 0 3px #D4FF3A}
+/* 12/12 David: 한쪽을 골라도 다른 쪽 이름은 세로로 바꾸지 않고 고르기 전과 같은 모양, 같은 자리 */
+#duel .vsf .fight .dim .nm,#duel .vsf .fight .lose .nm{max-width:40%;opacity:1}
+#duel .vsf .fight .l.dim .nm,#duel .vsf .fight .l.lose .nm{left:14px}
+#duel .vsf .fight .r.dim .nm,#duel .vsf .fight .r.lose .nm{right:14px}
+#duel .vsf .fight .dim .nm b,#duel .vsf .fight .lose .nm b{font-size:20px;writing-mode:horizontal-tb;letter-spacing:-.03em;opacity:1}
+#duel .vsf .fight .dim .nm em,#duel .vsf .fight .lose .nm em{display:block}

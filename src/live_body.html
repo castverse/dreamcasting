@@ -122,7 +122,10 @@ let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}')}catch(e){}
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 const errMsg=e=>(e&&(e.message||e.error_description))?String(e.message||e.error_description).replace(/^.*?ERROR:\s*/,''):'잠시 후 다시 시도해 주세요';
 function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF&&USER.is_anonymous){if(typeof anonEnsure==='function')anonEnsure();return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
-async function rpc(fn,args){if(SWR_FN.has(fn))return swrRpc(fn,args);const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+/* 12/12 경량화: 읽기 함수(my_*, face_get 등)는 같은 인자로 이미 진행 중인 호출이 있으면 그 약속을 함께 씀(첫 화면에서 my_agents 3번, my_following, my_ai_hints, buddy_prefetch 2번씩 겹쳐 불렸음) */
+const RPC_INF=new Map(),RPC_RD=/^(my_|face_get$|can_see$|invite_status$|buddy_prefetch$|vs_ratings$)/;
+async function rpc0(fn,args){if(SWR_FN.has(fn))return swrRpc(fn,args);const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+function rpc(fn,args){if(!RPC_RD.test(fn))return rpc0(fn,args);let k;try{k=fn+'|'+JSON.stringify(args||{})}catch(e){return rpc0(fn,args)}const p0=RPC_INF.get(k);if(p0)return p0;const p=rpc0(fn,args).finally(()=>RPC_INF.delete(k));RPC_INF.set(k,p);return p}
 /* 12/11 로딩 개선: 누구에게나 같은 공개 집계는 지난 방문 값을 바로 쓰고, 새 값은 뒤에서 받아 다음 번에 씀(stale-while-revalidate) */
 const SWR_FN=new Set(['fandom_week','eye_board','fan_board','media_matrix','actor_year_index','round_board']);
 function cGet(k,maxH){try{const o=JSON.parse(localStorage.getItem('dc_c_'+k)||'null');if(o&&Date.now()-o.t<(maxH||72)*3600e3)return o.d}catch(e){}return undefined}

@@ -41,7 +41,7 @@ function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const box=document.getElementById('duel'),d=DUEL;if(!box||!d)return r;
  const vsf=box.querySelector('.vsf');if(!vsf)return r;const old=vsf.querySelector('.vs-ph');if(old)old.remove();
  const picked=!!(d.res||(d.r&&d.r.pick));if(picked||vsf.querySelector('.vsres,.xk-res'))return r;
- const at=vsf.querySelector('.vs-who')||vsf.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
+ const at=vsf.querySelector('.vs-who')||vsf.querySelector('.fight,.xk-pair,.xk-ops,.cfd-pair');if(!at)return r;
  const xk=!!vsf.querySelector('.xk-pair,.xk-po');
  at.insertAdjacentHTML('afterend',xk?'<p class="xk-res vs-ph" aria-hidden="true" style="visibility:hidden">&nbsp;</p>':'<div class="vsres one vs-ph" aria-hidden="true" style="visibility:hidden"><p>&nbsp;</p></div>')}catch(e){}return r}})();
 /* 12/12 David: 코호트 분석용 첫 이벤트. 세션마다 한 번 들어온 경로(utm_source, 외부 사이트, 링크로 바로 들어온 화면)와 계정 상태 */

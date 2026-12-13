@@ -9,7 +9,7 @@ async function loadNames(names){const o=loadOrig(names);const need=[...new Set(n
 async function loadHome(force){if(HOME.busy||(!force&&Date.now()-HOME.at<30000))return;HOME.busy=true;
  try{const open=TOPICS.filter(isOpen).slice(0,8);
   const [roles,sheets]=await Promise.all([sb.from('roles').select('id,topic_id,ch,pos,kind,stage,actor').in('topic_id',open.map(t=>t.id)).order('pos'),sb.from('v_sheets').select('*').order('likes',{ascending:false}).order('updated_at',{ascending:false}).limit(12)]);
-  const tallies=await Promise.all(open.map(t=>rpc('topic_tally',{tid:t.id}).catch(()=>[])));
+  const tallies=open.map(()=>[]);/* 12/12: 예전 홈 '캐스팅 콜' 줄은 더 그리지 않는데 탐색을 열 때마다 30초 간격으로 topic_tally를 8번씩 불러 하루 상한(600)을 다 썼음. 부르지 않음 */
   HOME.calls=open.map((t,i)=>{const rs=(roles.data||[]).filter(r=>r.topic_id===t.id&&!isSync(r)&&r.stage!=='cast'&&r.stage!=='airing');const r=rs[0];if(!r)return null;
    const cs=(tallies[i]||[]).filter(c=>c.role_id===r.id).sort((a,b)=>b.votes-a.votes).slice(0,3);const tot=(tallies[i]||[]).filter(c=>c.role_id===r.id).reduce((a,c)=>a+c.votes,0);return {t,r,cs,tot}}).filter(Boolean);
   const sh=sheets.data||[],cids=[...new Set(sh.flatMap(s=>Object.values(s.picks||{}).map(p=>p.c).filter(Boolean)))],tids=[...new Set(sh.map(s=>s.topic_id))];

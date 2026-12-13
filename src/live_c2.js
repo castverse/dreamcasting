@@ -57,7 +57,7 @@ function c2Board(L0){c2CurFav();c2HideLoad();const H=C2CUR.hide,L=L0.filter(t=>!
  const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
  const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
  const used=new Set(),take=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
- const small=L.length<=3,hero=take(L.slice().sort((a,b)=>c2Heat(b)-c2Heat(a)),small?3:6);
+ const small=L.length<=4,hero=take(L.slice().sort((a,b)=>c2Heat(b)-c2Heat(a)),small?4:Math.min(6,L.length-4));/* 판이 적으면 큰 타일 하나로, 많으면 작은 타일 몫을 남김 */
  const cont=take(L.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),3);
  const named=fav.size||cats.size||gen.size;let mine=named?take(L.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),6-cont.length):[];
  const fresh=t=>{const a=new Date(t.opens_at||t.created_at||0).getTime();return now-a<14*864e5};
@@ -68,7 +68,7 @@ function c2Board(L0){c2CurFav();c2HideLoad();const H=C2CUR.hide,L=L0.filter(t=>!
  if(!small&&A.length)tiles.push({k:'a',s:named?'나를 위한 판':'오늘의 발견',items:A});
  if(!small&&B.length)tiles.push({k:'b',s:'새로 열린 판',items:B});
  C2F.tiles=tiles;C2F.boot=Date.now();
- const tileHTML=(T,n)=>T.items.length?`<div class="c2f c2f-${T.k==='hero'?'hero':'sm'} c2cur" data-f="${n}" data-i="0" data-shelf="${esc(T.s)}">${c2FlipCard(T.items[0][0],T.k==='hero'?'hero':'sm',T.items[0][1])}${T.items.length>1?`<span class="c2f-dots">${T.items.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>`:''}</div>`:'';
+ const solo=tiles.length===1,tileHTML=(T,n)=>T.items.length?`<div class="c2f c2f-${T.k==='hero'?'hero':'sm'}${solo?' solo':''} c2cur" data-f="${n}" data-i="0" data-shelf="${esc(T.s)}">${c2FlipCard(T.items[0][0],T.k==='hero'?'hero':'sm',T.items[0][1])}${T.items.length>1?`<span class="c2f-dots">${T.items.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span>`:''}</div>`:'';
  const sm=tiles.filter(T=>T.k!=='hero');
  return `${tileHTML(tiles[0],0)}${sm.length?`<div class="c2f-row n${sm.length}">${sm.map(T=>tileHTML(T,tiles.indexOf(T))).join('')}</div>`:''}
  <button class="c2allb" data-act="c2allsh">${EXCAT?esc((CATS.find(c=>c.id===EXCAT)||{}).name||'')+' ':''}열린 판 모두 보기 (${L0.length})</button>`}

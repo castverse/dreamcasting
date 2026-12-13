@@ -166,7 +166,7 @@ function c2Actor(){const pg=document.querySelector('.pg.actor');if(!pg)return;
 /* ---- VS 특집(케미, 원작 대 새 얼굴)도 확정 VS 디자인으로 ---- */
 vsRenderSpecial=function(box){const d=DUEL,R=d.res,[L,Rt]=vsSides(),ver=verLabel(d.cat),W=box.clientWidth||360,H=vsFitH(d)||Math.max(300,Math.min(innerHeight-(DUEL&&DUEL.res?420:340),760)),h=d.hi2;
  const cls=s=>R?(R.bad?'lose':R.pick===s.key?'win':'lose'):h?(h===s.key?'hi':'dim'):'idle';
- const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
+ const ik=d.pk+':'+d.t0,intro=!h&&!R&&(VSF_INK!==ik||performance.now()-VSF_INT<900);if(intro&&VSF_INK!==ik){VSF_INK=ik;VSF_INT=performance.now()}/* 12/12: 같은 작업 안에서 칸 높이를 맞춰 다시 그려도 등장 연출을 지킴 */
  const pct=s=>R&&R.tot?Math.round((R.pick===s.key?R.same:R.tot-R.same)/R.tot*100):null;
  const body=(s,pos)=>d.kind==='chem'?`<span class="ph2c"><span class="t">${vsfPhC(s.m.name)}</span><span class="b">${vsfPhC(s.f.name)}</span></span><span class="hl"></span><span class="nm"><b>${esc(dnS(s.m.name))}</b><em>× ${esc(dnS(s.f.name))}</em></span>`
   :d.kind==='legacy'?`${vsfPh(s.n,W,H,pos,R?R.pick===s.key:h===s.key)}<span class="hl"></span><span class="tg2">${esc(s.y||'')}${s.wk?' '+esc(c2Short(s.wk)):''}</span><span class="nm">${vsfNm(s.n)}</span>`

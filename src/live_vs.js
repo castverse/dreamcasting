@@ -58,7 +58,7 @@ const _vsLoadTopic=loadTopic;loadTopic=async function(){const r=await _vsLoadTop
    두 얼굴을 사선으로 나눠 겹치고(눈 위치를 맞춘 정렬), 평소엔 흑백. 탭하면 고른 쪽이 중심선에서 상대 쪽으로 밀어내며
    나머지 반쪽 얼굴을 드러냄(상대는 가장자리에 흑백으로 남아 바꿔 탭 가능). 같은 쪽을 한 번 더 탭하면 확정.
    다음 대결은 vs_pair가 고름: 한 배역 연달아 2판(작품에서 들어오면 3판)까지, 정보가 필요한 조합 먼저, 수집 끝난 조합과 이미 고른 조합은 빼고 */
-var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=null;/* 12/6: "이 작품으로 1:1 대결"로 들어온 판 id. 그 판 대결을 먼저 내고 로테이션(커플, CF)은 건너뜀 */
+var VSF_ROLE=null,VSF_RUN=0,VSF_INK='',VSF_INT=0,VSF_EMPTY=false,VSF_FROMT=false,VSF_PREF=null;/* 12/6: "이 작품으로 1:1 대결"로 들어온 판 id. 그 판 대결을 먼저 내고 로테이션(커플, CF)은 건너뜀 */
 /* 12/7 David: "다른 대결"로 건너뛴 배역은 6시간 동안 다시 내지 않음(건너뛰기는 기록이 남지 않아 촉 걸린 대결이 계속 되돌아오던 문제) */
 function vsSkipGet(){try{const o=JSON.parse(localStorage.getItem('dc_vsskip')||'{}'),now=Date.now(),r={};for(const k in o)if(now-o[k]<216e5)r[k]=o[k];return r}catch(e){return {}}}
 function vsSkipAdd(rid){if(!rid)return;try{const o=vsSkipGet();o[rid]=Date.now();localStorage.setItem('dc_vsskip',JSON.stringify(o))}catch(e){}}
@@ -97,7 +97,7 @@ function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return
 function vsFitH(d){try{if(typeof VSFIT==='undefined'||!VSFIT.v||!VSFIT.v.f)return 0;const key=[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|');return VSFIT.k===key?parseFloat(VSFIT.v.f)||0:0}catch(e){return 0}}
 function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=vsFitH(d)||Math.max(300,Math.min(innerHeight-400,720)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
- const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
+ const ik=d.pk+':'+d.t0,intro=!h&&!R&&(VSF_INK!==ik||performance.now()-VSF_INT<900);if(intro&&VSF_INK!==ik){VSF_INK=ik;VSF_INT=performance.now()}/* 12/12: 같은 작업 안에서 칸 높이를 맞춰 다시 그려도 등장 연출을 지킴 */
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);
  const half=(k,c,pos)=>`<button class="${pos} ${cls(k)}" data-act="vsf" data-v="${k}" aria-label="${esc(dispName(c.name))} 고르기">${vsfPh(c.name,W,H,pos,R?R.k===k:h===k)}<span class="hl"></span><span class="nm">${vsfNm(c.name)}${R&&!R.bad&&R.n>0?`<span class="pct">${R.n<LOWN?Math.round((k==='a'?R.pa:1-R.pa)*R.n)+'표':pct(k)+'%'}</span>`:''}</span>${h===k&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.k===k?'<span class="cast2">CAST!</span>':''}</button>`;
  box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(chS(d.ch))} 역, 둘 중 누구?</b></div>

@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2all
 function c2OneFit(){const w=document.querySelector('#home .c2w.one');if(!w)return;const tb=document.querySelector('#tabbar'),bot=tb&&tb.getBoundingClientRect().height?tb.getBoundingClientRect().top:innerHeight;
  const top=w.getBoundingClientRect().top+scrollY,Hh=Math.max(380,Math.round(bot-top-26));w.style.height=Hh+'px';
  const fx=()=>[...w.children].filter(k=>!k.matches('.c2f,.c2f-row')).reduce((n,k)=>n+k.getBoundingClientRect().height+parseFloat(getComputedStyle(k).marginTop||0),0);
- w.classList.toggle('tight',Hh-fx()<400);const R=Hh-fx()-12,hasRow=!!w.querySelector('.c2f-row'),hero=hasRow?Math.round(R*.45):R;
+ w.classList.toggle('tight',Hh-fx()<400);const R=Hh-fx()-22,hasRow=!!w.querySelector('.c2f-row'),hero=hasRow?Math.round(R*.45):R;
  w.style.setProperty('--fh',Math.max(120,hero)+'px');w.style.setProperty('--fs',Math.max(120,R-hero-10)+'px')}
 addEventListener('resize',()=>{clearTimeout(C2F.rt);C2F.rt=setTimeout(c2OneFit,120)});
 setTimeout(()=>{const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2OneFit();requestAnimationFrame(c2OneFit);setTimeout(c2OneFit,400);c2FlipTick()}catch(e){}return r};if(typeof HOMEV!=='undefined'&&HOMEV)c2OneFit()},0);/* 이 줄은 renderShelves 정의보다 앞에 있어 모든 감싸기가 끝난 뒤 맨 바깥에서 감쌈 */

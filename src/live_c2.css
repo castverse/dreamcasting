@@ -605,8 +605,8 @@ html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-beha
 .c2w .c2f-c{position:absolute;inset:0;display:block;color:#fff;text-decoration:none;background:#141414;border-radius:16px;overflow:hidden}
 .c2w .c2f-c .ph{position:absolute;background:center/cover no-repeat;display:flex;align-items:center;justify-content:center}
 .c2w .c2f-c .ph i{font-style:normal;font-weight:900;font-size:15px;padding:12px;text-align:center}
-.c2f-hero .c2f-c .ph{left:0;top:0;bottom:0;width:calc(var(--fh,220px)*.667);border-radius:16px 0 0 16px}
-.c2f-hero .c2f-in{position:absolute;left:calc(var(--fh,220px)*.667 + 14px);right:14px;top:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.c2w .c2f-hero .c2f-c .ph{left:0;top:0;bottom:0;width:calc(var(--fh,220px)*.667);border-radius:16px 0 0 16px}
+.c2w .c2f-hero .c2f-in{position:absolute;left:calc(var(--fh,220px)*.667 + 14px);right:14px;top:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .c2f-in small{font-size:12px;font-weight:800;color:var(--info,#F5E6C8)}
 .c2f-in b{font:900 21px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.03em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .c2f-in em{font-style:normal;font-size:12px;color:#9A9A9A}
@@ -615,12 +615,12 @@ html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-beha
 .c2w .c2f .dd.hot{background:var(--up,#FF5C8A);color:#0A0A0A}
 .c2f-fc{display:flex;margin-top:auto}.c2f-fc i{width:38px;height:50px;border-radius:8px;background:center 20%/cover;margin-right:6px;border:1px solid rgba(255,255,255,.12)}
 .c2w .c2f .bar{display:block;height:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}.c2w .c2f .bar i{display:block;height:100%;background:var(--cta)}
-.c2f-sm .c2f-c .ph{inset:0}
-.c2f-sm .c2f-c::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));pointer-events:none}
-.c2f-sm .c2f-lb{position:absolute;z-index:2;left:8px;top:8px;font-size:11px;font-weight:800;background:rgba(10,10,10,.72);color:var(--info,#F5E6C8);border-radius:6px;padding:4px 7px}
-.c2f-sm .dd{position:absolute!important;z-index:2;right:8px;top:8px}
-.c2f-sm .cap{position:absolute;z-index:2;left:0;right:0;bottom:14px;padding:0 10px;display:flex;flex-direction:column;gap:6px}
-.c2f-sm .cap b{font:900 15px/1.25 'Noto Sans KR',sans-serif;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c2w .c2f-sm .c2f-c .ph{inset:0}
+.c2w .c2f-sm .c2f-c::after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));pointer-events:none}
+.c2w .c2f-sm .c2f-lb{position:absolute;z-index:2;left:8px;top:8px;font-size:11px;font-weight:800;background:rgba(10,10,10,.72);color:var(--info,#F5E6C8);border-radius:6px;padding:4px 7px}
+.c2w .c2f-sm .dd{position:absolute!important;z-index:2;right:8px;top:8px}
+.c2w .c2f-sm .cap{position:absolute;z-index:2;left:0;right:0;bottom:14px;padding:0 10px;display:flex;flex-direction:column;gap:6px}
+.c2w .c2f-sm .cap b{font:900 15px/1.25 'Noto Sans KR',sans-serif;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .c2f-dots{position:absolute;z-index:4;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:4px;pointer-events:none}.c2f-dots i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.3)}.c2f-dots i.on{background:#fff}
 .c2f-hero .c2f-dots{left:auto;right:14px;justify-content:flex-end}
 .c2f-l{pointer-events:none;z-index:3;backface-visibility:hidden}
@@ -631,3 +631,5 @@ html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-beha
 @keyframes c2fBot{from{transform:rotateX(90deg);filter:brightness(.55)}to{transform:rotateX(0);filter:none}}
 .c2w.one .c2allb{margin:10px 16px 0;width:calc(100% - 32px)}
 .c2g-sh{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 8px}
+.c2w .c2f-sm .cap{top:auto}
+.c2w.one.tight .c2f-fc,.c2w.one.tight .c2f-in em{display:none}.c2w.one.tight .c2f-in b{font-size:17px;-webkit-line-clamp:2}

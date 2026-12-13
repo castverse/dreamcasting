@@ -62,6 +62,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(nc)s=Math.min(H*2.6,Math.max(H,share*H/f[5],hasC?(c1-c0)*W/ar:0));
  const dpr=Math.min(window.devicePixelRatio||1,3),orig=f[0]||0;
  if(orig&&ar*s*dpr>orig*1.15)s=Math.max(s0,orig*1.15/(ar*dpr));
+ if(hasC&&cs.getPropertyValue('--fxfill').trim()==='1'&&f[6]>.05&&f[6]<.95)s=Math.max(s,(ax*W-c0*W)/f[6]/ar,(c1*W-ax*W)/(1-f[6])/ar);/* 12/12 David: 얼굴을 자기 쪽 가운데(--fx)에 두면서도 칸 전체를 덮는 배율. 고르기 전후 같은 배율이라 사진 크기가 그대로 */
  if(hasC)s=Math.max(s,(c1-c0)*W/ar);/* 12/11: 해상도 상한으로 줄여도 덮어야 할 폭은 지킴(VS 칸 옆 검은 띠) */
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  const dw=ar*s,dh=s;

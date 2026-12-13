@@ -135,8 +135,8 @@ vsRenderSpecial=function(box){const d=DUEL,R=d.res,[L,Rt]=vsSides(),ver=verLabel
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=s=>R&&R.tot?Math.round((R.pick===s.key?R.same:R.tot-R.same)/R.tot*100):null;
  const body=(s,pos)=>d.kind==='chem'?`<span class="ph2c"><span class="t">${vsfPhC(s.m.name)}</span><span class="b">${vsfPhC(s.f.name)}</span></span><span class="hl"></span><span class="nm"><b>${esc(dnS(s.m.name))}</b><em>× ${esc(dnS(s.f.name))}</em></span>`
-  :d.kind==='legacy'?`${vsfPh(s.n,W,H,pos,R&&R.pick===s.key)}<span class="hl"></span><span class="tg2">${esc(s.y||'')}${s.wk?' '+esc(c2Short(s.wk)):''}</span><span class="nm">${vsfNm(s.n)}</span>`
-  :`${vsfPh(s.n,W,H,pos,R&&R.pick===s.key)}<span class="hl"></span><span class="tg2">${s.key==='orig'?'원작':'새 얼굴'}</span><span class="nm">${vsfNm(s.n)}</span>`;
+  :d.kind==='legacy'?`${vsfPh(s.n,W,H,pos,R?R.pick===s.key:h===s.key)}<span class="hl"></span><span class="tg2">${esc(s.y||'')}${s.wk?' '+esc(c2Short(s.wk)):''}</span><span class="nm">${vsfNm(s.n)}</span>`
+  :`${vsfPh(s.n,W,H,pos,R?R.pick===s.key:h===s.key)}<span class="hl"></span><span class="tg2">${s.key==='orig'?'원작':'새 얼굴'}</span><span class="nm">${vsfNm(s.n)}</span>`;
  const half=(s,pos)=>`<button class="${pos} ${cls(s)}" data-act="c2sp" data-v="${s.key}">${body(s,pos)}${R&&!R.bad&&pct(s)!=null?`<span class="pct">${R.tot<LOWN?(R.pick===s.key?R.same:R.tot-R.same)+'표':pct(s)+'%'}</span>`:''}${h===s.key&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.pick===s.key?'<span class="cast2">PICK!</span>':''}</button>`;
  const q=d.kind==='legacy'?`역대 ${esc(d.ch)}, 누가 최고?`:d.kind==='chem'?`${esc(c2Short(d.rm.ch))} × ${esc(c2Short(d.rf.ch))}, 더 끌리는 커플은?`:`${esc(c2Short(d.ch))} 역, 원작 그대로?`;
  box.innerHTML=`<div class="vsf c2sp ${d.kind}"><div class="vsf-hd">${d.tid?`<a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a>`:`<a>${esc(d.title)}</a>`}<b>${q}</b></div>

@@ -61,8 +61,8 @@ function c2Board(L0){c2CurFav();c2HideLoad();const H=C2CUR.hide,L=L0.filter(t=>!
  const capA=Math.max(1,Math.min(6,Math.ceil((L.length-hero.length)/2)));/* 남은 판을 두 작은 타일이 나눠 가짐 */const cont=take(L.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),Math.min(3,capA));
  const named=fav.size||cats.size||gen.size;let mine=named?take(L.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),capA-cont.length):[];
  const fresh=t=>{const a=new Date(t.opens_at||t.created_at||0).getTime();return now-a<14*864e5};
- const nw=take(L.filter(fresh).sort((a,b)=>new Date(b.opens_at||b.created_at)-new Date(a.opens_at||a.created_at)),6);
  if(!named||cont.length+mine.length<2)mine=mine.concat(take(L.filter(t=>c2Prog(t)<100).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),capA-cont.length-mine.length));
+ const nw=take(L.filter(fresh).sort((a,b)=>new Date(b.opens_at||b.created_at)-new Date(a.opens_at||a.created_at)),6);
  const A=[...cont.map(t=>[t,'이어서 고르기']),...mine.map(t=>[t,named?'나를 위한 판':'오늘의 발견'])];let B=nw.map(t=>[t,'새로 열린 판']),bS='새로 열린 판';
  if(!B.length){B=take(L.slice().sort((a,b)=>c2Hash(b.id+day)-c2Hash(a.id+day)),6).map(t=>[t,'다른 판']);bS='다른 판'}/* 새로 열린 판이 없으면 남은 판을 날마다 다르게 */
  const tiles=[{k:'hero',s:'지금 화제작',items:hero.map((t,i)=>[t,`${EXCAT?'이 종류 ':''}화제 ${i+1}위`])}];

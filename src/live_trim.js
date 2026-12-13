@@ -37,3 +37,10 @@ function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a
  const at=box.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
  at.insertAdjacentHTML('afterend',`<nav class="vs-who" aria-label="후보 배우 알아보기"><small>누군지 궁금하면</small>${ns.map(n=>`<a href="#a/${encodeURIComponent(n)}">${esc(typeof dnS==='function'?dnS(n):n)} ›</a>`).join('')}</nav>`)}catch(e){}return r}})();
 (function(){const st=document.createElement('style');st.textContent='.vs-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:12px}.vs-who small{color:var(--mut,#9a9aab)}.vs-who a{color:#ddd;text-decoration:none;border:1px solid #3a3a46;border-radius:999px;padding:3px 9px;background:#1c1c25}';document.head.appendChild(st)})();
+/* 12/12 David: 고르기 전과 후 사진 크기가 같게. 결과 한 줄이 생기면 vsBarFit이 사진을 줄였으므로, 고르기 전에도 같은 높이의 빈 자리를 미리 둠 */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const box=document.getElementById('duel'),d=DUEL;if(!box||!d)return r;
+ const vsf=box.querySelector('.vsf');if(!vsf)return r;const old=vsf.querySelector('.vs-ph');if(old)old.remove();
+ const picked=!!(d.res||(d.r&&d.r.pick));if(picked||vsf.querySelector('.vsres,.xk-res'))return r;
+ const at=vsf.querySelector('.vs-who')||vsf.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
+ const xk=!!vsf.querySelector('.xk-pair,.xk-po');
+ at.insertAdjacentHTML('afterend',xk?'<p class="xk-res vs-ph" aria-hidden="true" style="visibility:hidden">&nbsp;</p>':'<div class="vsres one vs-ph" aria-hidden="true" style="visibility:hidden"><p>&nbsp;</p></div>')}catch(e){}return r}})();

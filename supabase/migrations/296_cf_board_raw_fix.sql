@@ -1,0 +1,1 @@
+-- 296: _cf_board_raw가 함수 이름 cf_board.로 인자를 불러 404(missing FROM-clause)이던 것을 _cf_board_raw.로 바꿈. 서버에서 pg_get_functiondef 치환으로 적용

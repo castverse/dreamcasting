@@ -615,3 +615,6 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2m .cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:8px 10px 10px}
 .c2m .cap b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:900;line-height:1.25;letter-spacing:-.02em}
 .c2m .bar{display:block;height:3px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:6px;overflow:hidden}.c2m .bar i{display:block;height:100%;background:var(--cta)}
+.c2w.one.tight .c2t small{display:none}.c2w.one.tight .c2t h1{font-size:20px}.c2w.one.tight .c2t{padding-top:4px}
+.c2w.one.tight .c2sh-tr .bz .tg,.c2w.one.tight .c2sh-tr .bz small{display:none}
+.c2w.one.tight .c2chips{padding-top:6px}

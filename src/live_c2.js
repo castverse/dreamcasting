@@ -625,7 +625,7 @@ async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}
  ${(d.friends||[]).length?`<p class="sub" style="margin-top:10px">내가 초대한 친구 ${d.friends.length}명: ${d.friends.map(f=>esc(f.nick)).join(', ')}</p>`:''}</section>`);
  document.querySelectorAll('[data-act="inv-share"]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c,u=url(c),tx=`캐스트버스 초대장이에요. 내 드림 캐스팅을 만들어 봐요. 초대 코드 ${c}`;try{if(navigator.share)await navigator.share({title:'캐스트버스 초대',text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('초대 링크를 복사했어요')}track&&track('invite_share',{})}catch(e){}})}
 /* VS 한판 투표는 로그인한 사람만(서버 vs_log_add도 같은 기준). 둘러보기(건너뛰기, 다음 대결)는 누구나 */
-document.addEventListener('click',e=>{if(USER&&PROF)return;const b=e.target.closest('#duel [data-act="vsf"],#duel [data-act="vsfBad"],#duel [data-act="vsPick"],#duel [data-act="vsBad"],#duel [data-act="duel"]');if(!b)return;
+document.addEventListener('click',e=>{if((USER&&PROF)||window.__vsfx)return;/* 고정 대결 QA 모드는 서버에 쓰지 않으므로 통과 */const b=e.target.closest('#duel [data-act="vsf"],#duel [data-act="vsfBad"],#duel [data-act="vsPick"],#duel [data-act="vsBad"],#duel [data-act="duel"]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
 
 /* VS 한판 공유: 다른 탭과 같은 공유 카드(1080x1350, 초대 코드, 공유하기/이미지 저장/링크 복사). X 투표 묻기는 카드 아래 버튼으로 */

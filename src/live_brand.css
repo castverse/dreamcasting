@@ -804,3 +804,7 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf .xk-c.lose,#duel .vsf .xk-o.lose{visibility:hidden}
 #duel .vsf .xk-pair:has(.win) .xk-vs,#duel .vsf .xk-ops:has(.win) .xk-vs{visibility:hidden}
 #duel .vsf.xk-cf .xk-c.win{clip-path:none!important}
+/* 12/12 David: CF 대결도 사진마다 자기 쪽 칸(왼쪽 0~60%, 오른쪽 40~100%)만 덮고 얼굴을 그 칸 가운데에. 고른 쪽은 칸 전체 */
+#duel .vsf.xk-cf .xk-c[data-v="a"]:not(.hi):not(.win) .xk-ph{inset:0 40% 0 0;--fx:.5}
+#duel .vsf.xk-cf .xk-c[data-v="b"]:not(.hi):not(.win) .xk-ph{inset:0 0 0 40%;--fx:.5}
+#duel .vsf.xk-cf .xk-c.hi .xk-ph,#duel .vsf.xk-cf .xk-c.win .xk-ph{--fx:.5}

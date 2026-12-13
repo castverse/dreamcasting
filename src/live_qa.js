@@ -11,9 +11,10 @@
  rpc=function(fn,a){if(STUB[fn])return Promise.resolve(STUB[fn](a));if(W.test(fn))return Promise.resolve(null);return r0(fn,a)};
  track=function(){};window.__vsfx={kind:K,n:0,ready:false};
  let FX=null;const load=async()=>{if(FX)return FX;try{FX=(await (await fetch('qa/vs_fx.json',{cache:'no-store'})).json())[K]||[]}catch(e){FX=[]}return FX};
- newDuel=async function(){const L=await load();if(!L.length){DUEL=null;return}const s=JSON.parse(JSON.stringify(L[window.__vsfx.n++%L.length]));
+ let P=null;newDuel=function(){if(P)return P;if(DUEL&&DUEL._fx&&!DUEL.res&&!DUEL.bad)return Promise.resolve();P=fxNext().finally(()=>{P=null});return P};/* 첫 화면에서 여러 곳이 동시에 부르므로 한 번만 뽑음 */
+ async function fxNext(){const L=await load();if(!L.length){DUEL=null;return}const s=JSON.parse(JSON.stringify(L[window.__vsfx.n++%L.length]));
   if(s.kind==='chem')await duelImgs([s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]);
   else if(s.kind==='cf'){try{await loadNames([s.cf.a.name,s.cf.b.name])}catch(e){}}
   else if(s.kind==='ad'){const t=(TOPICS||[]).find(x=>x.id===s.tid);if(t)s.t=t}
   else await duelImgs([s.a.name,s.b.name]);
-  DUEL=Object.assign(s,{res:null,hi:null,hi2:null,busy:false,_at:0,stay:false,t0:performance.now()});window.__vsfx.ready=true}})();
+  DUEL=Object.assign(s,{res:null,hi:null,hi2:null,busy:false,_at:0,stay:false,t0:performance.now(),_fx:1});window.__vsfx.ready=true}})();

@@ -14,7 +14,7 @@ BASE_FILE = os.path.join(HERE, "vs_baseline.json")
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 CastverseQA"
 PROPS = ["backgroundSize", "backgroundPosition", "clipPath", "filter", "opacity", "visibility", "display", "writingMode", "objectFit", "objectPosition", "borderTopColor", "borderTopWidth"]
 
-SNAP_JS = """(props)=>{const root=document.querySelector('#duel');if(!root)return null;const out=[];
+SNAP_JS = r"""(props)=>{const root=document.querySelector('#duel');if(!root)return null;const out=[];
  const key=el=>{let p=[],e=el;while(e&&e!==root){let i=0,s=e;while((s=s.previousElementSibling))i++;p.unshift(e.tagName.toLowerCase()+(e.classList.length?'.'+[...e.classList].filter(c=>!/^(intro|vjw)$/.test(c)).sort().join('.'):'')+':'+i);e=e.parentElement}return p.join('>')};
  const els=[root,...root.querySelectorAll('*')];const u=document.getElementById('vsUndo');if(u)els.push(u);
  for(const el of els){if(['svg','path','i','br'].includes(el.tagName.toLowerCase()))continue;const cs=getComputedStyle(el),r=el.getBoundingClientRect();

@@ -104,7 +104,7 @@ details.rules{padding:12px 16px;margin-top:14px}
 .post .bar a.mk{margin-left:auto;margin-right:8px;font-weight:800;font-size:14px;color:var(--acc);text-decoration:none}
 .post .cap{padding:4px 14px 14px;font-size:14px;line-height:1.55}
 .post .cap small{color:var(--mute)}
-.homegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+
 .hsec{display:flex;flex-direction:column;gap:12px}
 .hsec h2{margin:0;font:800 19px 'Noto Sans KR',sans-serif}
 /* 모바일 하단 탭 */

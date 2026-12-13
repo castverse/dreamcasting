@@ -87,10 +87,10 @@ body[data-view=rank] .side{grid-template-columns:1fr!important}
 /* 하단 고지는 나 탭과 랭킹에서만 */
 body:not([data-view=page]):not([data-view=rank]) .foot{display:none}
 .foot{font-size:11px;line-height:1.5;color:var(--mute);margin:24px 0 0}
-.dk-nextp{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;width:100%;margin:12px 0 0;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.dk-nextp .np{width:44px;height:62px;border-radius:8px;background:var(--panel) center/cover}
-.dk-nextp span:nth-child(2){display:flex;flex-direction:column;min-width:0}.dk-nextp small{font-size:11px;color:var(--mute)}.dk-nextp b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-nextp em{font-style:normal;font-size:11px;color:var(--mute)}
-.dk-nextp i{font-style:normal;font-size:22px;color:var(--mute)}
+
+
+
+
 .dl-nm{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor}
 a.dl-orig{display:grid;place-items:center;text-decoration:none;color:inherit}
 a.dl-ol{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor}
@@ -171,13 +171,12 @@ a.dl-ol{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor
 .dkst .st{position:relative}
 .dkst .tg{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;white-space:nowrap;z-index:1}
 .dkst .tg.n{background:var(--hot);color:#141414}.dkst .tg.c{background:var(--red,var(--hi2));color:#fff}
-.rbn-line{font-size:12px;color:var(--mute);margin:0 0 8px}.rbn-line a{color:var(--ink);font-weight:600}
-.rbn{margin:0 0 10px;padding:10px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--hot) 30%,var(--card)),var(--card));border:1px solid var(--line)}
-.rbn-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.rbn-h b{font-size:14px}.rbn-h small{font-size:11px;color:var(--mute)}
-.rbn-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-.rbn-c{flex:none;width:148px;height:92px;border-radius:12px;border:0;padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:1px;text-align:left;color:#fff;cursor:pointer;font:inherit;
- background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.78)),var(--bg,linear-gradient(135deg,#444,#222)) center/cover}
-.rbn-c small{font-size:10px;opacity:.85}.rbn-c b{font-size:14px;line-height:1.2}.rbn-c span{font-size:11px;font-weight:700;color:var(--hot)}
+
+
+
+
+
+
 .rres-ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;animation:dpgIn .2s}
 .rres{position:relative;width:min(100%,var(--appw,460px));max-height:88vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:0 0 16px}
 .rres .x{position:absolute;right:10px;top:8px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
@@ -631,10 +630,10 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .vsf .cast2{position:absolute;top:20%;left:42%;z-index:4;transform:translate(-50%,-50%) rotate(-8deg);font-family:Anton,'Black Han Sans',sans-serif;font-size:44px;color:#0A0A0A;background:#D4FF3A;padding:0 14px;animation:vfSt .45s cubic-bezier(.2,1.6,.4,1) both}
 .vsf .r .cast2{left:58%}
 @keyframes vfSt{0%{transform:translate(-50%,-50%) scale(2.4) rotate(-20deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(-8deg);opacity:1}}
-.vsf-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 4px;font-size:12px;font-weight:800;color:#ddd}
-.vsf-ft .stk{white-space:nowrap}.vsf-ft .stk b{font-family:Anton,'Black Han Sans',sans-serif;font-size:22px;color:#D4FF3A}
-.vsf-links{display:flex;gap:14px;padding:4px 14px 14px;min-height:20px}
-.vsf-links button{border:0;background:none;color:#8A8A8A;font-size:12px;text-decoration:underline;padding:4px 0;cursor:pointer}
+
+
+
+
 .vsf-empty{display:flex;flex-direction:column;gap:6px;padding:28px 18px}.vsf-empty b{font-size:16px}.vsf-empty span{font-size:13px;color:#9A9A9A}
 .vsf .fight .ph.bgc{filter:blur(18px) brightness(.7);transform:scale(1.15)}
 .vsf .fight .ph.al{background-color:transparent}
@@ -839,8 +838,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .vsres.wait p{margin:0;font-size:12px;color:#8A8A8A;text-align:center}
 .vr-n{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#aaa}.vr-n span{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vr-n b{font-family:Anton,'Black Han Sans',sans-serif;font-size:22px;color:#777}.vr-n .me{color:#fff}.vr-n .me b{color:#D4FF3A}
-.vr-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;background:#2c2c2c}
-.vr-bar i{display:block;height:100%;background:#3a3a3a;animation:vrGrow .7s cubic-bezier(.2,.8,.2,1) both}.vr-bar i.me{background:#D4FF3A}
+
+
 @keyframes vrGrow{from{width:0}}
 .vsres p{margin:8px 0 0;font-size:12px;font-weight:700;color:#cfcfcf;text-align:center}
 /* VS 하단 버튼은 탭바 바로 위에 붙어 늘 보이게 */
@@ -1000,8 +999,8 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .aag-p span{position:absolute;inset:0;background:#2a2a2a center 18%/cover}.aag-p a::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 .aag-p b{position:absolute;left:8px;right:8px;bottom:7px;z-index:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aag-n{margin:8px 0 0;font-size:11px;color:#8A8A8A}
 /* 12/6 인스타그램 스토리 공유 QR */
-.shq{width:180px;height:180px;margin:10px auto;padding:8px;background:#fff;border-radius:12px}.shq svg{width:100%;height:100%;display:block}
-.shq-t{margin:6px 0 0;font-size:13px;line-height:1.5;color:#CFCFCF}
+
+
 /* 12/7 커뮤니티 규칙, 오류 신고 */
 .rule-ln{font-size:11px;line-height:1.5;color:var(--mute);margin:6px 0 0}.rule-ln a{color:var(--mute);text-decoration:underline}
 .rl-sh ol{margin:8px 0;padding-left:20px;display:grid;gap:8px}.rl-sh li b{display:block;font-size:14px}.rl-sh li span{font-size:13px;color:var(--mute);line-height:1.5}

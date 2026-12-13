@@ -11,10 +11,10 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-b{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--ai);color:#0A0A0A;font-size:11px;font-weight:900;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
 .ag-av{display:inline-grid;place-items:center;border-radius:50%;background:var(--agc,var(--ai));flex:none}.ag-av svg{width:62%;height:62%}
 .ag-plus{width:40px;height:40px;background:var(--panel);color:var(--ink);font-size:22px;font-weight:700;border:1px dashed var(--line)}
-.ag-how,.ag-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.ag-how li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}.ag-how b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-.ag-steps{counter-reset:s}.ag-steps li{counter-increment:s;display:flex;gap:10px;font-size:14px;line-height:1.5}.ag-steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:800;font-size:12px}
-.ag-url code{display:block;margin:6px 0 10px;font-size:12px;word-break:break-all;color:var(--ink)}
+
+
+
+
 .ag-say p{margin:6px 0 10px;font-size:14px;line-height:1.6}
 .ag-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}.ag-row b{flex:1}.ag-row small{color:var(--mute);font-size:12px}.ag-row i{font-style:normal;color:var(--mute)}
 .ag-opts{display:flex;flex-direction:column;gap:8px}
@@ -31,7 +31,7 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .ag-pk{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.ag-pk>small{color:var(--mute);font-size:13px}
 .ag-pk-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ag-pk-g>div{padding:10px;border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:4px}.ag-pk-g span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}.ag-pk-g b{font-size:17px;color:var(--info,var(--ink))}
 .ag-pk-g .ai{box-shadow:inset 0 0 0 1.5px var(--ai)}.ag-pk-g .lock{font-size:13px;color:var(--mute);font-weight:600}
-.ag-why{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}.ag-why em{font-style:normal;font-weight:800}
+
 .ag-go{min-height:46px;font-size:15px}
 .ag-lk{font-size:14px;color:var(--ink);text-decoration:none;font-weight:700;padding:6px 0}
 /* 나 탭 */
@@ -83,11 +83,11 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .agm-url code{flex:1;font-size:12px;color:#A8A39A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .agm-copy{background:var(--cta,#D4FF3A);color:#111;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;min-height:36px;cursor:pointer}
 .agm-hand{position:absolute;right:-4px;bottom:-20px;pointer-events:none}
-.agm-win{background:#0E0E0E;border:1.5px solid #3A3A3A;border-radius:12px;overflow:hidden;display:flex;height:92px}
-.agm-side{width:72px;border-right:1.5px solid #2A2A2A;padding:10px 8px;display:flex;flex-direction:column;gap:7px}.agm-side span{height:6px;border-radius:3px;background:#2E2E2E}
-.agm-side em{font-style:normal;font-size:11px;font-weight:700;background:#2A2A2A;border-radius:6px;padding:3px 5px}
-.agm-main{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
-.agm-add{align-self:flex-start;border:1.5px dashed #6A6A6A;border-radius:8px;padding:3px 8px;font-size:12px}
+
+
+
+
+
 .agm-paste{border:1.5px solid var(--cta,#D4FF3A);border-radius:8px;padding:5px 8px;font-family:monospace;font-size:11px;color:var(--cta,#D4FF3A)}
 .agm-ok{flex-wrap:wrap;justify-content:center}.agm-bot{width:30px;height:30px;border-radius:50%;background:var(--ai,#B9A8FF)}
 .agm-nm{border-bottom:1.5px solid #6A6A6A;font-size:13px;padding:2px 6px}.agm-go{background:var(--cta,#D4FF3A);color:#111;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}

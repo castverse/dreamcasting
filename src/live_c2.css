@@ -138,14 +138,14 @@ body[data-view=rank] .side::before{display:none!important;content:none!important
 .c2taste{position:relative;height:240px;border-radius:18px;background:radial-gradient(120% 90% at 50% 40%,#151a0a,#0A0A0A 70%);overflow:hidden;touch-action:none}
 .c2taste .tb{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(212,255,58,.28),rgba(212,255,58,.08));border:1.5px solid rgba(212,255,58,.55);color:#fff;cursor:grab;will-change:transform}
 .c2taste .tb svg{width:22px;height:22px;color:var(--lime)}.c2taste .tb small{font-size:10px;font-weight:800;text-align:center;line-height:1.1;padding:0 6px;word-break:keep-all}
-.c2team{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}.c2team::-webkit-scrollbar{display:none}
-.c2team .tm{position:relative;flex:none;width:132px;aspect-ratio:3/4.4;border-radius:14px;overflow:hidden;background:#141414;color:#fff;text-decoration:none}
-.c2team .ph{position:absolute;inset:0;background:#1A1A1A center 20%/cover;opacity:0;transform:scale(1.06);transition:opacity .7s,transform 2.6s}.c2team .ph.on{opacity:1;transform:none}
-.c2team .tm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.9));pointer-events:none}
-.c2team .cap{position:absolute;z-index:2;left:10px;right:8px;bottom:16px}.c2team .cap small{display:block;font-size:10px;font-weight:800;color:var(--lime);margin-bottom:2px}
-.c2team .nms{position:relative;display:block;height:34px}.c2team b.fr{position:absolute;left:0;right:0;top:0;font-size:13px;font-weight:900;line-height:1.15;opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s}.c2team b.fr.on{opacity:1;transform:none}
-.c2team b em{display:block;font-style:normal;font-size:10px;color:#BDBDBD;font-weight:700}
-.c2team .dots{position:absolute;z-index:2;left:10px;bottom:7px;display:flex;gap:3px}.c2team .dots i{width:10px;height:3px;border-radius:2px;background:#fff;opacity:.35}.c2team .dots i.on{opacity:1;background:var(--lime)}
+
+
+
+
+
+
+
+
 .c2bd{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.c2bd::-webkit-scrollbar{display:none}
 .c2bd .bd{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .c2bd .bd i{width:60px;height:66px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#1A1A1A;color:#555}
@@ -302,7 +302,7 @@ body[data-view=rank] .side::before{display:none!important;content:none!important
 .cr-it .cr-aw{font-family:inherit;font-style:normal;opacity:1}.cr-it .cr-aw.wk{opacity:.9}
 /* 등급 배지, 심화 분석 */
 .gbd{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:700;line-height:1.5;vertical-align:1px;background:#1d1d1d;color:#bbb;border:1px solid #333}
-.gbd.g2{color:#D4FF3A;border-color:#4a5a14}.gbd.g3{color:var(--gold);border-color:#6b5414}.gbd.g4{color:#fff;background:linear-gradient(90deg,#b8860b,#e6007e);border-color:transparent}
+.gbd.g2{color:#D4FF3A;border-color:#4a5a14}.gbd.g3{color:var(--gold);border-color:#6b5414}
 .dp{margin:14px 0;padding:14px;border:1px solid #2a2a2a;border-radius:16px;background:#0f0f0f}
 .dp>b{font-size:15px}
 .dp.lock{display:flex;gap:12px;align-items:center;justify-content:space-between}
@@ -494,7 +494,7 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .wk-acts{flex-wrap:wrap}.wk-acts .tlove{margin-top:0}
 .wk-sh{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,10,10,.55);cursor:pointer;padding:0}
 .wk-sh svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wk-more .wk-sec{padding:14px 0 0}.wk-more .wk-ps,.wk-more .wk-ov{padding-left:0;padding-right:0}.wk-more .wk-pc{color:inherit}
+.wk-more .wk-sec{padding:14px 0 0}.wk-more .wk-ps,.wk-more .wk-ov{padding-left:0;padding-right:0}
 .fa-pend{position:absolute;top:6px;right:6px;font-size:10px;font-weight:900;color:#0A0A0A;background:var(--hi);border-radius:5px;padding:2px 5px}
 .fa-it:has(.fa-pend) img{opacity:.55}
 
@@ -521,7 +521,7 @@ svg.bdm.on.t-pr{filter:drop-shadow(0 0 12px rgba(143,227,255,.4)) drop-shadow(0 
 .cr-po{position:relative}
 .cr-po-aw{position:absolute;top:4px;left:4px;z-index:1;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(20,16,8,.85);color:var(--gold);box-shadow:0 0 0 1px rgba(230,199,122,.6)}
 .cr-po-aw .ic{display:block;width:14px;height:14px}.cr-po-aw svg{width:14px;height:14px}
-.wk-cast2{margin-top:10px}.wk-more .wk-cast2 .co-ph{color:#fff}
+
 /* 작품 정보 주요 출연진: 세로 목록, 왼쪽 3:4 사진 카드와 오른쪽에 이 배우가 후보로 오른 가상 캐스팅 */
 .wk-crs{display:flex;flex-direction:column;margin-top:10px}
 .wk-cr{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}

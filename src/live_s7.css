@@ -55,7 +55,7 @@
 .ck-dh{display:flex;align-items:center;gap:10px;font-size:12px;color:#9A9A9A}.ck-dh>span{margin-left:auto;font-variant-numeric:tabular-nums}
 .ck-back{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 6px 0 0;border:0;background:none;color:#C9C9C9;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .ck-back svg,.ck-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.ck-share{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;border:1px solid #3a3a3a;background:#141414;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.ck-share svg{stroke:#D4FF3A;width:13px;height:13px}
+
 .ck-dt small{font-size:12px;color:#9A9A9A}.ck-dt small a{color:#C9C9C9}
 .ck-dt h3{margin:4px 0 0;font:400 25px/1.28 'Black Han Sans','Noto Sans KR',sans-serif;color:#fff}
 .ck-ynhero{height:220px;border-radius:18px;overflow:hidden}.ck-ynhero .ck-ph{width:100%;height:100%;border-radius:0;background-position:center 22%}

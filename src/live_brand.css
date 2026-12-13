@@ -50,8 +50,8 @@ button[aria-label="닫기"]:hover,.hbx-x:hover{background:rgba(255,255,255,.2)!i
 .pf-ext::after{background:var(--nb) center/contain no-repeat}
 .pf-extbox{isolation:isolate;overflow:hidden}.pf-extbox::before{content:'';position:absolute;inset:-14px;background:var(--nb) center/cover no-repeat;filter:blur(16px) brightness(.5);z-index:-1;pointer-events:none}
 .pf-extbox>img{object-fit:contain!important}
-.nc-bg::before{inset:-12px;background:var(--nb) center/cover no-repeat;filter:blur(14px) brightness(.55)}
-.nc-bg::after{background:var(--nb) center/contain no-repeat}
+
+
 /* 이름 옆 사진(목록에서도 3:4로, 자르지 않음) */
 .ug-list a{align-items:center}
 .ug-po{flex:none;width:40px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#1c1c1c;margin-right:2px}
@@ -296,9 +296,9 @@ html.dsh-lock,html.dsh-lock body{overflow:hidden}
 .ck-nav .ck-pv{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:22px;cursor:pointer}.ck-nav .ck-pv:disabled{opacity:.3}
 .ck-nav .ck-cnt{flex:none;font-size:13px;color:var(--mute)}.ck-nav .ck-cnt b{color:var(--info);font-size:17px}
 .ck-nav .ck-nx{flex:1;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:var(--ink);font:800 14px/1 inherit;font-family:inherit;cursor:pointer;transition:transform .15s}.ck-nav .ck-nx:active{transform:scale(.97)}
-.ck-up{margin:14px 0 0;display:flex;flex-direction:column;gap:6px}.ck-up small{font-size:11.5px;font-weight:800;color:var(--mute)}
-.ck-up button{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:10px 12px;font-family:inherit;cursor:pointer}
-.ck-up button span{font-size:10.5px;color:var(--mute)}.ck-up button b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+
 .ck-lm{display:block;margin:16px auto 0;border:0;background:none;color:var(--mute);font:700 12.5px/1 inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:8px}
 .ck-deck .ck-hero .ck-ph.half{--fmin:.78;--fy:.38;--fs:.24;background-color:var(--tc,#151515)}
 .ck-deck .ck-hero .ck-ph.half::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--pfgap,0px) + 48px);background:linear-gradient(180deg,var(--tc,#151515) calc(100% - 48px),rgba(0,0,0,0));pointer-events:none}
@@ -306,9 +306,9 @@ html.dsh-lock,html.dsh-lock body{overflow:hidden}
 #acDisc .bz-row>a,#acDisc .s3fd ol>li,#acDisc .s3fd ol>li:first-child,#acDisc .s3fd ol>li:nth-child(n+2){flex:none!important;width:136px!important;aspect-ratio:2/3!important;height:auto!important}
 
 /* ================= 12/3 배역 탭: 배역으로 읽는 4x4 지도 ================= */
-.rt-v2 .rm-tabs{display:flex;gap:6px;margin:4px 0 14px}
-.rt-v2 .rm-tabs button{border:0;border-radius:999px;padding:9px 14px;font:800 13px/1 inherit;font-family:inherit;background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer}
-.rt-v2 .rm-tabs button.on{background:var(--cta);color:#0A0A0A}
+
+
+
 .rm-grid{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:8px 6px;align-items:start}
 .rm-c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
 .rm-ch{justify-content:flex-end;padding-bottom:2px}.rm-rh{align-self:center}
@@ -541,12 +541,12 @@ button[aria-label="닫기"]::before,a[aria-label="닫기"]::before{display:block
 .hxi svg{width:68%;height:68%;overflow:visible;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c) 70%,transparent))}
 .hxi svg path{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .hx-dor{--c:#A39B8F}.hx-dor svg{filter:none}.hx-smk{--c:#F3E8D2}.hx-lava{--c:#FF7A3D}.hx-boom{--c:#FF2D55;animation:hxRing 1s ease-in-out infinite}
-.hxi .a-spin{transform-origin:48px 48px;animation:hxSpin 14s linear infinite}
-.hxi .a-shim{animation:hxShim 3.2s ease-in-out infinite}
-.hxi .a-rise{animation:hxRise 2.4s ease-out infinite}.hxi .a-rise.d2{animation-delay:1.1s}
-.hxi .a-flare{animation:hxFlare 1.2s ease-in-out infinite}
-.hxi .a-run{animation:hxRun 1s linear infinite}.hxi .a-run.d2{animation-duration:1.3s}
-.hxi .a-ray{transform-origin:48px 42px;animation:hxRay .8s ease-out infinite}
+
+
+
+
+
+
 .hxi.still,.hxi.still *{animation:none!important}
 @keyframes hxSpin{to{transform:rotate(360deg)}}
 @keyframes hxShim{0%,100%{opacity:.25}50%{opacity:.8}}

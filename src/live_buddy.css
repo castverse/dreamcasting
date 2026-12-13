@@ -1,6 +1,6 @@
 /* 12/8 AI 짝꿍과 시작하기, 손님 계정, 구글 잇기 (src/live_buddy.js) */
 .oh-foot .oh-legal{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.72);text-align:center}.oh-foot .oh-legal a{color:inherit;text-decoration:underline}
-.oh-foot .oh-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin-top:8px}.oh-foot .oh-alt .lk{font-size:13px;padding:6px 2px;min-height:36px}
+
 .bud-pick,.bud-prep{gap:12px}
 .bud-pick h2,.bud-prep h2{margin:6px 0 0;font:400 26px/1.25 'Black Han Sans',sans-serif}
 .bud-p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mute)}

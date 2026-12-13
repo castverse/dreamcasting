@@ -65,3 +65,37 @@ const VSFIT={k:'',v:null};
   else if(fi){fi.style.setProperty('height',Math.min(720,Math.round(fi.getBoundingClientRect().height+grow))+'px','important')}}
  VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height};
  if(!VSFIT.re&&((grow>6&&(fi||xp))||(fi&&Math.abs(Math.round(fi.getBoundingClientRect().height)-h0)>1))){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();
+/* 12/12 David: VS 한판 한 번 탭으로 확정, 확정하면 오른쪽 위 구석에 "되돌리기"를 6초 띄움(다음 판으로 넘어가도 남음, 화면을 가리지 않음). 되돌리기로만 다른 쪽으로 바꿀 수 있음: 방금 표를 지우고(vs_undo 297) 같은 대결을 고르기 전으로 */
+const VSU={d:null,t:0,tm:null};
+function vsUndoArgs(d){const dev=typeof CFD!=='undefined'?CFD:null;
+ if(d.vsf)return {kind:'role',pk:d.pk,rid:d.rid,x:d.a&&d.a.candidate_id,y:d.b&&d.b.candidate_id};
+ if(d.kind==='cf'&&d.cf)return {kind:'cf',cat:d.cf.cat,x:d.cf.a.id,y:d.cf.b.id,dev};
+ if(d.kind==='ad')return {kind:'ad',tg:d.tg,dev};
+ if(d.kind)return {kind:d.kind,pk:d.pk};return null}
+function vsUndoHide(){clearInterval(VSU.tm);VSU.d=null;const el=document.getElementById('vsUndo');if(el)el.remove()}
+function vsUndoShow(d){if(!vsUndoArgs(d))return;VSU.d=d;VSU.t=Date.now();clearInterval(VSU.tm);let el=document.getElementById('vsUndo');
+ if(!el){el=document.createElement('button');el.id='vsUndo';el.type='button';el.setAttribute('aria-label','방금 고른 표 되돌리기');document.body.appendChild(el)}
+ const paint=()=>{const s=6-Math.floor((Date.now()-VSU.t)/1000);if(s<=0){vsUndoHide();return}el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>되돌리기 <b>${s}</b>`};paint();VSU.tm=setInterval(paint,250)}
+document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo');if(!el)return;e.preventDefault();e.stopPropagation();const d=VSU.d;if(!d)return vsUndoHide();const a=vsUndoArgs(d);vsUndoHide();
+ try{await rpc('vs_undo',a)}catch(x){typeof toast==='function'&&toast('되돌리지 못했어요. 잠시 후 다시 눌러 주세요');return}
+ clearTimeout(d._t);d._t=null;d._at=null;d.stay=false;d.res=null;d.hi=null;d.hi2=null;d.busy=false;d._undoSeen=false;
+ try{if(typeof STREAK!=='undefined'&&STREAK>0)STREAK--}catch(x){}
+ try{if(d.pk&&typeof VS_SKIP!=='undefined'){const i=VS_SKIP.lastIndexOf(d.pk);if(i>=0)VS_SKIP.splice(i,1);typeof vsSaveSkip==='function'&&vsSaveSkip()}}catch(x){}
+ try{if(d.kind==='ad'&&typeof VSAD_DONE!=='undefined'){const i=VSAD_DONE.lastIndexOf(d.tg);if(i>=0)VSAD_DONE.splice(i,1);localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}}catch(x){}
+ DUEL=d;if(typeof curView==='function'&&curView()!=='vs'&&typeof hashGo==='function')hashGo('vs');renderDuel();track&&track('vs_undo',{m:{k:a.kind}})},true);
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.res&&!d.res.bad&&!d._undoSeen){d._undoSeen=true;vsUndoShow(d);const f=document.querySelector('#duel .fight,#duel .xk-pair,#duel .xk-ops');if(f)f.classList.add('vjw')}}catch(e){}return r}})();
+(function(){const st=document.createElement('style');st.textContent=`#vsUndo{position:fixed;z-index:70;top:calc(env(safe-area-inset-top) + 12px);right:calc((100vw - min(var(--appw,480px),100vw))/2 + 10px);display:flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid #3a3a46;background:rgba(20,20,26,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#eee;font:800 12px/1 inherit;cursor:pointer;animation:vuIn .25s ease-out both}#vsUndo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vsUndo b{color:var(--mute,#9a9aab);font-weight:800;min-width:8px}@keyframes vuIn{from{opacity:0;transform:translateY(-6px)}}
+/* 12/12 David: 등장은 양쪽 사진이 바깥에서 안쪽으로 1초 동안 미끄러져 들어와 사선에서 만나고 흑백으로 */
+@keyframes vfInL{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%);filter:none}100%{clip-path:polygon(0 0,57% 0,41% 100%,0 100%);filter:grayscale(1) contrast(1.05) brightness(.9)}}
+@keyframes vfInR{0%{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%);filter:none}100%{clip-path:polygon(59% 0,100% 0,100% 100%,43% 100%);filter:grayscale(1) contrast(1.05) brightness(.9)}}
+@keyframes vfInN{0%,70%{opacity:0}100%{opacity:1}}
+.vsf .fight.intro .l,.vsf .fight.intro .r,.vsf.xk-cf .xk-c[data-v="a"],.vsf.xk-cf .xk-c[data-v="b"]{animation-duration:1s!important}
+.vsf .fight.intro .vsb,.vsf .fight.intro .nm{animation-duration:1s!important}
+/* 확정 순간(처음 한 번만): 고른 쪽이 사선에서 칸 전체로 넓어지고 다른 쪽은 사라짐 */
+@keyframes vjL{from{clip-path:polygon(0 0,57% 0,41% 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes vjR{from{clip-path:polygon(59% 0,100% 0,100% 100%,43% 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes vjOut{from{opacity:1}to{opacity:0}}
+#duel .vsf .fight.vjw>.l.win,#duel .vsf.xk-cf .xk-pair.vjw>.xk-c[data-v="a"].win{animation:vjL .45s cubic-bezier(.7,0,.25,1) both!important}
+#duel .vsf .fight.vjw>.r.win,#duel .vsf.xk-cf .xk-pair.vjw>.xk-c[data-v="b"].win{animation:vjR .45s cubic-bezier(.7,0,.25,1) both!important}
+#duel .vsf .fight.vjw>.lose{animation:vjOut .35s ease-out both!important}
+@media (prefers-reduced-motion:reduce){#duel *,#duel *::before,#duel *::after,#vsUndo{animation:none!important;transition:none!important}}`;document.head.appendChild(st)})();

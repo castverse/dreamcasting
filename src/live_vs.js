@@ -116,6 +116,6 @@ document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf)return;const b=
  e.preventDefault();const a=b.dataset.act;if(a==='vsfGo'){track&&track('duel_next',{t:d.tid,r:d.rid});DUEL=null;newDuel(false).then(()=>renderDuel());return}if(d.res)return;
  if(a==='vsfSkip'){track&&track('duel_skip',{t:d.tid,r:d.rid});vsSkipAdd(d.rid);DUEL=null;newDuel(false).then(()=>renderDuel());return}
  if(a==='vsfBad'){d.res={bad:true};vsLog('role',{tid:d.tid,rid:d.rid,bad:true,ms:performance.now()-d.t0,pk:d.pk,m:{v:'vsf',a:d.a.candidate_id,b:d.b.candidate_id}});renderDuel();vsfNext(d,500);return}
- const k=b.dataset.v;if(d.hi!==k){d.hi=k;renderDuel();return}vsfCast(d,k)});
+ const k=b.dataset.v;d.hi=k;vsfCast(d,k)});/* 12/12 David: 한 번 탭으로 확정, 되돌리기는 live_trim.js */
 /* 작품 페이지의 '이 작품으로 VS 한판'으로 들어오면 그 작품 대결을 3판까지 이어서 */
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="vsHere"]')){VSF_FROMT=true;VSF_ROLE=null;VSF_RUN=0}},true);

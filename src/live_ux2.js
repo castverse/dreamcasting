@@ -113,7 +113,7 @@ function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'
  <div class="hc-bar vsf-bar${R?' one':''}">${R?'<button class="hb main" data-act="vsNext">다음 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>':'<button class="hb" data-act="xkBad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>둘 다 별로</button><button class="hb main" data-act="vsNext">다른 대결<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'}</div></div>`}
 document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&d.kind!=='ad'))return;const b=e.target.closest('[data-act="xkp"]');
  if(!b){if(d.hi2&&!d.res&&e.target.closest('#duel')&&!e.target.closest('[data-act]')){d.hi2=null;renderDuel()}return}
- e.preventDefault();if(d.res||d.busy)return;const k=b.dataset.v;if(d.hi2!==k){d.hi2=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}renderDuel();return}
+ e.preventDefault();if(d.res||d.busy)return;const k=b.dataset.v;d.hi2=k;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}
  d.busy=true;try{if(d.kind==='cf'){const c=d.cf,pick=(k==='a'?c.a:c.b).id;const r=await rpc('cf_duel_vote',{cat:c.cat,a:c.a.id,b:c.b.id,pick,dev:CFD});
    d.res={pick:k,pa:r&&r.n?+r.a_pct:(k==="a"?100:0),n:r?+r.n||0:0};track&&track('cf_duel_vote',{m:{cat:c.cat,pick,via:'vs'}})}
   else{const o=k==='a'?d.a:d.b,bd=await rpc('cf_vote_set',{tg:d.tg,cat:o.id,dev:CFD});const os=(bd&&bd.opts)||[],pa=+((os.find(x=>x.id===d.a.id)||{}).pct||0),pb=+((os.find(x=>x.id===d.b.id)||{}).pct||0);

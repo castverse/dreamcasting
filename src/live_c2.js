@@ -8,24 +8,37 @@ function c2Prog(t){const d=c2Deck(t.id);if(!d||!d.roles.length)return 0;return M
 
 /* ---- 작품 목록 ---- */
 /* 12/12 David: 첫 화면에 열린 판 전체를 다 보여 주지 않고 큐레이션 줄만(이어서 고르기, 나를 위한 판, 오늘의 발견, 오늘의 원작). 나머지는 찾기와 종류 칩(=전체 보기), 맨 아래 접힌 "열린 판 모두 보기" */
-const C2CUR={fav:null,ld:0,all:0};
+const C2CUR={fav:null,ld:0,all:0,hide:new Set((()=>{try{return JSON.parse(localStorage.getItem('dc_c2hide')||'[]')}catch(e){return []}})()),hld:0};
+/* 12/12 David: "관심 없어요". 카드를 길게 누르면 큐레이션 줄에서 뺌(찾기와 전체 목록에는 남음). 기기에 두고 로그인했으면 계정에도(c2_hide 298), 숨긴 작품의 종류와 장르는 나를 위한 판 순위를 낮춤 */
+function c2HideSave(){try{localStorage.setItem('dc_c2hide',JSON.stringify([...C2CUR.hide].slice(-300)))}catch(e){}}
+function c2HideLoad(){if(C2CUR.hld||!USER)return;C2CUR.hld=1;rpc('my_c2_hide',{}).then(a=>{let ch=0;for(const t of a||[])if(!C2CUR.hide.has(t)){C2CUR.hide.add(t);ch=1}if(ch){c2HideSave();if(typeof HOMEV!=='undefined'&&HOMEV)renderShelves()}}).catch(()=>{})}
+function c2Hide(tid,on){if(on)C2CUR.hide.add(tid);else C2CUR.hide.delete(tid);c2HideSave();if(USER)rpc('c2_hide_set',{tid,on_:!!on}).catch(()=>{});track&&track('c2_hide',{t:tid,m:{on:!!on}});renderShelves()}
 function c2Day(){return Math.floor((Date.now()+9*3600e3)/864e5)}
 function c2Hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 function c2CurFav(){if(C2CUR.fav||C2CUR.ld||!USER)return;C2CUR.ld=1;rpc('my_fan_actors',{}).then(a=>{C2CUR.fav=new Set((a||[]).map(x=>x.name));if(typeof HOMEV!=='undefined'&&HOMEV)renderShelves()}).catch(()=>{})}
-function c2Curated(open,soon){c2CurFav();const used=new Set(soon.map(t=>t.id)),day=c2Day(),pick=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
+function c2Curated(open0,soon){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=open0.filter(t=>!H.has(t.id));const hc={},hg={};for(const t of open0)if(H.has(t.id)){hc[t.cat]=(hc[t.cat]||0)+1;for(const g of ((t.work||{}).genres||[]))hg[g]=(hg[g]||0)+1}const used=new Set(soon.map(t=>t.id)),day=c2Day(),pick=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
  const ts=(typeof PROF!=='undefined'&&PROF&&PROF.tastes)||{},cats=new Set(ts.cats||[]),gen=new Set(ts.genres||[]),fav=C2CUR.fav||new Set();
  const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
  const cont=pick(open.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),6);
- const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;return v+(c2Hash(t.id+day)%100)/1000};
+ const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
  const mine=pick(open.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),8);
  const fresh=open.filter(t=>c2Prog(t)===0);const disc=pick(fresh.slice().sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),1);
  const cl=CATS.filter(c=>open.some(t=>t.cat===c.id&&!used.has(t.id))),tc=cl.length?cl[day%cl.length]:null;
  const today=tc?pick(open.filter(t=>t.cat===tc.id).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),8):[];
- const row=(h,arr,more)=>arr.length?`<div class="c2h"><b>${h}</b>${more||''}</div><div class="c2hot">${arr.map(t=>c2Card(t,1)).join('')}</div>`:'';
+ const row=(h,arr,more)=>arr.length?`<div class="c2h"><b>${h}</b>${more||''}</div><div class="c2hot c2cur" data-shelf="${esc(h.replace(/:.*/,''))}">${arr.map(t=>c2Card(t,1)).join('')}</div>`:'';
  return `${row('이어서 고르기',cont)}${row(fav.size||cats.size||gen.size?'나를 위한 판':'지금 많이 고르는 판',mine.length?mine:pick(open.slice().sort((a,b)=>(b.votes||b.n_votes||0)-(a.votes||a.n_votes||0)),8))}
- ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one">${c2Card(disc[0],1)}</div>`:''}
+ ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one c2cur" data-shelf="오늘의 발견">${c2Card(disc[0],1)}</div>`:''}
  ${tc?row(`오늘의 원작: ${esc(tc.name)}`,today,`<button class="c2more" data-act="excat" data-c="${esc(tc.id)}">전체 보기</button>`):''}
  <div class="c2allw">${C2CUR.all?`<div class="c2h"><b>열린 판 모두</b></div><div class="c2g">${open.filter(t=>!used.has(t.id)).map(t=>c2Card(t)).join('')}</div>`:`<button class="c2allb" data-act="c2all">열린 판 모두 보기 (${open.length})</button>`}</div>`}
+(function(){let tm=null,fired=0,sx=0,sy=0;const end=()=>{clearTimeout(tm);tm=null};
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;fired=0;sx=e.clientX;sy=e.clientY;end();tm=setTimeout(()=>{fired=1;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));const t=(TOPICS||[]).find(x=>x.id===tid);if(!t)return;
+  dSheet(esc(t.title),`<div class="c2hs"><button class="b buy big" data-act="c2hide" data-t="${esc(tid)}">관심 없어요</button><p>추천 줄에서 빼요. 찾기와 열린 판 모두 보기에는 그대로 있어요</p><button class="lk" data-act="dshx">취소</button></div>`)},550)},{passive:true});
+ document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)end()},{passive:true});
+ ['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,end,{passive:true,capture:true}));
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('.c2cur .c2c'))e.preventDefault()});
+ document.addEventListener('click',e=>{if(fired&&e.target.closest('.c2cur .c2c')){e.preventDefault();e.stopPropagation();fired=0}},true);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2hide"]');if(!b)return;e.preventDefault();typeof dSheetClose==='function'&&dSheetClose();const tid=b.dataset.t;c2Hide(tid,true);
+  if(typeof toast==='function')toast('추천 줄에서 뺐어요')})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2all"]');if(!b)return;e.preventDefault();C2CUR.all=1;renderShelves()});
 const c2Shelf={};
 function c2Card(t,big){const p=shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
@@ -623,3 +636,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const raw=R.k==='a'?d.a.name:d.b.name;
  shOpen('cast',{tid:d.tid,rid:d.rid,cid:R.k==='a'?d.a.candidate_id:d.b.candidate_id,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:cl(raw),raw});
  try{track('vs_share',{t:d.tid,r:d.rid})}catch(x){}});
+/* 12/12 David: 큐레이션 줄 측정. 줄이 화면에 보이면 shelf_view(세션마다 줄당 한 번), 카드를 누르면 shelf_click(판 id). 표까지 간 비율은 admin_shelf(299)가 같은 세션의 vote_done으로 셈 */
+(function(){const seen=new Set();let io=null;
+ const scan=()=>{if(typeof IntersectionObserver!=='function')return;if(!io)io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const s=e.target.dataset.shelf;io.unobserve(e.target);if(!s||seen.has(s))continue;seen.add(s);track&&track('shelf_view',{m:{s,n:e.target.querySelectorAll('.c2c').length}})}},{threshold:.5});
+  document.querySelectorAll('#home .c2cur[data-shelf]').forEach(el=>{if(!el.dataset.obs){el.dataset.obs='1';io.observe(el)}})};
+ const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{setTimeout(scan,50)}catch(e){}return r};
+ document.addEventListener('click',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;const sh=c.closest('[data-shelf]');const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));
+  const i=[...sh.querySelectorAll('.c2c')].indexOf(c);track&&track('shelf_click',{t:tid,m:{s:sh.dataset.shelf,i}})})})();

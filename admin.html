@@ -126,7 +126,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 </section>
 <section class="pane" data-pane="coh"><h1>코호트와 이탈</h1><p class="msg">처음 들어온 주(또는 날) 묶음마다 각 단계까지 간 방문 기기 수와 비율. 칸 색이 진할수록 많이 남은 단계, 바로 앞 단계보다 많이 줄어든 곳(이탈)은 빨간 표시.</p>
 <div class="card"><div class="row2"><select id="chD"><option value="14">최근 14일</option><option value="30" selected>최근 30일</option><option value="60">최근 60일</option><option value="120">최근 120일</option></select><select id="chG"><option value="week">주별</option><option value="day">일별</option></select><select id="chE"><option value="">모든 경로</option></select><button data-chload>불러오기</button></div></div>
-<div id="chOut"><p class="msg">불러오기를 눌러 주세요</p></div></section>
+<div id="chOut"><p class="msg">불러오기를 눌러 주세요</p></div><div class="card" id="shOut"></div></section>
 <section class="pane rv" data-pane="mart"><h1>판매용 데이터 세트</h1><p class="msg">테스트 계정은 빠져 있어요. k는 집계 인원 하한(개인정보처리방침 기준 50, 팬덤 겹침은 100 이상 권장). 내부 검토는 k=1로.</p><div class="card"><div class="row2"><select id="mtDs"></select><label>k <input id="mtK" type="number" value="50" min="1" style="width:70px"></label><button data-mtload>미리보기</button><button data-mtcsv>CSV 받기</button></div><p id="mtInfo" class="msg"></p></div><div id="mtBox" style="overflow:auto"></div></section>
 <section class="pane rv" data-pane="bug"><h1>오류 신고와 서버 점검</h1><div class="card"><div class="row2"><select id="bugD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select><label class="chk"><input type="checkbox" id="bugAll"> 처리한 것도 보기</label><button data-bugload>불러오기</button></div></div><div id="bugBox"></div></section>
 <section class="pane rv" data-pane="cost"><h1>API, AI 비용</h1>
@@ -440,7 +440,9 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
 <script>
 /* 12/12 David: 코호트별 단계 유지율과 이탈 지점(admin_cohort 295) */
 let CH=null;
-async function chLoad(){const o=document.getElementById('chOut');o.innerHTML='<p class="msg">불러오는 중</p>';
+async function shLoad(){const o=document.getElementById('shOut');if(!o)return;const {data,error}=await sb.rpc('admin_shelf',{p_days:+document.getElementById('chD').value});if(error){o.innerHTML='<p class="msg">'+error.message+'</p>';return}
+ o.innerHTML=`<h3>탐색 큐레이션 줄</h3><table class="chT"><tr><th>줄</th><th>보인 세션</th><th>누름</th><th>누른 비율</th><th>표까지</th></tr>${(data||[]).map(r=>`<tr><th>${r.s}</th><td>${r.views}</td><td>${r.clicks}</td><td>${r.views?Math.round(100*r.click_sessions/r.views):0}%</td><td>${r.clicks?Math.round(100*r.voted/r.clicks):0}%</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없어요</td></tr>'}</table><p class="msg">보인 세션 = 줄이 화면에 절반 이상 보인 세션, 표까지 = 누른 판에서 30분 안에 표를 낸 비율(QA 제외)</p>`}
+async function chLoad(){shLoad();const o=document.getElementById('chOut');o.innerHTML='<p class="msg">불러오는 중</p>';
  const {data,error}=await sb.rpc('admin_cohort',{p_days:+document.getElementById('chD').value,p_grain:document.getElementById('chG').value,p_entry:document.getElementById('chE').value||null});
  if(error){o.innerHTML='<p class="msg">'+error.message+'</p>';return}CH=data;
  const sel=document.getElementById('chE'),cur=sel.value;sel.innerHTML='<option value="">모든 경로</option>'+(data.entries||[]).map(e=>`<option value="${e.src}"${e.src===cur?' selected':''}>${e.src} (${e.n})</option>`).join('');

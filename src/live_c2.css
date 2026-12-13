@@ -590,3 +590,5 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 #home .c2h .c2more{margin:0 0 0 auto;padding:4px 0;white-space:nowrap}
 #home .c2one .c2c .ph{aspect-ratio:16/10!important;height:auto!important;background-position:center 25%}
 #home .c2h:has(.c2more){position:relative}#home .c2h .c2more{position:absolute;right:16px;bottom:8px}
+.c2cur .c2c{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.c2hs{display:grid;gap:10px;padding:4px 2px 8px}.c2hs p{margin:0;color:var(--mute,#9a9aab);font-size:12.5px;text-align:center}.c2hs .lk{background:none;border:0;color:#ccc;padding:8px;cursor:pointer}

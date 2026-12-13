@@ -84,8 +84,8 @@ renderDuel=function(){const box=$('#duel');if(!box)return;
 function vsfAl(n,W,H,side,win){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=500,ih=750,pad=40,k=(f[2]+f[3])/2;if(k<.09)return '';
  /* 12/11 David: 눈 맞춤 사진이 칸을 다 덮지 못하면 뒤의 흐린 같은 사진이 비쳐 두 장이 겹쳐 보였음. 칸(여백 포함) 전체를 덮도록 크기와 위치를 맞춤(기울기 여유 6%) */
  /* 12/12 David: 각 사진은 자기 쪽 보이는 칸(왼쪽 0~60%, 오른쪽 40~100%, 확정한 쪽은 전체)만 덮고 얼굴을 그 칸 가운데에. 칸 전체에 맞추면 두 얼굴이 사선 양쪽으로 한 얼굴처럼 이어졌음 */
- /* 12/12 David: 고르기 전과 탭, 확정 뒤 모두 같은 사진 배율과 위치. 얼굴은 자기 쪽 가운데(왼쪽 30%, 오른쪽 70%)에 두고, 사진은 칸 전체를 덮을 만큼 키움 */
- const BW=W+2*pad,BH=H+2*pad,ex=W*(side==='l'?.3:side==='r'?.7:.5),ey=H*.41,fx0=Math.min(.9,Math.max(.1,f[0]));
+ /* 12/12 David: 고르기 전과 탭, 확정 뒤 모두 같은 사진 배율과 위치. 얼굴은 자기 쪽(왼쪽 38%, 오른쪽 62%, 12/12 David: 확대를 줄이려고 30/70에서 옮김)에 두고, 사진은 칸 전체를 덮을 만큼 키움 */
+ const BW=W+2*pad,BH=H+2*pad,ex=W*(side==='l'?.38:side==='r'?.62:.5),ey=H*.41,fx0=Math.min(.9,Math.max(.1,f[0]));
  let s=Math.max((H*.215)/(k*ih),BW*1.06/iw,BH*1.06/ih,(ex+pad)*1.03/(fx0*iw),(BW-ex-pad)*1.03/((1-fx0)*iw));const bw=iw*s,bh=ih*s;
  let x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const my=BH*.03;x=Math.min(0,Math.max(BW-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));
  return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-size:${Math.round(bw)}px auto;background-position:${Math.round(x)}px ${Math.round(y)}px;transform-origin:${Math.round(ex+pad)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}

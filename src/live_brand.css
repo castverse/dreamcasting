@@ -813,7 +813,7 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf.xk-cf .xk-pair:has(.hi) .xk-vs,#duel .vsf.xk-cf .xk-pair:has(.win) .xk-vs{opacity:0}
 #duel .vsf.xk-cf .xk-c.dim .xk-nm{opacity:1}
 /* 12/12 David: VS 사진은 고르기 전, 탭, 확정 뒤 모두 같은 배율과 위치(칸이 넓어질 때 가려졌던 부분만 드러남). 얼굴은 자기 쪽 가운데 */
-#duel .vsf.xk-cf .xk-c[data-v="a"] .xk-ph{--fx:.3;--fxfill:1}
-#duel .vsf.xk-cf .xk-c[data-v="b"] .xk-ph{--fx:.7;--fxfill:1}
-#duel .vsf .fight:not(.chem2)>.l .ph:not(.al):not(.bgc){background-size:140% auto!important;background-position:100% var(--py,20%)!important}
-#duel .vsf .fight:not(.chem2)>.r .ph:not(.al):not(.bgc){background-size:140% auto!important;background-position:0% var(--py,20%)!important}
+#duel .vsf.xk-cf .xk-c[data-v="a"] .xk-ph{--fx:.38;--fxfill:1}
+#duel .vsf.xk-cf .xk-c[data-v="b"] .xk-ph{--fx:.62;--fxfill:1}
+#duel .vsf .fight:not(.chem2)>.l .ph:not(.al):not(.bgc){background-size:120% auto!important;background-position:100% var(--py,20%)!important}
+#duel .vsf .fight:not(.chem2)>.r .ph:not(.al):not(.bgc){background-size:120% auto!important;background-position:0% var(--py,20%)!important}

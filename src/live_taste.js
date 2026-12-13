@@ -131,3 +131,101 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='tshide'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='한 번 더 누르면 빼요';return}
   try{TS.d=await rpc('taste_import_hide',{});TS.html=null;tsPaint();toast('가져온 취향을 뺐어요. 내가 고른 표로만 볼게요');track('taste_import_hide')}catch(x){toast(errMsg(x))}return}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='tsAdd'){e.preventDefault();const g=document.querySelector('[data-act="tsadd"]');if(g)g.click()}});
+
+/* 12/12 이슈 #32 2단계: 30초 취향 질문(설계 dreamcasting/taste-profiling-2026-12-09.md 2-1, 문구 톤 David 승인)
+   질문 6개(모두 건너뛰기 가능) + 빠른 대결 5판 → taste_quiz_save(301, user_taste_src quiz) → 16개 유형 이름의 캐스팅 디렉터 카드와 공유
+   대결은 배역 유형 축이 다른 두 배우(taste_quiz_deck). 축 계산은 서버가 고른 배우의 필모로 함(화면 값은 보내지 않음)
+   게스트는 답을 기기(localStorage dc_quiz)에 두고 로그인하면 계정으로 합침(via guest)
+   스위치: taste_flags().quiz(app_config taste_quiz, 운영자는 늘 켜짐). 꺼져 있으면 아무것도 보이지 않음
+   입구: 나 탭 캐스팅 감독 탭의 카드(#meQuiz). 다른 화면에서는 qzOpen()으로 엶 */
+const QZ={f:null,fat:0,deck:null,i:0,a:null,res:null,busy:0,pg:null,html:null};
+const QZ_STEPS=['actor','works','orig','star','mood','avoid','duel'];
+const QZ_INTRO='카드 번호는 안 물어볼게요. 대신 이 정도는 인간적으로 알려 주셔야 제가 눈치를 채죠.';
+const QZ_MOOD=[['thriller','스릴러'],['romcom','로코'],['sitcom','시트콤'],['human','휴먼']],QZ_AV=[['bad_acting','발연기'],['gore','너무 잔인함'],['makjang','막장'],['none','없음']];
+function qzLoad(){try{return JSON.parse(localStorage.getItem('dc_quiz')||'null')}catch(e){return null}}
+function qzStore(a){try{if(a)localStorage.setItem('dc_quiz',JSON.stringify({a,at:Date.now()}));else localStorage.removeItem('dc_quiz')}catch(e){}}
+async function qzFlags(){if(QZ.fat&&Date.now()-QZ.fat<3e5)return QZ.f;QZ.fat=Date.now();try{QZ.f=await rpc('taste_flags',{})}catch(e){QZ.f=null}return QZ.f}
+function qzNew(){return {actor:null,works:[],orig:null,star:null,mood:null,avoid:null,duels:[]}}
+async function qzOpen(){const f=await qzFlags();if(!f||!f.quiz){toast('아직 준비 중이에요');return}
+ QZ.a=qzNew();QZ.i=-1;QZ.res=null;QZ.deck=null;qzPaint();
+ try{QZ.deck=await rpc('taste_quiz_deck',{})}catch(e){QZ.deck={grid:[],duels:[]}}
+ if(QZ.deck&&QZ.deck.off){dSheetClose();toast('아직 준비 중이에요');return}
+ if(QZ.i<0)qzPaint();track('taste_quiz_open',{m:{guest:USER?0:1}})}
+function qzPh(u){return typeof ckSz==='function'?ckSz(u,'w342'):u}
+function qzNav(skipLabel){const n=QZ_STEPS.length,i=QZ.i;return `<div class="qz-nav"><span class="qz-dots" aria-label="${i+1}/${n}">${QZ_STEPS.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</span><button class="lk" data-act="qzskip">${skipLabel||'건너뛰기'}</button></div>`}
+function qzQ(t,sub){return `<p class="qz-q">${esc(t)}</p>${sub?`<p class="ts-fine">${esc(sub)}</p>`:''}`}
+function qzOpts(k,L){return `<div class="qz-opts">${L.map(([v,t])=>`<button class="qz-opt${QZ.a[k]===v?' on':''}" data-act="qzpick" data-k="${k}" data-v="${esc(String(v))}">${esc(t)}</button>`).join('')}</div>`}
+function qzBody(){const s=QZ_STEPS[QZ.i],D=QZ.deck||{grid:[],duels:[]};
+ if(QZ.i<0)return `<div class="ts-s qz"><p class="qz-intro">${esc(QZ_INTRO)}</p><p class="ts-fine">질문 6개와 빠른 대결 5판이에요. 모두 건너뛸 수 있어요</p><button class="b buy" data-act="qzgo"${QZ.deck?'':' disabled'}>${QZ.deck?'시작하기':'준비하는 중...'}</button></div>`;
+ if(s==='actor')return `<div class="ts-s qz">${qzNav()}${qzQ('솔직히 요즘 머릿속에 사는 배우 한 명?')}
+  <div class="qz-grid">${(D.grid||[]).map(p=>`<button class="qz-ph${QZ.a.actor===+p.pid?' on':''}" data-act="qzactor" data-pid="${+p.pid}" aria-label="${esc(p.name)}"><span style="background-image:url('${esc(qzPh(p.u))}')"></span><b>${esc(typeof dnS==='function'?dnS(p.name):p.name)}</b></button>`).join('')||'<p class="ts-fine">배우를 불러오지 못했어요. 건너뛰어 주세요</p>'}</div></div>`;
+ if(s==='works')return `<div class="ts-s qz">${qzNav(QZ.a.works.length?'다음':'건너뛰기')}${qzQ('인생 작품 3편. 길티 플레저도 됩니다, 판단 안 해요')}
+  <div class="ts-chips">${QZ.a.works.map((w,k)=>`<button class="ts-chip on" data-act="qzwdel" data-i="${k}">《${esc(w.title)}》<i aria-hidden="true">✕</i></button>`).join('')}</div>
+  ${QZ.a.works.length<3?`<div class="ts-add"><input id="qzW" maxlength="40" placeholder="작품 제목" aria-label="작품 제목"><button class="b" data-act="qzwfind">찾기</button></div><div id="qzWr" class="qz-wr"></div>`:''}</div>`;
+ if(s==='orig')return `<div class="ts-s qz">${qzNav()}${qzQ('원작 캐릭터랑 얼굴이 닮아야 해요, 연기만 되면 돼요?')}${qzOpts('orig',[[1,'닮아야 해요'],[-1,'연기만 되면 돼요']])}</div>`;
+ if(s==='star')return `<div class="ts-s qz">${qzNav()}${qzQ('아는 맛 vs 새로운 맛?','검증된 배우 vs 신인')}${qzOpts('star',[[1,'아는 맛, 검증된 배우'],[-1,'새로운 맛, 신인']])}</div>`;
+ if(s==='mood')return `<div class="ts-s qz">${qzNav()}${qzQ('금요일 밤 11시에 틀어 두는 건?')}${qzOpts('mood',QZ_MOOD)}</div>`;
+ if(s==='avoid')return `<div class="ts-s qz">${qzNav()}${qzQ('이건 진짜 못 참아')}${qzOpts('avoid',QZ_AV)}</div>`;
+ if(s==='duel'){const L=D.duels||[],k=QZ.a.duels.length,m=L[k];if(!m)return qzDoneBody();
+  const card=p=>`<button class="qz-ph qz-dp" data-act="qzduel" data-pid="${+p.pid}"><span style="background-image:url('${esc(qzPh(p.u))}')"></span><b>${esc(typeof dnS==='function'?dnS(p.name):p.name)}</b></button>`;
+  return `<div class="ts-s qz">${qzNav('이번 판 넘기기')}${qzQ('빠른 대결 '+(k+1)+'/'+L.length,'내 캐스팅이라면 누구? 생각 말고 바로')}<div class="qz-duel">${card(m.a)}${card(m.b)}</div></div>`}
+ return qzDoneBody()}
+function qzDoneBody(){return `<div class="ts-s qz"><p class="qz-q">다 됐어요</p><button class="b buy" data-act="qzsave">결과 보기</button></div>`}
+function qzPaint(){dSheet('30초 취향 질문',QZ.res?qzResBody():qzBody());const i=$('#qzW');if(i)setTimeout(()=>{try{i.focus()}catch(e){}},50)}
+function qzNext(){if(QZ.i<QZ_STEPS.length-1){QZ.i++;qzPaint()}else qzPaint()}
+function qzPayload(){const a=QZ.a,D=QZ.deck||{};return {actor:a.actor,works:a.works.map(w=>w.tid?{tid:w.tid}:{key:w.key}),orig:a.orig,star:a.star,mood:a.mood,avoid:a.avoid,
+ duels:a.duels.filter(d=>d.pick).map(d=>({a:d.a,b:d.b,pick:d.pick}))}}
+async function qzSave(b){if(QZ.busy)return;QZ.busy=1;if(b)b.disabled=true;const p=qzPayload();
+ try{if(!USER){qzStore(p);QZ.res={guest:1};qzPaint();track('taste_quiz_done',{m:{guest:1,duels:p.duels.length}});return}
+  const d=await rpc('taste_quiz_save',{p});QZ.res={d};qzStore(null);if(typeof TS!=='undefined'){TS.d=d}QZ.html=null;qzPaintCard();qzPaint();track('taste_quiz_done',{m:{guest:0,duels:p.duels.length,code:d&&d.code||''}})}
+ catch(e){toast(errMsg(e));if(b)b.disabled=false}finally{QZ.busy=0}}
+function qzType(d){const c=d&&d.code;return c&&typeof RT16!=='undefined'&&RT16[c]?RT16[c]:''}
+function qzResBody(){const r=QZ.res;
+ if(r.guest)return `<div class="ts-s qz"><div class="qz-card"><small>캐스팅 디렉터 카드</small><b>답을 이 기기에 담아 뒀어요</b><p>로그인하면 내 계정으로 옮기고, 어떤 인물을 캐스팅하는 디렉터인지 카드로 보여 드려요</p></div><button class="b buy" data-act="qzlogin">로그인하고 카드 받기</button></div>`;
+ const t=qzType(r.d);
+ return `<div class="ts-s qz"><div class="qz-card">${t?`<small>캐스팅 디렉터 카드</small><b>당신은 '${esc(t)}'${jj(t,'을','를').slice(t.length)} 캐스팅하는 디렉터</b><p>고를수록 더 정확해져요. 실제 표가 쌓이면 처음 답보다 표를 더 믿어요</p>`:`<small>캐스팅 디렉터 카드</small><b>취향을 담았어요</b><p>빠른 대결을 몇 판 더 하거나 배역을 고르면 어떤 인물을 캐스팅하는 디렉터인지 카드로 보여 드려요</p>`}</div>
+  ${t?'<button class="b buy" data-act="qzshare">카드 공유하기</button>':''}<button class="lk" data-act="qzclose">닫기</button></div>`}
+async function qzShare(){const t=qzType(QZ.res&&QZ.res.d);if(!t)return;const url='https://castverse.app/',txt=`나는 '${t}'${jj(t,'을','를').slice(t.length)} 캐스팅하는 디렉터. 30초 취향 질문 해 보기`;
+ track('taste_quiz_share',{m:{code:QZ.res.d.code}});
+ try{if(navigator.share){await navigator.share({title:'캐스트버스 캐스팅 디렉터 카드',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(txt+' '+url);toast('문구와 주소를 복사했어요')}catch(e){toast('길게 눌러 복사해 주세요')}}
+async function qzWFind(b){const q=(($('#qzW')||{}).value||'').trim();if(!q)return;b.disabled=true;const box=$('#qzWr');
+ try{const r=await rpc('work_search',{q});const T=((r&&r.topics)||[]).slice(0,3).map(t=>({tid:t.id,title:t.title})),W=((r&&r.works)||[]).slice(0,3).map(w=>({key:w.key,title:w.title,year:w.year}));
+  const L=[...T,...W].filter((x,k,A)=>A.findIndex(y=>y.title===x.title)===k).slice(0,4);QZ.wr=L;
+  if(box)box.innerHTML=L.length?L.map((x,k)=>`<button class="ts-chip" data-act="qzwadd" data-i="${k}">《${esc(x.title)}》${x.year?`<i>${+x.year}</i>`:''}</button>`).join(''):'<p class="ts-fine">찾지 못했어요. 다른 제목으로 찾아 주세요</p>'}
+ catch(e){toast(errMsg(e))}finally{b.disabled=false}}
+/* ---- 나 탭 카드 ---- */
+function qzCardHTML(){const d=(typeof TS!=='undefined'&&TS.d)||null,q=d&&d.src&&d.src.quiz,has=q&&q.status==='ok'&&q.data,t=qzType(d);
+ return `<div class="ts-card"><header><b>30초 취향 질문</b><small>${has&&t?`지금은 '${esc(t)}'${jj(t,'을','를').slice(t.length)} 캐스팅하는 디렉터`:'질문 6개와 빠른 대결 5판이면 캐스티가 눈치를 채요'}</small></header>
+  <button class="b${has?'':' buy'}" data-act="qzopen">${has?'다시 답하기':'시작하기'}</button></div>`}
+function qzPaintCard(){const c=document.getElementById('meQuiz');if(c){QZ.html=qzCardHTML();c.innerHTML=QZ.html}}
+setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
+ const anchor=pg.querySelector('#meId #meTaste')||pg.querySelector('#meId .me-sw');if(!anchor)return;
+ const f=await qzFlags();if(!f||!f.quiz)return;
+ let c=pg.querySelector('#meQuiz');
+ if(!c){c=document.createElement('section');c.id='meQuiz';c.className='ts-me';c.dataset.mt='dir';anchor.after(c);
+  if(QZ.pg===pg&&QZ.html)c.innerHTML=QZ.html;else{QZ.pg=pg;if(typeof TS!=='undefined'&&!TS.d){try{TS.d=await rpc('my_user_taste',{})}catch(e){}}qzPaintCard()}}
+ else if(c.previousElementSibling!==anchor)anchor.after(c);
+ if(c.dataset.mt!=='dir')c.dataset.mt='dir'},800);
+/* 게스트 답 합치기: 로그인하고 스위치가 켜져 있으면 한 번 저장(이미 계정에 quiz 답이 있으면 기기 답은 버림) */
+setInterval(async()=>{if(!USER||!PROF||QZ.busy||QZ.merging)return;const g=qzLoad();if(!g||!g.a)return;QZ.merging=1;
+ try{const f=await qzFlags();if(!f||!f.quiz)return;const d=await rpc('my_user_taste',{}).catch(()=>null);
+  if(d&&d.src&&d.src.quiz&&d.src.quiz.data){qzStore(null);return}
+  const r=await rpc('taste_quiz_save',{p:{...g.a,via:'guest'}});qzStore(null);if(typeof TS!=='undefined')TS.d=r;QZ.html=null;qzPaintCard();
+  const t=qzType(r);toast(t?`게스트로 답한 취향을 담았어요. '${t}'${jj(t,'을','를').slice(t.length)} 캐스팅하는 디렉터예요`:'게스트로 답한 취향을 담았어요');track('taste_quiz_merge')}
+ catch(e){if(/로그인|준비/.test(String(e&&e.message||e)))return;qzStore(null)}finally{QZ.merging=0}},4000);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="qz"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
+ if(a==='qzopen'){qzOpen();return}
+ if(a==='qzgo'){QZ.i=0;qzPaint();return}
+ if(a==='qzskip'){if(QZ_STEPS[QZ.i]==='duel'){const m=(QZ.deck.duels||[])[QZ.a.duels.length];if(m)QZ.a.duels.push({a:+m.a.pid,b:+m.b.pid,pick:null});qzPaint();return}qzNext();return}
+ if(a==='qzactor'){const p=+b.dataset.pid;QZ.a.actor=QZ.a.actor===p?null:p;if(QZ.a.actor)setTimeout(qzNext,180);else qzPaint();return}
+ if(a==='qzpick'){const k=b.dataset.k,v=['orig','star'].includes(k)?+b.dataset.v:b.dataset.v;QZ.a[k]=QZ.a[k]===v?null:v;if(QZ.a[k]!=null)setTimeout(qzNext,180);else qzPaint();return}
+ if(a==='qzwfind'){qzWFind(b);return}
+ if(a==='qzwadd'){const x=(QZ.wr||[])[+b.dataset.i];if(x&&QZ.a.works.length<3&&!QZ.a.works.some(w=>w.title===x.title))QZ.a.works.push(x);qzPaint();return}
+ if(a==='qzwdel'){QZ.a.works.splice(+b.dataset.i,1);qzPaint();return}
+ if(a==='qzduel'){const m=(QZ.deck.duels||[])[QZ.a.duels.length];if(!m)return;QZ.a.duels.push({a:+m.a.pid,b:+m.b.pid,pick:+b.dataset.pid});b.classList.add('on');setTimeout(qzPaint,220);return}
+ if(a==='qzsave'){qzSave(b);return}
+ if(a==='qzshare'){qzShare();return}
+ if(a==='qzlogin'){dSheetClose();needLogin();return}
+ if(a==='qzclose'){dSheetClose();return}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='qzW'){e.preventDefault();const g=document.querySelector('[data-act="qzwfind"]');if(g)g.click()}});

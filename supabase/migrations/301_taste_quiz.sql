@@ -1,5 +1,5 @@
 -- 301 (12/12 밤 작업, 이슈 #32 2단계, 설계 프로젝트 문서 dreamcasting/taste-profiling-2026-12-09.md 2-1): 30초 취향 질문
--- 등급 C 기술(새 함수 3개, 기존 taste_flags에 항목 하나 더함). 표 구조는 바꾸지 않음(user_taste_src.src 'quiz'는 255에서 이미 허용)
+-- 등급 C 기술(새 함수 4개, 기존 taste_flags에 항목 하나 더함). 표 구조는 바꾸지 않음(user_taste_src.src 'quiz'는 255에서 이미 허용)
 -- 질문 6개(머릿속에 사는 배우, 인생 작품 3편, 원작파/연기파, 스타/신인, 금요일 밤 분위기, 못 참는 것) + 빠른 대결 5판
 --   대결은 배역 유형 축(W/C, L/D, M/P, G/A)이 서로 다른 두 배우(film_type 3편 이상)를 붙여, 고른 쪽의 필모 축 점수로 유저 축을 추정(서버가 계산, 화면 값은 믿지 않음)
 -- 저장은 user_taste_src(src quiz)에 정해진 항목만, 다시 하면 이전 답은 prev에 한 판 남김. 계산은 255 taste_recompute(처음 입력은 표 5개 무게)
@@ -115,6 +115,7 @@ declare
   x jsonb; pa bigint; pb bigint; pk bigint;
   fa record; fb record;
   s_wc real := 0; s_ld real := 0; s_mp real := 0; s_ga real := 0; nd int := 0;
+  n_wc int := 0; n_ld int := 0; n_mp int := 0; n_ga int := 0; dw real; dl real; dm real; dg real; mx real;
   cur record;
 begin
   if u is null or not exists (select 1 from profiles where id = u) then raise exception '로그인이 필요해요'; end if;
@@ -155,6 +156,7 @@ begin
     when 'sitcom' then '["코미디"]'::jsonb when 'human' then '["드라마", "가족"]'::jsonb else '[]'::jsonb end);
   -- 6. 못 참는 것(none은 빈 목록)
   d := d || jsonb_build_object('avoid', case when p->>'avoid' in ('bad_acting', 'gore', 'makjang') then jsonb_build_array(p->>'avoid') else '[]'::jsonb end);
+  if p->>'avoid' = 'none' then d := d || jsonb_build_object('avoid_none', true); end if;
   -- 빠른 대결: 고른 배우와 안 고른 배우의 필모 축 차이의 절반을 판마다 더해 평균(-1~1)
   if jsonb_typeof(p->'duels') = 'array' then
     if jsonb_array_length(p->'duels') > 5 then raise exception '대결은 5판까지예요'; end if;
@@ -165,14 +167,21 @@ begin
       select * into fa from public._taste_ft_axes(array[pk]);
       select * into fb from public._taste_ft_axes(array[case when pk = pa then pb else pa end]);
       if fa.person_id is null or fb.person_id is null then continue; end if;
-      s_wc := s_wc + (fa.wc - fb.wc) / 2; s_ld := s_ld + (fa.ld - fb.ld) / 2;
-      s_mp := s_mp + (fa.mp - fb.mp) / 2; s_ga := s_ga + (fa.ga - fb.ga) / 2;
+      -- 판마다 두 배우의 차이가 가장 큰 축 하나만 더함(덱은 한 축이 반대인 두 배우를 붙임. 나머지 축의 우연한 차이로 유형을 확정하지 않게)
+      dw := (fa.wc - fb.wc) / 2; dl := (fa.ld - fb.ld) / 2; dm := (fa.mp - fb.mp) / 2; dg := (fa.ga - fb.ga) / 2;
+      mx := greatest(abs(dw), abs(dl), abs(dm), abs(dg));
+      if mx < 0.25 then continue; end if;
+      if abs(dw) = mx then s_wc := s_wc + dw; n_wc := n_wc + 1;
+      elsif abs(dl) = mx then s_ld := s_ld + dl; n_ld := n_ld + 1;
+      elsif abs(dm) = mx then s_mp := s_mp + dm; n_mp := n_mp + 1;
+      else s_ga := s_ga + dg; n_ga := n_ga + 1; end if;
       nd := nd + 1;
     end loop;
-    if nd > 0 then
-      d := d || jsonb_build_object('wc', round((s_wc / nd)::numeric, 3), 'ld', round((s_ld / nd)::numeric, 3),
-        'mp', round((s_mp / nd)::numeric, 3), 'ga', round((s_ga / nd)::numeric, 3), 'duels_n', nd);
-    end if;
+    if n_wc > 0 then d := d || jsonb_build_object('wc', round((s_wc / n_wc)::numeric, 3)); end if;
+    if n_ld > 0 then d := d || jsonb_build_object('ld', round((s_ld / n_ld)::numeric, 3)); end if;
+    if n_mp > 0 then d := d || jsonb_build_object('mp', round((s_mp / n_mp)::numeric, 3)); end if;
+    if n_ga > 0 then d := d || jsonb_build_object('ga', round((s_ga / n_ga)::numeric, 3)); end if;
+    if nd > 0 then d := d || jsonb_build_object('duels_n', nd); end if;
   end if;
   d := d || jsonb_build_object('actors', az, 'works', ws, 'regions', '[]'::jsonb);
   if d - 'regions' = jsonb_build_object('actors', '[]'::jsonb, 'works', '[]'::jsonb, 'genres', '[]'::jsonb, 'avoid', '[]'::jsonb) then
@@ -193,5 +202,26 @@ end;
 $function$;
 revoke execute on function public.taste_quiz_save(jsonb) from public, anon;
 grant execute on function public.taste_quiz_save(jsonb) to authenticated;
+
+-- 유저가 저장한 quiz 답 빼기(지우지 않고 숨김, 다시 답하면 되살아남). 스위치와 상관없이 언제나 뺄 수 있음
+create or replace function public.taste_quiz_hide()
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare u uuid := me();
+begin
+  if u is null then raise exception '로그인이 필요해요'; end if;
+  update user_taste_src set status = 'hidden' where user_id = u and src = 'quiz' and status = 'ok';
+  if found then
+    insert into user_taste(user_id, dirty_at) values (u, clock_timestamp())
+      on conflict (user_id) do update set dirty_at = clock_timestamp();
+  end if;
+  return public.my_user_taste();
+end;
+$function$;
+revoke execute on function public.taste_quiz_hide() from public, anon;
+grant execute on function public.taste_quiz_hide() to authenticated;
 
 comment on function public.taste_quiz_save(jsonb) is '30초 취향 질문 저장(#32 2단계). 스위치 taste_quiz, 하루 10번. user_taste_src quiz';

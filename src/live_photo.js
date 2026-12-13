@@ -33,7 +33,7 @@ let PF_GRADE=true;try{if(localStorage.getItem('dc_nograde'))PF_GRADE=false}catch
 PF.st={};
 function pfStat(p,d){let L=0,R=0,G=0,B=0,E=0,ne=0;for(let i=0;i<64;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,l=.2126*r+.7152*g+.0722*b;L+=l;R+=r;G+=g;B+=b;const x=i%8,y=i>>3;if(x<2||x>5||y<1){E+=l;ne++}}
  L/=64;R/=64;G/=64;B/=64;const cast=Math.hypot(R-G,B-G);PF.st[p]={b:Math.max(.85,Math.min(1.15,.42/Math.max(.05,L))),s:Math.max(.8,.95-Math.min(.15,cast*1.2)),v:Math.max(.22,Math.min(.6,(E/ne)*.9))}}
-function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!f||!(f[8]>0))return;if(el.closest('.vsf .fight .ph.bgc,.mp-row'))return;
+function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!f||!(f[8]>0))return;/* 12/12 David: VS 한판과 촉은 흑백, 컬러 규칙을 따로 쓰므로 보정 filter를 붙이지 않음(사진 안 filter가 흑백 규칙을 덮어 일부 배우만 컬러로 남았음) */if(el.closest('#duel,.ck-hero,.ck-picks,.vsf .fight .ph.bgc,.mp-row'))return;
  const filt=`brightness(${st.b.toFixed(3)}) saturate(${st.s.toFixed(3)}) contrast(1.04)`;
  if(el.tagName==='IMG'){el.style.filter=filt;return}
  if(!el.childElementCount&&!el.textContent.trim())el.style.filter=filt;

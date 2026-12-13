@@ -795,3 +795,12 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf .fight .r.dim .nm,#duel .vsf .fight .r.lose .nm{right:14px}
 #duel .vsf .fight .dim .nm b,#duel .vsf .fight .lose .nm b{font-size:20px;writing-mode:horizontal-tb;letter-spacing:-.03em;opacity:1}
 #duel .vsf .fight .dim .nm em,#duel .vsf .fight .lose .nm em{display:block}
+/* 12/12 David: 투표를 확정하면 다른 후보는 완전히 가리고 고른 후보만. 칸 크기는 그대로 */
+#duel .vsf .fight:not(.chem2)>.l.win{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)!important}
+#duel .vsf .fight:not(.chem2)>.r.win{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)!important}
+#duel .vsf .fight:not(.chem2)>.lose,#duel .vsf .fight:not(.chem2):has(.win) .wl{opacity:0!important;pointer-events:none}
+#duel .vsf .fight.chem2>.ch-card.lose{visibility:hidden}
+#duel .vsf .fight.chem2:has(.win) .ch-vs{visibility:hidden}
+#duel .vsf .xk-c.lose,#duel .vsf .xk-o.lose{visibility:hidden}
+#duel .vsf .xk-pair:has(.win) .xk-vs,#duel .vsf .xk-ops:has(.win) .xk-vs{visibility:hidden}
+#duel .vsf.xk-cf .xk-c.win{clip-path:none!important}

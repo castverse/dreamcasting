@@ -808,3 +808,8 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf.xk-cf .xk-c[data-v="a"]:not(.hi):not(.win) .xk-ph{inset:0 40% 0 0;--fx:.5}
 #duel .vsf.xk-cf .xk-c[data-v="b"]:not(.hi):not(.win) .xk-ph{inset:0 0 0 40%;--fx:.5}
 #duel .vsf.xk-cf .xk-c.hi .xk-ph,#duel .vsf.xk-cf .xk-c.win .xk-ph{--fx:.5}
+/* 커플 대결: 고른 카드 라임 테두리(사진 위 층), 확정 뒤에는 남은 카드를 칸 가운데로 */
+#duel .vsf .fight.chem2>.ch-card.hi::after,#duel .vsf .fight.chem2>.ch-card.win::after{content:'';position:absolute;inset:0;z-index:4;border-radius:inherit;box-shadow:inset 0 0 0 3px #D4FF3A,inset 0 0 50px rgba(212,255,58,.25);pointer-events:none}
+#duel .vsf .fight.chem2>.ch-card.win{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#duel .vsf .fight.chem2>.ch-card.win:first-child{transform:translateY(calc(50% + 6px))}
+#duel .vsf .fight.chem2>.ch-card.win:last-child{transform:translateY(calc(-50% - 6px))}

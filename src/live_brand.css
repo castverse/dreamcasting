@@ -817,3 +817,8 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf.xk-cf .xk-c[data-v="b"] .xk-ph{--fx:.62;--fxfill:1}
 #duel .vsf .fight:not(.chem2)>.l .ph:not(.al):not(.bgc){background-size:120% auto!important;background-position:100% var(--py,20%)!important}
 #duel .vsf .fight:not(.chem2)>.r .ph:not(.al):not(.bgc){background-size:120% auto!important;background-position:0% var(--py,20%)!important}
+/* 12/12 David: 작품 광고 고르기 칸을 낮춰 포스터를 키움. 퍼센트는 카드 안 오른쪽 아래(칸 높이를 늘리지 않음) */
+#duel .xk-ad .xk-o,#duel .xk-ad .xk-o.has-cp{min-height:0;padding:12px 12px 12px;gap:6px}
+#duel .xk-ad .xk-o .xk-cp{font-size:17px;line-height:1.22}
+#duel .xk-ad .xk-o .xk-pc{position:absolute;right:12px;bottom:8px;font-size:28px;line-height:1}
+#duel .xk-ad .xk-ops{margin-bottom:2px}

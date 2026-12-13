@@ -56,4 +56,6 @@ const VSFIT={k:'',v:null};
  const fg=vsf.querySelector('.fight.chem2'),xp=vsf.querySelector('.xk-pair'),xo=vsf.querySelector('.xk-po'),fi=vsf.querySelector('.fight:not(.chem2)');
  if(VSFIT.k===key&&VSFIT.v){const v=VSFIT.v;if(fg&&v.chh)fg.style.setProperty('--chh',v.chh);if(xp&&v.xkh)xp.style.setProperty('--xkh',v.xkh);if(xo&&v.xo)xo.style.height=v.xo;if(fi&&v.f)fi.style.setProperty('height',v.f,'important')}
  if(typeof vsBarFit==='function')vsBarFit();
+ /* 12/12 David: 아래 버튼 줄까지 남는 자리가 있으면 작품 광고 포스터를 그만큼 키움 */
+ if(xo&&!(VSFIT.k===key&&VSFIT.v&&VSFIT.v.xo)){const bar=vsf.querySelector('.vsf-bar');if(bar){let b=0;for(const el of vsf.querySelectorAll(':scope>*:not(.vsf-bar)')){const q=el.getBoundingClientRect();if(q.height&&q.bottom>b)b=q.bottom}const free=bar.getBoundingClientRect().top-8-b;if(free>6){const h=xo.getBoundingClientRect().height;xo.style.height=Math.min(680,Math.round(h+free))+'px'}}}
  VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height}}catch(e){}return r}})();

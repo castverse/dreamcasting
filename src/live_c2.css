@@ -585,3 +585,7 @@ span.c2av{cursor:default}.c2me .c2av .rg{position:absolute;inset:0}
 .c2one{padding:0 14px}.c2one .c2c{width:100%;max-width:none}
 .c2allw{padding:6px 14px 4px}.c2allb{width:100%;padding:12px;border-radius:14px;border:1px solid #2a2a33;background:#141419;color:#ddd;font-weight:800;font-size:14px;cursor:pointer}
 .c2allw .c2h{padding-left:0}
+#home .c2h:has(.c2more){display:flex!important;align-items:baseline;justify-content:space-between;gap:10px}
+#home .c2h:has(.c2more) b{white-space:nowrap}
+#home .c2h .c2more{margin:0 0 0 auto;padding:4px 0;white-space:nowrap}
+#home .c2one .c2c .ph{aspect-ratio:16/10!important;height:auto!important;background-position:center 25%}

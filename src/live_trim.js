@@ -55,6 +55,7 @@ const VSFIT={k:'',v:null};
  const key=[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|');
  const fg=vsf.querySelector('.fight.chem2'),xp=vsf.querySelector('.xk-pair'),xo=vsf.querySelector('.xk-po'),fi=vsf.querySelector('.fight:not(.chem2)');
  if(VSFIT.k===key&&VSFIT.v){const v=VSFIT.v;if(fg&&v.chh)fg.style.setProperty('--chh',v.chh);if(xp&&v.xkh)xp.style.setProperty('--xkh',v.xkh);if(xo&&v.xo)xo.style.height=v.xo;if(fi&&v.f)fi.style.setProperty('height',v.f,'important')}
+ const h0=fi?Math.round(fi.getBoundingClientRect().height):0;
  if(typeof vsBarFit==='function')vsBarFit();
  /* 12/12 David: 아래 버튼 줄까지 남는 자리가 있으면 사진(배역, 커플, CF)과 작품 광고 포스터를 그만큼 키움. 처음 그릴 때 한 번만 재고, 키운 높이로 다시 그려 얼굴 맞춤도 새 높이로 계산 */
  let grow=0;if(!(VSFIT.k===key&&VSFIT.v)){const bar=vsf.querySelector('.vsf-bar');if(bar){let b=0;for(const el of vsf.querySelectorAll(':scope>*:not(.vsf-bar)')){const q=el.getBoundingClientRect();if(q.height&&q.bottom>b)b=q.bottom}grow=Math.floor(bar.getBoundingClientRect().top-8-b)}}
@@ -63,4 +64,4 @@ const VSFIT={k:'',v:null};
   else if(xp){xp.style.setProperty('--xkh',Math.min(640,Math.round(xp.getBoundingClientRect().height+grow))+'px')}
   else if(fi){fi.style.setProperty('height',Math.min(720,Math.round(fi.getBoundingClientRect().height+grow))+'px','important')}}
  VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height};
- if(grow>6&&(fi||xp)&&!VSFIT.re){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();
+ if(!VSFIT.re&&((grow>6&&(fi||xp))||(fi&&Math.abs(Math.round(fi.getBoundingClientRect().height)-h0)>1))){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();

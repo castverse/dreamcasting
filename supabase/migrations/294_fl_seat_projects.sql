@@ -1,0 +1,3 @@
+-- 12/12 좌석 시트 보강(라이브 294, 294b, 294c): fl_seat에 projects(cast_signal 확정, 검토 보도 180일, 작품별 하나, 배역명) 추가,
+-- 'sched' 조회가 변수 k와 겹치던 오류(tmdb_cache 별칭 tc로) 수정, news는 cast, release, press, shoot, award 종류만(사생활, 예능 제외)
+-- Edge Function sched(TMDB combined_credits로 개봉, 방영 일정, tmdb_cache sc:이름 7일)

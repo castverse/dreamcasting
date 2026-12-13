@@ -15,6 +15,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="fl-title"><b>${esc(tt.t)}</b>${tt.next?` <small>${esc(tt.next)}까지 ${fmt(tt.need)}점</small>`:''}</p>
  ${flSpotHTML()}
  ${flStarHTML(picks,f)}
+ <button class="lk fl-rules" data-act="flrules">규칙과 점수표</button>
  <p class="me-e">${esc(rule)}. 점수는 영입한 뒤에 그 배우가 받은 전체 표(2점), 1:1 대결 승리(1점, 한 사람이 같은 대결에 한 번만), 새 팬(5점)${FLP&&FLP.on?', 캐스팅 확정 보도(20점), 출연 검토 보도(5점)':''}이에요. 포인트를 걸거나 예산을 살 수 없어요. 가운데 그래프는 가산점을 뺀 기본 점수의 흐름을 전체 팀 평균과 견줘요</p>
  ${flPodHTML()}
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
@@ -45,14 +46,14 @@ function flWkEnd(){const b=Date.parse('2026-11-29T15:00:00Z'),w=6048e5,n=Date.no
 function flWkEndTx(){const d=flWkEnd();return `${d.getMonth()+1}월 ${d.getDate()}일 ${['일','월','화','수','목','금','토'][d.getDay()]}요일 ${d.getHours()<12?'오전':'오후'} ${d.getHours()%12||12}시`}
 const FL_SEAT=[[50,0],[15,30],[85,30],[28,66],[72,66]],FL_LN=[[50,20],[15,42],[85,42],[28,78],[72,78]];
 function flSeatPh(n){const u=hcImg(n);return `<span class="ph" data-n="${esc(n)}"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i class="ini">${esc(dispName(n).slice(0,1))}</i>`}</span>`}
-function flStarHTML(picks,f){const rk=flRkOn();const sp=FLP&&FLP.spot?+FLP.spot.pid:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
+function flStarHTML(picks,f){const rk=flRkOn();const sp=FLG&&FLG.boost?+FLG.boost:0;const ord=[...picks].sort((x,y)=>(+y.pid===sp)-(+x.pid===sp));
  const pts=FL_LN.map(([x,y])=>`${x},${y}`);const line=[0,3,2,1,4,0].map(i=>pts[i]).join(' ');
  return `<div class="fl-star5" role="list" aria-label="내 팀 좌석 5개"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line}"/></svg>
  ${flMidHTML(f)}
  ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;
   if(!p)return `<button class="fl-seat empty" role="listitem" ${st} data-act="flmkt" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`;
-  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 배우':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점${rk&&+p.cost<=8?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;
+  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 카드':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점${rk&&+p.cost<=8?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;flSeatOpen(p);return;
  const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
  dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>섭외 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
  <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
@@ -61,8 +62,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flsea
 document.addEventListener('click',e=>{if(e.target.closest('#dSheet .fl-seatsh a[href^="#a/"]'))setTimeout(dSheetClose,0)},true);
 /* 12/11 #55: 자동 조(최대 10명), 주목 배우(그 주 점수 2배), 라운드 카드(신인 발굴, 전원 교체), 조 한 줄 대화(신고 3건이면 숨김).
    서버 스위치 app_config fl_league가 꺼져 있으면 fl_pod_me가 {on:false}를 돌려줘 아무것도 그리지 않음. 존중 문구: 자리 비우기, 섭외 비용(급 이름은 원석만) */
-function flSpotHTML(){const p=FLP;if(!p||!p.on||!p.spot)return '';const s=p.spot;
- return `<a class="fl-spot" href="#a/${encodeURIComponent(s.name)}~${+s.pid}"><small>이번 주 주목 배우</small><b>${esc(dnS(s.name))}</b><span>이번 주에 받은 점수가 2배예요. 영입하면 내 팀 점수에 더해져요</span></a>`}
+function flSpotHTML(){const f=FLG;if(!f||!(f.picks||[]).length)return '';const b=f.boost?(f.picks||[]).find(x=>+x.pid===+f.boost):null;
+ return b?`<p class="fl-boostl on"><b>주목 카드</b> 이번 주 ${esc(dnS(b.name))} 점수 2배</p>`:`<p class="fl-boostl"><b>주목 카드</b> 이번 주 한 번, 내 팀 배우 한 명의 점수를 2배로. 좌석을 눌러 걸어요</p>`}
 function flCardNow(k,ex){const t=flWkEndTx();if(k==='wildcard')return `사용 중: ${t}까지 영입 횟수 제한 없음`;
  const ns=flRkNames();return `사용 중: ${ns.length?esc(ns.join(', '))+' 점수 2배':'지금 팀에 원석 배우가 없어요'}, ${t}까지${+ex.rookie?`<br>지금까지 더 받은 점수 +${fmt(+ex.rookie)}점`:'<br>새로 받는 점수부터 2배로 쌓여요'}`}
 function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p.extra||{};
@@ -189,3 +190,44 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act="qhub"]')){
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(!USER||!PROF)return;setTimeout(()=>{hubQPaint();qLoad().then(hubQPaint)},400)}})();
 /* 시즌 카드가 늦게 그려지거나 로그인이 늦게 끝나도 퀘스트 줄이 붙게 */
 setInterval(()=>{if(curView()!=='hub'||!USER||!PROF||$('#hbQuest')||!$('#hbSeason'))return;if(QST)hubQPaint();else qLoad().then(hubQPaint)},1500);
+
+/* ===== 12/12 David: 리그는 시장처럼. 플랫폼은 규칙, 소식, 리포트를 제때 주고 결정은 유저가 ===== */
+/* 좌석 시트: 내 배우의 점수 흐름, 이번 주 성과, 다가오는 일정(우리 소식 + TMDB), 캐스트버스 투표 중인 배역, 리포트 의견, 주목 카드 */
+const FLS={};
+const FL_OP={buy:['영입 추천','buy'],hold:['영입 유지','hold'],watch:['모니터링','watch']};
+function flSeatBody(p,d){const ph=flSeatPh(p.name);if(!d)return `<div class="fl-seatsh" data-pid="${+p.pid}">${ph}<p class="me-e">불러오는 중</p></div>`;
+ const wk=d.weeks||[],mx=Math.max(1,...wk.map(x=>+x.pts||0)),tw=d.this_week||{},hold=+d.hold_days||0;
+ const sc=d.sched||{},pj=d.projects||[],up=(sc.upcoming||[]).filter(x=>!pj.some(y=>y.work===x.t)),air=sc.airing||[];
+ const md=s=>{if(!s)return '미정';const t=new Date(s);return `${t.getMonth()+1}월 ${t.getDate()}일`};
+ const op=d.report&&FL_OP[d.report.opinion];
+ const boost=d.boost?`<p class="fl-bo on">이번 주 주목 카드 사용 중, 점수 2배</p>`:d.boost_left?`<button class="b buy fl-bo" data-act="flboost" data-pid="${+p.pid}">주목 카드 걸기</button><small class="fl-bon">이번 주 한 번, 지금부터 이번 주 끝까지 이 배우 점수 2배</small>`:`<p class="fl-bo">이번 주 주목 카드는 다른 배우에게 썼어요</p>`;
+ return `<div class="fl-seatsh" data-pid="${+p.pid}">${ph}
+ <p class="fl-ss-t"><span>섭외 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+d.pts||0)}점</b></span><span>${hold}일째${hold>=14?' <em class="fl-hold">장기 보유 가산</em>':''}</span></p>
+ ${boost}
+ ${wk.length?`<h4 class="s3h4">주간 점수</h4><div class="fl-wk">${wk.map(x=>`<div><i style="height:${Math.round(100*(+x.pts||0)/mx)}%"></i><b class="num">${fmt(+x.pts||0)}</b><small>${+x.w}주</small></div>`).join('')}</div>`:''}
+ <p class="fl-tw">이번 주 받은 표 <b>${fmt(+tw.votes||0)}</b>, 대결 승리 <b>${fmt(+tw.wins||0)}</b>, 새 팬 <b>${fmt(+tw.fans||0)}</b></p>
+ ${pj.length||up.length||air.length?`<h4 class="s3h4">다가오는 일정</h4><ul class="fl-cal">${pj.map(x=>`<li><em class="${x.stage==='confirmed'?'ok':''}">${x.stage==='confirmed'?'출연 확정':'출연 검토'}</em>《${esc(x.work)}》${x.ch?` ${esc(x.ch)} 역`:''}</li>`).join('')}${air.map(x=>`<li><em class="on">방영 중</em>《${esc(x.t)}》${x.next?` 다음 회 ${md(x.next)}`:''}</li>`).join('')}${up.map(x=>`<li><em>${x.kind==='movie'?'개봉':'첫 방송'} ${md(x.date)}</em>《${esc(x.t)}》</li>`).join('')}</ul>`:''}
+ ${(d.roles||[]).length?`<h4 class="s3h4">캐스트버스에서 물망 중</h4><ul class="fl-rl">${d.roles.map(r=>`<li><a href="#${encodeURIComponent(r.tid)}">《${esc(r.title)}》 ${esc(chS(r.role))}${r.first?' <em>1위</em>':''}</a></li>`).join('')}</ul>`:''}
+ ${(d.news||[]).length?`<h4 class="s3h4">최근 소식</h4><ul class="fl-nw">${d.news.map(n=>`<li><a href="#talk" data-act="flnews" data-id="${+n.id}">${esc(n.title)}</a></li>`).join('')}</ul>`:''}
+ ${op?`<div class="fl-rp"><span class="op ${op[1]}">${op[0]}</span><p>${esc(d.report.summary||'')}</p></div>`:''}
+ <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
+ <p class="me-e">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. 2주차부터는 한 주에 한 명만 새로 모실 수 있어요</p></div>`}
+async function flSeatOpen(p){const pid=+p.pid;dSheet(dnS(p.name),flSeatBody(p,FLS[pid]));
+ const paint=d=>{FLS[pid]=d;const el=document.querySelector(`#dSheet:not([hidden]) .fl-seatsh[data-pid="${pid}"]`);if(el)el.outerHTML=flSeatBody(p,d)};
+ try{const d=await rpc('fl_seat',{pid});paint(d);
+  if(!d.sched){try{await fetch(SB_URL+'/functions/v1/sched',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:"Bearer "+ANON},body:JSON.stringify({name:p.name})});paint(await rpc('fl_seat',{pid}))}catch(e){}}}
+ catch(e){toast(errMsg(e))}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="flboost"]');if(!b)return;e.preventDefault();if(needLogin())return;
+ if(!confirmSoft(b,'주목 카드는 한 주에 한 번이에요. 이 배우에게 걸까요?','한 번 더 누르면 걸어요'))return;b.disabled=true;
+ try{await rpc('fl_boost_use',{pid:+b.dataset.pid});toast('주목 카드를 걸었어요. 이번 주 끝까지 점수 2배');track('fl_boost',{});await flLoad();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(p){delete FLS[+p.pid];flSeatOpen(p)}}
+ catch(x){toast(errMsg(x));b.disabled=false}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="flnews"]');if(!a)return;e.preventDefault();dSheetClose();try{NW.f='';NW.open=a.dataset.id}catch(x){}hashGo('talk')});
+/* 규칙과 점수표 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flrules"]');if(!b)return;e.preventDefault();
+ dSheet('리그 규칙과 점수표',`<div class="fl-rules-sh">
+ <h4 class="s3h4">점수 (모신 뒤에 생긴 것만)</h4><table class="fl-tb"><tr><td>그 배우가 받은 캐스팅 표</td><td>2점</td></tr><tr><td>배역 1:1 대결 승리(한 사람이 같은 대결에 한 번)</td><td>1점</td></tr><tr><td>새 팬</td><td>5점</td></tr><tr><td>출연 검토 보도</td><td>5점</td></tr><tr><td>출연 확정 보도</td><td>20점</td></tr></table>
+ <h4 class="s3h4">카드와 가산</h4><table class="fl-tb"><tr><td>주목 카드: 매주 한 번, 내 팀 배우 한 명</td><td>그 주 2배</td></tr><tr><td>신인 발굴 카드: 라운드에 한 번, 원석(비용 8) 배우</td><td>그 주 2배</td></tr><tr><td>전원 교체 카드: 라운드에 한 번</td><td>그 주 영입 제한 없음</td></tr><tr><td>장기 보유: 같은 배우를 14일 넘게</td><td>그 뒤 점수 +20%</td></tr></table>
+ <h4 class="s3h4">섭외 비용</h4><p>경력과 알려진 정도로 30, 24, 18, 12, 8로 정해요. 매주 월요일, 지난주 새로 모신 팀이 많으면 +1, 자리를 비운 팀이 많으면 -1(라운드 시작 값에서 최대 3까지). 먼저 모신 팀은 모실 때 비용 그대로예요.</p>
+ <h4 class="s3h4">팀</h4><p>예산 100으로 5명. 1주차는 자유롭게, 2주차부터는 한 주에 한 명만 새로 모실 수 있어요. 라운드는 4주예요.</p>
+ <h4 class="s3h4">소식 반영</h4><p>출연 검토와 확정 보도는 여러 언론 보도를 확인해 반영해요. 오보로 밝혀지면 점수를 되돌려요. 운영 기준에 따라 카드와 가산 효과가 적용되지 않는 기간이 있을 수 있어요.</p>
+ <p class="me-e">게임 점수예요. 포인트를 걸거나 예산을 살 수 없어요.</p></div>`)});

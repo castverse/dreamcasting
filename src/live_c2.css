@@ -633,3 +633,4 @@ html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-beha
 .c2g-sh{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 8px}
 .c2w .c2f-sm .cap{top:auto}
 .c2w.one.tight .c2f-fc,.c2w.one.tight .c2f-in em{display:none}.c2w.one.tight .c2f-in b{font-size:17px;-webkit-line-clamp:2}
+.c2w .c2f-sm .dd{left:auto!important;right:8px!important;top:8px!important}

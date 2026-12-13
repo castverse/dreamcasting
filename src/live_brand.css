@@ -813,3 +813,6 @@ body[data-view=deck] .wrap,body[data-view=pm] .wrap{padding-bottom:0!important}
 #duel .vsf .fight.chem2>.ch-card.win{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #duel .vsf .fight.chem2>.ch-card.win:first-child{transform:translateY(calc(50% + 6px))}
 #duel .vsf .fight.chem2>.ch-card.win:last-child{transform:translateY(calc(-50% - 6px))}
+/* 얼굴 정보가 없는 사진도 자기 쪽 칸(왼쪽 0~60%, 오른쪽 40~100%)만 덮고 가운데 정렬 */
+#duel .vsf .fight:not(.chem2)>.l:not(.hi):not(.win) .ph:not(.al):not(.bgc){right:40%!important;left:0!important;width:auto!important;background-position:50% var(--py,20%)!important}
+#duel .vsf .fight:not(.chem2)>.r:not(.hi):not(.win) .ph:not(.al):not(.bgc){left:40%!important;right:0!important;width:auto!important;background-position:50% var(--py,20%)!important}

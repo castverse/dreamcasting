@@ -68,7 +68,7 @@ function c2OneFit(){const w=document.querySelector('#home .c2w.one');if(!w)retur
  w.style.setProperty('--hph',Math.max(110,hero-96)+'px');w.style.setProperty('--rph',Math.max(100,row-44)+'px')}
 addEventListener('resize',()=>{clearTimeout(C2ONE.rt);C2ONE.rt=setTimeout(c2OneFit,120)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2tab"]');if(!b)return;e.preventDefault();if(C2ONE.tab===b.dataset.v)return;C2ONE.tab=b.dataset.v;track&&track('c2_tab',{m:{v:C2ONE.tab}});renderShelves()});
-(function(){const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2OneFit();requestAnimationFrame(c2OneFit);setTimeout(c2OneFit,400)}catch(e){}return r}})();
+setTimeout(()=>{const f=renderShelves;renderShelves=function(){const r=f.apply(this,arguments);try{c2OneFit();requestAnimationFrame(c2OneFit);setTimeout(c2OneFit,400)}catch(e){}return r};if(typeof HOMEV!=='undefined'&&HOMEV)c2OneFit()},0);/* 이 줄은 renderShelves 정의보다 앞에 있어 모든 감싸기가 끝난 뒤 맨 바깥에서 감쌈 */
 const c2Shelf={};
 function c2Card(t,big){const p=shPoster(t),fc=c2Faces(t,4),pr=c2Prog(t),dd=c2Dd(t),soon=dd==='D-DAY'||dd==='D-1';
  return `<a class="c2c pf-card${big?' big':''}" href="#${esc(t.id)}"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}</span><span class="dd${soon?' hot':''}">${dd}</span>

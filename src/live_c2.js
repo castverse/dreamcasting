@@ -30,11 +30,12 @@ function c2Curated(open0,soon){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=o
  ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one c2cur" data-shelf="오늘의 발견">${c2Card(disc[0],1)}</div>`:''}
  ${tc?row(`오늘의 원작: ${esc(tc.name)}`,today,`<button class="c2more" data-act="excat" data-c="${esc(tc.id)}">전체 보기</button>`):''}
  <div class="c2allw">${C2CUR.all?`<div class="c2h"><b>열린 판 모두</b></div><div class="c2g">${open.filter(t=>!used.has(t.id)).map(t=>c2Card(t)).join('')}</div>`:`<button class="c2allb" data-act="c2all">열린 판 모두 보기 (${open.length})</button>`}</div>`}
-(function(){let tm=null,fired=0,sx=0,sy=0;const end=()=>{clearTimeout(tm);tm=null};
- document.addEventListener('pointerdown',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;fired=0;sx=e.clientX;sy=e.clientY;end();tm=setTimeout(()=>{fired=1;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));const t=(TOPICS||[]).find(x=>x.id===tid);if(!t)return;
+(function(){let tm=null,fired=0,sx=0,sy=0,pc=null;const end=()=>{clearTimeout(tm);tm=null};
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;pc=c;fired=0;sx=e.clientX;sy=e.clientY;end();tm=setTimeout(()=>{fired=1;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));const t=(TOPICS||[]).find(x=>x.id===tid);if(!t)return;
   dSheet(esc(t.title),`<div class="c2hs"><button class="b buy big" data-act="c2hide" data-t="${esc(tid)}">관심 없어요</button><p>추천 줄에서 빼요. 찾기와 열린 판 모두 보기에는 그대로 있어요</p><button class="lk" data-act="dshx">취소</button></div>`)},550)},{passive:true});
  document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)end()},{passive:true});
- ['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,end,{passive:true,capture:true}));
+ ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,end,{passive:true,capture:true}));
+ /* 흐르는 줄(화제작, 마감 임박)의 자동 스크롤은 무시하고, 페이지나 누른 카드의 줄이 움직일 때만 취소 */document.addEventListener('scroll',e=>{if(!tm)return;const t=e.target;if(t===document||t===document.documentElement||(pc&&t.contains&&t.contains(pc)))end()},{passive:true,capture:true});
  document.addEventListener('contextmenu',e=>{if(e.target.closest('.c2cur .c2c'))e.preventDefault()});
  document.addEventListener('click',e=>{if(fired&&e.target.closest('.c2cur .c2c')){e.preventDefault();e.stopPropagation();fired=0}},true);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2hide"]');if(!b)return;e.preventDefault();typeof dSheetClose==='function'&&dSheetClose();const tid=b.dataset.t;c2Hide(tid,true);

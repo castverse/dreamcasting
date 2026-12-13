@@ -13,7 +13,7 @@ function navSpecial(h){VIEWX=null;
  showDeck(false);
  if(h==='explore'){showHome(true);renderTabbar();scrollTo({top:0});track('explore_view');return}
  if(h==='search'){showHome(true);renderTabbar();scrollTo({top:0});setTimeout(()=>$('#gq')&&$('#gq').focus(),50);return}
- if(h==='vs'){showHome(false);VIEWX='vs';renderTabbar();renderDuel();scrollTo({top:0});track('vs_view');return}
+ if(h==='vs'){showHome(false);const wasVs=VIEWX==='vs';VIEWX='vs';if(!wasVs&&typeof VSF_INK!=='undefined')VSF_INK='';/* 12/13 David: 다른 화면에서 VS 한판으로 들어올 때마다 등장 연출(가려진 채 미리 그려 연출을 써 버렸음) */renderTabbar();renderDuel();scrollTo({top:0});track('vs_view');return}
  if(h==='rank'||h==='actors'){showHome(false);VIEWX='rank';renderTabbar();scrollTo({top:0});track('rank_view');return}
  if(h==='make'){showHome(true);renderTabbar();$('#propBox').open=true;$('#propBox').scrollIntoView({behavior:'smooth'});return}
  if(h==='me'){if(!USER){showMeLogin();return}renderTabbar();if(needLogin())return;if(PROF)hashGo('u/'+encodeURIComponent(PROF.nickname));return}

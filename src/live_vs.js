@@ -85,11 +85,15 @@ function vsfAl(n,W,H,side,win){const a=AMF[n];if(!a||!a.f||!a.p)return '';const 
  /* 12/11 David: 눈 맞춤 사진이 칸을 다 덮지 못하면 뒤의 흐린 같은 사진이 비쳐 두 장이 겹쳐 보였음. 칸(여백 포함) 전체를 덮도록 크기와 위치를 맞춤(기울기 여유 6%) */
  /* 12/12 David: 각 사진은 자기 쪽 보이는 칸(왼쪽 0~60%, 오른쪽 40~100%, 확정한 쪽은 전체)만 덮고 얼굴을 그 칸 가운데에. 칸 전체에 맞추면 두 얼굴이 사선 양쪽으로 한 얼굴처럼 이어졌음 */
  /* 12/12 David: 고르기 전과 탭, 확정 뒤 모두 같은 사진 배율과 위치. 얼굴은 자기 쪽(왼쪽 38%, 오른쪽 62%, 12/12 David: 확대를 줄이려고 30/70에서 옮김)에 두고, 사진은 칸 전체를 덮을 만큼 키움 */
- const BW=W+2*pad,BH=H+2*pad,ex=W*(side==='l'?.38:side==='r'?.62:.5),ey=H*.41,fx0=Math.min(.9,Math.max(.1,f[0]));
- let s=Math.max((H*.215)/(k*ih),BW*1.06/iw,BH*1.06/ih,(ex+pad)*1.03/(fx0*iw),(BW-ex-pad)*1.03/((1-fx0)*iw));const bw=iw*s,bh=ih*s;
- let x=ex+pad-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const my=BH*.03;x=Math.min(0,Math.max(BW-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));
- return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-size:${Math.round(bw)}px auto;background-position:${Math.round(x)}px ${Math.round(y)}px;transform-origin:${Math.round(ex+pad)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
-function vsfPh(n,W,H,side,win){const al=vsfAl(n,W,H,side,win),a0=AMF[n];if(al)return `<span class="ph bgc" style="background-image:url('https://image.tmdb.org/t/p/w342${esc(a0.p)}')"></span><span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
+ /* 12/13 David: 칸 전체를 덮으려고 사진을 키우니 얼굴이 칸 절반만큼 커져 사선에서 두 얼굴이 겹쳐 보였음. 사진은 자기 쪽 보이는 칸(왼쪽 0~60%, 오른쪽 40~100%)과 위아래만 덮고, 얼굴은 칸 높이의 17%, 덮지 못한 바깥은 검정으로 부드럽게 사라짐(고른 쪽이 넓어져도 배율과 위치 그대로) */
+ const BW=W+2*pad,BH=H+2*pad,ex=W*(side==='l'?.38:side==='r'?.62:.5),ey=H*.41,fx0=Math.min(.9,Math.max(.1,f[0])),cx=ex+pad;
+ const L=side==='r'?pad+W*.4:0,Rr=side==='l'?pad+W*.6:BW;
+ const s=Math.max((H*.17)/(k*ih),BH*1.04/ih,(cx-L)*1.02/(fx0*iw),(Rr-cx)*1.02/((1-fx0)*iw));const bw=iw*s,bh=ih*s;
+ let x=cx-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const my=BH*.02;x=Math.min(L,Math.max(Rr-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));
+ const x0=Math.round(x),x1=Math.round(x+bw),fd=56,mk=[];if(x0>0)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(x1<BW)mk.push(`linear-gradient(to left,transparent ${BW-x1}px,#000 ${BW-x1+fd}px)`);
+ const mask=mk.length?`-webkit-mask-image:${mk.join(',')};mask-image:${mk.join(',')};${mk.length>1?'-webkit-mask-composite:source-in;mask-composite:intersect;':''}`:'';
+ return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-repeat:no-repeat;background-size:${Math.round(bw)}px auto;background-position:${x0}px ${Math.round(y)}px;${mask}transform-origin:${Math.round(cx)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
+function vsfPh(n,W,H,side,win){const al=vsfAl(n,W,H,side,win),a0=AMF[n];if(al)return `<span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
@@ -97,7 +101,7 @@ function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return
 function vsFitH(d){try{if(typeof VSFIT==='undefined'||!VSFIT.v||!VSFIT.v.f)return 0;const key=[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|');return VSFIT.k===key?parseFloat(VSFIT.v.f)||0:0}catch(e){return 0}}
 function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=vsFitH(d)||Math.max(300,Math.min(innerHeight-400,720)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
- const ik=d.pk+':'+d.t0,intro=!h&&!R&&(VSF_INK!==ik||performance.now()-VSF_INT<900);if(intro&&VSF_INK!==ik){VSF_INK=ik;VSF_INT=performance.now()}/* 12/12: 같은 작업 안에서 칸 높이를 맞춰 다시 그려도 등장 연출을 지킴 */
+ const ik=d.pk+':'+d.t0,intro=!h&&!R&&(VSF_INK!==ik||performance.now()-VSF_INT<900);if(intro&&VSF_INK!==ik&&box.offsetParent){VSF_INK=ik;VSF_INT=performance.now()}/* 12/12: 같은 작업 안에서 칸 높이를 맞춰 다시 그려도 등장 연출을 지킴 */
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);
  const half=(k,c,pos)=>`<button class="${pos} ${cls(k)}" data-act="vsf" data-v="${k}" aria-label="${esc(dispName(c.name))} 고르기">${vsfPh(c.name,W,H,pos,R?R.k===k:h===k)}<span class="hl"></span><span class="nm">${vsfNm(c.name)}${R&&!R.bad&&R.n>0?`<span class="pct">${R.n<LOWN?Math.round((k==='a'?R.pa:1-R.pa)*R.n)+'표':pct(k)+'%'}</span>`:''}</span>${h===k&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.k===k?'<span class="cast2">CAST!</span>':''}</button>`;
  box.innerHTML=`<div class="vsf"><div class="vsf-hd"><a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a><b>${esc(chS(d.ch))} 역, 둘 중 누구?</b></div>

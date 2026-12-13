@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rkmor
 
 /* 로그아웃 상태의 나 탭: 다른 화면 위에 시트를 띄우지 않고 전용 화면을 보여줌 */
 function showMeLogin(){PAGE={kind:'me'};const ic=(d,l)=>`<span class="ml-i"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><small>${l}</small></span>`;
- showPage(`<div class="pg melogin"><div class="ml-hero"><b class="ml-k">DREAM<br>CASTING</b><h1>내 캐스팅을<br><em>남겨 두세요</em></h1></div>
+ showPage(`<div class="pg melogin"><div class="ml-hero"><b class="ml-k">CAST<br>VERSE</b><h1>내 캐스팅을<br><em>남겨 두세요</em></h1></div>
  <div class="ml-ics">${ic('<path d="M5 12l4 4 10-10"/>','투표 저장')}${ic('<circle cx="12" cy="9" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>','내 캐스팅 팀')}${ic('<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M9 20h6"/>','포인트와 업적')}</div>
  <button class="lg g big" data-act="google"><span class="gdot"></span>구글로 시작하기</button></div>`);renderTabbar();track('login_prompt',{m:{at:'me'}})}
 /* 화면을 옮기면 열려 있던 로그인 창은 닫음 */

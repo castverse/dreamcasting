@@ -90,7 +90,9 @@ function vsfPh(n,W,H,side,win){const al=vsfAl(n,W,H,side,win),a0=AMF[n];if(al)re
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}
-function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=Math.max(300,Math.min(innerHeight-400,720)),R=d.res,h=d.hi,ver=verLabel(d.cat);
+/* 같은 대결을 다시 그릴 때는 직전에 맞춘 사진 칸 높이를 그대로(live_trim.js VSFIT) */
+function vsFitH(d){try{if(typeof VSFIT==='undefined'||!VSFIT.v||!VSFIT.v.f)return 0;const key=[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|');return VSFIT.k===key?parseFloat(VSFIT.v.f)||0:0}catch(e){return 0}}
+function vsfRender(box){const d=DUEL,W=box.clientWidth||360,H=vsFitH(d)||Math.max(300,Math.min(innerHeight-400,720)),R=d.res,h=d.hi,ver=verLabel(d.cat);
  const cls=k=>R?(R.k===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const ik=d.pk+':'+d.t0,intro=!h&&!R&&VSF_INK!==ik;if(intro)VSF_INK=ik;
  const pct=k=>Math.round((k==='a'?R.pa:1-R.pa)*100);

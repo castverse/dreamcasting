@@ -49,3 +49,11 @@ function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a
  const q=new URLSearchParams(location.search),ref=(()=>{try{const h=new URL(document.referrer).hostname;return h&&!/castverse\.app$/.test(h)?h.replace(/^www\./,''):''}catch(e){return ''}})();
  const h=(location.hash||'').slice(1),src=(q.get('utm_source')||'').slice(0,30)||(ref?(/kakao/.test(ref)?'kakao':/(twitter|x)\.com|t\.co$/.test(ref)?'x':/instagram/.test(ref)?'instagram':/google/.test(ref)?'search':/claude|openai|chatgpt|gemini|grok/.test(ref)?'ai_app':'web'):(h&&h!=='cast'?'link':'direct'));
  setTimeout(()=>{try{track('app_open',{m:{src,ref:ref.slice(0,40),h:h.split('/')[0].slice(0,20),acct:typeof USER!=='undefined'&&USER?(USER.is_anonymous?'anon':'login'):'guest',pwa:matchMedia('(display-mode: standalone)').matches?1:0}})}catch(e){}},1500)})();
+/* 12/12 David: 고를 때 한 프레임 동안 사진이 원래 크기로 그려졌다가 줄어드는 깜빡임을 없앰. vsBarFit은 두 프레임 뒤에 돌았으므로, 같은 대결을 다시 그릴 때는 직전에 맞춘 크기를 바로 넣고, 그리기 직후 같은 작업 안에서 맞춤(화면에 그려지기 전) */
+const VSFIT={k:'',v:null};
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,vsf=document.querySelector('#duel .vsf');if(!d||!vsf)return r;
+ const key=[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|');
+ const fg=vsf.querySelector('.fight.chem2'),xp=vsf.querySelector('.xk-pair'),xo=vsf.querySelector('.xk-po'),fi=vsf.querySelector('.fight:not(.chem2)');
+ if(VSFIT.k===key&&VSFIT.v){const v=VSFIT.v;if(fg&&v.chh)fg.style.setProperty('--chh',v.chh);if(xp&&v.xkh)xp.style.setProperty('--xkh',v.xkh);if(xo&&v.xo)xo.style.height=v.xo;if(fi&&v.f)fi.style.setProperty('height',v.f,'important')}
+ if(typeof vsBarFit==='function')vsBarFit();
+ VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height}}catch(e){}return r}})();

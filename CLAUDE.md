@@ -196,4 +196,4 @@
 - pr_check 6번(12/13): 더한 src 줄의 location.hash= 는 실패, 타이머 안 rpc/fetch에 document.hidden 확인이 없으면 경고. tools/shots.py 탭바 판정은 실제로 보이는 버튼만(elementFromPoint)
 - k2jp 추천 풀에 서양 배우가 섞여 나옴(12/13 여신강림 등에서 숨김). 일본판 판을 만든 뒤 people.region intl, kr 후보를 확인할 것
 - QA, 비용, 성장 제안과 SNS 바이럴 v2: 프로젝트 문서 dreamcasting/qa-cost-growth-2026-12-13.md(공식 계정도 12/6 외부 공유 원칙과 데이터 해자를 따름: 득표 순위, 두 배우 비교, 화력 순위 카드 없음)
-- SNS 자동 게시 시점(12/13 David): X API 월 상한 10달러는 승인, 집행은 family and friends 테스트 뒤. 승인 방식은 처음엔 매 건 승인, 안정되면 정형 형식(질문형, 마감 알림)만 형식 승인 후 자동, 적중 리포트와 캐스팅 보도 관련은 계속 매 건 승인(제안, David 확인 대기)
+- SNS 자동 게시 시점(12/13 David): X API 월 상한 10달러는 승인, 집행은 family and friends 테스트 뒤. 승인 방식은 처음엔 매 건 승인, 안정되면 정형 형식(질문형, 마감 알림)만 형식 승인 후 자동, 적중 리포트와 캐스팅 보도 관련은 계속 매 건 승인(12/13 David 확정)

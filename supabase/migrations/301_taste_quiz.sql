@@ -174,7 +174,7 @@ begin
           ('ld', dl, fa.ld * fb.ld < 0 and abs(fa.ld) >= 0.5 and abs(fb.ld) >= 0.5),
           ('mp', dm, fa.mp * fb.mp < 0 and abs(fa.mp) >= 0.5 and abs(fb.mp) >= 0.5),
           ('ga', dg, fa.ga * fb.ga < 0 and abs(fa.ga) >= 0.5 and abs(fb.ga) >= 0.5)) z(k, v, aim)
-        order by z.aim desc, (z.aim and z.k = x->>'ax') desc, abs(z.v) desc limit 1;
+        order by z.aim desc, coalesce(z.aim and z.k = x->>'ax', false) desc, abs(z.v) desc limit 1;
       if abs(dd) < 0.25 then continue; end if;
       if ch = 'wc' then s_wc := s_wc + dd; n_wc := n_wc + 1;
       elsif ch = 'ld' then s_ld := s_ld + dd; n_ld := n_ld + 1;

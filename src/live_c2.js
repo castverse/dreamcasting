@@ -137,7 +137,7 @@ vsRenderSpecial=function(box){const d=DUEL,R=d.res,[L,Rt]=vsSides(),ver=verLabel
  const body=s=>d.kind==='chem'?`<span class="ph2c"><span class="t">${vsfPhC(s.m.name)}</span><span class="b">${vsfPhC(s.f.name)}</span></span><span class="hl"></span><span class="nm"><b>${esc(dnS(s.m.name))}</b><em>× ${esc(dnS(s.f.name))}</em></span>`
   :d.kind==='legacy'?`${vsfPh(s.n,W,H)}<span class="hl"></span><span class="tg2">${esc(s.y||'')}${s.wk?' '+esc(c2Short(s.wk)):''}</span><span class="nm">${vsfNm(s.n)}</span>`
   :`${vsfPh(s.n,W,H)}<span class="hl"></span><span class="tg2">${s.key==='orig'?'원작':'새 얼굴'}</span><span class="nm">${vsfNm(s.n)}</span>`;
- const half=(s,pos)=>`<button class="${pos} ${cls(s)}" data-act="c2sp" data-v="${s.key}">${body(s)}${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}${h===s.key&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.pick===s.key?'<span class="cast2">PICK!</span>':''}</button>`;
+ const half=(s,pos)=>`<button class="${pos} ${cls(s)}" data-act="c2sp" data-v="${s.key}">${body(s)}${R&&!R.bad&&pct(s)!=null?`<span class="pct">${R.tot<LOWN?(R.pick===s.key?R.same:R.tot-R.same)+'표':pct(s)+'%'}</span>`:''}${h===s.key&&!R?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}${R&&R.pick===s.key?'<span class="cast2">PICK!</span>':''}</button>`;
  const q=d.kind==='legacy'?`역대 ${esc(d.ch)}, 누가 최고?`:d.kind==='chem'?`${esc(c2Short(d.rm.ch))} × ${esc(c2Short(d.rf.ch))}, 더 끌리는 커플은?`:`${esc(c2Short(d.ch))} 역, 원작 그대로?`;
  box.innerHTML=`<div class="vsf c2sp ${d.kind}"><div class="vsf-hd">${d.tid?`<a href="#${esc(d.tid)}">${esc(d.title)}${ver?' '+esc(ver):''}</a>`:`<a>${esc(d.title)}</a>`}<b>${q}</b></div>
 <div class="fight${intro?' intro':''}" style="height:${H}px">${half(L,'l')}${half(Rt,'r')}<span class="vsb">VS</span><span class="wl"></span></div>
@@ -236,9 +236,11 @@ async function vsStreakCheck(){const m=VSM.find(x=>x===STREAK);if(!m||VS_DONE.ha
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);vsStreakCheck();return r}})();
 
 /* VS 결과 막대: 투표하면 양쪽 득표율과 광장 몇 명의 선택인지 보여 줌. 자동으로 넘어가지 않고 "다음 대결"로 */
+/* 12/12 David: 표가 적을 때(LOWN 미만)는 퍼센트 대신 표 수. 1명 중 100% 같은 숫자는 의미가 없음 */
+const LOWN=5;
 function vsResHTML(a,b,pa,n,mine){if(pa==null)return `<div class="vsres wait"><p>전체 표를 세는 중이에요</p></div>`;
  const pb=100-pa,me=mine===0?pa:pb,strip=x=>esc(String(x).replace(/\s*\(.*\)$/,''));
- const say=n<=1?'첫 표를 던졌어요. 다음 사람을 기다려요':me>=50?`${n}명 중 ${me}%가 나와 같은 선택`:`${n}명 중 ${me}%만 고른 소신 픽`;
+ const say=n<=1?'첫 표를 던졌어요. 다음 사람을 기다려요':n<LOWN?`지금까지 ${n}명이 골랐어요. 표가 더 모이면 흐름이 보여요`:me>=50?`${n}명 중 ${me}%가 나와 같은 선택`:`${n}명 중 ${me}%만 고른 소신 픽`;
  /* 12/12 David: 득표율은 사진 위에 이미 있으니 아래 이름과 막대는 빼고 한 줄 해석만 */
  return `<div class="vsres one"><p>${say}</p></div>`}
 

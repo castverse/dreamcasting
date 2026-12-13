@@ -75,7 +75,7 @@ function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!
  const nm=n=>esc(dnS(n));
  const card=s=>`<button class="ch-card ${cls(s)}" data-act="c2sp" data-v="${s.key}" aria-label="${jj(nm(s.m.name),'과','와')} ${nm(s.f.name)} 커플 고르기">
   <span class="ch-pair">${ph(s.m.name)}<em class="ch-x" aria-hidden="true">♥</em>${ph(s.f.name)}</span>
-  <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${pct(s)}%</span>`:''}</span>
+  <span class="ch-nm"><b>${nm(s.m.name)}</b><i>×</i><b>${nm(s.f.name)}</b>${R&&!R.bad&&pct(s)!=null?`<span class="pct">${R.tot<LOWN?(R.pick===s.key?R.same:R.tot-R.same)+'표':pct(s)+'%'}</span>`:''}</span>
   ${h===s.key&&!R?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===s.key?'<span class="ch-pick">PICK!</span>':''}</button>`;
  fight.className='fight chem2';fight.style.height='';fight.innerHTML=`${card(L)}<span class="ch-vs">VS</span>${card(Rt)}`}
 /* 12/3: 촉에 걸린 대결이면 머리에 "촉 걸린 대결" 표시. 누르면 그 촉으로 */
@@ -100,7 +100,7 @@ vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS
 (function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const d=DUEL;if(d&&(d.kind==='cf'||d.kind==='ad'))return xkRender(box,d);return f.apply(this,arguments)}})();
 function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';
  const pct=k=>R&&R.pa!=null?(k==='a'?R.pa:100-R.pa):null;
- const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${pct(k)}%</span>`:''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
+ const tag=k=>`${R&&pct(k)!=null?`<span class="xk-pc num">${R.n!=null&&R.n<LOWN?Math.round(pct(k)/100*R.n)+'표':pct(k)+'%'}</span>`:''}${!R&&h===k?'<span class="ch-ask">한 번 더 탭하면 확정</span>':''}${R&&R.pick===k?'<span class="ch-pick">PICK!</span>':''}`;
  let hd,body;
  if(d.kind==='cf'){const c=d.cf,card=(k,p)=>{const u=cfdPh(p.name);return `<button class="xk-c ${cls(k)}" data-act="xkp" data-v="${k}" aria-label="${esc(cfdNm(p.name))} 고르기"><span class="xk-ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i>${esc(cfdNm(p.name)[0]||'')}</i>`}</span><b class="xk-nm">${esc(cfdNm(p.name))}</b>${tag(k)}</button>`};
   hd=`<a>CF 캐스팅</a><b>${esc(c.cat_label)} 광고, 누가 더 찰떡?</b>`;
@@ -117,7 +117,7 @@ document.addEventListener('click',async e=>{const d=DUEL;if(!d||(d.kind!=='cf'&&
  d.busy=true;try{if(d.kind==='cf'){const c=d.cf,pick=(k==='a'?c.a:c.b).id;const r=await rpc('cf_duel_vote',{cat:c.cat,a:c.a.id,b:c.b.id,pick,dev:CFD});
    d.res={pick:k,pa:r&&r.n?+r.a_pct:(k==="a"?100:0),n:r?+r.n||0:0};track&&track('cf_duel_vote',{m:{cat:c.cat,pick,via:'vs'}})}
   else{const o=k==='a'?d.a:d.b,bd=await rpc('cf_vote_set',{tg:d.tg,cat:o.id,dev:CFD});const os=(bd&&bd.opts)||[],pa=+((os.find(x=>x.id===d.a.id)||{}).pct||0),pb=+((os.find(x=>x.id===d.b.id)||{}).pct||0);
-   d.res={pick:k,pa:pa+pb?Math.round(pa/(pa+pb)*100):(k==='a'?100:0),top:os[0]||null};VSAD_DONE.push(d.tg);VSAD_DONE=VSAD_DONE.slice(-200);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}catch(x){}
+   d.res={pick:k,n:pa+pb,pa:pa+pb?Math.round(pa/(pa+pb)*100):(k==='a'?100:0),top:os[0]||null};VSAD_DONE.push(d.tg);VSAD_DONE=VSAD_DONE.slice(-200);try{localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}catch(x){}
    if(typeof CF!=='undefined'&&CF.b)CF.b[d.tg]=bd;track&&track('cf_vote',{m:{tg:d.tg,cat:o.id,via:'vs'}})}
   STREAK++;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}renderDuel()}catch(x){toast(errMsg(x))}finally{d.busy=false}});
 /* 결과를 본 뒤 3.5초면 다음 판으로(배역 대결과 같은 방식). 결과 화면이나 공유 버튼을 누르면 멈추고, 공유 시트가 열려 있으면 넘기지 않음(12/7) */

@@ -44,3 +44,8 @@ function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a
  const at=vsf.querySelector('.vs-who')||vsf.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
  const xk=!!vsf.querySelector('.xk-pair,.xk-po');
  at.insertAdjacentHTML('afterend',xk?'<p class="xk-res vs-ph" aria-hidden="true" style="visibility:hidden">&nbsp;</p>':'<div class="vsres one vs-ph" aria-hidden="true" style="visibility:hidden"><p>&nbsp;</p></div>')}catch(e){}return r}})();
+/* 12/12 David: 코호트 분석용 첫 이벤트. 세션마다 한 번 들어온 경로(utm_source, 외부 사이트, 링크로 바로 들어온 화면)와 계정 상태 */
+(function(){try{if(sessionStorage.getItem('dc_appopen'))return;sessionStorage.setItem('dc_appopen','1')}catch(e){return}
+ const q=new URLSearchParams(location.search),ref=(()=>{try{const h=new URL(document.referrer).hostname;return h&&!/castverse\.app$/.test(h)?h.replace(/^www\./,''):''}catch(e){return ''}})();
+ const h=(location.hash||'').slice(1),src=(q.get('utm_source')||'').slice(0,30)||(ref?(/kakao/.test(ref)?'kakao':/(twitter|x)\.com|t\.co$/.test(ref)?'x':/instagram/.test(ref)?'instagram':/google/.test(ref)?'search':/claude|openai|chatgpt|gemini|grok/.test(ref)?'ai_app':'web'):(h&&h!=='cast'?'link':'direct'));
+ setTimeout(()=>{try{track('app_open',{m:{src,ref:ref.slice(0,40),h:h.split('/')[0].slice(0,20),acct:typeof USER!=='undefined'&&USER?(USER.is_anonymous?'anon':'login'):'guest',pwa:matchMedia('(display-mode: standalone)').matches?1:0}})}catch(e){}},1500)})();

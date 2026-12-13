@@ -1,0 +1,4 @@
+-- 12/12 David: 운영자 대시보드 코호트와 이탈(라이브 295, 295b). admin_cohort(p_days, p_grain week|day, p_entry)
+-- ux_events 방문 기기(sid) 기준, qa_ 세션과 test_tag qa 계정 제외. 단계: 방문, 첫 화면 안내(onb_open), 콘텐츠 봄, 첫 행동, 행동 3회, VS 고름,
+-- 행동 10회, 촉 걸기(pm_bet), 리그 영입, 로그인, AI 연결, 다음 날 재방문, 7일 뒤 재방문. 경로(app_open.meta.src)와 계정 종류별 요약
+-- 정의는 서버 pg_get_functiondef('admin_cohort(int,text,text)') 기준. 인덱스 ux_events_sid_at

@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -124,6 +124,9 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="evList"><div class="msg">불러오는 중</div></div>
 <details class="card"><summary>최근 영상화, 캐스팅 기사</summary><div id="evIdeas" class="i"></div></details>
 </section>
+<section class="pane" data-pane="coh"><h1>코호트와 이탈</h1><p class="msg">처음 들어온 주(또는 날) 묶음마다 각 단계까지 간 방문 기기 수와 비율. 칸 색이 진할수록 많이 남은 단계, 바로 앞 단계보다 많이 줄어든 곳(이탈)은 빨간 표시.</p>
+<div class="card"><div class="row2"><select id="chD"><option value="14">최근 14일</option><option value="30" selected>최근 30일</option><option value="60">최근 60일</option><option value="120">최근 120일</option></select><select id="chG"><option value="week">주별</option><option value="day">일별</option></select><select id="chE"><option value="">모든 경로</option></select><button data-chload>불러오기</button></div></div>
+<div id="chOut"><p class="msg">불러오기를 눌러 주세요</p></div></section>
 <section class="pane rv" data-pane="mart"><h1>판매용 데이터 세트</h1><p class="msg">테스트 계정은 빠져 있어요. k는 집계 인원 하한(개인정보처리방침 기준 50, 팬덤 겹침은 100 이상 권장). 내부 검토는 k=1로.</p><div class="card"><div class="row2"><select id="mtDs"></select><label>k <input id="mtK" type="number" value="50" min="1" style="width:70px"></label><button data-mtload>미리보기</button><button data-mtcsv>CSV 받기</button></div><p id="mtInfo" class="msg"></p></div><div id="mtBox" style="overflow:auto"></div></section>
 <section class="pane rv" data-pane="bug"><h1>오류 신고와 서버 점검</h1><div class="card"><div class="row2"><select id="bugD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select><label class="chk"><input type="checkbox" id="bugAll"> 처리한 것도 보기</label><button data-bugload>불러오기</button></div></div><div id="bugBox"></div></section>
 <section class="pane rv" data-pane="cost"><h1>API, AI 비용</h1>
@@ -434,4 +437,25 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
  const m=t.closest('[data-csmk]');if(m){tab('auto');const a=$('#agT');if(a){a.value=m.dataset.csmk;$('#agS').value='pick';a.focus()}return}
  const c=t.closest('[data-cscopy]');if(c){const ta=c.closest('.card').querySelector('textarea');try{await navigator.clipboard.writeText(ta.value);c.textContent='복사됨'}catch(x){ta.select()}}});
 </script>
+<script>
+/* 12/12 David: 코호트별 단계 유지율과 이탈 지점(admin_cohort 295) */
+let CH=null;
+async function chLoad(){const o=document.getElementById('chOut');o.innerHTML='<p class="msg">불러오는 중</p>';
+ const {data,error}=await sb.rpc('admin_cohort',{p_days:+document.getElementById('chD').value,p_grain:document.getElementById('chG').value,p_entry:document.getElementById('chE').value||null});
+ if(error){o.innerHTML='<p class="msg">'+error.message+'</p>';return}CH=data;
+ const sel=document.getElementById('chE'),cur=sel.value;sel.innerHTML='<option value="">모든 경로</option>'+(data.entries||[]).map(e=>`<option value="${e.src}"${e.src===cur?' selected':''}>${e.src} (${e.n})</option>`).join('');
+ const st=data.steps,rows=data.rows||[];
+ const tot=st.map((_,i)=>rows.reduce((a,r)=>a+(+r.v[i]||0),0));
+ const cell=(v,n,prev)=>{const p=n?Math.round(100*v/n):0,drop=prev&&prev>0&&v/prev<0.5;return `<td style="background:rgba(244,236,216,${(p/100*0.55).toFixed(2)});${drop?'box-shadow:inset 0 -3px 0 #ff6fa8':''}" title="${v}명"><b>${p}%</b><small>${v}</small></td>`};
+ const row=(lab,v,n,b)=>`<tr><th>${lab}<small>${n}명${b!=null?`, 바로 나감 ${b}`:''}</small></th>${v.map((x,i)=>cell(+x,n,i?+v[i-1]:null)).join('')}</tr>`;
+ const worst=st.map((s,i)=>i?{s,from:st[i-1],r:tot[i-1]?tot[i]/tot[i-1]:1}:null).filter(Boolean).filter(x=>x.from!=='방문').sort((a,b)=>a.r-b.r).slice(0,3);
+ o.innerHTML=`<div class="card"><h3>가장 많이 빠지는 단계</h3><ol>${worst.map(w=>`<li>${w.from} → ${w.s}: ${Math.round(100*(1-w.r))}% 이탈</li>`).join('')}</ol><p class="msg">${data.note}</p></div>
+ <div class="card" style="overflow:auto"><table class="chT"><thead><tr><th>처음 온 ${document.getElementById('chG').value==='day'?'날':'주'}</th>${st.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>
+ ${row('전체',tot,tot[0])}${rows.map(r=>row(r.coh,r.v,+r.n,+r.bounce)).join('')}</tbody></table></div>
+ <div class="card"><h3>들어온 경로</h3><table class="chT"><tr><th>경로</th><th>방문</th><th>첫 행동</th><th>재방문</th></tr>${(data.entries||[]).map(e=>`<tr><th>${e.src}</th><td>${e.n}</td><td>${e.n?Math.round(100*e.act/e.n):0}%</td><td>${e.n?Math.round(100*e.ret/e.n):0}%</td></tr>`).join('')}</table></div>
+ <div class="card"><h3>계정 종류</h3><table class="chT"><tr><th>종류</th><th>방문</th><th>행동 10회</th><th>재방문</th></tr>${(data.accts||[]).map(e=>`<tr><th>${({guest:'게스트(로그인 전)',human:'구글 회원',anon:'손님 계정',agent:'AI 회원'})[e.acct]||e.acct}</th><td>${e.n}</td><td>${e.n?Math.round(100*e.act10/e.n):0}%</td><td>${e.n?Math.round(100*e.ret/e.n):0}%</td></tr>`).join('')}</table></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-tab="coh"]')&&!CH)chLoad();if(t.closest('[data-chload]'))chLoad()});
+document.addEventListener('change',e=>{if(e.target.id==='chE'||e.target.id==='chG'||e.target.id==='chD')chLoad()});
+</script>
+<style>.chT{border-collapse:collapse;font-size:12px;min-width:100%}.chT th,.chT td{border:1px solid #2a2a35;padding:6px 8px;text-align:center;white-space:nowrap}.chT th small,.chT td small{display:block;color:#999;font-weight:400}.chT td b{display:block}</style>
 </body></html>

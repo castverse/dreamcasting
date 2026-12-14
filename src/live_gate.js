@@ -40,13 +40,17 @@ function gateWall(n){n=n||0;const w=document.getElementById('gtWall');if(!w||w.c
  try{(typeof DECK!=='undefined'?DECK:[]).forEach(d=>ps.push(d.vposter||d.poster));(typeof TOPICS!=='undefined'?TOPICS:[]).forEach(t=>ps.push(t.work&&t.work.poster))}catch(e){}
  ps=[...new Set(ps.filter(u=>typeof u==='string'&&/^https?:/.test(u)))].map(u=>u.replace(/\/w(92|154|185)\//,'/w342/')).slice(0,40);
  if(ps.length<8){if(n<40)setTimeout(()=>gateWall(n+1),400);return}
- const cx=i=>GTB_POS[i][0]+11,cy=i=>GTB_POS[i][1]+2;let k=0;const nx=()=>ps[(k++)%ps.length];
- const card=(i)=>{const [x,y,r]=GTB_POS[i],d=(i*.9).toFixed(1)+'s';return `<div class="gtb-c" data-i="${i}" style="left:${x}%;top:${y}%;--r:${r}deg;--d:${d}"><div class="gtb-f"><span class="gtb-a" style="background-image:url('${esc(nx())}')"></span><span class="gtb-b" style="background-image:url('${esc(nx())}')"></span><i class="gtb-l"></i></div><b class="gtb-pin"></b></div>`};
+ const cx=i=>GTB_POS[i][0]+11,cy=i=>GTB_POS[i][1]-.6;let k=0;const nx=()=>ps[(k++)%ps.length];
+ const card=(i)=>{const [x,y,r]=GTB_POS[i],d=(i*.9).toFixed(1)+'s';return `<div class="gtb-c" data-i="${i}" style="left:${x}%;top:${y}%;--r:${r}deg;--d:${d};--sw:${(6+i%3*1.3).toFixed(1)}s"><div class="gtb-f"><div class="gtb-in"><span class="gtb-a" style="background-image:url('${esc(nx())}')"></span><span class="gtb-b" style="background-image:url('${esc(nx())}')"></span><i class="gtb-sh"></i><i class="gtb-l"></i></div></div><b class="gtb-pin"></b></div>`};
  w.classList.add('gt-bd');
- w.innerHTML=`<div class="gtb">${GTB_POS.map((_,i)=>card(i)).join('')}<svg class="gtb-s" viewBox="0 0 100 100" preserveAspectRatio="none">${GTB_LN.map(([a,b],j)=>`<line x1="${cx(a)}" y1="${cy(a)}" x2="${cx(b)}" y2="${cy(b)}" pathLength="1" style="--d:${(1+j*.8).toFixed(1)}s"/>`).join('')}</svg><div class="gtb-c gtb-q" style="left:64%;top:76%;--r:4deg;--d:6.4s">?</div></div>`;
+ w.innerHTML=`<div class="gtb">${GTB_POS.map((_,i)=>card(i)).join('')}<svg class="gtb-s" aria-hidden="true"></svg><div class="gtb-c gtb-q" style="left:64%;top:76%;--r:4deg;--d:6.4s">?</div></div>`;
  /* 한 주기가 끝날 때마다 그 카드의 포스터 짝을 다음 것으로 */
  w.querySelectorAll('.gtb-c[data-i]').forEach(c=>c.addEventListener('animationiteration',()=>{const a=c.querySelector('.gtb-a'),b=c.querySelector('.gtb-b');if(a)a.style.backgroundImage=`url('${esc(nx())}')`;if(b)b.style.backgroundImage=`url('${esc(nx())}')`}));
- w.classList.add('on')}
+ gtbStr(w);w.classList.add('on')}
+/* 실은 화면 크기 그대로(픽셀) 그려야 처진 곡선과 그리기 연출이 깨지지 않음. 핀 위치에서 핀 위치로 */
+function gtbStr(w){const g=w.querySelector('.gtb'),sv=w.querySelector('.gtb-s');if(!g||!sv)return;const W=g.clientWidth,H=g.clientHeight;if(!W||!H)return;const px=i=>[(GTB_POS[i][0]+11)/100*W,GTB_POS[i][1]/100*H-1];
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=`<defs><linearGradient id="gtbY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0646A"/><stop offset=".55" stop-color="#B8252E"/><stop offset="1" stop-color="#6E1218"/></linearGradient></defs>`+GTB_LN.map(([a,b],j)=>{const [x1,y1]=px(a),[x2,y2]=px(b),sag=14+Math.abs(x2-x1)*.12,d=`M${x1.toFixed(1)} ${y1.toFixed(1)} Q${((x1+x2)/2).toFixed(1)} ${(Math.max(y1,y2)+sag).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,dl=(1+j*.8).toFixed(1)+'s';return `<path class="gtb-ys" d="${d}" pathLength="1" style="--d:${dl}"/><path class="gtb-y" d="${d}" pathLength="1" style="--d:${dl}"/>`}).join('')}
+addEventListener('resize',()=>{const w=document.getElementById('gtWall');if(w)gtbStr(w)});
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
@@ -85,23 +89,35 @@ if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await 
 html.gt-on,html.gt-on body{overflow:hidden}
 #gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
 #gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
-/* F안 캐스팅 보드 */
-#gate .oh-wall.gt-bd{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 22%,#2A2622,#121110 70%)}#gate .oh-wall.gt-bd.on{opacity:1}
-#gate .gtb{position:absolute;left:50%;top:0;width:min(100%,var(--appw,480px));height:62vh;min-height:360px;transform:translateX(-50%)}
+/* F안 캐스팅 보드(12/13 David 고급화): 어두운 펠트 벽과 위에서 비추는 조명, 인화지처럼 흰 테두리가 있는 두꺼운 광택 포스터 카드(옆면 두께, 종이 결, 반사광이 한 번 지나감, 핀에 매달려 살짝 흔들림), 사선은 한 장이 다른 장 위에 겹친 그림자 + 은은한 라임 선, 실은 처진 곡선에 그라데이션과 그림자, 핀은 둥근 머리 */
+#gate .oh-wall.gt-bd{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 18%,#3A332C 0%,#1E1B18 55%,#0E0D0C 100%)}#gate .oh-wall.gt-bd.on{opacity:1}
+#gate .oh-wall.gt-bd::before{content:'';position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#gate .gtb{position:absolute;left:50%;top:0;width:min(100%,var(--appw,480px));height:62vh;min-height:360px;transform:translateX(-50%);perspective:900px}
 #gate .gtb-c{position:absolute;width:22%;aspect-ratio:86/124;rotate:var(--r);opacity:0;animation:gtbDp 14s var(--d) infinite}
-@keyframes gtbDp{0%{opacity:0;translate:0 -30px;scale:1.15}6%{opacity:1;translate:0 0;scale:1}88%{opacity:1}100%{opacity:0}}
-#gate .gtb-f{position:absolute;inset:0;border-radius:8px;overflow:hidden;box-shadow:0 10px 18px rgba(0,0,0,.5);background:#222}
-#gate .gtb-a,#gate .gtb-b{position:absolute;inset:0;background-size:cover;background-position:center;animation:gtbA 14s cubic-bezier(.7,0,.2,1) var(--d) infinite}#gate .gtb-b{animation-name:gtbB}
-@keyframes gtbA{0%,22%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.6)}38%,50%{clip-path:polygon(0 0,92% 0,68% 100%,0 100%);filter:none}66%,74%{clip-path:polygon(0 0,32% 0,8% 100%,0 100%);filter:grayscale(1) brightness(.6)}86%,100%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.6)}}
-@keyframes gtbB{0%,22%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}38%,50%{clip-path:polygon(92% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.6)}66%,74%{clip-path:polygon(32% 0,100% 0,100% 100%,8% 100%);filter:none}86%,100%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}}
-#gate .gtb-l{position:absolute;top:-8%;height:116%;width:2px;background:#D4FF3A;box-shadow:0 0 6px #D4FF3A;transform:skewX(-11deg);animation:gtbL 14s cubic-bezier(.7,0,.2,1) var(--d) infinite}
+@keyframes gtbDp{0%{opacity:0;translate:0 -34px;scale:1.12}5%{opacity:1;translate:0 2px;scale:1}7%{translate:0 0}88%{opacity:1}100%{opacity:0}}
+#gate .gtb-f{position:absolute;inset:0;padding:5%;box-sizing:border-box;border-radius:4px;background:#ECE7DC;transform-origin:50% 0;transform:rotateX(7deg);
+ box-shadow:0 1px 0 #D9D2C3,0 2px 0 #C9C0AE,0 3px 0 #B3A993,0 4px 1px rgba(0,0,0,.35),6px 18px 22px -4px rgba(0,0,0,.65),14px 30px 38px -10px rgba(0,0,0,.45);animation:gtbSw var(--sw) ease-in-out infinite alternate}
+@keyframes gtbSw{from{transform:rotateX(7deg) rotateZ(-1.1deg)}to{transform:rotateX(5deg) rotateZ(1.1deg)}}
+#gate .gtb-f::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:.28;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+#gate .gtb-f::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;background:linear-gradient(118deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.34) 47%,rgba(255,255,255,.08) 53%,rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%,rgba(0,0,0,.12));background-size:260% 100%,100% 100%;background-repeat:no-repeat;animation:gtbGl 14s ease-in-out var(--d) infinite}
+@keyframes gtbGl{0%,10%{background-position:130% 0,0 0}30%{background-position:-30% 0,0 0}100%{background-position:-30% 0,0 0}}
+#gate .gtb-in{position:relative;width:100%;height:100%;overflow:hidden;border-radius:2px;background:#1A1A1A;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#gate .gtb-a,#gate .gtb-b{position:absolute;inset:0;background-size:cover;background-position:center;animation:gtbA 14s cubic-bezier(.65,0,.25,1) var(--d) infinite}#gate .gtb-b{animation-name:gtbB}
+@keyframes gtbA{0%,22%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}38%,50%{clip-path:polygon(0 0,92% 0,68% 100%,0 100%);filter:none}66%,74%{clip-path:polygon(0 0,32% 0,8% 100%,0 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}86%,100%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}}
+@keyframes gtbB{0%,22%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}38%,50%{clip-path:polygon(92% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}66%,74%{clip-path:polygon(32% 0,100% 0,100% 100%,8% 100%);filter:none}86%,100%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.62) contrast(1.05)}}
+#gate .gtb-sh,#gate .gtb-l{position:absolute;top:-8%;height:116%;transform:skewX(-11deg);animation:gtbL 14s cubic-bezier(.65,0,.25,1) var(--d) infinite}
+#gate .gtb-sh{width:14%;margin-left:1px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
+#gate .gtb-l{width:1.5px;margin-left:-.75px;background:linear-gradient(180deg,rgba(212,255,58,.15),rgba(212,255,58,.7) 30%,rgba(212,255,58,.7) 70%,rgba(212,255,58,.15));box-shadow:0 0 5px rgba(212,255,58,.35),-1px 0 0 rgba(255,255,255,.25)}
 @keyframes gtbL{0%,22%{left:50%}38%,50%{left:80%}66%,74%{left:20%}86%,100%{left:50%}}
-#gate .gtb-pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#FF4F7B;box-shadow:0 2px 3px rgba(0,0,0,.5)}
-#gate .gtb-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#gate .gtb-s line{stroke:#E04848;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:gtbS 14s var(--d) infinite}
-@keyframes gtbS{0%{stroke-dashoffset:1;opacity:1}8%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-#gate .gtb-q{width:24%;aspect-ratio:96/80;background:#F4F1E8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:36px;color:#FF4F7B;box-shadow:0 8px 14px rgba(0,0,0,.5)}
-@media (prefers-reduced-motion:reduce){#gate .gtb-c,#gate .gtb-a,#gate .gtb-b,#gate .gtb-l,#gate .gtb-s line{animation:none;opacity:1;stroke-dashoffset:0}#gate .gtb-a{clip-path:polygon(0 0,62% 0,38% 100%,0 100%)}#gate .gtb-b{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}#gate .gtb-l{left:50%}}
+#gate .gtb-pin{position:absolute;left:50%;top:-7px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;z-index:5;background:radial-gradient(circle at 35% 30%,#FFD3DF 0%,#FF6F92 28%,#D23660 62%,#8E1E40 100%);box-shadow:3px 5px 4px rgba(0,0,0,.55),inset -1px -2px 2px rgba(0,0,0,.25)}
+#gate .gtb-s{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+#gate .gtb-c{z-index:2}
+#gate .gtb-s path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:gtbS 14s var(--d) infinite}
+#gate .gtb-y{stroke:url(#gtbY);stroke-width:2.4}
+#gate .gtb-ys{stroke:rgba(0,0,0,.5);stroke-width:2.6;transform:translate(1.2px,3px);filter:blur(1.2px)}
+@keyframes gtbS{0%{stroke-dashoffset:1;opacity:1}9%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#gate .gtb-q{width:24%;aspect-ratio:96/80;background:#F2EDE1;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:36px;color:#E0456D;box-shadow:0 1px 0 #D9D2C3,0 2px 0 #C9C0AE,6px 16px 20px -4px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){#gate .gtb-c,#gate .gtb-f,#gate .gtb-f::after,#gate .gtb-a,#gate .gtb-b,#gate .gtb-l,#gate .gtb-sh,#gate .gtb-s path{animation:none;opacity:1;stroke-dashoffset:0}#gate .gtb-a{clip-path:polygon(0 0,62% 0,38% 100%,0 100%)}#gate .gtb-b{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.62)}#gate .gtb-l,#gate .gtb-sh{left:50%}}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}

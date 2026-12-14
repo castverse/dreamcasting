@@ -8,10 +8,14 @@ import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // POST {} 실행(예약 작업 dc-scout, 하루 4번). POST { dry: true } 저장 없이 결과만. POST { days: 30 } 처음 한 번 지난 30일 기사까지(구글 뉴스)
 const __FN = "scout", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
-globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com|naverapihub\.apigw\.ntruss\.com/.test(url) ? "naver" : null; if (s === "naver") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const s = /generativelanguage\.googleapis\.com/.test(url) ? "gemini" : /api\.anthropic\.com/.test(url) ? "anthropic" : /openapi\.naver\.com|naverapihub\.apigw\.ntruss\.com/.test(url) ? "naver" : /dapi\.kakao\.com/.test(url) ? "kakao" : /googleapis\.com\/youtube/.test(url) ? "youtube" : /api\.x\.com|api\.twitter\.com/.test(url) ? "x" : null; if (s === "naver" || s === "kakao" || s === "youtube" || s === "x") __rec(s, r.ok, 1, 0); else if (s) { if (r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(s, true, 0, 0)); else __rec(s, false, 0, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const NID = (Deno.env.get("NAVER_CLIENT_ID") || "").trim(), NSEC = (Deno.env.get("NAVER_CLIENT_SECRET") || "").trim();
+// 12/14 David: 커뮤니티 언급 수에 카카오(다음 카페, 블로그), 유튜브, 위키백과 조회수, X를 더함. 모두 "개수"만 쓰고 글 내용은 AI에 보내지 않음
+// (카카오 검색 결과는 외부 LLM 전달 금지, 2027-01-02부터 신규 이용 중단, 2027-04-02 제공 종료: 그 전에 한 번이라도 불러 둬야 4/2까지 씀)
+const KAKAO = (Deno.env.get("KAKAO_REST_KEY") || "").trim(), YTK = (Deno.env.get("YOUTUBE_API_KEY") || "").trim(), XB = (Deno.env.get("X_BEARER") || "").trim();
+const WUA = { "User-Agent": "castverse-scout/1.0 (https://castverse.app; support@castverse.app)" };
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -51,6 +55,31 @@ async function naver(kind: "news" | "cafearticle" | "blog", q: string, n = 20): 
     return { total: d.total || 0, items: (d.items || []).map((x: any) => ({ title: strip(x.title || ""), url: x.originallink || x.link, source: x.cafename || x.bloggername || "", pub: x.pubDate || (x.postdate ? `${x.postdate.slice(0, 4)}-${x.postdate.slice(4, 6)}-${x.postdate.slice(6, 8)}` : null), desc: strip(x.description || "").slice(0, 300), kind: kind === "news" ? "news" : "comm" })) };
   } catch (_) { return { items: [], total: 0 }; }
 }
+// 커뮤니티 언급 수 원천들(개수만)
+async function kakaoN(kind: "cafe" | "blog", q: string): Promise<number> {
+  if (!KAKAO) return 0;
+  try { const r = await fetch(`https://dapi.kakao.com/v2/search/${kind}?query=${encodeURIComponent(q)}&size=1`, { headers: { Authorization: `KakaoAK ${KAKAO}` } }); if (!r.ok) return 0; const d = await r.json(); return +(d?.meta?.total_count || 0); } catch (_) { return 0; }
+}
+async function ytN(q: string): Promise<number> { // search.list는 하루 100번 따로 셈(offvid와 나눠 씀), 지난 30일 영상만
+  if (!YTK) return 0;
+  try { const after = new Date(Date.now() - 30 * 864e5).toISOString(); const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&regionCode=KR&relevanceLanguage=ko&publishedAfter=${after}&q=${encodeURIComponent(q)}&key=${YTK}`); if (!r.ok) return 0; const d = await r.json(); return +(d?.pageInfo?.totalResults || 0); } catch (_) { return 0; }
+}
+async function wikiN(title: string): Promise<{ v: number; prev: number; page: string }> { // 한국어 위키백과 문서 조회수, 지난 30일과 그 전 30일
+  const z = { v: 0, prev: 0, page: "" };
+  try {
+    const s = await fetch(`https://ko.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(title)}&srlimit=1&format=json&origin=*`, { headers: WUA });
+    if (!s.ok) return z; const page = (await s.json())?.query?.search?.[0]?.title || ""; const k = (x: string) => x.replace(/[^가-힣A-Za-z0-9]/g, "");
+    if (!page || !k(page).includes(k(title).slice(0, 6))) return z;
+    const d = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+    const r = await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ko.wikipedia/all-access/user/${encodeURIComponent(page.replace(/ /g, "_"))}/daily/${d(61)}/${d(1)}`, { headers: WUA });
+    if (!r.ok) return { ...z, page }; const items = ((await r.json())?.items || []) as { timestamp: string; views: number }[]; const cut = d(31) + "00";
+    return { page, v: items.filter((x) => x.timestamp >= cut).reduce((a, x) => a + x.views, 0), prev: items.filter((x) => x.timestamp < cut).reduce((a, x) => a + x.views, 0) };
+  } catch (_) { return z; }
+}
+async function xN(q: string): Promise<number> { // Counts: Recent 1번 0.005달러, 지난 7일 글 수
+  if (!XB) return 0;
+  try { const r = await fetch(`https://api.x.com/2/tweets/counts/recent?granularity=day&query=${encodeURIComponent(q + " lang:ko -is:retweet")}`, { headers: { Authorization: `Bearer ${XB}` } }); if (!r.ok) return 0; const d = await r.json(); return +(d?.meta?.total_tweet_count || 0); } catch (_) { return 0; }
+}
 // 12/11 #44 #45: 공통 ai.ts(Gemini 생각 low, Claude 생각 끔과 temperature 없음, 동시 3개). Gemini가 402, 429, 5xx, 시간 초과면 Claude로
 async function ai(prompt: string): Promise<string> {
   if (!GEM_KEY && !ANT_KEY) return "";
@@ -74,14 +103,14 @@ ${xs.map((x, i) => `${i}. [${x.kind === "comm" ? "커뮤니티" : "기사"}] ${x
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number; comm?: boolean; only_comm?: boolean };
   const days = Math.min(60, Math.max(1, Number(b.days) || 3));
   try {
     // 1) 모으기
     const got: It[] = [];
-    const nq = await Promise.all(NEWS_Q.map((q) => news(q, days)));
+    const nq = b.only_comm ? [] : await Promise.all(NEWS_Q.map((q) => news(q, days)));
     nq.forEach((a) => got.push(...a));
-    if (NID) {
+    if (NID && !b.only_comm) {
       const nv = await Promise.all(NEWS_Q.slice(0, 8).map((q) => naver("news", q, 20)));
       nv.forEach((x) => got.push(...x.items));
       const cm = await Promise.all(COMM_Q.flatMap((q) => [naver("cafearticle", q, 15), naver("blog", q, 15)]));
@@ -126,15 +155,33 @@ Deno.serve(async (req) => {
       const r = await rest("rpc/scout_add", { method: "POST", body: JSON.stringify({ rows: payload.slice(i, i + 15) }) });
       const o = await r.json().catch(() => ({})); if (r.ok) { add.new_works += o.new_works || 0; add.signals += o.signals || 0; } else add.err++;
     }
-    // 6) 커뮤니티 언급 수: 감시 점수 상위 작품을 네이버 카페, 블로그에서 "제목 드라마"로 세어 더함(키가 있을 때, 하루 한 번 정도)
-    let comm = 0;
-    if (NID && new Date().getUTCHours() < 6) {
+    // 6) 커뮤니티 언급 수: 하루 한 번(UTC 0시대 실행), 감시 점수 상위 작품을 원천별로 세어 더함. 개수만 쓰고 글은 저장하거나 AI에 보내지 않음
+    //    원천 스위치 app_config scout_src {naver,kakao,yt,wiki,x}(없으면 키가 있는 것 모두, X는 비용이 있어 x:true일 때만). X 상한은 X 개발자 콘솔 지출 한도로
+    let comm = 0; const srcUse: Record<string, number> = {};
+    if (new Date().getUTCHours() < 2 || b.comm) {
+      const cfg = await (await rest("app_config?select=v&k=eq.scout_src")).json().then((a: any[]) => a?.[0]?.v || {}).catch(() => ({})) as Record<string, boolean>;
+      const on = (k: string, dflt: boolean) => cfg[k] === undefined ? dflt : !!cfg[k];
       const top = await (await rest("ip_watch?select=id,title&status=eq.watch&order=score.desc&limit=15")).json() as { id: number; title: string }[];
-      for (const w of top) { const [c, g] = await Promise.all([naver("cafearticle", `"${w.title}" 드라마`, 1), naver("blog", `"${w.title}" 드라마`, 1)]); const n = Math.min(500, (c.total || 0) + (g.total || 0));
-        if (n) { await rest("rpc/scout_add", { method: "POST", body: JSON.stringify({ rows: [{ work: w.title, stage: "popular", kind: "commcount", comm: Math.round(Math.log10(1 + n) * 10), title: `커뮤니티 언급 ${n}건(네이버 카페와 블로그)`, url: "" }] }) }); comm++; } }
+      for (const [i, w] of top.entries()) {
+        const q = `"${w.title}" 드라마`;
+        const [nc, nb, kc, kb, yt, wk, xx] = await Promise.all([
+          on("naver", true) && NID ? naver("cafearticle", q, 1).then((x) => x.total) : 0, on("naver", true) && NID ? naver("blog", q, 1).then((x) => x.total) : 0,
+          on("kakao", true) ? kakaoN("cafe", q) : 0, on("kakao", true) ? kakaoN("blog", q) : 0,
+          on("yt", true) && i < 10 ? ytN(`${w.title} 드라마화`) : 0,
+          on("wiki", true) ? wikiN(w.title) : { v: 0, prev: 0, page: "" },
+          on("x", false) ? xN(`"${w.title}"`) : 0]);
+        const cafe = Math.min(500, nc + nb + kc + kb), yv = Math.min(500, yt), x7 = Math.min(2000, xx), wv = (wk as any).v as number, wp = (wk as any).prev as number;
+        for (const [k, v] of Object.entries({ naver: nc + nb, kakao: kc + kb, yt: yv, wiki: wv, x: x7 })) if (v) srcUse[k] = (srcUse[k] || 0) + 1;
+        // 점수: 원천마다 로그로 줄여 더함(한 원천이 튀어도 전체를 덮지 않게), 위키는 전달보다 늘면 가산
+        const sc = Math.log10(1 + cafe) * 10 + Math.log10(1 + yv) * 4 + Math.log10(1 + wv / 30) * 4 + (wp && wv > wp * 1.5 ? 3 : 0) + Math.log10(1 + x7) * 4;
+        if (sc >= 1) {
+          const parts = [cafe && `카페와 블로그 ${cafe}`, yv && `유튜브 ${yv}`, wv && `위키백과 30일 조회 ${wv}${wp ? `(전달 ${wp})` : ""}`, x7 && `X 7일 ${x7}`].filter(Boolean).join(", ");
+          await rest("rpc/scout_add", { method: "POST", body: JSON.stringify({ rows: [{ work: w.title, stage: "popular", kind: "commcount", comm: Math.round(sc), title: `커뮤니티 언급: ${parts}`, url: "" }] }) }); comm++;
+        }
+      }
     }
     // 7) 읽은 주소 기록
     if (list.length) await rest("scout_seen?on_conflict=url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(list.map((x) => ({ url: x.url }))) });
-    return j({ fetched: got.length, fresh: list.length, rows: rows.length, cast: castRows.length, add, comm, naver: !!NID });
+    return j({ fetched: got.length, fresh: list.length, rows: rows.length, cast: castRows.length, add, comm, src: srcUse, keys: { naver: !!NID, kakao: !!KAKAO, yt: !!YTK, x: !!XB } });
   } catch (e) { return j({ error: String(e) }, 502); }
 });

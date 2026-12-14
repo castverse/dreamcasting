@@ -46,7 +46,7 @@ function gatePass(){const g=document.getElementById('gate');if(g)g.remove();docu
 /* 처음 그릴 때 바로 덮어서 투표 화면이 비치지 않게. 그다음 서버에 초대제가 켜져 있는지 확인 */
 /* 12/13 David: 초대 코드를 이미 통과한 사람이 로그인 없이 다시 오면(새 세션) 첫 화면은 "로그인할지, 게스트로 이어 갈지". 분석해 둔 명함이 있으면 게스트 명함과 계정 명함을 함께 보여 줌. 게스트로 이어 가면 분석을 안 했으면 분석 첫 화면, 했으면 바로 캐스팅 */
 function gateAuthed(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
-function gateBackNeed(){try{if(!localStorage.getItem(GATE.k)||gateAuthed())return false;if((localStorage.getItem('dcSid')||'').startsWith('qa_')||/[?&](vsfx|invite)=/.test(location.search))return false;if(sessionStorage.getItem('dc_back_ss'))return false;const h=location.hash||'';return h===''||h==='#'||h==='#cast'}catch(e){return false}}
+function gateBackNeed(){try{if(!localStorage.getItem(GATE.k)||gateAuthed())return false;if((localStorage.getItem('dcSid')||'').startsWith('qa_')||/[?&](vsfx|invite)=/.test(location.search))return false;if(sessionStorage.getItem('dc_back_ss'))return false;if(sessionStorage.getItem('dc_dna_st'))return false;const h=location.hash||'';return h===''||h==='#'||h==='#cast'}catch(e){return false}}
 function gateBack(){if(document.getElementById('gate'))return;let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card||null}catch(e){}
  try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}
  const g=document.createElement('div');g.id='gate';g.className='back';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');

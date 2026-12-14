@@ -60,15 +60,17 @@ function dnaCalcRun(){const L=[`고른 ${dnaCount()}개를 배역 데이터와 �
  const dots=document.getElementById('dnLgDots');if(dots){const n=Math.min(14,Math.max(6,dnaCount()));dots.innerHTML=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random(),r=150+Math.random()*40;return `<circle r="${(3+Math.random()*3).toFixed(1)}" cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" data-a="${a.toFixed(3)}" data-r="${r.toFixed(1)}" fill="${['#F4F1E8','#D4FF3A','#FF4F7B'][i%3]}"/>`}).join('')}
  let wi=0;const setW=()=>{const w=document.getElementById('dnCalcW');if(w){w.classList.remove('in');void w.offsetWidth;w.textContent=(performance.now()-t0)/T>.72?'결과가 거의 나왔어요. 두구두구':W[wi++%W.length];w.classList.add('in')}};setW();const wt=setInterval(setW,1600);
  /* 막대: 구간마다 멈췄다 감 */const J=()=>(Math.random()-.5)*.06,stops=[[.16,.1+J()],[.41,.3+J()],[.58,.5+J()],[.83,.7+J()],[.96,.86+J()],[1,.985]];
- const frame=t=>{const el=document.getElementById('dnCalc');if(!el){clearInterval(wt);return}const p=Math.min(1,(t-t0)/T);
+ let done=false;const finish=()=>{if(done)return;done=true;clearInterval(wt);const el2=document.getElementById('dnCalc');if(el2)el2.textContent='분석 완료. 결과를 펼칠게요';const lg=document.querySelector('#dna .dn-lg');if(lg)lg.classList.add('done');const b=document.getElementById('dnCalcB');if(b)b.style.width='100%';setTimeout(()=>dnaNext(0),red?200:650)};
+ /* 12/13: 어떤 이유로 그리기가 멈춰도 정해진 시간 뒤에는 반드시 결과로 */setTimeout(()=>{if(document.getElementById('dnCalc'))finish()},T+1200);
+ const frame=()=>{const el=document.getElementById('dnCalc');if(!el){clearInterval(wt);return}if(done)return;const t=performance.now(),p=Math.min(1,Math.max(0,t-t0)/T);
   const li=Math.min(L.length-1,Math.floor(p*L.length));if(el.dataset.k!=li){el.dataset.k=li;el.textContent=L[li]}
   let bp=.04;for(const [v,at] of stops){if(p>=at)bp=v}const bar=document.getElementById('dnCalcB');if(bar&&bar.dataset.v!=bp){bar.dataset.v=bp;bar.style.width=(bp*100).toFixed(0)+'%'}
-  const path=document.getElementById('dnLgP');if(path&&!red){const seg=(t-t0)/1100,i=Math.floor(seg)%SH.length,j=(i+1)%SH.length,f=Math.min(1,(seg%1)/.65),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,rot=(t-t0)/40,pulse=1+.035*Math.sin((t-t0)/180);
+  try{const path=document.getElementById('dnLgP');if(path&&!red){const seg=Math.max(0,t-t0)/1100,i=Math.floor(seg)%SH.length,j=(i+1)%SH.length,f=Math.min(1,(seg%1)/.65),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2,rot=(t-t0)/40,pulse=1+.035*Math.sin((t-t0)/180);
    let d='';for(let q=0;q<N;q++){const th=q/N*Math.PI*2+rot*Math.PI/180,r=R0*pulse*(SH[i][q]*(1-e)+SH[j][q]*e);d+=(q?'L':'M')+(Math.cos(th)*r).toFixed(1)+' '+(Math.sin(th)*r).toFixed(1)}path.setAttribute('d',d+'Z');
-   const hue=['#D4FF3A','#D4FF3A','#E8FF7A','#D4FF3A','#C8F53A','#D4FF3A'][i];path.setAttribute('fill',hue)}
-  if(dots&&!red)dots.querySelectorAll('circle').forEach((c,k)=>{const a=+c.dataset.a+(t-t0)/900,r=+c.dataset.r*(1-Math.min(1,p*1.15))+70*Math.min(1,p*1.15);c.setAttribute('cx',(Math.cos(a)*r).toFixed(1));c.setAttribute('cy',(Math.sin(a)*r).toFixed(1));c.style.opacity=p>.85?String(Math.max(0,1-(p-.85)/.15)):'1'});
-  if(p<1)requestAnimationFrame(frame);else{clearInterval(wt);const el2=document.getElementById('dnCalc');if(el2)el2.textContent='분석 완료. 결과를 펼칠게요';const lg=document.querySelector('#dna .dn-lg');if(lg)lg.classList.add('done');setTimeout(()=>dnaNext(0),red?200:650)}};
- if(red){const path=document.getElementById('dnLgP');if(path){let d='';SH[0].forEach((r,q)=>{const th=q/N*Math.PI*2;d+=(q?'L':'M')+(Math.cos(th)*r*R0).toFixed(1)+' '+(Math.sin(th)*r*R0).toFixed(1)});path.setAttribute('d',d+'Z')}}
+   const hue=['#D4FF3A','#D4FF3A','#E8FF7A','#D4FF3A','#C8F53A','#D4FF3A'][i];path.setAttribute('fill',hue)}}catch(e){}
+  try{if(dots&&!red)dots.querySelectorAll('circle').forEach((c,k)=>{const a=+c.dataset.a+(t-t0)/900,r=+c.dataset.r*(1-Math.min(1,p*1.15))+70*Math.min(1,p*1.15);c.setAttribute('cx',(Math.cos(a)*r).toFixed(1));c.setAttribute('cy',(Math.sin(a)*r).toFixed(1));c.style.opacity=p>.85?String(Math.max(0,1-(p-.85)/.15)):'1'})}catch(e){}
+  if(p<1)requestAnimationFrame(frame);else finish()};
+ {const path=document.getElementById('dnLgP');if(path){let d='';SH[0].forEach((r,q)=>{const th=q/N*Math.PI*2;d+=(q?'L':'M')+(Math.cos(th)*r*R0).toFixed(1)+' '+(Math.sin(th)*r*R0).toFixed(1)});path.setAttribute('d',d+'Z')}}
  requestAnimationFrame(frame)}
 /* 분석: 고른 배역의 유형 축 + 고른 배우의 연기 결(film_type) 축, 원작 거리, 인기 단계와 섭외 비용 */
 function dnaCalc(){const d=DNA.d,ax=[0,0,0,0],an=[0,0,0,0],ev={orig:[],star:[],axis:[[],[],[],[]]};const sgn=(code,i)=>{const c=code[i];return ['W','L','M','G'].includes(c)?1:-1};
@@ -573,3 +575,15 @@ function dnaAnalyze(kind,done){const red=matchMedia('(prefers-reduced-motion: re
 
 /* 나 탭이 칸을 다시 놓은 뒤에도 명함은 "새로 온 것" 바로 아래(캐스팅 감독 탭 위) */
 setInterval(()=>{const m=document.getElementById('meDna'),n=document.getElementById('meNew');if(m&&n&&m.parentNode===n.parentNode&&n.nextElementSibling!==m)n.after(m)},800);
+
+/* 12/13 David: 분석 중 새로 고침해도 하던 곳에서 이어서(같은 탭 세션, 1시간 안). 끝까지 가서 닫으면 지움 */
+function dnaSnap(){try{if(!DNA.steps||!DNA.steps.length||!DNA.d||!document.getElementById('dna')&&!DNP.phase)return;const k=(DNA.steps[DNA.i]||{}).k;if(k==='peek'&&DNA.fit){sessionStorage.removeItem('dc_dna_st');return}
+ sessionStorage.setItem('dc_dna_st',JSON.stringify({at:Date.now(),d:DNA.d,steps:DNA.steps,i:DNA.i,maxI:DNA.maxI||DNA.i,pick:DNA.pick,team:DNA.team,seatN:DNA.seatN,seatLog:DNA.seatLog,bh:DNA.bh||{},fit:DNA.fit||null}))}catch(e){}}
+setInterval(dnaSnap,1000);
+(function(){const f=dnaClose;dnaClose=function(){try{sessionStorage.removeItem('dc_dna_st')}catch(e){}return f.apply(this,arguments)}})();
+function dnaResume(){let o=null;try{o=JSON.parse(sessionStorage.getItem('dc_dna_st')||'null')}catch(e){}if(!o||!o.d||Date.now()-o.at>36e5)return false;
+ if(document.getElementById('dna'))return true;try{typeof closeOnb==='function'&&closeOnb(false)}catch(e){}const g=document.getElementById('gate');if(g&&g.classList.contains('back')){g.remove();document.documentElement.classList.remove('gt-on')}
+ Object.assign(DNA,{d:o.d,steps:o.steps,i:o.i,maxI:o.maxI,pick:o.pick||{},team:o.team||[],seatN:o.seatN||[null,null,null,null,null],seatLog:o.seatLog||[],bh:o.bh||{},fit:o.fit});
+ const k=(DNA.steps[DNA.i]||{}).k;if(k==='report'||k==='peek'){const c=DNA.steps.findIndex(x=>x.k==='calc');if(k==='report'&&c>=0)DNA.i=c}
+ const ov=document.createElement('div');ov.id='dna';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','캐스팅 DNA 분석');document.body.appendChild(ov);document.documentElement.classList.add('dn-on');track('onb_step',{m:{s:'resume'}});dnaPaint();return true}
+try{if(sessionStorage.getItem('dc_dna_st')){const t0=Date.now();(function w(){if(typeof DECK!=='undefined'&&(DECK.length||Date.now()-t0>4000)){try{dnaResume()}catch(e){}}else setTimeout(w,300)})()}}catch(e){}

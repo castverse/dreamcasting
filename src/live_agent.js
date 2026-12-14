@@ -192,7 +192,7 @@ const MEDUO={pg:null,busy:0};
 setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
  let d=pg.querySelector('#meDuo');const nw=pg.querySelector('#meNew');if(!nw)return;
  if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html){d.innerHTML=MEDUO.html;bnPaint()}else{MEDUO.pg=pg;agMeLoad(d)}}
- else if(d.previousElementSibling!==nw)nw.after(d)},600);
+ else{/* 12/14: 순서는 새로 온 것 → DNA 명함(#meDna) → 우리 팀(#meDuo) → 탭. 서로 바로 뒤를 차지하려다 화면이 계속 바뀌던 문제 */const dn=nw.nextElementSibling&&nw.nextElementSibling.id==='meDna'?nw.nextElementSibling:nw;if(d.previousElementSibling!==dn)dn.after(d)}},600);
 async function agMeLoad(box){const L=await agLoad();let h;
  if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT, Grok) 연결하기 ›</a></div>`;
  else{let lg=null,ibn=0;try{[lg,ibn]=await Promise.all([rpc('agent_league',{lim:1}),agInboxCount(true)])}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};

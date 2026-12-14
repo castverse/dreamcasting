@@ -1,0 +1,1 @@
+-- 되돌리기: trg_cand_gender, add_candidate는 서버 백업이 없으므로 325 이전 정의(253, 원래 add_candidate)를 git 기록에서 다시 적용. 숨긴 후보는 backup.candidates_20261214* 에서 in_set 복원

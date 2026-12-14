@@ -15,7 +15,15 @@ const PENDING_K='dcPending1';
 function pend(){try{return JSON.parse(localStorage.getItem(PENDING_K)||'[]')}catch(e){return[]}}
 function setPend(a){try{localStorage.setItem(PENDING_K,JSON.stringify(a))}catch(e){}}
 
-async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;DECK=passSort(onbSort(await (pre||rpc('vote_deck',{lim:24}))||[])).slice(0,16);
+/* 12/14 David: 들어올 때마다 첫 배역이 늘 같은 판(이번 주 시즌 판 가산점 때문)이던 문제. 새 세션 첫 덱에서, 지난 세션 첫 판과 같고
+   그 판을 아직 다 고르지 않았으면 그 판을 4번째 뒤로 미룸. 같은 판이 첫자리에 두 세션 연속 오지 않음(원하는 판 주소로 들어온 경우는 그대로) */
+function deckRotate(L){try{if(!L||L.length<3)return L;const h=location.hash.slice(1);if(h&&h!=='cast'&&h!=='home')return L;
+ let mv=sessionStorage.getItem('dc_deck_mv');
+ if(mv===null){let prev=null;try{prev=JSON.parse(localStorage.getItem('dc_deck_first')||'null')}catch(e){}
+  const f=L[0];mv=(prev&&f&&prev.id===f.id&&!f.done)?f.id:'';sessionStorage.setItem('dc_deck_mv',mv);
+  const nf=mv?L[1]:L[0];if(nf)localStorage.setItem('dc_deck_first',JSON.stringify({id:nf.id,at:Date.now()}))}
+ if(!mv)return L;const k=L.findIndex(t=>t.id===mv);if(k!==0)return L;const out=L.slice(1);out.splice(Math.min(3,out.length),0,L[0]);return out}catch(e){return L}}
+async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;DECK=passSort(onbSort(await (pre||rpc('vote_deck',{lim:24}))||[])).slice(0,16);DECK=deckRotate(DECK);
  const keep=DECK.findIndex(d=>d.id===(DECK[DI]||{}).id);DI=Math.max(0,keep);
  const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}

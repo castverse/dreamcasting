@@ -62,6 +62,8 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
  catch(e){gateMsg('잠시 연결이 불안정해요. 다시 눌러 주세요')}
  finally{GATE.busy=false;if(b)b.disabled=false}}
 function gatePass(){const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
+ /* 12/14 David: 공유 링크(?invite=코드#판, #a/배우 등)로 들어와 통과하면 그 화면을 그대로 보여 줌. DNA 분석 첫 화면은 홈 주소로 들어올 때만 */
+ try{const h=location.hash||'';if(h&&h!=='#'&&h!=='#cast'&&h!=='#home'){try{sessionStorage.setItem('dc_onb_ss','1')}catch(x){}return}}catch(e){}
  try{if(typeof USER!=='undefined'&&USER)return;if(typeof closeOnb==='function'&&document.getElementById('onb'))return;if(typeof openOnb==='function')openOnb()}catch(e){}}
 /* 처음 그릴 때 바로 덮어서 투표 화면이 비치지 않게. 그다음 서버에 초대제가 켜져 있는지 확인 */
 /* 12/13 David: 초대 코드를 이미 통과한 사람이 로그인 없이 다시 오면(새 세션) 첫 화면은 "로그인할지, 게스트로 이어 갈지". 분석해 둔 명함이 있으면 게스트 명함과 계정 명함을 함께 보여 줌. 게스트로 이어 가면 분석을 안 했으면 분석 첫 화면, 했으면 바로 캐스팅 */

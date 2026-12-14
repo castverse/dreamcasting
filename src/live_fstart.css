@@ -1,0 +1,60 @@
+/* 12/14 두 갈래 시작(live_fstart.js) */
+html.fs-lock,html.fs-lock body{overflow:hidden}
+.fs-ov{position:fixed;inset:0;z-index:9500;background:#0A0A0A;color:var(--info,#F4F1E8);display:flex;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fs-in{width:min(var(--appw,480px),100vw);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.fs-top{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:12px}
+.fs-top b{flex:1;font-size:16px;font-weight:800}
+.fs-brand{flex:1;font-size:12px;font-weight:800;letter-spacing:.14em;color:#A8A49A}
+.fs-x,.fs-bk{width:40px;height:40px;border-radius:20px;border:0;background:#1E1E1B;color:#D8D4C8;font-size:16px;cursor:pointer;flex:none}
+.fs-bk{font-size:24px;line-height:1}
+.fs-x{margin-left:auto}
+.fs-in h1{font-size:34px;line-height:1.15;margin:8px 0 8px}
+.fs-sub{margin:0 0 20px;font-size:15px;color:#A8A49A}
+.fs-way{position:relative;display:block;width:100%;text-align:left;border-radius:22px;background:#161614;border:1.5px solid #34342F;padding:16px 18px 18px;margin:0 0 14px;color:inherit;cursor:pointer;font:inherit}
+.fs-way:active{transform:scale(.99)}
+.fs-way:focus-visible{outline:2px solid var(--cta,#D4FF3A);outline-offset:2px}
+.fs-ph3{display:flex;gap:8px;margin-bottom:14px}
+.fs-ph3 i{width:31%;max-width:96px;aspect-ratio:3/4;border-radius:12px;background:#2A2A26 center 22%/cover no-repeat}
+.fs-ph3.po i{border-radius:6px;aspect-ratio:2/3;background-position:center}
+.fs-way b{display:block;font-size:21px;font-weight:900}
+.fs-way small{display:block;font-size:14px;color:#A8A49A;margin-top:4px}
+.fs-way em{position:absolute;right:18px;bottom:20px;font-style:normal;font-size:24px;color:var(--cta,#D4FF3A)}
+.fs-sp{flex:1;min-height:8px}
+.fs-browse{display:block;width:100%;min-height:44px;border:0;background:none;color:#A8A49A;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fs-q{display:flex;gap:8px;margin:0 0 14px}
+.fs-q input{flex:1;min-width:0;height:48px;border-radius:14px;border:1.5px solid #34342F;background:#161614;color:var(--info,#F4F1E8);padding:0 14px;font-size:16px}
+.fs-q input:focus{outline:none;border-color:var(--cta,#D4FF3A)}
+.fs-q .b{height:48px;padding:0 16px;border-radius:14px}
+.fs-lab{margin:2px 0 10px;font-size:13px;font-weight:700;color:#A8A49A}
+.fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.fs-ac,.fs-wk{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fs-ac span{aspect-ratio:3/4;border-radius:14px;background:#22221F center 22%/cover no-repeat;transition:transform .15s}
+.fs-wk span{aspect-ratio:2/3;border-radius:8px;background:#22221F center/cover no-repeat;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box}
+.fs-wk span i{font-style:normal;font-size:12px;font-weight:800}
+.fs-ac:active span,.fs-wk:active span{transform:scale(.97)}
+.fs-ac:focus-visible span,.fs-wk:focus-visible span{outline:2px solid var(--cta,#D4FF3A);outline-offset:2px}
+.fs-ac b,.fs-wk b{font-size:14px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fs-ac small{font-size:11.5px;color:#8A867C;margin-top:-3px}
+.fs-wait{grid-column:1/-1;color:#8A867C;font-size:14px}
+.fs-c .fs-load{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding-bottom:40px}
+.fs-big{width:150px;aspect-ratio:3/4;border-radius:20px;background:#22221F center 22%/cover no-repeat;border:3px solid var(--cta,#D4FF3A)}
+.fs-load .fs-big{animation:fsPulse 1.4s ease-in-out infinite}
+.fs-load p{margin:0;font-size:16px;line-height:1.55;color:#D8D4C8}
+.fs-load .b{width:100%}
+@keyframes fsPulse{50%{transform:scale(1.03);box-shadow:0 0 0 8px rgba(212,255,58,.08)}}
+/* 덱 위 진행 줄 */
+#fsHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:9400;width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;border-radius:14px;background:rgba(10,10,11,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)}
+#fsHud .fs-me{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;color:#A8A49A;white-space:nowrap;overflow:hidden}
+#fsHud .fs-me b{color:var(--info,#F4F1E8);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+#fsHud .fs-mp{width:26px;height:34px;border-radius:7px;background:#22221F center 22%/cover no-repeat;flex:none}
+#fsHud .fs-cnt{font-size:13px;font-weight:800;color:var(--info,#F4F1E8);font-variant-numeric:tabular-nums}
+#fsHud button{width:34px;height:34px;border-radius:10px;border:0;background:#1E1E1B;color:#D8D4C8;cursor:pointer}
+body.fs-play #iaSeg{visibility:hidden}
+/* 끝 화면 */
+.fs-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 20px 20px}
+.fs-done small{font-size:13px;font-weight:800;color:#A8A49A;margin-top:6px}
+.fs-done h2{font-size:28px;line-height:1.2}
+.fs-done p{margin:0 0 8px;font-size:15px;line-height:1.55;color:#D8D4C8}
+.fs-done .b{width:100%}
+.fs-sheetgo{width:100%;margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){.fs-load .fs-big{animation:none}}

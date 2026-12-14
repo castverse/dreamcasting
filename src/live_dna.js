@@ -24,12 +24,11 @@ function dnaPaint(){const ov=document.getElementById('dna');if(!ov)return;const 
  if(s.k==='role'){const r=d.roles[s.i],o=dnaOrig(r);h=`<div class="dn-q"><small>배역 ${s.i+1}/${d.roles.length}</small><h2>${dnaAsk(r,'에 누가 어울릴까?')}</h2>${o?`<p class="dn-o">${o}</p>`:''}${r.sum?`<p>${esc(r.sum)}</p>`:''}</div><div class="dn-grid g${Math.min(4,r.cands.length)}">${r.cands.map(c=>dnaCard(c.name,'dna-role')).join('')}</div>`}
  else if(s.k==='vs'){const r=d.vs[s.i],[a,b]=r.cands,o=dnaOrig(r);h=`<div class="dn-q"><small>VS 한판 ${s.i+1}/${d.vs.length}</small><h2>${dnaAsk(r,'은 둘 중 누구?')}</h2>${o?`<p class="dn-o">${o}</p>`:''}</div><div class="dn-vs">${dnaCard(a.name,'dna-vs')}<em>VS</em>${dnaCard(b.name,'dna-vs')}</div>`}
  else if(s.k==='chok'){const c=d.chok,hi=DNA.ckHi,half=(n,pos)=>{const u=dnaPh(n);return `<button class="${pos}${hi===n?' hi':hi?' lo':''}" data-act="dna-ck" data-n="${esc(n)}" aria-label="${esc(n)} 고르기"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(typeof dnS==='function'?dnS(n):n)}</b></span>${hi===n?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}</button>`};h=`<div class="dn-q"><small>촉</small><h2>${esc(c.q)}</h2><p>결과는 7일 뒤 촉 탭에서 확인할 수 있어요</p></div><div class="dn-ck${hi?' on':''}">${half(c.a,'l')}${half(c.b,'r')}<span class="vsb">VS</span></div>`}
- else if(s.k==='team'){const T=DNA.team,full=T.length>=DNA_TEAM;
-  h=`<div class="dn-q"><small>판타지 리그</small><h2>내 드림팀 ${DNA_TEAM}명을 모셔 보세요</h2><p>리그와 같은 별 다섯 자리예요. 모신 배우는 매주 표, 대결, 새 팬으로 점수를 쌓아요</p></div>
+ else if(s.k==='team'){const T=DNA.team;
+  h=`<div class="dn-q"><small>판타지 리그</small><h2>내 드림팀 ${DNA_TEAM}명을 모셔 보세요</h2><p>리그와 같은 별 다섯 자리예요. 빈자리를 누르면 모실 배우가 나와요</p></div>
   <div class="fl-star5 dn-star" role="list" aria-label="내 팀 좌석 ${DNA_TEAM}개"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${[0,3,2,1,4,0].map(i=>FL_LN[i].join(',')).join(' ')}"/></svg>
   <div class="dn-mid"><b class="num">${T.length}<small>/${DNA_TEAM}</small></b><span>모신 배우</span></div>
-  ${FL_SEAT.map(([x,y],i)=>{const n=T[i],st=`style="left:${x}%;top:${y}%"`;return n?`<button class="fl-seat" role="listitem" ${st} data-act="dna-team" data-n="${esc(n)}" aria-label="${esc(dnS(n))} 자리 비우기">${flSeatPh(n)}<em>${esc(dnS(n))}</em></button>`:`<button class="fl-seat empty" role="listitem" ${st} aria-label="빈자리" tabindex="-1"><span class="ph"><i>+</i></span><em>모시기</em></button>`}).join('')}</div>
-  <div class="dn-grid g3 dn-mk">${d.market.map(m=>{const on=T.includes(m.name);return dnaCard(m.name,'dna-team',on,full&&!on?' aria-disabled="true"':'')}).join('')}</div>
+  ${FL_SEAT.map(([x,y],i)=>{const n=T[i],st=`style="left:${x}%;top:${y}%"`;return n?`<button class="fl-seat" role="listitem" ${st} data-act="dna-seat" data-i="${i}" aria-label="${esc(dnS(n))} 자리, 바꾸기">${flSeatPh(n)}<em>${esc(dnS(n))}</em></button>`:`<button class="fl-seat empty" role="listitem" ${st} data-act="dna-seat" data-i="${Math.min(i,T.length)}" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`}).join('')}</div>
   <button class="b buy big dn-go" data-act="dna-teamgo"${T.length>=DNA_TEAM?'':' disabled'}>${T.length>=DNA_TEAM?'이 팀으로 확정':`${DNA_TEAM-T.length}명 더 모시면 확정`}</button>`}
  else if(s.k==='calc'){h=`<div class="dn-calc"><div class="dn-orb" aria-hidden="true"></div><b id="dnCalc">고른 ${dnaCount()}개를 배역 데이터와 맞추는 중</b><small>배우들의 연기 결과 출연 이력을 비교하고 있어요</small></div>`;setTimeout(dnaCalcRun,30)}
  else if(s.k==='report'){h=dnaReport()}
@@ -81,7 +80,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
  [...(d.roles||[]).map((r,i)=>[r,DNA.pick['r'+i]]),...(d.vs||[]).map((r,i)=>[r,DNA.pick['v'+i]])].forEach(([r,n])=>{if(!n)return;const c=r.cands.find(x=>x.name===n);if(c&&c.gap){nearN++;if(c.gap==='가까움')near++}});
  const bars=k=>`<div class="dns-bar">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
  const card=(k,inner)=>`<section class="dns-c${k===0?' on':''}" data-c="${k}">${bars(k)}<small class="dns-k">${k+1} / 4</small>${inner}</section>`;
- const c1=`<p class="dns-lead">${nPick}번의 선택,<br>${nEv}개의 근거로 읽어 낸<br>당신의 캐스팅 DNA는</p>
+ const c1=`<p class="dns-lead">${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거`:''}로<br>읽어 낸 당신의<br>캐스팅 DNA는</p>
   <div class="dns-ltr">${[0,1,2,3].map(i=>`<span class="${Math.abs(R.v[i])>=.34?'hi':''}" style="--d:${.25+i*.18}s">${ltr(i)}</span>`).join('')}</div>
   <div class="dns-lab">${[0,1,2,3].map(i=>`<span>${esc(side(i))}</span>`).join('')}</div>
   <h1 class="dns-h">${esc(nm||code)}<br>캐스팅 감독</h1>${rep?`<p class="dns-sub">16개 유형 중 하나. 대표 배역은 《${esc(rep[0])}》 ${esc(rep[1])}</p>`:''}<small class="dns-tap">화면을 누르면 다음 장</small>`;
@@ -114,6 +113,7 @@ function dnaPeek(){const ko=KKO.on;return `<div class="dn-q"><small>캐스팅 DN
   ${dnaWay('dna-guest',DNA_IC.g,'게스트로 둘러보기','가입 없이 바로. 대신 기록은 이 기기에만 남아요',['지금 바로','이 기기에만 저장'])}
  </div>
  <p class="dn-note">이번 분석 결과는 이 기기에 저장해 뒀어요</p>`}
+document.addEventListener('click',e=>{const t=e.target.closest('#dSheet [data-act="dna-tpick"]');if(!t)return;e.preventDefault();e.stopPropagation();const i=DNA.seat,n=t.dataset.n;if(i==null)return;if(!n)DNA.team.splice(i,1);else if(i<DNA.team.length)DNA.team[i]=n;else DNA.team.push(n);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}dSheetClose();dnaPaint()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dna-"]');if(!b)return;const a=b.dataset.act;
  if(a==='dna-go'){e.preventDefault();dnaOpen();return}
  if(!document.getElementById('dna'))return;e.preventDefault();const s=DNA.steps[DNA.i];
@@ -126,6 +126,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dna-
  if(!s)return;const n=b.dataset.n;
  if(a==='dna-role'||a==='dna-vs'||a==='dna-chok'){if(DNA.busy)return;DNA.busy=true;DNA.pick[(a==='dna-role'?'r':a==='dna-vs'?'v':'c')+(s.i!=null?s.i:'')]=n;b.classList.add('on');b.parentElement.classList.add('picked');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}setTimeout(()=>{DNA.busy=false},450);dnaNext(420);return}
  if(a==='dna-ck'){if(DNA.busy)return;if(DNA.ckHi!==n){DNA.ckHi=n;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}dnaPaint();return}DNA.busy=true;DNA.pick.c=n;const box=b.parentElement;box.classList.add('done');b.insertAdjacentHTML('beforeend','<span class="cast2">PICK!</span>');const q=b.querySelector('.ask2');if(q)q.remove();setTimeout(()=>{DNA.busy=false;DNA.ckHi=null},900);dnaNext(900);return}
+ if(a==='dna-seat'){const i=+b.dataset.i,cur=DNA.team[i],L=DNA.d.market.filter(m=>m.name===cur||!DNA.team.includes(m.name));DNA.seat=i;dSheet(cur?'이 자리에 다른 배우 모시기':'이 자리에 모실 배우',`<div class="dn-shg">${L.map(m=>`<button class="dn-card${m.name===cur?' on':''}" data-act="dna-tpick" data-n="${esc(m.name)}"><span class="dn-ph" style="background-image:url('${esc(dnaPh(m.name))}')"></span><b>${esc(dnS(m.name))}</b></button>`).join('')}</div>${cur?'<button class="lk dn-unseat" data-act="dna-tpick" data-n="">자리 비우기</button>':''}`);return}
  if(a==='dna-team'){if(b.getAttribute('aria-disabled')==='true'){toast('다섯 자리가 다 찼어요. 자리의 배우를 누르면 비워져요');return}const i=DNA.team.indexOf(n);if(i>=0)DNA.team.splice(i,1);else DNA.team.push(n);dnaPaint();return}
  if(a==='dna-teamgo'){if(DNA.team.length<DNA_TEAM)return;dnaNext(0);return}
  if(a==='dna-fit'){if(DNA.fit)return;DNA.fit=b.dataset.k;track('onb_fit',{m:{a:DNA.fit,code:DNA.res&&DNA.res.code}});try{rpc('dna_fit',{p_sid:SID,p_fit:DNA.fit}).catch(()=>{})}catch(x){}b.classList.add('on');const w=document.getElementById('dnFitA');if(w)w.innerHTML=`<p class="dn-say">${esc(DNA_FIT[DNA.fit])}</p>`;dnaNext(1900);return}
@@ -289,6 +290,7 @@ body.dna-play #iaSeg{visibility:hidden}
 #dna .dns-card .top{display:flex;justify-content:space-between;align-items:center}#dna .dns-card .top b{font-family:Anton,sans-serif;font-size:18px;letter-spacing:.04em}#dna .dns-card .top span{font-family:Anton,sans-serif;font-size:14px;background:#0A0A0B;color:#F4F1E8;border-radius:999px;padding:3px 10px}
 #dna .dns-card h2{margin:6px 0 0;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:32px;line-height:1.12}#dna .dns-card p{margin:0;font-size:14px;line-height:1.5}#dna .dns-card small{font-size:11px;color:#555}
 #dna .dns-c .dn-fit{margin-top:12px}
+html.dn-on #dSheet{z-index:9600}#dSheet .dn-shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#dSheet .dn-card{display:flex;flex-direction:column;gap:6px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}#dSheet .dn-card .dn-ph{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;background:#1a1a1a center 22%/cover no-repeat}#dSheet .dn-card.on .dn-ph{box-shadow:0 0 0 3px var(--cta,#D4FF3A)}#dSheet .dn-card b{font-size:13px}#dSheet .dn-unseat{display:block;margin:14px auto 0}
 #dna .dn-star{position:relative;margin:10px auto 6px}
 #dna .dn-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);text-align:center;pointer-events:none}#dna .dn-mid b{font-family:Anton,sans-serif;font-size:34px}#dna .dn-mid b small{font-size:16px;opacity:.6}#dna .dn-mid span{display:block;font-size:11px;color:rgba(244,241,232,.6)}
 @media (prefers-reduced-motion:reduce){#dna .dns-c.on,#dna .dns-ltr span,#dna .dns-ax i::after,#dna .dns-map .dot{animation:none}}
@@ -309,3 +311,11 @@ body.dna-play #iaSeg{visibility:hidden}
 @keyframes dnckL{from{transform:translateX(-60%)}to{transform:none}}@keyframes dnckR{from{transform:translateX(60%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#dna .dn-ck>button,#dna .dn-ck .ph{transition:none;animation:none}}
 `;document.head.appendChild(st)})();
+
+/* 12/13: 새 버전 배포 뒤 이미 열려 있던 탭이 옛 코드로 도는 문제. 분석을 시작할 때와 화면으로 돌아올 때 새 버전이 있으면 다시 불러옴(분석 시작이면 다시 불러온 뒤 바로 시작) */
+const APPV=(()=>{const e=document.querySelector('script[src*="assets/app/app."]');return e?(e.getAttribute('src').match(/app\.([a-z0-9]+)\.js/)||[])[1]:''})();
+async function appLatest(){try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();return (t.match(/assets\/app\/app\.([a-z0-9]+)\.js/)||[])[1]||''}catch(e){return ''}}
+async function appStale(){if(!APPV)return false;const v=await appLatest();return !!v&&v!==APPV}
+(function(){const f=dnaOpen;dnaOpen=async function(){if(!document.getElementById('dna')&&await appStale()){try{sessionStorage.setItem('dc_dna_go','1')}catch(e){}location.reload();return}return f.apply(this,arguments)}})();
+try{if(sessionStorage.getItem('dc_dna_go')){sessionStorage.removeItem('dc_dna_go');setTimeout(()=>{try{dnaOpen()}catch(e){}},1200)}}catch(e){}
+let APPCK=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-APPCK<120000)return;APPCK=Date.now();if(document.getElementById('dna')||document.querySelector('input:focus,textarea:focus'))return;if(await appStale())location.reload()});

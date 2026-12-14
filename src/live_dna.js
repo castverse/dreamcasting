@@ -150,13 +150,13 @@ const DNA_FIT={no:['인정할게요. 이번엔 캐스팅 미스예요','첫 오�
 /* 12/13 David: 마지막 화면은 이어 가는 방법 하나씩을 같은 모양 카드로. 각 카드에 무엇이 달라지는지 한 줄 위트 + 혜택 칩 */
 function dnaWay(act,ic,t,line,chips,extra){return `<button class="dn-way" data-act="${act}"${extra||''}><span class="dn-ic" aria-hidden="true">${ic}</span><span class="dn-wt"><b>${t}</b><small>${line}</small><span class="dn-chips">${chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="dn-ar" aria-hidden="true">›</span></button>`}
 const DNA_IC={g:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',save:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',ai:'<svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01"/></svg>'};
-function dnaPeek(){const ko=KKO.on;let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card}catch(e){}return `<div class="dn-q"><small>캐스팅 DNA 분석</small><h2>마지막으로, 내 감독 명함을 완성해요</h2><p>계정으로 이어 가면 이름, 사진, 이메일이 새겨진 명함이 나 탭에 남아요</p></div>
+function dnaPeek(){const ko=KKO.on;let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card}catch(e){}return `<div class="dn-q"><small>캐스팅 DNA 분석</small><h2>마지막으로, 내 감독 명함을 완성해요</h2><p>계정으로 이어 가면 내 이름과 연락처가 새겨진 캐스팅 디렉터 명함이 나 탭에 남아요</p></div>
  ${C?`<div class="dnc-build">${dncBuild(C,'sample')}</div><h3 class="dn-wh">이어 가는 방법</h3>`:''}
  <div class="dn-ways">
-  ${dnaWay('google',DNA_IC.save,'구글 계정으로 로그인해 이어가기','명함이 완성되고, 이번 분석이 계정에 붙어 어느 폰에서나 따라와요',['명함 100%','어느 기기에서나','실제 발표 적중 기록','촉 포인트와 리그'],' data-nokko="1"')}
-  ${ko?dnaWay('kakao',DNA_IC.save,'카카오 계정으로 로그인해 이어가기','카카오 계정 하나로, 명함과 혜택은 구글과 똑같이',['명함 100%','어느 기기에서나','실제 발표 적중 기록','촉 포인트와 리그']):''}
+  ${dnaWay('google',DNA_IC.save,'구글 계정으로 로그인해 이어가기','명함이 완성되고, 이번 분석이 계정에 붙어 어느 폰에서나 따라와요',['어느 기기에서나','실제 발표 적중 기록','촉 포인트와 리그'],' data-nokko="1"')}
+  ${ko?dnaWay('kakao',DNA_IC.save,'카카오 계정으로 로그인해 이어가기','카카오 계정 하나로, 명함과 혜택은 구글과 똑같이',['어느 기기에서나','실제 발표 적중 기록','촉 포인트와 리그']):''}
   ${dnaWay('dna-ai',DNA_IC.ai,'내 AI 짝꿍과 시작하기','출근길에 AI가 오늘의 판을 브리핑해 줘요. 고르는 건 언제나 나',['매일 브리핑','Claude, ChatGPT 등에서'])}
-  ${dnaWay('dna-guest',DNA_IC.g,'게스트로 둘러보기','가입 없이 바로. 명함은 게스트 명함, 기록은 이 기기에만 남아요',['명함 17%','지금 바로','이 기기에만 저장'])}
+  ${dnaWay('dna-guest',DNA_IC.g,'게스트로 둘러보기','가입 없이 바로. 명함은 게스트 명함, 기록은 이 기기에만 남아요',['지금 바로','이 기기에만 저장'])}
  </div>
  <p class="dn-note">이번 분석 결과는 이 기기에 저장해 뒀어요</p>`}
 document.addEventListener('click',e=>{const t=e.target.closest('#dSheet [data-act="dna-tpick"]');if(!t)return;e.preventDefault();e.stopPropagation();const i=DNA.seat,n=t.dataset.n;if(i==null)return;const prev=DNA.seatN[i],se=(DNA.d.seats||[])[i]||{},c=dnaSeatCands(i).find(x=>x.name===n);DNA.seatN[i]=n||null;DNA.team=DNA.seatN.filter(Boolean);
@@ -357,51 +357,47 @@ body.dna-play #iaSeg{visibility:hidden}
 #dna .dns-ltr span{font-family:Anton,sans-serif;font-size:76px;line-height:1;text-align:center;border-radius:12px;padding:8px 0;background:#1E1E1E;color:#F4F1E8;animation:dnsPop .5s var(--d) both}
 #dna .dns-ltr span.hi{background:#F4F1E8;color:#0A0A0B}
 @keyframes dnsPop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
-.dnc{position:relative;margin-top:14px;aspect-ratio:1.72/1;min-height:196px;border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:7px;overflow:hidden;transition:background .4s,color .4s}
-.dnc.f{color:#EDE3C8;background:linear-gradient(135deg,#17171A,#0B0B0C 60%,#141416);box-shadow:inset 0 0 0 1px rgba(214,182,106,.55),inset 0 0 0 5px #0E0E10,inset 0 0 0 6px rgba(214,182,106,.25),0 18px 36px rgba(0,0,0,.6)}
-.dnc.f::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,236,180,.16) 48%,transparent 60%);transform:translateX(-120%);animation:dncShine 3.6s 1s ease-in-out infinite}
-@keyframes dncShine{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
-.dnc.f .dnc-logo,.dnc.f .dnc-nm,.dnc.f .dnc-ax b,.dnc.f .dnc-ax em{background:linear-gradient(180deg,#F6E3A8,#C89B45 55%,#F2D58A);-webkit-background-clip:text;background-clip:text;color:transparent}
-.dnc.f .dnc-top,.dnc.f .dnc-bot{border-color:rgba(214,182,106,.35)}.dnc.f .dnc-code{border-color:#D6B66A;color:#E9CF8C}.dnc.f .dnc-dept,.dnc.f .dnc-ttl small,.dnc.f .dnc-url{color:rgba(237,227,200,.55)}.dnc.f .dnc-spec,.dnc.f .dnc-ax{color:rgba(237,227,200,.72)}
-.dnc.f .dnc-av{box-shadow:0 0 0 2px #D6B66A,0 0 0 5px #0E0E10,0 0 0 6px rgba(214,182,106,.4)}
-.dnc.f .dnc-ph{border-color:rgba(214,182,106,.7);color:rgba(233,207,140,.8);background:rgba(214,182,106,.06)}
-.dnc-rib{position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:#D6B66A;color:#0B0B0C;font-size:10px;font-weight:800;padding:2px 34px;letter-spacing:.08em;z-index:2}
-.dnc.smp .dnc-code{margin-right:22px}
-.dnc.g{color:#6E6C66;background:#D9D6CE;box-shadow:0 6px 14px rgba(0,0,0,.35)}.dnc.g .dnc-top,.dnc.g .dnc-bot{border-color:rgba(0,0,0,.12)}.dnc.g .dnc-code{border-color:#8D8A82;color:#6E6C66}
-.dnc-gst{font-family:Anton,sans-serif;font-weight:400;font-size:28px;letter-spacing:.2em;color:#A4A199}
-.dnc-top{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid;padding-bottom:7px}
-.dnc-logo{font-family:Anton,sans-serif;font-weight:400;font-size:16px;letter-spacing:.14em}.dnc-dept{font-size:10px;letter-spacing:.16em;text-transform:uppercase}
-.dnc-code{margin-left:auto;font-family:Anton,sans-serif;font-size:13px;letter-spacing:.2em;padding:2px 8px;border:1px solid;border-radius:4px}
-.dnc-mid{display:flex;gap:14px;align-items:center;flex:1}
-.dnc-av{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;display:flex}.dnc-av .uav{width:100%;height:100%}
-.dnc-ph{border:1.5px dashed;font:inherit;cursor:default;padding:0}button.dnc-ph{cursor:pointer}
-.dnc-ph.av{width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-width:1.5px}.dnc-ph.av svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}.dnc-ph.av small{font-size:9px}
-.dnc-who{min-width:0;display:flex;flex-direction:column;gap:3px}
-.dnc-nm{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:25px;line-height:1.1}
-.dnc-ph.nm{display:inline-block;border-width:0 0 1.5px;border-radius:0;background:none!important;padding:2px 22px 2px 0;font-size:15px;align-self:flex-start}
-.dnc-ttl{margin:2px 0 0;font-size:15px;font-weight:800;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.dnc-ttl small{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
-.dnc-spec{margin:0;font-size:11.5px}
-.dnc-ax{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}.dnc-ax b{font-family:Anton,sans-serif;font-weight:400;margin-right:3px}.dnc-ax em{font-style:normal;font-weight:700}
-.dnc-bot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;border-top:1px solid;padding-top:7px}
-.dnc-ph.mail{border-width:0 0 1.5px;border-radius:0;background:none!important;padding:1px 20px 1px 0;font-size:11px;text-align:left}.dnc-mail{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dnc-url{flex:none;letter-spacing:.06em}
-.dnc-build{margin-top:6px}
+.dnc-wrap{margin-top:14px;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dnc{position:relative;aspect-ratio:1.75/1;min-height:190px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1);font-family:inherit}
+.dnc-wrap.bk .dnc{transform:rotateY(180deg)}
+.dnc-f,.dnc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;padding:7% 7.5% 6.5%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.dnc-f{background:#F6F4EF;color:#111;box-shadow:0 1px 0 rgba(0,0,0,.05),0 18px 34px rgba(0,0,0,.5)}
+.dnc-b{background:#0E0E0F;color:#F4F1E8;transform:rotateY(180deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 18px 34px rgba(0,0,0,.5)}
+.dnc-hd{display:flex;align-items:center;justify-content:space-between}
+.dnc-mk{width:26px;height:26px}.dnc-mk text{font-family:Anton,sans-serif;font-size:17px;fill:#0A0A0B}
+.dnc-wm{font-family:Anton,sans-serif;font-weight:400;font-size:11px;letter-spacing:.32em}
+.dnc-lb{font-size:9.5px;font-weight:700;letter-spacing:.28em;color:#D4FF3A}
+.dnc-id{flex:1;display:flex;align-items:center;gap:14px;min-height:0;padding:6px 0 8px;overflow:hidden}
+.dnc-pic{flex:none;height:100%;max-height:66px;width:auto;aspect-ratio:3/4;border-radius:3px;overflow:hidden;background:#E6E3DC;display:flex;align-items:center;justify-content:center}
+.dnc-pic .uav{width:100%;height:100%;border-radius:0!important;filter:grayscale(1) contrast(1.05)}
+.dnc-pic.ph{border:0;background:#EAE7E0;color:#B4B0A6;cursor:pointer;padding:0;height:auto}.dnc-pic.ph button{border:0;background:none;color:inherit;cursor:pointer;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}.dnc-pic.ph{outline:1px dashed #C9C4B8;outline-offset:-1px}
+.dnc-pic svg{width:46%;fill:none;stroke:currentColor;stroke-width:1.4}
+.dnc-who{min-width:0}
+.dnc-nm{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.dnc-ttl{margin:7px 0 0;font-size:12.5px;font-weight:700}
+.dnc-en{margin:2px 0 0;font-size:9.5px;letter-spacing:.04em;color:#6C6A64}
+.dnc-ct{border-top:1px solid #111;padding-top:8px;display:flex;flex-direction:column;gap:3px;font-size:10.5px}
+.dnc-ct p{margin:0;display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dnc-ct i{font-style:normal;font-weight:700;font-size:9px;width:10px;color:#6C6A64}
+.dnc-ph{border:0;border-bottom:1px dashed #A9A498;background:none;color:#A9A498;font:inherit;padding:0 14px 0 0;cursor:default}button.dnc-ph{cursor:pointer}
+.dnc-ph.nm{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dnc-ph.url{padding:0 8px 0 0}
+.dnc-code{margin-top:auto;display:flex;gap:14px}.dnc-code span{display:flex;flex-direction:column;gap:3px}
+.dnc-code b{font-family:Anton,sans-serif;font-weight:400;font-size:40px;line-height:.95}.dnc-code small{font-size:9.5px;color:rgba(244,241,232,.6)}
+.dnc-ty{margin:12px 0 0;font-size:12.5px;font-weight:700}
+.dnc-dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:10.5px}.dnc-dl dt{color:rgba(244,241,232,.5);letter-spacing:.08em;font-size:9px;text-transform:uppercase;padding-top:1px}.dnc-dl dd{margin:0}
+.dnc.smp .dnc-f::after{content:'미리보기';position:absolute;right:7.5%;top:7%;margin-top:34px;font-size:9px;font-weight:700;letter-spacing:.1em;color:#A9A498}
+.dnc.g .dnc-f{background:#DAD8D2;color:#6D6B66;box-shadow:0 8px 16px rgba(0,0,0,.35)}.dnc.g .dnc-b{background:#2A2A2B}.dnc.g .dnc-lb{color:#8A8882}
+.dnc-nm.g{color:#9C9990;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.06em}
+.dnc-pic.g{background:#C9C6BF;color:#F0EEE9;font-family:Anton,sans-serif;font-size:26px}
+.dnc.g .dnc-ct{border-color:#A9A69F}.dnc.g .dnc-code b{color:#BDBBB5}
 .dnc-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#141414;border-radius:12px;padding:4px}
-.dnc-tabs button{height:40px;border:0;border-radius:9px;background:none;color:rgba(244,241,232,.6);font:600 13px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}.dnc-tabs button em{font-style:normal;font-size:11px;opacity:.7}
+.dnc-tabs button{height:40px;border:0;border-radius:9px;background:none;color:rgba(244,241,232,.6);font:600 13px inherit;cursor:pointer}
 .dnc-tabs button.on{background:#F4F1E8;color:#0A0A0B}
-.dnc-meter{margin-top:12px;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(244,241,232,.75)}.dnc-meter i{flex:1;height:6px;border-radius:3px;background:#262626;position:relative;overflow:hidden}.dnc-meter i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--w);background:linear-gradient(90deg,#C89B45,#F2D58A);border-radius:3px;transition:width .6s}
-.dnc-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12.5px;color:rgba(244,241,232,.4)}
-.dnc-list li{display:flex;align-items:center;gap:6px}.dnc-list li::before{content:'';flex:none;width:14px;height:14px;border-radius:4px;border:1.5px solid rgba(244,241,232,.3)}
-.dnc-list li.ok{color:#F4F1E8}.dnc-list li.ok::before{border:0;background:#D6B66A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0B0C' stroke-width='3.5'%3E%3Cpath d='M5 12l4 4 10-10'/%3E%3C/svg%3E") center/10px no-repeat}
-.me-dna .dnc{aspect-ratio:auto;font-size:14px}.me-dna .dnc-rib{padding:2px 34px!important;border-radius:0!important;height:auto!important;background:#D6B66A!important}
-.me-dna .dnc-dept,.me-dna .dnc-ax span,.me-dna .dnc-meter span,.me-dna .dnc-bot span{background:none!important;padding:0!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;box-shadow:none!important}
-.me-dna .dnc .dnc-code{padding:2px 8px!important;border-radius:4px!important;height:auto!important;background:none!important}
-.me-dna .dnc-tabs button{height:40px!important;min-height:0!important;width:auto!important}
-.dnc-up{margin:18px 0 0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#E9CF8C}.dnc-up::before{content:'';width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E9CF8C' stroke-width='2.4'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-.dnc-list li.new::after{content:'계정';margin-left:4px;font-size:10px;font-weight:700;color:#0B0B0C;background:#D6B66A;border-radius:4px;padding:1px 5px}
+.dnc-cap{margin:12px 2px 0;font-size:12.5px;color:rgba(244,241,232,.65);line-height:1.5}
 .dn-wh{margin:22px 0 4px;font-size:14px;color:rgba(244,241,232,.75)}
-@media (prefers-reduced-motion:reduce){.dnc.f::before{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.dnc{transition:none}}
 .dnc-hint{margin:8px 2px 0;font-size:12px;color:rgba(244,241,232,.6)}
-.me-dna{margin:14px 0}.me-dna h3{margin:0;font-size:14px;color:rgba(244,241,232,.75)}
+.me-dna{margin:14px 0}.me-dna .dnc-pic{border-radius:3px!important;height:auto!important;padding:0!important}.me-dna .dnc-up span{background:none!important;padding:0!important;border:0!important;font-size:13px!important}.me-dna .dnc-ct p,.me-dna .dnc-code span,.me-dna .dnc-dl dd{background:none!important;padding:0!important;border-radius:0!important}.me-dna h3{margin:0;font-size:14px;color:rgba(244,241,232,.75)}
 #dna .dns-leg i{flex:none;width:10px!important;height:10px!important;padding:0!important;margin:0!important;box-sizing:border-box}
 #dna .dns-poles{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 #dna .dns-pole{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
@@ -527,34 +523,39 @@ async function dnaDistPaint(){const m=document.querySelector('#dna .dns-map');if
  m.insertAdjacentHTML('afterbegin',`<div class="dns-dist">${h}</div>`);const n=document.getElementById('dnDistN');if(n)n.textContent=wide?`분석 ${D.n}건, 쌓일수록 범위가 좁아져요`:`분석 ${D.n}건 기준`}
 new MutationObserver(()=>{if(document.querySelector('#dna .dns-map:not([data-dist])'))dnaDistPaint()}).observe(document.documentElement,{subtree:true,childList:true});
 
-/* 12/13 David: 감독 명함 등급. full(계정): 무광 검정에 금박, 사진, 이름, 이메일, 적중 기록 칸. guest(게스트): 얇은 회색 종이, 유형만. sample(로그인 전 미리보기): full 모양에 점선 금박 빈칸 */
-function dnaCardHTML(C,o){o=o||{};const P=typeof PROF!=='undefined'?PROF:null,U=typeof USER!=='undefined'?USER:null,tier=o.tier||(U?'full':'sample'),me=o.ctx==='me';
- if(tier==='guest')return `<div class="dnc g" role="group" aria-label="게스트 감독 명함"><div class="dnc-top"><b class="dnc-logo">CASTVERSE</b><span class="dnc-code">${esc(C.code)}</span></div>
-  <div class="dnc-mid"><div class="dnc-who"><b class="dnc-gst">GUEST</b><p class="dnc-ttl">${esc(C.dir)}</p></div></div><div class="dnc-bot"><span>게스트 명함</span><span class="dnc-url">castverse.app</span></div></div>`;
+/* 12/13 David 개편: 실제 영화사, 기획사 명함 문법(흰 종이 앞면 = 이름, 직함, 부서, 연락처 / 검정 뒷면 = 분석 결과, 큰 여백, 왼쪽 정렬 격자, 한 가지 강조색). 앞뒤가 자동으로 뒤집히고 누르면 직접 뒤집음.
+   등급: full(계정: 사진, 이름, 이메일, 내 페이지 주소, 뒷면 전체 분석), sample(로그인 전 미리보기: full 격자에 빈칸), guest(회색 종이, 이름 대신 Guest, 연락처 없음, 뒷면은 유형만). 내부 데이터(고르는 속도 등)는 싣지 않음 */
+const DNC_STY={'정공법 제작자':'정공법 캐스팅','흥행 실험가':'흥행 실험형 캐스팅','고증 장인':'원작 고증형 캐스팅','발굴 전문 감독':'신인 발굴형 캐스팅'};
+function dncMark(){const N=72,R=46,d=Array.from({length:N},(_,i)=>{const t=i/N*Math.PI*2,r=R*(1+.07*Math.sin(12*t));return (i?'L':'M')+(50+Math.cos(t)*r).toFixed(1)+' '+(50+Math.sin(t)*r).toFixed(1)}).join('')+'Z';
+ return `<svg class="dnc-mk" viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" fill="#D4FF3A"/><text x="50" y="47" text-anchor="middle">CAST</text><text x="50" y="66" text-anchor="middle">VERSE</text></svg>`}
+function dnaCardHTML(C,o){o=o||{};const P=typeof PROF!=='undefined'?PROF:null,U=typeof USER!=='undefined'?USER:null,tier=o.tier||(U?'full':'sample'),me=o.ctx==='me',lg=me&&!U?'google':'';
+ const ph=(cls,t)=>lg?`<button class="dnc-ph ${cls}" data-act="${lg}" data-nokko>${t}</button>`:`<span class="dnc-ph ${cls}">${t}</span>`;
  const nick=tier==='full'&&P&&P.nickname?P.nickname:'',mail=tier==='full'&&U&&U.email?U.email:'',av=tier==='full'&&P&&P.avatar&&typeof avHTML==='function'?avHTML(P.avatar,'uav'):'';
- const ph=(cls,t,act)=>act?`<button class="dnc-ph ${cls}" data-act="${act}" data-nokko>${t}</button>`:`<span class="dnc-ph ${cls}">${t}</span>`,lg=me&&!U?'google':'';
- return `<div class="dnc f${tier==='sample'?' smp':''}" role="group" aria-label="캐스트버스 감독 명함">${tier==='sample'?'<span class="dnc-rib">미리보기</span>':''}
-  <div class="dnc-top"><b class="dnc-logo">CASTVERSE</b><span class="dnc-dept">Casting Dept.</span><span class="dnc-code">${esc(C.code)}</span></div>
-  <div class="dnc-mid"><div class="dnc-av">${av||ph('av','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><small>사진</small>',tier==='full'?'dnc-av':lg)}</div>
-   <div class="dnc-who">${nick?`<b class="dnc-nm">${esc(nick)}</b>`:ph('nm','내 이름',lg)}<p class="dnc-ttl">${esc(C.dir)}<small>Casting Director</small></p><p class="dnc-spec">${esc(C.nm)} 배역 전문 / ${esc(C.how)}</p></div></div>
-  <div class="dnc-ax">${C.ax.map(a=>`<span><b>${esc(a[0])}</b>${esc(a[1])} <em>${a[2]}</em></span>`).join('')}</div>
-  <div class="dnc-bot">${mail?`<span class="dnc-mail">${esc(mail)}</span>`:ph('mail','my@email.com',lg)}<span class="dnc-url">castverse.app</span></div>
- </div>`}
-/* 명함 완성 미리보기: 계정 명함과 게스트 명함을 탭으로 바꿔 보고, 무엇이 채워지는지 체크 목록과 완성도 */
-const DNC_LIST=[['유형과 감독 스타일',1,1],['내 이름',1,0],['프로필 사진',1,0],['이메일',1,0],['검정 무광, 금박 마감',1,0],['실제 발표 적중 기록',1,0]];
-function dncBuild(C,t){const full=t!=='guest',n=DNC_LIST.filter(x=>full?x[1]:x[2]).length,pc=Math.round(n/DNC_LIST.length*100);
- return `<div class="dnc-tabs" role="tablist"><button role="tab" class="${full?'on':''}" data-act="dnc-tab" data-t="sample">계정 명함<em>${100}%</em></button><button role="tab" class="${full?'':'on'}" data-act="dnc-tab" data-t="guest">게스트 명함<em>${Math.round(1/DNC_LIST.length*100)}%</em></button></div>
-  ${dnaCardHTML(C,{tier:full?'sample':'guest'})}
-  <div class="dnc-meter"><i style="--w:${pc}%"></i><span>완성도 ${pc}%</span></div>
-  <ul class="dnc-list">${DNC_LIST.map(x=>`<li class="${(full?x[1]:x[2])?'ok':''}">${esc(x[0])}</li>`).join('')}</ul>`}
+ const sty=DNC_STY[C.dir]||C.dir,g=tier==='guest';
+ const name=g?'<b class="dnc-nm g">Guest</b>':nick?`<b class="dnc-nm">${esc(nick)}</b>`:ph('nm','이름');
+ const photo=g?'<span class="dnc-pic g" aria-hidden="true">G</span>':av?`<span class="dnc-pic">${av}</span>`:tier==='full'?`<button class="dnc-pic ph" data-act="dnc-av" aria-label="명함 사진 넣기"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>`:`<span class="dnc-pic ph">${lg?`<button data-act="${lg}" data-nokko aria-label="로그인하고 사진 넣기">`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>${lg?'</button>':''}</span>`;
+ const url=nick?`castverse.app/u/${esc(nick)}`:'castverse.app/u/';
+ const front=`<div class="dnc-f">
+   <div class="dnc-hd">${g?'<b class="dnc-wm">CASTVERSE</b>':dncMark()}${g?'':'<b class="dnc-wm">CASTVERSE</b>'}</div>
+   <div class="dnc-id">${photo}<div class="dnc-who">${name}<p class="dnc-ttl">캐스팅 디렉터</p><p class="dnc-en">Casting Director, Casting Department</p></div></div>
+   <div class="dnc-ct">${g?'<p><i>W</i>castverse.app</p>':`<p><i>E</i>${mail?esc(mail):ph('mail','my@email.com')}</p><p><i>W</i>${nick?url:`castverse.app/u/${ph('url','내 이름')}`}</p>`}</div></div>`;
+ const back=`<div class="dnc-b">
+   <div class="dnc-hd"><b class="dnc-lb">CASTING DNA</b><b class="dnc-wm">CASTVERSE</b></div>
+   <div class="dnc-code">${C.ax.map(a=>`<span><b>${esc(a[0])}</b><small>${esc(a[1])}</small></span>`).join('')}</div>
+   <p class="dnc-ty">${esc(C.nm)} 배역에 끌리는 캐스팅 디렉터</p>
+   ${g?'':`<dl class="dnc-dl"><dt>Style</dt><dd>${esc(sty)}</dd><dt>Specialty</dt><dd>${esc(C.spec)}</dd></dl>`}</div>`;
+ return `<div class="dnc-wrap" data-act="dnc-flip"><div class="dnc ${g?'g':tier==='sample'?'f smp':'f'}" role="group" aria-label="캐스트버스 캐스팅 디렉터 명함, 누르면 뒷면">${front}${back}</div></div>`}
+/* 앞뒤 자동 뒤집기: 화면에 보이는 명함마다 4초 앞, 3.5초 뒤. 누르면 바로 뒤집고 8초 쉼 */
+setInterval(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden)return;const now=Date.now();document.querySelectorAll('.dnc-wrap').forEach(w=>{const r=w.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const t=+(w.dataset.t||0);if(!t){w.dataset.t=now;return}const back=w.classList.contains('bk'),hold=+(w.dataset.hold||0);if(now<hold)return;if(now-t>(back?3500:4000)){w.classList.toggle('bk');w.dataset.t=now}})},400);
+document.addEventListener('click',e=>{const w=e.target.closest('[data-act="dnc-flip"]');if(!w||e.target.closest('button,a'))return;w.classList.toggle('bk');w.dataset.t=Date.now();w.dataset.hold=Date.now()+8000});
+/* 쌍대 비교: 계정 명함과 게스트 명함만 바꿔 보기(완성도 숫자와 항목 목록은 없음) */
+function dncBuild(C,t){const full=t!=='guest';return `<div class="dnc-tabs" role="tablist"><button role="tab" class="${full?'on':''}" data-act="dnc-tab" data-t="sample">계정 명함</button><button role="tab" class="${full?'':'on'}" data-act="dnc-tab" data-t="guest">게스트 명함</button></div>${dnaCardHTML(C,{tier:full?'sample':'guest'})}<p class="dnc-cap">${full?'구글이나 카카오 계정으로 이어 가면 내 이름, 사진, 이메일이 새겨져요':'게스트로 이어 가면 이 명함이 이 기기에 남아요'}</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="dnc-tab"]');if(!b)return;const w=b.closest('.dnc-build');if(!w)return;let o={};try{o=JSON.parse(localStorage.getItem('dc_dna')||'{}')}catch(x){}if(!o.card)return;w.innerHTML=dncBuild(o.card,b.dataset.t);track('onb_card_tab',{m:{t:b.dataset.t}})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="dnc-av"]');if(!b)return;if(typeof avSheet==='function'){if(typeof hashGo==='function'&&!document.querySelector('.pg.user'))hashGo('#me');setTimeout(()=>{try{avSheet()}catch(x){}},300)}});
 /* 나 탭: 분석한 기기면 로그인한 사람은 완성 명함을 프로필 카드 아래에, 로그인 전 화면에서는 명함 완성 미리보기를 아이콘 줄 자리에 */
 function dnaMeMount(){let o=null;try{o=JSON.parse(localStorage.getItem('dc_dna')||'null')}catch(e){}if(!o||!o.card)return;
- const pg=document.querySelector('.pg.user');if(pg&&!pg.querySelector('#meDna')){const after=pg.querySelector('.c2me')||pg.firstElementChild;if(!after)return;const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>내 캐스팅 DNA 명함</h3>${dnaCardHTML(o.card,{ctx:'me',tier:'full'})}${PROF&&!PROF.avatar?'<p class="dnc-hint">사진 칸을 누르면 명함 사진을 넣을 수 있어요</p>':''}`;after.insertAdjacentElement('afterend',w);return}
- const lg=document.querySelector('.pg.melogin');if(lg&&!lg.querySelector('#meDna')){const ics=lg.querySelector('.ml-ics');const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>지금 내 명함</h3>${dnaCardHTML(o.card,{tier:'guest'})}<p class="dnc-hint">게스트 명함은 이 기기에 저장돼 있어요. 분석 결과는 그대로 남아요</p>
-   <div class="dnc-up"><span>계정으로 이어 가면 이 명함으로 바뀌어요</span></div>${dnaCardHTML(o.card,{tier:'sample'})}
-   <div class="dnc-meter"><i style="--w:100%"></i><span>완성도 17% → 100%</span></div><ul class="dnc-list">${DNC_LIST.map(x=>`<li class="ok${x[2]?'':' new'}">${esc(x[0])}</li>`).join('')}</ul>`;if(ics)ics.replaceWith(w);else lg.appendChild(w);try{kkoAdd()}catch(e){}}}
+ const pg=document.querySelector('.pg.user');if(pg&&!pg.querySelector('#meDna')){const after=pg.querySelector('#meNew')||pg.querySelector('.c2me')||pg.firstElementChild;if(!after)return;const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>내 캐스팅 DNA 명함</h3>${dnaCardHTML(o.card,{ctx:'me',tier:'full'})}${PROF&&!PROF.avatar?'<p class="dnc-hint">사진 칸을 누르면 명함 사진을 넣을 수 있어요</p>':''}`;after.insertAdjacentElement('afterend',w);return}
+ const lg=document.querySelector('.pg.melogin');if(lg&&!lg.querySelector('#meDna')){const ics=lg.querySelector('.ml-ics');const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>지금 내 명함</h3>${dnaCardHTML(o.card,{tier:'guest'})}<p class="dnc-hint">게스트 명함은 이 기기에 저장돼 있어요. 분석 결과는 그대로 남아요</p><div class="dnc-up"><span>계정으로 이어 가면 이 명함으로 바뀌어요</span></div>${dnaCardHTML(o.card,{tier:'sample',ctx:'me'})}`;if(ics)ics.replaceWith(w);else lg.appendChild(w);try{kkoAdd()}catch(e){}}}
 new MutationObserver(()=>{if(document.querySelector('.pg.user:not(:has(#meDna)),.pg.melogin:not(:has(#meDna))'))dnaMeMount()}).observe(document.documentElement,{subtree:true,childList:true});
 
 /* 12/13 David: 고른 뒤 기다리는 막대 대신 분석 연출. 막대는 단계마다 멈췄다 가고(서버와 주고받는 것처럼), 단계 문구와 위트 한 줄이 바뀌고, 끝나면 다음 질문으로 */
@@ -569,3 +570,6 @@ function dnaAnalyze(kind,done){const red=matchMedia('(prefers-reduced-motion: re
  if(red){const t=T();if(t)t.textContent=DNA_AN.steps[0];setTimeout(()=>{cur=100;const b=B();if(b)b.style.width='100%';fin()},1600);return}
  const next=()=>{if(!document.getElementById('dnAnB')){clearInterval(wt);return}if(k>=plan.length){fin();return}const [to,ms,hold]=plan[k];const t=T();if(t&&k<DNA_AN.steps.length)t.textContent=DNA_AN.steps[k];
   tween(to,ms,()=>{k++;setTimeout(next,k>=plan.length?0:hold)})};setTimeout(next,250)}
+
+/* 나 탭이 칸을 다시 놓은 뒤에도 명함은 "새로 온 것" 바로 아래(캐스팅 감독 탭 위) */
+setInterval(()=>{const m=document.getElementById('meDna'),n=document.getElementById('meNew');if(m&&n&&m.parentNode===n.parentNode&&n.nextElementSibling!==m)n.after(m)},800);

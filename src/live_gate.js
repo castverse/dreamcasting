@@ -44,6 +44,24 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
 function gatePass(){const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
  try{if(typeof USER!=='undefined'&&USER)return;if(typeof closeOnb==='function'&&document.getElementById('onb'))return;if(typeof openOnb==='function')openOnb()}catch(e){}}
 /* 처음 그릴 때 바로 덮어서 투표 화면이 비치지 않게. 그다음 서버에 초대제가 켜져 있는지 확인 */
+/* 12/13 David: 초대 코드를 이미 통과한 사람이 로그인 없이 다시 오면(새 세션) 첫 화면은 "로그인할지, 게스트로 이어 갈지". 분석해 둔 명함이 있으면 게스트 명함과 계정 명함을 함께 보여 줌. 게스트로 이어 가면 분석을 안 했으면 분석 첫 화면, 했으면 바로 캐스팅 */
+function gateAuthed(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
+function gateBackNeed(){try{if(!localStorage.getItem(GATE.k)||gateAuthed())return false;if((localStorage.getItem('dcSid')||'').startsWith('qa_')||/[?&](vsfx|invite)=/.test(location.search))return false;if(sessionStorage.getItem('dc_back_ss'))return false;const h=location.hash||'';return h===''||h==='#'||h==='#cast'}catch(e){return false}}
+function gateBack(){if(document.getElementById('gate'))return;let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card||null}catch(e){}
+ try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}
+ const g=document.createElement('div');g.id='gate';g.className='back';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
+ const card=C&&typeof dnaCardHTML==='function'?`<div class="gt-cards">${dnaCardHTML(C,{tier:'guest'})}<p class="gt-up">계정으로 이어 가면 이름, 사진, 이메일이 새겨진 금박 명함으로 바뀌어요</p>${dnaCardHTML(C,{tier:'sample'})}</div>`:'';
+ g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in">
+  <img class="gt-logo sm" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="88" height="88">
+  <h1 id="gtH">다시 오셨네요</h1><p class="gt-s">${C?'지난번 캐스팅 DNA 분석 결과가 이 기기에 남아 있어요. 어떻게 이어 갈까요?':'로그인해서 이어 가거나, 게스트로 바로 둘러볼 수 있어요'}</p>${card}
+  <div class="gt-acc col"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 로그인해 이어가기</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 로그인해 이어가기</button></div>
+  <button class="gt-guest" data-act="gt-guest">게스트로 계속하기<small>${C?'게스트 명함과 기록은 이 기기에만 남아요':'가입 없이 바로, 기록은 이 기기에만'}</small></button>
+ </div>`;
+ document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_back_view',{m:{dna:!!C}});gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act="gt-guest"]');if(!b)return;e.preventDefault();let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card;sessionStorage.setItem('dc_back_ss','1')}catch(x){}
+ track('gate_back_guest',{m:{dna:!!C}});const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
+ if(!C){try{sessionStorage.removeItem('dc_onb_ss');if(typeof openOnb==='function')openOnb()}catch(x){}}});
+if(gateOk()&&gateBackNeed())gateBack();
 if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false)gatePass()}catch(e){}})()}
 /* 입구에서 구글 로그인을 하고 돌아오면 세션이 생겨 다음부터 통과. 같은 화면에서 로그인 상태가 되면 입구를 걷음 */
 (function(){const w=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(w,300);return}sb.auth.onAuthStateChange((e,s)=>{if(s&&s.user&&document.getElementById('gate')){const g=document.getElementById('gate');g.remove();document.documentElement.classList.remove('gt-on')}})};w()})();
@@ -54,7 +72,11 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}
+#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}
+#gate .gt-cards{width:100%;text-align:left}#gate .gt-cards .dnc.g{transform:scale(.86);transform-origin:center top;margin-bottom:-24px;opacity:.9}
+#gate .gt-up{margin:12px 0 0;font-size:13px;font-weight:700;color:#E9CF8C;text-align:center}
+#gate .gt-acc.col{flex-direction:column;margin-top:8px}
+#gate .gt-guest{width:100%;min-height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.2);background:none;color:#F4F1E8;font:700 15px inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}#gate .gt-guest small{font-size:11px;font-weight:500;color:rgba(244,241,232,.55)}
 #gate h1{margin:6px 0 0;font-size:24px;line-height:1.35}
 #gate .gt-s{margin:0;color:rgba(244,241,232,.72);font-size:14px;line-height:1.5}
 #gate .gt-f{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px}

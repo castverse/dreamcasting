@@ -13,13 +13,14 @@ const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
 const AG_START='캐스트버스 브리핑해 줘';
-const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|grok|duet)$/.test(v)?v:null}catch(e){return null}})()};
+const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|grok|duet|other|casti)$/.test(v)?v:null}catch(e){return null}})()};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
  if(h==='agent'||h.startsWith('agent-connect')||h.startsWith('agent/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});clearInterval(AG.tm);
   if(h.startsWith('agent-connect'))agConnect(h);else{const m=/^agent\/tut\/(\d+)/.exec(h);if(m)agTut(+m[1]);else if(h==='agent/league')agLeague();else if(h==='agent/inbox'&&typeof agInbox==='function')agInbox();else agHome()}return}
  clearInterval(AG.tm);f(h)}})();
 const agBox=()=>$('#agView');
+function agwPaint(){const x=document.getElementById('agmBox');if(x){x.innerHTML=agmStep();try{x.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}}
 /* AI 추천함 대기 개수(1분 캐시). 하단 탭 배지에는 넣지 않음 */
 async function agInboxCount(force){if(!USER)return 0;if(!force&&AG.inboxAt&&Date.now()-AG.inboxAt<6e4)return AG.inboxN||0;try{const d=await rpc('ai_inbox',{});AG.inboxN=+(d&&d.count)||0}catch(e){AG.inboxN=0}AG.inboxAt=Date.now();return AG.inboxN}
 const agInboxRow=n=>`<a class="ag-row ag-ib" href="#agent/inbox"><span class="ag-av ag-plus" aria-hidden="true">✓</span><b>AI 추천함</b>${n?`<em class="ag-n">${fmt(n)}</em>`:'<small>결정할 추천 없음</small>'}<i>›</i></a>`;
@@ -48,7 +49,22 @@ function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
  else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#D4FF3A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
  else body=A.s.map((t,i)=>`${i?AGM_DN:''}<div class="agm-st"><i>${i+1}</i><span class="${i===2?'agm-plus':i===3?'agm-paste':''}">${esc(t)}</span></div>`).join('');
  return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
-function agManual(){return `<section class="agm" id="agmBox">${agmInner()}</section>`}
+function agManual(){return `<section class="agm" id="agmBox">${agmStep()}</section>`}
+/* 12/13 David: 단계별로 한 화면씩, 위아래에 이전/다음. 첫 단계에서 이전은 분석 끝 "이어 가는 방법"으로(분석에서 왔을 때). 캐스티(연결 없이)와 다른 AI 앱(MCP 기본 설정)도 고를 수 있음 */
+const AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
+function agwSteps(){return AG.app==='casti'?['app','casti']:['app','copy','paste','allow','brief']}
+function agmStep(){const S=agwSteps(),i=Math.min(AG.st||0,S.length-1),k=S[i],last=i===S.length-1;let h='';
+ if(k==='app')h=`<h3 class="ag-h3">어떤 AI와 함께할까요?</h3><div class="agw-apps">${AGW_APPS.map(([x,l,d])=>`<button class="agw-app${AG.app===x?' on':''}${x==='casti'?' casti':''}" data-act="agwapp" data-k="${x}"><b>${l}</b>${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;
+ else if(k==='casti')h=`<h3 class="ag-h3">캐스티는 이미 켜져 있어요</h3><div class="agw-casti"><p>캐스티는 캐스트버스 안에 사는 AI 짝꿍이에요. 따로 연결할 것 없이 배역 카드마다 "캐스티 추천 보기"로 추천과 이유를 보여 줘요.</p><ul><li>지금: 로그인 없이도 공통 추천 맛보기</li><li>구글이나 카카오 계정으로 로그인하면: 내 취향으로 다시 고른 추천, 매일 추천, 소문 알림</li></ul></div><div class="agw-acts"><button class="b buy big" data-act="agwcasti">캐스티와 바로 시작</button><button class="lg g" data-act="google">구글 계정으로 로그인해 내 취향으로</button></div>`;
+ else if(k==='copy')h=`<h3 class="ag-h3">1. 연결 주소 복사</h3><div class="agw-url"><code>${esc(AG_MCP)}</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button></div><p class="agm-note">이 주소 하나면 돼요. API 키나 비밀번호는 필요 없어요</p>`;
+ else if(k==='paste')h=AG.app==='other'?`<h3 class="ag-h3">2. 내 AI 앱에 커넥터 추가</h3><div class="agw-tbl"><div><span>서버 주소</span><code>${esc(AG_MCP)}</code></div><div><span>연결 방식</span><b>원격 MCP (Streamable HTTP)</b></div><div><span>로그인</span><b>OAuth. 앱이 캐스트버스 연결 화면을 열어 줘요</b></div><div><span>API 키</span><b>필요 없음</b></div></div><p class="agm-note">설정에서 "커넥터", "MCP 서버", "사용자 지정 앱" 같은 메뉴를 찾아 위 주소를 넣으면 돼요. 원격 MCP를 지원하지 않는 앱은 아직 연결할 수 없어요</p>`:`<h3 class="ag-h3">2. ${esc((AGM_APPS[AG.app]||AGM_APPS.claude).l)}에 붙여넣기</h3><div class="agm-pic agm-pic2" id="agmApp">${agmApp()}</div>`;
+ else if(k==='allow')h=`<h3 class="ag-h3">3. 이름 정하고 허락</h3><div class="agm-pic"><div class="agm-ok"><span class="agm-bot"></span><span class="agm-nm">이름 정하기</span><span class="agm-go">동의하고 연결</span>${AGM_HAND}</div></div><p class="agm-note">AI 앱이 캐스트버스 화면을 열어요. 여기서 내 AI 이름과 얼굴을 정하고 허락하면 끝. 로그인이 안 돼 있으면 이 화면에서 로그인해요</p>`;
+ else if(k==='brief')h=`<h3 class="ag-h3">4. "응" 한마디로 매일 브리핑</h3><div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div><div class="agm-say2"><small>직접 부를 때</small><button class="agm-chip" data-act="agcopy" data-t="${esc(AG_BRIEF)}">${esc(AG_BRIEF)}<i>복사</i></button></div><p class="agm-note">AI 앱 안에 배우 카드가 떠요. AI는 추천만, 누르는 건 나</p>`;
+ const back=i>0||AG.fromDna,dots=S.map((_,j)=>`<i class="${j===i?'on':j<i?'done':''}"></i>`).join('');
+ return `<div class="agw-top">${back?`<button class="agw-b" data-act="agwgo" data-d="-1">‹ ${i?'이전 단계':'분석 결과로'}</button>`:'<span></span>'}<span class="agw-dots">${dots}</span></div>
+ <div class="agw-body">${h}</div>
+ <div class="agw-bot"><span class="agw-st">${i+1} / ${S.length}</span>${k==='app'||k==='casti'?'':`<button class="b buy agw-n" data-act="${last?'agwdone':'agwgo'}" data-d="1">${last?'다 했어요':'다음 ›'}</button>`}</div>
+ <button class="lk agw-later" data-act="agwlater">AI 연결은 나중에 할래요</button>`}
 function agmInner(){const k=AG.app||'claude',A=AGM_APPS[k];return `<h3 class="ag-h3 agm-q">내 AI 앱은?</h3>${agmTabs()}
  <div class="agm-cut"><i class="agm-n">1</i><div class="agm-pic"><div class="agm-url"><code>castverse…/mcp</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button>${AGM_HAND}</div><b>주소 복사</b></div></div>
  <div class="agm-cut"><i class="agm-n">2</i><div class="agm-pic agm-pic2" id="agmApp">${agmApp()}<b>${A.duet?'Claude에서 연결하면 이어받기':esc(A.l)+'에 붙여넣기'}</b></div></div>
@@ -201,6 +217,11 @@ setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=lo
  dSheet('AI 짝꿍도 연결할까요',`<div class="ag-ask">${agAv('r1',56)}<p>평소 쓰는 AI 에이전트를 연결하면 출연 검토 소문을 먼저 알려 주고, 배역마다 근거와 추천을 가져와요. 최종 선택은 내가 하고, 내 AI는 다른 AI들과 리그에서 겨뤄요.</p><button class="yr-go" data-act="agaskgo">연결 방법 보기</button><button class="lk" data-act="dshx">나중에</button></div>`);track('agent_ask')},2500);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ag"]');if(!b)return;const a=b.dataset.act;
+ if(a==='agwapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}AG.st=1;agwPaint();track('agent_manual_app',{m:{k:AG.app}});return}
+ if(a==='agwgo'){e.preventDefault();const d=+b.dataset.d;if(d<0&&!(AG.st>0)){if(AG.fromDna&&typeof dnaWaysAgain==='function'){dnaWaysAgain();return}}AG.st=Math.max(0,Math.min(agwSteps().length-1,(AG.st||0)+d));agwPaint();return}
+ if(a==='agwdone'){e.preventDefault();toast('연결이 끝나면 내 AI 목록에 나타나요');AG.st=0;hashGo('#cast');return}
+ if(a==='agwcasti'){e.preventDefault();AG.st=0;track('agent_casti',{});hashGo('#cast');return}
+ if(a==='agwlater'){e.preventDefault();AG.st=0;if(AG.fromDna&&typeof dnaWaysAgain==='function'){dnaWaysAgain();return}hashGo('#cast');return}
  if(a==='agmapp'){e.preventDefault();AG.app=b.dataset.k;try{localStorage.setItem('dc_agapp',AG.app)}catch(x){}const x=document.getElementById('agmBox');if(x)x.innerHTML=agmInner();track('agent_manual_app',{m:{k:AG.app}});return}
  if(a==='agcopy'){e.preventDefault();agCopy(b.dataset.t);track('agent_copy');return}
  if(a==='agaskgo'){e.preventDefault();dSheetClose();hashGo('agent');return}

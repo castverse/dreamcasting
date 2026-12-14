@@ -150,3 +150,19 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .airw-tl li{position:relative}.airw-tl li::before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--tier)}
 .airw-tl time{display:block;font-size:11px;color:var(--mute)}.airw-tl b{font-size:14px}.airw-tl small{display:block;font-size:12px;color:var(--mute)}
 .agm-q{margin-top:0}.agm-pic2{gap:8px}
+
+/* 12/13 AI 연결 단계 */
+.agw-top,.agw-bot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.agw-bot{margin-top:6px}.agw-b{background:none;border:1px solid rgba(244,241,232,.22);color:#F4F1E8;border-radius:12px;height:44px;padding:0 14px;font:600 14px inherit;cursor:pointer}
+.agw-dots{display:flex;gap:5px}.agw-dots i{width:18px;height:4px;border-radius:2px;background:#333}.agw-dots i.on{background:var(--cta,#D4FF3A)}.agw-dots i.done{background:rgba(212,255,58,.45)}
+.agw-n{min-width:140px;height:48px}
+.agw-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.agw-app{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px 14px;border-radius:14px;border:1px solid rgba(244,241,232,.2);background:#131314;color:#F4F1E8;font:inherit;text-align:left;cursor:pointer}
+.agw-app b{font-size:16px}.agw-app small{font-size:11px;color:rgba(244,241,232,.6);line-height:1.35}
+.agw-app.casti{grid-column:1/-1;border-color:var(--ai,#B9A8FF)}.agw-app.casti b{color:var(--ai,#B9A8FF)}.agw-app.on{border-color:var(--cta,#D4FF3A)}
+.agw-url{display:flex;gap:8px;align-items:center;background:#131314;border:1px solid rgba(244,241,232,.2);border-radius:14px;padding:10px 10px 10px 14px}.agw-url code{flex:1;font-size:12px;word-break:break-all;color:#F4F1E8}
+.agw-tbl{display:flex;flex-direction:column;gap:8px;background:#131314;border-radius:14px;padding:12px 14px}.agw-tbl div{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:13px;align-items:baseline}.agw-tbl span{color:rgba(244,241,232,.55)}.agw-tbl code{word-break:break-all;font-size:12px}
+.agw-casti p{margin:0 0 8px;line-height:1.6}.agw-casti ul{margin:0;padding-left:18px;line-height:1.7;color:rgba(244,241,232,.8);font-size:14px}
+.agw-acts{display:flex;flex-direction:column;gap:10px;margin-top:6px}.agw-acts .lg{min-height:50px;border-radius:14px;background:#131314;color:#F4F1E8;border:1px solid rgba(244,241,232,.28);font:700 15px inherit}
+.agw-later{display:block;margin:6px auto 0;font-size:13px}
+.agw-st{font-size:12px;color:rgba(244,241,232,.5)}

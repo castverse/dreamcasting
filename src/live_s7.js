@@ -241,7 +241,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hbx"]
  toast&&toast('이 칸을 숨겼어요. 맨 아래에서 다시 볼 수 있어요')},true);
 /* ---------- 배우 탭: 내 배우의 배역 유형 분석(12/1 시안 반영). 데이터는 155_film_types, 분석은 Edge Function rtype ---------- */
 const RT16={WLMG:'햇살 천재',WLMA:'능글 책사',WLPG:'직진 수호자',WLPA:'열혈 주인공',WDMG:'상처 품은 치유자',WDMA:'미소 뒤 복수자',WDPG:'희생하는 방패',WDPA:'벼랑 끝 생존자',CLMG:'츤데레 천재',CLMA:'차가운 승부사',CLPG:'무뚝뚝 보디가드',CLPA:'오만한 챔피언',CDMG:'외로운 감시자',CDMA:'냉혹한 흑막',CDPG:'고독한 늑대',CDPA:'폭주하는 악역'};
-/* 엠블럼: 원(다정)과 사각(냉정), 꽉 찬 면(밝음)과 반만 찬 일식(그늘), 라임 삼각(머리)과 막대(몸), 안에 품음(지킨다)과 밖으로 솟음(쥔다) */
+/* 엠블럼: 원(다정)과 사각(냉정), 꽉 찬 면(밝음)과 반만 찬 일식(그늘), 라임 삼각(머리)과 막대(몸), 안에 품음(지킨다)과 밖으로 솟음(차지한다) */
 function rtEmb(c,s){const col=c[0]==='W'?'#FF4F7B':'#F2F2F0',l=c[1]==='L',w=c[0]==='W';
  const main=w?'M44 24a28 28 0 1 1-.01 0z':'M16 24h56v56H16z',half=w?'M44 24a28 28 0 0 0 0 56z':'M16 24h28v56H16z';
  const acc={MG:'M44 38l13 22H31z',PG:'M30 46h28v12H30z',MA:'M70 2l22 38H48z',PA:'M58 32L80 4l11 9-22 28z'}[c[2]+c[3]];
@@ -259,7 +259,7 @@ function rtHTML(a,d){const nm=esc(dnS(a.name)),ph=ckPhoto(a.name,'h632');
  if(d==='x')return head+'<p class="ck-mute pad">불러오는 중</p>';
  if(!+d.n)return head+`<div class="rt-wait">${['WDMA','CLMG','WLPG','CDPA'].map(c=>rtEmb(c,56)).join('')}<b>${d.wait==='none'?'아직 나눌 수 있는 출연작 정보가 부족해요':'배역 유형 분석을 준비하고 있어요'}</b><span>${d.wait==='none'?'출연작 소개가 쌓이면 다시 나눠 볼게요':`곧 ${nm}의 필모를 16개 유형으로 나눠 보여드려요`}</span><a href="#types">배역 유형 둘러보기</a></div>`;
  const by=d.by||{},top=d.top,tn=+(by[top]||0),pct=Math.round(tn/+d.n*100),ax=d.axes||[];const weak=!!d.tie||+d.n<4||pct<34;
- const AX=[['온도','다정','냉정','#FF4F7B','#F2F2F0'],['빛','밝음','그늘','#F5F3FA','#555'],['무기','머리','몸','#D4FF3A','#777'],['향하는 곳','지킨다','쥔다','#D4FF3A','#FF4F7B']];
+ const AX=[['온도','다정','냉정','#FF4F7B','#F2F2F0'],['빛','밝음','그늘','#F5F3FA','#555'],['무기','머리','몸','#D4FF3A','#777'],['향하는 곳','지킨다','차지한다','#D4FF3A','#FF4F7B']];
  const miss=Object.keys(RT16).filter(c=>!by[c]),pick=miss.find(c=>c.slice(1)===top.slice(1))||miss.find(c=>c[1]!==top[1])||miss[0];
  return head+`<div class="rt-hero"${ph?` style="background-image:url('${esc(ph)}')"`:''}>${ph?'':`<span class="ck-ini"><b>${nm.slice(0,1)}</b></span>`}<div class="rt-hb">${rtEmb(top,96)}${weak?`<div><small>아직 한 유형으로 기울지 않았어요</small><b>${d.tie?'여러 유형이 비슷해요':RT16[top]}</b><small>분석한 출연작 ${+d.n}편${d.tie?', 유형마다 '+tn+'편씩':' 중 '+tn+'편'}이라 단정하기 일러요</small></div>`:`<div><small>가장 많이 한 유형</small><b>${RT16[top]}</b><span class="num">${pct}%</span><small>분석한 출연작 ${+d.n}편 중 ${tn}편</small></div>`}</div></div>
  <section class="rt-box"><b>네 가지 축으로 본 연기 결</b>${AX.map(([l,a,b,ca,cb],i)=>{const p=+ax[i]||0;return `<div class="rt-ax"><div><span class="${p>=50?'on':''}">${a} ${p}%</span><small>${l}</small><span class="${p<50?'on':''}">${100-p}% ${b}</span></div><i><em style="width:${p}%;background:${ca}"></em><em style="width:${100-p}%;background:${cb}"></em></i></div>`}).join('')}</section>
@@ -284,7 +284,7 @@ const RTDESC={WLMG:'밝고 다정한 머리로 곁의 사람을 지키는 인물
  WDMG:'상처를 품고도 남을 먼저 돌보는 인물',WDMA:'다정한 얼굴 아래 오래 품은 상처로 판을 짜는 인물',WDPG:'자신을 깎아 누군가의 방패가 되는 인물',WDPA:'벼랑 끝에서 살아남으려 몸으로 버티는 인물',
  CLMG:'차갑게 굴어도 결국 머리로 사람을 지키는 인물',CLMA:'감정 없이 수를 읽고 이기러 드는 인물',CLPG:'말없이 몸으로 지켜 주는 인물',CLPA:'최고가 되려는 자신감이 넘치는 인물',
  CDMG:'어둠 속에서 혼자 지켜보며 지키는 인물',CDMA:'차갑게 뒤에서 모든 판을 설계하는 인물',CDPG:'상처투성이로 홀로 싸우며 지키는 인물',CDPA:'어둠이 폭주해 거침없이 부수는 인물'};
-const RTAX=[['온도','W','다정','C','냉정'],['빛','L','밝음','D','그늘'],['무기','M','머리','P','몸'],['향하는 곳','G','지킨다','A','쥔다']];
+const RTAX=[['온도','W','다정','C','냉정'],['빛','L','밝음','D','그늘'],['무기','M','머리','P','몸'],['향하는 곳','G','지킨다','A','차지한다']];
 const RTF={f:[null,null,null,null]};
 function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632'):'',dk=r.stage==='dream'||r.stage==='rumor';
  const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
@@ -303,7 +303,7 @@ rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||
  box.innerHTML=`<div class="rt-tab"><div class="ac-hd"><h2>배역</h2><p>16가지 인물 유형으로 지금 캐스팅 중인 배역을 찾아요. 내 판타지에 맞는 유형을 골라 보세요</p></div>
  <section class="rt-box"><div class="rt-st"><b>네 가지 축으로 고르기</b>${f.some(Boolean)?'<button class="rt-all" data-act="rtf" data-i="-1">축 풀기</button>':''}</div>${axes}</section>
  <div class="rt-st"><b>유형 지도</b><small>${shown.length}개 유형, 숫자는 열린 배역 수</small></div><div class="rt-map">${map}</div>${roles}
- <details class="rt-help"><summary>유형은 어떻게 읽어요?</summary><p>원은 다정, 사각은 냉정. 꽉 찬 면은 밝음, 반만 찬 일식 모양은 그늘. 라임 삼각은 머리, 라임 막대는 몸. 라임 조각이 안에 품기면 지킨다, 밖으로 솟으면 쥔다. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p></details></div>`;
+ <details class="rt-help"><summary>유형은 어떻게 읽어요?</summary><p>원은 다정, 사각은 냉정. 꽉 찬 면은 밝음, 반만 찬 일식 모양은 그늘. 라임 삼각은 머리, 라임 막대는 몸. 라임 조각이 안에 품기면 지킨다, 밖으로 솟으면 차지한다. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p></details></div>`;
  if(!all)rcLoad(null);if(sel&&!list)rcLoad(sel)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtf"]');if(!b)return;e.preventDefault();const i=+b.dataset.i;if(i<0)RTF.f=[null,null,null,null];else RTF.f[i]=RTF.f[i]===b.dataset.v?null:b.dataset.v;
  if(RC.tag&&/^[WC]/.test(RC.tag)&&!RTF.f.every((v,k)=>!v||RC.tag[k]===v))RC.tag=null;track&&track('rt_filter',{m:{f:RTF.f.join('')}});rcRender()});

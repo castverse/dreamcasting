@@ -331,6 +331,8 @@ body.dna-play #iaSeg{visibility:hidden}
 .me-dna .dnc-dept,.me-dna .dnc-ax span,.me-dna .dnc-meter span,.me-dna .dnc-bot span{background:none!important;padding:0!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;box-shadow:none!important}
 .me-dna .dnc .dnc-code{padding:2px 8px!important;border-radius:4px!important;height:auto!important;background:none!important}
 .me-dna .dnc-tabs button{height:40px!important;min-height:0!important;width:auto!important}
+.dnc-up{margin:18px 0 0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#E9CF8C}.dnc-up::before{content:'';width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E9CF8C' stroke-width='2.4'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.dnc-list li.new::after{content:'계정';margin-left:4px;font-size:10px;font-weight:700;color:#0B0B0C;background:#D6B66A;border-radius:4px;padding:1px 5px}
 .dn-wh{margin:22px 0 4px;font-size:14px;color:rgba(244,241,232,.75)}
 @media (prefers-reduced-motion:reduce){.dnc.f::before{animation:none;display:none}}
 .dnc-hint{margin:8px 2px 0;font-size:12px;color:rgba(244,241,232,.6)}
@@ -485,5 +487,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="dnc-a
 /* 나 탭: 분석한 기기면 로그인한 사람은 완성 명함을 프로필 카드 아래에, 로그인 전 화면에서는 명함 완성 미리보기를 아이콘 줄 자리에 */
 function dnaMeMount(){let o=null;try{o=JSON.parse(localStorage.getItem('dc_dna')||'null')}catch(e){}if(!o||!o.card)return;
  const pg=document.querySelector('.pg.user');if(pg&&!pg.querySelector('#meDna')){const after=pg.querySelector('.c2me')||pg.firstElementChild;if(!after)return;const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>내 캐스팅 DNA 명함</h3>${dnaCardHTML(o.card,{ctx:'me',tier:'full'})}${PROF&&!PROF.avatar?'<p class="dnc-hint">사진 칸을 누르면 명함 사진을 넣을 수 있어요</p>':''}`;after.insertAdjacentElement('afterend',w);return}
- const lg=document.querySelector('.pg.melogin');if(lg&&!lg.querySelector('#meDna')){const ics=lg.querySelector('.ml-ics');const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>내 감독 명함, 지금은 게스트 명함이에요</h3><div class="dnc-build">${dncBuild(o.card,'sample')}</div>`;if(ics)ics.replaceWith(w);else lg.appendChild(w);try{kkoAdd()}catch(e){}}}
+ const lg=document.querySelector('.pg.melogin');if(lg&&!lg.querySelector('#meDna')){const ics=lg.querySelector('.ml-ics');const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML=`<h3>지금 내 명함</h3>${dnaCardHTML(o.card,{tier:'guest'})}<p class="dnc-hint">게스트 명함은 이 기기에 저장돼 있어요. 분석 결과는 그대로 남아요</p>
+   <div class="dnc-up"><span>계정으로 이어 가면 이 명함으로 바뀌어요</span></div>${dnaCardHTML(o.card,{tier:'sample'})}
+   <div class="dnc-meter"><i style="--w:100%"></i><span>완성도 17% → 100%</span></div><ul class="dnc-list">${DNC_LIST.map(x=>`<li class="ok${x[2]?'':' new'}">${esc(x[0])}</li>`).join('')}</ul>`;if(ics)ics.replaceWith(w);else lg.appendChild(w);try{kkoAdd()}catch(e){}}}
 new MutationObserver(()=>{if(document.querySelector('.pg.user:not(:has(#meDna)),.pg.melogin:not(:has(#meDna))'))dnaMeMount()}).observe(document.documentElement,{subtree:true,childList:true});

@@ -210,9 +210,12 @@ const GH={p:{},open:{},want:new Set(),t:0};
 function ghLoad(rids){rids=rids.filter(x=>x&&!(x in GH.p));if(!rids.length)return;rids.forEach(x=>{GH.p[x]=undefined;GH.want.add(x)});clearTimeout(GH.t);
  GH.t=setTimeout(async()=>{const L=[...GH.want];GH.want.clear();let R=[];try{R=await rpc('public_role_pick',{rids:L})||[]}catch(e){}L.forEach(x=>GH.p[x]=null);R.forEach(x=>GH.p[x.rid]=x);ghScan()},120)}
 function ghHTML(id){const h=GH.p[id];if(!h)return '';const nm='캐스티';
+ /* 12/13 David: 캐스팅 DNA 분석 중에는 추천 결과를 보이지 않음(내 선택만으로 분석). 버튼 자리와 안내는 그대로 두고, 분석과 로그인 뒤에 받을 수 있다고 알림 */
+ if(typeof DNP!=='undefined'&&DNP.phase){if(!GH.open[id])return `<button class="aih aih-fold aih-g" data-act="aihgopen" data-id="${+id}" aria-expanded="false"><span class="aih-g-av" aria-hidden="true"></span><span class="aih-t"><b>${nm} 추천 보기</b><small>분석을 마치고 로그인하면 내 취향 맞춤으로 받아요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`;
+  return `<div class="aih aih-g aih-gopen" data-id="${+id}"><span class="aih-g-av" aria-hidden="true"></span><div class="aih-gb"><small>${nm} 추천</small><b>분석이 끝나면 열려요</b><p>지금은 캐스팅 DNA를 내 선택만으로 읽는 중이라 ${nm} 추천을 잠시 멈췄어요. 분석을 마치고 계정으로 로그인하면 배역마다 ${nm}가 내 취향으로 골라 줘요</p><button class="aih-glog" data-act="aihglock">분석 마치고 로그인하면 추천받기</button></div></div>`}
  if(!GH.open[id])return `<button class="aih aih-fold aih-g" data-act="aihgopen" data-id="${+id}" aria-expanded="false"><span class="aih-g-av" aria-hidden="true"></span><span class="aih-t"><b>${nm} 추천 보기</b><small>배역 분석으로 고른 한 명. 로그인하면 내 취향 맞춤으로 바뀌어요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`;
  return `<div class="aih aih-g aih-gopen" data-id="${+id}"><span class="aih-g-av" aria-hidden="true"></span><div class="aih-gb"><small>${nm} 추천</small><b>${esc(dnS(h.pick))}</b>${h.why?`<p>${esc(h.why)}</p>`:''}${(h.tags||[]).length?`<span class="aih-gt">${h.tags.slice(0,3).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}<button class="aih-glog" data-act="aihglogin">로그인하면 ${nm}가 내 취향으로 다시 골라요</button></div></div>`}
-function ghPut(host,id){if(!host)return;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih-g');const html=ghHTML(id),key=id+'|'+(GH.open[id]?1:0)+'|'+(GH.p[id]?1:0);
+function ghPut(host,id){if(!host)return;let el=host.parentNode&&host.parentNode.querySelector(':scope > .aih-g');const html=ghHTML(id),key=id+'|'+(GH.open[id]?1:0)+'|'+(GH.p[id]?1:0)+'|'+(typeof DNP!=='undefined'&&DNP.phase?1:0);
  if(!html){if(el)el.remove();return}if(el&&el.dataset.gk===key)return;if(el)el.remove();host.insertAdjacentHTML('afterend',html);el=host.parentNode.querySelector(':scope > .aih-g');if(el)el.dataset.gk=key;if(typeof ahFit==='function')ahFit()}
 function ghScan(){if(USER||typeof curView!=='function')return;const v=curView();
  const hc=document.querySelector('#deck .hc:not(.hcd)');
@@ -223,6 +226,7 @@ function ghScan(){if(USER||typeof curView!=='function')return;const v=curView();
   if(r&&rh){const open=typeof isOpen==='function'&&typeof topic==='function'?isOpen(topic()):true;
    if(!open){const o=art.querySelector('.aih-g');if(o)o.remove()}else if(r.id in GH.p)ghPut(rh,r.id);else ghLoad([r.id])}}}
 new MutationObserver(()=>{if(!USER){clearTimeout(GH.s);GH.s=setTimeout(ghScan,150)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const lk=e.target.closest('[data-act="aihglock"]');if(lk){e.preventDefault();e.stopPropagation();toast('분석 끝에서 구글이나 카카오 계정으로 이어 가면 받을 수 있어요');return}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="aihgopen"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.act==='aihgopen'){const id=+b.dataset.id;GH.open[id]=true;track('guest_casty_open',{r:id});ghScan()}
  else{track('guest_casty_login');needLogin()}},true);

@@ -23,6 +23,9 @@ r0 as (
      from (select c.* from candidates c where c.role_id = r.id and c.in_set and _has_photo(c.name) and not _name_amb(c.name) order by random() limit 4) c) cands
   from roles r join topics t on t.id = r.topic_id left join role_card rc on rc.role_id = r.id
   where r.id in (select id from samp) and role_open(r.id) and r.rtype is not null and coalesce(r.kind,'actor') = 'actor' and t.closed_at is null and t.opens_at <= now()
+    -- 12/13 David: 실화(bio)는 이미 그 인물을 연기한 배우가 있어 빼고, 리메이크(k2)는 원작이 15년 이상 된 작품만
+    and coalesce(t.cat,'') <> 'bio'
+    and (t.cat <> 'k2' or coalesce(substring(t.work->>'year' from '^[0-9]{4}')::int, 9999) <= extract(year from now())::int - 15)
 ), r1 as (select * from r0 where jsonb_array_length(coalesce(cands,'[]')) >= 3),
 pick as (  -- 서로 다른 줄(WL, WD, CL, CD)에서 하나씩
   select distinct on (left(rtype,2)) * from r1 order by left(rtype,2), random()
@@ -30,7 +33,7 @@ pick as (  -- 서로 다른 줄(WL, WD, CL, CD)에서 하나씩
 vs3 as (
   select distinct on (right(rtype,2)) * from r1 where id not in (select id from roles3) order by right(rtype,2), random()
 ), recs as (
-  select distinct on (r.rtype) r.rtype, jsonb_build_object('rid', r.id, 'ch', r.ch, 'tid', t.id, 'title', t.title) j from roles r join topics t on t.id = r.topic_id where r.rtype is not null and coalesce(r.kind,'actor') = 'actor' and t.closed_at is null and t.opens_at <= now() and role_open(r.id) order by r.rtype, random()
+  select distinct on (r.rtype) r.rtype, jsonb_build_object('rid', r.id, 'ch', r.ch, 'tid', t.id, 'title', t.title, 'cat', t.cat) j from roles r join topics t on t.id = r.topic_id where r.rtype is not null and coalesce(r.kind,'actor') = 'actor' and t.closed_at is null and t.opens_at <= now() and role_open(r.id) and coalesce(t.cat,'') <> 'bio' order by r.rtype, random()
 ), mk as (
   select fp.cost, pe.name, (select max(p.pop) from cast_pool p where p.name = pe.name) pop, pe.id pid,
     row_number() over (partition by case when fp.cost >= 24 then 3 when fp.cost >= 12 then 2 else 1 end order by random()) rn,
@@ -40,7 +43,7 @@ vs3 as (
 )
 select jsonb_build_object(
   'roles', (select jsonb_agg(jsonb_build_object('rid', id, 'ch', ch, 'orig', orig, 'rtype', rtype, 'tid', tid, 'title', title, 'cat', cat, 'sum', card->>'summary', 'cands', cands)) from roles3),
-  'vs', (select jsonb_agg(jsonb_build_object('rid', id, 'ch', ch, 'rtype', rtype, 'tid', tid, 'title', title, 'cands', (select jsonb_agg(e) from (select e from jsonb_array_elements(cands) e limit 2) z))) from (select * from vs3 order by random() limit 3) v),
+  'vs', (select jsonb_agg(jsonb_build_object('rid', id, 'ch', ch, 'orig', orig, 'rtype', rtype, 'tid', tid, 'title', title, 'cat', cat, 'cands', (select jsonb_agg(e) from (select e from jsonb_array_elements(cands) e limit 2) z))) from (select * from vs3 order by random() limit 3) v),
   'chok', (select jsonb_build_object('id', m.id, 'q', m.q, 'a', m.la, 'b', m.lb) from pm_market m where m.status = 'open' and m.kind = 'hx' and _has_photo(m.la) and _has_photo(m.lb) order by random() limit 1),
   'market', (select jsonb_agg(jsonb_build_object('name', name, 'cost', cost, 'pop', pop) || coalesce(public._onb_actor(pid), '{}'::jsonb) order by cost desc) from mk where (band = 3 and rn <= 3) or (band = 2 and rn <= 3) or (band = 1 and rn <= 3)),
   'recs', (select jsonb_object_agg(rtype, j) from recs),

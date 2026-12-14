@@ -1,3 +1,4 @@
+// 12/13 밤: 화제(buzz) 칸도 그 권역이 본무대인 배우만(일본판에 노아 센티네오가 들어가던 문제), 기사 화제도 권역 밖 배우는 배역당 한 명 규칙(okX)
 // 배역별 후보 6명 자동 선발 Edge Function(작고한 배우, 막힌 인물 제외. 12/6: 배역 나이대 맞춤, 연기 경력 적은 가수는 배역당 한 명 와일드카드)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -183,10 +184,10 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
     }
     const ranked = [...cnt.entries()].sort((a, b) => b[1].n - a[1].n);
     let bestOk: typeof ranked[0] | undefined;
-    for (const e of ranked) { const p = POOL.find((x) => x.name === e[0]); if (!p) continue; if (p.tmdb_id && work.tmdb_id && (await creds(p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue; bestOk = e; break; }
+    for (const e of ranked) { const p = POOL.find((x) => x.name === e[0]); if (!p) continue; if (!okX(p)) continue; if (p.tmdb_id && work.tmdb_id && (await creds(p.tmdb_id)).some((c) => c.id === work.tmdb_id)) continue; bestOk = e; break; }
     if (bestOk) { const best = bestOk; const p = POOL.find((x) => x.name === best[0])!; picks.push({ pool: p, pick: "buzz", src: best[1].src, why: best[1].n >= 2 ? `최근 1년 ${T(topic.title)} 캐스팅 기사에 이름이 ${best[1].n}번 올랐어요. 여론이 먼저 고른 사람.` : `${T(topic.title)} 관련 기사 제목에 이름이 걸린 적 있어요. 아니 땐 굴뚝에 연기 날까요?` }); }
     else {
-      const hot = POOL.filter((p) => p.kind === "actor" && p.tmdb_id && inR(p, region) && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= Math.min(6, tol) && !isSinger(p); }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
+      const hot = POOL.filter((p) => p.kind === "actor" && p.tmdb_id && p.region === region && okName(p.name) && ok(p)).filter((p) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= Math.min(6, tol) && !isSinger(p); }).sort((a, b) => b.pop / (1 + use(b.name)) - a.pop / (1 + use(a.name)))[0];
       if (hot) picks.push({ pool: hot, pick: "buzz", why: `이 배역 나이대에서 요즘 TMDB 인기 지수가 가장 높은 배우예요. 지금 제일 핫한 얼굴로 한 칸.` });
     }
   }

@@ -281,7 +281,12 @@ async function dnaVsPlay(){DNP.phase='vs';dnaHide();dnaHud();DNP.nd=newDuel;
  newDuel=async function(){const s=DNA.steps[DNA.i];if(DNP.phase==='vs'&&s&&s.k==='vs'){const r=DNA.d.vs[s.i];try{await duelImgs(r.cands.map(c=>c.name))}catch(e){}DUEL=dnaVsFx(s.i);dnaBhStart('v'+s.i);return}
   /* VS 문항이 끝나면 분석 화면으로 돌아감 */const nd=DNP.nd;dnaPlayEnd();DUEL=null;setTimeout(()=>{dnaPaint();try{nd(false)}catch(e){}},0)};
  DUEL=null;await newDuel(false);if(typeof VSF_INK!=='undefined')VSF_INK='';hashGo('#vs');setTimeout(()=>{try{renderDuel()}catch(e){}},60)}
-(function(){const f=vsfCast;vsfCast=function(d,k){if(DNP.phase==='vs'&&d&&d._dna!=null){DNA.pick['v'+d._dna]=(k==='a'?d.a:d.b).name;dnaBhEnd('v'+d._dna,{n:2});DNA.i++;dnaHud()}return f.apply(this,arguments)}})();
+(function(){const f=vsfCast;vsfCast=function(d,k){const dna=DNP.phase==='vs'&&d&&d._dna!=null;if(dna){DNA.pick['v'+d._dna]=(k==='a'?d.a:d.b).name;dnaBhEnd('v'+d._dna,{n:2});DNA.i++;dnaHud()}const r=f.apply(this,arguments);
+ /* 12/13 David: VS도 배역 문항과 같은 분석 연출로. 자동 다음 판 타이머 대신 분석이 끝나면 다음 질문 */
+ if(dna){clearTimeout(d.auto);d.auto=-1;const nx=DNA.steps[DNA.i];dnaVsAn(nx&&nx.k==='vs'?'vs':'end',()=>{dnaVsAnOff();if(DUEL===d&&d.res&&DNP.phase==='vs'){DUEL=null;newDuel(false).then(()=>{try{renderDuel()}catch(e){}})}})}return r}})();
+function dnaVsAnOff(){const x=document.getElementById('dnVsAn');if(x)x.remove()}
+function dnaVsAn(nx,done){dnaVsAnOff();const w=document.createElement('div');w.id='dnVsAn';w.innerHTML=`<div class="dn-auto dn-an" role="status" aria-live="polite"><div class="dn-an-h"><span class="dn-an-dot"></span><b id="dnAnT">이 선택을 분석하는 중</b><em id="dnAnP">0%</em></div><i><u id="dnAnB"></u></i><span id="dnAnW"></span></div>`;document.body.appendChild(w);dnaAnalyze('vs',done)}
+setInterval(()=>{if(DNP.phase!=='vs'||!/^#vs/.test(location.hash||''))dnaVsAnOff()},500);
 document.addEventListener('click',e=>{if(DNP.phase!=='vs')return;const b=e.target.closest('#duel [data-act="vsfBad"],#duel [data-act="vsfSkip"]');if(!b||!DUEL||DUEL._dna==null||DUEL.res)return;DNA.i++;dnaHud()},true);
 /* ---- 진행 중에는 다른 탭으로 새지 않게 ---- */
 document.addEventListener('click',e=>{if(!DNP.phase)return;const jb=e.target.closest('#dnHud [data-act="dna-jump"]');if(jb){e.preventDefault();e.stopPropagation();dnaJump(jb.dataset.k);return}if(e.target.closest('#dnHud [data-act="dna-ret"]')){e.preventDefault();e.stopPropagation();dnaReturn();return}if(e.target.closest('[data-act="dna-pskip"]')){e.preventDefault();e.stopPropagation();const k=DNA.steps[DNA.i]&&DNA.steps[DNA.i].k;while(DNA.steps[DNA.i]&&DNA.steps[DNA.i].k===k)DNA.i++;if(DNP.phase==='vs'){const nd=DNP.nd;dnaPlayEnd();DUEL=null;try{nd(false)}catch(x){}}dnaPaint();return}
@@ -309,6 +314,8 @@ document.addEventListener('click',e=>{if(!DNP.phase)return;const jb=e.target.clo
 #dnHud b{white-space:nowrap;font-size:12px}#dnHud .dn-bar{flex:1;display:flex;gap:4px}#dnHud .dn-bar i{flex:1;height:3px;border-radius:2px;background:rgba(244,241,232,.18)}#dnHud .dn-bar i.on{background:var(--cta,#D4FF3A)}#dnHud .dn-bar i.now{background:rgba(212,255,58,.55)}
 #dnHud button{background:none;border:0;color:rgba(244,241,232,.65);font:inherit;font-size:12px;cursor:pointer;padding:4px 2px;white-space:nowrap}
 body.dna-play #iaSeg{visibility:hidden}
+#dnVsAn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:9300;width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));box-sizing:border-box;padding:14px 16px 12px;border-radius:18px;background:#141414;border:1px solid rgba(244,241,232,.12);box-shadow:0 -10px 30px rgba(0,0,0,.5);animation:dnAnUp .3s both}
+#dnVsAn .dn-auto{margin-top:0}@keyframes dnAnUp{from{opacity:0;transform:translate(-50%,16px)}}
 .dn-an{text-align:left!important}.dn-an-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#F4F1E8}.dn-an-h b{flex:1;font-weight:700}.dn-an-h em{font-style:normal;font-family:Anton,sans-serif;font-size:15px;color:#F4F1E8;min-width:40px;text-align:right}
 .dn-an-dot{width:8px;height:8px;border-radius:50%;background:var(--cta,#D4FF3A);box-shadow:0 0 8px rgba(212,255,58,.8);animation:dnAnBlink .8s ease-in-out infinite alternate}@keyframes dnAnBlink{to{opacity:.25}}
 .dn-an i::after{display:none}.dn-an i u{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(212,255,58,.6),var(--cta,#D4FF3A));border-radius:2px}

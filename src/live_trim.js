@@ -78,7 +78,7 @@ function vsUndoShow(d){if(!vsUndoArgs(d))return;VSU.d=d;VSU.t=Date.now();clearIn
  const paint=()=>{const s=6-Math.floor((Date.now()-VSU.t)/1000);if(s<=0){vsUndoHide();return}if(!el.firstChild)el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>되돌리기<i></i>`};el.innerHTML='';paint();VSU.tm=setInterval(paint,250)}
 document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo');if(!el)return;e.preventDefault();e.stopPropagation();const d=VSU.d;if(!d)return vsUndoHide();const a=vsUndoArgs(d);vsUndoHide();
  try{await rpc('vs_undo',a)}catch(x){typeof toast==='function'&&toast('되돌리지 못했어요. 잠시 후 다시 눌러 주세요');return}
- clearTimeout(d._t);d._t=null;d._at=null;d.stay=false;d.res=null;d.hi=null;d.hi2=null;d.busy=false;d._undoSeen=false;
+ clearTimeout(d._t);d._t=null;d._at=null;clearTimeout(d.auto);d.auto=null;d.at=null;d.stay=false;/* 12/13: 배역 대결의 자동 다음 판 타이머(d.auto)도 지움. 남아 있으면 되돌린 뒤 다시 고르는 중에 다음 판으로 넘어갔음 */d.res=null;d.hi=null;d.hi2=null;d.busy=false;d._undoSeen=false;
  try{if(typeof STREAK!=='undefined'&&STREAK>0)STREAK--}catch(x){}
  try{if(d.pk&&typeof VS_SKIP!=='undefined'){const i=VS_SKIP.lastIndexOf(d.pk);if(i>=0)VS_SKIP.splice(i,1);typeof vsSaveSkip==='function'&&vsSaveSkip()}}catch(x){}
  try{if(d.kind==='ad'&&typeof VSAD_DONE!=='undefined'){const i=VSAD_DONE.lastIndexOf(d.tg);if(i>=0)VSAD_DONE.splice(i,1);localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}}catch(x){}

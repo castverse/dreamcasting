@@ -14,7 +14,7 @@ navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nick
  const talk=IA_TALK.includes(v)||(pg&&PAGE.kind==='u'&&!myPage);
  return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)||(pg&&PAGE.kind==='cfv')],['#explore','탐색',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=renderTabbar;renderTabbar=function(){f.apply(this,arguments);const n=iaVotes();
- ['#tabbar','#gnav'].forEach(sel=>document.querySelectorAll(sel+' a').forEach((a,i)=>a.classList.toggle('ia-dim',n<3&&i>=2&&!a.classList.contains('on'))));iaSeg()}})();
+ ['#tabbar','#gnav'].forEach(sel=>document.querySelectorAll(sel+' a').forEach((a,i)=>a.classList.toggle('ia-dim',false)));iaSeg()}})();
 /* 주소: 홈은 캐스팅(배역 카드), #talk은 이야기(캐스트버스에서 이야기 칸만) */
 (function(){const f=navSpecial;navSpecial=function(h){
  document.body.classList.toggle('ia-talk',h==='talk'||h==='hub');
@@ -22,12 +22,12 @@ navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nick
  if(h==='talk'||h==='hub'){f('');talkMount();return}
  return f(h)}})();
 /* ---- 위쪽 유리 칸 고르기: 캐스팅과 탐색 안의 세부 화면 ---- */
-const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',3],['#pm','촉','pm',10],['#league','리그','league',20]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역','types',0],['#rank','랭킹','rank',0]]};
+const IA_SEG={cast:[['#cast','배역 투표','deck',0],['#vs','VS 한판','vs',0],['#pm','촉','pm',0],['#league','리그','league',0]],exp:[['#explore','작품','explore',0],['#actors','배우','actors',0],['#types','배역','types',0],['#rank','랭킹','rank',0]]};
 function iaSeg(){const v=curView(),grp=['deck','vs','pm','league'].includes(v)?'cast':['explore','actors','types','rank'].includes(v)?'exp':null;let el=document.getElementById('iaSeg');
  document.body.classList.toggle('ia-seg',!!grp);if(!grp){if(el)el.hidden=true;return}
  if(!el){el=document.createElement('nav');el.id='iaSeg';el.setAttribute('aria-label','세부 화면');document.body.appendChild(el)}
  const n=iaVotes(),L=IA_SEG[grp].filter(x=>n>=x[3]);
- const html=L.map(([h,l,k])=>`<a href="${h}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}>${l}</a>`).join('')+(grp==='cast'&&L.length<4?`<span class="ia-lock">${n<3?`${3-n}표 더 하면 VS 한판`:n<10?`${10-n}표 더 하면 촉`:`${20-n}표 더 하면 리그`}</span>`:'');
+ const html=L.map(([h,l,k])=>`<a href="${h}" class="${v===k?'on':''}"${v===k?' aria-current="page"':''}>${l}</a>`).join('')/* 12/13 David: 표 수로 여는 잠금 없앰(처음 온 사람도 모든 칸) */;
  if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false}
 /* ---- 이야기 탭: 맨 위 "지금 이야기"(여러 판의 근거 한마디와 토론), 아래로 상상 CF, 작품 제안판, 결산 ---- */
 const IATK={d:null,at:0};

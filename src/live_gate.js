@@ -32,13 +32,21 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
  g.querySelector('form').addEventListener('submit',e=>{e.preventDefault();gateTry()});
  gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}
  if(code.length>=8)gateTry(true);else setTimeout(()=>{try{i.focus()}catch(e){}},300)}
-/* 첫 화면처럼 포스터가 흐르는 배경(로그인 전 첫 화면 .oh-wall과 같은 모양). 포스터는 지난 방문 캐시나 덱이 준비되는 대로 */
+/* 12/13 David F안: 캐스팅 보드(포스터 카드가 하나씩 떨어져 핀으로 꽂히고 빨간 실이 잇고 마지막에 ? 메모) + 카드 안 사선 컷(포스터 두 장, 넓은 쪽 컬러, 좁은 쪽 흑백).
+   한 주기 14초: 꽂히고 3초 멈춤, 한쪽으로 밀렸다 반대쪽으로, 가운데로 돌아와 한 번 왕복한 뒤 사라지고 다음 포스터 짝으로 바뀜. 카드마다 0.9초씩 늦게. 움직임 줄이기면 멈춘 보드. 시안 캔버스 "캐스트버스 입구 배경 애니메이션 시안" F */
+const GTB_POS=[[8,12,-6],[38,8,4],[69,14,-3],[15,44,5],[48,40,-5],[76,48,7],[31,73,-2]];
+const GTB_LN=[[0,1],[1,2],[3,4],[4,5],[0,3],[4,6]];
 function gateWall(n){n=n||0;const w=document.getElementById('gtWall');if(!w||w.children.length)return;let ps=[];
  try{(typeof DECK!=='undefined'?DECK:[]).forEach(d=>ps.push(d.vposter||d.poster));(typeof TOPICS!=='undefined'?TOPICS:[]).forEach(t=>ps.push(t.work&&t.work.poster))}catch(e){}
- ps=[...new Set(ps.filter(u=>typeof u==='string'&&/^https?:/.test(u)))].map(u=>u.replace(/\/w(92|154|185)\//,'/w342/')).slice(0,18);
- if(ps.length<6){if(n<40)setTimeout(()=>gateWall(n+1),400);return}
- const col=(k,sp)=>{const a=ps.filter((_,i)=>i%3===k),L=a.concat(a);return `<div class="oh-col"><div style="animation-duration:${sp}s;animation-direction:${k===1?'reverse':'normal'}">${L.map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div></div>`};
- w.innerHTML=col(0,60)+col(1,75)+col(2,52);w.classList.add('on')}
+ ps=[...new Set(ps.filter(u=>typeof u==='string'&&/^https?:/.test(u)))].map(u=>u.replace(/\/w(92|154|185)\//,'/w342/')).slice(0,40);
+ if(ps.length<8){if(n<40)setTimeout(()=>gateWall(n+1),400);return}
+ const cx=i=>GTB_POS[i][0]+11,cy=i=>GTB_POS[i][1]+2;let k=0;const nx=()=>ps[(k++)%ps.length];
+ const card=(i)=>{const [x,y,r]=GTB_POS[i],d=(i*.9).toFixed(1)+'s';return `<div class="gtb-c" data-i="${i}" style="left:${x}%;top:${y}%;--r:${r}deg;--d:${d}"><div class="gtb-f"><span class="gtb-a" style="background-image:url('${esc(nx())}')"></span><span class="gtb-b" style="background-image:url('${esc(nx())}')"></span><i class="gtb-l"></i></div><b class="gtb-pin"></b></div>`};
+ w.classList.add('gt-bd');
+ w.innerHTML=`<div class="gtb">${GTB_POS.map((_,i)=>card(i)).join('')}<svg class="gtb-s" viewBox="0 0 100 100" preserveAspectRatio="none">${GTB_LN.map(([a,b],j)=>`<line x1="${cx(a)}" y1="${cy(a)}" x2="${cx(b)}" y2="${cy(b)}" pathLength="1" style="--d:${(1+j*.8).toFixed(1)}s"/>`).join('')}</svg><div class="gtb-c gtb-q" style="left:64%;top:76%;--r:4deg;--d:6.4s">?</div></div>`;
+ /* 한 주기가 끝날 때마다 그 카드의 포스터 짝을 다음 것으로 */
+ w.querySelectorAll('.gtb-c[data-i]').forEach(c=>c.addEventListener('animationiteration',()=>{const a=c.querySelector('.gtb-a'),b=c.querySelector('.gtb-b');if(a)a.style.backgroundImage=`url('${esc(nx())}')`;if(b)b.style.backgroundImage=`url('${esc(nx())}')`}));
+ w.classList.add('on')}
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
@@ -77,6 +85,23 @@ if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await 
 html.gt-on,html.gt-on body{overflow:hidden}
 #gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
 #gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
+/* F안 캐스팅 보드 */
+#gate .oh-wall.gt-bd{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 22%,#2A2622,#121110 70%)}#gate .oh-wall.gt-bd.on{opacity:1}
+#gate .gtb{position:absolute;left:50%;top:0;width:min(100%,var(--appw,480px));height:62vh;min-height:360px;transform:translateX(-50%)}
+#gate .gtb-c{position:absolute;width:22%;aspect-ratio:86/124;rotate:var(--r);opacity:0;animation:gtbDp 14s var(--d) infinite}
+@keyframes gtbDp{0%{opacity:0;translate:0 -30px;scale:1.15}6%{opacity:1;translate:0 0;scale:1}88%{opacity:1}100%{opacity:0}}
+#gate .gtb-f{position:absolute;inset:0;border-radius:8px;overflow:hidden;box-shadow:0 10px 18px rgba(0,0,0,.5);background:#222}
+#gate .gtb-a,#gate .gtb-b{position:absolute;inset:0;background-size:cover;background-position:center;animation:gtbA 14s cubic-bezier(.7,0,.2,1) var(--d) infinite}#gate .gtb-b{animation-name:gtbB}
+@keyframes gtbA{0%,22%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.6)}38%,50%{clip-path:polygon(0 0,92% 0,68% 100%,0 100%);filter:none}66%,74%{clip-path:polygon(0 0,32% 0,8% 100%,0 100%);filter:grayscale(1) brightness(.6)}86%,100%{clip-path:polygon(0 0,62% 0,38% 100%,0 100%);filter:grayscale(1) brightness(.6)}}
+@keyframes gtbB{0%,22%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}38%,50%{clip-path:polygon(92% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.6)}66%,74%{clip-path:polygon(32% 0,100% 0,100% 100%,8% 100%);filter:none}86%,100%{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}}
+#gate .gtb-l{position:absolute;top:-8%;height:116%;width:2px;background:#D4FF3A;box-shadow:0 0 6px #D4FF3A;transform:skewX(-11deg);animation:gtbL 14s cubic-bezier(.7,0,.2,1) var(--d) infinite}
+@keyframes gtbL{0%,22%{left:50%}38%,50%{left:80%}66%,74%{left:20%}86%,100%{left:50%}}
+#gate .gtb-pin{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#FF4F7B;box-shadow:0 2px 3px rgba(0,0,0,.5)}
+#gate .gtb-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#gate .gtb-s line{stroke:#E04848;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:gtbS 14s var(--d) infinite}
+@keyframes gtbS{0%{stroke-dashoffset:1;opacity:1}8%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+#gate .gtb-q{width:24%;aspect-ratio:96/80;background:#F4F1E8;display:flex;align-items:center;justify-content:center;font-family:Anton,sans-serif;font-size:36px;color:#FF4F7B;box-shadow:0 8px 14px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){#gate .gtb-c,#gate .gtb-a,#gate .gtb-b,#gate .gtb-l,#gate .gtb-s line{animation:none;opacity:1;stroke-dashoffset:0}#gate .gtb-a{clip-path:polygon(0 0,62% 0,38% 100%,0 100%)}#gate .gtb-b{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);filter:grayscale(1) brightness(.6)}#gate .gtb-l{left:50%}}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}

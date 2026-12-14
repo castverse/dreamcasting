@@ -114,7 +114,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
  [...(d.roles||[]).map((r,i)=>[r,DNA.pick['r'+i]]),...(d.vs||[]).map((r,i)=>[r,DNA.pick['v'+i]])].forEach(([r,n])=>{if(!n)return;const c=r.cands.find(x=>x.name===n);if(c&&c.gap){nearN++;if(c.gap==='가까움')near++}});
  const bars=k=>`<div class="dns-bar">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
  const nav=k=>k===3?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button></div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${['가장 강하게 끌린 결 보기','내 캐스팅 감독 스타일 보기','감독 명함 받기'][k]} ›</button></div>`;
- const card=(k,inner)=>`<section class="dns-c${k===0?' on':''}" data-c="${k}">${bars(k)}<small class="dns-k">${k+1} / 4</small>${inner}${nav(k)}</section>`;
+ const card=(k,inner)=>`<section class="dns-c k${k}${k===0?' on':''}" data-c="${k}">${bars(k)}<small class="dns-k">${k+1} / 4</small>${inner}${nav(k)}</section>`;
  const c1=`<p class="dns-lead">${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거`:''}로<br>읽어 낸 당신이<br>끌리는 배역의 결은</p>
   <div class="dns-ltr">${[0,1,2,3].map(i=>`<span class="${Math.abs(R.v[i])>=.34?'hi':''}" style="--d:${.25+i*.18}s">${ltr(i)}</span>`).join('')}</div>
   <div class="dns-poles" aria-label="네 가지 축, 양쪽 끝 여덟 가지 중 내 쪽">${[0,1,2,3].map(i=>{const p=R.v[i]>=0,pc=sc(R.v[i]),A=AX[i];return `<div class="dns-pole"><span class="${p?'on':''}"><b>${A[1]}</b>${esc(A[2])}${p?`<em class="num">${pc}</em>`:''}</span><i>${esc(A[0])}</i><span class="${p?'':'on'}">${p?'':`<em class="num">${pc}</em>`}${esc(A[4])}<b>${A[3]}</b></span></div>`}).join('')}</div>
@@ -401,6 +401,19 @@ body.dna-play #iaSeg{visibility:hidden}
 .dnc-hint{margin:8px 2px 0;font-size:12px;color:rgba(244,241,232,.6)}
 .me-dna{margin:14px 0}.me-dna .dnc-pic{border-radius:3px!important;height:auto!important;padding:0!important}.me-dna .dnc-up span{background:none!important;padding:0!important;border:0!important;font-size:13px!important}.me-dna .dnc-ct p,.me-dna .dnc-code span,.me-dna .dnc-dl dd{background:none!important;padding:0!important;border-radius:0!important}.me-dna h3{margin:0;font-size:14px;color:rgba(244,241,232,.75)}
 #dna .dns-leg i{flex:none;width:10px!important;height:10px!important;padding:0!important;margin:0!important;box-sizing:border-box}
+/* 12/13 David: 3장은 스크롤 없이 한 화면. 지도가 남는 높이를 차지하고 숫자 칸은 3열로 작게 */
+#dna .dns-c.k2{height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+#dna .dns-c.k2 .dns-h2{margin-top:4px;font-size:22px;line-height:1.2}
+#dna .dns-c.k2 .dns-lead.s{margin:6px 0 2px;font-size:12.5px}
+#dna .dns-c.k2 .dns-why{margin:4px 0 0;font-size:11px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dna .dns-c.k2 .dns-map{flex:1 1 auto;min-height:150px;aspect-ratio:auto;max-height:none;margin-top:10px;border-radius:18px}
+#dna .dns-c.k2 .dns-leg{margin-top:6px;font-size:11px;gap:4px 10px}#dna .dns-c.k2 .dns-leg em{flex-basis:auto;margin-left:auto}
+#dna .dns-c.k2 .dns-two{margin-top:8px;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;flex:none}#dna .dns-c.k2 .dns-two>div{grid-column:span 2}#dna .dns-c.k2 .dns-two>div:nth-child(3n+1):nth-last-child(2),#dna .dns-c.k2 .dns-two>div:nth-child(3n+2):last-child{grid-column:span 3}#dna .dns-c.k2 .dns-two>div:nth-child(3n+1):last-child{grid-column:span 6}
+#dna .dns-c.k2 .dns-two div{padding:8px 9px;border-radius:11px}
+#dna .dns-c.k2 .dns-two b{font-size:21px;line-height:1.05}
+#dna .dns-c.k2 .dns-two p{font-size:10px;line-height:1.3;margin-top:3px}
+#dna .dns-c.k2 .dns-nav{padding-top:10px;flex:none}
+#dna .dns-c.k2 .dns-map small{font-size:10px}#dna .dns-c.k2 .dns-map em.q{font-size:10.5px}
 #dna .dns-poles{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 #dna .dns-pole{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 #dna .dns-pole span{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;font-size:13px;color:rgba(244,241,232,.38);border:1px dashed rgba(244,241,232,.14)}

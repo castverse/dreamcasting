@@ -183,7 +183,7 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
 function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megear"]');if(g){e.preventDefault();
-  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}</small></div>`);return}
+  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><button class="b" data-act="logout">로그아웃</button><small>${esc(cvRealMail(USER&&USER.email))}</small></div>`);return}
  const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
@@ -208,7 +208,7 @@ function tbIndicator(){const bar=document.getElementById('tabbar');if(!bar)retur
 (function(){const f=renderTabbar;renderTabbar=function(){const r=f.apply(this,arguments);try{tbIndicator()}catch(e){}return r}})();
 addEventListener('resize',()=>{TBI.x=null;try{tbIndicator()}catch(e){}});
 /* 닉네임 창이 열리면 지금 로그인한 계정 이메일을 보여 줌(다른 계정으로 바꾸려는 사람이 확인하게) */
-new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&USER.email?USER.email+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{const m=document.getElementById('nickModal'),w=document.getElementById('nickWho');if(m&&w&&m.classList.contains('on')){const t=USER&&cvRealMail(USER.email)?cvRealMail(USER.email)+'로 로그인 중':'';if(w.textContent!==t)w.textContent=t}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* 12/6 David 결정: 첫 로그인 뒤에는 닉네임과 필수 동의를 마쳐야 넘어감("나중에" 없음). 빠져나가는 길은 "로그아웃하고 다른 계정으로"뿐.
    로그인했는데 프로필이 없으면 어느 화면에서든 닉네임 창을 다시 띄움 */
 const NKW={n:0};setInterval(()=>{if(typeof USER==='undefined'||typeof PROF==='undefined')return;const m=document.getElementById('nickModal');if(!m)return;/* 12/12: 프로필 조회가 끝나기 전(느린 접속)에는 띄우지 않음. 조회 실패면 다시 시도하고 창을 띄우지 않음 */const must0=!!(window.__profOk&&USER&&!PROF&&!USER.is_anonymous);/* 12/8 익명 계정(AI 짝꿍과 시작)은 자동 닉네임이라 강제 창을 띄우지 않음 *//* 12/7: 프로필을 불러오는 중에 창이 떠서 닫히지 않던 문제. 두 번 연속(1.6초) 비어 있을 때만 띄우고, 프로필이 오면 우리가 띄운 창은 닫음 */

@@ -5,6 +5,14 @@
    - 코드는 여기서 쓰지(소진하지) 않고 확인만. 실제 가입할 때 닉네임 창이 같은 코드로 invite_redeem
    - QA(방문 번호가 qa_로 시작, ?vsfx)는 통과. 서버 invite_status가 초대제를 끄면 입구도 사라짐 */
 const GATE={k:'dc_gate',busy:false};
+/* 12/13 David: 다른 기기에서 열기(DB 317, Edge Function devopen). AI 앱이 준 castverse.app/#open/<토큰>으로 오면 입구를 통과시키고 같은 계정으로 로그인 */
+const DEVOPEN=(()=>{try{const m=/^#open\/([0-9a-f]{48})$/.exec(location.hash||'');if(!m)return null;history.replaceState(null,'',location.pathname+location.search+'#me');try{localStorage.setItem('dc_gate','open')}catch(e){}return m[1]}catch(e){return null}})();
+async function devOpenRun(){if(!DEVOPEN)return;try{const r=await fetch(SB_URL+'/functions/v1/devopen',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON},body:JSON.stringify({token:DEVOPEN,sid:localStorage.getItem('dcSid')||''})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.token_hash){toast(d.error||'링크를 열지 못했어요. AI 앱에 다시 부탁해 주세요');return}
+ const v=await sb.auth.verifyOtp({token_hash:d.token_hash,type:'magiclink'});if(v.error){toast('로그인하지 못했어요. AI 앱에 새 링크를 부탁해 주세요');return}track('device_open',{});toast('같은 기록으로 열었어요');setTimeout(()=>location.reload(),600)}catch(e){toast('링크를 열지 못했어요')}}
+setTimeout(devOpenRun,50);
+/* 화면에 보이면 안 되는 내부 주소(이메일 없는 게스트 + AI 연결 계정에 붙인 로그인용 주소) */
+function cvRealMail(m){return m&&!/@device\.castverse\.app$/i.test(m)?m:''}
+function cvGuestAcct(){try{return !!(USER&&(USER.is_anonymous||/@device\.castverse\.app$/i.test(USER.email||'')||(typeof PROF!=='undefined'&&PROF&&PROF.member_kind==='agent')))}catch(e){return false}}
 function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStorage.getItem('dcSid')||'').startsWith('qa_'))return true;if(/[?&]vsfx=/.test(location.search))return true;
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();

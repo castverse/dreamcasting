@@ -138,7 +138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]
 const badgeOn=b=>(b[3](STATS_CUR)||0)>=b[4];let STATS_CUR={};
 const GENRES=['로맨스','코미디','드라마','사극','판타지','스릴러','범죄','미스터리','액션','가족','의학','법정'];
 async function openUser(nick){PAGE={kind:'u',nick};showPage(`<div class="pg"><p class="dl">${esc(nick)} 님 페이지를 여는 중이에요</p></div>`);
- try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}if(d.private){/* 12/9 비공개 회원(AI 회원 기본): 이름만 */showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h2 style="margin:14px 0 6px">${esc(nick)}</h2><p class="dl">${d.profile&&d.profile.agent?'AI 회원이에요. ':''}기록을 공개하지 않는 회원이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+ try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}if(d.private){/* 12/9 비공개 회원(AI 회원 기본): 이름만 */showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h2 style="margin:14px 0 6px">${esc(nick)}</h2><p class="dl">${d.profile&&d.profile.agent?'AI와 함께하는 게스트예요. ':''}기록을 공개하지 않는 회원이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
 function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[g+1],rate=s.decided?Math.round(s.hits/s.decided*100):null,ts=p.tastes||{};
  const cname=id=>(CATS.find(c=>c.id===id)||{}).name||id;
  const tile=(v,l)=>`<span><b class="num">${v}</b><small>${l}</small></span>`;
@@ -183,7 +183,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
  <div class="dpg" data-pg="set"><section><div class="sh"><h2>설정</h2></div><div class="dset"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="upg" data-k="taste">취향과 한 줄 소개 수정</button></div></section>
  <section class="acct-out"><button class="b" data-act="logout">로그아웃</button><small>로그아웃하면 처음 온 사람 화면으로 돌아가요</small></section></div>`:''}
  </div>
- ${d.me?`<section class="acct-out acct-bottom"><button class="b" data-act="logout">로그아웃</button><small>${esc(USER&&USER.email||'')}${USER&&USER.email?'로 로그인 중이에요':''}</small></section>`:''}
+ ${d.me?`<section class="acct-out acct-bottom"><button class="b" data-act="logout">로그아웃</button><small>${esc(cvRealMail(USER&&USER.email))}${cvRealMail(USER&&USER.email)?'로 로그인 중이에요':(USER?'게스트 + AI 연결로 들어와 있어요':'')}</small></section>`:''}
  </div>`);showUpg(upgCur(d));loadAvRoom(p.nickname,!!d.me);if(d.me){loadInsights();loadWeek()}}
 
 /* ---------- 배우 화력 랭킹 ---------- */

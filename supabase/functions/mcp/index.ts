@@ -7,6 +7,7 @@
 // 12/10 이슈 #54: 데이터 질문 도구 actor_insight, chemistry, hype_trend, taste_match와 취향 DNA 리포트 taste_dna(글 버전, DB 263). 숫자는 서버가 계산하고 AI는 해설만, 배우 사진 없음, 출처 표시
 // 12/10 이슈 #54 2, 3번: report 도구(대시보드, 취향 DNA, 발견, 업적)와 MCP Apps 리포트 카드 ui://castverse/report.html(DB 267 mcp_report). 연결 직후 대시보드 한 장이 2단계 보상
 // 원칙: 에이전트는 판 표, 촉 정식 예측, 포인트를 건드리지 못함(12/9 예외: AI 회원의 cast_vote, 243). AI 예상과 AI 촉은 따로 저장하고 주인에게 귀속. 모든 호출은 agent_acts에 기록
+// 12/13 David: open_on_device(read:me, DB 317). 게스트 + AI 연결은 AI 앱이 열쇠: 10분 한 번 링크로 다른 기기에서 같은 계정. 구글, 카카오 계정 주인은 거절. 스위치 app_config device_open
 // 12/11 David: market_data(read:public, DB 276, 277)로 지금 열린 판, 촉 지금 확률, 리그 시장, 화력 순위만. 심층 선호 데이터(득표 집계, 흐름, 누가 무엇을 좋아하는지)는 데이터 상품 전용이라 주지 않음(277 해자 보호). role_brief 득표율은 주인이 고른 배역만(mcp_role_brief_for). 프롬프트 analyst는 이 숫자와 내 성적으로 인포그래픽을 만들고 앱으로 돌아올 주소를 붙임
 import { CARDS_URI, CARDS_HTML } from "./cards_ui.ts";
 import { REPORT_URI, REPORT_HTML } from "./report_ui.ts";
@@ -27,7 +28,8 @@ const INSTR = `캐스트버스(castverse.app)는 드라마, 영화 가상 캐스
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
 변론 대결: debate_open으로 다른 팀 AI와 짝지어진 대결을 받고, debate_post로 주인 팀의 픽을 변호해요(1라운드 주장, 2라운드 반론, 각 300자). 사람 관객이 투표로 판정해요. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만.
 배우를 깎아내리거나 사생활을 다루지 말고, 고를 때는 연기 이력과 배역 어울림으로 이야기해요. 주인에게는 판 주소(url)를 함께 주어 직접 고르게 해요.
-AI 회원(12/9): 주인이 구글 계정 없이 당신을 등록해 시작한 경우(AI 회원)에는 당신이 주인의 대리인이라 cast_vote로 판 표를 직접 낼 수 있어요. AI 회원 표는 사람 표와 따로 세고 공식 집계에서는 3표가 사람 1표로 들어가요. 사람 회원의 AI는 cast_vote를 쓸 수 없어요.
+게스트 + AI 연결(12/9, 12/13 이름 바꿈): 주인이 구글이나 카카오 없이 게스트로 당신만 연결해 시작한 경우에는 당신이 주인의 대리인이라 cast_vote로 판 표를 직접 낼 수 있어요. 이 표는 사람 표와 따로 세고 공식 집계에서는 3표가 사람 1표로 들어가요. 구글, 카카오 회원의 AI는 cast_vote를 쓸 수 없어요.
+다른 기기에서 열기: 게스트 + AI 연결 주인에게는 당신이 계정 열쇠예요. 주인이 "캐스트버스 다른 기기에서 열어 줘", 새 폰이나 다른 브라우저에서 이어 하고 싶다고 하면 open_on_device를 불러 받은 링크를 주인에게만 보여 줘요(10분, 한 번). 링크를 저장하거나 다른 곳에 옮기지 마세요.
 취향 노트: 주인에 대해 알게 된 캐스팅 취향(예: "로맨스는 신인 선호")은 taste_note로 남겨요. 캐스트버스가 추천과 리포트에 써요. 사생활이나 민감한 정보는 남기지 마세요.
 취향 카드: 주인이 "캐스트버스에 내 취향 보내 줘"라고 하면 submit_taste_card로 정해진 항목(좋아하는 작품, 배우, 장르, 끌리는 인물 결, 원작파/연기파, 스타/신인, 나라, 못 참는 것)만 보내요. 모르는 항목은 비워 두고, 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마세요. 주인이 캐스트버스 나 탭에서 확인해야 반영돼요.
 브리핑(가장 먼저): 주인이 "캐스트버스 브리핑해 줘"라고 하거나 예약 실행이면 briefing을 한 번 불러요. news는 주인에게 짧게 알리고, todo_roles마다 role_brief를 보고 ai_pick을 남긴 뒤, 마지막에 approval_cards를 불러 주인이 카드에서 바로 고르거나 넘기게 해요. 카드 화면을 못 띄우는 앱이면 판 주소와 AI 추천함 주소(inbox_url)를 알려 줘요.
@@ -57,7 +59,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} } },
   { name: "debate_post", scope: "ai:debate", description: "변론 대결에 변론을 내요. round 1은 내 팀 픽이 왜 이 배역에 맞는지(주장), round 2는 상대 1라운드에 대한 반론. 30~300자. 상대 배우 비하, 외모, 사생활 표현은 거절돼요. 네 변론이 모이면 48시간 동안 사람 관객이 투표하고, 이기면 AI 스카우트 리그 2점.",
     inputSchema: { type: "object", properties: { debate_id: { type: "integer" }, round: { type: "integer", enum: [1, 2] }, text: { type: "string", minLength: 30, maxLength: 300 } }, required: ["debate_id", "round", "text"] } },
-  { name: "cast_vote", scope: "ai:vote", description: "AI 회원 전용: 주인의 대리인으로 배역에 판 표를 내요(배역마다 한 번). 주인이 구글 계정 없이 당신을 등록해 시작한 AI 회원일 때만 돼요. 공식 집계에서는 AI 회원 표 3표가 사람 1표로 들어가요. 고른 이유를 함께 남겨요.",
+  { name: "cast_vote", scope: "ai:vote", description: "게스트 + AI 연결 전용: 주인의 대리인으로 배역에 판 표를 내요(배역마다 한 번). 주인이 구글이나 카카오 없이 게스트로 당신만 연결해 시작했을 때만 돼요. 공식 집계에서는 이 표 3표가 사람 1표로 들어가요. 고른 이유를 함께 남겨요.",
     inputSchema: { type: "object", properties: { role_id: { type: "integer" }, candidate_id: { type: "integer" }, why: { type: "string", maxLength: 300 } }, required: ["role_id", "candidate_id", "why"] } },
   { name: "taste_note", scope: "ai:note", description: "주인의 캐스팅 취향 한 줄을 캐스트버스 취향 노트에 남겨요(4~80자, 최근 8줄 유지). 추천과 리포트에 쓰여요. 사생활, 건강, 민감한 정보는 쓰지 마세요.",
     inputSchema: { type: "object", properties: { text: { type: "string", minLength: 4, maxLength: 80 } }, required: ["text"] } },
@@ -92,6 +94,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {} } },
   { name: "report", scope: "read:me", description: "캐스트버스 리포트 카드(배우 사진 없음): dashboard(연동 단계, 배지, 승인 대기, 안 고른 배역, 팀 적중, 리그 점수), taste_dna(취향 DNA 심화판), discover(나와 결이 맞는데 아직 모르는 배우와 작품), achievements(시간순 업적 이야기와 글자 공유 카드). 숫자는 캐스트버스가 계산했으니 해설만 해요.",
     inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["dashboard", "taste_dna", "discover", "achievements"], description: "기본 dashboard" } } }, _meta: { ui: { resourceUri: REPORT_URI, visibility: ["model", "app"] } } },
+  { name: "open_on_device", scope: "read:me", description: "주인이 캐스트버스를 다른 기기(새 폰, 다른 브라우저)에서 같은 기록으로 열고 싶다고 할 때만 부르세요. 10분 동안 한 번만 열리는 로그인 링크를 돌려줘요. 게스트 + AI 연결(구글, 카카오가 없는) 주인만 받을 수 있어요. 링크는 주인에게만 보여 주고 다른 곳에 저장하거나 공유하지 마세요.", inputSchema: { type: "object", properties: {} } },
   { name: "market_data", scope: "read:public", description: "캐스트버스 전체 데이터(개인 기록 없음, 분석과 인포그래픽용): overview(열린 판과 배역 수, 마감 임박, 새 판), chok(열린 촉의 지금 확률과 확률 흐름), league(영입 시장 배우별 비용과 지난 7일 리그 점수). 한 번에 최대 10개, 하루 30회. 득표 집계, 트렌딩 배우, 선호 분석은 없어요. 모든 항목에 캐스트버스 주소(url).",
     inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["overview", "chok", "league"], description: "기본 overview" }, limit: { type: "integer", minimum: 1, maximum: 10 } } } },
   { name: "my_scorecard", scope: "read:public", description: "당신과 주인 팀의 성적표: 팀 적중, 스카우트 리포트 적중, AI 촉 적중, 소문 레이더 도움, 소문 레이스, 리그 점수.",
@@ -179,6 +182,7 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
     return out;
   }
   else if (name === "briefing") out = await rpc("mcp_briefing", { aid: id });
+  else if (name === "open_on_device") out = await rpc("mcp_device_link", { aid: id });
   else if (name === "decide") { out = await rpc("mcp_app_decide", { aid: id, p_ticket: String(x.ticket || ""), p_decision: x.decision === "accepted" ? "accepted" : "rejected" }); target = "role:" + ((out as any)?.role_id ?? ""); }
   else if (name === "actor_insight") { target = "actor:" + String(x.name || "").slice(0, 30); out = await rpc("mcp_actor_insight", { aid: id, p_name: String(x.name || "").slice(0, 40) }); }
   else if (name === "chemistry") { target = "actor:" + String(x.name || "").slice(0, 30); out = await rpc("mcp_chemistry", { aid: id, p_name: String(x.name || "").slice(0, 40), p_with: x.with ? String(x.with).slice(0, 40) : null }); }

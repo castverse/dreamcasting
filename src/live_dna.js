@@ -253,8 +253,10 @@ html.dn-on,html.dn-on body{overflow:hidden}
 @media (prefers-reduced-motion: reduce){#dna .dn-orb,#dna .dn-load i{animation:none}}
 `;document.head.appendChild(st)})();
 
+/* 12/13 밤 David 승인(318): 기기의 분석 결과를 새 계정 취향으로. 서버 스위치 dna_taste가 꺼져 있으면 아무것도 안 하고 다음에 다시 시도. 판 표 20개 이상 계정은 서버가 건드리지 않음 */
+function dnaTasteImport(uid){try{const k='dc_dnat_'+uid;if(localStorage.getItem(k))return;rpc('dna_taste_import',{}).then(r=>{if(r&&!r.off)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}}
 /* 12/13 David: 첫 분석부터 한 사람으로 이어 보기. 로그인(구글, 카카오, AI 회원, 손님 계정)하면 이 기기의 방문 번호(dcSid)에 쌓인 기록과 DNA 분석을 그 계정에 이음(sid_claim). 기기마다 계정당 한 번 */
-(function(){const claim=s=>{try{const u=s&&s.user;if(!u||typeof SID==='undefined'||!SID)return;const k='dc_sidc_'+u.id;if(localStorage.getItem(k))return;const via=(u.app_metadata&&u.app_metadata.provider)||(u.is_anonymous?'anon':'');rpc('sid_claim',{p_sid:SID,p_via:via}).then(r=>{if(r)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}};
+(function(){const claim=s=>{try{const u=s&&s.user;if(!u||typeof SID==='undefined'||!SID)return;const k='dc_sidc_'+u.id;if(localStorage.getItem(k)){dnaTasteImport(u.id);return}const via=(u.app_metadata&&u.app_metadata.provider)||(u.is_anonymous?'anon':'');rpc('sid_claim',{p_sid:SID,p_via:via}).then(r=>{if(r)localStorage.setItem(k,'1');dnaTasteImport(u.id)}).catch(()=>{})}catch(e){}};
  const go=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(go,300);return}sb.auth.getSession().then(r=>claim(r&&r.data&&r.data.session)).catch(()=>{});sb.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_IN'||e==='USER_UPDATED')claim(s)})};setTimeout(go,800)})();
 /* 12/13 David: 기기 정보와 대략 지역(시간대, 언어). IP, 기기 고유번호, 정밀 위치는 쓰지 않음. 서버 스위치 device_meta가 켜져 있을 때만 저장(개인정보처리방침 2027-01-14안 시행 뒤). 하루 한 번 */
 (function(){try{const k='dc_devm_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;

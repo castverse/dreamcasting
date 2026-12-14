@@ -72,7 +72,7 @@ function ahScan0(){if(!USER||typeof curView!=='function')return;const v=curView(
  /* 1) 홈 배역 카드 */
  const hc=document.querySelector('#deck .hc:not(.hcd)');
  if(hc&&v==='deck'&&typeof curRole==='function'){const r=curRole(),hint=hc.querySelector('#hcHint');
-  if(r&&hint){if(r.mine||(typeof HC!=='undefined'&&HC.voted)){const o=hc.querySelector('.aih');if(o){o.remove();ahFit()}}
+  if(r&&hint){if(r.mine||r._re||(typeof HC!=='undefined'&&HC.voted)){const o=hc.querySelector('.aih');if(o){o.remove();ahFit()}}
    else if(r.id in AH.r||AH.wait[r.id]){const h=AH.r[r.id];if(ahPutR(hint,'afterend',r.id,h&&!h.mine_cid?h:null)){ahFit();if(typeof pkScan==='function')pkScan()}}else ahNeed([r.id],[])}}
  /* 2) 결과 화면: 배역마다 내 픽과 AI 추천 비교 한 줄 */
  const hd=document.querySelector('#deck .hc.hcd');
@@ -232,7 +232,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="aihgo
  else{track('guest_casty_login');needLogin()}},true);
 /* 12/10 David: 작품 넘기기를 누르면 "<짝꿍>에게 추천받아 볼까요?" 버튼이 MutationObserver, my_ai_hints 뒤에 늦게 붙어 카드 높이를 다시 줄였음(사진이 두 번 그려지는 느낌).
    덱을 그리는 바로 그 자리(같은 프레임)에서 버튼을 붙이고 hcFit을 다시 돌려, 카드가 처음부터 버튼 자리를 뺀 크기로 그려지게 함. 추천 내용은 지금처럼 나중에 채움 */
-function ahFoldNow(r){try{if(!USER||!r||!r.id||r.mine||(typeof HC!=='undefined'&&HC.voted))return;if(AH.nope&&AH.nope[r.id])return;
+function ahFoldNow(r){try{if(!USER||!r||!r.id||r.mine||r._re||(typeof HC!=='undefined'&&HC.voted))return;if(AH.nope&&AH.nope[r.id])return;
  const hc=document.querySelector('#deck .hc:not(.hcd)'),hint=hc&&hc.querySelector('#hcHint');if(!hint)return;
  const h=AH.r[r.id];if(ahPutR(hint,'afterend',r.id,h&&!h.mine_cid?h:null))hcFit()}catch(e){}}
 (function(){if(typeof renderDeckC!=='function')return;const f=renderDeckC;renderDeckC=function(box,t,r){const out=f.apply(this,arguments);ahFoldNow(r);return out}})();

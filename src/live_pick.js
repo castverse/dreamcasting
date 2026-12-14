@@ -6,11 +6,11 @@ const PK={pf:{},home:null,mo:null,t:null,ck:'',s0:-1,done:false};
 function pkScan(){clearTimeout(PK.t);PK.t=setTimeout(pkScan0,80)}
 function pkScan0(){if(!USER||typeof curView!=='function'||curView()!=='deck')return;const arc=document.getElementById('hcArc'),r=typeof curRole==='function'?curRole():null;if(!arc||!r)return;
  /* 12/9 이슈 15: 배지, 가운데 카드, 버튼 줄은 "생각 보기"를 펼친 뒤에만(AH.open) */
- const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!(typeof HC!=='undefined'&&HC.voted)&&!!(AH.open&&AH.open[r.id])&&!(AH.wait&&AH.wait[r.id]);/* 12/14 David: 추천받기 분석 문구가 도는 동안에는 배지와 가운데 카드를 바꾸지 않음. 문구가 끝난 뒤 한꺼번에 */
+ const h=(typeof AH!=='undefined'&&AH.r[r.id])||null,on=h&&!h.mine_cid&&!r.mine&&!r._re&&!(typeof HC!=='undefined'&&HC.voted)&&!!(AH.open&&AH.open[r.id])&&!(AH.wait&&AH.wait[r.id]);/* 12/14 David: 추천받기 분석 문구가 도는 동안에는 배지와 가운데 카드를 바꾸지 않음. 문구가 끝난 뒤 한꺼번에 */
  const cs=typeof hcCands==='function'?hcCands(r):(r.cands||[]);
  /* 12/8 David: 짝꿍 픽 후보를 처음부터 가운데 카드로. 배역을 열 때 한 번만, 유저가 카드를 옮겼거나 고르는 중(대기 표)이면 건드리지 않음 */
  if(typeof HC!=='undefined'){if(PK.ck!==HC.key){PK.ck=HC.key;PK.s0=HC.sel;PK.done=false}
-  if(on&&!PK.done&&!HC.confirm&&HC.sel===PK.s0){PK.done=true;const pd=typeof pend==='function'&&pend().find(x=>+x.rid===+r.id);const i=cs.findIndex(c=>+c.id===+h.cid);
+  if(on&&!PK.done&&!HC.confirm){/* 12/14 David: 추천은 유저가 펼쳐야만 보이므로, 보이는 순간 카드를 옮겨 두었더라도 캐스티 픽 카드로 한 번 정렬 */PK.done=true;const pd=typeof pend==='function'&&pend().find(x=>+x.rid===+r.id);const i=cs.findIndex(c=>+c.id===+h.cid);
    if(!pd&&i>=0&&i!==HC.sel){HC.sel=i;PK.s0=i;if(typeof hcUpdate==='function')hcUpdate()}}}
  arc.querySelectorAll('.card[data-hc]').forEach(el=>{const c=cs[+el.dataset.hc],want=on&&c&&+c.id===+h.cid,b=el.querySelector(':scope > .cpk-b');
   if(want&&!b){el.classList.add('cpk-on');el.insertAdjacentHTML('beforeend',`<span class="cpk-b" aria-label="${esc(h.agent)} 픽">${typeof agBadge==='function'?agBadge():''}<b>${esc(h.agent)} 픽</b></span>`)}

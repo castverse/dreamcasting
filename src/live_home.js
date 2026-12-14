@@ -3,7 +3,12 @@
    후보 카드를 부채꼴(아크)로 펼쳐 가운데 카드가 살짝 올라옴. 옆으로 넘겨 고르고, 가운데 카드를 탭하면 "한 표 확정?",
    한 번 더 탭하면 CAST 도장과 함께 나머지 카드가 흩어지고 표가 들어감. 맨 아래에 토론 공감 1위 한 줄 */
 var HC={sel:0,confirm:false,voted:false,key:'',ri:0,timer:null},HCQ={};
-function hcCands(r){const a=r.cands||[],k=a.filter(c=>c.keep);return [...a.filter(c=>!c.keep).slice(0,10-k.length),...k]}
+/* 12/14 David: 후보 순서 돌리기. 저관여 유저가 첫 후보를 그냥 고르는 위치 편향을 줄이려고, 사람(방문 번호 또는 계정)과 배역, 날짜마다 다른 순서로 섞음.
+   같은 날 같은 사람에게는 늘 같은 순서(화면 안에서 자리가 바뀌지 않음). 원작 유지 카드(keep)는 맨 뒤. 고른 자리(pos)는 vote_done 이벤트에 남김 */
+function hcSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function hcShuf(a,seed){const o=a.slice();let x=seed||1;for(let i=o.length-1;i>0;i--){x=Math.imul(x^(x>>>15),2246822507)>>>0;x=(x^(x>>>13))>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o}
+function hcCands(r){const a=r.cands||[],k=a.filter(c=>c.keep),b=a.filter(c=>!c.keep).slice(0,10-k.length);let who='';try{who=(typeof USER!=='undefined'&&USER&&USER.id)||localStorage.getItem('dcSid')||''}catch(e){}
+ const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10),sd=hcSeed(who+'|'+r.id+'|'+day+(r._re?'|re':''));return [...hcShuf(b,sd),...k]}
 /* 큰 사진 자리는 TMDB 원본 해상도로(작은 썸네일은 그대로 둬 데이터를 아낌) */
 function hiRes(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/original/'):u}
 function hcImg(n){const a=AMF[n];return hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:(IMG['p:'+n]||''))}

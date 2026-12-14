@@ -9,8 +9,8 @@
 create or replace function public._attr_label(p_entity text, p_id text)
 returns text language sql stable security definer set search_path to 'public' as $$
   select case p_entity
-    when 'role' then (select r.ch || coalesce(' (' || t.title || ')', '') from roles r left join topics t on t.id = r.topic_id where p_id ~ '^[0-9]{1,18}$' and r.id = p_id::bigint)
-    when 'actor' then (select p.name from people p where p_id ~ '^[0-9]{1,18}$' and p.id = p_id::bigint)
+    when 'role' then (select r.ch || coalesce(' (' || t.title || ')', '') from roles r left join topics t on t.id = r.topic_id where r.id = case when p_id ~ '^[0-9]{1,18}$' then p_id::bigint end)
+    when 'actor' then (select p.name from people p where p.id = case when p_id ~ '^[0-9]{1,18}$' then p_id::bigint end)
     when 'work' then (select t.title from topics t where t.id = p_id)
   end
 $$;
@@ -23,7 +23,8 @@ begin
   perform admin_check();
   return jsonb_build_object(
     'pending', (select count(*) from entity_attr a join attr_def f on f.id = a.attr_id
-                 where not a.hidden and a.review is null and a.src in ('llm', 'derived') and f.active and a.entity <> 'user'),
+                 where not a.hidden and a.review is null and a.src in ('llm', 'derived') and f.active and a.entity <> 'user'
+                   and not exists(select 1 from entity_attr h where h.entity = a.entity and h.entity_id = a.entity_id and h.attr_id = a.attr_id and h.src = 'human' and not h.hidden)),
     'today', (select count(*) from entity_attr_log l where l.op = 'review'
                and l.at >= (date_trunc('day', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')),
     'rows', coalesce((select jsonb_agg(x order by x->>'o') from (
@@ -34,6 +35,7 @@ begin
         'src', a.src, 'model', a.src_model, 'num', a.num, 'txt', to_jsonb(a.txt), 'conf', a.conf, 'at', a.labeled_at) x
       from entity_attr a join attr_def f on f.id = a.attr_id
       where not a.hidden and a.review is null and a.src in ('llm', 'derived') and f.active and a.entity <> 'user'
+                   and not exists(select 1 from entity_attr h where h.entity = a.entity and h.entity_id = a.entity_id and h.attr_id = a.attr_id and h.src = 'human' and not h.hidden)
       order by md5(a.entity || ':' || a.entity_id || ':' || a.attr_id || ':' || a.src || ':' || d)
       limit n) q), '[]'::jsonb));
 end $$;
@@ -46,20 +48,31 @@ begin
   perform admin_check();
   if p_tids is null or cardinality(p_tids) = 0 then return '[]'::jsonb; end if;
   if cardinality(p_tids) > 100 then raise exception 'too many'; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object(
-      'tid', k.tid, 'entity', b.entity, 'id', b.entity_id, 'label', _attr_label(b.entity, b.entity_id),
-      'attr', b.attr_id, 'key', b.key, 'name', f.name, 'kind', f.kind, 'grp', f.grp, 'opts', f.opts,
-      'src', b.src, 'model', b.src_model, 'num', b.num, 'txt', to_jsonb(b.txt), 'conf', b.conf, 'review', b.review)
-      order by k.tid, case b.entity when 'work' then 0 when 'role' then 1 else 2 end, b.entity_id, f.grp, f.id)
-    from (
+  -- entity_attr_best 뷰와 join하면 DISTINCT ON 때문에 전체를 정렬하므로, 대상 키로 먼저 거른 뒤 같은 규칙으로 하나를 고름
+  return coalesce((
+    with k as (
       select t.tid, 'work'::text entity, t.tid entity_id from unnest(p_tids) t(tid)
       union
       select r.topic_id, 'role', r.id::text from roles r where r.topic_id = any(p_tids)
       union
       select r.topic_id, 'actor', c.person_id::text from candidates c join roles r on r.id = c.role_id
        where r.topic_id = any(p_tids) and c.in_set and c.person_id is not null
-    ) k
-    join entity_attr_best b on b.entity = k.entity and b.entity_id = k.entity_id
+    ), b as (
+      select distinct on (a.entity, a.entity_id, a.attr_id)
+        a.entity, a.entity_id, a.attr_id, d.key, a.num, a.txt, a.conf, a.src, a.src_model, a.review
+      from entity_attr a join attr_def d on d.id = a.attr_id
+      where (a.entity, a.entity_id) in (select k.entity, k.entity_id from k)
+        and not a.hidden and coalesce(a.review, '') <> 'wrong' and d.active
+      order by a.entity, a.entity_id, a.attr_id,
+        (a.src = 'human') desc, (a.review = 'ok') desc nulls last,
+        case a.src when 'user' then 1 when 'derived' then 2 else 3 end, a.labeled_at desc
+    )
+    select jsonb_agg(jsonb_build_object(
+      'tid', k.tid, 'entity', b.entity, 'id', b.entity_id, 'label', _attr_label(b.entity, b.entity_id),
+      'attr', b.attr_id, 'key', b.key, 'name', f.name, 'kind', f.kind, 'grp', f.grp, 'opts', f.opts,
+      'src', b.src, 'model', b.src_model, 'num', b.num, 'txt', to_jsonb(b.txt), 'conf', b.conf, 'review', b.review)
+      order by k.tid, case b.entity when 'work' then 0 when 'role' then 1 else 2 end, b.entity_id, f.grp, f.id)
+    from k join b on b.entity = k.entity and b.entity_id = k.entity_id
     join attr_def f on f.id = b.attr_id), '[]'::jsonb);
 end $$;
 revoke execute on function public.attr_topic_chips(text[]) from public, anon;

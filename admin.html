@@ -480,7 +480,7 @@ function atEdit(r){const k=r.kind,o=Array.isArray(r.opts)?r.opts:null,cur=r.txt|
  if(k==='multi'&&o)return o.map(x=>`<label class="sm" style="margin-right:8px"><input type="checkbox" data-atm value="${esc(x)}"${cur.includes(x)?' checked':''}> ${esc(x)}</label>`).join('');
  return `<input data-atv value="${esc(cur.join(', '))}" placeholder="쉼표로 나눠 입력" style="width:100%">`}
 function atRow(r,withLabel){const k=atKey(r);ATR[k]=r;const done=r.review==='ok'?'<span class="sm">맞다로 검수됨</span>':'';
- return `<div class="atR" data-atk="${esc(k)}"><div>${withLabel?`<span class="sm">${atEnt[r.entity]||r.entity}</span> <b>${esc(r.label||r.id)}</b><br>`:''}<span class="sm">${esc(r.grp||'')}</span> ${esc(r.name)}: <b class="atv">${esc(atVal(r))}</b> <span class="sm">${esc(atSrc(r))}${r.conf!=null?', 확신 '+Math.round(r.conf*100)+'%':''}</span> ${done}</div>
+ return `<div class="atR" data-atk="${esc(k)}"><div>${withLabel?`<span class="sm">${esc(atEnt[r.entity]||r.entity)}</span> <b>${esc(r.label||r.id)}</b><br>`:''}<span class="sm">${esc(r.grp||'')}</span> ${esc(r.name)}: <b class="atv">${esc(atVal(r))}</b> <span class="sm">${esc(atSrc(r))}${r.conf!=null?', 확신 '+Math.round(r.conf*100)+'%':''}</span> ${done}</div>
  ${r.src==='human'?'':`<div class="atB"><button data-atok>맞다</button><button data-atno>틀리다</button></div>`}<div class="atE" hidden>${atEdit(r)}<div class="atB"><button class="ok" data-atfix>고친 값 저장</button><button data-atwrong>값 없이 틀림만</button></div></div></div>`}
 async function atLoad(){const o=document.getElementById('atOut');o.innerHTML='<p class="msg">불러오는 중</p>';
  const {data,error}=await sb.rpc('attr_review_queue',{p_n:20});if(error){o.innerHTML='<p class="msg">'+esc(error.message)+'</p>';return}AT=data;
@@ -490,14 +490,15 @@ async function atTopicFill(ids){if(!ids||!ids.length)return;const {data,error}=a
  const byT={};data.forEach(r=>{(byT[r.tid]=byT[r.tid]||[]).push(r)});
  for(const id in byT){const el=document.querySelector(`.atChips[data-atfor="${CSS.escape(id)}"]`);if(!el)continue;
  const by={};byT[id].forEach(r=>{const g=r.entity+'|'+r.id;(by[g]=by[g]||[]).push(r)});
- el.innerHTML=`<div class="role"><b>속성 칩</b> <span class="sm">맞으면 넘어가고, 틀린 것만 "틀리다"</span>${Object.values(by).map(L=>`<div style="margin-top:8px"><span class="sm">${atEnt[L[0].entity]||L[0].entity}</span> <b>${esc(L[0].label||L[0].id)}</b>${L.map(r=>atRow(r,false)).join('')}</div>`).join('')}</div>`}}
+ el.innerHTML=`<div class="role"><b>속성 칩</b> <span class="sm">맞으면 넘어가고, 틀린 것만 "틀리다"</span>${Object.values(by).map(L=>`<div style="margin-top:8px"><span class="sm">${esc(atEnt[L[0].entity]||L[0].entity)}</span> <b>${esc(L[0].label||L[0].id)}</b>${L.map(r=>atRow(r,false)).join('')}</div>`).join('')}</div>`}}
 const row0=el=>{const r=ATR[el.dataset.atk];return r&&!r.review&&(r.src==='llm'||r.src==='derived')&&!el.classList.contains('done')};
 async function atSend(rowEl,verdict,num,txt){const r=ATR[rowEl.dataset.atk];if(!r)return;const b=rowEl.querySelectorAll('button');b.forEach(x=>x.disabled=true);
  const {data:okd,error}=await sb.rpc('attr_review',{p_entity:r.entity,p_id:r.id,p_attr:r.attr,p_src:r.src,p_verdict:verdict,p_num:num??null,p_txt:txt??null});
  if(error){alert(error.message);b.forEach(x=>x.disabled=false);return}
  if(okd===false){alert('이 값이 이미 바뀌었거나 없어요. 다시 불러와 주세요');b.forEach(x=>x.disabled=false);return}
  if(AT&&row0(rowEl)){AT.pending=Math.max(0,+AT.pending-1);AT.today=+AT.today+1;const sm=document.getElementById('atSum');if(sm)sm.textContent=`검수 대기 ${AT.pending}개, 오늘 검수 ${AT.today}개`;atBadge(AT.pending)}
- rowEl.querySelector('.atE').hidden=true;const bb=rowEl.querySelector('.atB');if(bb)bb.outerHTML=`<span class="sm">${verdict==='ok'?'맞다로 저장':num!=null||txt?'고친 값 저장':'틀림으로 저장'}</span>`;rowEl.classList.add('done')}
+ const msg=`<span class="sm">${verdict==='ok'?'맞다로 저장':num!=null||txt?'고친 값 저장':'틀림으로 저장'}</span>`;r.review=verdict==='ok'?'ok':'wrong';
+ document.querySelectorAll(`.atR[data-atk="${CSS.escape(rowEl.dataset.atk)}"]`).forEach(el=>{el.querySelector('.atE').hidden=true;el.querySelectorAll('.atB').forEach(bb=>bb.outerHTML=msg);el.classList.add('done')})}
 document.addEventListener('click',e=>{const t=e.target;if((t.closest('[data-tab="attr"]')&&!AT)||t.closest('[data-atload]')){atLoad();return}
  const row=t.closest('.atR');if(!row)return;const r=ATR[row.dataset.atk];
  if(t.closest('[data-atok]'))atSend(row,'ok');

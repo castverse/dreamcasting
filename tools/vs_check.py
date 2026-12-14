@@ -4,7 +4,7 @@ python3 -I tools/vs_check.py                   # 기준값과 비교 + 원칙 �
 python3 -I tools/vs_check.py --base URL --only role
 실서비스 ?vsfx=<종류> 고정 대결 모드를 씀(표와 기록은 서버에 남지 않음, src/live_qa.js).
 보는 것: 화면이 계산한 값(사진 배율과 위치, 자르기, 필터, 투명도, 보임, 글자 방향, 위치와 크기)과 움직임 이름과 길이.
-원칙 검사(CLAUDE.md VS 한판 연출 원칙): 등장 1초, 사진 크기와 위치 불변, 한 번 탭 확정, 다른 쪽 가림, 스티커, 되돌리기 6초, 3.5초 뒤 다음 판, 이름 가로."""
+원칙 검사(CLAUDE.md VS 한판 연출 원칙): 등장 1초, 사진 크기와 위치 불변, 두 번 탭 확정(12/13), 다른 쪽 가림, 스티커, 되돌리기 6초, 3.5초 뒤 다음 판, 이름 가로."""
 import argparse, asyncio, json, os, sys
 from playwright.async_api import async_playwright
 
@@ -31,7 +31,13 @@ async def tap(page, side):
     if not r:
         raise RuntimeError("고르기 칸 없음 " + side)
     x, y, w, h = r
+    # 12/13 David: 두 번 탭으로 확정(첫 탭 고르기, 같은 쪽 한 번 더 확정)
     await page.mouse.click(x + w * (0.22 if side == "a" else 0.78), y + h * 0.5)
+    await page.wait_for_timeout(700)
+    r = await page.evaluate("(v)=>{const b=document.querySelector('#duel [data-v=\"'+v+'\"][data-act]');if(!b)return null;const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}", side)
+    if r:
+        x, y, w, h = r
+        await page.mouse.click(x + w * (0.22 if side == "a" else 0.78), y + h * 0.5)
 
 
 async def wait_ready(page, n0=None, timeout=20000):

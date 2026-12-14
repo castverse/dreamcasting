@@ -99,3 +99,29 @@ document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo')
 #duel .vsf .fight.vjw>.r.win,#duel .vsf.xk-cf .xk-pair.vjw>.xk-c[data-v="b"].win{animation:vjR .45s cubic-bezier(.7,0,.25,1) both!important}
 #duel .vsf .fight.vjw>.lose{animation:vjOut .35s ease-out both!important}
 @media (prefers-reduced-motion:reduce){#duel *,#duel *::before,#duel *::after,#vsUndo{animation:none!important;transition:none!important}}`;document.head.appendChild(st)})();
+
+/* 12/13 David: VS 한판 와이퍼. 고르기 전(idle) 사선이 자동차 와이퍼처럼 좌우로 쓸며 한 배우를 크게 보여 주고 다른 배우 얼굴은 대부분 가림. 등장 연출 뒤 시작, 첫 탭(고른 쪽 넓힘) 뒤에는 멈춤, 움직임 줄이기 설정이면 끔 */
+(function(){const st=document.createElement('style');st.textContent=`
+.vsf .fight:not(.chem2)>.l.idle,.vsf .fight:not(.chem2)>.r.idle,.vsf.xk-cf .xk-c[data-v]{transition:clip-path .8s cubic-bezier(.65,0,.35,1)}
+.vsf.wp-l .fight:not(.chem2)>.l.idle{clip-path:polygon(0 0,90% 0,74% 100%,0 100%)!important}
+.vsf.wp-l .fight:not(.chem2)>.r.idle{clip-path:polygon(92% 0,100% 0,100% 100%,76% 100%)!important}
+.vsf.wp-r .fight:not(.chem2)>.l.idle{clip-path:polygon(0 0,24% 0,8% 100%,0 100%)!important}
+.vsf.wp-r .fight:not(.chem2)>.r.idle{clip-path:polygon(26% 0,100% 0,100% 100%,10% 100%)!important}
+.vsf.xk-cf.wp-l .xk-c[data-v="a"]:not(.hi):not(.win):not(.lose):not(.dim){clip-path:polygon(0 0,90% 0,74% 100%,0 100%)!important}
+.vsf.xk-cf.wp-l .xk-c[data-v="b"]:not(.hi):not(.win):not(.lose):not(.dim){clip-path:polygon(92% 0,100% 0,100% 100%,76% 100%)!important}
+.vsf.xk-cf.wp-r .xk-c[data-v="a"]:not(.hi):not(.win):not(.lose):not(.dim){clip-path:polygon(0 0,24% 0,8% 100%,0 100%)!important}
+.vsf.xk-cf.wp-r .xk-c[data-v="b"]:not(.hi):not(.win):not(.lose):not(.dim){clip-path:polygon(26% 0,100% 0,100% 100%,10% 100%)!important}
+.vsf .fight:not(.chem2) .vsb{transition:left .8s cubic-bezier(.65,0,.35,1),opacity .3s}
+.vsf.wp-l .fight:not(.chem2) .vsb{left:82%!important}.vsf.wp-r .fight:not(.chem2) .vsb{left:18%!important}
+.vsf.wp-l .fight:not(.chem2)>.r.idle .nm,.vsf.wp-r .fight:not(.chem2)>.l.idle .nm{opacity:0;transition:opacity .3s}
+`;document.head.appendChild(st)})();
+const VSW={k:'',t:0,i:0};
+setInterval(()=>{try{const v=document.querySelector('#duel .vsf');if(!v)return;
+ const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const busy=document.hidden||(typeof curView==='function'&&curView()!=='vs')||red||v.querySelector('.hi,.win,.lose,.dim')||!v.querySelector('.fight:not(.chem2)>.l.idle,.xk-cf .xk-c[data-v]');
+ if(busy){v.classList.remove('wp-l','wp-r');return}
+ const d=typeof DUEL!=='undefined'&&DUEL,key=d?[d.kind||'r',d.pk||'',d.tg||'',d.t0||''].join('|'):'';
+ if(VSW.k!==key){VSW.k=key;VSW.t=performance.now();VSW.i=0;v.classList.remove('wp-l','wp-r');return}
+ const age=performance.now()-VSW.t;if(age<2600)return;
+ const ph=Math.floor((age-2600)/2400)%2;const want=ph===0?'wp-l':'wp-r';
+ if(!v.classList.contains(want)){v.classList.remove('wp-l','wp-r');v.classList.add(want)}}catch(e){}},200);

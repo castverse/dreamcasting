@@ -99,7 +99,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="metab
 /* ===== 2단계: 공유 카드 3종(드림팀, 시즌, 내 배우)과 초대 연결 =====
    배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 예외: VS 카드는 12/5 결정으로 두 배우 TMDB 사진을 넣음(shVsPhotos). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
 let INV_CODE=null;
-async function shInvite(){if(INV_CODE!==null)return INV_CODE;try{const d=await rpc('my_invites',{});INV_CODE=((d.codes||[]).find(x=>!x.used)||{}).code||''}catch(e){INV_CODE=''}return INV_CODE}
+async function shInvite(){return ''/* 12/14 David: SNS 공유 카드에는 초대 코드를 싣지 않음. 초대는 나 탭 친구 초대(한 번 쓰면 폐기되는 링크)로만 */;if(INV_CODE!==null)return INV_CODE;try{const d=await rpc('my_invites',{});INV_CODE=((d.codes||[]).find(x=>!x.used)||{}).code||''}catch(e){INV_CODE=''}return INV_CODE}
 const SH_W=1080,SH_H=1350,SH_F="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
 function shWrap(c,t,x,y,w,lh,max){const ws=String(t).split(/(\s+)/);let line='',n=0;for(const w0 of ws){const tt=line+w0;if(c.measureText(tt).width>w&&line.trim()){c.fillText(line.trim(),x,y);y+=lh;n++;line=w0.trimStart();if(max&&n>=max)return y}else line=tt}if(line.trim()){c.fillText(line.trim(),x,y);y+=lh}return y}
 function shFit(c,t,w,size,weight){let s=size;c.font=`${weight||800} ${s}px ${SH_F}`;while(c.measureText(t).width>w&&s>28){s-=4;c.font=`${weight||800} ${s}px ${SH_F}`}return s}

@@ -2,7 +2,7 @@
    castverse.app 첫 화면은 투표가 아니라 초대 코드 입력. 코드를 확인한 기기만 로그인 전 첫 화면(캐스팅 DNA 분석, 로그인)으로 들어감.
    - 로그인해 있는 사람(브라우저에 Supabase 세션이 있음)은 바로 통과
    - ?invite=코드 로 들어오면 코드를 채워 두고 확인만 누르면 됨(live_c2.js가 dcInvite에 저장)
-   - 코드는 여기서 쓰지(소진하지) 않고 확인만. 실제 가입할 때 닉네임 창이 같은 코드로 invite_redeem
+   - 12/14: 입구를 통과하면 그 코드를 이 기기(방문 번호)에 묶음(invite_gate). 다른 기기는 "이미 사용된 초대 링크". 같은 기기에서 가입하면 닉네임 창이 같은 코드로 invite_redeem
    - QA(방문 번호가 qa_로 시작, ?vsfx)는 통과. 서버 invite_status가 초대제를 끄면 입구도 사라짐 */
 const GATE={k:'dc_gate',busy:false};
 /* 12/13 David: 다른 기기에서 열기(DB 317, Edge Function devopen). AI 앱이 준 castverse.app/#open/<토큰>으로 오면 입구를 통과시키고 같은 계정으로 로그인 */
@@ -24,12 +24,16 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
   <div class="gt-or"><span>이미 계정이 있어요</span></div>
   <div class="gt-acc"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글로 로그인</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오로 로그인</button></div>
+  <button type="button" class="gt-wlt" id="gtWlT" aria-expanded="false" aria-controls="gtWl">초대 코드가 없나요? <b>대기 명단에 올리기</b></button>
+  <form class="gt-wl" id="gtWl" hidden autocomplete="on"><p class="gt-wls">문이 더 열리면 가장 먼저 알려 드릴게요</p><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요. 동의하지 않으면 신청할 수 없어요.</span></label><button class="b big gt-wlb" type="submit">대기 명단 신청</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
   <img class="gt-logo sm gt-foot" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
   <p class="gt-n">초대 코드는 먼저 들어온 친구가 나 탭에서 나눠 줄 수 있어요. 소식은 인스타그램 @castverse.app, X @castverse_app</p>
  </div>`;
  document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_view',{m:{pre:!!code}});
  const i=g.querySelector('#gtIn');i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');gateMsg('')});
- g.querySelector('form').addEventListener('submit',e=>{e.preventDefault();gateTry()});
+ g.querySelector('form.gt-f').addEventListener('submit',e=>{e.preventDefault();gateTry()});
+ const wt=g.querySelector('#gtWlT'),wf=g.querySelector('#gtWl');wt.addEventListener('click',()=>{const o=wf.hidden;wf.hidden=!o;wt.setAttribute('aria-expanded',String(o));if(o){track('wait_open',{});setTimeout(()=>{try{g.querySelector('#gtWlE').focus();wf.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},60)}});
+ wf.addEventListener('submit',e=>{e.preventDefault();gateWait()});
  gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}
  if(code.length>=8)gateTry(true);else setTimeout(()=>{try{i.focus()}catch(e){}},300)}
 /* 12/13 David A안(시안 캔버스 "캐스트버스 입구 배경 애니메이션 시안" A, 같은 날 F안에서 바꿈): 로고 물결 모양 창이 물결, 별, 꽃, 둥근 사각, 원으로 천천히 바뀌고(14초), 창 안으로만 포스터가 흐름.
@@ -55,12 +59,19 @@ function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textCont
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
  GATE.busy=true;const b=document.getElementById('gtGo');if(b)b.disabled=true;
- try{const r=await rpc('invite_check',{c});
+ try{const r=await rpc('invite_gate',{c,sid:(()=>{try{return localStorage.getItem('dcSid')||''}catch(x){return ''}})()});
   if(r&&r.ok){gateMsg(`${r.by} 님의 초대 코드예요`,true);try{localStorage.setItem(GATE.k,c);localStorage.setItem('dcInvite',c);sessionStorage.removeItem('dc_onb_ss')}catch(e){}
    track('gate_pass',{m:{auto:!!auto}});setTimeout(gatePass,auto?900:600)}
-  else{gateMsg('쓸 수 없는 코드예요. 다시 확인해 주세요');track('gate_fail',{})}}
+  else{const w=r&&r.why;gateMsg(w==='used'?'이미 사용된 초대 링크예요. 초대한 분께 새 링크를 부탁해 주세요':w==='expired'?'기간이 지난 초대 코드예요':'쓸 수 없는 코드예요. 다시 확인해 주세요');
+   if(w==='used'||w==='expired'){try{localStorage.removeItem('dcInvite')}catch(x){}}track('gate_fail',{m:{why:w||''}})}}
  catch(e){gateMsg('잠시 연결이 불안정해요. 다시 눌러 주세요')}
  finally{GATE.busy=false;if(b)b.disabled=false}}
+/* 12/14 David: 초대 코드가 없는 사람은 대기 명단(이메일 + 필수 동의). 서버 waitlist_join, 같은 이메일은 한 번만 */
+let GTW=false;async function gateWait(){if(GTW)return;const e=document.getElementById('gtWlE'),a=document.getElementById('gtWlA'),m=document.getElementById('gtWlM'),say=(t,ok)=>{if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}};
+ const v=(e&&e.value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say('이메일 주소를 확인해 주세요');return}if(!a||!a.checked){say('알림을 받으려면 동의가 필요해요');return}
+ GTW=true;try{const r=await rpc('waitlist_join',{email:v,sid:localStorage.getItem('dcSid')||null,src:'gate',agree:true});
+  if(r&&r.ok){say('대기 명단에 올렸어요. 문이 열리면 이 주소로 알려 드릴게요',true);track('wait_join',{});const f=document.getElementById('gtWl');if(f)f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
+  else say(r&&r.why==='limit'?'오늘은 더 신청할 수 없어요. 내일 다시 해 주세요':'신청하지 못했어요. 다시 눌러 주세요')}catch(x){say('잠시 연결이 불안정해요. 다시 눌러 주세요')}finally{GTW=false}}
 function gatePass(){const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
  /* 12/14 David: 공유 링크(?invite=코드#판, #a/배우 등)로 들어와 통과하면 그 화면을 그대로 보여 줌. DNA 분석 첫 화면은 홈 주소로 들어올 때만 */
  try{const h=location.hash||'';if(h&&h!=='#'&&h!=='#cast'&&h!=='#home'){try{sessionStorage.setItem('dc_onb_ss','1')}catch(x){}return}}catch(e){}
@@ -135,5 +146,5 @@ html.gt-on,html.gt-on body{overflow:hidden}
 .gt-b.g .gdot,.oh-acc .lg.g .gdot{width:16px;height:16px}
 .gt-b.kko,.oh-acc .lg.kko{background:#FEE500;color:#191919;border:1px solid #FEE500}.gt-b.kko svg,.oh-acc .lg.kko svg{fill:#191919}
 .oh-acc{width:100%;display:flex;flex-wrap:wrap;gap:10px}.oh-acc small{width:100%;text-align:center;color:rgba(244,241,232,.6);font-size:12px}
-#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
+#gate .gt-wlt{margin-top:14px;background:none;border:0;color:rgba(244,241,232,.7);font-size:13px;padding:8px;cursor:pointer}#gate .gt-wlt b{color:var(--info,#F4F1E8);text-decoration:underline;text-underline-offset:3px;font-weight:600}#gate .gt-wl{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}#gate .gt-wl[hidden]{display:none}#gate .gt-wls{margin:0;font-size:13px;color:rgba(244,241,232,.75);text-align:center}#gate .gt-wl input[type=email]{height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(0,0,0,.45);color:#F4F1E8;font-size:16px;padding:0 14px}#gate .gt-wlc{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:rgba(244,241,232,.7);text-align:left}#gate .gt-wlc input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--cta,#D7FF3A)}#gate .gt-wlb{height:52px;border-radius:14px}#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
 `;document.head.appendChild(st)})();

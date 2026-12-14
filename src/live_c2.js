@@ -667,14 +667,16 @@ document.addEventListener('input',e=>{if(e.target.id==='invIn')invCheck()});
 new MutationObserver(()=>{const m=$('#nickModal');if(m&&m.classList.contains('on')&&!m.dataset.invp){m.dataset.invp=1;invPaint()}else if(m&&!m.classList.contains('on'))delete m.dataset.invp}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="nick"]');if(!b||!$('#invRow')||!invNeed()||b.dataset.invok)return;
  e.preventDefault();e.stopImmediatePropagation();const c=($('#invIn').value||'').trim();if(!c){toast('초대 코드를 입력해 주세요');$('#invIn').focus();return}
- try{await rpc('invite_redeem',{c});INV.st.redeemed=true;try{localStorage.removeItem('dcInvite')}catch(x){}track&&track('invite_redeem',{});b.dataset.invok=1;b.click();delete b.dataset.invok}catch(err){toast(errMsg?errMsg(err):err.message)}},true);
+ try{await rpc('invite_redeem',{c,sid:(()=>{try{return localStorage.getItem('dcSid')||null}catch(x){return null}})()});INV.st.redeemed=true;try{localStorage.removeItem('dcInvite')}catch(x){}track&&track('invite_redeem',{});b.dataset.invok=1;b.click();delete b.dataset.invok}catch(err){toast(errMsg?errMsg(err):err.message)}},true);
 // 로그인 안내에도 초대제 표시
 (async function(){const s=await invSt();if(!s||!s.only)return;const ls=$('#loginSheet p');if(ls&&!$('#invNote')){ls.insertAdjacentHTML('afterend','<p class="inv-note" id="invNote">처음이라면 친구에게 받은 초대 코드가 있어야 가입할 수 있어요.</p>')}})();
 // 내 페이지: 초대 코드와 내가 초대한 친구
 (function(){const f=showPage;showPage=function(){const r=f.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE&&PROF&&USER&&PAGE.nick===PROF.nickname)invMine()}catch(e){}return r}})();
 async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}const pg=$('#page .pg')||$('#page');if(!pg||$('#invBox'))return;
+ /* 12/14 David: 초대 코드는 구글/카카오 정회원만. 게스트 + AI 계정은 한 줄 안내와 구글로 잇기 */
+ if(d&&d.eligible===false){pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">구글이나 카카오 계정으로 저장하면 친구에게 보낼 초대 링크 5장을 받아요.</p>${typeof budLinkGoogle==='function'&&USER&&USER.is_anonymous?'<button class="hb sm" data-act="inv-link">구글로 저장하기</button>':''}</section>`);const lb=document.querySelector('[data-act="inv-link"]');if(lb)lb.onclick=()=>{try{budLinkGoogle()}catch(x){}};return}
  const url=c=>location.origin+location.pathname+'?invite='+c;
- pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">코드 하나로 친구 한 명을 초대할 수 있어요.</p>
+ pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">링크 하나로 친구 한 명이 들어올 수 있어요. 한 번 쓰인 링크는 다시 쓸 수 없어요.</p>
  <div class="inv-codes">${(d.codes||[]).map(x=>`<div class="ic${x.used?' used':''}"><b>${esc(x.code)}</b>${x.used?'<span>사용됨</span>':`<button class="hb sm" data-act="inv-share" data-c="${esc(x.code)}">보내기</button>`}</div>`).join('')}</div>
  ${(d.friends||[]).length?`<p class="sub" style="margin-top:10px">내가 초대한 친구 ${d.friends.length}명: ${d.friends.map(f=>esc(f.nick)).join(', ')}</p>`:''}</section>`);
  document.querySelectorAll('[data-act="inv-share"]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c,u=url(c),tx=`캐스트버스 초대장이에요. 내 드림 캐스팅을 만들어 봐요. 초대 코드 ${c}`;try{if(navigator.share)await navigator.share({title:'캐스트버스 초대',text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('초대 링크를 복사했어요')}track&&track('invite_share',{})}catch(e){}})}

@@ -125,3 +125,11 @@ setInterval(()=>{try{const v=document.querySelector('#duel .vsf');if(!v)return;
  const age=performance.now()-VSW.t;if(age<2600)return;
  const ph=Math.floor((age-2600)/2400)%2;const want=ph===0?'wp-l':'wp-r';
  if(!v.classList.contains(want)){v.classList.remove('wp-l','wp-r');v.classList.add(want)}}catch(e){}},200);
+
+/* 12/13 David: 사람이 첫 탭으로 고를 때도 와이퍼처럼 사선이 미끄러져 고른 쪽이 넓어지게. 다시 그리기 전 두 칸의 지금 모양(와이퍼 중간이어도)을 재고, 다시 그린 뒤 그 모양에서 고른 모양으로 옮겨 감 */
+function vsMorph(go){const sel='#duel .fight:not(.chem2)>.l,#duel .fight:not(.chem2)>.r,#duel .xk-cf .xk-c[data-v]',key=e=>e.classList.contains('l')?'l':e.classList.contains('r')?'r':e.dataset.v;
+ const old={};document.querySelectorAll(sel).forEach(e=>{const s=getComputedStyle(e);old[key(e)]=[s.clipPath,s.filter]});go();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll(sel).forEach(e=>{const o=old[key(e)];if(!o||o[0]==='none')return;e.style.animation='none';e.style.transition='none';const s=getComputedStyle(e),tc=s.clipPath,tf=s.filter;
+  e.style.clipPath=o[0];e.style.filter=o[1];void e.offsetWidth;e.style.transition='clip-path .6s cubic-bezier(.65,0,.35,1),filter .6s ease';e.style.clipPath=tc;e.style.filter=tf;
+  setTimeout(()=>{if(!e.isConnected)return;e.style.transition='';e.style.clipPath='';e.style.filter=''},700)})}

@@ -113,7 +113,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo')
 .vsf.xk-cf.wp-r .xk-c[data-v="b"]:not(.hi):not(.win):not(.lose):not(.dim){clip-path:polygon(26% 0,100% 0,100% 100%,10% 100%)!important}
 .vsf .fight:not(.chem2) .vsb{transition:left .8s cubic-bezier(.65,0,.35,1),opacity .3s}
 .vsf.wp-l .fight:not(.chem2) .vsb{left:82%!important}.vsf.wp-r .fight:not(.chem2) .vsb{left:18%!important}
-.vsf.wp-l .fight:not(.chem2)>.r.idle .nm,.vsf.wp-r .fight:not(.chem2)>.l.idle .nm{opacity:0;transition:opacity .3s}
+.vsf.wp-l .fight:not(.chem2)>.r.idle .nm,.vsf.wp-r .fight:not(.chem2)>.l.idle .nm{opacity:0!important;transition:opacity .3s}
 `;document.head.appendChild(st)})();
 const VSW={k:'',t:0,i:0};
 setInterval(()=>{try{const v=document.querySelector('#duel .vsf');if(!v)return;

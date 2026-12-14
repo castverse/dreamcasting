@@ -23,7 +23,7 @@ function dnaCard(n,act,sel,extra){const u=dnaPh(n);return `<button class="dn-car
 function dnaPaint(){const ov=document.getElementById('dna');if(!ov)return;const s=DNA.steps[DNA.i],d=DNA.d;if(!s)return;let h='';
  if(s.k==='role'){const r=d.roles[s.i],o=dnaOrig(r);h=`<div class="dn-q"><small>배역 ${s.i+1}/${d.roles.length}</small><h2>${dnaAsk(r,'에 누가 어울릴까?')}</h2>${o?`<p class="dn-o">${o}</p>`:''}${r.sum?`<p>${esc(r.sum)}</p>`:''}</div><div class="dn-grid g${Math.min(4,r.cands.length)}">${r.cands.map(c=>dnaCard(c.name,'dna-role')).join('')}</div>`}
  else if(s.k==='vs'){const r=d.vs[s.i],[a,b]=r.cands,o=dnaOrig(r);h=`<div class="dn-q"><small>VS 한판 ${s.i+1}/${d.vs.length}</small><h2>${dnaAsk(r,'은 둘 중 누구?')}</h2>${o?`<p class="dn-o">${o}</p>`:''}</div><div class="dn-vs">${dnaCard(a.name,'dna-vs')}<em>VS</em>${dnaCard(b.name,'dna-vs')}</div>`}
- else if(s.k==='chok'){const c=d.chok;h=`<div class="dn-q"><small>촉</small><h2>${esc(c.q)}</h2><p>결과는 7일 뒤 촉 탭에서 확인할 수 있어요</p></div><div class="dn-vs">${dnaCard(c.a,'dna-chok')}<em>?</em>${dnaCard(c.b,'dna-chok')}</div>`}
+ else if(s.k==='chok'){const c=d.chok,hi=DNA.ckHi,half=(n,pos)=>{const u=dnaPh(n);return `<button class="${pos}${hi===n?' hi':hi?' lo':''}" data-act="dna-ck" data-n="${esc(n)}" aria-label="${esc(n)} 고르기"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(typeof dnS==='function'?dnS(n):n)}</b></span>${hi===n?'<span class="ask2"><b>한 번 더 탭하면 확정</b></span>':''}</button>`};h=`<div class="dn-q"><small>촉</small><h2>${esc(c.q)}</h2><p>결과는 7일 뒤 촉 탭에서 확인할 수 있어요</p></div><div class="dn-ck${hi?' on':''}">${half(c.a,'l')}${half(c.b,'r')}<span class="vsb">VS</span></div>`}
  else if(s.k==='team'){const used=DNA.team.reduce((t,n)=>t+((d.market.find(m=>m.name===n)||{}).cost||0),0),left=DNA_BUDGET-used;
   h=`<div class="dn-q"><small>판타지 캐스팅</small><h2>예산 ${DNA_BUDGET}으로 내 드림팀 3명을 모셔 보세요</h2><p>남은 예산 <b class="num">${left}</b>, 모신 배우 ${DNA.team.length}/3</p></div><div class="dn-grid g3 dn-mk">${d.market.map(m=>{const on=DNA.team.includes(m.name),no=!on&&(DNA.team.length>=3||m.cost>left);return dnaCard(m.name,'dna-team',on,` data-cost="${+m.cost}"${no?' aria-disabled="true"':''}`).replace('</b></button>',`</b><span class="dn-cost${m.cost<=8?' gem':''}">${m.cost<=8?'원석 ':''}${+m.cost}</span></button>`)}).join('')}</div><button class="b buy big dn-go" data-act="dna-teamgo"${DNA.team.length?'':' disabled'}>이 팀으로 확정</button>`}
  else if(s.k==='calc'){h=`<div class="dn-calc"><div class="dn-orb" aria-hidden="true"></div><b id="dnCalc">고른 ${dnaCount()}개를 배역 데이터와 맞추는 중</b><small>배우들의 연기 결과 출연 이력을 비교하고 있어요</small></div>`;setTimeout(dnaCalcRun,30)}
@@ -66,7 +66,6 @@ function dnaReport(){const R=dnaCalc(),d=DNA.d;DNA.res=R;const code=R.code,nm=ty
  return `<div class="dn-rep"><small class="dn-k">캐스팅 DNA 분석 결과</small><h2><em>${esc(nm||code)}</em> 캐스팅 감독</h2>${rep?`<p class="dn-like">《${esc(rep[0])}》 ${esc(rep[1])} 같은 배역에 마음이 가는 타입이에요</p>`:''}
   <div class="dn-pk">${pk.map(n=>{const u=dnaPh(n);return `<span class="dn-ph"${u?` style="background-image:url('${esc(u)}')"`:''} title="${esc(n)}"></span>`}).join('')}</div>
   <ul class="dn-lines">${L.join('')}</ul>
-  <h3>이어서 볼 것</h3><div class="dn-recs">${rec?`<a href="#${esc(rec.tid)}" data-act="dna-out" class="dn-rec"><small>나와 결이 맞는 배역</small><b>${dnaAsk(rec,'')}</b></a>`:''}${wk?`<a href="#${esc(wk.tid)}" data-act="dna-out" class="dn-rec"><small>새로 열린 판</small><b>《${esc(wk.title)}》</b></a>`:''}${act?`<a href="#a/${encodeURIComponent(act.name)}" data-act="dna-out" class="dn-rec"><small>${R.star<0?'눈여겨볼 원석':'드림팀에 어울릴 배우'}</small><b>${esc(typeof dnS==='function'?dnS(act.name):act.name)}</b></a>`:''}</div>
   <button class="b buy big dn-go" data-act="dna-next">다음</button></div>`}
 const DNA_FIT={no:'죄송해요. 아직 AGI 수준이 아닌 거 아시잖아요. 데이터가 다섯 개만 더 있으면 다시 분석해 볼게요',bit:'아홉 개로는 아직 윤곽만 보여요. 표가 쌓일수록 분석이 또렷해져요',much:'아홉 번의 선택으로 여기까지 왔어요. 남은 한 끗은 다음 판에서 채울게요',all:'장난 아니죠? 이게 바로 캐스트버스만의 탁월한 AI 알고리즘 덕분이죠'};
 /* 12/13 David: 마지막 화면은 이어 가는 방법 하나씩을 같은 모양 카드로. 각 카드에 무엇이 달라지는지 한 줄 위트 + 혜택 칩 */
@@ -91,6 +90,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dna-
  if(a==='dna-next'){dnaNext(0);return}
  if(!s)return;const n=b.dataset.n;
  if(a==='dna-role'||a==='dna-vs'||a==='dna-chok'){if(DNA.busy)return;DNA.busy=true;DNA.pick[(a==='dna-role'?'r':a==='dna-vs'?'v':'c')+(s.i!=null?s.i:'')]=n;b.classList.add('on');b.parentElement.classList.add('picked');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}setTimeout(()=>{DNA.busy=false},450);dnaNext(420);return}
+ if(a==='dna-ck'){if(DNA.busy)return;if(DNA.ckHi!==n){DNA.ckHi=n;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}dnaPaint();return}DNA.busy=true;DNA.pick.c=n;const box=b.parentElement;box.classList.add('done');b.insertAdjacentHTML('beforeend','<span class="cast2">PICK!</span>');const q=b.querySelector('.ask2');if(q)q.remove();setTimeout(()=>{DNA.busy=false;DNA.ckHi=null},900);dnaNext(900);return}
  if(a==='dna-team'){if(b.getAttribute('aria-disabled')==='true')return;const i=DNA.team.indexOf(n);if(i>=0)DNA.team.splice(i,1);else DNA.team.push(n);dnaPaint();return}
  if(a==='dna-teamgo'){if(!DNA.team.length)return;dnaNext(0);return}
  if(a==='dna-fit'){if(DNA.fit)return;DNA.fit=b.dataset.k;track('onb_fit',{m:{a:DNA.fit,code:DNA.res&&DNA.res.code}});try{rpc('dna_fit',{p_sid:SID,p_fit:DNA.fit}).catch(()=>{})}catch(x){}b.classList.add('on');const w=document.getElementById('dnFitA');if(w)w.innerHTML=`<p class="dn-say">${esc(DNA_FIT[DNA.fit])}</p>`;dnaNext(1900);return}
@@ -169,3 +169,65 @@ html.dn-on,html.dn-on body{overflow:hidden}
   cc=TZC[tz]||(tz.startsWith('America/')?'AM':tz.startsWith('Europe/')?'EU':null),
   meta={dev:/iPad|Tablet/.test(ua)?'tablet':/Mobi|iPhone|Android/.test(ua)?'phone':'desktop',os,osv,br,app:!!window.Capacitor||/CastverseApp/.test(ua),scr:w<500?'s':w<1000?'m':'l',lang:(navigator.language||'').slice(0,5),tz,cc,pwa:matchMedia('(display-mode: standalone)').matches};
  const go=()=>{if(typeof rpc!=='function'||typeof SID==='undefined'||!SID){setTimeout(go,500);return}rpc('device_meta_put',{p_sid:SID,p_meta:meta}).then(()=>{try{localStorage.setItem(k,'1')}catch(e){}}).catch(()=>{})};setTimeout(go,4000)}catch(e){}})();
+
+/* ================= 12/13 David: DNA 분석 질문도 실제 화면 그대로(실전 모드) =================
+   배역 3문항은 캐스팅 탭 배역 카드(덱), VS 3문항은 VS 한판 화면 그 자체로 진행. 같은 카드, 같은 연출, 같은 결과 화면(체험 투표 결과, 득표)을 미리 익히게.
+   분석 화면은 숨기고 위에 진행 줄(#dnHud)만. 표는 실제 화면과 같은 규칙(게스트는 기기 체험 표, VS는 vs_log). 촉과 드림팀, 리포트는 분석 화면에서 */
+const DNP={phase:null,deck:null,nd:null,nr:null,dp:null,vc:null,keep:null};
+function dnaHud(){let h=document.getElementById('dnHud');if(!DNP.phase){if(h)h.remove();document.body.classList.remove('dna-play');return}
+ document.body.classList.add('dna-play');const n=DNA.steps.filter(s=>!['calc','report','fit','peek'].includes(s.k)).length,c=Math.min(DNA.i,n);
+ if(!h){h=document.createElement('div');h.id='dnHud';document.body.appendChild(h)}
+ h.innerHTML=`<b>캐스팅 DNA 분석</b><span class="dn-bar">${Array.from({length:n},(_,k)=>`<i class="${k<c?'on':k===c?'now':''}"></i>`).join('')}</span><button data-act="dna-pskip">건너뛰기</button>`}
+function dnaPlayEnd(){if(DNP.nd){newDuel=DNP.nd;DNP.nd=null}if(DNP.phase==='role'){DECK=[];DI=0;DR=0;try{loadDeck()}catch(e){}}DNP.phase=null;dnaHud();const ov=document.getElementById('dna');if(ov)ov.hidden=false;document.documentElement.classList.add('dn-on')}
+function dnaPlayGo(){const s=DNA.steps[DNA.i],ov=document.getElementById('dna');if(!s||!ov)return false;
+ if(s.k==='role'){if(DNP.phase!=='role')dnaRolePlay();else dnaRoleShow();return true}
+ if(s.k==='vs'){if(DNP.phase==='role')dnaPlayEnd();if(DNP.phase!=='vs')dnaVsPlay();return true}
+ if(DNP.phase)dnaPlayEnd();return false}
+function dnaHide(){const ov=document.getElementById('dna');if(ov)ov.hidden=true;document.documentElement.classList.remove('dn-on')}
+/* ---- 배역: 덱에 DNA 배역만 올림 ---- */
+async function dnaRolePlay(){DNP.phase='role';dnaHide();dnaHud();const d=DNA.d;
+ if(!DNP.deck){const L=await Promise.all(d.roles.map(r=>rpc('vote_deck',{lim:1,want:r.tid}).then(x=>(x||[]).find(t=>t.id===r.tid)).catch(()=>null)));
+  DNP.deck=L.map((t,i)=>{if(!t)return null;const rr=(t.roles||[]).filter(x=>+x.id===+d.roles[i].rid);return rr.length?Object.assign({},t,{roles:rr.map(x=>Object.assign({},x,{mine:null})),_dna:i}):null}).filter(Boolean);
+  try{await loadNames(DNP.deck.flatMap(t=>t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])))}catch(e){}}
+ if(!DNP.deck.length){/* 덱을 못 받으면 분석 화면 카드로 */DNP.phase=null;dnaHud();const ov=document.getElementById('dna');if(ov)ov.hidden=false;DNA.noplay=true;dnaPaint();return}
+ dnaRoleShow()}
+function dnaRoleShow(){const s=DNA.steps[DNA.i];let k=DNP.deck.findIndex(t=>t._dna===s.i);if(k<0){DNA.i++;dnaPaint();return}
+ DECK=DNP.deck;DI=k;DR=0;HC.sel=0;HC.voted=false;HC.confirm=false;dnaHud();if(typeof curView==='function'&&curView()==='deck'&&DECKV)renderDeck();else hashGo('#cast');setTimeout(()=>{try{if(DECKV)renderDeck()}catch(e){}},60)}
+(function(){const f=deckPick;deckPick=async function(rid,cid){if(DNP.phase==='role'){const s=DNA.steps[DNA.i],t=curTopic(),r=curRole();if(s&&s.k==='role'&&t&&t._dna===s.i&&r&&+r.id===+rid){const c=(r.cands||[]).find(x=>+x.id===+cid),dr=DNA.d.roles[s.i];if(c){DNA.pick['r'+s.i]=c.name;if(!dr.cands.some(x=>x.name===c.name))dr.cands.push({name:c.name,id:c.id,ft:null,st:0,pop:0})}}}return f.apply(this,arguments)}})();
+(function(){const f=nextRole;nextRole=function(){if(DNP.phase==='role'){const s=DNA.steps[DNA.i];if(s&&s.k==='role'&&DNA.pick['r'+s.i]){DNA.i++;const p=document.getElementById('dkPeek');if(p)p.remove();dnaPaint();return}}return f.apply(this,arguments)}})();
+/* 체험 투표 결과 시트에서 로그인 권유 줄은 분석 중에는 감춤(분석 끝에서 저장 방법을 고름) */
+new MutationObserver(()=>{if(DNP.phase!=='role')return;const p=document.getElementById('dkPeek');if(!p||p.dataset.dna)return;p.dataset.dna=1;p.querySelectorAll('[data-act="peek-save"],[data-act="peek-share"],.peek-dots').forEach(x=>x.remove());const b=p.querySelector('[data-act="peek-x"]');if(b){const s=DNA.steps[DNA.i+1];b.textContent=s&&s.k==='role'?'다음 배역':'다음은 VS 한판'}}).observe(document.body,{childList:true});
+/* ---- VS: VS 한판 화면에 DNA 대결만 ---- */
+function dnaVsFx(i){const r=DNA.d.vs[i],[a,b]=r.cands;return {vsf:true,a:{name:a.name,candidate_id:a.id},b:{name:b.name,candidate_id:b.id},n:0,ch:r.ch,pk:`role:${r.rid}:${a.id}:${b.id}`,pm:null,cat:r.cat,rid:r.rid,tid:r.tid,orig:r.orig,title:r.title,res:null,hi:null,hi2:null,busy:false,_at:0,stay:false,t0:performance.now(),_dna:i}}
+async function dnaVsPlay(){DNP.phase='vs';dnaHide();dnaHud();DNP.nd=newDuel;
+ newDuel=async function(){const s=DNA.steps[DNA.i];if(DNP.phase==='vs'&&s&&s.k==='vs'){const r=DNA.d.vs[s.i];try{await duelImgs(r.cands.map(c=>c.name))}catch(e){}DUEL=dnaVsFx(s.i);return}
+  /* VS 문항이 끝나면 분석 화면으로 돌아감 */const nd=DNP.nd;dnaPlayEnd();DUEL=null;setTimeout(()=>{dnaPaint();try{nd(false)}catch(e){}},0)};
+ DUEL=null;await newDuel(false);if(typeof VSF_INK!=='undefined')VSF_INK='';hashGo('#vs');setTimeout(()=>{try{renderDuel()}catch(e){}},60)}
+(function(){const f=vsfCast;vsfCast=function(d,k){if(DNP.phase==='vs'&&d&&d._dna!=null){DNA.pick['v'+d._dna]=(k==='a'?d.a:d.b).name;DNA.i++;dnaHud()}return f.apply(this,arguments)}})();
+document.addEventListener('click',e=>{if(DNP.phase!=='vs')return;const b=e.target.closest('#duel [data-act="vsfBad"],#duel [data-act="vsfSkip"]');if(!b||!DUEL||DUEL._dna==null||DUEL.res)return;DNA.i++;dnaHud()},true);
+/* ---- 진행 중에는 다른 탭으로 새지 않게 ---- */
+document.addEventListener('click',e=>{if(!DNP.phase)return;if(e.target.closest('[data-act="dna-pskip"]')){e.preventDefault();e.stopPropagation();const k=DNA.steps[DNA.i]&&DNA.steps[DNA.i].k;while(DNA.steps[DNA.i]&&DNA.steps[DNA.i].k===k)DNA.i++;if(DNP.phase==='vs'){const nd=DNP.nd;dnaPlayEnd();DUEL=null;try{nd(false)}catch(x){}}dnaPaint();return}
+ const out=e.target.closest('[data-act="dk-nexttopic"],[data-act="hc-add"],[data-act="dk-goto"],#tdRow .td,#tabbar a,#tabbar button,#iaSeg a,#iaSeg button,.vsf-hd a,.vsf-hd button,[data-act="vsfAct"],[data-act="vsfTopic"],[data-act="vsshare"],.hc-rail,.hc-quote,#tdRow a');
+ if(out){e.preventDefault();e.stopPropagation();toast('분석을 마치면 자유롭게 둘러볼 수 있어요')}},true);
+(function(){const f=dnaPaint;dnaPaint=function(){if(!DNA.noplay&&dnaPlayGo())return;if(DNP.phase)dnaPlayEnd();return f.apply(this,arguments)}})();
+(function(){const st=document.createElement('style');st.textContent=`
+#dnHud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:9400;width:min(calc(var(--appw,480px) - 24px),calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(10,10,11,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(244,241,232,.12);color:#F4F1E8;font-size:12px}
+#dnHud b{white-space:nowrap;font-size:12px}#dnHud .dn-bar{flex:1;display:flex;gap:4px}#dnHud .dn-bar i{flex:1;height:3px;border-radius:2px;background:rgba(244,241,232,.18)}#dnHud .dn-bar i.on{background:var(--cta,#D4FF3A)}#dnHud .dn-bar i.now{background:rgba(212,255,58,.55)}
+#dnHud button{background:none;border:0;color:rgba(244,241,232,.65);font:inherit;font-size:12px;cursor:pointer;padding:4px 2px;white-space:nowrap}
+body.dna-play #iaSeg{visibility:hidden}
+#dna .dn-rep a:not([data-act]){pointer-events:none;color:inherit;text-decoration:none;border:0;background:none}
+#dna .dn-ck{position:relative;height:min(62vh,520px);margin-top:12px;border-radius:18px;overflow:hidden;background:#000}
+#dna .dn-ck>button{position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;color:#F4F1E8;transition:clip-path .6s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#dna .dn-ck .l{clip-path:polygon(0 0,58% 0,42% 100%,0 100%);animation:dnckL 1s cubic-bezier(.2,.8,.2,1)}#dna .dn-ck .r{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%);animation:dnckR 1s cubic-bezier(.2,.8,.2,1)}
+#dna .dn-ck .ph{position:absolute;top:0;bottom:0;width:62%;background:#1a1a1a center 18%/cover no-repeat;filter:grayscale(1) brightness(.85)!important;transition:filter .5s}#dna .dn-ck .l .ph{left:0}#dna .dn-ck .r .ph{right:0}
+#dna .dn-ck .nm{position:absolute;bottom:16px;font-size:20px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.7)}#dna .dn-ck .l .nm{left:16px}#dna .dn-ck .r .nm{right:16px}
+#dna .dn-ck .vsb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Anton,sans-serif;font-size:40px;color:#F4F1E8;text-shadow:0 2px 12px #000;pointer-events:none;transition:opacity .3s}
+#dna .dn-ck.on .vsb{opacity:0}
+#dna .dn-ck .l.hi{clip-path:polygon(0 0,82% 0,72% 100%,0 100%);z-index:2}#dna .dn-ck .r.hi{clip-path:polygon(28% 0,100% 0,100% 100%,18% 100%);z-index:2}
+#dna .dn-ck .hi .ph{filter:none!important;width:100%}#dna .dn-ck .lo .ph{filter:grayscale(1) brightness(.45) blur(1px)!important}
+#dna .dn-ck.done .hi{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);}#dna .dn-ck.done{box-shadow:0 0 0 3px var(--cta,#D4FF3A)}#dna .dn-ck.done .lo{opacity:0}
+#dna .dn-ck .ask2{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(10,10,11,.78);border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
+#dna .dn-ck .cast2{position:absolute;top:22%;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--cta,#D4FF3A);color:#0A0A0A;font-family:Anton,sans-serif;font-size:34px;padding:2px 14px;animation:ohIn .35s both}
+@keyframes dnckL{from{transform:translateX(-60%)}to{transform:none}}@keyframes dnckR{from{transform:translateX(60%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#dna .dn-ck>button,#dna .dn-ck .ph{transition:none;animation:none}}
+`;document.head.appendChild(st)})();

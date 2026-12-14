@@ -68,11 +68,11 @@ function gateBack(){if(document.getElementById('gate'))return;let C=null;try{C=(
  try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}
  const g=document.createElement('div');g.id='gate';g.className='back';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
  const card=C&&typeof dnaCardHTML==='function'?`<div class="gt-cards">${dnaCardHTML(C,{tier:'guest'})}<p class="gt-up">계정으로 이어 가면 이름, 사진, 이메일이 새겨진 명함으로 바뀌어요</p>${dnaCardHTML(C,{tier:'sample'})}</div>`:'';
- g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in">
-  <img class="gt-logo sm" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="88" height="88">
+ g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
   <h1 id="gtH">다시 오셨네요</h1><p class="gt-s">${C?'지난번 캐스팅 DNA 분석 결과가 이 기기에 남아 있어요. 어떻게 이어 갈까요?':'로그인해서 이어 가거나, 게스트로 바로 둘러볼 수 있어요'}</p>${card}
   <div class="gt-acc col"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 로그인해 이어가기</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 로그인해 이어가기</button></div>
   <button class="gt-guest" data-act="gt-guest">게스트로 계속하기<small>${C?'게스트 명함과 기록은 이 기기에만 남아요':'가입 없이 바로, 기록은 이 기기에만'}</small></button>
+  <img class="gt-logo sm gt-foot" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
  </div>`;
  document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_back_view',{m:{dna:!!C}});gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act="gt-guest"]');if(!b)return;e.preventDefault();let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card;sessionStorage.setItem('dc_back_ss','1')}catch(x){}
@@ -109,7 +109,7 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}
+#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8)) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(212,255,58,.2))}
 #gate .gt-cards{width:100%;text-align:left}#gate .gt-cards .dnc-wrap:first-child{width:86%;margin:0 auto;opacity:.92}
 #gate .gt-up{margin:12px 0 0;font-size:13px;font-weight:700;color:#E9CF8C;text-align:center}
 #gate .gt-acc.col{flex-direction:column;margin-top:8px}

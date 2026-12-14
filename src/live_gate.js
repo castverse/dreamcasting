@@ -9,19 +9,28 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
- g.innerHTML=`<div class="gt-in">
+ g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in">
   <img class="gt-logo" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="132" height="132">
   <h1 id="gtH">캐스트버스는 지금<br>초대로만 열려 있어요</h1>
   <p class="gt-s">내가 고른 배우로 다시 만드는 드라마와 영화. 친구에게 받은 초대 코드를 넣어 주세요</p>
   <form class="gt-f" autocomplete="off"><input id="gtIn" inputmode="latin" maxlength="12" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}" autocapitalize="characters" spellcheck="false"><button class="b buy big" id="gtGo" type="submit">입장하기</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
-  <div class="gt-acc"><small>이미 계정이 있어요</small><button class="lg g" data-act="google"><span class="gdot"></span>구글로 로그인</button></div>
+  <div class="gt-or"><span>이미 계정이 있어요</span></div>
+  <div class="gt-acc"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글로 로그인</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오로 로그인</button></div>
   <p class="gt-n">초대 코드는 먼저 들어온 친구가 나 탭에서 나눠 줄 수 있어요. 소식은 인스타그램 @castverse.app, X @castverse_app</p>
  </div>`;
  document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_view',{m:{pre:!!code}});
  const i=g.querySelector('#gtIn');i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');gateMsg('')});
  g.querySelector('form').addEventListener('submit',e=>{e.preventDefault();gateTry()});
+ gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}
  if(code.length>=8)gateTry(true);else setTimeout(()=>{try{i.focus()}catch(e){}},300)}
+/* 첫 화면처럼 포스터가 흐르는 배경(로그인 전 첫 화면 .oh-wall과 같은 모양). 포스터는 지난 방문 캐시나 덱이 준비되는 대로 */
+function gateWall(n){n=n||0;const w=document.getElementById('gtWall');if(!w||w.children.length)return;let ps=[];
+ try{(typeof DECK!=='undefined'?DECK:[]).forEach(d=>ps.push(d.vposter||d.poster));(typeof TOPICS!=='undefined'?TOPICS:[]).forEach(t=>ps.push(t.work&&t.work.poster))}catch(e){}
+ ps=[...new Set(ps.filter(u=>typeof u==='string'&&/^https?:/.test(u)))].map(u=>u.replace(/\/w(92|154|185)\//,'/w342/')).slice(0,18);
+ if(ps.length<6){if(n<40)setTimeout(()=>gateWall(n+1),400);return}
+ const col=(k,sp)=>{const a=ps.filter((_,i)=>i%3===k),L=a.concat(a);return `<div class="oh-col"><div style="animation-duration:${sp}s;animation-direction:${k===1?'reverse':'normal'}">${L.map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div></div>`};
+ w.innerHTML=col(0,60)+col(1,75)+col(2,52);w.classList.add('on')}
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
@@ -40,7 +49,10 @@ if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await 
 (function(){const w=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(w,300);return}sb.auth.onAuthStateChange((e,s)=>{if(s&&s.user&&document.getElementById('gate')){const g=document.getElementById('gate');g.remove();document.documentElement.classList.remove('gt-on')}})};w()})();
 (function(){const st=document.createElement('style');st.textContent=`
 html.gt-on,html.gt-on body{overflow:hidden}
-#gate{position:fixed;inset:0;z-index:10000;background:radial-gradient(120% 80% at 50% 0%,#1b1f0b 0%,#0A0A0A 60%);color:#F4F1E8;overflow-y:auto;display:flex}
+#gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
+#gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
+#gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
+#gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 #gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}
 #gate h1{margin:6px 0 0;font-size:24px;line-height:1.35}
@@ -50,6 +62,13 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate #gtIn:focus{border-color:#D4FF3A}
 #gate #gtGo{width:100%}
 #gate .gt-m{min-height:20px;margin:0;font-size:13px;color:rgba(244,241,232,.6)}#gate .gt-m.ok{color:#F4F1E8}#gate .gt-m.no{color:#FF4F7B}
-#gate .gt-acc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}#gate .gt-acc small{color:rgba(244,241,232,.6);font-size:12px}#gate .gt-acc .lg{padding:8px 14px;font-size:13px;min-height:40px}
+#gate .gt-or{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;color:rgba(244,241,232,.55);font-size:12px}#gate .gt-or::before,#gate .gt-or::after{content:"";flex:1;height:1px;background:rgba(244,241,232,.15)}
+#gate .gt-acc{width:100%;display:flex;gap:10px}
+.gt-b,.oh-acc .lg{flex:1;min-height:52px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;padding:0 12px;box-sizing:border-box;cursor:pointer}
+.gt-b svg,.oh-acc .lg svg{width:18px;height:18px;flex:none}
+.gt-b.g,.oh-acc .lg.g{background:#131314;color:#F4F1E8;border:1px solid rgba(244,241,232,.28)}
+.gt-b.g .gdot,.oh-acc .lg.g .gdot{width:16px;height:16px}
+.gt-b.kko,.oh-acc .lg.kko{background:#FEE500;color:#191919;border:1px solid #FEE500}.gt-b.kko svg,.oh-acc .lg.kko svg{fill:#191919}
+.oh-acc{width:100%;display:flex;flex-wrap:wrap;gap:10px}.oh-acc small{width:100%;text-align:center;color:rgba(244,241,232,.6);font-size:12px}
 #gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
 `;document.head.appendChild(st)})();

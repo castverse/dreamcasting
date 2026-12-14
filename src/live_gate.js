@@ -17,14 +17,14 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
- g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in">
-  <img class="gt-logo" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="132" height="132">
+ g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
   <h1 id="gtH">캐스트버스는 지금<br>초대로만 열려 있어요</h1>
   <p class="gt-s">내가 고른 배우로 다시 만드는 드라마와 영화. 친구에게 받은 초대 코드를 넣어 주세요</p>
   <form class="gt-f" autocomplete="off"><input id="gtIn" inputmode="latin" maxlength="12" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}" autocapitalize="characters" spellcheck="false"><button class="b buy big" id="gtGo" type="submit">입장하기</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
   <div class="gt-or"><span>이미 계정이 있어요</span></div>
   <div class="gt-acc"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글로 로그인</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오로 로그인</button></div>
+  <img class="gt-logo sm gt-foot" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
   <p class="gt-n">초대 코드는 먼저 들어온 친구가 나 탭에서 나눠 줄 수 있어요. 소식은 인스타그램 @castverse.app, X @castverse_app</p>
  </div>`;
  document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_view',{m:{pre:!!code}});
@@ -39,15 +39,18 @@ function gateWall(n){n=n||0;const w=document.getElementById('gtWall');if(!w||w.c
  try{(typeof DECK!=='undefined'?DECK:[]).forEach(d=>ps.push(d.vposter||d.poster));(typeof TOPICS!=='undefined'?TOPICS:[]).forEach(t=>ps.push(t.work&&t.work.poster))}catch(e){}
  ps=[...new Set(ps.filter(u=>typeof u==='string'&&/^https?:/.test(u)))].map(u=>u.replace(/\/w(92|154|185)\//,'/w342/')).slice(0,32);
  if(ps.length<8){if(n<40)setTimeout(()=>gateWall(n+1),400);return}
- const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const col=(k)=>{const a=ps.filter((_,i)=>i%5===k);const L=a.concat(a);return `<div class="gta-col"><div class="gta-run" style="animation-duration:${34+k*7}s;animation-direction:${k%2?'reverse':'normal'}">${L.map(u=>`<span class="gta-p"><i style="background-image:url('${esc(u)}')"></i></span>`).join('')}</div></div>`};
+ gtaBuild(w,ps);
+ w.classList.add('on')}
+/* A안 창을 만드는 공통 함수(입구, 다시 오셨네요, DNA 분석 첫 화면) */
+function gtaBuild(w,ps){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const col=(k)=>{const a=ps.filter((_,i)=>i%5===k);const L=(a.length?a:ps).concat(a.length?a:ps);return `<div class="gta-col"><div class="gta-run" style="animation-duration:${34+k*7}s;animation-direction:${k%2?'reverse':'normal'}">${L.map(u=>`<span class="gta-p"><i style="background-image:url('${esc(u)}')"></i></span>`).join('')}</div></div>`};
  const plane=`<div class="gta-pl">${[0,1,2,3,4].map(col).join('')}</div>`;
  const anim=red?'':`<animate attributeName="d" dur="14s" repeatCount="indefinite" values="${GTA_V}" calcMode="spline" keyTimes="0;.2;.4;.6;.8;1" keySplines=".5 0 .2 1;.5 0 .2 1;.5 0 .2 1;.5 0 .2 1;.5 0 .2 1"/>`;
+ const id='gtaMk'+Math.random().toString(36).slice(2,7);
  w.classList.add('gt-ad');
- w.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><clipPath id="gtaMk" clipPathUnits="objectBoundingBox"><path d="${GTA_D}">${anim}</path></clipPath></defs></svg>
- <div class="gta"><div class="gta-out">${plane}</div><div class="gta-win"><div class="gta-in">${plane}</div></div>
- <svg class="gta-rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path class="gta-rs" d="${GTA_D}">${anim}</path><path class="gta-rl" d="${GTA_D}">${anim}</path></svg></div>`;
- w.classList.add('on')}
+ w.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><clipPath id="${id}" clipPathUnits="objectBoundingBox"><path d="${GTA_D}">${anim}</path></clipPath></defs></svg>
+ <div class="gta"><div class="gta-out">${plane}</div><div class="gta-win" style="clip-path:url(#${id})"><div class="gta-in">${plane}</div></div>
+ <svg class="gta-rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path class="gta-rs" d="${GTA_D}">${anim}</path><path class="gta-rl" d="${GTA_D}">${anim}</path></svg></div>`}
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
@@ -87,25 +90,26 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
 #gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
 /* A안 로고 모핑 창(12/13 David): 창 모양은 SVG clipPath(objectBoundingBox) d 애니메이션, 포스터 벽은 3D로 기운 평면 */
-#gate .oh-wall.gt-ad{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse 80% 55% at 50% 22%,#22201C 0%,#121110 60%,#0A0A0B 100%)}#gate .oh-wall.gt-ad.on{opacity:1}
-#gate .gta{position:absolute;left:50%;top:1.5vh;width:min(80vw,calc(var(--appw,480px)*.8));aspect-ratio:1;transform:translateX(-50%)}
-#gate .gta-out,#gate .gta-win{position:absolute;inset:-28%;perspective:900px;overflow:hidden}
-#gate .gta-out{inset:-60% -40%;opacity:.16;filter:grayscale(1) blur(2px)}
-#gate .gta-win{inset:0;clip-path:url(#gtaMk);background:#0E0D0C}
-#gate .gta-in{position:absolute;inset:-18%}
-#gate .gta-out .gta-pl{position:absolute;inset:0}
-#gate .gta-pl{position:absolute;inset:0;display:flex;gap:3%;justify-content:center;transform:rotateX(30deg) rotateZ(-12deg) scale(1);transform-style:preserve-3d}
-#gate .gta-col{flex:0 0 17%;overflow:visible}
-#gate .gta-run{display:flex;flex-direction:column;gap:12px;animation:gtaRun linear infinite}
+#gate .oh-wall.gt-ad{position:fixed;inset:0;}.oh-wall.gt-ad{display:block;gap:0;transform:none;filter:none;overflow:hidden;background:radial-gradient(ellipse 80% 55% at 50% 22%,#22201C 0%,#121110 60%,#0A0A0B 100%)}#gate .oh-wall.gt-ad.on,.oh-wall.gt-ad{opacity:1}
+  .gt-ad .gta{position:absolute;left:50%;top:1.5vh;width:min(80vw,calc(var(--appw,480px)*.8));aspect-ratio:1;transform:translateX(-50%)}
+  .gt-ad .gta-out,  .gt-ad .gta-win{position:absolute;inset:-28%;perspective:900px;overflow:hidden}
+  .gt-ad .gta-out{inset:-60% -40%;opacity:.16;filter:grayscale(1) blur(2px)}
+.gt-ad .gta-win{inset:0;background:#0E0D0C}
+  .gt-ad .gta-in{position:absolute;inset:-18%}
+  .gt-ad .gta-out .gta-pl{position:absolute;inset:0}
+  .gt-ad .gta-pl{position:absolute;inset:0;display:flex;gap:3%;justify-content:center;transform:rotateX(30deg) rotateZ(-12deg) scale(1);transform-style:preserve-3d}
+  .gt-ad .gta-col{flex:0 0 17%;overflow:visible}
+  .gt-ad .gta-run{display:flex;flex-direction:column;gap:12px;animation:gtaRun linear infinite}
 @keyframes gtaRun{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-#gate .gta-p{position:relative;display:block;aspect-ratio:2/3;border-radius:7px;transform:translateZ(14px);
+  .gt-ad .gta-p{position:relative;display:block;aspect-ratio:2/3;border-radius:7px;transform:translateZ(14px);
  box-shadow:0 1px 0 #2C2A26,0 2px 0 #23211E,0 3px 0 #1B1A18,0 4px 0 #141311,8px 18px 18px -2px rgba(0,0,0,.7),16px 34px 34px -10px rgba(0,0,0,.55)}
-#gate .gta-p i{position:absolute;inset:0;border-radius:inherit;background-size:cover;background-position:center;overflow:hidden}
-#gate .gta-p::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 22%,rgba(255,255,255,0) 45%,rgba(0,0,0,.18) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -10px 18px rgba(0,0,0,.25)}
-#gate .gta-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#gate .gta-rs{fill:none;stroke:rgba(0,0,0,.9);stroke-width:34px;vector-effect:non-scaling-stroke;filter:blur(8px)}
-#gate .gta-rl{fill:none;stroke:rgba(212,255,58,.8);stroke-width:1.6px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(212,255,58,.35))}
-@media (prefers-reduced-motion:reduce){#gate .gta-run{animation:none}}
+  .gt-ad .gta-p i{position:absolute;inset:0;border-radius:inherit;background-size:cover;background-position:center;overflow:hidden}
+  .gt-ad .gta-p::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 22%,rgba(255,255,255,0) 45%,rgba(0,0,0,.18) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -10px 18px rgba(0,0,0,.25)}
+  .gt-ad .gta-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  .gt-ad .gta-rs{fill:none;stroke:rgba(0,0,0,.9);stroke-width:34px;vector-effect:non-scaling-stroke;filter:blur(8px)}
+  .gt-ad .gta-rl{fill:none;stroke:rgba(212,255,58,.8);stroke-width:1.6px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(212,255,58,.35))}
+.oh .oh-wall.gt-ad{inset:0}.oh .gt-ad .gta{top:7vh;width:min(68vw,calc(var(--appw,480px)*.68))}
+@media (prefers-reduced-motion:reduce){.gt-ad .gta-run{animation:none}}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}

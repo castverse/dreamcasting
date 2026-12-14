@@ -24,7 +24,7 @@ const OH_S=[{m:'캐스팅',k:'CASTING',big:'?',h:'그 역,\n누가 맡아야 할
 let OH={i:0,t:0,tm:null};
 function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filter(Boolean))].slice(0,12);
  const col=(k,sp)=>{const a=ps.filter((_,n)=>n%3===k);const L=a.length?a.concat(a):[];return `<div class="oh-col"><div style="animation-duration:${sp}s;animation-direction:${k===1?'reverse':'normal'}">${L.map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div></div>`};
- ov.innerHTML=`<div class="onb-in oh"><div class="oh-wall" aria-hidden="true">${col(0,60)}${col(1,75)}${col(2,52)}</div><div class="oh-dim" aria-hidden="true"></div>
+ ov.innerHTML=`<div class="onb-in oh"><div class="oh-wall" aria-hidden="true">${typeof gtaBuild==='function'&&ps.length>=5?'':col(0,60)+col(1,75)+col(2,52)}</div><div class="oh-dim" aria-hidden="true"></div>
   <div class="oh-bars">${OH_S.map(()=>'<i><b></b></i>').join('')}</div>
   <div class="oh-top"><b>CASTVERSE</b><button class="oh-login" data-act="onb-login">로그인</button></div>
   <button class="oh-scene" data-act="onb-hnext" aria-label="다음 장면"><small></small><strong></strong><span class="oh-h"></span><span class="oh-s"></span></button>
@@ -34,6 +34,7 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <button class="b oh-ag" data-act="onb-myai">내 AI 에이전트로 시작<small>Claude, ChatGPT, Gemini, Grok</small></button>
   <button class="lk oh-guest" data-act="onb-ai">게스트로 둘러보기</button>
   <p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p></div></div></div>`;
+ /* 12/13 David: 첫 화면 배경도 A안(로고 모핑 창 + 3D 포스터 벽) */ try{const w=ov.querySelector('.oh-wall');if(w&&typeof gtaBuild==='function'&&ps.length>=5)gtaBuild(w,ps)}catch(e){}
  if(typeof budHeroLabel==='function')budHeroLabel();
  onbHeroFit();onbHeroSet(0);clearInterval(OH.tm);OH.tm=setInterval(()=>{if(!document.querySelector('#onb .oh')){clearInterval(OH.tm);return}OH.t+=100;if(OH.t>=5000)onbHeroSet((OH.i+1)%OH_S.length);else onbHeroBar()},100)}
 /* 12/9: 장면 글이 아래 버튼 묶음(서비스 줄 포함)에 가리지 않게 묶음 높이만큼 띄움 */

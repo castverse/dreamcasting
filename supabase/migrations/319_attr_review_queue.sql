@@ -1,15 +1,16 @@
--- 318 취향 지도 4단계(#33, 12/9 David 승인): 라벨 검수 화면용 읽기 함수 2개
+-- 319 취향 지도 4단계(#33, 12/9 David 승인): 라벨 검수 화면용 읽기 함수 2개
 -- 등급 B(새 함수만. 표, 열, 확장, 기존 함수는 건드리지 않음). 검수 쓰기는 260의 attr_review를 그대로 씀
 -- attr_review_queue(p_n): 관리자 검수 대기열. 아직 검수 안 한 AI(llm)와 계산(derived) 값 중 하루 단위로 섞은 순서의 앞 p_n개(기본 20, 최대 50)
 --   같은 날에는 같은 순서(md5(키 + 한국 날짜))라 새로 고쳐도 목록이 흔들리지 않음
--- attr_topic_chips(p_tid): 판 승인 화면 칩. 그 판의 작품(work: 판 id), 배역(role), 후보 배우(actor, in_set)에 붙은 쓸 값(entity_attr_best)
+-- attr_topic_chips(p_tids): 판 승인 화면 칩(판 id 배열을 한 번에, 최대 100개, 결과의 tid로 묶음). 그 판의 작품(work: 판 id), 배역(role), 후보 배우(actor, in_set)에 붙은 쓸 값(entity_attr_best)
 -- 둘 다 관리자만(admin_check). user 대상 값은 받지 않으므로 나오지 않음
+-- work 대상의 entity_id는 판 id(topics.id)로 찾음. 3단계 라벨링은 work를 판 id로 씀
 
 create or replace function public._attr_label(p_entity text, p_id text)
 returns text language sql stable security definer set search_path to 'public' as $$
   select case p_entity
-    when 'role' then (select r.ch || coalesce(' (' || t.title || ')', '') from roles r left join topics t on t.id = r.topic_id where r.id::text = p_id)
-    when 'actor' then (select p.name from people p where p.id::text = p_id)
+    when 'role' then (select r.ch || coalesce(' (' || t.title || ')', '') from roles r left join topics t on t.id = r.topic_id where p_id ~ '^[0-9]{1,18}$' and r.id = p_id::bigint)
+    when 'actor' then (select p.name from people p where p_id ~ '^[0-9]{1,18}$' and p.id = p_id::bigint)
     when 'work' then (select t.title from topics t where t.id = p_id)
   end
 $$;
@@ -39,20 +40,27 @@ end $$;
 revoke execute on function public.attr_review_queue(int) from public, anon;
 grant execute on function public.attr_review_queue(int) to authenticated;
 
-create or replace function public.attr_topic_chips(p_tid text)
+create or replace function public.attr_topic_chips(p_tids text[])
 returns jsonb language plpgsql security definer set search_path to 'public' as $$
 begin
   perform admin_check();
+  if p_tids is null or cardinality(p_tids) = 0 then return '[]'::jsonb; end if;
+  if cardinality(p_tids) > 100 then raise exception 'too many'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
-      'entity', b.entity, 'id', b.entity_id, 'label', _attr_label(b.entity, b.entity_id),
+      'tid', k.tid, 'entity', b.entity, 'id', b.entity_id, 'label', _attr_label(b.entity, b.entity_id),
       'attr', b.attr_id, 'key', b.key, 'name', f.name, 'kind', f.kind, 'grp', f.grp, 'opts', f.opts,
       'src', b.src, 'model', b.src_model, 'num', b.num, 'txt', to_jsonb(b.txt), 'conf', b.conf, 'review', b.review)
-      order by case b.entity when 'work' then 0 when 'role' then 1 else 2 end, b.entity_id, f.grp, f.id)
-    from entity_attr_best b join attr_def f on f.id = b.attr_id
-    where (b.entity = 'work' and b.entity_id = p_tid)
-       or (b.entity = 'role' and b.entity_id in (select r.id::text from roles r where r.topic_id = p_tid))
-       or (b.entity = 'actor' and b.entity_id in (select c.person_id::text from candidates c join roles r on r.id = c.role_id
-                                                  where r.topic_id = p_tid and c.in_set and c.person_id is not null))), '[]'::jsonb);
+      order by k.tid, case b.entity when 'work' then 0 when 'role' then 1 else 2 end, b.entity_id, f.grp, f.id)
+    from (
+      select t.tid, 'work'::text entity, t.tid entity_id from unnest(p_tids) t(tid)
+      union
+      select r.topic_id, 'role', r.id::text from roles r where r.topic_id = any(p_tids)
+      union
+      select r.topic_id, 'actor', c.person_id::text from candidates c join roles r on r.id = c.role_id
+       where r.topic_id = any(p_tids) and c.in_set and c.person_id is not null
+    ) k
+    join entity_attr_best b on b.entity = k.entity and b.entity_id = k.entity_id
+    join attr_def f on f.id = b.attr_id), '[]'::jsonb);
 end $$;
-revoke execute on function public.attr_topic_chips(text) from public, anon;
-grant execute on function public.attr_topic_chips(text) to authenticated;
+revoke execute on function public.attr_topic_chips(text[]) from public, anon;
+grant execute on function public.attr_topic_chips(text[]) to authenticated;

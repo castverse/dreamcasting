@@ -62,6 +62,7 @@ function dnaReport(){const R=dnaCalc(),d=DNA.d;DNA.res=R;const code=R.code,nm=ty
  const pk=[...Object.values(DNA.pick).filter(n=>typeof n==='string'),...R.team].slice(0,3);
  try{localStorage.setItem('dc_dna',JSON.stringify({code,at:Date.now(),v:R.v.map(x=>Math.round(x*100)/100),orig:R.orig,star:R.star,picks:DNA.pick,team:R.team}))}catch(e){}
  track('onb_done',{m:{code,orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100}});
+ try{rpc('dna_save',{p_sid:SID,p_res:{code,v:R.v.map(x=>Math.round(x*100)/100),orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100,picks:DNA.pick,team:R.team}}).catch(()=>{})}catch(e){}
  return `<div class="dn-rep"><small class="dn-k">캐스팅 DNA 분석 결과</small><h2><em>${esc(nm||code)}</em> 캐스팅 감독</h2>${rep?`<p class="dn-like">《${esc(rep[0])}》 ${esc(rep[1])} 같은 배역에 마음이 가는 타입이에요</p>`:''}
   <div class="dn-pk">${pk.map(n=>{const u=dnaPh(n);return `<span class="dn-ph"${u?` style="background-image:url('${esc(u)}')"`:''} title="${esc(n)}"></span>`}).join('')}</div>
   <ul class="dn-lines">${L.join('')}</ul>
@@ -92,7 +93,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dna-
  if(a==='dna-role'||a==='dna-vs'||a==='dna-chok'){if(DNA.busy)return;DNA.busy=true;DNA.pick[(a==='dna-role'?'r':a==='dna-vs'?'v':'c')+(s.i!=null?s.i:'')]=n;b.classList.add('on');b.parentElement.classList.add('picked');try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}setTimeout(()=>{DNA.busy=false},450);dnaNext(420);return}
  if(a==='dna-team'){if(b.getAttribute('aria-disabled')==='true')return;const i=DNA.team.indexOf(n);if(i>=0)DNA.team.splice(i,1);else DNA.team.push(n);dnaPaint();return}
  if(a==='dna-teamgo'){if(!DNA.team.length)return;dnaNext(0);return}
- if(a==='dna-fit'){if(DNA.fit)return;DNA.fit=b.dataset.k;track('onb_fit',{m:{a:DNA.fit,code:DNA.res&&DNA.res.code}});b.classList.add('on');const w=document.getElementById('dnFitA');if(w)w.innerHTML=`<p class="dn-say">${esc(DNA_FIT[DNA.fit])}</p>`;dnaNext(1900);return}
+ if(a==='dna-fit'){if(DNA.fit)return;DNA.fit=b.dataset.k;track('onb_fit',{m:{a:DNA.fit,code:DNA.res&&DNA.res.code}});try{rpc('dna_fit',{p_sid:SID,p_fit:DNA.fit}).catch(()=>{})}catch(x){}b.classList.add('on');const w=document.getElementById('dnFitA');if(w)w.innerHTML=`<p class="dn-say">${esc(DNA_FIT[DNA.fit])}</p>`;dnaNext(1900);return}
 });
 /* 로그인 전 첫 화면: 주 버튼을 DNA 분석으로, 구글과 카카오는 "이미 계정이 있어요" 줄로 */
 (function(){if(typeof onbHero!=='function')return;const f=onbHero;onbHero=function(ov){const r=f.apply(this,arguments);try{const m=ov.querySelector('#ohMain');if(m){m.textContent='3분 캐스팅 DNA 분석 시작';m.dataset.act='dna-go';m.insertAdjacentHTML('afterend','<div class="oh-acc"><small>이미 계정이 있어요</small><button class="lg g" data-act="google"><span class="gdot"></span>구글</button></div>')}const g=ov.querySelector('.oh-guest');if(g)g.textContent='분석 없이 둘러보기';onbHeroFit&&onbHeroFit();dnaLoad().catch(()=>{})}catch(e){}return r}})();
@@ -154,3 +155,7 @@ html.dn-on,html.dn-on body{overflow:hidden}
 .lg.kko{background:#FEE500;color:#191919;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}.lg.kko svg{width:18px;height:18px;fill:#191919}
 @media (prefers-reduced-motion: reduce){#dna .dn-orb,#dna .dn-load i{animation:none}}
 `;document.head.appendChild(st)})();
+
+/* 12/13 David: 첫 분석부터 한 사람으로 이어 보기. 로그인(구글, 카카오, AI 회원, 손님 계정)하면 이 기기의 방문 번호(dcSid)에 쌓인 기록과 DNA 분석을 그 계정에 이음(sid_claim). 기기마다 계정당 한 번 */
+(function(){const claim=s=>{try{const u=s&&s.user;if(!u||typeof SID==='undefined'||!SID)return;const k='dc_sidc_'+u.id;if(localStorage.getItem(k))return;const via=(u.app_metadata&&u.app_metadata.provider)||(u.is_anonymous?'anon':'');rpc('sid_claim',{p_sid:SID,p_via:via}).then(r=>{if(r)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}};
+ const go=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(go,300);return}sb.auth.getSession().then(r=>claim(r&&r.data&&r.data.session)).catch(()=>{});sb.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_IN'||e==='USER_UPDATED')claim(s)})};setTimeout(go,800)})();

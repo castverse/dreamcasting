@@ -65,7 +65,17 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(hasC&&cs.getPropertyValue('--fxfill').trim()==='1'&&f[6]>.05&&f[6]<.95)s=Math.max(s,(ax*W-c0*W)/f[6]/ar,(c1*W-ax*W)/(1-f[6])/ar);/* 12/12 David: 얼굴을 자기 쪽 가운데(--fx)에 두면서도 칸 전체를 덮는 배율. 고르기 전후 같은 배율이라 사진 크기가 그대로 */
  if(hasC)s=Math.max(s,(c1-c0)*W/ar);/* 12/11: 해상도 상한으로 줄여도 덮어야 할 폭은 지킴(VS 칸 옆 검은 띠) */
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
+ /* 12/14 David: 얼굴이 사진의 절반을 넘는 클로즈업(TMDB 프로필 대부분)은 VS와 촉 칸을 덮으려다 이마부터 입까지만 보였음. 얼굴(이마~턱)이 칸 높이의 44%를 넘지 않게 줄이고, 덮지 못한 가장자리는 검정으로 부드럽게 사라지게 */
+ let cap=false;if(hasC&&f[5]>0&&el.tagName!=='IMG'&&el.closest('#duel,.ck-hero,.ck-picks')){const sc=.44*H/f[5];const s2=Math.min(s,Math.max(sc,H*.78));if(s2<s-.5){s=s2;cap=true}}
  const dw=ar*s,dh=s;
+ if(cap){let ox=ax*W-f[6]*dw;ox=Math.min(c0*W+W*.04,ox);let oy=dh<H?H-dh:Math.min(0,Math.max(H-dh,ay*H-f[7]*dh));
+  const fd=Math.round(Math.min(48,dw*.18)),x0=Math.round(ox),x1=Math.round(ox+dw),y0=Math.round(oy),mk=[];
+  if(x0>-1)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(x1<W+1)mk.push(`linear-gradient(to left,transparent ${Math.round(W-x1)}px,#000 ${Math.round(W-x1)+fd}px)`);if(y0>0)mk.push(`linear-gradient(to bottom,transparent ${y0}px,#000 ${y0+fd}px)`);
+  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
+  if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;
+  el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat';el.style.setProperty('--pfgap','0px');
+  const m=mk.join(',');el.style.webkitMaskImage=m;el.style.maskImage=m;el.style.webkitMaskComposite=mk.length>1?'source-in':'';el.style.maskComposite=mk.length>1?'intersect':'';el.dataset.pfcap='1';return true}
+ if(el.dataset.pfcap){delete el.dataset.pfcap;el.style.webkitMaskImage='';el.style.maskImage='';el.style.webkitMaskComposite='';el.style.maskComposite=''}
  let oy=ay*H-f[7]*dh;oy=dh<H?Math.min(H-dh,Math.max(H*.08,oy)):Math.min(0,Math.max(H-dh,oy));el.style.setProperty('--pfgap',Math.max(0,oy).toFixed(0)+'px');if(dh>=H){if(top*dh+oy<0)oy=Math.min(0,-top*dh+H*.02);if(bot*dh+oy>H)oy=Math.max(H-dh,H-bot*dh)}
  let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
  /* 12/6 VS: 한쪽을 골라 칸이 넓어져도 사진이 --cov0~--cov1(칸 폭 비율) 구간을 덮게 해서 사진 옆이 검게 갈라지지 않게 */

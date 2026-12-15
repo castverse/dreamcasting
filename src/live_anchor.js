@@ -35,7 +35,7 @@ if(typeof fsDone==='function'){fsDone=function(box){const nm=ancNm(FS.name),n=an
  box.innerHTML=`<div class="fs-done"><span class="fs-big"${fsPh(FS.name)}></span><small>오늘 분량 끝</small><h2>${esc(ancJo(nm,'이','가'))} 설 자리,<br>${FS.n}곳을 둘러봤어요</h2>
  <p>고른 배역이 실제로 발표되면, 먼저 알아본 팬으로 기록돼요.</p>
  <button class="b buy big" data-act="anc-apage">${esc(nm)} 페이지로 가기</button><button class="fs-browse" data-act="fs-more">다른 배우로도 해 볼래요</button>
- ${g&&n?`<button class="anc-keep" data-act="anc-keep" data-n="${n}">오늘 고른 ${n}표, 계정에 보관할까요?</button>`:''}</div>`}}
+ </div>`}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="anc-"]');if(!b)return;const a=b.dataset.act;
  if(a==='anc-apage'){e.preventDefault();const n=FS.name,p=FS.pid;ancSet('a',p,n);try{fsEnd()}catch(x){}hashGo('a/'+encodeURIComponent(n));return}
  if(a==='anc-keep'){e.preventDefault();ancAsk(`오늘 고른 ${b.dataset.n}표, 보관할까요?`,'계정에 보관하면 고른 표가 집계에 들어가고, 발표되면 먼저 알아본 팬으로 기록돼요.');return}
@@ -127,7 +127,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="anc-j
 /* 배우로 고르는 동안 덱 순서를 짝꿍 픽 순으로 바꾸지 않음 */
 (function(){if(typeof pkOrder!=='function')return;const f=pkOrder;pkOrder=function(){if(typeof FS!=='undefined'&&FS.on)return;return f.apply(this,arguments)}})();
 /* 체험 표 한도 가까이: 한 번만 권유 */
-(function(){if(typeof guestPick!=='function')return;const f=guestPick;guestPick=async function(){const r=await f.apply(this,arguments);try{const n=(pend()||[]).length,M=typeof GUEST_MAX!=='undefined'?GUEST_MAX:20;if(n===M-3&&!sessionStorage.getItem('dc_anc_lim')){sessionStorage.setItem('dc_anc_lim','1');setTimeout(()=>ancAsk(`체험 표 ${n}개, 곧 한도예요`,`${M}표까지 이 기기에 보관해요. 계정에 보관하면 고른 표가 모두 집계에 들어가요.`),1400)}}catch(e){}return r}})();
+/* 12/15: 체험 한도 직전 권유는 없앰(한도 자체를 없앰) */
 /* 한 곳에서 돌림(숨은 탭이면 쉼) */
 function ancTick(){if(document.hidden)return;try{ancBack()}catch(e){}try{ancPaintA()}catch(e){}try{ancPaintW()}catch(e){}try{ancHub()}catch(e){}try{if(typeof curView==='function'&&curView()==='deck')ancDeckHint();else document.body.classList.remove('anc-noai')}catch(e){}}
 setInterval(ancTick,700);setInterval(()=>{if(!document.hidden)favLoad()},5000);setTimeout(favLoad,1500);

@@ -20,7 +20,7 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
  g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
   <h1 id="gtH">캐스트버스는 지금<br>초대로만 열려 있어요</h1>
   <p class="gt-s">내가 고른 배우로 다시 만드는 드라마와 영화. 친구에게 받은 초대 코드를 넣어 주세요</p>
-  <form class="gt-f" autocomplete="off"><input id="gtIn" inputmode="latin" maxlength="12" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}" autocapitalize="characters" spellcheck="false"><button class="b buy big" id="gtGo" type="submit">입장하기</button></form>
+  <form class="gt-f" autocomplete="off"><input id="gtIn" inputmode="latin" maxlength="12" placeholder="${typeof GATE_ANY!=='undefined'&&GATE_ANY?'QA 기간: 아무 코드나':'초대 코드 8자리'}" aria-label="초대 코드" value="${esc(code)}" autocapitalize="characters" spellcheck="false"><button class="b buy big" id="gtGo" type="submit">입장하기</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
   <div class="gt-or"><span>이미 계정이 있어요</span></div>
   <div class="gt-acc"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글로 로그인</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오로 로그인</button></div>
@@ -56,7 +56,10 @@ function gtaBuild(w,ps){const red=matchMedia('(prefers-reduced-motion: reduce)')
  <div class="gta"><div class="gta-out">${plane}</div><div class="gta-win" style="clip-path:url(#${id})"><div class="gta-in">${plane}</div></div>
  <svg class="gta-rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path class="gta-rs" d="${GTA_D}">${anim}</path><path class="gta-rl" d="${GTA_D}">${anim}</path></svg></div>`}
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
+/* 12/15 David: QA 기간에는 아무 코드나 넣어도 통과(서버 invite_only도 꺼서 가입 때 코드를 묻지 않음). 베타 초대제로 돌아갈 때 false로 */
+const GATE_ANY=true;
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
+ if(GATE_ANY){if(!c){if(!auto)gateMsg('아무 코드나 넣어 주세요');return}gateMsg('QA 기간이라 바로 들어가요',true);try{localStorage.setItem(GATE.k,c);sessionStorage.removeItem('dc_onb_ss')}catch(e){}try{track('gate_pass',{m:{auto:!!auto,qa:1}})}catch(e){}setTimeout(gatePass,auto?500:400);return}
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
  GATE.busy=true;const b=document.getElementById('gtGo');if(b)b.disabled=true;
  try{const r=await rpc('invite_gate',{c,sid:(()=>{try{return localStorage.getItem('dcSid')||''}catch(x){return ''}})()});
@@ -95,7 +98,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act=
  track('gate_back_guest',{m:{dna:!!C}});const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
  if(!C){try{sessionStorage.removeItem('dc_onb_ss');if(typeof openOnb==='function')openOnb()}catch(x){}}});
 if(gateOk()&&gateBackNeed())gateBack();
-if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false)gatePass()}catch(e){}})()}
+if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false&&!GATE_ANY)gatePass()}catch(e){}})()}
 /* 입구에서 구글 로그인을 하고 돌아오면 세션이 생겨 다음부터 통과. 같은 화면에서 로그인 상태가 되면 입구를 걷음 */
 (function(){const w=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(w,300);return}sb.auth.onAuthStateChange((e,s)=>{if(s&&s.user&&document.getElementById('gate')){const g=document.getElementById('gate');g.remove();document.documentElement.classList.remove('gt-on')}})};w()})();
 (function(){const st=document.createElement('style');st.textContent=`

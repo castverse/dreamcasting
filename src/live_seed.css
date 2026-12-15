@@ -37,3 +37,11 @@
 .sd-note{font-size:12px;color:#77746B;text-align:center;margin:10px 0 0}
 .sd-skip{margin-top:14px}
 .sd-mp{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#0A0A0A;background:var(--cta,#D4FF3A)}
+/* 12/15 실제 표 명함 잠금 안내(live_nodna.js) */
+.vc-gate{background:#161614;border:1px solid #2A2A26;border-radius:16px;padding:14px 16px;margin:8px 0}
+.vc-gate p{margin:0 0 10px}
+.vc-gate b{display:block;font-size:15px;color:var(--info,#F4F1E8)}
+.vc-gate .vc-s{background:none;padding:0;border-radius:0;display:block;font-size:13px;color:#A8A49A;margin-top:4px;line-height:1.45}
+.vc-bar{height:6px;border-radius:3px;background:#2A2A26;overflow:hidden}
+.vc-bar i{display:block;height:100%;background:var(--info,#F4F1E8);border-radius:3px}
+.vc-gate small{display:block;font-size:12px;color:#A8A49A;margin-top:6px}

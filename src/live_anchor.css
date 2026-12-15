@@ -1,0 +1,54 @@
+/* 12/14 앵커 동선(live_anchor.js) */
+.anc{margin:14px 16px 6px;padding:14px;border-radius:18px;background:#141412;border:1.5px solid #2E2E2A}
+.anc h3{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--info,#F4F1E8);font-family:'Noto Sans KR',sans-serif}
+.anc-picks{margin-bottom:14px}
+.anc-pk{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid #26261F;text-decoration:none;color:inherit}
+.anc-pk:first-of-type{border-top:0}
+.anc-pk b{font-size:14px;font-weight:700;color:var(--info,#F4F1E8)}
+.anc-pk small{font-size:12.5px;color:#A8A49A}
+.anc-next{display:flex;flex-direction:column;gap:8px}
+.anc-st{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;border:1.5px solid #2E2E2A;background:#1A1A17;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.anc-st i{flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;background:#26261F;color:#A8A49A}
+.anc-st span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.anc-st b{font-size:14.5px;font-weight:800;color:var(--info,#F4F1E8)}
+.anc-st small{font-size:12.5px;color:#A8A49A;line-height:1.4}
+.anc-st.now{border-color:var(--cta,#D4FF3A)}
+.anc-st.now i{background:var(--cta,#D4FF3A);color:#0A0A0A}
+.anc-st.done{opacity:.62}
+.anc-st.done i{background:#2E2E2A;color:var(--info,#F4F1E8)}
+.anc-st:disabled{cursor:default}
+.anc-x{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;border:1.5px dashed #5A5A50;background:none;color:inherit;font:inherit;cursor:pointer}
+.anc-x small{flex:none;font-size:11.5px;font-weight:800;color:#0A0A0A;background:var(--info,#F4F1E8);padding:2px 7px;border-radius:999px}
+.anc-x b{flex:1;font-size:14px;font-weight:700}
+.anc-x em{font-style:normal;color:var(--cta,#D4FF3A);font-size:18px}
+.anc-sib,.anc-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 2px}
+.anc-sib small,.anc-why small{width:100%;font-size:12.5px;color:#A8A49A;margin-bottom:2px}
+.anc-sib button,.anc-why button{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid #3A3A33;background:#1A1A17;color:var(--info,#F4F1E8);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.anc-back{display:inline-flex;align-items:center;height:34px;margin:10px 16px 0;padding:0 14px;border-radius:17px;border:1.5px solid var(--cta,#D4FF3A);background:rgba(212,255,58,.08);color:var(--info,#F4F1E8);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anc-keep{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:1.5px dashed #5A5A50;background:none;color:var(--info,#F4F1E8);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.anc-done{padding:12px 16px 4px;display:flex;flex-direction:column;gap:4px}
+.anc-done .b{width:100%}
+/* 나 탭 내 최애 */
+.me-fav{margin:12px 16px 4px}
+.me-fav h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.mf-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.mf-row::-webkit-scrollbar{display:none}
+.mf-c{flex:none;width:92px;display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-touch-callout:none;user-select:none}
+.mf-c span{width:92px;aspect-ratio:3/4;border-radius:12px;background:#22221F center 22%/cover no-repeat;display:flex;align-items:flex-end;padding:6px;box-sizing:border-box}
+.mf-c.w span{aspect-ratio:2/3;height:auto;border-radius:8px;background-position:center}
+.mf-c span i{font-style:normal;font-size:11px;font-weight:800}
+.mf-c b{font-size:13px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf-c small{font-size:11.5px;color:var(--up,#FF4F7B);min-height:14px}
+/* 두 갈래 시작: 이어 가기 */
+.fs-cont{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 18px}
+.fs-cont small{width:100%;font-size:12.5px;font-weight:700;color:#A8A49A}
+.fs-cont button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:22px;border:1.5px solid var(--cta,#D4FF3A);background:#161614;color:var(--info,#F4F1E8);font:inherit;font-size:14px;font-weight:800;cursor:pointer;max-width:100%}
+.fs-cont button span{width:34px;height:34px;border-radius:17px;background:#2A2A26 center 22%/cover no-repeat;flex:none}
+.fs-cont button span.po{border-radius:6px;width:26px;height:36px;background-position:center}
+/* 덱: 배우로, 작품으로 고르는 동안은 캐스티의 다른 배우 추천을 쉬고 메모로 */
+body.anc-noai #deck .aih,body.anc-noai #deck .aih-g,body.anc-noai #deck .cpk-b{display:none!important}
+.anc-hint{margin:4px 12px 6px;padding:9px 12px;border-radius:14px;background:#17151F;border:1px solid #2C2840}
+.anc-hint small{font-size:11.5px;font-weight:800;color:var(--ai,#B9A8FF)}
+.anc-hint p{margin:2px 0 6px;font-size:13px;line-height:1.45;color:#D8D4C8}
+.anc-hint div{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.anc-hint button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid #3A3550;background:#1E1B29;color:var(--info,#F4F1E8);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}

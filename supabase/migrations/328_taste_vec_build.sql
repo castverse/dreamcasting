@@ -150,5 +150,13 @@ comment on function public.taste_vec_build() is '취향 지도 attr_v1 벡터 �
 update public.vec_space set note = '속성 기반 4축. 차원 순서 ax_wc, ax_ld, ax_mp, ax_ga. 부호는 W, L, M, G 쪽이 +1, C, D, P, A 쪽이 -1(user_taste와 같은 방향, attr_def 값은 뒤집어 넣음). user는 탈퇴 연동과 개인정보처리방침 반영 뒤 별도 마이그레이션으로 entities에 더함. dims는 바꾸지 않고 새 공간을 만듦'
  where space = 'attr_v1';
 
+-- 배우 4축 속성 설명에도 배역과 같은 부호를 적음(나중에 배우 값을 쓰는 작업이 W = +1로 넣어 뒤집히지 않게)
+update public.attr_def set note = case key
+    when 'ax_wc' then '-1 따뜻함(W), 1 차가움(C). 배역 축과 같은 부호. 필모 배역 유형 분포에서 계산(derived)'
+    when 'ax_ld' then '-1 밝음(L), 1 그늘(D). 배역 축과 같은 부호'
+    when 'ax_mp' then '-1 머리(M), 1 몸(P). 배역 축과 같은 부호'
+    when 'ax_ga' then '-1 지킨다(G), 1 쥔다(A). 배역 축과 같은 부호' end
+ where entity = 'actor' and key in ('ax_wc', 'ax_ld', 'ax_mp', 'ax_ga');
+
 -- 매일 한 번(한국 시간 새벽 4시 43분). 스위치가 꺼져 있으면 아무것도 하지 않음
 select cron.schedule('dc-taste-vec', '43 19 * * *', $$select public.taste_vec_build()$$);

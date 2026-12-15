@@ -1,8 +1,8 @@
 -- 330 흑백 판별 다시 하기(12/15 David: 흑백 사진이 아직 올라옴)
+-- 1,000줄 넘는 목록은 PostgREST ?offset=으로 나눠 받음
 -- 예전 판별(HSV 채도)은 따뜻한 톤 흑백 사진(송강)을 컬러로 봤음. 새 판별(Lab 색차, 단색 톤 제거)로 이미 본 사진도 다시 보도록 p_all 추가
 drop function if exists public.photo_bw_todo(int);
-drop function if exists public.photo_bw_todo(int, boolean);
-create or replace function public.photo_bw_todo(lim int default 300, p_all boolean default false, p_off int default 0)
+create or replace function public.photo_bw_todo(lim int default 300, p_all boolean default false)
 returns table(name text, tmdb_id bigint, url text)
 language sql stable security definer set search_path to 'public' as $function$
   with c as (
@@ -16,6 +16,6 @@ language sql stable security definer set search_path to 'public' as $function$
   where u.url like 'https://image.tmdb.org/%' and coalesce(u.note, '') not like '%흑백 유지%'
     and (p_all or b.name is null or b.url is distinct from regexp_replace(u.url, '/t/p/[a-z0-9]+/', '/t/p/w185/'))
   order by u.name
-  limit lim offset greatest(coalesce(p_off, 0), 0)
+  limit lim
 $function$;
-grant execute on function public.photo_bw_todo(int, boolean, int) to anon, authenticated;
+grant execute on function public.photo_bw_todo(int, boolean) to anon, authenticated;

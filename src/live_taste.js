@@ -52,12 +52,17 @@ setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PRO
  if(!d){d=document.createElement('section');d.id='meTasteImp';d.className='ts-me';d.dataset.mt='dir';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
  else if(d.previousElementSibling!==anchor)anchor.after(d);
  if(d.dataset.mt!=='dir')d.dataset.mt='dir'},800);
-async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}tsPaint(box)}
+async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}try{TS.pt=await rpc('my_taste_portrait',{})}catch(e){TS.pt=null}tsPaint(box)}
+/* 12/15 David: AI가 보는 내 취향(주관식 글). 확인 대기면 맞아요/빼기, 저장됐으면 보여 주고 지우기 */
+const TS_PQ='지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘';
+function tsPortHTML(){const p=TS.pt||{};if(p.pending)return `<div class="ts-port"><span class="ag-b">AI</span><b>${esc(p.pending_agent||'내 AI')}${jj(p.pending_agent||'내 AI','이','가').slice((p.pending_agent||'내 AI').length)} 본 내 취향</b><p>${esc(p.pending)}</p><div class="ts-row"><button class="b buy" data-act="tsport">맞아요, 저장</button><button class="lk" data-act="tsportno">빼기</button></div></div>`;
+ if(p.saved)return `<div class="ts-port"><span class="ag-b">AI</span><b>${esc(p.saved_agent||'내 AI')}${jj(p.saved_agent||'내 AI','이','가').slice((p.saved_agent||'내 AI').length)} 본 내 취향</b><p>${esc(p.saved)}</p><div class="ts-row"><button class="lk" data-act="tsportclr">지우기</button></div></div>`;return ''}
 function tsPaint(box){box=box||document.getElementById('meTasteImp');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
  const sumChips=has?tsChipsOf(im.data).slice(0,8).map(c=>`<span class="ts-tag">${esc(c.label)}</span>`).join(''):'';
  const h=`<div class="ts-card"><header><b>AI 취향 가져오기</b><small>${TS.f&&TS.f.import?'평소 쓰는 AI에게 내 드라마, 영화 취향을 물어 붙여 넣으면 캐스트버스가 바로 알아들어요':'연결한 AI 앱이 보낸 내 드라마, 영화 취향을 확인하는 곳이에요'}</small></header>
+  ${tsPortHTML()}
   ${pd&&pd.card?`<div class="ts-pend"><span class="ag-b">AI</span><p><b>${esc(pd.agent||'내 AI')}${jj(pd.agent||'내 AI','이','가').slice((pd.agent||'내 AI').length)} 보낸 취향 카드가 있어요</b><small>확인해야 반영돼요</small></p><button class="b buy" data-act="tspend">확인하기</button></div>`:''}
-  ${!(TS.f&&TS.f.import)?(has?`<div class="ts-tags">${sumChips}</div>`:'')+(pd&&pd.card?'':`<p class="ts-fine">AI 앱을 연결했다면 이렇게 말해 보세요. 보낸 취향이 여기로 와요</p><button class="agm-chip" data-act="agcopy" data-t="캐스트버스에 내 취향 간단히 보내 줘">캐스트버스에 내 취향 간단히 보내 줘<i>복사</i></button>`):has?`<div class="ts-tags">${sumChips}</div><div class="ts-row"><button class="b" data-act="tsopen">다시 가져오기</button><button class="lk" data-act="tshide">가져온 취향 빼기</button></div>`:`<button class="b buy ts-go" data-act="tsopen">내 AI에게 물어보기</button>`}
+  ${!(TS.f&&TS.f.import)?(has?`<div class="ts-tags">${sumChips}</div>`:'')+(pd&&pd.card||(TS.pt&&(TS.pt.pending||TS.pt.saved))?'':`<p class="ts-fine">AI 앱을 연결했다면 이렇게 말해 보세요. 보낸 취향이 여기로 와요</p><button class="agm-chip" data-act="agcopy" data-t="${esc(TS_PQ)}">${esc(TS_PQ)}<i>복사</i></button>`):has?`<div class="ts-tags">${sumChips}</div><div class="ts-row"><button class="b" data-act="tsopen">다시 가져오기</button><button class="lk" data-act="tshide">가져온 취향 빼기</button></div>`:`<button class="b buy ts-go" data-act="tsopen">내 AI에게 물어보기</button>`}
   ${TS.f&&TS.f.import?'<p class="ts-fine">붙여 넣은 글은 읽기만 하고 저장하지 않아요. 정해진 취향 항목만 남겨요</p>':''}</div>`;
  TS.html=h;if(box.isConnected)box.innerHTML=h}
 
@@ -119,6 +124,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='tsask'){/* 12/10 #54 5번: 미리 채운 주소를 열되(새 탭) 질문도 복사해 둠 */try{navigator.clipboard.writeText(TS_P[TS.lang])}catch(x){}track('taste_import_ask',{m:{k:b.dataset.k}});return}
  if(!['tsopen','tspend','tslang','tscopy','tsread','tschip','tsadd','tssave','tsback','tsdismiss','tshide'].includes(a))return;e.preventDefault();
  if(a==='tsopen'){if(needLogin())return;tsOpen();track('taste_import_open');return}
+ if(a==='tsport'||a==='tsportno'||a==='tsportclr'){try{TS.pt=a==='tsportclr'?await rpc('taste_portrait_clear',{}):await rpc('taste_portrait_decide',{p_ok:a==='tsport'});TS.html=null;tsPaint();toast(a==='tsport'?'저장했어요. 캐스티 추천에 써요':a==='tsportno'?'뺐어요':'지웠어요');track('taste_portrait',{m:{a}})}catch(x){toast(errMsg(x))}return}
  if(a==='tspend'){const p=TS.d&&TS.d.pending;if(!p||!p.card)return;TS.via='mcp';TS.sum='';tsChipsInit(p.card);tsStep2();track('taste_import_pending');return}
  if(a==='tslang'){TS.lang=b.dataset.k==='en'?'en':'ko';const keep=(($('#tsIn')||{}).value)||'';dSheet('AI 취향 가져오기',tsStep1());const i=$('#tsIn');if(i)i.value=keep;return}
  if(a==='tscopy'){try{await navigator.clipboard.writeText(TS_P[TS.lang]);toast('복사했어요. 내 AI에게 붙여 넣어 물어보세요')}catch(x){toast('길게 눌러 복사해 주세요')}track('taste_import_copy',{m:{lang:TS.lang}});return}

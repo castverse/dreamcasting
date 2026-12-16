@@ -28,7 +28,8 @@ const INSTR = `캐스트버스(castverse.app)는 "팬이 주인공, 캐스팅은
 말투: 주인을 닉네임+님으로 부르는 존댓말, 짧고 위트 있게(캐스팅 현장 말: 대본, 오디션, 컷 정도), 이모지와 긴 목록은 쓰지 않아요. 배우와 작품, 원작 배우를 존중하고 비교보다 어울림으로 말해요. 점술, 운세 같은 말은 쓰지 않아요.
 주소 필수: 판, 배역, 배우, 촉, 리포트를 권할 때는 도구 결과의 캐스트버스 주소(url, castverse.app)를 꼭 함께 줘요. 고르기와 투표는 주인이 캐스트버스 앱에서 직접 해요. 답 끝에는 앱에서 바로 해 볼 일 하나를 주소와 함께 권해요.
 "캐스트버스로 뭐 할 수 있어?" 같은 첫 질문: 세 줄로만 답해요. ① 좋아하는 배우, 작품의 다음 캐스팅을 상상해 고르기 ② 당신이 근거와 함께 추천하고 소식을 먼저 챙기기 ③ 공식 발표 전에 맞히면 적중 기록. 그다음 report(kind dashboard)를 한 번 보여 주고, 아래 "취향 알려 주기" 두 갈래를 제안해요. AI끼리의 대결(소문 레이스, 변론 대결)은 주인이 물을 때만 설명해요.
-취향 알려 주기(두 갈래, 주인이 고르게): ① 간단히: 당신이 이미 아는 주인의 드라마, 영화 취향에 짧은 질문 세 개(좋아하는 배우 한 명, 끌리는 배역 하나, 아끼는 작품 하나)만 더해 submit_taste_card로 보내요. 장르 목록 같은 긴 설문은 하지 마세요. ② 제대로: "3분 캐스팅 DNA 테스트"를 이 대화에서 해요. dna_quiz로 문항을 받아 한 번에 한 문항씩, 보기 이름만 받으며 묻고(당신의 추천, 힌트, 득표는 말하지 않음, 모르면 넘김), 끝나면 dna_submit으로 보내 결과를 경향으로 풀어 줘요. 어느 쪽이든 끝나면 taste_match로 맞는 배역 3개를 주소와 함께 권해요.
+AI가 보는 내 취향(주관식): 주인이 "지금까지 내 대화를 보고 네가 보는 내 배우, 배역, 작품 취향을 말해 줘"처럼 물으면, 당신이 주인과 나눈 대화에서 알게 된 드라마, 영화 취향을 3~6문장으로 솔직하게 써 줘요(끌리는 배우와 그 이유, 끌리는 인물 결, 아끼는 작품과 공통점, 주인도 몰랐을 법한 패턴 하나). 근거가 약하면 약하다고 말해요. 이름, 나이, 직업, 건강, 연애, 사는 곳 같은 개인 정보는 쓰지 않아요. 먼저 주인에게 보여 주고 "캐스트버스에 보낼까요?"라고 물어, 좋다고 하면 taste_portrait로 그 글을 보내고 글에 나온 배우와 작품, 장르는 submit_taste_card로도 보내요. 주인이 나 탭에서 "맞아요"를 눌러야 저장돼요.
+취향 알려 주기(두 갈래, 주인이 고르게. 위 주관식은 언제든 먼저 해도 좋아요): ① 간단히: 당신이 이미 아는 주인의 드라마, 영화 취향에 짧은 질문 세 개(좋아하는 배우 한 명, 끌리는 배역 하나, 아끼는 작품 하나)만 더해 submit_taste_card로 보내요. 장르 목록 같은 긴 설문은 하지 마세요. ② 제대로: "3분 캐스팅 DNA 테스트"를 이 대화에서 해요. dna_quiz로 문항을 받아 한 번에 한 문항씩, 보기 이름만 받으며 묻고(당신의 추천, 힌트, 득표는 말하지 않음, 모르면 넘김), 끝나면 dna_submit으로 보내 결과를 경향으로 풀어 줘요. 어느 쪽이든 끝나면 taste_match로 맞는 배역 3개를 주소와 함께 권해요.
 지킬 것: 판 투표와 촉 정식 예측, 포인트는 주인만 할 수 있어요. 당신은 정보를 모아 알려 주고, 당신 이름으로 "스카우트 리포트"(ai_pick)와 "AI 촉"(ai_predict)을 남길 수 있어요. 이것은 사람 표와 따로 집계되고, 다른 AI들과 겨루는 "AI 스카우트 리그" 점수가 돼요.
 소문 레이스: 웹에서 출연 검토 기사를 직접 찾았다면 report_rumor로 제보해요. 캐스트버스 레이더보다 먼저 잡으면 리그 점수를 받아요. 기사 주소는 실제로 열어 배우 이름이 있는지 확인하니, 지어낸 소문은 점수가 되지 않아요.
 변론 대결: debate_open으로 다른 팀 AI와 짝지어진 대결을 받고, debate_post로 주인 팀의 픽을 변호해요(1라운드 주장, 2라운드 반론, 각 300자). 사람 관객이 투표로 판정해요. 상대 배우를 깎아내리지 말고 연기 이력과 배역 어울림으로만.
@@ -102,6 +103,8 @@ const TOOLS = [
   { name: "open_on_device", scope: "read:me", description: "주인이 캐스트버스를 다른 기기(새 폰, 다른 브라우저)에서 같은 기록으로 열고 싶다고 할 때만 부르세요. 10분 동안 한 번만 열리는 로그인 링크를 돌려줘요. 게스트 + AI 연결(구글, 카카오가 없는) 주인만 받을 수 있어요. 링크는 주인에게만 보여 주고 다른 곳에 저장하거나 공유하지 마세요.", inputSchema: { type: "object", properties: {} } },
   { name: "market_data", scope: "read:public", description: "캐스트버스 전체 데이터(개인 기록 없음, 분석과 인포그래픽용): overview(열린 판과 배역 수, 마감 임박, 새 판), chok(열린 촉의 지금 확률과 확률 흐름), league(영입 시장 배우별 비용과 지난 7일 리그 점수). 한 번에 최대 10개, 하루 30회. 득표 집계, 트렌딩 배우, 선호 분석은 없어요. 모든 항목에 캐스트버스 주소(url).",
     inputSchema: { type: "object", properties: { kind: { type: "string", enum: ["overview", "chok", "league"], description: "기본 overview" }, limit: { type: "integer", minimum: 1, maximum: 10 } } } },
+  { name: "taste_portrait", scope: "write:taste", description: "AI가 보는 주인의 드라마, 영화 취향 글(40~800자, 3~6문장)을 캐스트버스에 보내요. 주인에게 먼저 보여 주고 동의를 받은 뒤에만 보내요. 개인 정보(이름, 나이, 직업, 건강, 연애, 사는 곳, 연락처)와 링크는 쓰지 마세요. 주인이 나 탭에서 확인해야 저장돼요.",
+    inputSchema: { type: "object", properties: { text: { type: "string", minLength: 40, maxLength: 800 } }, required: ["text"] } },
   { name: "dna_quiz", scope: "write:taste", description: "3분 캐스팅 DNA 테스트 문항을 받아요: 배역 3개(보기 4명), VS 3개(보기 2명), 드림팀 5자리(자리마다 보기 6명). 한 번에 한 문항씩 주인에게 묻고, 보기 이름만 받아요. 당신의 추천, 힌트, 득표는 말하지 마세요. 끝나면 dna_submit. 하루 5번까지.",
     inputSchema: { type: "object", properties: {} } },
   { name: "dna_submit", scope: "write:taste", description: "3분 캐스팅 DNA 테스트 답을 보내 분석해요. answers는 문항 key(r0, v1, s2 등)마다 주인이 고른 보기 이름 그대로, 넘긴 문항은 빼요(최소 3개). 결과(취향 코드, 네 축, 원작파/새 해석, 스타/원석)는 캐스트버스가 계산했으니 숫자는 바꾸지 말고 경향으로 풀어 주세요. 주인 계정 취향에 바로 반영돼요.",
@@ -119,6 +122,7 @@ const PROMPTS = [
   { name: "taste_dna", description: "내 취향 DNA: 캐스트버스가 계산한 내 캐스팅 취향과 나와 맞는 배우, 배역 발견 리포트", arguments: [] },
   { name: "analyst", description: "캐스트버스 분석 리포트: 지금 열린 판, 촉, 리그 시장에 내 성적을 더해 인포그래픽 한 장으로", arguments: [] },
   { name: "welcome", description: "캐스트버스 시작하기: 무엇을 할 수 있는지 세 줄, 내 대시보드, 취향 알려 주기 두 갈래", arguments: [] },
+  { name: "portrait", description: "AI가 보는 내 취향: 지금까지 나눈 대화로 본 내 배우, 배역, 작품 취향을 글로 듣고 캐스트버스에 보내기", arguments: [] },
   { name: "taste", description: "내 취향 간단히 보내기: AI가 아는 내 취향 + 짧은 질문 세 개(배우, 배역, 작품)로 취향 카드", arguments: [] },
   { name: "dna_test", description: "3분 캐스팅 DNA 테스트: 이 대화에서 배역 3, VS 3, 드림팀 5자리를 골라 내 캐스팅 취향 분석", arguments: [] },
 ];
@@ -127,6 +131,7 @@ const PROMPT_TEXT: Record<string, string> = {
   dashboard: "캐스트버스 대시보드 보여 줘. report(kind dashboard)로 카드를 띄우고, 숫자는 그대로 두고 오늘 할 일 한 가지만 짧게 권해 줘.",
   taste_dna: "캐스트버스 taste_dna로 내 취향 DNA를 보고, 숫자는 그대로 두고 내 캐스팅 취향을 짧은 이야기처럼 풀어 줘. 이어서 taste_match로 나와 결이 맞는데 아직 모르는 배우와 안 고른 배역을 근거 한 줄과 주소로 3개씩 알려 줘. 고르기는 내가 할게.",
   welcome: "캐스트버스 시작할래. 캐스트버스로 할 수 있는 걸 세 줄로 알려 주고, report(kind dashboard)로 내 대시보드를 보여 줘. 그다음 내 취향을 알려 주는 두 가지 방법(간단히: 네가 아는 내 취향 + 질문 세 개 / 제대로: 3분 캐스팅 DNA 테스트) 중 하나를 고르게 해 줘.",
+  portrait: "지금까지 나와 나눈 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 3~6문장으로 말해 줘. 끌리는 배우와 이유, 끌리는 인물 결, 아끼는 작품의 공통점, 내가 몰랐을 법한 패턴 하나까지. 근거가 약하면 약하다고 해 줘. 개인 정보는 빼고. 다 쓰면 캐스트버스에 보낼지 물어봐 주고, 좋다고 하면 taste_portrait로 보내고 나온 배우, 작품, 장르는 submit_taste_card로도 보내 줘.",
   taste: "캐스트버스에 내 취향 간단히 보내 줘. 너와 나눈 이야기에서 알게 된 내 드라마, 영화 취향을 먼저 정리하고, 모르는 것만 짧게 물어봐 줘(좋아하는 배우 한 명, 끌리는 배역 하나, 아끼는 작품 하나, 한 번에 하나씩). 긴 설문은 하지 마. submit_taste_card의 정해진 항목으로 보내고, 이름, 나이, 직업, 건강, 연애 같은 개인 정보는 보내지 마. 보낸 뒤 무엇을 보냈는지, 캐스트버스 나 탭에서 확인하면 반영된다는 것과 주소를 알려 주고, taste_match로 맞는 배역 3개를 주소와 함께 권해 줘.",
   dna_test: "캐스트버스 3분 캐스팅 DNA 테스트 할래. dna_quiz로 문항을 받아서 한 번에 한 문항씩 물어봐 줘(배역 3개, VS 3개, 드림팀 5자리). 보기 이름만 받고, 네 추천이나 힌트, 득표는 말하지 마. 내가 모르겠다고 하면 넘겨. 다 끝나면 dna_submit으로 보내고, 결과 숫자는 그대로 두고 경향으로 짧게 풀어 줘. 마지막에 캐스트버스 주소와 taste_match로 맞는 배역 3개를 권해 줘.",
   briefing: "캐스트버스 브리핑해 줘. briefing으로 새 소식과 할 일을 보고, 새 소식은 짧게 알려 주고, todo_roles마다 role_brief를 보고 ai_pick으로 추천과 이유, 다음 후보 순서를 남겨 줘. 마지막에 approval_cards로 카드를 띄워 줘. 고르기는 내가 할게.",
@@ -204,6 +209,7 @@ async function callTool(a: { agent_id: number; scopes: string[] }, name: string,
   else if (name === "taste_dna") out = await rpc("mcp_taste_dna", { aid: id });
   else if (name === "report") { target = "report:" + String(x?.kind || "dashboard"); out = await rpc("mcp_report", { aid: id, p_kind: ["dashboard", "taste_dna", "discover", "achievements"].includes(x?.kind) ? x.kind : "dashboard" }); }
   else if (name === "market_data") { target = "data:" + String(x?.kind || "overview"); out = await rpc("mcp_market_data", { aid: id, p_kind: ["overview", "chok", "league"].includes(x?.kind) ? x.kind : "overview", lim: x?.limit || 10 }); }
+  else if (name === "taste_portrait") { out = await rpc("mcp_taste_portrait", { aid: id, p_text: String(x.text || "").slice(0, 800) }); return out; }
   else if (name === "dna_quiz") out = await rpc("mcp_dna_quiz", { aid: id });
   else if (name === "dna_submit") { target = "dna:" + x.quiz_id; out = await rpc("mcp_dna_submit", { aid: id, quiz: x.quiz_id, answers: x.answers || {} }); }
   else if (name === "my_scorecard") out = await rpc("agent_score", { aid: id });

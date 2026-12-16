@@ -51,7 +51,7 @@ function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
  return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
 function agManual(){return `<section class="agm" id="agmBox">${agmStep()}</section>`}
 /* 12/13 David: 단계별로 한 화면씩, 위아래에 이전/다음. 첫 단계에서 이전은 분석 끝 "이어 가는 방법"으로(분석에서 왔을 때). 캐스티(연결 없이)와 다른 AI 앱(MCP 기본 설정)도 고를 수 있음 */
-const AGM_PR=[['캐스트버스 시작할래','뭘 할 수 있는지 세 줄과 내 대시보드'],['캐스트버스에 내 취향 간단히 보내 줘','30초: AI가 아는 내 취향 + 질문 세 개'],['캐스트버스 3분 캐스팅 DNA 테스트 할래','3분: 배역, VS, 드림팀을 대화로 고르고 분석'],[AG_BRIEF,'매일: 새 소식, 추천 3개, 고를 카드']],AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
+const AGM_PR=[['캐스트버스 시작할래','뭘 할 수 있는지 세 줄과 내 대시보드'],['지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘','주관식: 나도 몰랐던 내 취향을 듣고 캐스트버스에 보내기'],['캐스트버스에 내 취향 간단히 보내 줘','30초: AI가 아는 내 취향 + 질문 세 개'],['캐스트버스 3분 캐스팅 DNA 테스트 할래','3분: 배역, VS, 드림팀을 대화로 고르고 분석'],[AG_BRIEF,'매일: 새 소식, 추천 3개, 고를 카드']],AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
 function agwSteps(){return AG.app==='casti'?['app','casti']:['app','copy','paste','allow','brief']}
 function agmStep(){const S=agwSteps(),i=Math.min(AG.st||0,S.length-1),k=S[i],last=i===S.length-1;let h='';
  if(k==='app')h=`<h3 class="ag-h3">어떤 AI와 함께할까요?</h3><div class="agw-apps">${AGW_APPS.map(([x,l,d])=>`<button class="agw-app${AG.app===x?' on':''}${x==='casti'?' casti':''}" data-act="agwapp" data-k="${x}"><b>${l}</b>${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;

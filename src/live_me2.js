@@ -45,7 +45,7 @@ function m2AiHTML(){const {a,st}=m2AiState(),nm=a?a.name:'';const q=typeof TS_PQ
  const dots=`<ol class="m2-st">${steps.map((s,i)=>`<li class="${i<si?'ok':i===si?'now':''}">${s}</li>`).join('')}</ol>`;
  const gear=a?`<button class="m2-more" data-act="agset" data-id="${+a.id}" aria-label="${esc(nm)} 연결 관리">⋯</button>`:'';
  let h;
- if(st==='none')h=`<b class="m2-h">쓰는 AI를 붙이면 추천과 소식을 먼저 챙겨 줘요</b><p>ChatGPT, Claude, Grok 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="b buy big m2-cta" href="#agent">내 AI 연결하기</a><small class="m2-fine">연결 없이도 캐스티가 늘 추천해요</small>`;
+ if(st==='none')h=`<b class="m2-h">쓰는 AI를 붙이면 추천과 소식을 먼저 챙겨 줘요</b><p>ChatGPT, Claude 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="b buy big m2-cta" href="#agent">내 AI 연결하기</a><small class="m2-fine">연결 없이도 캐스티가 늘 추천해요</small>`;
  else if(st==='taste')h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 연결됐어요. 이제 취향을 알려 줄 차례예요</b><p>복사해서 ${esc(nm)}에게 붙여 넣으면, 답이 여기로 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="${esc(q)}">${esc(nm)}에게 물어볼 말 복사</button><button class="lk m2-alt" data-act="agcopy" data-t="캐스트버스 3분 캐스팅 DNA 테스트 할래">3분 테스트로 할래요 (복사)</button>`;
  else if(st==='pend'){const td=typeof TS!=='undefined'?TS.d||{}:{},pt=typeof TS!=='undefined'?TS.pt||{}:{};
   /* 12/15 QA: 취향 카드를 저장한 뒤에도 '본 내 취향' 글이 남아 있으면 같은 버튼이 아래 칸으로만 보내 헷갈렸음. 글은 이 카드 안에서 바로 고름 */

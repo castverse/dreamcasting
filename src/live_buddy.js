@@ -40,7 +40,7 @@ function budPickHTML(){if(!BUD.name)BUD.name=BUD_NAMES[Math.floor(Math.random()*
   <p class="bud-p">짝꿍이 출연 검토 소식과 배역마다 근거를 먼저 찾아 와요. 고르는 건 언제나 내가 해요.</p>
   <div class="bud-me">${agAv(BUD.av,72)}<label for="budName">짝꿍 이름</label><input id="budName" type="text" maxlength="20" value="${esc(BUD.name)}"></div>
   <div class="ag-avs bud-avs" role="radiogroup" aria-label="짝꿍 얼굴">${Object.keys(AG_AV).map(k=>`<button role="radio" aria-checked="${BUD.av===k}" class="${BUD.av===k?'on':''}" data-act="budav" data-k="${k}">${agAv(k,48)}</button>`).join('')}</div>
-  <p class="ag-fine">기본 짝꿍은 캐스트버스가 제공하는 AI(Gemini)예요. 나중에 내 AI(Claude, ChatGPT, Grok)를 연결할 수도 있어요.</p>
+  <p class="ag-fine">기본 짝꿍은 캐스트버스가 제공하는 AI(Gemini)예요. 나중에 내 AI(Claude, ChatGPT)를 연결할 수도 있어요.</p>
   <div class="onb-foot"><button class="b buy big" data-act="budgo">이 짝꿍으로 시작</button></div></div>`}
 /* ---- 마지막: 짝꿍이 오늘 고를 배역을 준비 ---- */
 async function budPrep(ov){const nm=BUD.name||'짝꿍';

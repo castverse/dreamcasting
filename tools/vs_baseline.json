@@ -278,8 +278,8 @@
 447,
 435
 ],
-"backgroundSize": "344px auto",
-"backgroundPosition": "-4px -9px",
+"backgroundSize": "230px auto",
+"backgroundPosition": "15px 89px",
 "clipPath": "none",
 "filter": "grayscale(1) contrast(1.05) brightness(0.9)",
 "opacity": "1",
@@ -512,8 +512,8 @@
 447,
 435
 ],
-"backgroundSize": "330px auto",
-"backgroundPosition": "120px -9px",
+"backgroundSize": "226px auto",
+"backgroundPosition": "167px 96px",
 "clipPath": "none",
 "filter": "grayscale(1) contrast(1.05) brightness(0.9)",
 "opacity": "1",
@@ -1458,8 +1458,8 @@
 447,
 435
 ],
-"backgroundSize": "344px auto",
-"backgroundPosition": "-4px -9px",
+"backgroundSize": "230px auto",
+"backgroundPosition": "15px 89px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -1581,7 +1581,7 @@
 "k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
-395,
+394,
 3,
 6
 ],
@@ -1736,8 +1736,8 @@
 447,
 435
 ],
-"backgroundSize": "330px auto",
-"backgroundPosition": "120px -9px",
+"backgroundSize": "226px auto",
+"backgroundPosition": "167px 96px",
 "clipPath": "none",
 "filter": "blur(2.5px)",
 "opacity": "1",
@@ -1859,9 +1859,9 @@
 "k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
-389,
+388,
 3,
-9
+10
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2794,7 +2794,7 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(0px 0px, 25.3376% 0px, 9.33764% 100%, 0px 100%)",
+"clipPath": "polygon(0px 0px, 24% 0px, 8% 100%, 0px 100%)",
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
@@ -2813,8 +2813,8 @@
 447,
 435
 ],
-"backgroundSize": "344px auto",
-"backgroundPosition": "-4px -9px",
+"backgroundSize": "230px auto",
+"backgroundPosition": "15px 89px",
 "clipPath": "none",
 "filter": "grayscale(1) contrast(1.05) brightness(0.9)",
 "opacity": "1",
@@ -3028,7 +3028,7 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(27.3376% 0px, 100% 0px, 100% 100%, 11.3376% 100%)",
+"clipPath": "polygon(26% 0px, 100% 0px, 100% 100%, 10% 100%)",
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
@@ -3047,8 +3047,8 @@
 447,
 435
 ],
-"backgroundSize": "330px auto",
-"backgroundPosition": "120px -9px",
+"backgroundSize": "226px auto",
+"backgroundPosition": "167px 96px",
 "clipPath": "none",
 "filter": "grayscale(1) contrast(1.05) brightness(0.9)",
 "opacity": "1",
@@ -3172,7 +3172,7 @@
 347,
 437,
 3,
-10
+9
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3255,7 +3255,7 @@
 {
 "k": "div.vsf.wp-r:0>div.fight:1>span.vsb:2",
 "r": [
-47,
+42,
 441,
 72,
 64
@@ -7009,7 +7009,7 @@
 "objectPosition": "50% 50%",
 "borderTopColor": "rgb(10, 10, 10)",
 "borderTopWidth": "0px",
-"t": "\"잘 보인다\"는 기쁨을 진지하게, 그런데 웃기게"
+"t": "김 서린 안경을 닦는 겨울 장면 하나"
 },
 {
 "k": "div.vsf.xk.xk-cf:0>div.xk-pair:2",
@@ -7061,8 +7061,8 @@
 339,
 338
 ],
-"backgroundSize": "371.9px 558.3px",
-"backgroundPosition": "-32.9px -47.8px",
+"backgroundSize": "222.1px 333.5px",
+"backgroundPosition": "13.6px 4.5px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -7148,8 +7148,8 @@
 339,
 338
 ],
-"backgroundSize": "450px 674.1px",
-"backgroundPosition": "0px -205.1px",
+"backgroundSize": "176px 263.6px",
+"backgroundPosition": "13.6px 74.4px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -7787,7 +7787,7 @@
 "objectPosition": "50% 50%",
 "borderTopColor": "rgb(10, 10, 10)",
 "borderTopWidth": "0px",
-"t": "\"잘 보인다\"는 기쁨을 진지하게, 그런데 웃기게"
+"t": "김 서린 안경을 닦는 겨울 장면 하나"
 },
 {
 "k": "div.vsf.xk.xk-cf:0>div.xk-pair:2",
@@ -7839,8 +7839,8 @@
 339,
 338
 ],
-"backgroundSize": "371.9px 558.3px",
-"backgroundPosition": "-32.9px -47.8px",
+"backgroundSize": "222.1px 333.5px",
+"backgroundPosition": "13.6px 4.5px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -7970,8 +7970,8 @@
 339,
 338
 ],
-"backgroundSize": "450px 674.1px",
-"backgroundPosition": "0px -205.1px",
+"backgroundSize": "176px 263.6px",
+"backgroundPosition": "13.6px 74.4px",
 "clipPath": "none",
 "filter": "blur(2.5px)",
 "opacity": "1",
@@ -8633,7 +8633,7 @@
 "objectPosition": "50% 50%",
 "borderTopColor": "rgb(10, 10, 10)",
 "borderTopWidth": "0px",
-"t": "\"잘 보인다\"는 기쁨을 진지하게, 그런데 웃기게"
+"t": "김 서린 안경을 닦는 겨울 장면 하나"
 },
 {
 "k": "div.vsf.wp-r.xk.xk-cf:0>div.xk-pair:2",
@@ -8685,8 +8685,8 @@
 339,
 338
 ],
-"backgroundSize": "371.9px 558.3px",
-"backgroundPosition": "-32.9px -47.8px",
+"backgroundSize": "222.1px 333.5px",
+"backgroundPosition": "13.6px 4.5px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -8772,8 +8772,8 @@
 339,
 338
 ],
-"backgroundSize": "450px 674.1px",
-"backgroundPosition": "0px -205.1px",
+"backgroundSize": "176px 263.6px",
+"backgroundPosition": "13.6px 74.4px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",

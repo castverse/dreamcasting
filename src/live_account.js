@@ -18,9 +18,9 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act=
  const inp=document.getElementById('acdIn');try{inp&&inp.blur()}catch(x){}await new Promise(r=>setTimeout(r,60));const v=(inp||{}).value||'';if(v.trim()!=='삭제'){toast('확인을 위해 삭제라고 입력해 주세요');return}if(a.disabled)return;a.disabled=true;a.textContent='삭제하는 중';
  try{await rpc('account_delete',{p_confirm:'삭제'});track('account_deleted',{});try{flushUx&&flushUx()}catch(x){}
   try{await sb.auth.signOut()}catch(x){}
-  try{Object.keys(localStorage).forEach(k=>{if(/^(dc|sb-)/.test(k)&&k!=='dc_gate')localStorage.removeItem(k)});sessionStorage.clear()}catch(x){}
+  /* 12/15 David: 삭제 뒤에는 처음 온 사람처럼 맨 처음 화면(입구)부터. 입구 통과 기록 dc_gate와 방문 번호 dcSid까지 지움 */try{Object.keys(localStorage).forEach(k=>{if(/^(dc|sb-)/i.test(k))localStorage.removeItem(k)});sessionStorage.clear()}catch(x){}
   try{dSheet('계정을 삭제했어요','<div class="acd"><p>그동안 캐스트버스와 함께해 주셔서 고마워요.</p></div>')}catch(x){}
-  setTimeout(()=>location.replace(location.pathname),1800)}
+  setTimeout(()=>location.replace(location.origin+'/'),1800)}
  catch(err){a.disabled=false;a.textContent='계정 영구 삭제';toast(errMsg(err))}},true);
 (function(){const st=document.createElement('style');st.textContent=`
 .acd-l{display:block;margin:10px auto 0;background:none;border:0;color:rgba(244,241,232,.45);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px}

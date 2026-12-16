@@ -47,7 +47,7 @@ async function tsFlags(){if(!USER)return null;if(TS.fat&&Date.now()-TS.fat<3e5)r
 setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('.pg.user');if(!pg)return;
  /* 12/10: meLayout이 #meId를 #meDuo 바로 뒤에 두므로 그 사이에 넣으면 서로 자리를 뺏음. 캐스팅 감독 탭 안, 내 캐스팅 성향 카드 아래에 둠 */
  const anchor=pg.querySelector('#meId #meTaste')||pg.querySelector('#meId .me-sw');if(!anchor)return;
- const f=await tsFlags();if(!f||!f.import)return;
+ const f=await tsFlags();if(!f||!(f.import||f.mcp))return;/* 12/15: 내 AI 앱이 보낸 취향 카드(MCP) 확인은 taste_mcp로 먼저 열림, 붙여 넣기(Gemini)는 taste_import */
  let d=pg.querySelector('#meTasteImp');
  if(!d){d=document.createElement('section');d.id='meTasteImp';d.className='ts-me';d.dataset.mt='dir';anchor.after(d);if(TS.pg===pg&&TS.html)d.innerHTML=TS.html;else{TS.pg=pg;tstLoad(d)}}
  else if(d.previousElementSibling!==anchor)anchor.after(d);
@@ -55,10 +55,10 @@ setInterval(async()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PRO
 async function tstLoad(box){try{TS.d=await rpc('my_user_taste',{})}catch(e){TS.d=null}tsPaint(box)}
 function tsPaint(box){box=box||document.getElementById('meTasteImp');if(!box)return;const d=TS.d||{},im=d.src&&d.src.ai_import,has=im&&im.status==='ok'&&im.data,pd=d.pending;
  const sumChips=has?tsChipsOf(im.data).slice(0,8).map(c=>`<span class="ts-tag">${esc(c.label)}</span>`).join(''):'';
- const h=`<div class="ts-card"><header><b>AI 취향 가져오기</b><small>평소 쓰는 AI에게 내 드라마, 영화 취향을 물어 붙여 넣으면 캐스트버스가 바로 알아들어요</small></header>
+ const h=`<div class="ts-card"><header><b>AI 취향 가져오기</b><small>${TS.f&&TS.f.import?'평소 쓰는 AI에게 내 드라마, 영화 취향을 물어 붙여 넣으면 캐스트버스가 바로 알아들어요':'연결한 AI 앱이 보낸 내 드라마, 영화 취향을 확인하는 곳이에요'}</small></header>
   ${pd&&pd.card?`<div class="ts-pend"><span class="ag-b">AI</span><p><b>${esc(pd.agent||'내 AI')}${jj(pd.agent||'내 AI','이','가').slice((pd.agent||'내 AI').length)} 보낸 취향 카드가 있어요</b><small>확인해야 반영돼요</small></p><button class="b buy" data-act="tspend">확인하기</button></div>`:''}
-  ${has?`<div class="ts-tags">${sumChips}</div><div class="ts-row"><button class="b" data-act="tsopen">다시 가져오기</button><button class="lk" data-act="tshide">가져온 취향 빼기</button></div>`:`<button class="b buy ts-go" data-act="tsopen">내 AI에게 물어보기</button>`}
-  <p class="ts-fine">붙여 넣은 글은 읽기만 하고 저장하지 않아요. 정해진 취향 항목만 남겨요</p></div>`;
+  ${!(TS.f&&TS.f.import)?(has?`<div class="ts-tags">${sumChips}</div>`:'')+(pd&&pd.card?'':`<p class="ts-fine">AI 앱을 연결했다면 이렇게 말해 보세요. 보낸 취향이 여기로 와요</p><button class="agm-chip" data-act="agcopy" data-t="캐스트버스에 내 취향 간단히 보내 줘">캐스트버스에 내 취향 간단히 보내 줘<i>복사</i></button>`):has?`<div class="ts-tags">${sumChips}</div><div class="ts-row"><button class="b" data-act="tsopen">다시 가져오기</button><button class="lk" data-act="tshide">가져온 취향 빼기</button></div>`:`<button class="b buy ts-go" data-act="tsopen">내 AI에게 물어보기</button>`}
+  ${TS.f&&TS.f.import?'<p class="ts-fine">붙여 넣은 글은 읽기만 하고 저장하지 않아요. 정해진 취향 항목만 남겨요</p>':''}</div>`;
  TS.html=h;if(box.isConnected)box.innerHTML=h}
 
 /* ---- 1단계: 프롬프트 복사와 붙여 넣기 ---- */

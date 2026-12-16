@@ -122,7 +122,7 @@ async function tsSave(b){const card={};TS.chips.filter(c=>c.on&&c.ok&&c.v!=null)
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="ts"]');if(!b)return;const a=b.dataset.act;
  if(a==='tsask'){/* 12/10 #54 5번: 미리 채운 주소를 열되(새 탭) 질문도 복사해 둠 */try{navigator.clipboard.writeText(TS_P[TS.lang])}catch(x){}track('taste_import_ask',{m:{k:b.dataset.k}});return}
- if(!['tsopen','tspend','tslang','tscopy','tsread','tschip','tsadd','tssave','tsback','tsdismiss','tshide'].includes(a))return;e.preventDefault();
+ if(!['tsopen','tspend','tslang','tscopy','tsread','tschip','tsadd','tssave','tsback','tsdismiss','tshide','tsport','tsportno','tsportclr'].includes(a))return;e.preventDefault();
  if(a==='tsopen'){if(needLogin())return;tsOpen();track('taste_import_open');return}
  if(a==='tsport'||a==='tsportno'||a==='tsportclr'){try{TS.pt=a==='tsportclr'?await rpc('taste_portrait_clear',{}):await rpc('taste_portrait_decide',{p_ok:a==='tsport'});TS.html=null;tsPaint();toast(a==='tsport'?'저장했어요. 캐스티 추천에 써요':a==='tsportno'?'뺐어요':'지웠어요');track('taste_portrait',{m:{a}})}catch(x){toast(errMsg(x))}return}
  if(a==='tspend'){const p=TS.d&&TS.d.pending;if(!p||!p.card)return;TS.via='mcp';TS.sum='';tsChipsInit(p.card);tsStep2();track('taste_import_pending');return}

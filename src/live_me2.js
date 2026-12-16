@@ -47,7 +47,10 @@ function m2AiHTML(){const {a,st}=m2AiState(),nm=a?a.name:'';const q=typeof TS_PQ
  let h;
  if(st==='none')h=`<b class="m2-h">쓰는 AI를 붙이면 추천과 소식을 먼저 챙겨 줘요</b><p>ChatGPT, Claude, Grok 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="b buy big m2-cta" href="#agent">내 AI 연결하기</a><small class="m2-fine">연결 없이도 캐스티가 늘 추천해요</small>`;
  else if(st==='taste')h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 연결됐어요. 이제 취향을 알려 줄 차례예요</b><p>복사해서 ${esc(nm)}에게 붙여 넣으면, 답이 여기로 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="${esc(q)}">${esc(nm)}에게 물어볼 말 복사</button><button class="lk m2-alt" data-act="agcopy" data-t="캐스트버스 3분 캐스팅 DNA 테스트 할래">3분 테스트로 할래요 (복사)</button>`;
- else if(st==='pend')h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향이 왔어요</b><p>맞는지 보고 한 번만 눌러 저장해요</p><button class="b buy big m2-cta" data-act="m2see">확인하고 저장</button>`;
+ else if(st==='pend'){const td=typeof TS!=='undefined'?TS.d||{}:{},pt=typeof TS!=='undefined'?TS.pt||{}:{};
+  /* 12/15 QA: 취향 카드를 저장한 뒤에도 '본 내 취향' 글이 남아 있으면 같은 버튼이 아래 칸으로만 보내 헷갈렸음. 글은 이 카드 안에서 바로 고름 */
+  if(!(td.pending&&td.pending.card)&&pt.pending)h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향, 맞나요?</b><blockquote class="m2-q">${esc(pt.pending)}</blockquote><button class="b buy big m2-cta" data-act="tsport">맞아요, 저장</button><button class="lk m2-alt" data-act="tsportno">아니에요, 빼 주세요</button>`;
+  else h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향이 왔어요</b><p>맞는지 보고 한 번만 눌러 저장해요</p><button class="b buy big m2-cta" data-act="m2see">확인하고 저장</button>`}
  else h=`<b class="m2-h">우리 팀: 나 + ${esc(nm)}</b><p>${a.last_used&&typeof agAgo==='function'?`마지막 활동 ${agAgo(a.last_used)}. `:''}매일 한 마디면 새 소식과 추천이 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="캐스트버스 브리핑해 줘">오늘 브리핑 받기 (복사)</button>`;
  const out=a?`<small class="m2-fine">${(typeof cvGuestAcct==='function'&&cvGuestAcct())?`${esc(nm)} 앱에서 연결을 지우면 이 게스트 계정에 다시 들어오기 어려워요. 계정까지 지우려면 내 캐스팅 탭 맨 아래 계정 삭제를 먼저.`:`연결 끊기는 ⋯. ${esc(nm)} 앱에서 지우면 두 앱 사이 연결만 끊기고 계정은 그대로예요.`}</small>`:'';
  return `<div class="m2-ai">${gear}${dots}${h}${out}</div>`}

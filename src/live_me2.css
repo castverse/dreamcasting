@@ -38,3 +38,4 @@ html.me2on .pg.user>#meNew{order:-2}
 html.me2on .pg.user>#m2Bar{order:-1}
 html.me2on .pg.user>#m2Ai{order:-1}
 .m2-act .m2-ph{display:block;aspect-ratio:3/4;margin:-2px -4px 8px;border-radius:10px;background:#22221F center 22%/cover no-repeat}
+.m2-ai .m2-q{margin:0 0 14px;padding:12px 14px;border-left:3px solid #B9A8FF;border-radius:0 12px 12px 0;background:rgba(185,168,255,.08);color:#F4F1E8;font-size:14px;line-height:1.55}

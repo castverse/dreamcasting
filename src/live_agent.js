@@ -37,9 +37,9 @@ const AGM_HAND='<svg class="agm-hand" width="32" height="32" viewBox="0 0 24 24"
 const AGM_DN='<svg class="agm-dn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6A6A6A" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 const AGM_CLK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const AGM_OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
-const AGM_APPS={claude:{l:'Claude',s:['설정','커넥터','+ 사용자 지정 커넥터','붙여넣기'],n:'웹, 데스크톱, 휴대폰 어디서 넣어도 같이 써요'},
+const AGM_APPS={claude:{l:'Claude',s:['맞춤 설정 › 커넥터','+ 추가 › 사용자 지정 커넥터','이름과 주소 붙여넣기','연결 누르고 허락'],n:'웹에서 한 번 넣으면 데스크톱, 휴대폰에서도 같이 써요. 무료 요금제는 사용자 지정 커넥터 1개, 팀 요금제는 관리자가 먼저 추가'},
  gpt:{l:'ChatGPT',s:['설정 › 플러그인','디렉터리 둘러보기','추가 › 사용자 지정 MCP 서버 추가','붙여넣기'],n:'웹에서 넣어요. 추가 메뉴가 없으면 보안 및 로그인에서 개발자 모드를 켜요'},
- grok:{l:'Grok',chat:1,n:'Grok 채팅은 커넥터 › 새 커넥터 › 직접 추가'},
+ grok:{l:'Grok',s:['grok.com/connectors','새 커넥터 › 사용자 지정','주소 붙여넣기','로그인하고 허락'],n:'유료 요금제, 웹에서 넣어요'},
  duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
 /* 12/10 #54 6번: 앱을 먼저 고르면 세 컷이 그 앱 기준으로 좁혀짐(2번 컷이 그 앱의 위치) */
 function agmTabs(){const k=AG.app||'claude';return `<div class="agm-tabs" role="tablist" aria-label="내 AI 앱">${Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" role="tab" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('')}</div>`}
@@ -51,7 +51,7 @@ function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
  return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
 function agManual(){return `<section class="agm" id="agmBox">${agmStep()}</section>`}
 /* 12/13 David: 단계별로 한 화면씩, 위아래에 이전/다음. 첫 단계에서 이전은 분석 끝 "이어 가는 방법"으로(분석에서 왔을 때). 캐스티(연결 없이)와 다른 AI 앱(MCP 기본 설정)도 고를 수 있음 */
-const AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
+const AGM_PR=[['캐스트버스 시작할래','뭘 할 수 있는지 세 줄과 내 대시보드'],['캐스트버스에 내 취향 간단히 보내 줘','30초: AI가 아는 내 취향 + 질문 세 개'],['캐스트버스 3분 캐스팅 DNA 테스트 할래','3분: 배역, VS, 드림팀을 대화로 고르고 분석'],[AG_BRIEF,'매일: 새 소식, 추천 3개, 고를 카드']],AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
 function agwSteps(){return AG.app==='casti'?['app','casti']:['app','copy','paste','allow','brief']}
 function agmStep(){const S=agwSteps(),i=Math.min(AG.st||0,S.length-1),k=S[i],last=i===S.length-1;let h='';
  if(k==='app')h=`<h3 class="ag-h3">어떤 AI와 함께할까요?</h3><div class="agw-apps">${AGW_APPS.map(([x,l,d])=>`<button class="agw-app${AG.app===x?' on':''}${x==='casti'?' casti':''}" data-act="agwapp" data-k="${x}"><b>${l}</b>${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;
@@ -59,7 +59,7 @@ function agmStep(){const S=agwSteps(),i=Math.min(AG.st||0,S.length-1),k=S[i],las
  else if(k==='copy')h=`<h3 class="ag-h3">1. 연결 주소 복사</h3><div class="agw-url"><code>${esc(AG_MCP)}</code><button class="agm-copy" data-act="agcopy" data-t="${esc(AG_MCP)}">복사</button></div><p class="agm-note">이 주소 하나면 돼요. API 키나 비밀번호는 필요 없어요</p>`;
  else if(k==='paste')h=AG.app==='other'?`<h3 class="ag-h3">2. 내 AI 앱에 커넥터 추가</h3><div class="agw-tbl"><div><span>서버 주소</span><code>${esc(AG_MCP)}</code></div><div><span>연결 방식</span><b>원격 MCP (Streamable HTTP)</b></div><div><span>로그인</span><b>OAuth. 앱이 캐스트버스 연결 화면을 열어 줘요</b></div><div><span>API 키</span><b>필요 없음</b></div></div><p class="agm-note">설정에서 "커넥터", "MCP 서버", "사용자 지정 앱" 같은 메뉴를 찾아 위 주소를 넣으면 돼요. 원격 MCP를 지원하지 않는 앱은 아직 연결할 수 없어요</p>`:`<h3 class="ag-h3">2. ${esc((AGM_APPS[AG.app]||AGM_APPS.claude).l)}에 붙여넣기</h3><div class="agm-pic agm-pic2" id="agmApp">${agmApp()}</div>`;
  else if(k==='allow')h=`<h3 class="ag-h3">3. 이름 정하고 허락</h3><div class="agm-pic"><div class="agm-ok"><span class="agm-bot"></span><span class="agm-nm">이름 정하기</span><span class="agm-go">동의하고 연결</span>${AGM_HAND}</div></div><p class="agm-note">AI 앱이 캐스트버스 화면을 열어요. 여기서 내 AI 이름과 얼굴을 정하고 허락하면 끝. 로그인이 안 돼 있으면 이 화면에서 로그인해요</p>`;
- else if(k==='brief')h=`<h3 class="ag-h3">4. "응" 한마디로 매일 브리핑</h3><div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div><div class="agm-say2"><small>직접 부를 때</small><button class="agm-chip" data-act="agcopy" data-t="${esc(AG_BRIEF)}">${esc(AG_BRIEF)}<i>복사</i></button></div><p class="agm-note">AI 앱 안에 배우 카드가 떠요. AI는 추천만, 누르는 건 나</p>`;
+ else if(k==='brief')h=`<h3 class="ag-h3">4. 내 AI에게 이렇게 말해 보세요</h3><p class="agm-note">눌러서 복사한 뒤 내 AI 앱 대화창에 붙여 넣어요</p><div class="agm-say2 agm-pr">${AGM_PR.map(x=>`<button class="agm-chip" data-act="agcopy" data-t="${esc(x[0])}">${esc(x[0])}<i>복사</i></button><small class="agm-prs">${esc(x[1])}</small>`).join('')}</div><div class="agm-say"><span class="agm-ai2"><small>내 AI</small>매일 아침 브리핑 예약할까요?</span><span class="agm-me2">응, 8시</span><span class="agm-clock">${AGM_CLK}매일 08:00</span></div><p class="agm-note">AI는 찾고 추천만, 고르는 건 나. 추천에는 캐스트버스 주소가 붙어 와요</p>`;
  const back=i>0||AG.fromDna,dots=S.map((_,j)=>`<i class="${j===i?'on':j<i?'done':''}"></i>`).join('');
  return `<div class="agw-top">${back?`<button class="agw-b" data-act="agwgo" data-d="-1">‹ ${i?'이전 단계':'분석 결과로'}</button>`:'<span></span>'}<span class="agw-dots">${dots}</span></div>
  <div class="agw-body">${h}</div>

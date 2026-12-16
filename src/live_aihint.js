@@ -33,9 +33,11 @@ AH.wait={};
 /* 12/9: 추천이 아직 없는 배역에서 "추천받아 볼까요?"를 맡는 것은 항상 짝꿍(우리 서버가 바로 일함). 외부 AI 추천이 이미 있으면 그 추천의 AI 이름(h)을 씀 */
 /* 12/10 David: 짝꿍 목록(AG.list)이 아직 안 왔을 때는 마지막으로 본 짝꿍(dc_ahmine)으로 버튼 자리를 먼저 잡음. 목록이 오면 그 결과를 따름 */
 const ahMine=()=>{const L0=typeof AG!=='undefined'?AG.list:null;if(!Array.isArray(L0)||(!L0.length&&AH_HAS.v!==false)){if(!USER)return null;try{const c=JSON.parse(localStorage.getItem('dc_ahmine')||'null');return c&&c.name&&c.uid===USER.id?c:null}catch(e){return null}}
- const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{const v=a&&USER?JSON.stringify({uid:USER.id,name:a.name,avatar:a.avatar}):null;if(v!==localStorage.getItem('dc_ahmine')){if(v)localStorage.setItem('dc_ahmine',v);else localStorage.removeItem('dc_ahmine')}}catch(e){}return a};
-function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahMine();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)} 픽, 살짝 볼까요?</b><small>고민될 땐 커닝도 실력이에요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
-function ahLoadHTML(id){const A=ahMine()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
+ const a=L0.find(a=>!a.paused&&a.provider==='house')||L0.find(a=>!a.paused&&a.connected!==false)||null;try{const v=a&&USER?JSON.stringify({uid:USER.id,name:a.name,avatar:a.avatar,provider:a.provider}):null;if(v!==localStorage.getItem('dc_ahmine')){if(v)localStorage.setItem('dc_ahmine',v);else localStorage.removeItem('dc_ahmine')}}catch(e){}return a};
+/* 12/15: 접힘 버튼(추천받기)은 늘 우리 짝꿍. 외부 AI만 연결된 계정은 짝꿍 이름 대신 외부 AI 이름이 떠서 "ChatGPT 픽"을 눌러도 짝꿍 요청이 실패했음 */
+const ahAskee=()=>{const m=ahMine();if(m&&m.provider==='house')return m;const L=typeof AG!=='undefined'&&Array.isArray(AG.list)?AG.list:[];return L.find(a=>!a.paused&&a.provider==='house')||(m?{name:'캐스티',avatar:'r1',provider:'house'}:null)};
+function ahFold(id,h){const A=h?{name:h.agent,avatar:h.avatar}:ahAskee();if(!A)return '';return `<button class="aih aih-fold" data-act="aihfold" data-k="r" data-id="${+id}" data-f="1" data-a="${esc(A.name)}" aria-expanded="false">${agAv(A.avatar,24)}<span class="aih-t"><b>${esc(A.name)} 픽, 살짝 볼까요?</b><small>고민될 땐 커닝도 실력이에요</small></span><i class="aih-ch" aria-hidden="true">›</i></button>`}
+function ahLoadHTML(id){const A=ahAskee()||{name:'AI 짝꿍'},t=typeof curTopic==='function'?curTopic():null,r=t&&(t.roles||[]).find(x=>+x.id===+id),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'';
  const W=ahWit(nick),real=[`《${t?t.title:'작품'}》 ${r?chS(r.ch):''} 역 자료를 읽는 중`,`후보 ${r&&r.cands?r.cands.length:''}명의 출연작과 맡았던 배역을 살펴보는 중`,`${nick?nick+'님':'내'} 취향과 맞춰 보는 중`,'추천 이유를 정리하는 중'];
  const steps=[real[0],W[0],real[1],W[1],real[2],W[2],real[3]];
  return `<div class="aih aih-load" data-k="r" data-id="${+id}" data-f="w" aria-live="polite">${agAv(A.avatar,28)}<span class="aih-t"><b>${esc(jj(A.name,'이','가'))} 찾는 중이에요</b><small class="aih-st" data-steps="${esc(JSON.stringify(steps))}">${esc(steps[0])}</small></span><i class="aih-spin" aria-hidden="true"></i></div>`}
@@ -47,7 +49,7 @@ function ahPutR(host,where,id,h){if(!host)return false;let el=host.parentNode&&h
  if(AH.nope&&AH.nope[id]){if(el){el.remove();return true}return false}
  const f=AH.wait[id]?'w':(AH.open[id]&&h)?'0':'1';
  if(f==='1'&&!h&&!ahMine()){if(el){el.remove();return true}return false}
- if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f&&(f!=='1'||el.dataset.a===((h&&h.agent)||(ahMine()||{}).name)))return false;if(el)el.remove();
+ if(el&&+el.dataset.id===+id&&(el.dataset.f||'0')===f&&(f!=='1'||el.dataset.a===((h&&h.agent)||(ahAskee()||{}).name)))return false;if(el)el.remove();
  const html=f==='w'?ahLoadHTML(id):f==='0'?ahBubble('r',id,h):ahFold(id,h);if(!html)return false;host.insertAdjacentHTML(where,html);
  if(f==='w')ahSteps(id);return true}
 function ahSteps(id){const el=document.querySelector(`.aih-load[data-id="${+id}"] .aih-st`);if(!el||el.dataset.run)return;el.dataset.run=1;let i=0;const L=JSON.parse(el.dataset.steps||'[]');

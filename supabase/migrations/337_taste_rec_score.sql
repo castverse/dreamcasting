@@ -7,9 +7,11 @@
 --   스타파: 유저 star x 배우 인기 단계(_taste_pop_cut p80 이상 1, p50 이하 -1)
 --   권역: 유저 regions[배우 권역] (0~1), 최애 배우 가산, 인기(그 배역 후보 안 백분위 -1~1)
 --   가중치는 app_config taste_rec.w로 코드 변경 없이 조정. 근거가 없는 칸은 0(점수에서 빠짐)
---   p_k가 5 이상이고 후보가 p_k보다 많으면 마지막 자리는 "의외의 한 명": 상위 p_k-1 밖에서 유저 축과 가장 먼 배우(축 근거가 있을 때만), surprise true
+--   p_k가 5 이상이고 후보가 p_k보다 많으면 마지막 자리는 "의외의 한 명": 상위 p_k-1 밖에서 유저 축과 가장 먼 배우(축 근거가 있고 축 유사도 0.3 미만, 배역 어울림이 음수가 아닐 때만), surprise true
+--   인기 백분위는 pop이 있는 후보끼리만(없는 후보는 0)
 --   돌려주는 parts는 짝꿍 설명 재료(내부 점수라 화면에 숫자로 보여 주지 않음)
--- 안전장치: 스위치 app_config taste_rec(새로 만듦, 꺼짐)이 켜져야 결과를 냄. service role과 서버 직접 접속만. 쓰기 없음
+-- 안전장치: 스위치 app_config taste_rec(새로 만듦, 꺼짐)이 켜져야 결과를 냄. service role과 서버 직접 접속만. 쓰기는 _taste_pop_cut의 taste_stat pop_cut 캐시 한 줄 갱신뿐
+-- 적용과 되돌리기 직전: health_check 서버 정의를 다시 읽어 이 파일의 본문(model_run 단락 제외)과 같은지 확인, 다르면 서버 정의에 그 단락만 끼워 넣음
 -- 아직 하지 않은 것(다음 단계): buddy 선계산과 탐색 큐레이션에 연결, 추천 노출 계측(#32 5단계)
 -- 되돌리기: down/337_taste_rec_score.down.sql
 
@@ -96,8 +98,8 @@ begin
       case when c.reg is null or u.regions is null or u.regions = '{}'::jsonb then null
         else coalesce((u.regions->>c.reg)::real, 0) end region,
       case when c.pid = any(coalesce(u.fav_people, '{}'::bigint[])) then 1 else 0 end fav,
-      case when count(*) over () <= 1 or c.pop is null then 0
-        else (percent_rank() over (order by c.pop nulls first) * 2 - 1) end pop
+      case when c.pop is null or count(c.pop) over () <= 1 then 0
+        else (percent_rank() over (partition by c.pop is null order by c.pop) * 2 - 1) end pop
       from c
       join av on av.cid = c.cid
       left join og on og.cid = c.cid
@@ -116,7 +118,7 @@ begin
   ), sp as (
     -- 의외의 한 명: 상위 k-1 밖, 축 근거가 있는 배우 중 유저 축과 가장 먼 사람
     select r1.cid from r1
-     where k >= 5 and r1.tot > k and r1.rn >= k and r1.axis is not null
+     where k >= 5 and r1.tot > k and r1.rn >= k and r1.axis is not null and r1.axis < 0.3 and coalesce(r1.fit, 0) >= 0
      order by r1.axis asc, r1.sc desc, r1.cid limit 1
   ), pick as (
     select r1.*, false sur from r1 where r1.rn <= (case when exists (select 1 from sp) then k - 1 else k end)

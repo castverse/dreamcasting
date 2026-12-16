@@ -6,3 +6,5 @@
 #loginModal .en-ai{width:100%;margin-top:8px;min-height:52px;border-radius:14px;background:#141414;color:#F4F1E8;border:1.5px solid #B9A8FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}
 #enBand{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;max-width:calc(var(--appw,393px) - 32px);display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;border-radius:999px;border:1px solid rgba(244,241,232,.18);background:rgba(20,20,20,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#F4F1E8;font:600 12.5px/1.2 inherit;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #enBand b{background:var(--cta,#D4FF3A);color:#111;border-radius:999px;padding:5px 11px;font-weight:800}
+/* 12/16 David: 로그인 시트의 AI 길은 "내 AI로 계속" 하나로(손님 시작 버튼과 그 약관 줄 숨김. 손님 + 캐스티는 #agent 첫 단계에서) */
+#loginModal .bud-guest,#loginModal .bud-legal{display:none!important}

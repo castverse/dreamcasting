@@ -29,3 +29,11 @@ html.me2on .pg.user .c2me .pts{display:none}
 .m2-act{display:block;padding:10px 12px;border-radius:12px;background:rgba(244,241,232,.05);text-decoration:none;color:#F4F1E8}
 .m2-act b{display:block;font-size:14px}.m2-act small{display:block;margin-top:2px;color:rgba(244,241,232,.55);font-size:11px;line-height:1.4}
 .m2-e{color:rgba(244,241,232,.65);font-size:13px;margin:6px 0 8px}
+/* 보이는 순서: 머리(뒤로, 명함, 새로 온 것) → 탭 줄 → AI 상태 카드 → 나머지. DOM 순서는 다른 타이머에 맡김 */
+html.me2on .pg.user{display:flex;flex-direction:column}
+html.me2on .pg.user>*{order:0;min-width:0}
+html.me2on .pg.user>button.b{order:-4;align-self:flex-start}
+html.me2on .pg.user>.c2me{order:-3}
+html.me2on .pg.user>#meNew{order:-2}
+html.me2on .pg.user>#m2Bar{order:-1}
+html.me2on .pg.user>#m2Ai{order:-1}

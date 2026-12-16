@@ -21,7 +21,7 @@ function m2Tag(pg){
   if(el.classList.contains('me-sw'))continue;
   if(el.id==='meTasteImp')tag(el,'ai');else if(el.id==='meDir'){tag(el,'me');for(const c of [...el.children])tag(c,c.id==='qBox'?'rec':'me')}else tag(el,'me')}
  pg.dataset.m2t=M2.t}
-function m2Bar(pg){let b=pg.querySelector('#m2Bar');const at=pg.querySelector('#meNew')||pg.querySelector('.c2me');if(!at)return;
+function m2Bar(pg){let b=pg.querySelector('#m2Bar');const at=pg.querySelector('#meDuo')||pg.querySelector('#meDna')||pg.querySelector('#meNew')||pg.querySelector('.c2me');if(!at)return;/* 12/15: 다른 타이머가 정한 줄(meNew, meDna, meDuo) 맨 뒤에 붙어 자리를 다투지 않음. 보이는 순서는 CSS order */
  if(!b){at.insertAdjacentHTML('afterend',`<nav id="m2Bar" class="m2-bar" role="tablist">${M2_T.map(([k,l])=>`<button role="tab" data-act="m2t" data-k="${k}">${l}</button>`).join('')}</nav>`);b=pg.querySelector('#m2Bar')}
  else if(b.previousElementSibling!==at)at.after(b);
  b.querySelectorAll('button').forEach(x=>{const on=x.dataset.k===M2.t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)})}
@@ -51,9 +51,9 @@ function m2AiHTML(){const {a,st}=m2AiState(),nm=a?a.name:'';const q=typeof TS_PQ
  else h=`<b class="m2-h">우리 팀: 나 + ${esc(nm)}</b><p>${a.last_used&&typeof agAgo==='function'?`마지막 활동 ${agAgo(a.last_used)}. `:''}매일 한 마디면 새 소식과 추천이 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="캐스트버스 브리핑해 줘">오늘 브리핑 받기 (복사)</button>`;
  const out=a?`<small class="m2-fine">${(typeof cvGuestAcct==='function'&&cvGuestAcct())?`${esc(nm)} 앱에서 연결을 지우면 이 게스트 계정에 다시 들어오기 어려워요. 계정까지 지우려면 내 캐스팅 탭 맨 아래 계정 삭제를 먼저.`:`연결 끊기는 ⋯. ${esc(nm)} 앱에서 지우면 두 앱 사이 연결만 끊기고 계정은 그대로예요.`}</small>`:'';
  return `<div class="m2-ai">${gear}${dots}${h}${out}</div>`}
-function m2Ai(pg){let box=pg.querySelector('#m2Ai');const at=pg.querySelector('#meDuo');
- if(!box){box=document.createElement('section');box.id='m2Ai';box.dataset.m2='ai';const bar=pg.querySelector('#m2Bar');(at||bar)&&(at?at.before(box):bar.after(box))}
- else if(at&&box.nextElementSibling!==at)at.before(box);
+function m2Ai(pg){let box=pg.querySelector('#m2Ai');const bar=pg.querySelector('#m2Bar');if(!bar)return;
+ if(!box){box=document.createElement('section');box.id='m2Ai';box.dataset.m2='ai';bar.after(box)}
+ else if(bar.nextElementSibling!==box)bar.after(box);
  const h=m2AiHTML();if(M2.html.ai!==h){M2.html.ai=h;box.innerHTML=h}}
 /* AI 탭에 들어오면 필요한 자료를 한 번씩 불러 둠(다른 칸이 이미 불렀으면 그대로 씀) */
 let M2_LOAD=0;async function m2Load(){if(Date.now()-M2_LOAD<6e4)return;M2_LOAD=Date.now();try{typeof agLoad==='function'&&await agLoad()}catch(e){}

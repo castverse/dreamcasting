@@ -38,7 +38,7 @@ const AGM_DN='<svg class="agm-dn" width="18" height="18" viewBox="0 0 24 24" fil
 const AGM_CLK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const AGM_OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
 const AGM_APPS={claude:{l:'Claude',s:['설정','커넥터','+ 사용자 지정 커넥터','붙여넣기'],n:'웹, 데스크톱, 휴대폰 어디서 넣어도 같이 써요'},
- gpt:{l:'ChatGPT',s:['설정 › 앱','개발자 모드 켜기','+ 앱 만들기','붙여넣기'],n:'유료 요금제, 웹에서 넣어요'},
+ gpt:{l:'ChatGPT',s:['설정 › 플러그인','디렉터리 둘러보기','추가 › 사용자 지정 MCP 서버 추가','붙여넣기'],n:'웹에서 넣어요. 추가 메뉴가 없으면 보안 및 로그인에서 개발자 모드를 켜요'},
  grok:{l:'Grok',chat:1,n:'Grok 채팅은 커넥터 › 새 커넥터 › 직접 추가'},
  duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
 /* 12/10 #54 6번: 앱을 먼저 고르면 세 컷이 그 앱 기준으로 좁혀짐(2번 컷이 그 앱의 위치) */

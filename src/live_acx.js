@@ -48,9 +48,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="acxf"
    1) 연기 결: 배우 탭에서 옮겨 온 배역 유형 분석(rtHTML)
    2) 이 배우가 원작 배우였던 배역: 캐스트버스에서 누가 추천되고 득표 중인지(orig_roles, 167)
    3) 개인 수상(배우 본인), 수상한 출연작(배우가 나온 작품이 받은 상, 12/6 이름 변경) 숫자를 누르면 같은 화면 시트로 해당 작품 목록 */
-function dSheet(title,html){let s=document.getElementById('dSheet');if(!s){document.body.insertAdjacentHTML('beforeend','<div id="dSheet" class="dsh" hidden><div class="dsh-bg" data-act="dshx"></div><section class="dsh-p" role="dialog" aria-modal="true"><span class="dsh-g"></span><header><b></b><button data-act="dshx" aria-label="닫기">✕</button></header><div class="dsh-b"></div></section></div>');s=document.getElementById('dSheet')}
+function dSheet(title,html){let s=document.getElementById('dSheet');if(s&&s._ht){clearTimeout(s._ht);s._ht=0}if(!s){document.body.insertAdjacentHTML('beforeend','<div id="dSheet" class="dsh" hidden><div class="dsh-bg" data-act="dshx"></div><section class="dsh-p" role="dialog" aria-modal="true"><span class="dsh-g"></span><header><b></b><button data-act="dshx" aria-label="닫기">✕</button></header><div class="dsh-b"></div></section></div>');s=document.getElementById('dSheet')}
  s.querySelector('header b').textContent=title;s.querySelector('.dsh-b').innerHTML=html;s.hidden=false;requestAnimationFrame(()=>s.classList.add('in'));document.documentElement.classList.add('dsh-lock')}
-function dSheetClose(){const s=document.getElementById('dSheet');if(!s)return;s.classList.remove('in');document.documentElement.classList.remove('dsh-lock');setTimeout(()=>{s.hidden=true},260)}
+function dSheetClose(){const s=document.getElementById('dSheet');if(!s)return;s.classList.remove('in');document.documentElement.classList.remove('dsh-lock');clearTimeout(s._ht);s._ht=setTimeout(()=>{s._ht=0;if(!s.classList.contains('in'))s.hidden=true},260)}/* 12/15: 닫는 중에 새 시트를 열면 260ms 뒤 새 시트까지 숨겨졌음(계정 삭제 창이 바로 사라짐) */
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="dshx"]')){e.preventDefault();dSheetClose();return}if(e.target.closest('#dSheet a,#dSheet [data-act="wk-open"]'))setTimeout(dSheetClose,30)});
 addEventListener('keydown',e=>{if(e.key==='Escape')dSheetClose()});addEventListener('hashchange',dSheetClose);
 /* 수상 시트: 롤링 크레딧의 첫 페이지에서 행을 읽어 만듦 */

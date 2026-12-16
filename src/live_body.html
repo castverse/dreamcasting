@@ -95,6 +95,11 @@
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>
+/* 12/16 David: QA용 기기 초기화. ?reset=1(브라우저) 또는 입구 화면 로고 5번 탭(홈 화면 앱). 이 기기의 저장소만 지우고 처음 온 게스트로 다시 엶. 계정과 서버 기록은 그대로 */
+window.cvReset=function(){if(!confirm('이 기기의 캐스트버스 기록을 지우고 처음 온 게스트로 다시 열까요?\n(로그인이 풀려요. 계정과 서버 기록은 그대로예요)'))return false;try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}try{window.stop()}catch(e){}location.replace(location.origin+location.pathname);return true};
+(function(){try{if(new URLSearchParams(location.search).get('reset')==='1'&&!window.cvReset())history.replaceState(null,'',location.origin+location.pathname+location.hash)}catch(e){}})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {

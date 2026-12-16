@@ -637,3 +637,5 @@ html:has(body[data-view=explore] #home .c2w.one){overflow:hidden;overscroll-beha
 .c2w .c2f-hero.solo .c2f-c .ph{width:min(calc(var(--fh,220px)*.667),56%)}
 .c2w .c2f-hero.solo .c2f-in{left:calc(min(calc(var(--fh,220px)*.667),56%) + 16px);top:auto;bottom:22px}
 .c2w .c2f-hero.solo .c2f-in b{font-size:24px}
+/* 12/15: 고르기 전 배역 칩은 빈 사람 그림 대신 원작 배우 사진을 흑백으로(1위를 미리 보여 주지 않는 규칙은 그대로) */
+.c2rs .av.og{filter:grayscale(1) brightness(.7)}

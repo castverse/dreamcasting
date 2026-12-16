@@ -6,3 +6,7 @@ begin
 end $$;
 revoke all on function public.my_discover(int) from public, anon;
 grant execute on function public.my_discover(int) to authenticated;
+
+-- 12/15 MCP briefing이 읽기 전용 트랜잭션에서 기록(insert)을 하다 실패하던 것: 함수를 volatile로(서버 반영됨)
+alter function public.mcp_briefing(bigint) volatile;
+alter function public._mcp_quota(bigint, text, integer) volatile;

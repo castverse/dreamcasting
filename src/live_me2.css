@@ -37,3 +37,4 @@ html.me2on .pg.user>.c2me{order:-3}
 html.me2on .pg.user>#meNew{order:-2}
 html.me2on .pg.user>#m2Bar{order:-1}
 html.me2on .pg.user>#m2Ai{order:-1}
+.m2-act .m2-ph{display:block;aspect-ratio:3/4;margin:-2px -4px 8px;border-radius:10px;background:#22221F center 22%/cover no-repeat}

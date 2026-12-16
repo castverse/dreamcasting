@@ -28,11 +28,11 @@ function m2Bar(pg){let b=pg.querySelector('#m2Bar');const at=pg.querySelector('#
 /* ---- 추천 탭: 결이 맞는 배역과 아직 모르는 배우(my_discover, 본인 데이터와 공개 정보만) ---- */
 async function m2Rec(pg){let box=pg.querySelector('#m2Rec');const ref=pg.querySelector('.c2merel')||pg.querySelector('.c2sh');
  if(!box){box=document.createElement('section');box.id='m2Rec';box.className='m2-rec';box.dataset.m2='rec';if(ref)ref.before(box);else{const a=pg.querySelector('.acct-bottom');a?a.before(box):pg.appendChild(box)}if(M2.html.rec)box.innerHTML=M2.html.rec}
- if(M2.dis&&Date.now()-M2.disAt<12e4)return;M2.disAt=Date.now();try{M2.dis=await rpc('my_discover',{lim:5})}catch(e){M2.dis=null}
+ if(M2.dis&&Date.now()-M2.disAt<12e4)return;M2.disAt=Date.now();try{M2.dis=await rpc('my_discover',{lim:5});const ns=((M2.dis&&M2.dis.actors)||[]).map(a=>a.name);if(ns.length&&typeof loadNames==='function')await loadNames(ns).catch(()=>{})}catch(e){M2.dis=null}
  const d=M2.dis||{},u=s=>String(s||'').replace(/^https:\/\/castverse\.app\/?/,'')||'#';
  const h=d.ok?`<header><h3>나에게 맞는 캐스팅</h3><small>${esc(d.taste_words||'')} 결의 배역을 좋아하는 편이라 골랐어요</small></header>
   ${(d.roles||[]).slice(0,4).map(r=>`<a class="m2-go" href="${esc(u(r.url))}"><b>《${esc(r.work)}》 ${esc(typeof chS==='function'?chS(r.role):r.role)} 역</b><small>${esc(r.match||'')}</small><i>고르러 가기 ›</i></a>`).join('')}
-  ${(d.actors||[]).length?`<b class="m2-sub">아직 모르는 배우</b><div class="m2-acts">${(d.actors||[]).slice(0,4).map(a=>`<a class="m2-act" href="${esc(u(a.url))}"><b>${esc(a.name)}</b><small>${esc(a.why||'')}</small></a>`).join('')}</div>`:''}`
+  ${(d.actors||[]).length?`<b class="m2-sub">아직 모르는 배우</b><div class="m2-acts">${(d.actors||[]).slice(0,4).map(a=>`<a class="m2-act" href="${esc(u(a.url))}"><span class="m2-ph"${(typeof IMG!=='undefined'&&IMG['p:'+a.name])?` style="background-image:url('${esc(IMG['p:'+a.name])}')"`:''}></span><b>${esc(a.name)}</b><small>${esc(a.why||'')}</small></a>`).join('')}</div>`:''}`
   :`<header><h3>나에게 맞는 캐스팅</h3></header><p class="m2-e">${esc(d.note||'배역을 몇 개 더 고르면 내 결에 맞는 판을 골라 드려요')}</p><a class="m2-go" href="#cast"><b>배역 고르러 가기</b><i>›</i></a>`;
  M2.html.rec=h;if(box.isConnected)box.innerHTML=h}
 /* ---- AI 탭 상태 카드 ---- */

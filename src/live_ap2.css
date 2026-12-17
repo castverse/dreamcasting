@@ -134,3 +134,13 @@ body.ap2on #gnav{display:none!important}
 #fanTalk .ft-bar{flex-wrap:wrap;gap:8px}
 #fanTalk .ft-tp{display:inline-block;font-size:11px;font-weight:800;color:#8FD3FF;border:1px solid #2c4656;border-radius:8px;padding:1px 7px;margin:2px 0}
 #fanTalk .ft-cap{display:block;font-size:12px;color:#9a9a9a;margin:0 0 6px}
+/* 12/16: 배우 페이지 밖(.ap2)으로 옮긴 레이스 카드도 배우 페이지 모양 그대로(일반 .race 격자로 글자가 세로로 눌렸음). .pg.actor .race 규칙을 그대로 옮김 */
+.ap2 .race{display:flex!important;flex-direction:column;align-items:stretch;gap:6px}
+.ap2 .race .row2{display:flex;flex-wrap:wrap;gap:8px}.ap2 .race .row2 .b{flex:1 1 140px}
+.ap2 .race .race-h{display:flex;gap:12px;align-items:center}
+.ap2 .race .race-po{flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer;display:block}
+.ap2 .race .race-po img{display:block;width:56px;height:84px;object-fit:cover;border-radius:8px;background:#222}
+.ap2 .race .race-h>div{min-width:0}
+.ap2 .race{background:#141414!important;border:0!important;border-radius:16px!important}
+.ap2 .race.lead{box-shadow:0 0 0 1.5px var(--lime)}
+.ap2 .race{display:flex!important;padding:12px;color:inherit}

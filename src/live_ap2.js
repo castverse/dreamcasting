@@ -7,7 +7,7 @@ const AP2_NAMES=new Set(['김선호']);
 const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall',root:null,resume:null};
 /* 12/16: 화면 묶음은 #page 밖 body에 붙임(#page 안에서는 겹침 순서가 낮아 로그인 창과 사이트 바닥 글이 위로 보였음) */
 const ap2R=()=>AP2.root&&AP2.root.isConnected?AP2.root:null;
-function ap2Kill(){const r=ap2R();if(r)r.remove();AP2.root=null;document.body.classList.remove('ap2on');clearInterval(AP2.tm);clearInterval(AP2.tk)}
+function ap2Kill(){const r=ap2R();try{if(r&&typeof abkMark==='function')abkMark(r)}catch(e){}if(r)r.remove();AP2.root=null;document.body.classList.remove('ap2on');clearInterval(AP2.tm);clearInterval(AP2.tk)}
 const AP2_T=[['hall','알아보기','bk',['#cred','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#acNews','#fz']],['lounge','팬 라운지','ln',['#rtAct','#bestw','#dks','.acols']]];
 const AP2_I={bk:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 7h6M9 11h4"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',tr:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',cl:'<path d="M4 20l7-16 9 4-7 16z"/><path d="M7.5 12l9 4M9.5 7.5l9 4"/>',ch:'<path d="M4 20h16v-7H4zM4 15c2 1 4 1 6 0s4-1 6 0 4 1 4 0"/><path d="M12 13V9"/>',ln:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arr:'<path d="M9 5l7 7-7 7"/>'};
 const ap2Ic=(k,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AP2_I[k]}</svg>`;
@@ -144,14 +144,14 @@ function ap2Build(){const pg=document.querySelector('#page .pg.actor');
   const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb)fb.outerHTML=ap2FanBtn(pg,'ap2-fan');const fb2=R0.querySelector('.ap2-fan2');if(fb2)fb2.outerHTML=ap2FanBtn(pg,'ap2-fan2')
   ap2Place(pg);return}
  if(!pg.querySelector('.ahero')||!ap2On()){if(ap2R())ap2Kill();return}
- const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}
+ const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}if(typeof ABK!=='undefined'&&ABK.go&&+ABK.go.pid===+PAGE.pid){AP2.resume=ABK.go.tab;AP2.rsTop=ABK.go.y;ABK.go=null}
  pg.classList.add('ap2pg');document.body.classList.add('ap2on');pg.querySelector('.ac-jump')?.remove();
  if(first||!AP2.ph.length)AP2.ph=PAGE.photo?[PAGE.photo]:[];
- const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
+ const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.dataset.nm=PAGE.name;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
  const ft=document.querySelector('.wrap .foot');if(ft)R.querySelector('.ap2-sheet').insertAdjacentHTML('beforeend',`<div class="ap2-foot foot">${ft.innerHTML}</div>`);
  ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
  const sub=R.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
- if(AP2.resume){const t=AP2.resume;AP2.resume=null;ap2Open(t,true)}
+ if(AP2.resume){const t=AP2.resume,y=AP2.rsTop||0;AP2.resume=null;AP2.rsTop=0;ap2Open(t,true);if(y){let n=0;const f=()=>{const s2=ap2R()&&ap2R().querySelector('.ap2-sub');if(!s2)return;s2.scrollTop=y;ap2Scroll(s2);if(Math.abs(s2.scrollTop-y)>4&&++n<12)setTimeout(f,250)};setTimeout(f,60)}}
  try{if(first&&typeof track==='function')track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}
  const sp=PAGE.pid;setTimeout(()=>{try{localStorage.setItem('dc_ap2_seen_'+sp,String(Date.now()))}catch(e){}},4000)}
 /* 시트 위치에 따라 큰 사진이 섬으로 줄어듦 */

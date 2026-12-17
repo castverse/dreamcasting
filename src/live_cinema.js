@@ -85,9 +85,14 @@ function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org
  const k2=kr||c.chk||(JP&&tm&&!HG.test(tm)?(jrName(tm)||''):'');
  if(tm&&!HG.test(tm))return k2&&k2!==tm?`${tm} (${k2})`:tm;
  return tm||kr}
+/* 12/16 밤 David: 연기 점수 칸은 작품 화면 위쪽에, 누구의 어떤 배역인지 제목에 적음("김선호 님의 홍두식 연기, 몇 점?").
+   지금 보는 배우 페이지의 필모에 이 작품이 있을 때만 나옴(workFw). 이미 평가했으면 내 점수와 한줄평을 채워 두고 버튼은 "점수 고치기" */
+function wkPerfHTML(fw,i){const pf=typeof perfOf==='function'?perfOf(PAGE.pid,fw):null,nm=dnS(PAGE.name||''),c=crClean(fw.ch||''),ch=c?chS(c):'',my=pf&&pf.my!=null?+pf.my:null,v=my!=null?my:70;
+ return `<details class="wk-sec nf wk-pf no-xl"><summary><span class="wk-pq">${esc(nm)} 님의 ${ch?esc(ch)+' ':''}연기, 몇 점?</span>${pf&&+pf.n?`<span class="wk-pa">팬 점수 <b class="num">${Math.round(+pf.avg)}</b> (${fmt(+pf.n)}명)${my!=null?`, 내 점수 <b class="num">${my}</b>`:''}</span>`:'<span class="wk-pa">아직 평가가 없어요. 첫 점수를 남겨 주세요</span>'}</summary>
+  <input type="range" min="0" max="100" step="5" value="${v}" id="ps${i}" aria-label="${esc(nm)} 님의 ${esc(ch)} 연기 점수"><output id="po${i}">${v}</output><input type="text" id="pr${i}" maxlength="200" placeholder="한줄평(선택)" value="${esc((pf&&pf.my_review)||'')}"><button class="b sm buy" data-act="perf" data-i="${i}">${my!=null?'점수 고치기':'평가'}</button></details>`}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'미국판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'미국판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'미국판'};
- return `${(()=>{const pf=fw&&typeof perfOf==='function'?perfOf(PAGE.pid,fw):null;return pf&&pf.n?`<p class="wk-ps">팬 연기 점수 <b class="num">${pf.avg}</b>, ${fmt(pf.n)}명 평가${fw.ch?`, ${esc(fw.ch)} 역`:''}</p>`:''})()}
+ return `${aired?wkPerfHTML(fw,i):''}
  ${d.overview&&!o.noOverview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
  ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>팬 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
@@ -97,7 +102,7 @@ function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workF
  /* 12/6: 애니메이션은 출연진이 목소리 배우(성우). 실사 배우로 오해하지 않게 제목과 안내를 바꿈 */
  const ani=(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g))||/애니/.test(d.genre||'');
  return (d.cast.length?`<div class="wk-sec"><b>${ani?'목소리 출연(성우)':'주요 출연진'}</b>${ani?'<p class="wk-ani">애니메이션의 목소리 배우예요. 실사판 출연진이 아니에요</p>':''}<div class="wk-crs">${rows}</div></div>`:'')+(rest.length?`<div class="wk-sec"><b>이 작품 배우가 후보로 오른 가상 캐스팅</b>${rest.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)}, 《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:'')})()}
- ${aired?`<details class="wk-sec nf"><summary>이 작품 속 연기 점수 주기</summary><input type="range" min="0" max="100" step="5" value="70" id="ps${i}" aria-label="연기 점수"><output id="po${i}">70</output><input type="text" id="pr${i}" maxlength="200" placeholder="한줄평(선택)"><button class="b sm buy" data-act="perf" data-i="${i}">평가</button></details>`:''}`}
+`}
 function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');
  box.innerHTML=`<div class="wk-hero"${d.backdrop?` style="background-image:url('${esc(d.backdrop)}')"`:''}><button class="wk-x" data-act="wk-close" aria-label="닫기">×</button></div>
  <div class="wk-top">${d.poster?`<img class="wk-p" src="${esc(d.poster)}" alt="">`:''}<div><h3>${esc(d.title)}</h3><small>${esc([d.media==='movie'?'영화':'드라마',d.year].filter(Boolean).join(' '))}${d.genres&&d.genres.length?', '+esc(d.genres.slice(0,3).join(', ')):''}${d.votes>=20?`, 평점 ${d.rating}`:''}</small>

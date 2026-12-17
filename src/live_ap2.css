@@ -118,3 +118,9 @@ body.ap2on #gnav{display:none!important}
 .ap2-ps span,.ap2-ps b{display:inline!important;font-family:"Noto Sans KR",sans-serif!important;font-style:normal!important;opacity:1!important;-webkit-line-clamp:unset!important;white-space:nowrap}
 .ap2-ps span{font-size:11.5px!important;font-weight:600!important;color:#bdbdbd}.ap2-ps .me{color:#F3EEE0}
 .ap2-ps b{font-size:13px!important;font-weight:800!important;color:var(--info,#F3EEE0)}
+/* 12/16 밤: 작품 화면 위쪽 연기 점수 칸 */
+.wk-sec.wk-pf{margin:4px 18px 14px;padding:12px 14px;border:1px solid #2a2a2a;border-radius:14px;background:#111}
+.wk-pf summary{list-style:none;display:flex;flex-direction:column;gap:3px}.wk-pf summary::-webkit-details-marker{display:none}
+.wk-pq{font-size:15px;font-weight:800;color:#F3EEE0}.wk-pq::after{content:' ›';color:#888}
+.wk-pf[open] .wk-pq::after{content:''}
+.wk-pa{font-size:12px;font-weight:600;color:#9a9a9a}.wk-pa b{color:var(--info,#F3EEE0);font-size:13px}

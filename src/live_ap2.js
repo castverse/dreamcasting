@@ -71,7 +71,7 @@ function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T)
   for(const s of sels){pg.querySelectorAll(s).forEach(el=>{if(!el.closest('.ahero'))pn.appendChild(el)})}
   /* 늦게 바뀌는 칸이 잠깐 줄어도 스크롤이 위로 튀지 않게 가장 컸던 높이를 지킴 */if(!pn._ro&&typeof ResizeObserver!=='undefined'){pn._ro=new ResizeObserver(()=>{if(pn.hidden)return;const h=pn.scrollHeight;if(h>(+pn.dataset.mh||0)){pn.dataset.mh=h;pn.style.minHeight=h+'px'}});pn._ro.observe(pn);[...pn.children].forEach(c=>pn._ro.observe(c))}else if(pn._ro)[...pn.children].forEach(c=>pn._ro.observe(c))
   if(k==='hall')ap2Fm(pn);
-  if(k==='lounge')ap2Rv(pn);
+  if(k==='lounge'){ap2Rv(pn);ap2Tt(pn)}
   if(k==='lounge'){const rt=pn.querySelector('#rtAct');if(rt){rt.querySelectorAll('.rt-ev').forEach(x=>x.remove());const cta=rt.querySelector('.rt-cta');if(cta){const cp=R.querySelector('.ap2-pn[data-t="cast"]');if(cp){cp.querySelectorAll(':scope>.rt-cta').forEach(x=>x.remove());const mo=cp.querySelector('.ap2-more');mo?cp.insertBefore(cta,mo):cp.appendChild(cta)}}}}
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
   if(k==='cheer'){const nw=pn.querySelector('#acNews');if(nw&&pn.firstElementChild!==nw)pn.prepend(nw);ap2Day(pn)}
@@ -94,10 +94,16 @@ function ap2Rv(pn){const PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],L=[]
  const h=`<section class="ap2-rv" data-sig="${sig}"><h2>팬들의 연기 한줄평<small>${L.length?fmt(L.length)+'개':''}</small></h2>${L.length?`<ul>${L.slice(0,6).map(r=>`<li><div class="rv-h"><span>《${esc(r.p.title)}》 ${esc(chOf(r.p))}</span><b class="num">★${(+r.score/20).toFixed(1)}</b></div><p>${esc(r.review)}</p><small>${esc(r.nick||'')}</small></li>`).join('')}</ul>`:`<p class="rv-e">${esc(nm)} 님의 어떤 배역이 가장 좋았나요? 필모에서 작품을 열어 연기 별점과 한줄평을 남기면 여기 모여요.</p>`}
   <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>연기 평가 남기기</b><small>필모에서 작품을 골라 별점과 한줄평</small></span><em>필모 열기</em></button></section>`;
  if(el)el.outerHTML=h;else{const rt=pn.querySelector('#rtAct');rt?rt.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('beforeend',h)}}
+/* 12/16 밤 David: 팬 라운지 주제 칸(연기 결, 대표작, 덕심 배합표) 아래 그 주제의 최근 이야기 2개와 "이 주제로 이야기하기" */
+function ap2Tt(pn){const P=((typeof FT!=='undefined'&&FT.posts)||[]).filter(x=>!x.parent_id);
+ for(const [k,sel,q] of [['rt','#rtAct','연기 결'],['best','#bestw','대표작'],['dks','#dks','덕심 배합표']]){const anchor=pn.querySelector(sel);let el=pn.querySelector(`.ap2-tt[data-k="${k}"]`);if(!anchor){if(el)el.remove();continue}
+  const L=P.filter(x=>(typeof ftTopic==='function'?ftTopic(x):x.topic)===k).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)),sig=L.length+'|'+(L[0]&&L[0].id||'');if(el&&el.dataset.sig===sig)continue;
+  const h=`<section class="ap2-tt" data-k="${k}" data-sig="${sig}">${L.slice(0,2).map(x=>`<div class="tt-p"><p>${esc(x.body)}</p><small>${esc(x.nickname||'')}${+x.likes?`, 공감 ${fmt(+x.likes)}`:''}</small></div>`).join('')}<button class="ap2-row" data-act="ap2-talk" data-k="${k}">${ap2Ic('ln')}<span><b>${L.length?`${q} 이야기 ${fmt(L.length)}개`:`${q} 이야기를 처음 꺼내 보세요`}</b><small>팬 토론에서 이 주제로 이야기하기</small></span><em>이야기하기</em></button></section>`;
+  if(el)el.outerHTML=h;else anchor.insertAdjacentHTML('afterend',h)}}
 /* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
    맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
 /* 늦게 붙는 칸이 있어도 칸 안 순서를 지킴(어긋날 때만 옮김) */
-const AP2_ORD={hall:['#cred','.ap2-fm','#trivia','#costar'],cast:['#ancA','#dream','.cf-line','.rt-cta','.ap2-more'],cheer:['#acNews','.ap2-day','#fz','.ap2-rally'],lounge:['.ap2-lock','#rtAct','.ap2-rv','#bestw','#dks','.acols']};
+const AP2_ORD={hall:['#cred','.ap2-fm','#trivia','#costar'],cast:['#ancA','#dream','.cf-line','.rt-cta','.ap2-more'],cheer:['#acNews','.ap2-day','#fz','.ap2-rally'],lounge:['.ap2-lock','#rtAct','.ap2-rv','.ap2-tt[data-k="rt"]','#bestw','.ap2-tt[data-k="best"]','#dks','.ap2-tt[data-k="dks"]','.acols']};
 function ap2Ord(pn,k){const O=AP2_ORD[k];if(!O)return;const rk=el=>{const i=O.findIndex(s=>el.matches(s));return i<0?99:i};const C=[...pn.children],S=C.slice().sort((a,b)=>rk(a)-rk(b));if(S.every((x,i)=>x===C[i]))return;S.forEach(x=>pn.appendChild(x))}
 function ap2RtMap(){const d=PAGE&&RTA.data[PAGE.pid],M={};if(!d||typeof d!=='object')return M;
  (d.all||[]).forEach(r=>{const w=rtWk(r);if(w&&r.code&&RT16[r.code])M[(w.type==='영화'?'movie':'tv')+':'+w.id]=r.code});return M}
@@ -169,6 +175,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="ap2-
  if(act==='ap2-home'||act==='ap2-top'){ap2Home();return}
  if(act==='ap2-fan'){const f=pg&&pg.querySelector('.ahero [data-act="follow"]');const sub=ap2R()&&ap2R().querySelector('.ap2-sub');if(sub&&!sub.hidden)AP2.resume=a.closest('.ap2-lock')?'lounge':AP2.tab;if(f)f.click();return}
  if(act==='ap2-film'){ap2FilmSheet();return}
+ if(act==='ap2-talk'){FT.tp=a.dataset.k;FT.f=a.dataset.k;if(typeof ftPaint==='function')ftPaint();const ft=document.getElementById('fanTalk');if(ft){ft.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const t=document.getElementById('fanTx');if(t)t.focus({preventScroll:true})},400)}return}
  if(act==='ap2-gol'){ap2Open('lounge');return}
  if(act==='ap2-rally'){const r=pg&&pg.querySelector('.ahero [data-act="rally"]');if(r)r.click();return}
  if(act==='ap2-tk'){ap2Open('hall');return}

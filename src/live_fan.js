@@ -35,24 +35,35 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rhtab
 
 /* ===== 팬 토론: 대댓글 1단계, 배역 붙이기, 공감순과 최신순 ===== */
 const FT={sort:'hot',f:'all',open:new Set(),posts:[]};
+/* 12/16 밤 David: 팬 토론 주제(연기 결, 대표작, 덕심 배합표, 배역, 자유). 예전 글은 배역이 있으면 배역, 없으면 자유 */
+const FT_TP=[['rt','연기 결'],['best','대표작'],['dks','덕심 배합표'],['role','배역'],['free','자유']];
+const ftTopic=x=>x.topic||(x.role_id?'role':'free');
+function ftPh(tp,name){return {rt:`${name} 님의 연기 결, 어떻게 보세요?`,best:`이 작품을 대표작으로 꼽는 이유를 들려주세요`,dks:`내가 보는 ${name} 님, 어떤 배합인가요?`,role:`${name} 님이 어울릴 배역 이야기를 남겨 주세요`}[tp]||`${name} 님에 대해 하고 싶은 이야기를 남겨 주세요`}
+/* 배역 붙이기: 이 배우가 후보인 열린 배역 + 후보로 올려 볼 배역 5개 */
+function ftRoleOpts(){const seen=new Set(),A=[],B=[];(PAGE.open||[]).forEach(r=>{const id=+r.role_id;if(id&&!seen.has(id)){seen.add(id);A.push({rid:id,title:r.title,ch:r.ch})}});
+ (((PAGE.fan||{}).dream)||[]).forEach(r=>{const id=+r.rid;if(id&&!seen.has(id)&&B.length<5){seen.add(id);B.push({rid:id,title:r.title,ch:r.ch})}});
+ const o=x=>`<option value="${+x.rid}">《${esc(x.title)}》 ${esc(chS(x.ch||''))} 역</option>`,nm=esc(dnS(PAGE.name||''));
+ return `<option value="">배역 없이</option>${A.length?`<optgroup label="${nm} 님이 후보인 배역">${A.map(o).join('')}</optgroup>`:''}${B.length?`<optgroup label="후보로 올려 볼 배역">${B.map(o).join('')}</optgroup>`:''}`}
 function fanTalkHTML(pid,name){const P=FT.posts,roots=P.filter(x=>!x.parent_id),kids={};P.filter(x=>x.parent_id).forEach(x=>(kids[x.parent_id]=kids[x.parent_id]||[]).push(x));
- let L=roots.filter(x=>FT.f==='all'||(FT.f==='role'?!!x.role_id:!x.role_id));
+ if(FT.f==='etc')FT.f='free';if(!FT.tp)FT.tp='free';let L=roots.filter(x=>FT.f==='all'||ftTopic(x)===FT.f);
  L=L.slice().sort(FT.sort==='new'?(a,b)=>new Date(b.created_at)-new Date(a.created_at):(a,b)=>(b.likes+(kids[b.id]||[]).length)-(a.likes+(kids[a.id]||[]).length)||new Date(b.created_at)-new Date(a.created_at));
  const opts=PAGE.roleOpts||[];
  const item=(x,reply)=>`<li class="${reply?'re':''}"><small>${esc(x.nickname)}${x.is_fan?' <span class="pick">팬</span>':''}, ${new Date(x.created_at).toLocaleDateString('ko-KR')}</small>
-  ${x.role_id&&x.role_ch?`<a class="ft-role" href="#${esc(x.role_tid)}">《${esc(x.role_title||'')}》 ${esc(chS(x.role_ch))} 역</a>`:''}
+  ${FT.f==='all'&&['rt','best','dks'].includes(ftTopic(x))?`<span class="ft-tp">${(FT_TP.find(t=>t[0]===ftTopic(x))||[])[1]}</span>`:''}${x.role_id&&x.role_ch?`<a class="ft-role" href="#${esc(x.role_tid)}">《${esc(x.role_title||'')}》 ${esc(chS(x.role_ch))} 역</a>`:''}
   <p>${esc(x.body)}</p><div class="ft-a"><button class="lk" data-act="fanlike" data-id="${x.id}">공감 ${fmt(x.likes)}</button>${reply?'':`<button class="lk" data-act="ftre" data-id="${x.id}">답글${(kids[x.id]||[]).length?` ${(kids[x.id]||[]).length}`:''}</button>`}</div>
   ${reply?'':`${(kids[x.id]||[]).length&&FT.open.has(x.id)?`<ul class="cm ft-kids">${kids[x.id].slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).map(k=>item(k,true)).join('')}</ul>`:''}
   ${FT.open.has(x.id)?`<div class="talkf ft-rf"><input type="text" id="fr${x.id}" maxlength="280" placeholder="답글 쓰기"><button class="b sm" data-act="fanreply" data-pid="${pid}" data-id="${x.id}">등록</button></div>`:''}`}</li>`;
  return `<section id="fanTalk"><div class="sh"><h2>팬 토론</h2><span class="sub">${fmt(roots.length)}개</span></div>
-  <div class="ft-w"><textarea id="fanTx" maxlength="280" rows="2" placeholder="${esc(name)} 님이 어울릴 배역이나 하고 싶은 이야기를 남겨 주세요"></textarea>
-  <div class="ft-wr"><select id="fanRole" aria-label="배역 붙이기"><option value="">배역 없이</option>${opts.map(o=>`<option value="${+o.rid}">《${esc(o.title)}》 ${esc(chS(o.ch||''))} 역</option>`).join('')}</select><button class="b sm buy" data-act="fanpost" data-pid="${pid}">올리기</button></div></div>
-  <div class="ft-bar"><span>${[['all','전체'],['role','배역 이야기'],['etc','그냥 이야기']].map(([k,l])=>`<button data-act="ftf" data-k="${k}" class="${FT.f===k?'on':''}">${l}</button>`).join('')}</span>
+  <div class="ft-w"><small class="ft-cap">어떤 이야기인가요?</small><div class="ft-tps" role="radiogroup" aria-label="이야기 주제">${FT_TP.map(([k,l])=>`<button data-act="fttp" data-k="${k}" class="${FT.tp===k?'on':''}" role="radio" aria-checked="${FT.tp===k}">${l}</button>`).join('')}</div><textarea id="fanTx" maxlength="280" rows="2" placeholder="${esc(ftPh(FT.tp,name))}"></textarea>
+  <div class="ft-wr">${FT.tp==='role'?`<select id="fanRole" aria-label="배역 붙이기">${ftRoleOpts()}</select>`:'<span></span>'}<button class="b sm buy" data-act="fanpost" data-pid="${pid}">올리기</button></div></div>
+  <div class="ft-bar"><span class="ft-fs">${[['all','전체'],...FT_TP].map(([k,l])=>`<button data-act="ftf" data-k="${k}" class="${FT.f===k?'on':''}">${l}</button>`).join('')}</span>
    <span>${[['hot','공감순'],['new','최신순']].map(([k,l])=>`<button data-act="fts" data-k="${k}" class="${FT.sort===k?'on':''}">${l}</button>`).join('')}</span></div>
   <ul class="cm ft-l">${L.map(x=>item(x,false)).join('')||'<li class="empty3">첫 글을 남겨 주세요</li>'}</ul></section>`}
 function ftPaint(){const o=$('#fanTalk');if(o&&PAGE&&PAGE.kind==='a')o.outerHTML=fanTalkHTML(PAGE.pid,PAGE.name)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ftf"],[data-act="fts"],[data-act="ftre"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
- if(a==='ftf')FT.f=b.dataset.k;else if(a==='fts')FT.sort=b.dataset.k;else{const id=+b.dataset.id;if(FT.open.has(id))FT.open.delete(id);else FT.open.add(id)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ftf"],[data-act="fts"],[data-act="ftre"],[data-act="fttp"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ const keep=a==='fttp'?(($('#fanTx')||{}).value||''):'';
+ if(a==='fttp'){FT.tp=b.dataset.k;ftPaint();const t=$('#fanTx');if(t){t.value=keep;t.focus()}return}
+ if(a==='ftf'){FT.f=b.dataset.k;if(FT.f!=='all')FT.tp=FT.f}else if(a==='fts')FT.sort=b.dataset.k;else{const id=+b.dataset.id;if(FT.open.has(id))FT.open.delete(id);else FT.open.add(id)}
  ftPaint();if(a==='ftre'){const i=$('#fr'+b.dataset.id);if(i)i.focus()}});
 function bestWorks(name){const F=PAGE.fan||{},B=F.best||[],tot=F.best_total||0;
  return `<section id="bestw"><div class="sh"><h2>팬이 뽑은 ${esc(name)} 대표작</h2><span class="sub">${fmt(tot)}명 참여</span></div>

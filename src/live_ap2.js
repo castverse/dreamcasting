@@ -1,6 +1,6 @@
 /* ===== 12/16 David: 배우 페이지 개편 시험(시안 "배우 페이지 개편 시안") =====
    지금은 김선호 페이지만(AP2_NAMES). ?ap2=1 이면 이 기기에서 모든 배우, ?ap2=0 이면 끔(localStorage dc_ap2).
-   첫 화면: 큰 사진(여러 장이 3초마다 바뀜) + 이름과 팬 되기 + "오늘 새로 온 것" 한 줄 + 네 칸(명예의 전당, 캐스팅, 응원하기, 팬 라운지). 칸 순서는 고정.
+   첫 화면: 큰 사진(여러 장이 3초마다 바뀜) + 이름과 팬 되기 + "오늘 새로 온 것" 한 줄 + 네 칸(알아보기(12/16 밤 명예의 전당에서 이름 바꿈), 캐스팅, 응원하기, 팬 라운지). 칸 순서는 고정.
    칸을 누르면 큰 사진 위로 시트가 올라오고, 시트를 끝까지 올리면 사진이 위 가운데 검은 섬(원 안 얼굴 사진이 바뀌며 물결처럼 숨 쉼)으로 줄어듦. 섬을 누르면 다시 큰 사진.
    기존 칸(#cred, #rtAct, #trivia, #costar, #dream, #fz, #dks, .acols 등)은 새로 만들지 않고 네 칸 안으로 옮겨 그대로 씀. 팬 라운지는 팬 전용 */
 const AP2_NAMES=new Set(['김선호']);
@@ -8,8 +8,8 @@ const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall',root:nul
 /* 12/16: 화면 묶음은 #page 밖 body에 붙임(#page 안에서는 겹침 순서가 낮아 로그인 창과 사이트 바닥 글이 위로 보였음) */
 const ap2R=()=>AP2.root&&AP2.root.isConnected?AP2.root:null;
 function ap2Kill(){const r=ap2R();if(r)r.remove();AP2.root=null;document.body.classList.remove('ap2on');clearInterval(AP2.tm);clearInterval(AP2.tk)}
-const AP2_T=[['hall','명예의 전당','tr',['#acNews','#cred','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#fz','#bestw']],['lounge','팬 라운지','ln',['#rtAct','#dks','.acols']]];
-const AP2_I={tr:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',cl:'<path d="M4 20l7-16 9 4-7 16z"/><path d="M7.5 12l9 4M9.5 7.5l9 4"/>',ch:'<path d="M4 20h16v-7H4zM4 15c2 1 4 1 6 0s4-1 6 0 4 1 4 0"/><path d="M12 13V9"/>',ln:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arr:'<path d="M9 5l7 7-7 7"/>'};
+const AP2_T=[['hall','알아보기','bk',['#cred','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#acNews','#fz']],['lounge','팬 라운지','ln',['#rtAct','#bestw','#dks','.acols']]];
+const AP2_I={bk:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/><path d="M9 7h6M9 11h4"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',tr:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',cl:'<path d="M4 20l7-16 9 4-7 16z"/><path d="M7.5 12l9 4M9.5 7.5l9 4"/>',ch:'<path d="M4 20h16v-7H4zM4 15c2 1 4 1 6 0s4-1 6 0 4 1 4 0"/><path d="M12 13V9"/>',ln:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arr:'<path d="M9 5l7 7-7 7"/>'};
 const ap2Ic=(k,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AP2_I[k]}</svg>`;
 const ap2Calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function ap2On(){try{const q=location.search;if(/[?&]ap2=0/.test(q))localStorage.setItem('dc_ap2','0');else if(/[?&]ap2=1/.test(q))localStorage.setItem('dc_ap2','1');const v=localStorage.getItem('dc_ap2');if(v==='0')return false;if(v==='1')return true}catch(e){}
@@ -32,8 +32,8 @@ function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[]
  const newPosts=seen?posts.filter(p=>Date.parse(p.created_at||'')>seen).length:0;
  const T={hall:[works?`출연작 ${works}편`:'연기 데뷔 전','대표작, 필모, 수상',''],
   cast:[open.length?`지금 물망 ${open.length}곳`:'지금 물망 배역 없음',o0?`《${o0.title}》 ${chS?chS(o0.ch):o0.ch} 역`:'VS, 촉, 상상 CF','' ],
-  cheer:[dd!=null?(dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):'오늘의 응원 보내기','오늘의 응원, 기념일 알림',''],
-  lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'연기 결, 덕심 배합표, 팬 토론':(st['팬']&&st['팬']!=='0'?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
+  cheer:[dd!=null?(dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):'오늘의 응원 보내기','소식, 오늘의 응원, 기념일',''],
+  lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'연기 결, 대표작 투표, 팬 토론':(st['팬']&&st['팬']!=='0'?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
  return `<div class="ap2-tiles">${AP2_T.map(([k,t,ic])=>{const [a,b,n]=T[k];const lime=k==='cast'&&open.length;return `<button class="ap2-tile t-${k}${lime?' lime':''}" data-act="ap2-go" data-t="${k}">${n?`<em class="ap2-new" aria-label="새 글 ${n}개">${n}</em>`:''}<span class="ap2-tt">${ap2Ic(k==='lounge'&&!fan?'lock':ic)}<b>${t}</b></span><span class="ap2-tl"><span>${esc(a)}</span><small>${esc(b)}</small></span></button>`}).join('')}</div>`}
 function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=(typeof ORIG!=='undefined'&&ORIG[nm])||nm;
  return `<section class="ap2-hero">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i>
@@ -73,10 +73,22 @@ function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T)
   if(k==='hall')ap2Fm(pn);
   if(k==='lounge'){const rt=pn.querySelector('#rtAct');if(rt){rt.querySelectorAll('.rt-ev').forEach(x=>x.remove());const cta=rt.querySelector('.rt-cta');if(cta){const cp=R.querySelector('.ap2-pn[data-t="cast"]');if(cp){cp.querySelectorAll(':scope>.rt-cta').forEach(x=>x.remove());const mo=cp.querySelector('.ap2-more');mo?cp.insertBefore(cta,mo):cp.appendChild(cta)}}}}
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
+  if(k==='cheer'){const nw=pn.querySelector('#acNews');if(nw&&pn.firstElementChild!==nw)pn.prepend(nw);ap2Day(pn)}
   if(k==='cheer'&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
-  if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 연기 결 분석을 함께 읽고, 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}}}
+  if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 연기 결 분석을 함께 읽고, 대표작을 뽑고, 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}};R.querySelectorAll('.ap2-pn').forEach(pn=>ap2Ord(pn,pn.dataset.t))}
+/* 12/16 David: 응원하기에 생일과 기념일 카드(팬이면 알림 스위치, 아니면 팬 되기 안내). 세상을 떠난 배우는 기억하는 날 */
+function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fan(pg),bd=PAGE.prof&&PAGE.prof.birthday,m=bd&&String(bd).match(/(\d{4})-(\d{2})-(\d{2})/);let c=pn.querySelector('.ap2-day');
+ if(!m){if(c)c.remove();return}const dd=ap2Dday(bd),mem=!!PAGE.died,nm=dnS(PAGE.name),sig=[dd,fan?1:0].join('|');if(c&&c.dataset.sig===sig)return;
+ const on=(()=>{try{return localStorage.getItem('dc_fdnotice')!=='0'}catch(e){return true}})();
+ const h=`<section class="ap2-day" data-sig="${sig}"><div class="ap2-dh">${ap2Ic('cal',22)}<div><small>${mem?'기억하는 날':'생일'}</small><b>${+m[2]}월 ${+m[3]}일</b></div><em>${dd===0?(mem?'오늘':'오늘이에요'):'D-'+dd}</em></div>
+  <p>${dd===0?(mem?`오늘은 ${esc(nm)} 님을 기억하는 날이에요`:`오늘은 ${esc(nm)} 님 생일이에요. 응원 한마디 남겨 주세요`):dd<=7?`${esc(nm)} 님 ${mem?'기억하는 날':'생일'}이 일주일 안이에요`:`팬이 된 날부터 100일마다, 해마다 기념일도 함께 챙겨요`}</p>
+  ${fan?`<label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일, 사이트를 열면 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>${mem?'기억하는 날':'생일'}과 기념일 하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
+ if(c)c.outerHTML=h;else{const nw=pn.querySelector('#acNews');nw?nw.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('afterbegin',h)}}
 /* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
    맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
+/* 늦게 붙는 칸이 있어도 칸 안 순서를 지킴(어긋날 때만 옮김) */
+const AP2_ORD={hall:['#cred','.ap2-fm','#trivia','#costar'],cast:['#ancA','#dream','.cf-line','.rt-cta','.ap2-more'],cheer:['#acNews','.ap2-day','#fz','.ap2-rally'],lounge:['.ap2-lock','#rtAct','#bestw','#dks','.acols']};
+function ap2Ord(pn,k){const O=AP2_ORD[k];if(!O)return;const rk=el=>{const i=O.findIndex(s=>el.matches(s));return i<0?99:i};const C=[...pn.children],S=C.slice().sort((a,b)=>rk(a)-rk(b));if(S.every((x,i)=>x===C[i]))return;S.forEach(x=>pn.appendChild(x))}
 function ap2RtMap(){const d=PAGE&&RTA.data[PAGE.pid],M={};if(!d||typeof d!=='object')return M;
  (d.all||[]).forEach(r=>{const w=rtWk(r);if(w&&r.code&&RT16[r.code])M[(w.type==='영화'?'movie':'tv')+':'+w.id]=r.code});return M}
 function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works)||[]).filter(w=>w&&w.title);let fm=pn.querySelector('.ap2-fm');

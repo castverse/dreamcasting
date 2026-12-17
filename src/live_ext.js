@@ -75,7 +75,7 @@ async function renderActor(){const pid=PAGE.pid;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
  /* 12/11 검수된 사진(actor_meta: 흑백 대신 컬러, 위키미디어 공용)을 먼저 */const am=(typeof AMF!=='undefined'&&AMF[name])||null;
  const photo=am&&am.u?am.u:hiRes((am&&am.p?'https://image.tmdb.org/t/p/w500'+am.p:'')||(prof&&prof.photo)||IMG['p:'+name]||'');
- PAGE.tmdbId=p.tmdb_id;PAGE.photo=photo;PAGE.prof=prof;const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
+ PAGE.tmdbId=p.tmdb_id;PAGE.photo=photo;PAGE.prof=prof;PAGE.died=p.died||(prof&&prof.deathday)||null;const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
  const lead=open.filter(r=>r.rank===1&&r.votes>0).length;PAGE.open=open;
  const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
   /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */

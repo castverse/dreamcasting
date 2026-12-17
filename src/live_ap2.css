@@ -99,3 +99,9 @@ body.ap2on #gnav{display:none!important}
 .ap2-rtt{display:inline-flex!important;align-items:center;gap:5px;margin:2px 0;font:inherit!important;opacity:1!important}.ap2-rtt small{font:600 11.5px/1.2 system-ui,sans-serif;color:#F3EEE0}
 .ap2-pn h2{font-family:"Noto Sans KR",sans-serif!important;font-weight:800!important;letter-spacing:0}
 .ap2-fm h2 small{font-family:"Noto Sans KR",sans-serif}
+/* 12/16 밤: 응원하기 생일, 기념일 카드 */
+.ap2-day{background:#15110f;border:1px solid #3a2530;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ap2-dh{display:flex;align-items:center;gap:12px;color:var(--up,#FF4F7B)}.ap2-dh>div{flex:1;display:flex;flex-direction:column}
+.ap2-dh small{font-size:12px;color:#aaa}.ap2-dh b{font-size:20px;font-weight:900;color:#F3EEE0}
+.ap2-dh em{font-style:normal;font:400 26px/1 'Black Han Sans',sans-serif;color:var(--up,#FF4F7B)}
+.ap2-day p{margin:0;font-size:13px;color:#cfcfcf;line-height:1.5}.ap2-day .mc-sw{margin-top:4px}.ap2-day .ap2-row{margin-top:2px}

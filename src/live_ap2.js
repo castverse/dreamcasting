@@ -86,13 +86,13 @@ function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fa
   ${fan?`<label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일, 사이트를 열면 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>${mem?'기억하는 날':'생일'}과 기념일 하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
  if(c)c.outerHTML=h;else{const nw=pn.querySelector('#acNews');nw?nw.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('afterbegin',h)}}
 /* 12/16 밤 David: 필모 작품마다 팬 평균 연기 점수와 내 점수 */
-function ap2PsHTML(w){const pf=typeof perfOf==='function'?perfOf(PAGE.pid,w):null;if(!pf||!(+pf.n))return '';return `<span class="ap2-ps"><span>팬 점수 <b class="num">${Math.round(+pf.avg)}</b> (${fmt(+pf.n)}명)</span>${pf.my!=null?`<span class="me">내 점수 <b class="num">${+pf.my}</b></span>`:''}</span>`}
+function ap2PsHTML(w){return typeof rsWorkLines==='function'?rsWorkLines(w):''}
 /* 12/16 밤 David: 팬 라운지 연기 결 아래 팬들의 연기 한줄평(작품마다 최근 5개를 모아 최신 순 6개) */
 function ap2Rv(pn){const PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],L=[];PF.forEach(p=>(p.reviews||[]).forEach(r=>L.push({...r,p})));L.sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));
  const sig=L.length+'|'+(L[0]&&L[0].at||'');let el=pn.querySelector('.ap2-rv');if(el&&el.dataset.sig===sig)return;const nm=dnS(PAGE.name);
  const chOf=p=>{const w=(PAGE.works||[]).find(x=>+x.id===+p.tmdb_id&&(x.type==='영화')===(p.media==='movie'));const c=crClean((w&&w.ch)||p.ch||'');return c?chS(c)+' 역':''};
- const h=`<section class="ap2-rv" data-sig="${sig}"><h2>팬들의 연기 한줄평<small>${L.length?fmt(L.length)+'개':''}</small></h2>${L.length?`<ul>${L.slice(0,6).map(r=>`<li><div class="rv-h"><span>《${esc(r.p.title)}》 ${esc(chOf(r.p))}</span><b class="num">${+r.score}</b></div><p>${esc(r.review)}</p><small>${esc(r.nick||'')}</small></li>`).join('')}</ul>`:`<p class="rv-e">${esc(nm)} 님의 어떤 배역이 가장 좋았나요? 필모에서 연기 점수와 한줄평을 남기면 여기 모여요.</p>`}
-  <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>연기 평가 남기기</b><small>필모에서 작품을 골라 점수와 한줄평</small></span><em>필모 열기</em></button></section>`;
+ const h=`<section class="ap2-rv" data-sig="${sig}"><h2>팬들의 연기 한줄평<small>${L.length?fmt(L.length)+'개':''}</small></h2>${L.length?`<ul>${L.slice(0,6).map(r=>`<li><div class="rv-h"><span>《${esc(r.p.title)}》 ${esc(chOf(r.p))}</span><b class="num">★${(+r.score/20).toFixed(1)}</b></div><p>${esc(r.review)}</p><small>${esc(r.nick||'')}</small></li>`).join('')}</ul>`:`<p class="rv-e">${esc(nm)} 님의 어떤 배역이 가장 좋았나요? 필모에서 작품을 열어 연기 별점과 한줄평을 남기면 여기 모여요.</p>`}
+  <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>연기 평가 남기기</b><small>필모에서 작품을 골라 별점과 한줄평</small></span><em>필모 열기</em></button></section>`;
  if(el)el.outerHTML=h;else{const rt=pn.querySelector('#rtAct');rt?rt.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('beforeend',h)}}
 /* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
    맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
@@ -102,7 +102,8 @@ function ap2Ord(pn,k){const O=AP2_ORD[k];if(!O)return;const rk=el=>{const i=O.fi
 function ap2RtMap(){const d=PAGE&&RTA.data[PAGE.pid],M={};if(!d||typeof d!=='object')return M;
  (d.all||[]).forEach(r=>{const w=rtWk(r);if(w&&r.code&&RT16[r.code])M[(w.type==='영화'?'movie':'tv')+':'+w.id]=r.code});return M}
 function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works)||[]).filter(w=>w&&w.title);let fm=pn.querySelector('.ap2-fm');
- if(!cr||!W.length){if(fm)fm.remove();return}const M=ap2RtMap(),PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],sig=W.length+'|'+Object.keys(M).length+'|'+PF.map(x=>x.id+':'+x.n+':'+(x.my==null?'':x.my)).join(',');
+ if(!cr||!W.length){if(fm)fm.remove();return}const M=ap2RtMap(),PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],sig=W.length+'|'+Object.keys(M).length+'|'+PF.map(x=>x.id+':'+x.n+':'+(x.my==null?'':x.my)).join(',')+'|'+W.map(w=>{const x=typeof WSC!=='undefined'&&WSC[(w.type==='영화'?'movie':'tv')+':'+w.id];return x?x.n+':'+(x.my==null?'':x.my):''}).join(',');
+ if(typeof wscLoad==='function'&&AP2.wsc!==PAGE.pid){AP2.wsc=PAGE.pid;wscLoad(W.map(w=>(w.type==='영화'?'movie':'tv')+':'+w.id))}
  if(fm&&fm.dataset.sig===sig){if(cr.nextElementSibling!==fm)cr.after(fm);return}
  const ok=w=>w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0);
  const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,5),nR=Object.keys(M).length;
@@ -113,7 +114,7 @@ function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works
  if(fm)fm.outerHTML=h;else cr.insertAdjacentHTML('afterend',h)}
 function ap2FilmSheet(){const pg0=document.querySelector('#cred .cr-pg');if(!pg0||typeof dSheet!=='function')return;const d=document.createElement('div');d.innerHTML=pg0.innerHTML;d.querySelector('.cr-name')?.remove();d.querySelector('.cr-end')?.remove();
  const M=ap2RtMap();d.querySelectorAll('.cr-it.cw').forEach(it=>{const b=it.querySelector('.cr-po');const c=b&&M[b.dataset.m+':'+b.dataset.id];if(!c)return;const t=it.querySelector('.cr-tx .cr-ln.b1');if(t)t.insertAdjacentHTML('afterend',`<span class="ap2-rtt">${rtEmb(c,18)}<small>${RT16[c]}</small></span>`)});
- d.querySelectorAll('.cr-it.cw').forEach(it=>{const b=it.querySelector('.cr-po');if(!b)return;const w=(PAGE.works||[]).find(x=>+x.id===+b.dataset.id&&(x.type==='영화')===(b.dataset.m==='movie'));if(!w)return;const h=ap2PsHTML(w);const t=it.querySelector('.cr-tx .cr-ln.b1');if(h&&t)t.insertAdjacentHTML('afterend',h);const pf=perfOf(PAGE.pid,w),rb=it.querySelector('.cr-rate');if(rb&&pf&&pf.my!=null)rb.textContent='☆ 내 점수 고치기'});
+ d.querySelectorAll('.cr-it.cw').forEach(it=>{const b=it.querySelector('.cr-po');if(!b)return;const w=(PAGE.works||[]).find(x=>+x.id===+b.dataset.id&&(x.type==='영화')===(b.dataset.m==='movie'));if(!w)return;const h=ap2PsHTML(w);const t=it.querySelector('.cr-tx .cr-ln.b1');if(h&&t)t.insertAdjacentHTML('afterend',h);const pf=perfOf(PAGE.pid,w),ws=typeof WSC!=='undefined'&&WSC[(w.type==='영화'?'movie':'tv')+':'+w.id],rb=it.querySelector('.cr-rate');if(rb)rb.textContent=(pf&&pf.my!=null)||(ws&&ws.my!=null)?'☆ 내 평가 고치기':'☆ 평가하기'});
  const nR=Object.keys(M).length;
  dSheet(`${dnS(PAGE.name)} 필모그래피`,`<div class="cred ap2-film">${nR?`<button class="ap2-rtl" data-act="ap2-gol">${rtEmb(Object.values(M)[0],20)}<span>기호가 붙은 ${nR}편은 연기 결로 나눈 배역이에요</span><em>팬 라운지에서 보기</em></button>`:''}${d.innerHTML}</div>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="ap2-gol"]');if(!a||a.closest('.ap2'))return;e.preventDefault();if(typeof dSheetClose==='function')dSheetClose();setTimeout(()=>ap2Open('lounge'),120)},true);

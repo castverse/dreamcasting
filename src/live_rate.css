@@ -1,0 +1,18 @@
+/* 12/16 밤: 평점 두 축(작품 평점, 연기 평점), 별 다섯 개 반 개 단위 */
+.wk-rate{margin:4px 18px 14px;padding:12px 14px;border:1px solid #2a2a2a;border-radius:14px;background:#111;display:flex;flex-direction:column;gap:14px}
+.rs-row{display:flex;flex-direction:column;gap:6px}.rs-row+.rs-row{border-top:1px solid #222;padding-top:12px}
+.rs-q{font-size:15px;font-weight:800;color:#F3EEE0}
+.rs-box{display:flex;align-items:center;gap:10px}
+.rs-in{position:relative;display:inline-block;font-size:34px;line-height:1;letter-spacing:2px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;outline:none}
+.rs-in:focus-visible{box-shadow:0 0 0 2px var(--cta);border-radius:6px}
+.rs-bg{color:#333}.rs-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--cta);transition:width .15s}
+.rs-n{font-size:16px;color:#F3EEE0;min-width:2.2em}
+.rs-sum{font-size:12px;color:#9a9a9a}
+.rs-l{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin-right:12px}
+.rs-k{color:#9a9a9a;font-weight:600}.rs-l b{color:var(--info,#F3EEE0);font-size:14px}
+.rs-c{color:#8a8a8a}.rs-d{color:#9a9a9a;font-weight:600}.rs-d.up{color:var(--up,#FF4F7B)}
+.rs-l.me .rs-k{color:#F3EEE0}.rs-l.me{color:#F3EEE0}
+.rs-rv{display:flex;gap:8px}.rs-rv input{flex:1;height:40px;font-size:16px;padding:0 10px;border:1px solid #333;border-radius:10px;background:#0b0b0b;color:#eee}
+.rs-ws{display:flex!important;flex-direction:column;gap:2px;margin:3px 0;font:600 11.5px/1.35 "Noto Sans KR",sans-serif!important;opacity:1!important;font-style:normal!important}
+.rs-ws span,.rs-ws b{font-family:"Noto Sans KR",sans-serif!important;font-style:normal!important;opacity:1!important;white-space:normal}
+.rs-ws .rs-l{display:flex!important;margin:0}.rs-ws b{font-size:13px!important}

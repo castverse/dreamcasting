@@ -85,14 +85,9 @@ function wkChName(d,c){const tm=String(c.ch||'').trim(),HG=/[\uAC00-\uD7A3]/,org
  const k2=kr||c.chk||(JP&&tm&&!HG.test(tm)?(jrName(tm)||''):'');
  if(tm&&!HG.test(tm))return k2&&k2!==tm?`${tm} (${k2})`:tm;
  return tm||kr}
-/* 12/16 밤 David: 연기 점수 칸은 작품 화면 위쪽에, 누구의 어떤 배역인지 제목에 적음("김선호 님의 홍두식 연기, 몇 점?").
-   지금 보는 배우 페이지의 필모에 이 작품이 있을 때만 나옴(workFw). 이미 평가했으면 내 점수와 한줄평을 채워 두고 버튼은 "점수 고치기" */
-function wkPerfHTML(fw,i){const pf=typeof perfOf==='function'?perfOf(PAGE.pid,fw):null,nm=dnS(PAGE.name||''),c=crClean(fw.ch||''),ch=c?chS(c):'',my=pf&&pf.my!=null?+pf.my:null,v=my!=null?my:70;
- return `<details class="wk-sec nf wk-pf no-xl"><summary><span class="wk-pq">${esc(nm)} 님의 ${ch?esc(ch)+' ':''}연기, 몇 점?</span>${pf&&+pf.n?`<span class="wk-pa">팬 점수 <b class="num">${Math.round(+pf.avg)}</b> (${fmt(+pf.n)}명)${my!=null?`, 내 점수 <b class="num">${my}</b>`:''}</span>`:'<span class="wk-pa">아직 평가가 없어요. 첫 점수를 남겨 주세요</span>'}</summary>
-  <input type="range" min="0" max="100" step="5" value="${v}" id="ps${i}" aria-label="${esc(nm)} 님의 ${esc(ch)} 연기 점수"><output id="po${i}">${v}</output><input type="text" id="pr${i}" maxlength="200" placeholder="한줄평(선택)" value="${esc((pf&&pf.my_review)||'')}"><button class="b sm buy" data-act="perf" data-i="${i}">${my!=null?'점수 고치기':'평가'}</button></details>`}
 function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workFw(d),aired=fw&&fw.year&&+fw.year<=NOW_Y;
  const DIR={kr2us:'미국판',us2kr:'한국판',kr2cn:'중국판',cn2kr:'한국판',us2cn:'중국판',cn2us:'미국판',kr2tw:'대만판',tw2kr:'한국판',kr2hk:'홍콩판',hk2kr:'한국판',us2tw:'대만판',us2hk:'홍콩판',hk2us:'미국판'};
- return `${aired?wkPerfHTML(fw,i):''}
+ return `${!o.noActor&&typeof wkRateHTML==='function'?wkRateHTML(d,fw,i):''}
  ${d.overview&&!o.noOverview?`<p class="wk-ov">${esc(d.overview)}</p>`:''}
  ${d.topics.length&&!o.noTopics?`<div class="wk-sec"><b>팬 투표 중</b>${d.topics.map(t=>`<a class="wk-chip hot" href="#${esc(t.id)}" data-act="wk-go">${esc((CATS.find(c=>c.id===t.cat)||{}).name||'')} ${esc(t.title)} 가상 캐스팅</a>`).join('')}</div>`:''}
  ${(d.remakes.length||d.origins.length)?`<div class="wk-sec"><b>리메이크 계보</b>${d.origins.map(o=>o.src?`<button class="wk-chip" data-act="wk-open" data-m="${o.src.media}" data-id="${o.src.tmdb_id}">원작 ${esc(o.src.title)} (${o.src.year||''})</button>`:'').join('')}${d.remakes.map(o=>o.dst?`<button class="wk-chip" data-act="wk-open" data-m="${o.dst.media}" data-id="${o.dst.tmdb_id}">${esc(DIR[o.direction]||'리메이크')} ${esc(o.dst.title)} (${o.dst.year||''})</button>`:'').join('')}</div>`:''}
@@ -105,7 +100,7 @@ function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workF
 `}
 function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');
  box.innerHTML=`<div class="wk-hero"${d.backdrop?` style="background-image:url('${esc(d.backdrop)}')"`:''}><button class="wk-x" data-act="wk-close" aria-label="닫기">×</button></div>
- <div class="wk-top">${d.poster?`<img class="wk-p" src="${esc(d.poster)}" alt="">`:''}<div><h3>${esc(d.title)}</h3><small>${esc([d.media==='movie'?'영화':'드라마',d.year].filter(Boolean).join(' '))}${d.genres&&d.genres.length?', '+esc(d.genres.slice(0,3).join(', ')):''}${d.votes>=20?`, 평점 ${d.rating}`:''}</small>
+ <div class="wk-top">${d.poster?`<img class="wk-p" src="${esc(d.poster)}" alt="">`:''}<div><h3>${esc(d.title)}</h3><small>${esc([d.media==='movie'?'영화':'드라마',d.year].filter(Boolean).join(' '))}${d.genres&&d.genres.length?', '+esc(d.genres.slice(0,3).join(', ')):''}${d.votes>=20?`, TMDB ${d.rating}`:''}</small>
   <div class="wk-acts">${loveBar({m:d.media,id:d.id,title:d.title,y:d.year,p:d.poster&&/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.poster)?d.poster:''},'work')}<button class="wk-sh" data-act="wk-share" aria-label="이 작품 링크 공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div></div></div>
  ${workInfoHTML(d)}
  <p class="dl" style="padding:0 18px 16px">작품 정보와 사진: TMDB</p>`}
@@ -144,7 +139,7 @@ async function loadAvRoom(nick,me){const box=$('#avroom');if(!box)return;let ite
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='fc-prev'){fcGo(-1);return}if(a==='fc-next'){fcGo(1);return}
  if(a==='fc-year'){const tr=$('#fcTrack');const c=tr&&[...tr.querySelectorAll('.fc-c')].find(x=>x.dataset.year===b.dataset.y);if(c)tr.scrollTo({left:c.offsetLeft-(tr.clientWidth-c.offsetWidth)/2,behavior:'smooth'});return}
- if(a==='wk-open'){const tr=$('#fcTrack');if(tr&&tr._drag&&Date.now()-tr._drag<300)return;e.preventDefault();const rt=b.classList.contains('cr-rate'),pw=openWork(b.dataset.m,+b.dataset.id,b.dataset.i!=null?+b.dataset.i:null);if(rt)Promise.resolve(pw).then(()=>{const dd=document.querySelector('#wkBox details.nf');if(dd){dd.open=true;dd.scrollIntoView({block:'center',behavior:'smooth'})}});return}
+ if(a==='wk-open'){const tr=$('#fcTrack');if(tr&&tr._drag&&Date.now()-tr._drag<300)return;e.preventDefault();const rt=b.classList.contains('cr-rate'),pw=openWork(b.dataset.m,+b.dataset.id,b.dataset.i!=null?+b.dataset.i:null);if(rt)Promise.resolve(pw).then(()=>{const dd=document.querySelector('#wkBox .wk-rate');if(dd){dd.scrollIntoView({block:'center',behavior:'smooth'})}});return}
  if(a==='den-light'){const d=$('#den');const on=d.classList.toggle('dark');b.setAttribute('aria-pressed',on);b.textContent=on?'조명 켜기':'조명';return}
  if(a==='wk-close'){closeWork();return}
  if(a==='wk-go'){hideWork();return}

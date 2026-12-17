@@ -4,7 +4,10 @@
    칸을 누르면 큰 사진 위로 시트가 올라오고, 시트를 끝까지 올리면 사진이 위 가운데 검은 섬(원 안 얼굴 사진이 바뀌며 물결처럼 숨 쉼)으로 줄어듦. 섬을 누르면 다시 큰 사진.
    기존 칸(#cred, #rtAct, #trivia, #costar, #dream, #fz, #dks, .acols 등)은 새로 만들지 않고 네 칸 안으로 옮겨 그대로 씀. 팬 라운지는 팬 전용 */
 const AP2_NAMES=new Set(['김선호']);
-const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall'};
+const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall',root:null,resume:null};
+/* 12/16: 화면 묶음은 #page 밖 body에 붙임(#page 안에서는 겹침 순서가 낮아 로그인 창과 사이트 바닥 글이 위로 보였음) */
+const ap2R=()=>AP2.root&&AP2.root.isConnected?AP2.root:null;
+function ap2Kill(){const r=ap2R();if(r)r.remove();AP2.root=null;document.body.classList.remove('ap2on');clearInterval(AP2.tm);clearInterval(AP2.tk)}
 const AP2_T=[['hall','명예의 전당','tr',['#acNews','#cred','#rtAct','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#fz','#bestw']],['lounge','팬 라운지','ln',['#dks','.acols']]];
 const AP2_I={tr:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',cl:'<path d="M4 20l7-16 9 4-7 16z"/><path d="M7.5 12l9 4M9.5 7.5l9 4"/>',ch:'<path d="M4 20h16v-7H4zM4 15c2 1 4 1 6 0s4-1 6 0 4 1 4 0"/><path d="M12 13V9"/>',ln:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arr:'<path d="M9 5l7 7-7 7"/>'};
 const ap2Ic=(k,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AP2_I[k]}</svg>`;
@@ -17,8 +20,8 @@ async function ap2Photos(){const main=PAGE.photo||'';AP2.ph=main?[main]:[];if(!P
  try{const r=await sb.functions.invoke('pimg',{body:{ids:[+PAGE.tmdbId]}});const L=(r.data&&r.data[String(PAGE.tmdbId)])||[];
   const seen=new Set(AP2.ph.map(u=>(u.match(/\/[A-Za-z0-9]+\.(jpg|png)/)||[''])[0]));
   for(const x of L){if(AP2.ph.length>=6)break;if(!x.p||x.h<600||seen.has(x.p))continue;seen.add(x.p);AP2.ph.push('https://image.tmdb.org/t/p/h632'+x.p)}}catch(e){}
- if(PAGE&&PAGE.pid===AP2.pid)document.querySelectorAll('.ap2-st').forEach(st=>{const c=st.className;st.outerHTML=ap2Stack(c.replace('ap2-st','').trim())})}
-function ap2Cycle(){clearInterval(AP2.tm);if(ap2Calm())return;AP2.tm=setInterval(()=>{if(document.hidden)return;const pg=document.querySelector('.pg.actor.ap2pg');if(!pg){clearInterval(AP2.tm);return}
+ if(PAGE&&PAGE.pid===AP2.pid&&ap2R())ap2R().querySelectorAll('.ap2-st').forEach(st=>{const c=st.className;st.outerHTML=ap2Stack(c.replace('ap2-st','').trim())})}
+function ap2Cycle(){clearInterval(AP2.tm);if(ap2Calm())return;AP2.tm=setInterval(()=>{if(document.hidden)return;const pg=ap2R();if(!pg){clearInterval(AP2.tm);return}
  if(AP2.ph.length<2)return;AP2.i=(AP2.i+1)%AP2.ph.length;pg.querySelectorAll('.ap2-st').forEach(st=>{[...st.children].forEach((im,k)=>im.classList.toggle('on',k===AP2.i))})},3000)}
 function ap2Stats(pg){const o={};pg.querySelectorAll('.ahero .astats span').forEach(s=>{const k=(s.querySelector('small')||{}).textContent,v=(s.querySelector('b')||{}).textContent;if(k)o[k.trim()]=(v||'').trim()});return o}
 const ap2Fan=pg=>!!pg.querySelector('.ahero [data-act="follow"]:not(.buy)');
@@ -56,51 +59,60 @@ async function ap2Ticker(){const nm=String(PAGE.name||'').replace(/\s*\(.*\)$/,'
  const o=(PAGE.open||[])[0];if(o)L.push({k:'지금 물망',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역 후보, 지금 ${o.votes>0||o.rank===1?o.rank+'위':'첫 표를 기다려요'}`,a:'ap2-go',t2:'cast'});
  const dd=ap2Dday(PAGE.prof&&PAGE.prof.birthday);if(dd!=null&&dd<=30)L.push({k:'다가오는 날',c:'k-ch',t:dd===0?`오늘은 ${dnS(nm)} 님 생일이에요`:`${dnS(nm)} 님 생일까지 D-${dd}`,a:'ap2-go',t2:'cheer'});
  if(T.length){const d=Math.floor(Date.now()/864e5);for(let j=0;j<Math.min(2,T.length);j++){const x=T[(d+j)%T.length];L.push({k:'알고 계셨나요',c:'k-tv',t:x.t,a:'ap2-go',t2:'hall'})}}
- AP2.items=L;AP2.tki=0;ap2TkPaint();clearInterval(AP2.tk);if(L.length>1&&!ap2Calm())AP2.tk=setInterval(()=>{if(document.hidden)return;if(!document.querySelector('.ap2pg')){clearInterval(AP2.tk);return}AP2.tki=(AP2.tki+1)%AP2.items.length;ap2TkPaint()},4000)}
-function ap2TkPaint(){const x=AP2.items[AP2.tki],box=document.querySelector('.ap2-tk');if(!box)return;const il=document.querySelector('.ap2-il');
+ AP2.items=L;AP2.tki=0;ap2TkPaint();clearInterval(AP2.tk);if(L.length>1&&!ap2Calm())AP2.tk=setInterval(()=>{if(document.hidden)return;if(!ap2R()){clearInterval(AP2.tk);return}AP2.tki=(AP2.tki+1)%AP2.items.length;ap2TkPaint()},4000)}
+function ap2TkPaint(){const R=ap2R();if(!R)return;const x=AP2.items[AP2.tki],box=R.querySelector('.ap2-tk');if(!box)return;const il=R.querySelector('.ap2-il');
  if(!x){box.innerHTML=`<span class="ap2-tki0">새로 온 소식이 없어요. 네 칸에서 둘러보세요</span>`;if(il)il.textContent='';return}
  box.innerHTML=`<button class="ap2-tki in" data-act="${x.a}" ${x.id!=null?`data-id="${esc(String(x.id))}"`:''} ${x.t2?`data-t="${x.t2}"`:''}><em class="${x.c}">${x.k}</em><span>${esc(x.t)}</span>${ap2Ic('arr',16)}</button>${AP2.items.length>1?`<span class="ap2-dots" aria-hidden="true">${AP2.items.map((_,i)=>`<i class="${i===AP2.tki?'on':''}"></i>`).join('')}</span>`:''}`;
  if(il)il.textContent=x.t}
 /* 기존 칸을 네 칸 안으로(늦게 붙는 칸도 계속 맞춤) */
-function ap2Place(pg){for(const [k,,,sels] of AP2_T){const pn=pg.querySelector(`.ap2-pn[data-t="${k}"]`);if(!pn)continue;
-  for(const s of sels){pg.querySelectorAll(s).forEach(el=>{if(!el.closest('.ap2-pn')&&!el.closest('.ap2-hero'))pn.appendChild(el)})}
+function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T){const pn=R.querySelector(`.ap2-pn[data-t="${k}"]`);if(!pn)continue;
+  for(const s of sels){pg.querySelectorAll(s).forEach(el=>{if(!el.closest('.ahero'))pn.appendChild(el)})}
+  /* 늦게 바뀌는 칸이 잠깐 줄어도 스크롤이 위로 튀지 않게 가장 컸던 높이를 지킴 */if(!pn._ro&&typeof ResizeObserver!=='undefined'){pn._ro=new ResizeObserver(()=>{if(pn.hidden)return;const h=pn.scrollHeight;if(h>(+pn.dataset.mh||0)){pn.dataset.mh=h;pn.style.minHeight=h+'px'}});pn._ro.observe(pn);[...pn.children].forEach(c=>pn._ro.observe(c))}else if(pn._ro)[...pn.children].forEach(c=>pn._ro.observe(c))
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-more"><h2>${esc(dnS(PAGE.name))} 님이 나오는 다른 놀이</h2>
    <a class="ap2-row" href="#vs">${ap2Ic('cl')}<span><b>VS 한판</b><small>배역 두 후보 중 한 명 고르기</small></span><em>하러 가기</em></a>
    <a class="ap2-row" href="#chok">${ap2Ic('tr')}<span><b>촉</b><small>캐스팅 결과를 미리 맞히기</small></span><em>걸어 보기</em></a>
    <a class="ap2-row" href="#league">${ap2Ic('heart')}<span><b>판타지 리그</b><small>내 팀에 모시고 점수 쌓기</small></span><em>모시기</em></a></section>`);
   if(k==='cheer'&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
   if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}}}
-function ap2Build(){const pg=document.querySelector('#page .pg.actor');if(!pg||!PAGE||PAGE.kind!=='a')return;
- if(pg.classList.contains('ap2pg')){ap2Place(pg);return}
- if(!pg.querySelector('.ahero')||!ap2On())return;
- const first=AP2.pid!==PAGE.pid;AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall'}
+function ap2Build(){const pg=document.querySelector('#page .pg.actor');
+ if(!pg||!PAGE||PAGE.kind!=='a'){if(ap2R())ap2Kill();return}
+ if(pg.classList.contains('ap2pg')&&ap2R()){ap2Place(pg);return}
+ /* 같은 배우 페이지가 다시 그려지면(팬 되기 뒤 등) 묶음은 그대로 두고 칸만 새 것으로 바꿈: 보던 칸과 스크롤 위치 유지 */
+ const R0=ap2R();if(R0&&R0.dataset.pid==PAGE.pid&&pg.querySelector('.ahero')&&ap2On()){pg.classList.add('ap2pg');pg.querySelector('.ac-jump')?.remove();
+  R0.querySelectorAll('.ap2-pn').forEach(pn=>[...pn.children].forEach(c=>{if(!c.matches('.ap2-more,.ap2-rally,.ap2-lock'))c.remove()}));
+  const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb){const on=ap2Fan(pg);fb.classList.toggle('on',on);fb.innerHTML=ap2Ic('heart',18)+(on?'팬이에요':'팬 되기')}
+  ap2Place(pg);return}
+ if(!pg.querySelector('.ahero')||!ap2On()){if(ap2R())ap2Kill();return}
+ const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}
  pg.classList.add('ap2pg');document.body.classList.add('ap2on');pg.querySelector('.ac-jump')?.remove();
- AP2.ph=PAGE.photo?[PAGE.photo]:[];pg.insertAdjacentHTML('afterbegin',`<div class="ap2">${ap2HeroHTML(pg)}${ap2SubHTML()}</div>`);
- ap2Place(pg);ap2Photos();ap2Cycle();ap2Ticker();
- const sub=pg.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
- try{track&&track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}
+ if(first||!AP2.ph.length)AP2.ph=PAGE.photo?[PAGE.photo]:[];
+ const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
+ const ft=document.querySelector('.wrap .foot');if(ft)R.querySelector('.ap2-sheet').insertAdjacentHTML('beforeend',`<div class="ap2-foot foot">${ft.innerHTML}</div>`);
+ ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();
+ const sub=R.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
+ if(AP2.resume){const t=AP2.resume;AP2.resume=null;ap2Open(t,true)}
+ try{if(first&&typeof track==='function')track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}
  setTimeout(()=>{try{localStorage.setItem('dc_ap2_seen_'+PAGE.pid,String(Date.now()))}catch(e){}},4000)}
 /* 시트 위치에 따라 큰 사진이 섬으로 줄어듦 */
 function ap2Scroll(sub){const bg=sub.querySelector('.ap2-bg'),isl=sub.querySelector('.ap2-isl'),sp=sub.querySelector('.ap2-sp');if(!bg||!sp)return;
  const H=sp.offsetHeight-70,p=Math.max(0,Math.min(1,sub.scrollTop/Math.max(1,H)));
  bg.style.opacity=String(1-p*.92);bg.style.transform=`translateY(${-p*60}px) scale(${1-p*.12})`;
  isl.style.opacity=String(Math.max(0,(p-.55)/.45));isl.style.transform=`translateX(-50%) scale(${.82+.18*p})`;isl.tabIndex=p>.8?0:-1;isl.style.pointerEvents=p>.8?'auto':'none';sub.classList.toggle('up',p>.8)}
-function ap2Open(t){const pg=document.querySelector('.ap2pg');if(!pg)return;const sub=pg.querySelector('.ap2-sub'),hero=pg.querySelector('.ap2-hero');
+function ap2Open(t,quiet){const pg=ap2R();if(!pg)return;const sub=pg.querySelector('.ap2-sub'),hero=pg.querySelector('.ap2-hero');
  const go=()=>{AP2.tab=t;hero.hidden=true;sub.hidden=false;ap2Tab(t,true);sub.scrollTop=0;ap2Scroll(sub)};
- if(document.startViewTransition&&!ap2Calm())document.startViewTransition(go);else go();try{track&&track('ap2_tab',{m:{t,pid:PAGE.pid}})}catch(e){}}
-function ap2Tab(t,keep){const pg=document.querySelector('.ap2pg');if(!pg)return;AP2.tab=t;
+ if(document.startViewTransition&&!ap2Calm()&&!quiet)document.startViewTransition(go);else go();try{track&&track('ap2_tab',{m:{t,pid:PAGE.pid}})}catch(e){}}
+function ap2Tab(t,keep){const pg=ap2R();if(!pg)return;AP2.tab=t;
  pg.querySelectorAll('.ap2-tabs button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
  pg.querySelectorAll('.ap2-pn').forEach(p=>p.hidden=p.dataset.t!==t);
  if(!keep){const sub=pg.querySelector('.ap2-sub'),sp=pg.querySelector('.ap2-sp');if(sub&&sp&&sub.scrollTop>sp.offsetHeight-70)sub.scrollTop=sp.offsetHeight-70}}
-function ap2Home(){const pg=document.querySelector('.ap2pg');if(!pg)return;const sub=pg.querySelector('.ap2-sub'),hero=pg.querySelector('.ap2-hero');
- const go=()=>{sub.hidden=true;hero.hidden=false;const t=pg.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg)};
+function ap2Home(){const pg=ap2R();if(!pg)return;const pgA=document.querySelector('.pg.actor.ap2pg');const sub=pg.querySelector('.ap2-sub'),hero=pg.querySelector('.ap2-hero');
+ const go=()=>{sub.scrollTop=0;sub.hidden=true;hero.hidden=false;const t=pg.querySelector('.ap2-tiles');if(t&&pgA)t.outerHTML=ap2Tiles(pgA)};
  if(document.startViewTransition&&!ap2Calm())document.startViewTransition(go);else go()}
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="ap2-"]');if(!a||!a.closest('.ap2pg'))return;e.preventDefault();const act=a.dataset.act,pg=a.closest('.ap2pg');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="ap2-"]');if(!a||!a.closest('.ap2'))return;e.preventDefault();const act=a.dataset.act,pg=document.querySelector('.pg.actor.ap2pg');
  if(act==='ap2-go'){ap2Open(a.dataset.t);return}
  if(act==='ap2-tab'){ap2Tab(a.dataset.t);return}
- if(act==='ap2-home'){ap2Home();return}
- if(act==='ap2-top'){pg.querySelector('.ap2-sub').scrollTo({top:0,behavior:ap2Calm()?'auto':'smooth'});return}
- if(act==='ap2-fan'){const f=pg.querySelector('.ahero [data-act="follow"]');if(f)f.click();return}
- if(act==='ap2-rally'){const r=pg.querySelector('.ahero [data-act="rally"]');if(r)r.click();return}
+ if(act==='ap2-home'||act==='ap2-top'){ap2Home();return}
+ if(act==='ap2-fan'){const f=pg&&pg.querySelector('.ahero [data-act="follow"]');const sub=ap2R()&&ap2R().querySelector('.ap2-sub');if(sub&&!sub.hidden)AP2.resume=a.closest('.ap2-lock')?'lounge':AP2.tab;if(f)f.click();return}
+ if(act==='ap2-rally'){const r=pg&&pg.querySelector('.ahero [data-act="rally"]');if(r)r.click();return}
  if(act==='ap2-tk'){ap2Open('hall');return}},true);
-setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')ap2Build();else if(document.body.classList.contains('ap2on')&&!document.querySelector('.ap2pg'))document.body.classList.remove('ap2on')},400);
+setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')ap2Build();else if(ap2R()||document.body.classList.contains('ap2on'))ap2Kill()},400);

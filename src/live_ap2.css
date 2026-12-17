@@ -1,8 +1,11 @@
 /* ===== 12/16 배우 페이지 개편 시험(live_ap2.js) ===== */
-.pg.actor.ap2pg>:not(.ap2){display:none!important}
+.pg.actor.ap2pg>*{display:none!important}
+body.ap2on .modal{z-index:80}
+body.ap2on .wrap .foot{visibility:hidden}
+.ap2-foot{margin-top:28px;font-size:11px;line-height:1.6;color:#8A877F;opacity:.85}
 body.ap2on #gnav{display:none!important}
 .ap2-hero,.ap2-sub{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,var(--appw,480px));height:100dvh;z-index:55;background:#0A0A0A;color:#F4F1E8;overflow:hidden}
-.ap2-sub{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ap2-sub{display:block;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .ap2 [hidden]{display:none!important}
 .ap2-st{position:absolute;inset:0;display:block;overflow:hidden}
 .ap2-st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:0;transform:scale(1.1);filter:blur(6px);transition:opacity 1.2s ease,transform 2.6s cubic-bezier(.2,.7,.2,1),filter 1.2s ease}
@@ -51,7 +54,7 @@ body.ap2on #gnav{display:none!important}
 .ap2-it{flex:1;min-width:0}.ap2-it b{display:block;font-size:16px;font-weight:900}
 .ap2-il{display:block;font-size:12px;color:#D9D5CA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap2-sp{height:44dvh}
-.ap2-sheet{position:relative;z-index:2;min-height:calc(100dvh - 86px);padding:8px 16px calc(120px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#0E0E10;border-top:1px solid #34342F;box-shadow:0 -12px 32px rgba(0,0,0,.5);box-sizing:border-box}
+.ap2-sheet{flex:none;position:relative;z-index:2;min-height:calc(100dvh - 86px);padding:8px 16px calc(120px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#0E0E10;border-top:1px solid #34342F;box-shadow:0 -12px 32px rgba(0,0,0,.5);box-sizing:border-box}
 .ap2-grab{display:block;width:40px;height:5px;border-radius:3px;background:#55544E;margin:0 auto 8px}
 .ap2-sh{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px}.ap2-sh b{font-size:22px;font-weight:900}.ap2-sh small{font-size:12px;color:#A8A49A}
 .ap2-sub.up .ap2-sh small{visibility:hidden}

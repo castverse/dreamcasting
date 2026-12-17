@@ -53,8 +53,8 @@ setInterval(async()=>{let c;try{c=localStorage.getItem('dcLeague')}catch(e){}if(
  try{const r=await rpc('league_join',{c});toast(r.already?`이미 ${r.name} 리그에 있어요`:`${r.name} 리그에 들어왔어요. 나 탭에서 순위를 볼 수 있어요`);MYLG=null;track('league_join',{m:{via:'link'}})}catch(x){toast(errMsg?errMsg(x):x.message)}},2000);
 
 /* ---------- 팬덤 대항전 ---------- */
-async function fandomLoad(){if(FANDOM&&Date.now()-FANDOM_AT<120000)return FANDOM;try{FANDOM=await rpc('fandom_week',{lim:5});FANDOM_AT=Date.now();const ns=(FANDOM.top||[]).map(x=>x.name);if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FANDOM}
-function fandomHTML(f){if(!f||!(f.top||[]).length)return '';const mx=Math.max(...f.top.map(x=>+x.gain||0),1);
+async function fandomLoad(){if(FANDOM&&Date.now()-FANDOM_AT<120000)return FANDOM;try{FANDOM=await rpc('fandom_week',{lim:5});FANDOM_AT=Date.now();const ns=(FANDOM.top||[]).map(x=>x.name);if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){/* 12/16 밤 데이터 해자: 서버 스위치 moat_login이 켜지면 비로그인은 login_required, 맛보기 안내만 */if(/login_required/.test(String(e&&e.message||e)))FANDOM={locked:true},FANDOM_AT=Date.now()}return FANDOM}
+function fandomHTML(f){if(f&&f.locked)return `<section class="s3fd s3lock" id="s3Fandom" aria-label="팬덤 대항전"><header><div><small>팬덤 대항전</small><h3>이번 주 화력이 가장 많이 오른 배우</h3></div></header><p class="s3note">이번 주 순위는 로그인하면 볼 수 있어요. 내 최애가 몇 위인지도 함께 보여 드려요</p><button class="b buy" data-act="s3login">로그인하고 보기</button></section>`;if(!f||!(f.top||[]).length)return '';const mx=Math.max(...f.top.map(x=>+x.gain||0),1);
  return `<section class="s3fd" id="s3Fandom" aria-label="팬덤 대항전"><header><div><small>시즌 ${+f.no} 팬덤 대항전</small><h3>이번 주 화력이 가장 많이 오른 배우</h3></div><a href="#actors">배우 탭</a></header>
  <ol>${f.top.map((x,i)=>{const nm=dnS(x.name);return `<li><b class="num">${i+1}</b><a class="s3fdn" href="#a/${encodeURIComponent(x.name)}~${+x.pid}">${vsFace(x.name)}<span><b>${esc(nm)}</b><small>화력 +${fmt(+x.gain)}${+x.new_fans?`, 새 팬 ${+x.new_fans}명`:''}</small></span></a><span class="s3bar"><i style="width:${Math.round((+x.gain||0)/mx*100)}%"></i></span>${x.mine?'<em>최애</em>':''}</li>`}).join('')}</ol>
  <p class="s3note">화력은 팬 수와 표로 매겨요. 팬이 되고 후보 판에 한 표를 보태면 올라가요</p></section>`}
@@ -66,3 +66,5 @@ function fandomHTML(f){if(!f||!(f.top||[]).length)return '';const mx=Math.max(..
  const put=()=>{if(curView()!=='actors')return;const o=box.querySelector('#s3Fandom');if(o)o.remove();const h=fandomHTML(FANDOM);if(!h)return;const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)};
  put();fandomLoad().then(put)}})();
 setTimeout(()=>{fandomLoad().then(()=>{if(curView()==='hub'&&!$('#s3Fandom'))hubRender()})},300);
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="s3login"]');if(!b)return;e.preventDefault();try{needLogin()}catch(x){}});

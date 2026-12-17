@@ -138,7 +138,7 @@ function pmShareData(m){const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,to
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pmshare"]');if(!b)return;e.preventDefault();e.stopPropagation();const m=PM.done||(PM.list||[])[PM.i];if(!m)return;shOpen('pm',pmShareData(m));track('pm_share_open',{m:{id:+m.id,k:m.kind,done:PM.done===m?1:0}})},true);
 /* ---------- 바깥 트렌드(주간 리포트)와 배우 "지금 화제" (149_outside_trend) ---------- */
 const OTR={};
-async function otLoad(n){if(OTR[n]&&Date.now()-OTR[n].at<300000)return OTR[n].d;const d=await rpc('outside_trend',{n})||[];OTR[n]={d,at:Date.now()};return d}
+async function otLoad(n){if(OTR[n]&&Date.now()-OTR[n].at<300000)return OTR[n].d;const d=await rpc('outside_trend',{n}).catch(()=>[])||[];OTR[n]={d,at:Date.now()};return d}
 function otHTML(L){if(!L||!L.length)return '';const nm=x=>esc(String(x||'').replace(/\s*\(.*\)$/,''));
  const yt=v=>v>=10000?Math.round(v/1000)/10+'만':fmt(v);
  const src=x=>[x.kr?`넷플릭스 한국 ${+x.kr}위`:'',x.gl?`넷플릭스 세계 ${+x.gl}위`:'',x.tt&&+x.tt<=30?`Trakt 급상승 ${+x.tt}위`:'',+x.yt>=10000?`유튜브 30일 ${yt(+x.yt)}회`:''].filter(Boolean).slice(0,2).join(', ');

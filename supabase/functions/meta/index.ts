@@ -93,7 +93,8 @@ async function person(id: number, token: string) {
   const r = await fetch(`${SB}/rest/v1/people?select=id,name,tmdb_id,profile,profile_at&id=eq.${id}`, { headers: H });
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
-  if (row.profile && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < PTTL) return { profile: row.profile };
+  // 12/16: 한글 배역명 AI가 실패해 로마자로 남은 필모(kmiss)는 7일이 아니라 하루 뒤 다시 받음
+  if (row.profile && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss ? 864e5 : PTTL)) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
@@ -120,7 +121,8 @@ async function person(id: number, token: string) {
   for (const w of allW.slice(0, 45)) pick.set(w.type + w.id, w);
   for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
   const works = [...pick.values()].sort(byYear);
-  try { await Promise.all([koChars(works as unknown as KW[]), koChars(works as unknown as KW[], true)]); } catch (_) { /* 이름은 그대로 */ }
+  let kmiss = 0;
+  try { const [k1] = await Promise.all([koChars(works as unknown as KW[]), koChars(works as unknown as KW[], true)]); kmiss = k1 || 0; } catch (_) { kmiss = 1; /* 이름은 그대로 */ }
   const real = allW.filter((w) => !(w as unknown as { nf?: string }).nf && !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
   const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
@@ -131,7 +133,7 @@ async function person(id: number, token: string) {
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 6, awards: aw || [], awards_ok: aw !== null,
+    works, n_works: nWorks, first_year: firstYear, v: 6, ...(kmiss ? { kmiss } : {}), awards: aw || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);
@@ -143,7 +145,7 @@ async function person(id: number, token: string) {
 type KW = { id: number; type: string; title: string; ch: string; che?: string; chk?: string; ol?: string };
 async function koChars(ws: KW[], read = false) {
   const need = ws.filter((w) => (read ? w.ol !== "ko" : w.ol === "ko") && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
-  if (!need.length) return;
+  if (!need.length) return 0;
   const key = (w: KW) => `${read ? "chrd" : "chko"}:${w.type}:${w.id}:${w.ch.slice(0, 60)}`;
   const keys = [...new Set(need.map(key))], hit: Record<string, string> = {};
   for (let i = 0; i < keys.length; i += 60) {
@@ -173,6 +175,8 @@ ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
   };
   if (miss.length && GEM_KEY) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
   for (const w of need) { const v = hit[key(w)]; if (v) { if (read) w.chk = v; else { w.che = w.ch; w.ch = v; } } }
+  // 12/16: AI 실패로 결과가 아예 없는 이름 수(빈 결과는 AI가 모른다고 답한 것이라 세지 않음)
+  return need.filter((w) => hit[key(w)] === undefined).length;
 }
 
 async function work(title: string, token: string) {

@@ -53,7 +53,7 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
 /* 2단계(로그인). by가 null이면 "이미 계정이 있어요"로 온 사람: 초대 확인 표시와 게스트 줄 없음 */
 function gateStage2(by){const g=document.getElementById('gate');if(!g)return;const s1=g.querySelector('#gtSt1'),s2=g.querySelector('#gtSt2');if(!s2)return;
  s1.hidden=true;s2.hidden=false;const c=g.querySelector('#gtChip'),gu=g.querySelector('#gtGuest'),inv=by!==null;
- c.hidden=!inv;c.innerHTML=inv?`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>${by==='__qa'?'QA: 새 초대로 들어왔어요':by?esc(by)+' 님의 초대가 확인됐어요':'초대가 확인됐어요'}`:'';gu.hidden=!inv;
+ /* 12/17 David: 표시만 하는 문구는 뺌. 초대한 사람 이름이 있을 때만 "○○ 님의 초대가 확인됐어요" */const showC=inv&&!!by&&by!=='__qa';c.hidden=!showC;c.innerHTML=showC?`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg>${esc(by)} 님의 초대가 확인됐어요`:'';gu.hidden=!inv;
  g.querySelector('#gtSt2 .gt-back').textContent=inv?'‹ 코드 다시 넣기':'‹ 초대 코드 화면으로';
  g.scrollTop=0;try{g.querySelector('#gtH2').focus({preventScroll:true})}catch(e){}try{track('gate_login_view',{m:{inv:inv?1:0}})}catch(e){}}
 function gateStage1(){const g=document.getElementById('gate');if(!g)return;g.querySelector('#gtSt2').hidden=true;g.querySelector('#gtSt1').hidden=false;try{sessionStorage.removeItem('dc_gate_ok');sessionStorage.removeItem('dc_gate_by')}catch(e){}gateMsg('');g.scrollTop=0}
@@ -186,7 +186,7 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate .gt-back{align-self:flex-start;background:none;border:0;color:rgba(244,241,232,.6);font-size:13px;padding:4px 0;cursor:pointer}
 #gate .gt-chip{margin:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#1C1C1C;border:1px solid rgba(244,241,232,.15);font-size:12px;color:#F4F1E8}#gate .gt-chip[hidden]{display:none}
 #gate .gt-chip svg{width:12px;height:12px;fill:none;stroke:#D4FF3A;stroke-width:1.8}
-/* 12/17 David: 로그인 부담을 줄이려고 게스트로 둘러보기를 맨 위, 같은 크기의 주 버튼으로 */#gate #gtGuest{background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700}#gate #gtGuest[hidden]{display:none}#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
+/* 12/17 David: 로그인 부담을 줄이려고 게스트로 둘러보기를 맨 위, 같은 크기의 주 버튼으로 */#gate #gtGuest{background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700}#gate #gtGuest[hidden]{display:none}/* 12/17 David: 로그인 버튼은 채우기 없이 같은 회색 테두리, 글자색만 다르게(게스트 네온, 내 AI 퍼플, 구글 그대로, 카카오 노랑) */#gate #gtSt2 .gt-acc .gt-b{background:transparent!important;border:1.5px solid rgba(244,241,232,.28)!important;box-shadow:none!important;font-weight:700}#gate #gtSt2 #gtGuest{color:#D4FF3A!important}#gate #gtSt2 .gt-ai{color:#B9A8FF!important}#gate #gtSt2 [data-act="kakao"]{color:#FEE500!important}#gate #gtSt2 [data-act="kakao"] svg path{fill:#FEE500!important}#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
 #gate .gt-qlogo{position:absolute;top:14px;left:16px;z-index:3;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}#gate .gt-qlogo img{width:44px;height:44px;border-radius:12px;display:block}#gate .gt-qlogo:active{transform:scale(.92)}
 #gate .gt-f #gtGo{height:52px;border-radius:14px;width:100%;background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700;font-size:16px;cursor:pointer}#gate .gt-f #gtGo:disabled{opacity:.6}
 #gate #gtIn::placeholder{letter-spacing:.04em;font:500 17px/1 -apple-system,system-ui,sans-serif;color:rgba(244,241,232,.4)}

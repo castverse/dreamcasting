@@ -1,53 +1,64 @@
-/* ===== 12/15 David: 배우 하나, 배역 하나, 작품 하나로 시작 (329) =====
-   두 갈래 시작(#fstart) 첫 화면의 주 버튼. 1 배우(fan_actor_suggest, people_search) 2 배역(16 결 대표 배역 RTREP) 3 작품(열린 판)
-   → "캐스티가 읽은 내 취향" → seed_deck(배우 후보 배역 a, 고른 작품 배역 w, 같은 결 배역 r을 번갈아)으로 첫 덱.
-   각 카드에는 왜 이 배역인지 캐스티 메모. 고른 세 개는 기기(dc_seed)에, 로그인했으면 taste_seed_set으로 계정 취향(src seed)에.
-   배우와 작품은 내 최애(favAdd)에도. 공개 정보만 씀(득표 없음) */
-const SD={on:false,pid:0,name:'',rt:'',tid:'',title:'',rows:null};
-const SD_RT=['WLMG','WLMA','WLPG','WLPA','WDMG','WDMA','WDPG','WDPA','CLMG','CLMA','CLPG','CLPA','CDMG','CDMA','CDPG','CDPA'];
+/* ===== 12/16 David: 첫 화면 "세 개만 골라 주세요" = 최애 배우, 최애 배역, 최애 작품 하나씩 (338) =====
+   두 갈래 시작(#fstart)의 첫 화면은 이 흐름 하나만(좋아하는 배우로, 작품으로 버튼은 없앰). 단계마다 맨 위 검색, 그 아래 추천 5개(pick3_suggest:
+   배우는 최근 7일 뉴스 언급, 배역은 판 화제 순위, 작품은 방영 중, 상영 중, 곧 공개(now_titles, Edge Function nowtitles) + 판 화제). 한 번 누르면 다음 단계.
+   → 고른 세 개 확인 → seed_deck(배우 후보 배역 a, 고른 작품 배역 w, 같은 결 배역 r) 앞에 고른 배역(p)을 얹어 첫 덱.
+   고른 세 개는 기기(dc_seed)에, 로그인했으면 taste_seed_set으로 계정 취향에. 배우와 작품(판이 있으면)은 내 최애(favAdd)에도. 공개 정보만 씀(득표 없음) */
+const SD={on:false,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,rec:{},q:'',res:null,back:false};
 function sdLoad(){try{return JSON.parse(localStorage.getItem('dc_seed')||'null')}catch(e){return null}}
-function sdSave(){try{localStorage.setItem('dc_seed',JSON.stringify({pid:SD.pid,name:SD.name,rt:SD.rt,tid:SD.tid,title:SD.title,at:Date.now()}))}catch(e){}}
+function sdSave(){try{localStorage.setItem('dc_seed',JSON.stringify({pid:SD.pid,name:SD.name,rt:SD.rt,rid:SD.rid,rch:SD.rch,tid:SD.tid,title:SD.title,wkey:SD.wkey,at:Date.now()}))}catch(e){}}
 function sdRep(c){try{return (typeof RTREP!=='undefined'&&RTREP[c])||null}catch(e){return null}}
 function sdRtName(c){try{return (typeof RT16!=='undefined'&&RT16[c])||''}catch(e){return ''}}
 function sdRtDesc(c){try{return (typeof RTDESC!=='undefined'&&RTDESC[c])||''}catch(e){return ''}}
-function sdSteps(n){return `<div class="sd-steps" aria-label="세 개 중 ${n}번째">${[1,2,3].map(i=>`<i class="${i<n?'d':i===n?'on':''}"></i>`).join('')}</div>`}
-/* 첫 화면: 세 개 고르기를 맨 위 주 버튼으로, 두 갈래는 아래 작은 줄로 */
-function sdHome(ov){const sg=FS.sug||[],hot=fsHot().filter(t=>fsPo(t)).slice(0,1),rp=sdRep('WLMG');
+const SD_K={'sd-a':['actor','최애 배우 하나','배우 이름으로 찾기','지금 뜨는 배우',1],'sd-r':['role','최애 배역 하나','배역 이름이나 작품으로 찾기','지금 뜨거운 배역',2],'sd-w':['work','최애 작품 하나','작품 제목으로 찾기','지금 보는 작품',3]};
+const sdRole=n=>String(n||'').trim();
+function sdSteps(n){return `<div class="sd-dots" aria-label="세 개 중 ${n}번째">${[1,2,3].map(i=>`<i class="${i<n?'d':i===n?'on':''}"></i>`).join('')}</div>`}
+function sdTopB(k,n){return `<header class="fs-top"><button class="fs-bk" data-act="sd-back" data-k="${k}" aria-label="이전으로">‹</button>${n?sdSteps(n):'<span></span>'}<button class="fs-x" data-act="fs-x" aria-label="닫기">✕</button></header>`}
+/* 첫 화면: 세 개 고르기 하나만 */
+function sdHome(ov){const a=(SD.rec.actor||[])[0],r=(SD.rec.role||[])[0],w=(SD.rec.work||[]).find(x=>!r||x.tid!==r.tid)||(SD.rec.work||[])[0];
  ov.innerHTML=`<div class="fs-in">${fsTop(false)}
- <h1>세 개만 골라 주세요</h1><p class="fs-sub">좋아하는 배우 하나, 끌리는 배역 하나, 아끼는 작품 하나. 캐스티가 그걸로 오늘의 대본을 골라 둘게요.</p>
- <button class="sd-main" data-act="sd-go"><span class="sd-3"><i${sg[0]?fsPh(sg[0].name):''}><em>배우</em></i><i${rp?fsBg('https://image.tmdb.org/t/p/w342/'+rp[2]+'.jpg'):''}><em>배역</em></i><i${hot[0]?fsBg(fsPo(hot[0])):''}><em>작품</em></i></span><b>세 개 골라 시작하기</b><small>1분이면 끝나요</small></button>
- <div class="sd-or"><span>바로 하나만으로</span></div>
- <div class="sd-two"><button data-act="fs-go" data-k="actor">좋아하는 배우로</button><button data-act="fs-go" data-k="work">좋아하는 작품으로</button></div>
+ <h1>세 개만 골라 주세요</h1><p class="fs-sub">최애 배우 하나, 최애 배역 하나, 최애 작품 하나. 캐스티가 그걸로 오늘의 대본을 골라 둘게요.</p>
+ <button class="sd-main" data-act="sd-go"><span class="sd-3"><i${a?fsBg(a.img):''}><em>배우</em></i><i${r?fsBg(r.img):''}><em>배역</em></i><i${w?fsBg(w.img):''}><em>작품</em></i></span><b>세 개 골라 시작하기</b><small>1분이면 끝나요</small></button>
  <div class="fs-sp"></div><button class="fs-browse" data-act="fs-x">아직 모르겠어요, 오늘의 배역 구경할게요</button></div>`;
- if(!FS.sug)fsSug().then(()=>{if(FS.k==='home'&&!SD.on&&document.getElementById('fstart'))fsPaint('home')})}
-function sdRole(ov){ov.innerHTML=`<div class="fs-in">${fsTop(true,'끌리는 배역 하나')}${sdSteps(2)}
- <p class="fs-sub">이런 배역이라면 내가 캐스팅해 보고 싶다, 싶은 걸 하나 골라요.</p>
- <div class="sd-rg">${SD_RT.map(c=>{const p=sdRep(c);if(!p)return '';return `<button class="sd-rl${SD.rt===c?' on':''}" data-act="sd-rt" data-c="${c}"><span${fsBg('https://image.tmdb.org/t/p/w342/'+p[2]+'.jpg')}></span><b>${esc(p[1])}</b><small>《${esc(p[0])}》</small></button>`}).join('')}</div>
- <button class="fs-browse" data-act="sd-rt" data-c="">잘 모르겠어요, 넘길게요</button></div>`}
-function sdRead(ov){const nm=SD.name?dnS(SD.name):'',p=sdRep(SD.rt),rows=SD.rows;
- const L=[];if(nm)L.push(`<li><span class="sd-mi"${fsPh(SD.name)}></span><p><b>${esc(nm)}</b> 팬이라면, ${esc(fsJo(nm,'이','가'))} 후보로 오른 배역부터 먼저 보여 드려요</p></li>`);
- if(p)L.push(`<li><span class="sd-mi po"${fsBg('https://image.tmdb.org/t/p/w185/'+p[2]+'.jpg')}></span><p><b>${esc(p[1])}</b>에 끌렸다면 <b>${esc(sdRtName(SD.rt))}</b> 결이에요. ${esc(sdRtDesc(SD.rt))}. 같은 결 배역을 다른 작품에서 골라 왔어요</p></li>`);
- if(SD.title)L.push(`<li><span class="sd-mi po"${fsBg(fsPo((TOPICS||[]).find(t=>t.id===SD.tid)||{}))}></span><p>《${esc(SD.title)}》의 빈자리부터 채워 봐요</p></li>`);
- ov.innerHTML=`<div class="fs-in">${fsTop(true,'캐스티가 읽은 내 취향')}${sdSteps(4)}
- <ul class="sd-read">${L.join('')||'<li><p>고른 게 없어서 오늘의 배역으로 시작할게요</p></li>'}</ul>
+ sdRecAll().then(()=>{if(FS.k==='home'&&!SD.on&&document.getElementById('fstart')&&!ov.dataset.sdr){ov.dataset.sdr=1;sdHome(ov)}})}
+async function sdRec(kind){if(SD.rec[kind])return SD.rec[kind];const L=await rpc('pick3_suggest',{p_kind:kind,p_lim:5}).catch(()=>null)||[];
+ if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}}SD.rec[kind]=L;return L}
+function sdRecAll(){return Promise.all(['actor','role','work'].map(sdRec)).catch(()=>null)}
+function sdCard(k,x,big){const kind=SD_K[k][0];let img='',nm='',sub='',d='';
+ if(kind==='actor'){img=x.img||(IMG['p:'+x.name]||'');nm=typeof dnS==='function'?dnS(x.name):x.name;d=`data-act="sd-pa" data-pid="${+x.pid}" data-n="${esc(x.name)}" data-img="${esc(img)}"`}
+ else if(kind==='role'){img=x.img||'';nm=sdRole(x.ch);sub='《'+x.title+'》';d=`data-act="sd-pr" data-rid="${+x.rid}" data-n="${esc(sdRole(x.ch))}" data-rt="${esc(x.rt||'')}" data-tid="${esc(x.tid)}" data-t="${esc(x.title)}" data-img="${esc(img)}"`}
+ else{img=x.img||'';nm=x.title;d=`data-act="sd-pw" data-key="${esc(x.key||'')}" data-tid="${esc(x.tid||'')}" data-t="${esc(x.title)}" data-img="${esc(img)}"`}
+ const on=(kind==='actor'&&SD.pid&&+x.pid===SD.pid)||(kind==='role'&&SD.rid&&+x.rid===SD.rid)||(kind==='work'&&SD.wkey&&x.key===SD.wkey);
+ return `<button class="sd-c${big?' big':''}${on?' on':''}" ${d}><span class="sd-ci"${fsBg(img)}></span>${x.chip?`<em class="sd-chip ${esc(x.cc||'')}">${esc(x.chip)}</em>`:''}<span class="sd-ct"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`}
+function sdStep(ov,k){const [kind,title,ph,lab,n]=SD_K[k];const L=SD.res||SD.rec[kind];
+ ov.innerHTML=`<div class="fs-in sd-st">${sdTopB(k,n)}
+ <p class="sd-n">${n} / 3</p><h1>${title}</h1>
+ <form class="sd-q" data-k="${k}" role="search"><input type="search" name="q" placeholder="${ph}" enterkeyhint="search" autocomplete="off" value="${esc(SD.q)}" aria-label="${ph}"></form>
+ <p class="sd-lab"><b>${SD.res?(SD.res.length?'찾은 결과':'찾는 게 없어요. 다른 표기로도 찾아 보세요'):lab}</b>${SD.res?'':'<span>한 번 누르면 다음으로</span>'}</p>
+ ${L?`<div class="sd-g${SD.res?' res':''}">${L.slice(0,SD.res?8:5).map((x,i)=>sdCard(k,x,!SD.res&&i===0)).join('')}</div>`:'<p class="fs-wait">불러오는 중이에요</p>'}
+ <div class="fs-sp"></div><button class="fs-browse" data-act="sd-skip" data-k="${k}">잘 모르겠어요, 넘길게요</button></div>`;
+ if(!L)sdRec(kind).then(()=>{if(FS.k===k)fsPaint(k)})}
+function sdRead(ov){const rows=SD.rows,L=[];
+ const li=(k,img,lab,nm,sub)=>`<li><span class="sd-mi${k==='sd-a'?'':' po'}"${fsBg(img)}></span><div><em>${lab}</em><b>${esc(nm)}</b><small>${sub}</small></div><button data-act="sd-chg" data-k="${k}">바꾸기</button></li>`;
+ L.push(SD.name?li('sd-a',SD.aimg||IMG['p:'+SD.name]||'','최애 배우',dnS(SD.name),esc(fsJo(dnS(SD.name),'이','가'))+' 후보로 오른 배역부터'):li('sd-a','','최애 배우','넘겼어요','언제든 골라도 돼요'));
+ L.push(SD.rid?li('sd-r',SD.rimg,'최애 배역',SD.rch,'《'+esc(SD.rtitle)+'》'+(SD.rt&&sdRtName(SD.rt)?` 같은 ${esc(sdRtName(SD.rt))} 결 배역도 다른 판에서`:'')):li('sd-r','','최애 배역','넘겼어요','언제든 골라도 돼요'));
+ L.push(SD.title?li('sd-w',SD.wimg,'최애 작품',SD.title,SD.tid?'이 작품의 빈자리부터':'이 작품을 좋아하는 팬들의 판을 골라 둘게요'):li('sd-w','','최애 작품','넘겼어요','언제든 골라도 돼요'));
+ ov.innerHTML=`<div class="fs-in">${sdTopB('sd-read',0)}
+ <h1>고른 세 개</h1><p class="fs-sub">캐스티가 이걸로 오늘의 대본을 골라 뒀어요.</p>
+ <ul class="sd-read">${L.join('')}</ul>
  ${rows==null?'<p class="fs-wait sd-wait">대본 더미에서 고르는 중이에요</p>':rows.length?`<p class="sd-cnt">이 세 가지로 고른 배역 <b>${rows.length}곳</b></p>`:'<p class="sd-cnt">지금 열린 판에는 딱 맞는 배역이 없어요. 오늘의 배역으로 시작할게요</p>'}
- <div class="fs-sp"></div><button class="b buy big sd-start" data-act="sd-start"${rows==null?' disabled':''}>${rows&&rows.length?'이 취향으로 캐스팅 시작':'오늘의 배역으로 시작'}</button>
- <p class="sd-note">고른 세 개는 언제든 나 탭에서 바꿀 수 있어요</p></div>`}
+ <div class="fs-sp"></div><button class="b buy big sd-start" data-act="sd-start"${rows==null?' disabled':''}>이 최애들로 캐스트버스 시작</button>
+ <p class="sd-note">고른 세 개는 나 탭에서 언제든 바꿀 수 있어요</p></div>`}
 (function(){const fp=fsPaint;fsPaint=function(k){const ov=document.getElementById('fstart');const kk=k||FS.k;
-  if(ov&&kk==='home'&&!SD.on){FS.k='home';sdHome(ov);return}
-  if(ov&&kk==='sd-role'){FS.k=kk;sdRole(ov);return}
+  if(ov&&kk==='home'&&!SD.on){FS.k='home';delete ov.dataset.sdr;sdHome(ov);return}
+  if(ov&&SD_K[kk]){FS.k=kk;sdStep(ov,kk);return}
   if(ov&&kk==='sd-read'){FS.k=kk;sdRead(ov);return}
-  const r=fp.apply(this,arguments);
-  if(SD.on&&ov&&(kk==='actor'||kk==='work')){const b=ov.querySelector('.fs-top b');if(b)b.textContent=kk==='actor'?'좋아하는 배우 하나':'아끼는 작품 하나';
-   const top=ov.querySelector('.fs-top');if(top&&!ov.querySelector('.sd-steps'))top.insertAdjacentHTML('afterend',sdSteps(kk==='actor'?1:3));
-   if(!ov.querySelector('.sd-skip'))ov.querySelector('.fs-in').insertAdjacentHTML('beforeend',`<button class="fs-browse sd-skip" data-act="sd-skip" data-k="${kk}">잘 모르겠어요, 넘길게요</button>`);
-   const bk=ov.querySelector('.fs-bk');if(bk){bk.dataset.act='sd-back';bk.dataset.k=kk}}
-  return r}})();
-async function sdFetch(){SD.rows=null;const rows=await rpc('seed_deck',{p_pid:SD.pid||null,p_rtype:SD.rt||null,p_tid:SD.tid||null,p_lim:8}).catch(()=>[])||[];
+  return fp.apply(this,arguments)}})();
+async function sdFetch(){SD.rows=null;let rows=await rpc('seed_deck',{p_pid:SD.pid||null,p_rtype:SD.rt||null,p_tid:SD.tid||null,p_lim:8}).catch(()=>[])||[];
+ if(SD.rid&&SD.rtid)rows=[{tid:SD.rtid,rid:SD.rid,cid:null,why:'p'}].concat(rows.filter(x=>+x.rid!==SD.rid));
  const P=(typeof pend==='function'?pend():[]).map(p=>+p.rid);SD.rows=rows.filter(x=>!P.includes(+x.rid));if(FS.k==='sd-read')fsPaint('sd-read')}
 async function sdStart(){const rows=SD.rows||[];sdSave();
  try{if(SD.pid&&typeof favAdd==='function')favAdd('a',SD.pid,SD.name);if(SD.tid&&typeof favAdd==='function')favAdd('w',SD.tid,SD.title)}catch(e){}
- sdPush();try{track('sd_start',{m:{pid:SD.pid||0,rt:SD.rt,t:SD.tid,n:rows.length}})}catch(e){}
+ sdPush();try{track('sd_start',{m:{pid:SD.pid||0,rid:SD.rid||0,rt:SD.rt,t:SD.tid,wk:SD.wkey,n:rows.length}})}catch(e){}
  if(!rows.length){SD.on=false;fsClose();fsToDeck();return}
  const L=await Promise.all(rows.map(x=>rpc('vote_deck',{lim:1,want:x.tid}).then(d=>(d||[]).find(t=>t.id===x.tid)).catch(()=>null)));
  const deck=L.map((t,i)=>{const x=rows[i];if(!t)return null;const rr=(t.roles||[]).filter(r=>+r.id===+x.rid&&!r.mine);if(!rr.length)return null;
@@ -59,37 +70,44 @@ async function sdStart(){const rows=SD.rows||[];sdSave();
  if(!FS.on)FS.keep={deck:DECK,di:DI,dr:DR};FS.on=true;FS.seed=true;FS.pid=SD.pid||0;FS.name=SD.name||'';FS.n=deck.length;DECK=deck;DI=0;DR=0;if(typeof HC!=='undefined'){HC.key='';HC.voted=false;HC.confirm=false}
  try{if(SD.pid&&typeof ancSet==='function')ancSet('a',SD.pid,SD.name);else if(SD.tid&&typeof ancSet==='function')ancSet('w',SD.tid,SD.title)}catch(e){}
  SD.on=false;fsClose();document.body.classList.add('fs-play');fsHud();fsToDeck();setTimeout(()=>{try{if(DECKV)renderDeck()}catch(e){}},60)}
+async function sdSearch(k,q){SD.q=q;if(!q){SD.res=null;fsPaint(k);return}const kind=SD_K[k][0];
+ try{if(kind==='actor'){const L=(await rpc('people_search',{q})||[]).slice(0,12).map(x=>({pid:x.id,name:x.name}));try{await loadNames(L.map(x=>x.name))}catch(e){}SD.res=L.filter(x=>IMG['p:'+x.name]).slice(0,8)}
+  else if(kind==='role'){const L=await rpc('pick3_role_search',{q})||[];const seen=new Set();SD.res=L.filter(x=>{const s=sdRole(x.ch)+'|'+x.title;if(seen.has(s))return false;seen.add(s);return true})}
+  else SD.res=await rpc('pick3_work_search',{q})||[]}catch(e){SD.res=[]}
+ try{track('sd_search',{m:{k:kind,n:(SD.res||[]).length}})}catch(e){}fsPaint(k)}
+function sdNext(cur){SD.q='';SD.res=null;if(SD.back){SD.back=false;fsPaint('sd-read');sdFetch();return}
+ const nx={'sd-a':'sd-r','sd-r':'sd-w','sd-w':'sd-read'}[cur];fsPaint(nx);if(nx==='sd-read')sdFetch()}
 /* 계정 취향으로: 로그인했으면 바로, 아니면 로그인한 뒤 한 번 */
 function sdPush(){const s=sdLoad();if(!s||typeof USER==='undefined'||!USER||!USER.id)return;const key='dc_seed_up_'+USER.id;try{if(localStorage.getItem(key)===String(s.at))return}catch(e){}
  rpc('taste_seed_set',{p_pid:s.pid||null,p_rtype:s.rt||null,p_tid:s.tid||null}).then(r=>{if(r&&(r.ok||r.skip))try{localStorage.setItem(key,String(s.at))}catch(e){}}).catch(()=>{})}
 setInterval(()=>{if(!document.hidden)try{sdPush()}catch(e){}},8000);
 /* 덱 위 진행 줄과 캐스티 메모: 이 카드가 왜 왔는지 */
 function sdWhy(t){if(!t||!t._sd)return '';const nm=SD_last().name?dnS(SD_last().name):'';
+ if(t._sd==='p')return `고른 최애 배역이에요. 이 자리엔 누가 좋을까요`;
  if(t._sd==='a')return nm?`${esc(fsJo(nm,'이','가'))} 후보로 오른 배역이에요. 가운데 카드가 ${esc(fsJo(nm,'이에요','예요'))}`:'';
- if(t._sd==='w')return `아끼는 작품 《${esc(t.title)}》의 빈자리예요`;
+ if(t._sd==='w')return `최애 작품 《${esc(t.title)}》의 빈자리예요`;
  if(t._sd==='r'){const s=SD_last(),rp=(sdRep(s.rt)||[])[1]||'',r=(t.roles||[])[0]||{};if(rp&&String(r.ch||'').includes(rp))return `고른 ${esc(rp)}, 이번엔 이 판에서 새 얼굴을 앉혀 봐요`;return `고른 ${esc(rp)}처럼 ${esc(sdRtName(s.rt))} 결 배역이에요`}return ''}
 function SD_last(){return sdLoad()||{}}
 (function(){const fh=fsHud;fsHud=function(){const r=fh.apply(this,arguments);if(!FS.on||!FS.seed)return r;const h=document.getElementById('fsHud');if(!h)return r;const me=h.querySelector('.fs-me');
-  if(me){const ph=FS.name?`<span class="fs-mp"${fsPh(FS.name)}></span>`:'<span class="fs-mp sd-mp">3</span>';const html=ph+'<b>내 취향 덱</b>';if(me.dataset.sd!==html){me.dataset.sd=html;me.innerHTML=html}}return r}})();
+  if(me){const ph=FS.name?`<span class="fs-mp"${fsPh(FS.name)}></span>`:'<span class="fs-mp sd-mp">3</span>';const html=ph+'<b>내 최애 덱</b>';if(me.dataset.sd!==html){me.dataset.sd=html;me.innerHTML=html}}return r}})();
 (function(){const fe=fsEnd;fsEnd=function(){FS.seed=false;return fe.apply(this,arguments)}})();
 (function(){if(typeof ancDeckHint!=='function')return;const f=ancDeckHint;ancDeckHint=function(){const r=f.apply(this,arguments);try{if(!(FS.on&&FS.seed))return r;const t=curTopic();const el=document.querySelector('#deck .hc .anc-hint');
   let w=sdWhy(t);
   if(el&&w){const p=el.querySelector('p');const html=`왜 이 배역? ${w}`;if(p&&p.dataset.sd!==html){p.dataset.sd=html;p.innerHTML=html}}
   if(t&&t._sd!=='a')document.body.classList.remove('anc-noai')}catch(e){}return r}})();
 /* 끝 화면: 세 개로 고른 덱이면 문구를 바꿈 */
-(function(){const fd=fsDone;fsDone=function(box){const r=fd.apply(this,arguments);try{if(FS.seed){const h=box.querySelector('h2');if(h)h.innerHTML=`내 취향 덱,<br>${FS.n}곳을 다 둘러봤어요`;const m=box.querySelector('[data-act="fs-more"]');if(m){m.dataset.act='sd-again';m.textContent='세 개 다시 골라 볼래요'}}}catch(e){}return r}})();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="sd-"],#fstart [data-act="fs-actor"],#fstart [data-act="fs-work"]');if(!b)return;const a=b.dataset.act;
- if((a==='fs-actor'||a==='fs-work')&&!SD.on)return;
+(function(){const fd=fsDone;fsDone=function(box){const r=fd.apply(this,arguments);try{if(FS.seed){const h=box.querySelector('h2');if(h)h.innerHTML=`내 최애 덱,<br>${FS.n}곳을 다 둘러봤어요`;const m=box.querySelector('[data-act="fs-more"]');if(m){m.dataset.act='sd-again';m.textContent='최애 다시 골라 볼래요'}}}catch(e){}return r}})();
+document.addEventListener('submit',e=>{const f=e.target.closest('#fstart .sd-q');if(!f)return;e.preventDefault();const q=(f.q.value||'').trim();sdSearch(f.dataset.k,q);if(f.q)f.q.blur()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="sd-"]');if(!b)return;const a=b.dataset.act;
  e.preventDefault();e.stopImmediatePropagation();
- if(a==='sd-go'||a==='sd-again'){if(a==='sd-again'){try{fsEnd()}catch(x){}fsOpen('home')}SD.on=true;SD.pid=0;SD.name='';SD.rt='';SD.tid='';SD.title='';SD.rows=null;FS.q='';FS.res=null;fsPaint('actor');try{track('sd_open')}catch(x){}return}
- if(a==='fs-actor'){SD.pid=+b.dataset.pid;SD.name=b.dataset.n||'';FS.q='';FS.res=null;fsPaint('sd-role');return}
- if(a==='sd-rt'){SD.rt=b.dataset.c||'';FS.q='';FS.res=null;fsPaint('work');return}
- if(a==='fs-work'){SD.tid=b.dataset.id;const t=(TOPICS||[]).find(x=>x.id===SD.tid);SD.title=t?t.title:(b.querySelector('b')||{}).textContent||'';fsPaint('sd-read');sdFetch();return}
- if(a==='sd-skip'){FS.q='';FS.res=null;if(b.dataset.k==='actor'){SD.pid=0;SD.name='';fsPaint('sd-role')}else{SD.tid='';SD.title='';fsPaint('sd-read');sdFetch()}return}
- if(a==='sd-back'){const k=b.dataset.k;FS.q='';FS.res=null;if(k==='actor'){SD.on=false;fsPaint('home')}else fsPaint('sd-role');return}
+ if(a==='sd-go'||a==='sd-again'){if(a==='sd-again'){try{fsEnd()}catch(x){}fsOpen('home')}Object.assign(SD,{on:true,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,q:'',res:null,back:false});fsPaint('sd-a');try{track('sd_open')}catch(x){}return}
+ if(a==='sd-pa'){SD.pid=+b.dataset.pid;SD.name=b.dataset.n||'';SD.aimg=b.dataset.img||'';sdNext('sd-a');return}
+ if(a==='sd-pr'){SD.rid=+b.dataset.rid;SD.rch=b.dataset.n||'';SD.rt=b.dataset.rt||'';SD.rtid=b.dataset.tid||'';SD.rtitle=b.dataset.t||'';SD.rimg=b.dataset.img||'';sdNext('sd-r');return}
+ if(a==='sd-pw'){SD.wkey=b.dataset.key||'';SD.tid=b.dataset.tid||'';SD.title=b.dataset.t||'';SD.wimg=b.dataset.img||'';sdNext('sd-w');return}
+ if(a==='sd-skip'){const k=b.dataset.k;if(k==='sd-a'){SD.pid=0;SD.name='';SD.aimg=''}else if(k==='sd-r'){SD.rid=0;SD.rch='';SD.rt='';SD.rtid='';SD.rtitle='';SD.rimg=''}else{SD.tid='';SD.title='';SD.wkey='';SD.wimg=''}sdNext(k);return}
+ if(a==='sd-chg'){SD.back=true;SD.q='';SD.res=null;fsPaint(b.dataset.k);return}
+ if(a==='sd-back'){const k=b.dataset.k;SD.q='';SD.res=null;if(SD.back&&k!=='sd-read'){SD.back=false;fsPaint('sd-read');return}
+  const pv={'sd-a':'home','sd-r':'sd-a','sd-w':'sd-r','sd-read':'sd-w'}[k];if(pv==='home')SD.on=false;fsPaint(pv);return}
  if(a==='sd-start'){if(b.disabled)return;b.disabled=true;sdStart();return}},true);
-/* 끌리는 배역과 읽은 취향 화면의 뒤로 */
-document.addEventListener('click',e=>{const b=e.target.closest('#fstart .fs-bk');if(!b||!SD.on||b.dataset.act==='sd-back')return;e.preventDefault();e.stopImmediatePropagation();FS.q='';FS.res=null;
- if(FS.k==='sd-role')fsPaint('actor');else if(FS.k==='sd-read')fsPaint('work');else{SD.on=false;fsPaint('home')}},true);
 /* 창을 닫으면 세 개 고르기도 끝 */
 document.addEventListener('click',e=>{if(e.target.closest('#fstart [data-act="fs-x"]'))SD.on=false},true);

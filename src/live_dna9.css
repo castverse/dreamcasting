@@ -1,0 +1,14 @@
+/* 12/17 표 9개 뒤 DNA 분석 제안 팝업 */
+#dn9{position:fixed;inset:0;z-index:9400;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto}
+#dn9 .dn9-bg{position:absolute;inset:0;background:rgba(8,8,10,.62);opacity:0;transition:opacity .3s}
+#dn9 .dn9-card{position:relative;width:min(var(--appw,393px),100%);box-sizing:border-box;margin:0 auto;padding:26px 22px calc(22px + env(safe-area-inset-bottom));background:#17171B;border:1px solid rgba(212,255,58,.35);border-bottom:0;border-radius:22px 22px 0 0;text-align:center;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.9,.25,1.15);box-shadow:0 -18px 50px rgba(0,0,0,.5)}
+#dn9.on .dn9-bg{opacity:1}#dn9.on .dn9-card{transform:none}
+#dn9 .dn9-mk{width:96px;height:96px;margin:-62px auto 8px;animation:dn9Spin 9s linear infinite}
+#dn9 .dn9-mk text{font:900 17px/1 inherit;fill:#111}#dn9 .dn9-mk text.q{fill:#FF4F7B;font-size:20px}
+@keyframes dn9Spin{to{transform:rotate(360deg)}}
+#dn9 .dn9-n{margin:0;color:rgba(244,241,232,.7);font-size:14px}#dn9 .dn9-n b{color:#F4F1E8;font-size:22px;margin-right:2px}
+#dn9 .dn9-h{margin:6px 0 6px;color:#F4F1E8;font-size:22px;font-weight:800;line-height:1.3}
+#dn9 .dn9-s{margin:0 0 18px;color:rgba(244,241,232,.66);font-size:14px;line-height:1.5}
+#dn9 .dn9-go{display:block;width:100%;height:52px;border:0;border-radius:14px;background:var(--cta,#D4FF3A);color:#111;font:800 17px/1 inherit;cursor:pointer}
+#dn9 .dn9-later{display:block;margin:10px auto 0;padding:8px 14px;background:none;border:0;color:rgba(244,241,232,.6);font:600 14px/1 inherit;cursor:pointer}
+@media (prefers-reduced-motion: reduce){#dn9 .dn9-card,#dn9 .dn9-bg{transition:none}#dn9 .dn9-mk{animation:none}}

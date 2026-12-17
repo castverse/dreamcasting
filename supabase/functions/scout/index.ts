@@ -22,11 +22,17 @@ const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, 
 const dec = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).trim();
 const strip = (s: string) => dec(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const PRIVATE = /열애|결별|이혼|임신|출산|교제|데이트|연인|결혼|약혼|남편|아내|웨딩|파경|불륜/;
+// 작품 제목 속 낱말(이혼조사관 홍말금, 결혼작사 이혼작곡)은 사생활이 아님: 따옴표, 괄호 안 제목을 빼고 검사
+const isPrivate = (t: string) => PRIVATE.test(t.replace(/[《<'"‘“「『\[][^》>'"’”」』\]]{1,40}[》>'"’”」』\]]/g, " "));
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; castverse)", "Accept-Language": "ko-KR,ko" };
 
 // 출연 단계 신호와 판권, 제작 단계 신호. 특정 작품이나 배우에 묶이지 않은 넓은 검색어
 const NEWS_Q = ["출연 검토 드라마", "출연 제안 긍정 검토", "출연 물망 드라마", "주인공 낙점", "캐스팅 논의 중 드라마", "출연 확정 새 드라마",
   "드라마화 확정", "웹소설 원작 드라마 제작", "웹툰 원작 드라마 제작 확정", "영상화 판권 계약", "실사화 확정", "원작 드라마 편성 확정", "원작 영화 제작 확정"];
+// 12/17 David: 방송사, OTT 라인업 기사(편성표 정리, 방영 예정). 캐스팅이 오래전에 보도된 작품도 라인업 기사로 다시 잡음. 하루 한 번(UTC 0시대) 또는 {lineup:true}
+const LINEUP_PF = ["tvN", "ENA", "JTBC", "KBS", "MBC", "SBS", "넷플릭스", "디즈니플러스", "쿠팡플레이", "티빙", "웨이브", "TV조선", "MBN"];
+function lineupQ(): string[] { const y = new Date().getUTCFullYear(), m = new Date().getUTCMonth(), Y = m >= 8 ? [y, y + 1] : [y];
+  return [...Y.flatMap((v) => [`${v} 드라마 라인업`, `${v}년 방영 예정 드라마`]), "편성 확정 드라마", "방영 확정 새 드라마", ...LINEUP_PF.map((pf) => `${pf} ${Y[Y.length - 1]} 드라마`)]; }
 // 커뮤니티(네이버 카페, 블로그): 원작 인기와 "드라마로 보고 싶다" 신호
 const COMM_Q = ["드라마화 됐으면 웹소설", "드라마화 해줬으면 웹툰", "실사화 됐으면", "가상캐스팅 웹소설", "가상캐스팅 웹툰"];
 
@@ -92,6 +98,7 @@ async function extract(xs: It[]): Promise<Row[]> {
 - src_medium: 원작 매체(웹소설, 소설, 웹툰, 만화, 게임, 오리지널, 모름). 글에 원작 언급이 없으면 "모름"
 - src_title: 원작 제목이 드라마 제목과 다르면 원작 제목, 같거나 모르면 빈칸
 - stage: popular(커뮤니티에서 드라마화를 바라는 글, 가상캐스팅 글), rights(판권 계약, 영상화 권리 확보), planning(드라마화 확정, 제작 확정, 편성, 극본이나 연출 확정), rumor(배우 출연 제안, 검토, 긍정 검토, 물망, 유력, 논의 중), confirmed(배우 출연 확정, 캐스팅 확정, 합류), declined(출연 고사, 불발)
+- 한 글에 작품이 여럿이면(방송사 라인업, 편성표 정리 기사) 작품마다 줄을 나눠. 라인업 기사의 작품은 stage planning, 출연자가 함께 적혀 있으면 배우마다 stage confirmed 줄도 넣어
 - name: 배우 이름(rumor, confirmed, declined일 때만). 한 글에 배우가 여럿이면 줄을 나눠. 감독, 작가, 제작사는 넣지 마
 - ch: 기사에 나온 배역 이름. 없으면 빈칸. 지어내지 마
 - platform: 방송사나 OTT(예: MBC, 넷플릭스). 없으면 빈칸
@@ -103,14 +110,18 @@ ${xs.map((x, i) => `${i}. [${x.kind === "comm" ? "커뮤니티" : "기사"}] ${x
 }
 
 Deno.serve(async (req) => {
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number; comm?: boolean; only_comm?: boolean };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number; comm?: boolean; only_comm?: boolean; lineup?: boolean; titles?: string[] };
   const days = Math.min(60, Math.max(1, Number(b.days) || 3));
   try {
     // 1) 모으기
     const got: It[] = [];
-    const nq = b.only_comm ? [] : await Promise.all(NEWS_Q.map((q) => news(q, days)));
+    // titles: 정리글, 편성표에서 본 작품 제목으로 직접 찾기(최대 10편, 지난 1년 기사). 이때는 넓은 검색어를 돌리지 않음
+    const tl = (b.titles || []).map((t) => String(t).replace(/["<>《》]/g, "").trim()).filter(Boolean).slice(0, 10);
+    if (tl.length) { const tq = await Promise.all(tl.flatMap((t) => [news(`"${t}" 출연`, 365), news(`"${t}" 드라마`, 365)])); tq.forEach((a) => got.push(...a)); }
+    const doLine = !tl.length && !b.only_comm && (b.lineup || new Date().getUTCHours() < 2);
+    const nq = b.only_comm || tl.length ? [] : await Promise.all([...NEWS_Q.map((q) => news(q, days)), ...(doLine ? lineupQ().map((q) => news(q, Math.max(days, 14))) : [])]);
     nq.forEach((a) => got.push(...a));
-    if (NID && !b.only_comm) {
+    if (NID && !b.only_comm && !tl.length) {
       const nv = await Promise.all(NEWS_Q.slice(0, 8).map((q) => naver("news", q, 20)));
       nv.forEach((x) => got.push(...x.items));
       const cm = await Promise.all(COMM_Q.flatMap((q) => [naver("cafearticle", q, 15), naver("blog", q, 15)]));
@@ -126,7 +137,7 @@ Deno.serve(async (req) => {
     }
     const tkey = new Set<string>(), fresh: It[] = [];
     for (const x of got) {
-      if (!x.url || !x.title || seen.has(x.url) || PRIVATE.test(x.title)) continue;
+      if (!x.url || !x.title || seen.has(x.url) || isPrivate(x.title)) continue;
       const k = x.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 20); if (tkey.has(k)) continue; tkey.add(k); seen.add(x.url); fresh.push(x);
     }
     const list = fresh.slice(0, 90); // 넘친 글은 scout_seen에 안 남겨 다음 실행에서 읽음

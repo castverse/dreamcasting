@@ -37,9 +37,8 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   <p class="gt-chip" id="gtChip" hidden></p>
   <h1 id="gtH2" tabindex="-1">어떻게 이어 갈까요?</h1>
   <p class="gt-s">계정으로 들어오면 고른 기록이<br>어느 기기에서든 이어져요</p>
-  <div class="gt-acc col"><button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
+  <div class="gt-acc col"><button type="button" class="lg gt-b gt-guest" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button><button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
   <p class="gt-n">내 AI로 계속하면 이메일 없이 AI 앱과 계정이 이어져요</p>
-  <button type="button" class="gt-lnk" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button>
   </section>
   <img class="gt-logo sm gt-foot" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
  </div>`;
@@ -189,7 +188,7 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate .gt-back{align-self:flex-start;background:none;border:0;color:rgba(244,241,232,.6);font-size:13px;padding:4px 0;cursor:pointer}
 #gate .gt-chip{margin:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#1C1C1C;border:1px solid rgba(244,241,232,.15);font-size:12px;color:#F4F1E8}#gate .gt-chip[hidden]{display:none}
 #gate .gt-chip svg{width:12px;height:12px;fill:none;stroke:#D4FF3A;stroke-width:1.8}
-#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
+/* 12/17 David: 로그인 부담을 줄이려고 게스트로 둘러보기를 맨 위, 같은 크기의 주 버튼으로 */#gate #gtGuest{background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700}#gate #gtGuest[hidden]{display:none}#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
 #gate .gt-qlogo{position:absolute;top:14px;left:16px;z-index:3;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}#gate .gt-qlogo img{width:44px;height:44px;border-radius:12px;display:block}#gate .gt-qlogo:active{transform:scale(.92)}
 #gate .gt-f #gtGo{height:52px;border-radius:14px;width:100%;background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700;font-size:16px;cursor:pointer}#gate .gt-f #gtGo:disabled{opacity:.6}
 #gate #gtIn::placeholder{letter-spacing:.04em;font:500 17px/1 -apple-system,system-ui,sans-serif;color:rgba(244,241,232,.4)}

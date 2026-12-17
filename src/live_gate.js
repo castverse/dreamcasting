@@ -155,3 +155,8 @@ html.gt-on,html.gt-on body{overflow:hidden}
 
 /* 12/16 David: 입구와 "다시 오셨네요" 화면 로고를 2초 안에 5번 누르면 기기 초기화(cvReset, live_body.html). 홈 화면 앱은 주소창이 없어 ?reset=1을 못 쓰기 때문 */
 (function(){let n=0,t0=0;document.addEventListener('click',e=>{if(!e.target.closest('#gate .gt-logo'))return;const now=Date.now();if(now-t0>2000)n=0;if(!n)t0=now;n++;if(n>=5){n=0;try{window.cvReset&&window.cvReset()}catch(x){}}})})();
+
+/* 12/16 David: 로그인 전에는 페이지 맨 아래 약관 줄 끝에 "이 기기 기록 지우기"(cvReset). 로그인 중에는 숨김 */
+(function(){const paint=()=>{const s=document.getElementById('cvRst');if(!s)return;const on=!(typeof USER!=='undefined'&&USER);if(s.hidden===on)s.hidden=!on};
+ paint();setInterval(()=>{if(!document.hidden)paint()},1500);
+ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="cvreset"]'))return;e.preventDefault();try{window.cvReset&&window.cvReset()}catch(x){}})})();

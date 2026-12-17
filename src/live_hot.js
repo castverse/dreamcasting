@@ -1,0 +1,94 @@
+/* ===== 12/17 David: 화제 판 한 판으로 시작(시안 캔버스 "Castverse 첫 방문 동선 시안") =====
+   처음 온 사람(공유 주소 없이 홈으로)은 질문, 선택, 로그인 없이 이번 주 화제 판 첫 배역부터.
+   1 첫 화면: 화제 판 첫 배역 후보 4명, 한 번 탭. "다른 작품으로"는 화제 판 3개 중 바꾸기
+   2 고르자마자 결과: 이 배역만(role_peek 상위 3명 + 내 픽), 5표 미만이면 % 대신 표 수(LOWN)
+   3 두 번째 배역(주연, 화제 배역만, 최대 2개)
+   4 첫 판 정리: 내 캐스팅 카드(공유), 배역마다 나와 같은 선택 수. 로그인 권유는 하지 않음(12/17 David: 필요하면 나 탭에서)
+   5 이어 가기: 캐스티 추천 판 1개(규칙 기반 한 줄, 2표로 단정하지 않음), 좋아하는 배우로, 작품으로, 그냥 덱으로
+   공유 주소, 배우 주소, 판 주소로 온 사람은 그 화면 그대로(앵커). 되돌리기는 HOT_ON=false(그러면 세 개 골라 시작)
+   남은 일: "두 배역 모두 나와 똑같이" 인원은 서버 함수 hot_same(supabase/pending/351) 반영 뒤. 화제 판 주간 승인도 서버 쪽 */
+const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
+function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(r=>!r.mine&&(r.cands||[]).filter(c=>!c.keep&&c.id>0).length>=3);
+ R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
+function hotCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name]).slice(0,4)}
+async function hotLoad(){const L=await rpc('vote_deck',{lim:24}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
+ ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,6);
+ try{await loadNames([].concat(...top.map(t=>[].concat(...hotRoles(t).map(r=>(r.cands||[]).map(c=>c.name)))).concat(top.map(t=>(t.roles||[]).map(r=>r.orig).filter(Boolean)).flat())))}catch(e){}
+ HOT.L=top.filter(t=>hotRoles(t).every(r=>hotCands(r).length>=3)).slice(0,3);HOT.all=L;return HOT.L}
+function hotT(){return HOT.L[HOT.i]||null}
+function hotTitle(t){if(t.title)return t.title;try{const x=(TOPICS||[]).find(y=>y.id===t.id);return x?x.title:''}catch(e){return ''}}
+function hotQ(t){const c=t.cat||'',n=`《${esc(hotTitle(t))}》`;return c==='k2'?`${n} 다시 만든다면?`:c==='us2k'?`${n} 한국판으로 만든다면?`:c==='k2us'?`${n} 미국판으로 만든다면?`:c==='k2jp'?`${n} 일본판으로 만든다면?`:c==='bio'?`${n} 실화를 다시 만든다면?`:`${n} 실사로 만든다면?`}
+function hotWhy(t){return t.why==='buzz'||(+t.buzz||0)>=40?'요즘 화제':'이번 주 열린 판'}
+function hotEl(){let ov=document.getElementById('hotov');if(!ov){ov=document.createElement('div');ov.id='hotov';ov.className='fs-ov hot-ov no-xl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','이번 주 화제 판');document.body.appendChild(ov)}return ov}
+function hotClose(){const ov=document.getElementById('hotov');if(ov)ov.remove();document.documentElement.classList.remove('fs-lock')}
+const hotPh=n=>{const u=IMG['p:'+n];return u?` style="background-image:url('${esc(u)}')"`:''};
+function hotTop(){return `<header class="fs-top"><span class="fs-brand">CASTVERSE</span><button class="fs-x" data-act="hot-x" aria-label="닫기">✕</button></header>`}
+async function hotOpen(){if(HOT.busy)return;HOT.busy=true;hotEl().innerHTML=`<div class="fs-in fs-c">${hotTop()}<div class="fs-load"><p>이번 주 화제 판을 고르는 중이에요</p></div></div>`;document.documentElement.classList.add('fs-lock');
+ try{await hotLoad()}catch(e){}HOT.busy=false;if(!HOT.L.length){hotClose();if(typeof HOT_FS0==='function')HOT_FS0('home');return}
+ try{localStorage.setItem('dc_hot_seen','1');localStorage.setItem('dc_fs_seen','1')}catch(e){}HOT.i=0;HOT.ri=0;HOT.picks=[];HOT.peek=[];hotPaint('main');try{track('hot_open',{t:hotT().id})}catch(e){}}
+function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT.step=k||HOT.step;const t=hotT();if(!t)return;const R=hotRoles(t),r=R[HOT.ri];
+ if(HOT.step==='main'){const C=hotCands(r);
+  ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
+  <div class="hot-head"><span class="hot-chip">이번 주 화제 판</span><small>${hotWhy(t)}</small></div>
+  <p class="hot-q" role="heading" aria-level="1">${hotQ(t)}</p><p class="hot-r">${esc(chS(r.ch||''))} 역, 누가 어울려요?</p>
+  <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig))}. `:''}한 명만 탭하세요</p>
+  <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${+c.id}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
+  <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
+  ${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div>`;return}
+ if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri],tot=+p.total||0,few=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=v=>tot?Math.round(v/tot*100):0;
+  const top=(p.top||[]).slice();if(me&&!top.some(x=>x.name===me.name))top.push({name:me.name,v:+p.mine||0});
+  const same=me?(top.find(x=>x.name===me.name)||{v:+p.mine||0}).v:0,nx=R[HOT.ri+1];
+  ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
+  <p class="hot-sub">《${esc(hotTitle(t))}》 ${esc(chS(r.ch||''))} 역</p>
+  <div class="hot-me"><span${hotPh(me.name)}></span><div><small>내 픽</small><b>${dispHTML(me.name)}</b></div></div>
+  <div class="hot-big">${!tot?'<b>내 표가 첫 표예요</b>':few?(same?`<b>나와 같은 선택 ${same}명</b>`:'<b>이 배우는 내가 처음 골랐어요</b>'):`<b>나와 같은 선택 ${pct(same)}%</b>`}<small>${tot?`지금까지 ${fmt(tot)}표가 모였어요`:'이 배역은 아직 아무도 고르지 않았어요'}</small></div>
+  ${tot?`<div class="hot-bars">${top.map(x=>`<div class="${x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}${x.name===me.name?' <em>내 픽</em>':''}</span><i style="--p:${pct(x.v)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></div>`).join('')}</div>`:''}
+  <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-next">${nx?`다음 배역: ${esc(chS(nx.ch||''))} 역 고르기`:'내 캐스팅 보기'}</button></div>`;return}
+ if(HOT.step==='recap'){const rows=R.map((x,i)=>{const p=HOT.peek[i]||{},me=HOT.picks[i];if(!me)return '';const top=(p.top||[])[0],tot=+p.total||0,lab=!tot?'첫 표':top&&top.name===me.name?'팬 1위와 같음':'소수 의견';
+   return `<div class="hot-rc"><span${hotPh(me.name)}></span><div><small>${esc(chS(x.ch||''))} 역</small><b>${esc(dnS(me.name))}</b><em>${lab}</em></div></div>`}).join('');
+  const sm=R.map((x,i)=>{const me=HOT.picks[i];if(!me)return '';return `${esc(chS(x.ch||''))} 역 <b>${Math.max(0,(+(HOT.peek[i]||{}).mine||0)-(USER&&PROF?1:0))}명</b>`}).filter(Boolean).join(', ');
+  ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">첫 판 완료</p>
+  <p class="hot-q" role="heading" aria-level="1">내가 만든 《${esc(hotTitle(t))}》</p><div class="hot-rcs">${rows}</div>
+  <div class="hot-sim"><small>나와 비슷한 사람</small><p>${/<b>[1-9]/.test(sm)?`나와 같은 배우를 고른 팬<br>${sm}`:'아직 나와 같은 배우를 고른 팬이 없어요.<br>먼저 알아본 캐스팅이에요'}</p></div>
+  <button class="fs-browse hot-share" data-act="hot-share">내 캐스팅 카드 공유</button>
+  <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-cont">계속하기</button></div>`;return}
+ if(HOT.step==='next'){const nb=hotNextBoard(),why=hotNextWhy();
+  ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-q" role="heading" aria-level="1">다음엔 뭘 해 볼까요?</p>
+  ${nb?`<div class="hot-nx"><small class="hot-ai">캐스티 추천 판</small><b>《${esc(hotTitle(nb.t))}》 ${esc(chS(nb.r.ch||''))} 역</b><p>${why}</p><button class="b buy big" data-act="hot-deck" data-t="${esc(nb.t.id)}">바로 고르기</button></div>`:''}
+  <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터</small><em aria-hidden="true">›</em></button>
+  <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지</small><em aria-hidden="true">›</em></button>
+  <div class="fs-sp"></div><button class="fs-browse" data-act="hot-x">그냥 이것저것 골라 볼게요</button></div>`;return}}
+function hotNextBoard(){const t0=hotT(),L=(HOT.all||[]).filter(t=>t.id!==(t0&&t0.id));for(const t of L){const R=hotRoles(t);if(R.length)return {t,r:R[0]}}return null}
+function hotNextWhy(){const n=HOT.picks.filter(Boolean).length,top=HOT.picks.filter((m,i)=>{const p=HOT.peek[i]||{},x=(p.top||[])[0];return m&&x&&x.name===m.name}).length;
+ return !n?'요즘 많이 고르는 판이에요':top===n?'방금 팬들 마음과 같은 쪽을 고르셨어요. 이 판도 그 눈으로 골라 볼래요?':top===0?'방금 남들과 다른 배우를 고르셨어요. 이 판에서도 나만의 캐스팅이 나올지 궁금해요':'한 배역은 팬들과 같고, 한 배역은 나만의 선택이었어요. 다음 판에서 결을 더 볼게요'}
+async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.busy)return;const c=(r.cands||[]).find(x=>+x.id===+cid);if(!c)return;HOT.busy=true;
+ try{if(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF){await castPick(r.id,c.id);r.mine=c.id}else{const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid:c.id,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:c.id,m:{n:a.length,hot:1}})}
+  track('vote_done',{t:t.id,r:r.id,c:c.id,m:{hot:1,pos:hotCands(r).findIndex(x=>+x.id===+c.id),n:hotCands(r).length}})}catch(e){HOT.busy=false;toast((e&&e.message)||'잠시 후 다시 골라 주세요');return}
+ HOT.picks[HOT.ri]={id:c.id,name:c.name};HOT.peek[HOT.ri]=await rpc('role_peek',{rid:r.id,cid:c.id}).catch(()=>null)||{};HOT.busy=false;hotPaint('result')}
+document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act]');if(!b)return;e.preventDefault();const a=b.dataset.act,t=hotT();
+ if(a==='hot-pick')hotPick(+b.dataset.c);
+ else if(a==='hot-other'){HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main')}
+ else if(a==='hot-next'){const R=hotRoles(t);if(HOT.ri+1<R.length){HOT.ri++;hotPaint('main')}else{track('hot_done',{t:t.id,m:{n:HOT.picks.length}});hotPaint('recap')}}
+ else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}
+ else if(a==='hot-cont')hotPaint('next');
+ else if(a==='hot-deck'){track('hot_next',{m:{k:'casti'}});hotClose();goDeck(b.dataset.t)}
+ else if(a==='hot-fs'){track('hot_next',{m:{k:b.dataset.k}});hotClose();if(typeof HOT_FS0==='function')HOT_FS0(b.dataset.k)}
+ else if(a==='hot-x'){track('hot_next',{m:{k:'deck',step:HOT.step}});hotClose();try{if(typeof loadDeck==='function'){DECK=[];}}catch(x){}const hid=t&&t.id;hashGo('cast');try{if(typeof loadDeck==='function')loadDeck()}catch(x){}
+  /* 방금 고른 화제 판은 덱 맨 앞에서 한 칸 밀기 */setTimeout(()=>{try{const c=curTopic();if(c&&c.id===hid&&typeof nextTopic==='function')nextTopic()}catch(x){}},1800)}});
+/* 처음 온 사람의 시작 화면(fsOpen('home'))을 화제 판으로. 배우로, 작품으로 같은 다른 단계는 그대로 */
+let HOT_FS0=null;
+(function(){if(!HOT_ON||typeof fsOpen!=='function')return;HOT_FS0=fsOpen;fsOpen=function(step){const s=step||'home';
+ if(s==='home'&&!(typeof USER!=='undefined'&&USER)&&!document.getElementById('hotov')){let seen=false;try{seen=!!localStorage.getItem('dc_hot_seen')}catch(e){}if(!seen){hotOpen();return}}
+ return HOT_FS0.apply(this,arguments)}})();
+/* ===== 12/17 David: 로그인을 권하는 질문은 모두 숨김. 계정이 필요하다고 느낀 사람이 나 탭에서 직접 로그인 =====
+   숨기는 것: 게스트 10번째 표 명함 권유(enAsk), 덱 아래 "고른 표 N개, 저장" 띠(enBand), 체험 결과 시트의 "명함 받기"(peek-save),
+   첫 흐름 끝 "오늘 고른 N표, 보관할까요?"(anc-keep), 팬 되기 뒤 "팬 기록은 계정에 남아요"(ancAsk), 캐스티 맛보기의 로그인 버튼,
+   새 세션 "다시 오셨네요" 로그인 화면(gateBack), 덱 끝 "표 저장하기" 칸(dk-login).
+   남기는 것: 계정 없이는 할 수 없는 행동(촉 걸기, 글쓰기, 후보 올리기 등)을 직접 눌렀을 때의 로그인 시트(needLogin)와 나 탭 로그인. 되돌리기 NOASK=false */
+const NOASK=true;
+(function(){if(!NOASK)return;
+ if(typeof enAsk==='function')enAsk=function(){};
+ if(typeof enBand==='function'){enBand=function(){const el=document.getElementById('enBand');if(el)el.remove()}}
+ if(typeof ancAsk==='function'){const f=ancAsk;ancAsk=function(h){if(/보관할까요|계정에 남아요/.test(h||''))return;return f.apply(this,arguments)}}
+ document.documentElement.classList.add('noask')})();
+document.addEventListener('click',e=>{if(!NOASK)return;const b=e.target.closest('[data-act="anc-keep"],[data-act="peek-save"],[data-act="dk-login"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation()},true);

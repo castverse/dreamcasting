@@ -127,7 +127,9 @@ function gateBack(){if(document.getElementById('gate'))return;let C=null;try{C=(
 document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act="gt-guest"]');if(!b)return;e.preventDefault();let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card;sessionStorage.setItem('dc_back_ss','1')}catch(x){}
  track('gate_back_guest',{m:{dna:!!C}});const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
  if(!C){try{sessionStorage.removeItem('dc_onb_ss');if(typeof openOnb==='function')openOnb()}catch(x){}}});
-if(gateOk()&&gateBackNeed())gateBack();
+/* 12/17 David: 로그인을 권하는 질문은 숨김. 다시 온 게스트도 "다시 오셨네요" 로그인 화면 없이 바로(되돌리기 GATE_BACK_ON=true) */
+const GATE_BACK_ON=false;
+if(GATE_BACK_ON&&gateOk()&&gateBackNeed())gateBack();
 if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false&&!GATE_ANY)gatePass()}catch(e){}})()}
 /* 입구에서 구글 로그인을 하고 돌아오면 세션이 생겨 다음부터 통과. 같은 화면에서 로그인 상태가 되면 입구를 걷음 */
 (function(){const w=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(w,300);return}sb.auth.onAuthStateChange((e,s)=>{if(s&&s.user&&document.getElementById('gate')){const g=document.getElementById('gate');g.remove();document.documentElement.classList.remove('gt-on')}})};w()})();

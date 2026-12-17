@@ -1,0 +1,50 @@
+/* 12/17 화제 판 첫 방문(live_hot.js) */
+.hot-ov{z-index:9550}
+.hot-in .hot-step{margin:0 0 10px;font-size:13px;font-weight:700;color:#A8A49A}
+.hot-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hot-chip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:var(--cta,#D4FF3A);color:#0A0A0A;font-size:12px;font-weight:800}
+.hot-head small{font-size:12px;color:#A8A49A}
+.hot-q{font-family:inherit;font-size:26px;line-height:1.25;margin:0 0 6px;font-weight:900;word-break:keep-all}
+.hot-r{font-family:inherit;font-size:20px;line-height:1.3;margin:0 0 4px;font-weight:800;color:var(--info,#F4F1E8);word-break:keep-all}
+.hot-sub{margin:0 0 14px;font-size:14px;color:#A8A49A}
+.hot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hot-c{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hot-c span{display:block;aspect-ratio:3/4;border-radius:16px;background:#2A2A26 center 22%/cover no-repeat}
+.hot-c b{display:block;margin-top:6px;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hot-c:active span{transform:scale(.98)}
+.hot-c:focus-visible span{outline:2px solid var(--cta,#D4FF3A);outline-offset:2px}
+.hot-n{margin:14px 0 4px;font-size:13px;color:#8C887E;text-align:center}
+.hot-me{display:flex;align-items:center;gap:14px;margin:6px 0 16px}
+.hot-me span{width:96px;aspect-ratio:3/4;border-radius:14px;background:#2A2A26 center 22%/cover no-repeat;outline:2px solid var(--cta,#D4FF3A);outline-offset:2px;flex:none}
+.hot-me small{display:block;font-size:12px;color:var(--cta,#D4FF3A);font-weight:800}
+.hot-me b{display:block;font-size:20px;font-weight:900;margin-top:2px}
+.hot-big{margin-bottom:14px}
+.hot-big b{display:block;font-size:30px;font-weight:900;color:var(--info,#F4F1E8)}
+.hot-big small{display:block;font-size:13px;color:#A8A49A;margin-top:4px}
+.hot-bars>div{display:grid;grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:auto 8px;column-gap:10px;row-gap:4px;margin-bottom:12px}
+.hot-bars span{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hot-bars span em{font-style:normal;font-size:11px;color:var(--cta,#D4FF3A);margin-left:4px}
+.hot-bars i{grid-column:1;height:8px;border-radius:4px;background:#26261F;position:relative;overflow:hidden}
+.hot-bars i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#6E6A60;border-radius:4px;animation:hotBar .7s ease-out both}
+.hot-bars .me i::after{background:var(--info,#F4F1E8)}
+.hot-bars b{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:14px}
+@keyframes hotBar{from{width:0}}
+@media (prefers-reduced-motion:reduce){.hot-bars i::after{animation:none}}
+.hot-go{margin-top:16px}
+.hot-rcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.hot-rc span{display:block;aspect-ratio:3/4;border-radius:14px;background:#2A2A26 center 22%/cover no-repeat}
+.hot-rc small{display:block;margin-top:6px;font-size:12px;color:#A8A49A}
+.hot-rc b{display:block;font-size:16px;font-weight:900}
+.hot-rc em{display:inline-block;margin-top:4px;font-style:normal;font-size:11px;font-weight:700;color:#0A0A0A;background:var(--info,#F4F1E8);border-radius:9px;padding:2px 8px}
+.hot-sim{background:#1C1630;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.hot-sim small{font-size:12px;color:#C4B5FD}
+.hot-sim p{margin:4px 0 0;font-size:16px;line-height:1.5;font-weight:700}
+.hot-sim p b{color:var(--info,#F4F1E8);font-size:18px}
+.hot-nx{background:#161614;border:1.5px solid #34342F;border-radius:20px;padding:16px;margin:10px 0 14px}
+.hot-ai{display:inline-block;font-size:12px;font-weight:800;color:var(--ai,#B9A8FF)}
+.hot-nx b{display:block;font-size:18px;font-weight:900;margin:6px 0}
+.hot-nx p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#C9C5BA}
+.hot-w{padding:14px 18px}
+.hot-w b{font-size:18px}
+/* 12/17 로그인 권유 숨김(live_hot.js NOASK) */
+.noask [data-act="anc-keep"],.noask [data-act="peek-save"],.noask [data-act="dk-login"],.noask [data-act="aihglogin"],.noask #enBand,.noask .anc-keep{display:none!important}

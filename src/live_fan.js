@@ -1,17 +1,17 @@
 /* 배우 페이지 팬 참여: 오늘의 응원, 대표작 투표, 이 배역 어때요 */
 IC.crown='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>';
-function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[];
+function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[],mem=!!PAGE.died;/* 12/16 밤: 세상을 떠난 배우는 응원 대신 함께 기억하기, 순위와 응원 왕 같은 경쟁 표현은 뺌 */
  return `<section class="fz" id="fz">
  <div class="cheer">
-  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${F.mine?'내일 또 와 주세요':'하루 한 번 누르면 주간 응원 랭킹에 바로 반영돼요'}</small></button>
+  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${mem?(F.mine?'오늘 함께 기억했어요':'오늘 함께 기억하기'):F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${mem?(F.mine?'내일 또 들러 주세요':'하루 한 번, 기억하는 마음을 남겨요'):F.mine?'내일 또 와 주세요':'하루 한 번 누르면 주간 응원 랭킹에 바로 반영돼요'}</small></button>
   <div class="cheer-st">
-   <span><b class="num">${fmt(F.today||0)}</b><small>오늘 응원</small></span>
+   <span><b class="num">${fmt(F.today||0)}</b><small>${mem?'오늘 함께 기억':'오늘 응원'}</small></span>
    <span><b class="num">${fmt(F.week||0)}</b><small>이번 주</small></span>
-   <span><b class="num">${F.rank?F.rank+'위':'-'}</b><small>주간 응원 랭킹${F.ranked?` (${fmt(F.ranked)}명 중)`:''}</small></span>
-   <span><b class="num">${F.streak||0}일</b><small>내 연속 응원</small></span>
+   ${mem?'':`<span><b class="num">${F.rank?F.rank+'위':'-'}</b><small>주간 응원 랭킹${F.ranked?` (${fmt(F.ranked)}명 중)`:''}</small></span>`}
+   <span><b class="num">${F.streak||0}일</b><small>${mem?'내가 함께한 날':'내 연속 응원'}</small></span>
   </div>
  </div>
- ${fans.length?`<div class="fz-fans"><small>이번 달 ${esc(name)} 응원 왕</small>${fans.map((f,i)=>`<a href="#u/${encodeURIComponent(f.nick)}"><span class="fz-rk">${i+1}</span>${esc(f.nick)}<em>${f.n}일</em></a>`).join('')}</div>`:`<p class="dl" style="margin:8px 0 0">아직 이번 달 응원 기록이 없어요. 첫 응원 왕이 되어 보세요.</p>`}
+ ${mem?'':fans.length?`<div class="fz-fans"><small>이번 달 ${esc(name)} 응원 왕</small>${fans.map((f,i)=>`<a href="#u/${encodeURIComponent(f.nick)}"><span class="fz-rk">${i+1}</span>${esc(f.nick)}<em>${f.n}일</em></a>`).join('')}</div>`:`<p class="dl" style="margin:8px 0 0">아직 이번 달 응원 기록이 없어요. 첫 응원 왕이 되어 보세요.</p>`}
  </section>`}
 /* ===== 12/1 "OO 님, 이 배역 어때요?": 투표 중(이미 후보) / 맞춤 추천(배우의 결과 겹치는 배역) =====
    설계: 프로젝트 문서 dreamcasting/actor-to-role-board-design.md (2단계에서 팬 추천 탭 추가) */

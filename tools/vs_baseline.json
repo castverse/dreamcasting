@@ -56,7 +56,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0",
+"k": "div.vsf.vsx:0",
 "r": [
 12,
 68,
@@ -77,7 +77,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0",
 "r": [
 12,
 68,
@@ -98,7 +98,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-w:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-w:0",
 "r": [
 26,
 80,
@@ -120,7 +120,7 @@
 "t": "포레스트 검프 한국판"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1",
 "r": [
 26,
 108,
@@ -141,7 +141,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
 "r": [
 26,
 108,
@@ -163,7 +163,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>b:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>b:1",
 "r": [
 64,
 116,
@@ -185,7 +185,7 @@
 "t": "제니 커런 역"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>em:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 143,
 116,
@@ -207,7 +207,7 @@
 "t": ", 둘 중 누구?"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.xhd:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.xhd:2",
 "r": [
 304,
 95,
@@ -229,7 +229,7 @@
 "t": "공유"
 },
 {
-"k": "div.vsf:0>div.fight:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1",
 "r": [
 12,
 158,
@@ -250,7 +250,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0",
 "r": [
 12,
 158,
@@ -260,7 +260,7 @@
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
 "clipPath": "polygon(0px 0px, 57% 0px, 41% 100%, 0px 100%)",
-"filter": "none",
+"filter": "grayscale(1) brightness(0.9) contrast(1.05)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -271,7 +271,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -281,7 +281,7 @@
 "backgroundSize": "230px auto",
 "backgroundPosition": "15px 89px",
 "clipPath": "none",
-"filter": "grayscale(1) contrast(1.05) brightness(0.9)",
+"filter": "grayscale(0.138991) contrast(1.00695) brightness(0.986101)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -293,7 +293,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.hl:1",
 "r": [
 12,
 158,
@@ -314,7 +314,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2",
 "r": [
 26,
 424,
@@ -335,7 +335,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
 "r": [
 26,
 424,
@@ -356,7 +356,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
 "r": [
 26,
 424,
@@ -377,7 +377,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 39,
 430,
@@ -398,7 +398,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
 441,
@@ -419,7 +419,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
 "r": [
 37,
 443,
@@ -440,7 +440,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>b:1",
 "r": [
 26,
 462,
@@ -462,7 +462,7 @@
 "t": "장규리"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.l:0>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>em:2",
 "r": [
 26,
 485,
@@ -484,7 +484,7 @@
 "t": "Jang Gyu-ri"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1",
 "r": [
 12,
 158,
@@ -494,7 +494,7 @@
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
 "clipPath": "polygon(59% 0px, 100% 0px, 100% 100%, 43% 100%)",
-"filter": "none",
+"filter": "grayscale(1) brightness(0.9) contrast(1.05)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -505,7 +505,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -515,7 +515,7 @@
 "backgroundSize": "226px auto",
 "backgroundPosition": "167px 96px",
 "clipPath": "none",
-"filter": "grayscale(1) contrast(1.05) brightness(0.9)",
+"filter": "grayscale(0.138991) contrast(1.00695) brightness(0.986101)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -527,7 +527,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.hl:1",
 "r": [
 12,
 158,
@@ -548,7 +548,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2",
 "r": [
 285,
 424,
@@ -569,7 +569,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
 "r": [
 332,
 424,
@@ -590,7 +590,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
 "r": [
 332,
 424,
@@ -611,7 +611,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 346,
 430,
@@ -632,7 +632,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
 437,
@@ -653,7 +653,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
 "r": [
 344,
 443,
@@ -674,7 +674,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>b:1",
 "r": [
 285,
 462,
@@ -696,7 +696,7 @@
 "t": "채수빈"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.idle.r:1>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>em:2",
 "r": [
 285,
 485,
@@ -718,7 +718,7 @@
 "t": "Chae Soo-bin"
 },
 {
-"k": "div.vsf:0>div.fight:1>span.vsb:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.vsb:2",
 "r": [
 159,
 441,
@@ -740,7 +740,7 @@
 "t": "VS"
 },
 {
-"k": "div.vsf:0>div.fight:1>span.wl:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.wl:3",
 "r": [
 12,
 158,
@@ -761,7 +761,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2",
 "r": [
 12,
 519,
@@ -782,7 +782,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>small:0",
+"k": "div.vsf.vsx:0>nav.vs-who:2>small:0",
 "r": [
 95,
 524,
@@ -804,7 +804,7 @@
 "t": "누군지 궁금하면"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>a:1",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:1",
 "r": [
 168,
 519,
@@ -826,7 +826,7 @@
 "t": "장규리 ›"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>a:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:2",
 "r": [
 235,
 519,
@@ -848,7 +848,7 @@
 "t": "채수빈 ›"
 },
 {
-"k": "div.vsf:0>div.one.vs-ph.vsres:3",
+"k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3",
 "r": [
 12,
 555,
@@ -869,7 +869,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf:0>div.one.vs-ph.vsres:3>p:0",
+"k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3>p:0",
 "r": [
 25,
 576,
@@ -890,7 +890,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4",
+"k": "div.vsf.vsx:0>div.vstk:4",
 "r": [
 12,
 617,
@@ -911,7 +911,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-n:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0",
 "r": [
 25,
 632,
@@ -932,7 +932,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-n:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>b:1",
 "r": [
 47,
 632,
@@ -954,7 +954,7 @@
 "t": "0"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-n:0>small:2",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>small:2",
 "r": [
 62,
 635,
@@ -976,7 +976,7 @@
 "t": "연속"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-m:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1",
 "r": [
 92,
 628,
@@ -997,7 +997,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
 "r": [
 92,
 628,
@@ -1018,7 +1018,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
 "r": [
 92,
 628,
@@ -1040,7 +1040,7 @@
 "t": "5판 달성하면"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
 "r": [
 163,
 628,
@@ -1062,7 +1062,7 @@
 "t": "+10 포인트"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
 "r": [
 92,
 652,
@@ -1083,7 +1083,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.nx.vstk-s:2",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2",
 "r": [
 314,
 628,
@@ -1104,7 +1104,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.nx.vstk-s:2>small:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2>small:0",
 "r": [
 332,
 628,
@@ -1126,7 +1126,7 @@
 "t": "다음 판"
 },
 {
-"k": "div.vsf:0>div.vstk:4>div.nx.vstk-s:2>span:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2>span:1",
 "r": [
 314,
 642,
@@ -1148,7 +1148,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf:0>div.hc-bar.vsf-bar:5",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5",
 "r": [
 12,
 678,
@@ -1169,7 +1169,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.hc-bar.vsf-bar:5>button.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5>button.hb:0",
 "r": [
 12,
 688,
@@ -1191,7 +1191,7 @@
 "t": "둘 다 별로"
 },
 {
-"k": "div.vsf:0>div.hc-bar.vsf-bar:5>button.hb.main:1",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5>button.hb.main:1",
 "r": [
 172,
 688,
@@ -1236,7 +1236,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0",
+"k": "div.vsf.vsx:0",
 "r": [
 12,
 68,
@@ -1257,7 +1257,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0",
 "r": [
 12,
 68,
@@ -1278,7 +1278,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-w:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-w:0",
 "r": [
 26,
 80,
@@ -1300,7 +1300,7 @@
 "t": "포레스트 검프 한국판"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1",
 "r": [
 26,
 108,
@@ -1321,7 +1321,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
 "r": [
 26,
 108,
@@ -1343,7 +1343,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>b:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>b:1",
 "r": [
 64,
 116,
@@ -1365,7 +1365,7 @@
 "t": "제니 커런 역"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.vh-r:1>em:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 143,
 116,
@@ -1387,7 +1387,7 @@
 "t": ", 둘 중 누구?"
 },
 {
-"k": "div.vsf:0>div.vsf-hd:0>button.xhd:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.xhd:2",
 "r": [
 304,
 95,
@@ -1409,7 +1409,7 @@
 "t": "공유"
 },
 {
-"k": "div.vsf:0>div.fight:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1",
 "r": [
 12,
 158,
@@ -1430,7 +1430,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0",
 "r": [
 12,
 158,
@@ -1451,7 +1451,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -1473,7 +1473,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.hl:1",
 "r": [
 12,
 158,
@@ -1494,7 +1494,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2",
 "r": [
 26,
 378,
@@ -1515,7 +1515,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.hx-b.in:0",
 "r": [
 26,
 378,
@@ -1536,7 +1536,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
 "r": [
 26,
 378,
@@ -1557,7 +1557,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 39,
 384,
@@ -1578,7 +1578,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
 394,
@@ -1599,7 +1599,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
 "r": [
 37,
 397,
@@ -1620,7 +1620,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>b:1",
 "r": [
 26,
 416,
@@ -1642,7 +1642,7 @@
 "t": "장규리"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>em:2",
 "r": [
 26,
 439,
@@ -1664,7 +1664,7 @@
 "t": "Jang Gyu-ri"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.nm:2>span.pct:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.nm:2>span.pct:3",
 "r": [
 26,
 453,
@@ -1686,7 +1686,7 @@
 "t": "58%"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.l.win:0>span.cast2:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.l.win:0>span.cast2:3",
 "r": [
 103,
 188,
@@ -1708,7 +1708,7 @@
 "t": "CAST!"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1",
 "r": [
 12,
 158,
@@ -1729,7 +1729,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -1751,7 +1751,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.hl:1",
 "r": [
 12,
 158,
@@ -1772,7 +1772,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2",
 "r": [
 283,
 376,
@@ -1793,7 +1793,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0",
 "r": [
 332,
 376,
@@ -1814,7 +1814,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
 "r": [
 332,
 376,
@@ -1835,7 +1835,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 346,
 382,
@@ -1856,7 +1856,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
 388,
@@ -1877,7 +1877,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
 "r": [
 344,
 395,
@@ -1898,7 +1898,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>b:1",
 "r": [
 283,
 414,
@@ -1920,7 +1920,7 @@
 "t": "채수빈"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>em:2",
 "r": [
 283,
 439,
@@ -1942,7 +1942,7 @@
 "t": "Chae Soo-bin"
 },
 {
-"k": "div.vsf:0>div.fight:1>button.lose.r:1>span.nm:2>span.pct:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.pct:3",
 "r": [
 283,
 453,
@@ -1964,7 +1964,7 @@
 "t": "42%"
 },
 {
-"k": "div.vsf:0>div.fight:1>span.vsb:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.vsb:2",
 "r": [
 159,
 441,
@@ -1986,7 +1986,7 @@
 "t": "VS"
 },
 {
-"k": "div.vsf:0>div.fight:1>span.wl:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.wl:3",
 "r": [
 12,
 158,
@@ -2007,7 +2007,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2",
 "r": [
 12,
 519,
@@ -2028,7 +2028,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>small:0",
+"k": "div.vsf.vsx:0>nav.vs-who:2>small:0",
 "r": [
 95,
 524,
@@ -2050,7 +2050,7 @@
 "t": "누군지 궁금하면"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>a:1",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:1",
 "r": [
 168,
 519,
@@ -2072,7 +2072,7 @@
 "t": "장규리 ›"
 },
 {
-"k": "div.vsf:0>nav.vs-who:2>a:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:2",
 "r": [
 235,
 519,
@@ -2094,7 +2094,7 @@
 "t": "채수빈 ›"
 },
 {
-"k": "div.vsf:0>div.one.vsres:3",
+"k": "div.vsf.vsx:0>div.one.vsres:3",
 "r": [
 12,
 555,
@@ -2115,7 +2115,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf:0>div.one.vsres:3>p:0",
+"k": "div.vsf.vsx:0>div.one.vsres:3>p:0",
 "r": [
 25,
 576,
@@ -2137,7 +2137,7 @@
 "t": "12명 중 58%가 나와 같은 선택"
 },
 {
-"k": "div.vsf:0>div.xask:4",
+"k": "div.vsf.vsx:0>div.xask:4",
 "r": [
 0,
 0,
@@ -2158,7 +2158,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.xask:4>span:0",
+"k": "div.vsf.vsx:0>div.xask:4>span:0",
 "r": [
 0,
 0,
@@ -2179,7 +2179,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.pmhint:5",
+"k": "div.vsf.vsx:0>div.pmhint:5",
 "r": [
 0,
 0,
@@ -2200,7 +2200,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6",
+"k": "div.vsf.vsx:0>div.vstk:6",
 "r": [
 12,
 617,
@@ -2221,7 +2221,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-n:0",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-n:0",
 "r": [
 25,
 632,
@@ -2242,7 +2242,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-n:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-n:0>b:1",
 "r": [
 47,
 632,
@@ -2264,7 +2264,7 @@
 "t": "1"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-n:0>small:2",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-n:0>small:2",
 "r": [
 58,
 635,
@@ -2286,7 +2286,7 @@
 "t": "연속"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-m:1",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-m:1",
 "r": [
 88,
 628,
@@ -2307,7 +2307,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0",
 "r": [
 88,
 628,
@@ -2328,7 +2328,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0>span:0",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0>span:0",
 "r": [
 88,
 628,
@@ -2350,7 +2350,7 @@
 "t": "5판 달성하면"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-m:1>div.vstk-t:0>b:1",
 "r": [
 159,
 628,
@@ -2372,7 +2372,7 @@
 "t": "+10 포인트"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.vstk-m:1>div.vstk-p:1",
+"k": "div.vsf.vsx:0>div.vstk:6>div.vstk-m:1>div.vstk-p:1",
 "r": [
 88,
 652,
@@ -2393,7 +2393,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.nx.vstk-s:2",
+"k": "div.vsf.vsx:0>div.vstk:6>div.nx.vstk-s:2",
 "r": [
 314,
 628,
@@ -2414,7 +2414,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.nx.vstk-s:2>small:0",
+"k": "div.vsf.vsx:0>div.vstk:6>div.nx.vstk-s:2>small:0",
 "r": [
 332,
 628,
@@ -2436,7 +2436,7 @@
 "t": "다음 판"
 },
 {
-"k": "div.vsf:0>div.vstk:6>div.nx.vstk-s:2>span:1",
+"k": "div.vsf.vsx:0>div.vstk:6>div.nx.vstk-s:2>span:1",
 "r": [
 314,
 642,
@@ -2458,7 +2458,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf:0>div.hc-bar.three.vsf-bar:7",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7",
 "r": [
 12,
 678,
@@ -2479,7 +2479,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf:0>div.hc-bar.three.vsf-bar:7>a.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>a.hb:0",
 "r": [
 12,
 688,
@@ -2501,7 +2501,7 @@
 "t": "배우 보기"
 },
 {
-"k": "div.vsf:0>div.hc-bar.three.vsf-bar:7>a.hb:1",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>a.hb:1",
 "r": [
 126,
 688,
@@ -2523,7 +2523,7 @@
 "t": "이 배역 판"
 },
 {
-"k": "div.vsf:0>div.hc-bar.three.vsf-bar:7>button.auto.hb.main:2",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>button.auto.hb.main:2",
 "r": [
 240,
 688,
@@ -2591,7 +2591,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0",
+"k": "div.vsf.vsx:0",
 "r": [
 12,
 68,
@@ -2612,7 +2612,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0",
 "r": [
 12,
 68,
@@ -2633,7 +2633,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.vh-w:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-w:0",
 "r": [
 26,
 80,
@@ -2655,7 +2655,7 @@
 "t": "포레스트 검프 한국판"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.vh-r:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1",
 "r": [
 26,
 108,
@@ -2676,7 +2676,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>span.vh-ph:0",
 "r": [
 26,
 108,
@@ -2698,7 +2698,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.vh-r:1>b:1",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>b:1",
 "r": [
 64,
 116,
@@ -2720,7 +2720,7 @@
 "t": "제니 커런 역"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.vh-r:1>em:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 143,
 116,
@@ -2742,7 +2742,7 @@
 "t": ", 둘 중 누구?"
 },
 {
-"k": "div.vsf.wp-r:0>div.vsf-hd:0>button.xhd:2",
+"k": "div.vsf.vsx:0>div.vsf-hd:0>button.xhd:2",
 "r": [
 304,
 95,
@@ -2764,7 +2764,7 @@
 "t": "공유"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1",
 "r": [
 12,
 158,
@@ -2785,7 +2785,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0",
 "r": [
 12,
 158,
@@ -2794,8 +2794,8 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(0px 0px, 24% 0px, 8% 100%, 0px 100%)",
-"filter": "none",
+"clipPath": "polygon(0px 0px, 27.31% 0px, 18.73% 100%, 0px 100%)",
+"filter": "grayscale(1) brightness(0.582) contrast(1.05)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -2806,7 +2806,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -2816,7 +2816,7 @@
 "backgroundSize": "230px auto",
 "backgroundPosition": "15px 89px",
 "clipPath": "none",
-"filter": "grayscale(1) contrast(1.05) brightness(0.9)",
+"filter": "none",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -2828,7 +2828,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.hl:1",
 "r": [
 12,
 158,
@@ -2849,7 +2849,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2",
 "r": [
 26,
 424,
@@ -2870,7 +2870,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
 "r": [
 26,
 424,
@@ -2891,7 +2891,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
 "r": [
 26,
 424,
@@ -2912,7 +2912,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 39,
 430,
@@ -2933,10 +2933,10 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
-440,
+441,
 3,
 6
 ],
@@ -2954,7 +2954,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
 "r": [
 37,
 443,
@@ -2975,7 +2975,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>b:1",
 "r": [
 26,
 462,
@@ -2997,7 +2997,7 @@
 "t": "장규리"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.l:0>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>em:2",
 "r": [
 26,
 485,
@@ -3019,7 +3019,7 @@
 "t": "Jang Gyu-ri"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1",
 "r": [
 12,
 158,
@@ -3028,8 +3028,8 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(26% 0px, 100% 0px, 100% 100%, 10% 100%)",
-"filter": "none",
+"clipPath": "polygon(29.31% 0px, 100% 0px, 100% 100%, 20.73% 100%)",
+"filter": "grayscale(0) brightness(1)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -3040,7 +3040,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.al.ph:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.al.ph:0",
 "r": [
 -28,
 118,
@@ -3050,7 +3050,7 @@
 "backgroundSize": "226px auto",
 "backgroundPosition": "167px 96px",
 "clipPath": "none",
-"filter": "grayscale(1) contrast(1.05) brightness(0.9)",
+"filter": "none",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -3062,7 +3062,7 @@
 "bi": 1
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.hl:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.hl:1",
 "r": [
 12,
 158,
@@ -3083,7 +3083,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2",
 "r": [
 285,
 424,
@@ -3104,7 +3104,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
 "r": [
 332,
 424,
@@ -3125,7 +3125,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
 "r": [
 332,
 424,
@@ -3146,7 +3146,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 346,
 430,
@@ -3167,7 +3167,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
 437,
@@ -3188,7 +3188,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
 "r": [
 344,
 443,
@@ -3209,7 +3209,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>b:1",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>b:1",
 "r": [
 285,
 462,
@@ -3231,7 +3231,7 @@
 "t": "채수빈"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>button.idle.r:1>span.nm:2>em:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>em:2",
 "r": [
 285,
 485,
@@ -3253,9 +3253,9 @@
 "t": "Chae Soo-bin"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>span.vsb:2",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.vsb:2",
 "r": [
-42,
+64,
 441,
 72,
 64
@@ -3275,7 +3275,7 @@
 "t": "VS"
 },
 {
-"k": "div.vsf.wp-r:0>div.fight:1>span.wl:3",
+"k": "div.vsf.vsx:0>div.fight.vsxr:1>span.wl:3",
 "r": [
 12,
 158,
@@ -3284,7 +3284,7 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(57.6% 0px, 58.4% 0px, 42.4% 100%, 41.6% 100%)",
+"clipPath": "polygon(27.91% 0px, 28.71% 0px, 20.13% 100%, 19.33% 100%)",
 "filter": "drop-shadow(rgb(212, 255, 58) 0px 0px 8px)",
 "opacity": "0",
 "visibility": "visible",
@@ -3296,7 +3296,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>nav.vs-who:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2",
 "r": [
 12,
 519,
@@ -3317,7 +3317,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>nav.vs-who:2>small:0",
+"k": "div.vsf.vsx:0>nav.vs-who:2>small:0",
 "r": [
 95,
 524,
@@ -3339,7 +3339,7 @@
 "t": "누군지 궁금하면"
 },
 {
-"k": "div.vsf.wp-r:0>nav.vs-who:2>a:1",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:1",
 "r": [
 168,
 519,
@@ -3361,7 +3361,7 @@
 "t": "장규리 ›"
 },
 {
-"k": "div.vsf.wp-r:0>nav.vs-who:2>a:2",
+"k": "div.vsf.vsx:0>nav.vs-who:2>a:2",
 "r": [
 235,
 519,
@@ -3383,7 +3383,7 @@
 "t": "채수빈 ›"
 },
 {
-"k": "div.vsf.wp-r:0>div.one.vs-ph.vsres:3",
+"k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3",
 "r": [
 12,
 555,
@@ -3404,7 +3404,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf.wp-r:0>div.one.vs-ph.vsres:3>p:0",
+"k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3>p:0",
 "r": [
 25,
 576,
@@ -3425,7 +3425,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4",
+"k": "div.vsf.vsx:0>div.vstk:4",
 "r": [
 12,
 617,
@@ -3446,7 +3446,7 @@
 "borderTopWidth": "1px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-n:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0",
 "r": [
 25,
 632,
@@ -3467,7 +3467,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-n:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>b:1",
 "r": [
 47,
 632,
@@ -3489,7 +3489,7 @@
 "t": "0"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-n:0>small:2",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>small:2",
 "r": [
 62,
 635,
@@ -3511,7 +3511,7 @@
 "t": "연속"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-m:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1",
 "r": [
 92,
 628,
@@ -3532,7 +3532,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
 "r": [
 92,
 628,
@@ -3553,7 +3553,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
 "r": [
 92,
 628,
@@ -3575,7 +3575,7 @@
 "t": "5판 달성하면"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
 "r": [
 163,
 628,
@@ -3597,7 +3597,7 @@
 "t": "+10 포인트"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
 "r": [
 92,
 652,
@@ -3618,7 +3618,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.nx.vstk-s:2",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2",
 "r": [
 314,
 628,
@@ -3639,7 +3639,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.nx.vstk-s:2>small:0",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2>small:0",
 "r": [
 332,
 628,
@@ -3661,7 +3661,7 @@
 "t": "다음 판"
 },
 {
-"k": "div.vsf.wp-r:0>div.vstk:4>div.nx.vstk-s:2>span:1",
+"k": "div.vsf.vsx:0>div.vstk:4>div.nx.vstk-s:2>span:1",
 "r": [
 314,
 642,
@@ -3683,7 +3683,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.wp-r:0>div.hc-bar.vsf-bar:5",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5",
 "r": [
 12,
 678,
@@ -3704,7 +3704,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.wp-r:0>div.hc-bar.vsf-bar:5>button.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5>button.hb:0",
 "r": [
 12,
 688,
@@ -3726,7 +3726,7 @@
 "t": "둘 다 별로"
 },
 {
-"k": "div.vsf.wp-r:0>div.hc-bar.vsf-bar:5>button.hb.main:1",
+"k": "div.vsf.vsx:0>div.hc-bar.vsf-bar:5>button.hb.main:1",
 "r": [
 172,
 688,

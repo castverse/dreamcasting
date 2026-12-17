@@ -33,13 +33,13 @@ function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[]
  const newPosts=seen?posts.filter(p=>Date.parse(p.created_at||'')>seen).length:0;
  const T={hall:[works?`출연작 ${works}편`:'연기 데뷔 전','대표작, 필모, 수상',''],
   cast:[open.length?`지금 물망 ${open.length}곳`:'지금 물망 배역 없음',o0?`《${o0.title}》 ${chS?chS(o0.ch):o0.ch} 역`:'VS, 촉, 상상 CF','' ],
-  cheer:[dd!=null?(PAGE.died?(dd===0?'오늘 기억하는 날':`기억하는 날까지 D-${dd}`):dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):'오늘의 응원 보내기','소식, 오늘의 응원, 기념일',''],
+  cheer:[dd!=null?(PAGE.died?(dd===0?'오늘 기억하는 날':`기억하는 날까지 D-${dd}`):dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):PAGE.died?'오늘 함께 기억하기':'오늘의 응원 보내기',PAGE.died?'소식, 함께 기억하기, 기억하는 날':'소식, 오늘의 응원, 기념일',''],
   lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'연기 결, 대표작 투표, 팬 토론':(st['팬']&&st['팬']!=='0'?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
  return `<div class="ap2-tiles">${AP2_T.map(([k,t,ic])=>{const [a,b,n]=T[k];const lime=k==='cast'&&open.length;return `<button class="ap2-tile t-${k}${lime?' lime':''}" data-act="ap2-go" data-t="${k}">${n?`<em class="ap2-new" aria-label="새 글 ${n}개">${n}</em>`:''}<span class="ap2-tt">${ap2Ic(k==='lounge'&&!fan?'lock':ic)}<b>${t}</b></span><span class="ap2-tl"><span>${esc(a)}</span><small>${esc(b)}</small></span></button>`}).join('')}</div>`}
 function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=(typeof ORIG!=='undefined'&&ORIG[nm])||nm;
  return `<section class="ap2-hero">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i>
  <button class="ap2-ib ap2-back" data-act="back" aria-label="뒤로">${ap2Ic('back',22)}</button>
- <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}<p class="ap2-sub2">${st['팬']&&st['팬']!=='0'?`팬 ${esc(st['팬'])}명이 이 배우를 응원해요`:'첫 팬이 되어 주세요'}</p></div>
+ <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}<p class="ap2-sub2">${st['팬']&&st['팬']!=='0'?`팬 ${esc(st['팬'])}명이 ${PAGE.died?'함께 기억해요':'이 배우를 응원해요'}`:PAGE.died?'함께 기억하는 첫 팬이 되어 주세요':'첫 팬이 되어 주세요'}</p></div>
   <button class="ap2-fan${fan?' on':''}" data-act="ap2-fan">${ap2Ic('heart',18)}${fan?'팬이에요':'팬 되기'}</button></div>
  <div class="ap2-tk" aria-live="polite"><button class="ap2-tki" data-act="ap2-tk"><em class="k-tv">알고 계셨나요</em><span>${esc(dnS(nm))} 님의 오늘 소식을 모으는 중이에요</span>${ap2Ic('arr',16)}</button></div>
  ${ap2Tiles(pg)}</div></section>`}
@@ -76,7 +76,7 @@ function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T)
   if(k==='lounge'){const rt=pn.querySelector('#rtAct');if(rt){rt.querySelectorAll('.rt-ev').forEach(x=>x.remove());const cta=rt.querySelector('.rt-cta');if(cta){const cp=R.querySelector('.ap2-pn[data-t="cast"]');if(cp){cp.querySelectorAll(':scope>.rt-cta').forEach(x=>x.remove());const mo=cp.querySelector('.ap2-more');mo?cp.insertBefore(cta,mo):cp.appendChild(cta)}}}}
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
   if(k==='cheer'){const nw=pn.querySelector('#acNews');if(nw&&pn.firstElementChild!==nw)pn.prepend(nw);ap2Day(pn)}
-  if(k==='cheer'&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
+  if(k==='cheer'&&!PAGE.died&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
   if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 연기 결 분석을 함께 읽고, 대표작을 뽑고, 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}};R.querySelectorAll('.ap2-pn').forEach(pn=>ap2Ord(pn,pn.dataset.t))}
 /* 12/16 David: 응원하기에 생일과 기념일 카드(팬이면 알림 스위치, 아니면 팬 되기 안내). 세상을 떠난 배우는 기억하는 날 */
 function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fan(pg),bd=PAGE.prof&&PAGE.prof.birthday,m=bd&&String(bd).match(/(\d{4})-(\d{2})-(\d{2})/);let c=pn.querySelector('.ap2-day');

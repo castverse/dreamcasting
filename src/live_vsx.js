@@ -5,7 +5,7 @@
    - 확정(win, lose)부터는 기존 CSS 연출에 넘김. 확정 모양(82/74, 83.5/75.5)과 첫 탭 모양을 맞춰 두어 넘어갈 때 튀지 않음
    켜기: 주소에 ?vsx=2 (이 기기에 기억, ?vsx=0으로 끔). 배역 대결(.fight, 커플 제외)만. 움직임 줄이기면 끔 */
 const VSX={s:50,from:50,to:50,t0:0,dur:0,key:'',start:0,raf:0};window.__vsx=VSX;
-function vsxOn(){try{const q=location.search;if(/[?&]vsx=0\b/.test(q))localStorage.removeItem('dc_vsx2');else if(/[?&]vsx=2\b/.test(q))localStorage.setItem('dc_vsx2','1');return localStorage.getItem('dc_vsx2')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function vsxOn(){try{const q=location.search;if(/[?&]vsx=0\b/.test(q))localStorage.setItem('dc_vsx2','0');else if(/[?&]vsx=2\b/.test(q))localStorage.setItem('dc_vsx2','1');return localStorage.getItem('dc_vsx2')!=='0'&&/* 12/16 밤 David: 기본으로 켬 */!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 const vsxSm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 const vsxBack=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 const vsxIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;

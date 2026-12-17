@@ -2,7 +2,7 @@
    머리(명함, 성장 막대, 새로 온 것) + 서브 탭 3개: 내 캐스팅(업적과 프로필, 기본) / 추천(나에게 맞는 콘텐츠와 바로 가기) / AI(짝꿍과 연결)
    기존 칸은 옮기지 않고(다른 타이머가 자리를 다시 맞추므로) data-m2 꼬리표와 CSS로 보이고 숨김. 옛 서브 탭(캐스팅 감독 등)은 숨김
    AI 탭 맨 위 상태 카드: 지금 상태에 맞는 큰 버튼 하나(연결하기 → 취향 질문 복사 → 도착한 취향 확인 → 브리핑 복사), 연결 끊기는 ⋯ */
-const M2={on:(()=>{try{const q=new URLSearchParams(location.search).get('me2');if(q==='1')localStorage.setItem('dc_me2','1');if(q==='0')localStorage.removeItem('dc_me2');return localStorage.getItem('dc_me2')==='1'}catch(e){return false}})(),
+const M2={on:(()=>{try{const q=new URLSearchParams(location.search).get('me2');if(q==='1')localStorage.setItem('dc_me2','1');if(q==='0')localStorage.setItem('dc_me2','0');return localStorage.getItem('dc_me2')!=='0'/* 12/16 밤 David: 기본으로 켬, ?me2=0이면 예전 화면 */}catch(e){return false}})(),
  t:(()=>{try{return sessionStorage.getItem('dc_me2t')||'me'}catch(e){return 'me'}})(),dis:null,disAt:0,html:{}};
 const M2_T=[['me','내 캐스팅'],['rec','추천'],['ai','AI']];
 if(M2.on){document.documentElement.classList.add('me2');

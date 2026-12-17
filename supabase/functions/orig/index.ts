@@ -75,7 +75,11 @@ async function resolve(n: string, pp: { tmdb_id: number | null; name_en: string 
   // 12/11 일본 배우는 일본어 이름(가나나 한자) 먼저, 그 밖은 TMDB 영어 이름
   const ja = pp?.region === "jp" || /Japan/i.test(d?.place_of_birth || "");
   let o: string | null = null;
-  if (ja && !sinic) o = ((d?.also_known_as || []) as string[]).find((x) => (JA.test(x) || HAN.test(x)) && !HANGUL.test(x)) || (d?.name && !HANGUL.test(d.name) ? d.name : null);
+  // 12/16: TMDB 다른 이름에는 히라가나 읽기(はしもと かんな)나 별명(つぐつぐ)이 먼저 오는 일이 많아, 위키데이터 일본어 이름표(한자 표기)를 먼저 쓰고, 없으면 한자가 든 이름, 그다음 가나
+  if (ja && !sinic) {
+    const aka = ((d?.also_known_as || []) as string[]).filter((x) => !HANGUL.test(x));
+    o = (id ? await wdNative(id, "ja") : null) || aka.find((x) => HAN.test(x)) || aka.find((x) => /[\u30a0-\u30ff]/.test(x)) || aka.find((x) => JA.test(x)) || (d?.name && !HANGUL.test(d.name) ? d.name : null);
+  }
   else if (sinic) o = (pp?.name_en && HAN.test(pp.name_en) ? pp.name_en : ((d?.also_known_as || []) as string[]).find((x) => HAN.test(x) && !HANGUL.test(x))) || d?.name || null;
   else if (d?.name && !HANGUL.test(d.name)) o = d.name;
   if ((ja || sinic) && id && (!o || !(HAN.test(o) || JA.test(o)))) o = (await wdNative(id, sinic ? "zh" : "ja")) || o;

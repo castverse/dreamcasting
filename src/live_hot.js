@@ -4,7 +4,7 @@
    2 고르자마자 결과: 이 배역만(role_peek 상위 3명 + 내 픽), 5표 미만이면 % 대신 표 수(LOWN)
    3 두 번째 배역(주연, 화제 배역만, 최대 2개)
    4 첫 판 정리: 내 캐스팅 카드(공유), 배역마다 나와 같은 선택 수. 로그인 권유는 하지 않음(12/17 David: 필요하면 나 탭에서)
-   5 이어 가기: 캐스티 추천 판 1개(규칙 기반 한 줄, 2표로 단정하지 않음), 좋아하는 배우로, 작품으로, 그냥 덱으로
+   5 이어 가기: 좋아하는 배우로, 배역으로, 작품으로, 그냥 덱으로(12/17 캐스티 추천 판 뺌)
    공유 주소, 배우 주소, 판 주소로 온 사람은 그 화면 그대로(앵커). 되돌리기는 HOT_ON=false(그러면 세 개 골라 시작)
    남은 일: "두 배역 모두 나와 똑같이" 인원은 서버 함수 hot_same(supabase/pending/351) 반영 뒤. 화제 판 주간 승인도 서버 쪽 */
 const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
@@ -52,11 +52,11 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <div class="hot-sim"><small>나와 비슷한 사람</small><p>${/<b>[1-9]/.test(sm)?`나와 같은 배우를 고른 팬<br>${sm}`:'아직 나와 같은 배우를 고른 팬이 없어요.<br>먼저 알아본 캐스팅이에요'}</p></div>
   <button class="fs-browse hot-share" data-act="hot-share">내 캐스팅 카드 공유</button>
   <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-cont">계속하기</button></div>`;return}
- if(HOT.step==='next'){const nb=hotNextBoard(),why=hotNextWhy();
+ if(HOT.step==='next'){
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-q" role="heading" aria-level="1">다음엔 뭘 해 볼까요?</p>
-  ${nb?`<div class="hot-nx"><small class="hot-ai">다음으로 골라 볼 판</small><b>《${esc(hotTitle(nb.t))}》 ${esc(chS(nb.r.ch||''))} 역</b><p>${why}</p><button class="b buy big" data-act="hot-deck" data-t="${esc(nb.t.id)}">바로 고르기</button></div>`:''}
-  <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터</small><em aria-hidden="true">›</em></button>
-  <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지</small><em aria-hidden="true">›</em></button>
+  <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터 골라요</small><em aria-hidden="true">›</em></button>
+  <button class="fs-way hot-w" data-act="hot-fs" data-k="role"><b>좋아하는 배역으로</b><small>끌리는 배역과 닮은 배역부터 골라요</small><em aria-hidden="true">›</em></button>
+  <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지 골라요</small><em aria-hidden="true">›</em></button>
   <div class="fs-sp"></div><button class="fs-browse" data-act="hot-x">그냥 이것저것 골라 볼게요</button></div>`;return}}
 function hotNextBoard(){const t0=hotT(),L=(HOT.all||[]).filter(t=>t.id!==(t0&&t0.id));for(const t of L){const R=hotRoles(t);if(R.length)return {t,r:R[0]}}return null}
 function hotNextWhy(){const n=HOT.picks.filter(Boolean).length,top=HOT.picks.filter((m,i)=>{const p=HOT.peek[i]||{},x=(p.top||[])[0];return m&&x&&x.name===m.name}).length;
@@ -72,7 +72,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act
  else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}
  else if(a==='hot-cont')hotPaint('next');
  else if(a==='hot-deck'){track('hot_next',{m:{k:'casti'}});hotClose();goDeck(b.dataset.t)}
- else if(a==='hot-fs'){track('hot_next',{m:{k:b.dataset.k}});hotClose();if(typeof HOT_FS0==='function')HOT_FS0(b.dataset.k)}
+ else if(a==='hot-fs'){const k=b.dataset.k;track('hot_next',{m:{k}});hotClose();if(typeof HOT_FS0!=='function')return;
+  /* 12/17 David: 좋아하는 배역으로는 세 개 골라 시작의 최애 배역 단계부터(고른 배역과 같은 결의 배역이 덱에 들어감) */
+  if(k==='role'&&typeof SD!=='undefined'&&typeof fsPaint==='function'){HOT_FS0('home');Object.assign(SD,{on:true,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,q:'',res:null,back:false});fsPaint('sd-r');try{track('sd_open',{m:{from:'hot'}})}catch(x){}return}
+  HOT_FS0(k)}
  else if(a==='hot-x'){track('hot_next',{m:{k:'deck',step:HOT.step}});hotClose();try{if(typeof loadDeck==='function'){DECK=[];}}catch(x){}const hid=t&&t.id;hashGo('cast');try{if(typeof loadDeck==='function')loadDeck()}catch(x){}
   /* 방금 고른 화제 판은 덱 맨 앞에서 한 칸 밀기 */setTimeout(()=>{try{const c=curTopic();if(c&&c.id===hid&&typeof nextTopic==='function')nextTopic()}catch(x){}},1800)}});
 /* 처음 온 사람의 시작 화면(fsOpen('home'))을 화제 판으로. 배우로, 작품으로 같은 다른 단계는 그대로 */

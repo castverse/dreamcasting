@@ -54,7 +54,7 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-cont">계속하기</button></div>`;return}
  if(HOT.step==='next'){const nb=hotNextBoard(),why=hotNextWhy();
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-q" role="heading" aria-level="1">다음엔 뭘 해 볼까요?</p>
-  ${nb?`<div class="hot-nx"><small class="hot-ai">캐스티 추천 판</small><b>《${esc(hotTitle(nb.t))}》 ${esc(chS(nb.r.ch||''))} 역</b><p>${why}</p><button class="b buy big" data-act="hot-deck" data-t="${esc(nb.t.id)}">바로 고르기</button></div>`:''}
+  ${nb?`<div class="hot-nx"><small class="hot-ai">다음으로 골라 볼 판</small><b>《${esc(hotTitle(nb.t))}》 ${esc(chS(nb.r.ch||''))} 역</b><p>${why}</p><button class="b buy big" data-act="hot-deck" data-t="${esc(nb.t.id)}">바로 고르기</button></div>`:''}
   <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터</small><em aria-hidden="true">›</em></button>
   <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지</small><em aria-hidden="true">›</em></button>
   <div class="fs-sp"></div><button class="fs-browse" data-act="hot-x">그냥 이것저것 골라 볼게요</button></div>`;return}}

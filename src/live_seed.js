@@ -16,7 +16,7 @@ function sdTopB(k,n){return `<header class="fs-top"><button class="fs-bk" data-a
 /* 첫 화면: 세 개 고르기 하나만 */
 function sdHome(ov){const a=(SD.rec.actor||[])[0],r=(SD.rec.role||[])[0],w=(SD.rec.work||[]).find(x=>!r||x.tid!==r.tid)||(SD.rec.work||[])[0];
  ov.innerHTML=`<div class="fs-in">${fsTop(false)}
- <h1>세 개만 골라 주세요</h1><p class="fs-sub">최애 배우 하나, 최애 배역 하나, 최애 작품 하나. 캐스티가 그걸로 오늘의 대본을 골라 둘게요.</p>
+ <h1>세 개만 골라 주세요</h1><p class="fs-sub">최애 배우 하나, 최애 배역 하나, 최애 작품 하나. 그걸로 오늘의 대본을 골라 둘게요.</p>
  <button class="sd-main" data-act="sd-go"><span class="sd-3"><i${a?fsBg(a.img):''}><em>배우</em></i><i${r?fsBg(r.img):''}><em>배역</em></i><i${w?fsBg(w.img):''}><em>작품</em></i></span><b>세 개 골라 시작하기</b><small>1분이면 끝나요</small></button>
  <div class="fs-sp"></div><button class="fs-browse" data-act="fs-x">아직 모르겠어요, 오늘의 배역 구경할게요</button></div>`;
  sdRecAll().then(()=>{if(FS.k==='home'&&!SD.on&&document.getElementById('fstart')&&!ov.dataset.sdr){ov.dataset.sdr=1;sdHome(ov)}})}
@@ -43,7 +43,7 @@ function sdRead(ov){const rows=SD.rows,L=[];
  L.push(SD.rid?li('sd-r',SD.rimg,'최애 배역',SD.rch,'《'+esc(SD.rtitle)+'》'+(SD.rt&&sdRtName(SD.rt)?` 같은 ${esc(sdRtName(SD.rt))} 결 배역도 다른 판에서`:'')):li('sd-r','','최애 배역','넘겼어요','언제든 골라도 돼요'));
  L.push(SD.title?li('sd-w',SD.wimg,'최애 작품',SD.title,SD.tid?'이 작품의 빈자리부터':'이 작품을 좋아하는 팬들의 판을 골라 둘게요'):li('sd-w','','최애 작품','넘겼어요','언제든 골라도 돼요'));
  ov.innerHTML=`<div class="fs-in">${sdTopB('sd-read',0)}
- <h1>고른 세 개</h1><p class="fs-sub">캐스티가 이걸로 오늘의 대본을 골라 뒀어요.</p>
+ <h1>고른 세 개</h1><p class="fs-sub">이걸로 오늘의 대본을 골라 뒀어요.</p>
  <ul class="sd-read">${L.join('')}</ul>
  ${rows==null?'<p class="fs-wait sd-wait">대본 더미에서 고르는 중이에요</p>':rows.length?`<p class="sd-cnt">이 세 가지로 고른 배역 <b>${rows.length}곳</b></p>`:'<p class="sd-cnt">지금 열린 판에는 딱 맞는 배역이 없어요. 오늘의 배역으로 시작할게요</p>'}
  <div class="fs-sp"></div><button class="b buy big sd-start" data-act="sd-start"${rows==null?' disabled':''}>이 최애들로 캐스트버스 시작</button>

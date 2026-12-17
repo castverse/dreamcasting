@@ -8,7 +8,7 @@ const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall',root:nul
 /* 12/16: 화면 묶음은 #page 밖 body에 붙임(#page 안에서는 겹침 순서가 낮아 로그인 창과 사이트 바닥 글이 위로 보였음) */
 const ap2R=()=>AP2.root&&AP2.root.isConnected?AP2.root:null;
 function ap2Kill(){const r=ap2R();if(r)r.remove();AP2.root=null;document.body.classList.remove('ap2on');clearInterval(AP2.tm);clearInterval(AP2.tk)}
-const AP2_T=[['hall','명예의 전당','tr',['#acNews','#cred','#rtAct','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#fz','#bestw']],['lounge','팬 라운지','ln',['#dks','.acols']]];
+const AP2_T=[['hall','명예의 전당','tr',['#acNews','#cred','#trivia','#costar']],['cast','캐스팅','cl',['#ancA','#dream','.cf-line']],['cheer','응원하기','ch',['#fz','#bestw']],['lounge','팬 라운지','ln',['#rtAct','#dks','.acols']]];
 const AP2_I={tr:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',cl:'<path d="M4 20l7-16 9 4-7 16z"/><path d="M7.5 12l9 4M9.5 7.5l9 4"/>',ch:'<path d="M4 20h16v-7H4zM4 15c2 1 4 1 6 0s4-1 6 0 4 1 4 0"/><path d="M12 13V9"/>',ln:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',back:'<path d="M15 5l-7 7 7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',arr:'<path d="M9 5l7 7-7 7"/>'};
 const ap2Ic=(k,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AP2_I[k]}</svg>`;
 const ap2Calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -30,10 +30,10 @@ function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[]
  const o0=open[0];const posts=(typeof FT!=='undefined'&&FT.posts)||[];
  let seen=0;try{seen=+localStorage.getItem('dc_ap2_seen_'+PAGE.pid)||0}catch(e){}
  const newPosts=seen?posts.filter(p=>Date.parse(p.created_at||'')>seen).length:0;
- const T={hall:[works?`출연작 ${works}편`:'연기 데뷔 전','필모, 수상, 연기 결',''],
+ const T={hall:[works?`출연작 ${works}편`:'연기 데뷔 전','대표작, 필모, 수상',''],
   cast:[open.length?`지금 물망 ${open.length}곳`:'지금 물망 배역 없음',o0?`《${o0.title}》 ${chS?chS(o0.ch):o0.ch} 역`:'VS, 촉, 상상 CF','' ],
   cheer:[dd!=null?(dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):'오늘의 응원 보내기','오늘의 응원, 기념일 알림',''],
-  lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'덕심 배합표, 팬 토론':(st['팬']&&st['팬']!=='0'?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
+  lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'연기 결, 덕심 배합표, 팬 토론':(st['팬']&&st['팬']!=='0'?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
  return `<div class="ap2-tiles">${AP2_T.map(([k,t,ic])=>{const [a,b,n]=T[k];const lime=k==='cast'&&open.length;return `<button class="ap2-tile t-${k}${lime?' lime':''}" data-act="ap2-go" data-t="${k}">${n?`<em class="ap2-new" aria-label="새 글 ${n}개">${n}</em>`:''}<span class="ap2-tt">${ap2Ic(k==='lounge'&&!fan?'lock':ic)}<b>${t}</b></span><span class="ap2-tl"><span>${esc(a)}</span><small>${esc(b)}</small></span></button>`}).join('')}</div>`}
 function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=(typeof ORIG!=='undefined'&&ORIG[nm])||nm;
  return `<section class="ap2-hero">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i>
@@ -70,9 +70,30 @@ function ap2TkPaint(){const R=ap2R();if(!R)return;const x=AP2.items[AP2.tki],box
 function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T){const pn=R.querySelector(`.ap2-pn[data-t="${k}"]`);if(!pn)continue;
   for(const s of sels){pg.querySelectorAll(s).forEach(el=>{if(!el.closest('.ahero'))pn.appendChild(el)})}
   /* 늦게 바뀌는 칸이 잠깐 줄어도 스크롤이 위로 튀지 않게 가장 컸던 높이를 지킴 */if(!pn._ro&&typeof ResizeObserver!=='undefined'){pn._ro=new ResizeObserver(()=>{if(pn.hidden)return;const h=pn.scrollHeight;if(h>(+pn.dataset.mh||0)){pn.dataset.mh=h;pn.style.minHeight=h+'px'}});pn._ro.observe(pn);[...pn.children].forEach(c=>pn._ro.observe(c))}else if(pn._ro)[...pn.children].forEach(c=>pn._ro.observe(c))
+  if(k==='hall')ap2Fm(pn);
+  if(k==='lounge'){const rt=pn.querySelector('#rtAct');if(rt){rt.querySelectorAll('.rt-ev').forEach(x=>x.remove());const cta=rt.querySelector('.rt-cta');if(cta){const cp=R.querySelector('.ap2-pn[data-t="cast"]');if(cp){cp.querySelectorAll(':scope>.rt-cta').forEach(x=>x.remove());const mo=cp.querySelector('.ap2-more');mo?cp.insertBefore(cta,mo):cp.appendChild(cta)}}}}
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
   if(k==='cheer'&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
-  if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}}}
+  if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 연기 결 분석을 함께 읽고, 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}}}
+/* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
+   맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
+function ap2RtMap(){const d=PAGE&&RTA.data[PAGE.pid],M={};if(!d||typeof d!=='object')return M;
+ (d.all||[]).forEach(r=>{const w=rtWk(r);if(w&&r.code&&RT16[r.code])M[(w.type==='영화'?'movie':'tv')+':'+w.id]=r.code});return M}
+function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works)||[]).filter(w=>w&&w.title);let fm=pn.querySelector('.ap2-fm');
+ if(!cr||!W.length){if(fm)fm.remove();return}const M=ap2RtMap(),sig=W.length+'|'+Object.keys(M).length;
+ if(fm&&fm.dataset.sig===sig){if(cr.nextElementSibling!==fm)cr.after(fm);return}
+ const ok=w=>w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0);
+ const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,5),nR=Object.keys(M).length;
+ const h=`<section class="ap2-fm" data-sig="${sig}"><h2>대표 출연작<small>많이 본 순</small></h2>
+  <div class="ap2-fmr">${L.map(w=>{const m=w.type==='영화'?'movie':'tv',c=M[m+':'+w.id],pi=PAGE.works.indexOf(w);return `<button class="ap2-fmc" data-act="wk-open" data-m="${m}" data-id="${+w.id}"${pi>=0?` data-i="${pi}"`:''} aria-label="${esc(w.title)} 자세히${c?', 연기 결 '+RT16[c]:''}"><span class="ap2-fmp"><img src="${esc(String(w.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}" alt="" loading="lazy">${c?`<i class="ap2-rtb">${rtEmb(c,26)}</i>`:''}</span><b>${esc(w.title)}</b><small>${esc([w.year,crClean(w.ch)?chS(crClean(w.ch))+' 역':''].filter(Boolean).join(', '))}</small>${c?`<small class="ap2-rtn">${RT16[c]}</small>`:''}</button>`}).join('')}</div>
+  ${nR?`<button class="ap2-rtl" data-act="ap2-gol">${rtEmb(Object.values(M)[0],20)}<span>포스터의 기호는 그 배역의 연기 결이에요. ${nR}편을 나눠 봤어요</span><em>연기 결 보기</em></button>`:''}
+  <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>필모 전체 보기</b><small>출연작 ${W.length}편${nR?', 연기 결 기호 함께':''}</small></span><em>펼치기</em></button></section>`;
+ if(fm)fm.outerHTML=h;else cr.insertAdjacentHTML('afterend',h)}
+function ap2FilmSheet(){const pg0=document.querySelector('#cred .cr-pg');if(!pg0||typeof dSheet!=='function')return;const d=document.createElement('div');d.innerHTML=pg0.innerHTML;d.querySelector('.cr-name')?.remove();d.querySelector('.cr-end')?.remove();
+ const M=ap2RtMap();d.querySelectorAll('.cr-it.cw').forEach(it=>{const b=it.querySelector('.cr-po');const c=b&&M[b.dataset.m+':'+b.dataset.id];if(!c)return;const t=it.querySelector('.cr-tx .cr-ln.b1');if(t)t.insertAdjacentHTML('afterend',`<span class="ap2-rtt">${rtEmb(c,18)}<small>${RT16[c]}</small></span>`)});
+ const nR=Object.keys(M).length;
+ dSheet(`${dnS(PAGE.name)} 필모그래피`,`<div class="cred ap2-film">${nR?`<button class="ap2-rtl" data-act="ap2-gol">${rtEmb(Object.values(M)[0],20)}<span>기호가 붙은 ${nR}편은 연기 결로 나눈 배역이에요</span><em>팬 라운지에서 보기</em></button>`:''}${d.innerHTML}</div>`)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="ap2-gol"]');if(!a||a.closest('.ap2'))return;e.preventDefault();if(typeof dSheetClose==='function')dSheetClose();setTimeout(()=>ap2Open('lounge'),120)},true);
 /* 12/16 David: 이 배우가 나오는 대결, 촉, 리그로 바로(없으면 그 화면 첫 페이지) */
 function ap2MoreHTML(){const nm=dnS(PAGE.name),L=AP2.links||{},v=L.vs;
  return `<section class="ap2-more"><h2>${esc(nm)} 님이 나오는 다른 놀이</h2>
@@ -123,6 +144,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="ap2-
  if(act==='ap2-tab'){ap2Tab(a.dataset.t);return}
  if(act==='ap2-home'||act==='ap2-top'){ap2Home();return}
  if(act==='ap2-fan'){const f=pg&&pg.querySelector('.ahero [data-act="follow"]');const sub=ap2R()&&ap2R().querySelector('.ap2-sub');if(sub&&!sub.hidden)AP2.resume=a.closest('.ap2-lock')?'lounge':AP2.tab;if(f)f.click();return}
+ if(act==='ap2-film'){ap2FilmSheet();return}
+ if(act==='ap2-gol'){ap2Open('lounge');return}
  if(act==='ap2-rally'){const r=pg&&pg.querySelector('.ahero [data-act="rally"]');if(r)r.click();return}
  if(act==='ap2-tk'){ap2Open('hall');return}
  if(act==='ap2-vs'){ap2GoVs();return}

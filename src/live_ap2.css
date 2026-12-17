@@ -80,3 +80,22 @@ body.ap2on #gnav{display:none!important}
 .ap2-fx .ap2-tabs{position:absolute;left:0;right:0;top:calc(86px + env(safe-area-inset-top));margin:0;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 16px rgba(0,0,0,.4)}
 .ap2-sub.up .ap2-fx .ap2-tabs{opacity:1;pointer-events:auto}
 .ap2-sub.up .ap2-sheet>.ap2-tabs{visibility:hidden}
+/* 12/16 David: 명예의 전당 필모는 대표 출연작 + 전체 보기 시트, 연기 결 기호 맛보기 */
+.ap2 #cred .cr-win,.ap2 #cred .cr-src{display:none}
+.ap2-fm h2{display:flex;align-items:baseline;gap:8px}.ap2-fm h2 small{font-size:12px;font-weight:600;color:#8a8a8a}
+.ap2-fmr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.ap2-fmr::-webkit-scrollbar{display:none}
+.ap2-fmc{flex:none;width:132px;scroll-snap-align:start;background:none;border:0;padding:0;color:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.ap2-fmc:first-child{width:168px}
+.ap2-fmp{position:relative;display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:#151515}
+.ap2-fmp img{width:100%;height:100%;object-fit:cover;display:block}
+.ap2-rtb{position:absolute;left:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:rgba(10,10,10,.78);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.ap2-rtb svg{display:block}
+.ap2-fmc b{font-size:13.5px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ap2-fmc small{font-size:11.5px;color:#9a9a9a;line-height:1.3}.ap2-fmc .ap2-rtn{color:#F3EEE0}
+.ap2-rtl{display:flex;align-items:center;gap:10px;width:100%;background:#111;border:1px solid #262626;border-radius:14px;padding:10px 12px;color:#ddd;text-align:left;font-size:12.5px;line-height:1.4;cursor:pointer}
+.ap2-rtl span{flex:1}.ap2-rtl em{font-style:normal;font-weight:800;color:#8FD3FF;white-space:nowrap}
+.ap2-fm .ap2-rtl{margin-top:10px}.ap2-fm .ap2-row{margin-top:10px}
+.ap2-film{padding:4px 0 12px}.ap2-film .ap2-rtl{margin:0 0 16px}
+.ap2-rtt{display:inline-flex!important;align-items:center;gap:5px;margin:2px 0;font:inherit!important;opacity:1!important}.ap2-rtt small{font:600 11.5px/1.2 system-ui,sans-serif;color:#F3EEE0}
+.ap2-pn h2{font-family:"Noto Sans KR",sans-serif!important;font-weight:800!important;letter-spacing:0}
+.ap2-fm h2 small{font-family:"Noto Sans KR",sans-serif}

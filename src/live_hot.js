@@ -10,14 +10,20 @@
 const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
 function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(r=>!r.mine&&(r.cands||[]).filter(c=>!c.keep&&c.id>0).length>=3);
  R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
-function hotCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name]).slice(0,4)}
-async function hotLoad(){const L=await rpc('vote_deck',{lim:24}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
- ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,6);
- try{await loadNames([].concat(...top.map(t=>[].concat(...hotRoles(t).map(r=>(r.cands||[]).map(c=>c.name)))).concat(top.map(t=>(t.roles||[]).map(r=>r.orig).filter(Boolean)).flat())))}catch(e){}
- HOT.L=top.filter(t=>hotRoles(t).every(r=>hotCands(r).length>=3)).slice(0,3);HOT.all=L;return HOT.L}
+function hotAllCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}const seen=new Set(a.map(c=>c.id));(r.cands||[]).forEach(c=>{if(!seen.has(c.id))a.push(c)});return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name])}
+/* 12/17 David: 후보가 마음에 안 들면 "다른 후보 보기"로 다음 4명(배역마다 넘긴 자리 HOT.co) */
+function hotCands(r){const A=hotAllCands(r),o=(HOT.co&&HOT.co[r.id])||0;if(A.length<=4)return A;const out=[];for(let i=0;i<4;i++)out.push(A[(o+i)%A.length]);return out}
+async function hotLoad(){const L=await rpc('vote_deck',{lim:60}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
+ ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,12);
+ /* loadNames는 한 번에 38명까지라 나눠서 부름(전엔 앞 두 판만 사진이 채워져 같은 두 판만 반복됐음) */
+ const names=[...new Set([].concat(...top.map(t=>[].concat(...hotRoles(t).map(r=>(r.cands||[]).map(c=>c.name))).concat((t.roles||[]).map(r=>r.orig).filter(Boolean)))))];
+ for(let i=0;i<names.length;i+=30){try{await loadNames(names.slice(i,i+30))}catch(e){}}
+ const good=top.filter(t=>hotRoles(t).every(r=>hotAllCands(r).length>=3)).slice(0,8);
+ /* 사람과 날마다 첫 판을 돌림 */let sd='';try{sd=localStorage.getItem('dcSid')||''}catch(e){}let h=0;const k=sd+new Date().toISOString().slice(0,10);for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+ const st=good.length?h%Math.min(good.length,4):0;HOT.L=good.slice(st).concat(good.slice(0,st));HOT.co={};HOT.all=L;return HOT.L}
 function hotT(){return HOT.L[HOT.i]||null}
 function hotTitle(t){if(t.title)return t.title;try{const x=(TOPICS||[]).find(y=>y.id===t.id);return x?x.title:''}catch(e){return ''}}
-function hotQ(t){const c=t.cat||'',n=`《${esc(hotTitle(t))}》`;return c==='k2'?`${n} 다시 만든다면?`:c==='us2k'?`${n} 한국판으로 만든다면?`:c==='k2us'?`${n} 미국판으로 만든다면?`:c==='k2jp'?`${n} 일본판으로 만든다면?`:c==='bio'?`${n} 실화를 다시 만든다면?`:`${n} 실사로 만든다면?`}
+function hotQ(t){const c=t.cat||'',n=`《${esc(hotTitle(t))}》`;return c==='k2'?`${n} 다시 만든다면?`:c==='us2k'?`${n} 한국판으로 만든다면?`:c==='k2us'?`${n} 미국판으로 만든다면?`:c==='k2jp'?`${n} 일본판으로 만든다면?`:c==='k2cn'?`${n} 중국판으로 만든다면?`:c==='jp2k'?`${n} 한국판으로 만든다면?`:c==='bio'?`${n} 실화를 다시 만든다면?`:`${n} 실사로 만든다면?`}
 function hotWhy(t){return t.why==='buzz'||(+t.buzz||0)>=40?'요즘 화제':'이번 주 열린 판'}
 function hotEl(){let ov=document.getElementById('hotov');if(!ov){ov=document.createElement('div');ov.id='hotov';ov.className='fs-ov hot-ov no-xl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','이번 주 화제 판');document.body.appendChild(ov)}return ov}
 function hotClose(){const ov=document.getElementById('hotov');if(ov)ov.remove();document.documentElement.classList.remove('fs-lock')}
@@ -29,12 +35,12 @@ async function hotOpen(){if(HOT.busy)return;HOT.busy=true;hotEl().innerHTML=`<di
 function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT.step=k||HOT.step;const t=hotT();if(!t)return;const R=hotRoles(t),r=R[HOT.ri];
  if(HOT.step==='main'){const C=hotCands(r);
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
-  <div class="hot-head"><span class="hot-chip">이번 주 화제 판</span><small>${hotWhy(t)}</small></div>
+  <div class="hot-head"><span class="hot-chip">요즘 화제 판</span></div>
   <p class="hot-q" role="heading" aria-level="1">${hotQ(t)}</p><p class="hot-r">${esc(chS(r.ch||''))} 역, 누가 어울려요?</p>
   <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig))}. `:''}한 명만 탭하세요</p>
   <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${+c.id}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
   <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
-  ${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div>`;return}
+  <div class="hot-alt">${hotAllCands(r).length>4?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;return}
  if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri],tot=+p.total||0,few=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=v=>tot?Math.round(v/tot*100):0;
   const top=(p.top||[]).slice();if(me&&!top.some(x=>x.name===me.name))top.push({name:me.name,v:+p.mine||0});
   const same=me?(top.find(x=>x.name===me.name)||{v:+p.mine||0}).v:0,nx=R[HOT.ri+1];
@@ -67,6 +73,7 @@ async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.
  HOT.picks[HOT.ri]={id:c.id,name:c.name};HOT.peek[HOT.ri]=await rpc('role_peek',{rid:r.id,cid:c.id}).catch(()=>null)||{};HOT.busy=false;hotPaint('result')}
 document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act]');if(!b)return;e.preventDefault();const a=b.dataset.act,t=hotT();
  if(a==='hot-pick')hotPick(+b.dataset.c);
+ else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(r){HOT.co=HOT.co||{};HOT.co[r.id]=((HOT.co[r.id]||0)+4)%Math.max(1,hotAllCands(r).length);track('hot_more',{t:t.id,r:r.id})}hotPaint('main')}
  else if(a==='hot-other'){HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main')}
  else if(a==='hot-next'){const R=hotRoles(t);if(HOT.ri+1<R.length){HOT.ri++;hotPaint('main')}else{track('hot_done',{t:t.id,m:{n:HOT.picks.length}});hotPaint('recap')}}
  else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}

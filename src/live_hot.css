@@ -48,3 +48,5 @@
 .hot-w b{font-size:18px}
 /* 12/17 로그인 권유 숨김(live_hot.js NOASK) */
 .noask [data-act="anc-keep"],.noask [data-act="peek-save"],.noask [data-act="dk-login"],.noask [data-act="aihglogin"],.noask #enBand,.noask .anc-keep{display:none!important}
+.hot-alt{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+.hot-alt .fs-browse{margin:6px 0 0;width:auto;padding:0 6px}

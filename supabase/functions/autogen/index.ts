@@ -1,7 +1,7 @@
 // 판 자동 생성(초안): 화제작과 해외 인기작에서 캐스팅 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // POST { n: 5 } : 최대 n개 초안 생성. 한국 작품은 할리우드판(k2us), 미국과 영국 작품은 한국판(us2k)
 // 배역: 원작 출연 순서대로 남녀 주연, 조연 최대 4개(이름 있는 배역만). 후보는 recommend 함수가 채움
-// POST { remake: true, n: 5 } : 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 작품으로 리메이크 초안(한국 작품은 리메이크 2.0, 해외 작품은 한국판)
+// POST { remake: true, n: 5 } : 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 작품으로 리메이크 2.0 초안(k2, 후보는 원작과 같은 권역 work.region. 12/16 밤부터 해외 작품도 한국판이 아니라 k2)
 // POST { bio: true, n: 5 } : 실화 영화, 드라마(ip_work grp biopic)에서 실존 인물 배역만 골라 "실화 캐스팅"(cat bio) 초안. 배역명이 TMDB 인물로 확인될 때만 실존 인물로 봄
 // POST { jp: true, n: 5 } : 12/5 일본 작품 우선. 일본 드라마, 영화(애니 제외)는 한국판(jp2k), 한국 작품은 일본판(k2jp, 후보는 일본 배우)
 // 초안은 opens_at을 먼 미래로 두어 공개되지 않음. 운영자가 admin.html에서 승인하면 공개
@@ -58,7 +58,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
   const kr = (w.countries || []).includes("KR"), tid = "aub" + m[0] + id;
   const ctry = kr ? "한국" : CTRY[(w.countries || []).find((c) => c in CTRY) || ""] || "해외";
   const topic = { id: tid, cat: "bio", title: w.title, info: `${w.year}년 ${ctry} ${medium}, 실화`, fact: "", user_made: false, tags: ["실화", ...(w.genres || []).slice(0, 2)], src_medium: medium, dst_medium: medium,
-    work: { tmdb_id: Number(id), kind: medium, title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
+    work: { tmdb_id: Number(id), kind: medium, ...(b.remake ? { region: wregion } : {}), title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
       poster: w.poster ? "https://image.tmdb.org/t/p/w342" + w.poster : "", tmdb: `https://www.themoviedb.org/${m}/${id}`, cast: roles.map((r) => ({ ch: r.ch, name: r.orig })) },
     work_at: "2099-01-01T00:00:00Z", opens_at: "2099-01-01T00:00:00Z", season: 1, auto: { status: "pending", key: w.key, src: "bio", at: new Date().toISOString() } };
   if (dry) return { ok: { tid, title: w.title, roles } };
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     const buzz = await (await fetch(`${SB}/rest/v1/rpc/buzz_cards`, { method: "POST", headers: H, body: JSON.stringify({ n: 30 }) })).json() as { key: string; kr: number | null; gl: number | null; tt: number | null }[];
     const sig = new Map(buzz.map((x) => [x.key, { kr: x.kr, gl: x.gl, tt: x.tt }]));
     const pop = await get(b.bio ? "ip_work?select=key&grp=cs.{biopic}&order=pop.desc.nullslast&limit=300" : (b.jp ? "ip_work?select=key&grp=ov.{jp_tv,jp_film}&order=pop.desc.nullslast&limit=200" : "ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film,jp_tv,jp_film}&order=pop.desc.nullslast&limit=200")) as { key: string }[];
-    // remake: 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 순(yt_signal). 한국 작품은 리메이크 2.0(k2), 해외 작품은 한국판(us2k)
+    // remake: 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 순(yt_signal). 모두 리메이크 2.0(k2), 후보 권역은 원작 권역
     const ytv = new Map<string, number>(b.remake ? (await get("yt_signal?select=key,views30&views30=gt.50000&order=views30.desc&limit=150") as { key: string; views30: number }[]).map((x) => [x.key, x.views30]) : []);
     // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
     const tl = (b.titles || []).map((t) => `"${String(t).replace(/["()]/g, "")}"`).join(",");
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
         if (b.bio) { const r = await bioDraft(w, b.dry); if (r.ok) { made.push(r.ok); seenTitle.add(w.title); } else skip.push(w.title + ": " + r.why); continue; }
         if (!kr && !us && !jp) { skip.push(w.title + ": 국가"); continue; }
         if (b.jp && us) { skip.push(w.title + ": 일본 모드"); continue; }
-        if (b.remake && (w.year || 9999) > 2016) { skip.push(w.title + ": 연도"); continue; }
+        if (b.remake && (w.year || 9999) > new Date().getFullYear() - 15) { skip.push(w.title + ": 연도(리메이크는 원작 15년 넘은 작품만, 308)"); continue; }
         if ((w.genres || []).some((g) => NO_GENRE.test(g))) { skip.push(w.title + ": 장르"); continue; }
         const cast = await get(`ip_cast?select=name,character,ord,gender&key=eq.${encodeURIComponent(key)}&order=ord.asc&limit=20`) as C[];
         const roles: { ch: string; orig: string; slot: string; gender: number }[] = [];
@@ -115,12 +115,14 @@ Deno.serve(async (req) => {
         const [m, id] = key.split(":");
         const medium = m === "tv" ? "드라마" : "영화";
         const tid0 = "au" + m[0] + id, tid = exIds.has(tid0) ? tid0 + "jp" : tid0;
-        const cat = kr ? (b.remake ? "k2" : b.jp ? "k2jp" : "k2us") : jp ? "jp2k" : "us2k";
+        // 12/16 밤: 리메이크 모드는 권역과 상관없이 리메이크 2.0(k2), 후보 권역은 원작과 같게(work.region). 예전엔 해외 옛 작품을 한국판(us2k)으로 만들었음
+        const cat = b.remake ? "k2" : kr ? (b.jp ? "k2jp" : "k2us") : jp ? "jp2k" : "us2k";
+        const wregion = kr ? "kr" : jp ? "jp" : "intl";
         const ctry = kr ? "한국" : jp ? "일본" : CTRY[(w.countries || []).find((c) => c === "US" || c === "GB") || "US"];
         const topic = {
           id: tid, cat, title: w.title, info: `${w.year}년 ${ctry} ${medium}`, fact: "", user_made: false,
           tags: (w.genres || []).slice(0, 3), src_medium: medium, dst_medium: medium,
-          work: { tmdb_id: Number(id), kind: medium, title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [],
+          work: { tmdb_id: Number(id), kind: medium, ...(b.remake ? { region: wregion } : {}), title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [],
             poster: w.poster ? "https://image.tmdb.org/t/p/w342" + w.poster : "", tmdb: `https://www.themoviedb.org/${m}/${id}`, cast: roles.map((r) => ({ ch: r.ch, name: r.orig })) },
           work_at: "2099-01-01T00:00:00Z", // 작품 정보를 이미 채웠으므로 제목 검색으로 덮어쓰지 않게 함
           opens_at: "2099-01-01T00:00:00Z", season: 1,

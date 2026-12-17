@@ -41,13 +41,16 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${+c.id}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
   <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
   <div class="hot-alt">${hotAllCands(r).length>4?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;return}
- if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri],tot=+p.total||0,few=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=v=>tot?Math.round(v/tot*100):0;
-  const top=(p.top||[]).slice();if(me&&!top.some(x=>x.name===me.name))top.push({name:me.name,v:+p.mine||0});
-  const same=me?(top.find(x=>x.name===me.name)||{v:+p.mine||0}).v:0,nx=R[HOT.ri+1];
+ if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri];
+  /* 12/17: 게스트 체험 표는 서버 집계에 없으므로 화면에서만 내 한 표를 더함. "나와 같은 선택"은 나를 뺀 사람 수 */
+  const G=!(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF);
+  const top=(p.top||[]).map(x=>({...x}));if(me&&!top.some(x=>x.name===me.name))top.push({name:me.name,v:+p.mine||0});if(G&&me){const m=top.find(x=>x.name===me.name);m.v=(+m.v||0)+1}top.sort((a,b)=>b.v-a.v);
+  const tot=(+p.total||0)+(G&&me?1:0),few=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=v=>tot?Math.round(v/tot*100):0;
+  const same=me?Math.max(0,((top.find(x=>x.name===me.name)||{}).v||0)-1):0,nx=R[HOT.ri+1];
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
   <p class="hot-sub">《${esc(hotTitle(t))}》 ${esc(chS(r.ch||''))} 역</p>
   <div class="hot-me"><span${hotPh(me.name)}></span><div><small>내 픽</small><b>${dispHTML(me.name)}</b></div></div>
-  <div class="hot-big">${!tot?'<b>내 표가 첫 표예요</b>':few?(same?`<b>나와 같은 선택 ${same}명</b>`:'<b>이 배우는 내가 처음 골랐어요</b>'):`<b>나와 같은 선택 ${pct(same)}%</b>`}<small>${tot?`지금까지 ${fmt(tot)}표가 모였어요`:'이 배역은 아직 아무도 고르지 않았어요'}</small></div>
+  <div class="hot-big">${tot<=1?'<b>내 표가 첫 표예요</b>':few?(same?`<b>나와 같은 선택 ${same}명</b>`:'<b>이 배우는 내가 처음 골랐어요</b>'):`<b>나와 같은 선택 ${pct(same+1)}%</b>`}<small>${tot>1?`내 표까지 ${fmt(tot)}표가 모였어요`:'이 배역은 아직 아무도 고르지 않았어요'}</small></div>
   ${tot?`<div class="hot-bars">${top.map(x=>`<div class="${x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}${x.name===me.name?' <em>내 픽</em>':''}</span><i style="--p:${pct(x.v)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></div>`).join('')}</div>`:''}
   <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-next">${nx?`다음 배역: ${esc(chS(nx.ch||''))} 역 고르기`:'내 캐스팅 보기'}</button></div>`;return}
  if(HOT.step==='recap'){const rows=R.map((x,i)=>{const p=HOT.peek[i]||{},me=HOT.picks[i];if(!me)return '';const top=(p.top||[])[0],tot=+p.total||0,lab=!tot?'첫 표':top&&top.name===me.name?'팬 1위와 같음':'소수 의견';
@@ -102,3 +105,9 @@ const NOASK=true;
  if(typeof ancAsk==='function'){const f=ancAsk;ancAsk=function(h){if(/보관할까요|계정에 남아요/.test(h||''))return;return f.apply(this,arguments)}}
  document.documentElement.classList.add('noask')})();
 document.addEventListener('click',e=>{if(!NOASK)return;const b=e.target.closest('[data-act="anc-keep"],[data-act="peek-save"],[data-act="dk-login"],[data-act="aihglogin"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation()},true);
+/* 12/17 David: 화제 판을 한 번 끝낸 게스트에게는 시작 화면(세 개만 골라 주세요)을 저절로 다시 띄우지 않음.
+   입구 통과, 새 세션 첫 덱 등 자동으로 openOnb를 부르는 자리만 막고, 이어 가기 버튼(배우로, 배역으로, 작품으로)과 #start 주소는 그대로 */
+(function(){if(!HOT_ON||typeof openOnb!=='function')return;const O=openOnb;openOnb=function(){
+ let seen=false;try{seen=!!localStorage.getItem('dc_hot_seen')}catch(e){}
+ if(seen&&!(typeof USER!=='undefined'&&USER)){try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}return}
+ return O.apply(this,arguments)}})();

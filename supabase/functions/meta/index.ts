@@ -160,7 +160,8 @@ async function koChars(ws: KW[], read = false) {
 - 한국 개봉판, 한국어 자막에서 자리 잡은 표기가 있으면 그것(예: James Bond는 제임스 본드). 확실하지 않으면 소리대로.` : `아래는 한국 드라마와 영화의 배역 이름을 로마자로 적은 거야. 작품 속 원래 한국어 이름(한글)으로 바꿔 줘.
 - 사람 이름이면 한국어 이름으로(성 다음 이름, 예: Kim Sook-hee는 김숙희).
 - 직함이나 호칭이 붙은 이름은 작품 속 한국어 표현으로(예: Lady Jeong은 정씨 부인처럼). 작품 속 표현을 확실히 모르면 빈 문자열.
-- 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.`;
+- 별명, 영어 단어 그대로인 이름(예: Bobby)은 소리대로 한글로.
+- 이름이 여러 개면 / 로 이어서(예: Geom / Yong은 검 / 용), 번호 붙은 단역은 한국어 말과 번호(예: Henchman 2는 부하 2, Citizen 1은 시민 1), (Cameo)는 (특별출연).`;
     const prompt = `${head}
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
 ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
@@ -169,14 +170,15 @@ ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
       const t = (await callGemini(prompt, { feature: "meta", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000 })) || "[]";
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
-      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣\s()]{0,20}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
+      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣0-9\s()/,.]{0,30}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   };
   if (miss.length && GEM_KEY) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
+  // 12/16: AI 실패로 결과가 아예 없는 이름 수(빈 결과는 AI가 모른다고 답한 것이라 세지 않음). 이름을 바꾸기 전에 셈(바꾼 뒤엔 열쇠가 달라짐)
+  const failed = need.filter((w) => hit[key(w)] === undefined).length;
   for (const w of need) { const v = hit[key(w)]; if (v) { if (read) w.chk = v; else { w.che = w.ch; w.ch = v; } } }
-  // 12/16: AI 실패로 결과가 아예 없는 이름 수(빈 결과는 AI가 모른다고 답한 것이라 세지 않음)
-  return need.filter((w) => hit[key(w)] === undefined).length;
+  return failed;
 }
 
 async function work(title: string, token: string) {

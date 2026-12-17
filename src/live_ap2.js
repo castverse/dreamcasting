@@ -42,12 +42,14 @@ function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=
   <button class="ap2-fan${fan?' on':''}" data-act="ap2-fan">${ap2Ic('heart',18)}${fan?'팬이에요':'팬 되기'}</button></div>
  <div class="ap2-tk" aria-live="polite"><button class="ap2-tki" data-act="ap2-tk"><em class="k-tv">알고 계셨나요</em><span>${esc(dnS(nm))} 님의 오늘 소식을 모으는 중이에요</span>${ap2Ic('arr',16)}</button></div>
  ${ap2Tiles(pg)}</div></section>`}
+/* 팬 되기 버튼: 첫 화면 이름 옆과 시트 머리 두 곳(12/16 David: 시트에서도 팬 되기) */
+function ap2FanBtn(pg,cls){const on=!!(pg&&ap2Fan(pg));return `<button class="${cls}${on?' on':''}" data-act="ap2-fan">${ap2Ic('heart',cls==='ap2-fan2'?16:18)}${on?'팬이에요':'팬 되기'}</button>`}
 function ap2SubHTML(){const nm=PAGE.name;
  return `<section class="ap2-sub" hidden><div class="ap2-bg">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i></div>
  <div class="ap2-fx"><button class="ap2-ib ap2-back2" data-act="ap2-home" aria-label="배우 첫 화면으로">${ap2Ic('back',22)}</button>
  <button class="ap2-isl" data-act="ap2-top" aria-label="${esc(dnS(nm))} 사진 크게 보기" tabindex="-1"><span class="ap2-cir" data-round>${ap2Stack('cir')}</span><span class="ap2-it"><b>${esc(dnS(nm))}</b><small class="ap2-il"></small></span></button><nav class="ap2-tabs" aria-label="배우 페이지 네 칸">${AP2_T.map(([k,t])=>`<button data-act="ap2-tab" data-t="${k}" class="t-${k}">${t}</button>`).join('')}</nav></div>
  <div class="ap2-sp" aria-hidden="true"></div>
- <div class="ap2-sheet"><i class="ap2-grab" aria-hidden="true"></i><div class="ap2-sh"><b>${esc(dnS(nm))}</b><small>위로 밀면 넓게</small></div>
+ <div class="ap2-sheet"><i class="ap2-grab" aria-hidden="true"></i><div class="ap2-sh"><b>${esc(dnS(nm))}</b>${ap2FanBtn(document.querySelector('.pg.actor'),'ap2-fan2')}</div>
  <nav class="ap2-tabs" aria-label="배우 페이지 네 칸">${AP2_T.map(([k,t])=>`<button data-act="ap2-tab" data-t="${k}" class="t-${k}">${t}</button>`).join('')}</nav>
  ${AP2_T.map(([k])=>`<div class="ap2-pn" data-t="${k}" hidden></div>`).join('')}</div></section>`}
 /* 오늘 새로 온 것: 소식, 물망 배역, 생일, 알고 계셨나요(날마다 다른 한 줄) */
@@ -68,19 +70,27 @@ function ap2TkPaint(){const R=ap2R();if(!R)return;const x=AP2.items[AP2.tki],box
 function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T){const pn=R.querySelector(`.ap2-pn[data-t="${k}"]`);if(!pn)continue;
   for(const s of sels){pg.querySelectorAll(s).forEach(el=>{if(!el.closest('.ahero'))pn.appendChild(el)})}
   /* 늦게 바뀌는 칸이 잠깐 줄어도 스크롤이 위로 튀지 않게 가장 컸던 높이를 지킴 */if(!pn._ro&&typeof ResizeObserver!=='undefined'){pn._ro=new ResizeObserver(()=>{if(pn.hidden)return;const h=pn.scrollHeight;if(h>(+pn.dataset.mh||0)){pn.dataset.mh=h;pn.style.minHeight=h+'px'}});pn._ro.observe(pn);[...pn.children].forEach(c=>pn._ro.observe(c))}else if(pn._ro)[...pn.children].forEach(c=>pn._ro.observe(c))
-  if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-more"><h2>${esc(dnS(PAGE.name))} 님이 나오는 다른 놀이</h2>
-   <a class="ap2-row" href="#vs">${ap2Ic('cl')}<span><b>VS 한판</b><small>배역 두 후보 중 한 명 고르기</small></span><em>하러 가기</em></a>
-   <a class="ap2-row" href="#chok">${ap2Ic('tr')}<span><b>촉</b><small>캐스팅 결과를 미리 맞히기</small></span><em>걸어 보기</em></a>
-   <a class="ap2-row" href="#league">${ap2Ic('heart')}<span><b>판타지 리그</b><small>내 팀에 모시고 점수 쌓기</small></span><em>모시기</em></a></section>`);
+  if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
   if(k==='cheer'&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
   if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}}}
+/* 12/16 David: 이 배우가 나오는 대결, 촉, 리그로 바로(없으면 그 화면 첫 페이지) */
+function ap2MoreHTML(){const nm=dnS(PAGE.name),L=AP2.links||{},v=L.vs;
+ return `<section class="ap2-more"><h2>${esc(nm)} 님이 나오는 다른 놀이</h2>
+  <button class="ap2-row" data-act="ap2-vs">${ap2Ic('cl')}<span><b>VS 한판</b><small>${v?esc(`《${v.title}》 ${chS(v.ch)} 역, ${dnS(v.a.name)} 대 ${dnS(v.b.name)}`):'지금은 이 배우 대결이 없어요. 다른 대결로'}</small></span><em>${v?'대결하기':'하러 가기'}</em></button>
+  <button class="ap2-row" data-act="ap2-pm">${ap2Ic('tr')}<span><b>촉</b><small>${L.pm?`${esc(nm)} 님이 걸린 촉이 열려 있어요`:'지금은 이 배우 촉이 없어요. 열린 촉으로'}</small></span><em>${L.pm?'걸어 보기':'둘러보기'}</em></button>
+  <button class="ap2-row" data-act="ap2-fl">${ap2Ic('heart')}<span><b>판타지 리그</b><small>${L.league?`영입 시장에서 ${esc(nm)} 님을 모실 수 있어요`:'이번 라운드 영입 시장에는 없어요. 리그로'}</small></span><em>${L.league?'모시기':'둘러보기'}</em></button></section>`}
+async function ap2Links(){if(!PAGE||PAGE.kind!=='a')return;const pid=PAGE.pid;try{const L=await rpc('actor_links',{p_pid:+pid});if(!PAGE||PAGE.pid!==pid)return;AP2.links=L||{};const m=ap2R()&&ap2R().querySelector('.ap2-more');if(m)m.outerHTML=ap2MoreHTML()}catch(e){}}
+async function ap2GoVs(){const v=AP2.links&&AP2.links.vs;AP2.links&&(AP2.links.vs=null);setTimeout(ap2Links,1500);
+ if(v){try{await duelImgs([v.a.name,v.b.name])}catch(e){}
+  if(typeof hcImg!=='function'||(hcImg(v.a.name)&&hcImg(v.b.name))){DUEL=Object.assign({vsf:true,hi:null,res:null,t0:performance.now()},v);try{track&&track('ap2_vs',{r:v.rid})}catch(e){}if(typeof VSF_INK!=='undefined')VSF_INK='';hashGo('#vs');setTimeout(()=>{try{renderDuel()}catch(e){}},60);return}}
+ hashGo('#vs')}
 function ap2Build(){const pg=document.querySelector('#page .pg.actor');
  if(!pg||!PAGE||PAGE.kind!=='a'){if(ap2R())ap2Kill();return}
  if(pg.classList.contains('ap2pg')&&ap2R()){ap2Place(pg);return}
  /* 같은 배우 페이지가 다시 그려지면(팬 되기 뒤 등) 묶음은 그대로 두고 칸만 새 것으로 바꿈: 보던 칸과 스크롤 위치 유지 */
  const R0=ap2R();if(R0&&R0.dataset.pid==PAGE.pid&&pg.querySelector('.ahero')&&ap2On()){pg.classList.add('ap2pg');pg.querySelector('.ac-jump')?.remove();
   R0.querySelectorAll('.ap2-pn').forEach(pn=>[...pn.children].forEach(c=>{if(!c.matches('.ap2-more,.ap2-rally,.ap2-lock'))c.remove()}));
-  const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb){const on=ap2Fan(pg);fb.classList.toggle('on',on);fb.innerHTML=ap2Ic('heart',18)+(on?'팬이에요':'팬 되기')}
+  const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb)fb.outerHTML=ap2FanBtn(pg,'ap2-fan');const fb2=R0.querySelector('.ap2-fan2');if(fb2)fb2.outerHTML=ap2FanBtn(pg,'ap2-fan2')
   ap2Place(pg);return}
  if(!pg.querySelector('.ahero')||!ap2On()){if(ap2R())ap2Kill();return}
  const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}
@@ -88,11 +98,11 @@ function ap2Build(){const pg=document.querySelector('#page .pg.actor');
  if(first||!AP2.ph.length)AP2.ph=PAGE.photo?[PAGE.photo]:[];
  const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
  const ft=document.querySelector('.wrap .foot');if(ft)R.querySelector('.ap2-sheet').insertAdjacentHTML('beforeend',`<div class="ap2-foot foot">${ft.innerHTML}</div>`);
- ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();
+ ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
  const sub=R.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
  if(AP2.resume){const t=AP2.resume;AP2.resume=null;ap2Open(t,true)}
  try{if(first&&typeof track==='function')track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}
- setTimeout(()=>{try{localStorage.setItem('dc_ap2_seen_'+PAGE.pid,String(Date.now()))}catch(e){}},4000)}
+ const sp=PAGE.pid;setTimeout(()=>{try{localStorage.setItem('dc_ap2_seen_'+sp,String(Date.now()))}catch(e){}},4000)}
 /* 시트 위치에 따라 큰 사진이 섬으로 줄어듦 */
 function ap2Scroll(sub){const bg=sub.querySelector('.ap2-bg'),isl=sub.querySelector('.ap2-isl'),sp=sub.querySelector('.ap2-sp');if(!bg||!sp)return;
  const H=sp.offsetHeight-70,p=Math.max(0,Math.min(1,sub.scrollTop/Math.max(1,H)));
@@ -114,5 +124,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="ap2-
  if(act==='ap2-home'||act==='ap2-top'){ap2Home();return}
  if(act==='ap2-fan'){const f=pg&&pg.querySelector('.ahero [data-act="follow"]');const sub=ap2R()&&ap2R().querySelector('.ap2-sub');if(sub&&!sub.hidden)AP2.resume=a.closest('.ap2-lock')?'lounge':AP2.tab;if(f)f.click();return}
  if(act==='ap2-rally'){const r=pg&&pg.querySelector('.ahero [data-act="rally"]');if(r)r.click();return}
- if(act==='ap2-tk'){ap2Open('hall');return}},true);
+ if(act==='ap2-tk'){ap2Open('hall');return}
+ if(act==='ap2-vs'){ap2GoVs();return}
+ if(act==='ap2-pm'){const id=AP2.links&&AP2.links.pm;try{track&&track('ap2_pm',{m:{id:id||0}})}catch(e){}hashGo(id?'#pm/'+id:'#pm');return}
+ if(act==='ap2-fl'){const nm=PAGE.name,on=AP2.links&&AP2.links.league;hashGo('#league');if(on&&typeof USER!=='undefined'&&USER&&typeof flSheet==='function')setTimeout(()=>{try{flSheet();setTimeout(()=>{try{flMarket(nm)}catch(e){}},500)}catch(e){}},700);return}},true);
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')ap2Build();else if(ap2R()||document.body.classList.contains('ap2on'))ap2Kill()},400);

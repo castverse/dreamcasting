@@ -46,15 +46,32 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);document.body.
 let HCSH=null;
 function hcShareBtn(box,t){const tt=box.querySelector('.hc .mp-tt');if(!tt||tt.querySelector('.hc-sh'))return;const S=t.roles.map(hcRoleStat).filter(Boolean);if(!S.length)return;HCSH={tid:t.id,title:t.title,rows:S.map(s=>({ch:chS(s.r.ch||''),name:shNm(s.mine.name)}))};tt.insertAdjacentHTML('beforeend',`<button class="hc-sh" data-act="hcshare" aria-label="내 캐스팅 공유"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>내 캐스팅 공유</button>`)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="hcshare"]')&&HCSH){e.preventDefault();e.stopPropagation();track&&track('hc_share',{t:HCSH.tid});shOpen('team',HCSH)}},true);
+/* 12/17 밤 David: 결과 화면 "다음엔" 2x2 하나로(예전 다음 한 걸음, 이어서 고르기, 결과와 토론방, 다음 작품을 합침).
+   고르기 세 칸은 판에서 고른 것의 세 요소(배우, 배역, 작품) 중 무엇을 따라갈지, 네 번째는 고르기를 멈추고 이 판 이야기.
+   갈 곳은 next_moves(354, 공개 정보만)가 서로 다른 판으로 줌. 갈 곳이 없는 칸은 숨김 */
+const IAN={};
+function iaTop(tid){const d=(typeof DECK!=='undefined'?DECK:[]).find(x=>x.id===tid)||(typeof TOPICS!=='undefined'?TOPICS:[]).find(x=>x.id===tid);return d||null}
+function iaHref(tid){const i=(typeof DECK!=='undefined'?DECK:[]).findIndex(d=>d.id===tid);return i>=0?`href="#" data-act="dk-goto" data-i="${i}"`:`href="#${esc(tid)}"`}
+function iaPo(tid){const d=iaTop(tid);if(!d)return '';try{return d.vposter||d.poster||(typeof shPoster==='function'?shPoster(d):'')||''}catch(e){return ''}}
+function iaTitle(tid){const d=iaTop(tid);if(!d)return '';const v=typeof verLabel==='function'?verLabel(d.cat):'';return `《${d.title}》${v?' '+v:''}`}
+function iaCard(k,lab,main,sub,href,img){return `<a class="ia-c ia-${k}" ${href} data-k="${k}">${img?`<span class="ia-ph" style="background-image:url('${esc(img)}')"></span>`:''}<span class="ia-tx"><em>${lab}</em><b>${main}</b><small>${sub}</small></span></a>`}
+function iaPaint(hc,t,x){const nb=hc.querySelector('.ia-next .ia-nb');if(!nb)return;const C=[];
+ if(x&&x.actor){const a=x.actor,u=typeof hcImg==='function'?hcImg(a.name):'';C.push(iaCard('actor','이 배우 다른 배역도',esc(dnS(a.name)),`${esc(iaTitle(a.tid))} ${esc(chS(a.ch||''))} 역`,iaHref(a.tid),u||iaPo(a.tid)))}
+ if(x&&x.role){const r=x.role,why=r.rtype?`${esc(chS(r.like||''))}${jj(chS(r.like||''),'과','와').slice(chS(r.like||'').length)} 같은 결`:(r.tag?`${esc(chS(r.like||''))}처럼 '${esc(r.tag)}'`:'');C.push(iaCard('role','닮은 배역 더',`${esc(chS(r.ch||''))} 역`,`${esc(iaTitle(r.tid))}${why?'<br>'+why:''}`,iaHref(r.tid),iaPo(r.tid)))}
+ if(x&&x.work){const w=x.work;C.push(iaCard('work','비슷한 작품 판',esc(iaTitle(w.tid)||chS(w.ch||'')),w.gen?`${esc(w.gen)} 장르`:'같은 종류의 판',iaHref(w.tid),iaPo(w.tid)))}
+ C.push(iaCard('talk','이 판 이야기','왜 이 배우일까','다른 팬들의 이유와 토론',`href="#${esc(t.id)}/talk"`,''));
+ nb.innerHTML=C.join('');nb.classList.toggle('n3',C.length===3);nb.classList.toggle('n2',C.length<=2);
+ try{track('ia_next_view',{t:t.id,m:{k:C.length,a:!!(x&&x.actor),r:!!(x&&x.role),w:!!(x&&x.work)}})}catch(e){}}
 function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.ia-next'))return;const at=hc.querySelector('.mp-type')||hc.querySelector('.mp-tt');if(!at)return;
- const rl=hc.querySelector('#hcRel .rl[data-i]'),nm=rl?(rl.querySelector('b')||{}).textContent||'':'';
- at.insertAdjacentHTML('afterend',`<div class="ia-next"><small>다음 한 걸음</small><div class="ia-nb">
- ${rl?`<a class="ia-h" href="#" data-act="dk-goto" data-i="${esc(rl.dataset.i)}"><em>옆으로</em><b>닮은 배역 하나 더</b><span>${esc(nm.slice(0,24))}</span></a>`:`<a class="ia-h" href="#types"><em>옆으로</em><b>닮은 배역 찾기</b><span>배역 탭에서</span></a>`}
- <a class="ia-v" href="#${esc(t.id)}/talk"><em>깊이</em><b>이 판 이야기 보기</b><span>왜 이 배우인지, 다른 사람의 이유</span></a></div></div>`);
- /* 12/17 David: 다음 한 걸음에 올린 판은 바로 아래 "이어서 고르기"에서 빼서 서로 다른 작품이 보이게 */
- if(rl){const box=hc.querySelector('#hcRel');rl.remove();if(box&&!box.querySelector('.rl')){const hd=box.querySelector('.hd');if(hd)hd.remove()}}
- track&&track('ia_next_view',{t:t.id})}
-document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a');if(a&&track)track('ia_next',{m:{k:a.classList.contains('ia-h')?'h':'v'}})},true);
+ /* 예전 칸들은 걷어 냄: 이어서 고르기 목록(#hcRel, 서버 추가 함수들은 이 칸이 없으면 쉼)과 결과와 토론방, 다음 작품 버튼 */
+ hc.querySelectorAll('#hcRel,.hc-go').forEach(e=>e.remove());
+ at.insertAdjacentHTML('afterend',`<div class="ia-next"><small>다음엔</small><div class="ia-nb"><span class="ia-ld"></span><span class="ia-ld"></span><span class="ia-ld"></span><span class="ia-ld"></span></div></div>`);
+ const S=t.roles.map(hcRoleStat).filter(Boolean),pd=(typeof pend==='function'?pend():[]);
+ const pids=[];S.forEach(s=>{let p=+(s.mine.pid||0);if(!p){const q=pd.find(z=>z.rid===s.r.id);if(q&&q.pid)p=+q.pid}if(p&&!pids.includes(p))pids.push(p)});
+ const skip=[...new Set(pd.map(p=>p.tid).filter(x=>x&&x!==t.id))].slice(0,60),key=t.id+'|'+pids.join(',');
+ const go=IAN[key]||(IAN[key]=rpc('next_moves',{p_tid:t.id,p_pids:pids,p_skip:skip}).catch(()=>null));
+ go.then(async x=>{try{const nm=x&&x.actor?[x.actor.name]:[];if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}iaPaint(hc,t,x)})}
+document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a.ia-c');if(a&&typeof track==='function')track('ia_next',{m:{k:a.dataset.k}})},true);
 setTimeout(()=>{renderTabbar()},0);
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tkmore"]')){e.preventDefault();IATK.n=(IATK.n||6)+8;talkMount()}});
 /* ---- 이야기 탭 "지금 소식"(12/6): newsfeed가 모은 캐스팅, 고사, 교체, 제작 공개, 예능 영상, 사건 사고를 요약으로. 밖으로 나가지 않고 시트에서 판과 배우로 안내, 원문은 작게 go 경유 ---- */

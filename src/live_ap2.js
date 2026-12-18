@@ -130,7 +130,7 @@ function ap2FilmSheet(){const pg0=document.querySelector('#cred .cr-pg');if(!pg0
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="ap2-gol"]');if(!a||a.closest('.ap2'))return;e.preventDefault();if(typeof dSheetClose==='function')dSheetClose();setTimeout(()=>ap2Open('lounge'),120)},true);
 /* 12/16 David: 이 배우가 나오는 대결, 촉, 리그로 바로(없으면 그 화면 첫 페이지) */
 function ap2MoreHTML(){const nm=dnS(PAGE.name),L=AP2.links||{},v=L.vs;
- return `<section class="ap2-more"><h2>${esc(nm)} 님이 나오는 다른 놀이</h2>
+ return `<section class="ap2-more"><h2>${esc(nm)} 님과 연관된 다른 추천 콘텐츠</h2>
   <button class="ap2-row" data-act="ap2-vs">${ap2Ic('cl')}<span><b>VS 한판</b><small>${v?esc(`《${v.title}》 ${chS(v.ch)} 역, ${dnS(v.a.name)} 대 ${dnS(v.b.name)}`):'지금은 이 배우 대결이 없어요. 다른 대결로'}</small></span><em>${v?'대결하기':'하러 가기'}</em></button>
   <button class="ap2-row" data-act="ap2-pm">${ap2Ic('tr')}<span><b>촉</b><small>${L.pm?`${esc(nm)} 님이 걸린 촉이 열려 있어요`:'지금은 이 배우 촉이 없어요. 열린 촉으로'}</small></span><em>${L.pm?'걸어 보기':'둘러보기'}</em></button>
   <button class="ap2-row" data-act="ap2-fl">${ap2Ic('heart')}<span><b>판타지 리그</b><small>${L.league?`영입 시장에서 ${esc(nm)} 님을 모실 수 있어요`:'이번 라운드 영입 시장에는 없어요. 리그로'}</small></span><em>${L.league?'모시기':'둘러보기'}</em></button></section>`}

@@ -20,6 +20,7 @@ const parse = (t: string) => { const s = t.indexOf("{"), e = t.lastIndexOf("}");
 // Gemini에 넘겨 4축으로 나누고 roletype_put으로 저장(이미 있는 값은 덮지 않음, 판단이 어려우면 "?"). verify_jwt 끔, service role 또는 x-buddy-key만
 const RT16: Record<string, string> = {WLMG:"햇살 천재",WLMA:"능글 책사",WLPG:"직진 수호자",WLPA:"열혈 주인공",WDMG:"상처 품은 치유자",WDMA:"미소 뒤 복수자",WDPG:"희생하는 방패",WDPA:"벼랑 끝 생존자",CLMG:"츤데레 천재",CLMA:"차가운 승부사",CLPG:"무뚝뚝 보디가드",CLPA:"오만한 챔피언",CDMG:"외로운 감시자",CDMA:"냉혹한 흑막",CDPG:"고독한 늑대",CDPA:"폭주하는 악역"};
 const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim();
+const DEC_MIN = 0.6;
 const AXQ = {
   temp: { type: "choice", instructions: "이 인물의 온도는?", criteria: { W: "다정: 사람에게 따뜻하고 감정을 드러냄", C: "냉정: 차갑거나 무뚝뚝, 거리를 둠" } },
   light: { type: "choice", instructions: "이 인물의 빛은?", criteria: { L: "밝음: 유쾌하고 희망적, 큰 상처가 중심이 아님", D: "그늘: 상처, 비밀, 어둠, 고독이 인물의 중심" } },
@@ -32,8 +33,11 @@ async function decideOne(t: any): Promise<{ id: number; code: string } | null> {
     headers: { "x-goog-api-key": GEM, "Content-Type": "application/json" }, body: JSON.stringify({ model: "gemini-decision-2", input, questions: AXQ }) });
   if (!r.ok) throw new Error("dec2 " + r.status);
   const a = (await r.json()).answers || {};
-  const code = ["temp", "light", "arm", "aim"].map((k) => String(a[k]?.choice || "")).join("");
-  return /^[WC][LD][MP][GA]$/.test(code) ? { id: +t.id, code } : null;
+  const ks = ["temp", "light", "arm", "aim"], code = ks.map((k) => String(a[k]?.choice || "")).join("");
+  if (!/^[WC][LD][MP][GA]$/.test(code)) return null;
+  // 12/18 David 승인: 네 축 중 하나라도 확신도가 DEC_MIN 아래면 "?"(유형을 붙이지 않고 7일 뒤 다시). 틀린 유형이 배역 지도와 취향 분석에 섞이는 것보다 빠지는 편이 나음
+  const low = ks.some((k) => +(a[k]?.confidence ?? 0) < DEC_MIN);
+  return { id: +t.id, code: low ? "?" : code };
 }
 async function decideAll(todo: any[]) {
   if (!GEM) return null;

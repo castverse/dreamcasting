@@ -38,3 +38,11 @@
 .lg-deck>.lg-s>section,.lg-deck>.lg-s>.acols{margin-top:0}
 .lg-deck>.lg-s>*+*{margin-top:14px}
 @media (prefers-reduced-motion:reduce){.lg-t:active{transform:none}}
+/* 12/17 David: 카드 안에는 가로 스크롤을 두지 않음(카드 넘기기와 헷갈림). 이 유형 작품은 세로 목록 */
+.lg-deck .rt-roles{display:flex;flex-direction:column;gap:10px;overflow:visible}
+.lg-deck .rt-roles>div{width:auto;display:grid;grid-template-columns:92px 1fr;column-gap:14px;row-gap:4px;grid-template-rows:1fr auto auto 1fr;padding:6px;border-radius:14px;background:rgba(255,255,255,.03)}
+.lg-deck .rt-roles>div>span{grid-row:1/-1;width:92px;align-self:center}
+.lg-deck .rt-roles>div>*:not(span){grid-column:2;grid-row:2;min-width:0}
+.lg-deck .rt-roles>div>*:not(span)~*:not(span){grid-row:3}
+.lg-deck .rt-roles small{font-size:12px}
+.lg-deck .rt-roles b{font-size:15px}

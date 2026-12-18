@@ -12,9 +12,9 @@ function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(
  R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
 function hotAllCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}const seen=new Set(a.map(c=>c.id));(r.cands||[]).forEach(c=>{if(!seen.has(c.id))a.push(c)});return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name])}
 /* 12/17 David: 후보가 마음에 안 들면 "다른 후보 보기"로 다음 4명. 이미 본 후보와 겹치지 않게 4명씩 끊어 넘김(HOT.co는 배역마다 지금 쪽 번호).
-   본 후보가 다 떨어지면 버튼이 사라짐(앞쪽을 다시 섞어 보여 주지 않음) */
+   4명 한 세트를 다 채울 새 후보가 없으면 버튼이 사라짐(앞쪽을 다시 섞거나 2명만 보여 주지 않음) */
 function hotCands(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.slice(p*4,p*4+4)}
-function hotMoreOk(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=2}
+function hotMoreOk(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=4}
 async function hotLoad(){const L=await rpc('vote_deck',{lim:60}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
  ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,12);
  /* loadNames는 한 번에 38명까지라 나눠서 부름(전엔 앞 두 판만 사진이 채워져 같은 두 판만 반복됐음) */

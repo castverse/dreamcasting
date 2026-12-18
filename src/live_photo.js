@@ -68,7 +68,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  /* 12/14 David: 얼굴이 사진의 절반을 넘는 클로즈업(TMDB 프로필 대부분)은 VS와 촉 칸을 덮으려다 이마부터 입까지만 보였음. 얼굴(이마~턱)이 칸 높이의 44%를 넘지 않게 줄이고, 덮지 못한 가장자리는 검정으로 부드럽게 사라지게 */
  let cap=false;if(hasC&&f[5]>0&&el.tagName!=='IMG'&&el.closest('#duel,.ck-hero,.ck-picks')){const sc=.44*H/f[5];const s2=Math.min(s,Math.max(sc,H*.78));if(s2<s-.5){s=s2;cap=true}}
  const dw=ar*s,dh=s;
- if(cap){let ox=ax*W-f[6]*dw;ox=Math.min(c0*W+W*.04,ox);let oy=dh<H?H-dh:Math.min(0,Math.max(H-dh,ay*H-f[7]*dh));
+ if(cap){let ox=ax*W-f[6]*dw;/* 12/18 #81: 오른쪽 사진(--fx>.5)은 바깥쪽 오른쪽 끝에 붙임. 왼쪽 끝으로만 당기면 CF처럼 --cov0이 0인 오른쪽 사진이 칸 왼쪽으로 끌려가 오른쪽이 비었음 */ox=ax>.5?Math.max(c1*W-W*.04-dw,ox):Math.min(c0*W+W*.04,ox);let oy=dh<H?H-dh:Math.min(0,Math.max(H-dh,ay*H-f[7]*dh));
   const fd=Math.round(Math.min(48,dw*.18)),x0=Math.round(ox),x1=Math.round(ox+dw),y0=Math.round(oy),mk=[];
   if(x0>-1)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(x1<W+1)mk.push(`linear-gradient(to left,transparent ${Math.round(W-x1)}px,#000 ${Math.round(W-x1)+fd}px)`);if(y0>0)mk.push(`linear-gradient(to bottom,transparent ${y0}px,#000 ${y0+fd}px)`);
   const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);

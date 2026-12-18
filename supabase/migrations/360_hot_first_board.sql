@@ -1,3 +1,4 @@
+-- 360 (pending 351에서 번호 바꿈, 12/18 David 승인)
 -- 351 화제 판 첫 방문(12/17 David): 고르자마자 결과(이 배역 후보별 득표)와 "두 배역 모두 나와 똑같이 캐스팅한 사람" 수
 -- 해자 원칙: 방금 고른 배역의 결과와 인원 수만. 일별 흐름, 교차 집계 없음. 비로그인도 부름(anon)
 create or replace function public.hot_peek(rid bigint)

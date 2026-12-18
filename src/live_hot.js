@@ -6,7 +6,7 @@
    4 첫 판 정리: 내 캐스팅 카드(공유), 배역마다 나와 같은 선택 수. 로그인 권유는 하지 않음(12/17 David: 필요하면 나 탭에서)
    5 이어 가기: 좋아하는 배우로, 배역으로, 작품으로, 그냥 덱으로(12/17 캐스티 추천 판 뺌)
    공유 주소, 배우 주소, 판 주소로 온 사람은 그 화면 그대로(앵커). 되돌리기는 HOT_ON=false(그러면 세 개 골라 시작)
-   남은 일: "두 배역 모두 나와 똑같이" 인원은 서버 함수 hot_same(supabase/pending/351) 반영 뒤. 화제 판 주간 승인도 서버 쪽 */
+   "두 배역 모두 나와 똑같이" 인원은 hot_same(360, 12/18 반영, hotBoth). 남은 일: 화제 판 주간 승인 */
 const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
 function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(r=>!r.mine&&(r.cands||[]).filter(c=>!c.keep&&c.id>0).length>=3);
  R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
@@ -74,9 +74,9 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   const sm=R.map((x,i)=>{const me=HOT.picks[i];if(!me)return '';return `${esc(chS(x.ch||''))} 역 <b>${Math.max(0,(+(HOT.peek[i]||{}).mine||0)-(USER&&PROF?1:0))}명</b>`}).filter(Boolean).join(', ');
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">첫 판 완료</p>
   <p class="hot-q" role="heading" aria-level="1">내가 만든 《${esc(hotTitle(t))}》</p><div class="hot-rcs">${rows}</div>
-  <div class="hot-sim"><small>나와 비슷한 사람</small><p>${/<b>[1-9]/.test(sm)?`나와 같은 배우를 고른 팬<br>${sm}`:'아직 나와 같은 배우를 고른 팬이 없어요.<br>먼저 알아본 캐스팅이에요'}</p></div>
+  <div class="hot-sim"><small>나와 비슷한 사람</small><p>${/<b>[1-9]/.test(sm)?`나와 같은 배우를 고른 팬<br>${sm}`:'아직 나와 같은 배우를 고른 팬이 없어요.<br>먼저 알아본 캐스팅이에요'}</p><p class="hot-both" id="hotBoth" hidden></p></div>
   <button class="fs-browse hot-share" data-act="hot-share">내 캐스팅 카드 공유</button>
-  <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-cont">계속하기</button></div>`;return}
+  <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-cont">계속하기</button></div>`;hotBoth(R);return}
  if(HOT.step==='next'){
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-q" role="heading" aria-level="1">다음엔 뭘 해 볼까요?</p>
   <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터 골라요</small><em aria-hidden="true">›</em></button>
@@ -149,3 +149,9 @@ document.addEventListener('click',e=>{if(!NOASK)return;const b=e.target.closest(
  let seen=false;try{seen=!!localStorage.getItem('dc_hot_seen')}catch(e){}
  if(seen&&!(typeof USER!=='undefined'&&USER)){try{sessionStorage.setItem('dc_onb_ss','1')}catch(e){}return}
  return O.apply(this,arguments)}})();
+
+/* 12/18 360 hot_same: 두 배역 이상 고르면 "모두 나와 똑같이 캐스팅한 팬" 수(나를 뺀 인원, 공개 정보는 인원 수만) */
+async function hotBoth(R){try{const rids=[],cids=[];R.forEach((x,i)=>{const me=HOT.picks[i];if(me&&+me.id>0&&+x.id>0){rids.push(+x.id);cids.push(+me.id)}});
+ if(rids.length<2)return;const {data,error}=await sb.rpc('hot_same',{rids:rids.slice(0,3),cids:cids.slice(0,3)});if(error)return;
+ const n=+data||0,el=document.getElementById('hotBoth');if(!el)return;
+ el.innerHTML=n?`${rids.length}개 배역 모두 나와 똑같이 캐스팅한 팬 <b>${fmt(n)}명</b>`:`${rids.length}개 배역을 모두 이렇게 고른 건 내가 처음이에요`;el.hidden=false;track('hot_same',{m:{n,k:rids.length}})}catch(x){}}

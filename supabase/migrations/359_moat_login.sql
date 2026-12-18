@@ -1,3 +1,4 @@
+-- 359 (pending 350에서 번호 바꿈, 12/18 David 승인으로 스위치 끈 채 반영. 반영 전 함수 정의는 backup.fndefs_20261218)
 -- 12/16 밤 David 결정(데이터 해자 남은 일): 화면이 쓰는 트렌딩, 상관관계 함수는 로그인한 사람만 + 계정당 하루 상한
 -- 스위치 app_config moat_login(on false면 예전 그대로). 켜면 비로그인은 login_required 오류(화면은 맛보기 안내), 로그인은 함수마다 하루 상한(api_quota_hit)
 -- 게임에 붙은 cf_board(상상 CF 판, VS 작품 광고)와 topic_tally(판 후보 목록)는 비로그인도 그대로(막으면 게스트가 판과 VS를 못 함), 상한만
@@ -34,7 +35,7 @@ do $m$ declare d text; nd text; begin
     execute nd;
   end if;
 end $m$;
-drop policy if exists "public read" on public.tally_daily;
-create policy "public read" on public.tally_daily for select using (
+
+alter policy "public read" on public.tally_daily using (
   (auth.uid() is not null or not _moat_on())
   and exists (select 1 from roles r where r.id = tally_daily.role_id and (can_see(r.topic_id) or r.stage = any (array['cast','airing']))));

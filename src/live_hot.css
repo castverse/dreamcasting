@@ -79,3 +79,5 @@
 .hot-grid.fx-in-deck .hot-c{animation:fxDeal .5s calc(var(--j,0)*.09s) cubic-bezier(.2,.8,.3,1.1) both}
 @keyframes fxDeal{from{transform:translate(var(--dx),var(--dy)) rotate(-8deg) scale(.82);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fx-line,.fx-tag,.fx-dot{animation:none}}
+.hot-sim .hot-both{margin-top:8px;padding-top:8px;border-top:1px solid #2E2548;font-size:14px;font-weight:600;color:var(--info,#F3EBDD)}
+.hot-sim .hot-both b{color:var(--info,#F3EBDD)}

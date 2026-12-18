@@ -70,7 +70,42 @@ function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelecto
  const pids=[];S.forEach(s=>{let p=+(s.mine.pid||0);if(!p){const q=pd.find(z=>z.rid===s.r.id);if(q&&q.pid)p=+q.pid}if(p&&!pids.includes(p))pids.push(p)});
  const skip=[...new Set(pd.map(p=>p.tid).filter(x=>x&&x!==t.id))].slice(0,60),key=t.id+'|'+pids.join(',');
  const go=IAN[key]||(IAN[key]=rpc('next_moves',{p_tid:t.id,p_pids:pids,p_skip:skip}).catch(()=>null));
- go.then(async x=>{try{const nm=x&&x.actor?[x.actor.name]:[];if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}iaPaint(hc,t,x)})}
+ go.then(async x=>{try{const nm=x&&x.actor?[x.actor.name]:[];if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}iaPaint(hc,t,x);iaTalkPv(hc,t)})
+ try{iaRoles(hc,t)}catch(e){}}
+/* 12/17 밤 David: 결과는 이 화면에서 끝내고(숫자), 이야기 칸은 사람의 이유만.
+   ① 내가 고른 배역 줄을 누르면 그 배역 후보 전체 순위 시트(내가 고른 배역만, 해자 T2 "내가 고른 배역 결과")
+   ② 배역 줄 아래 이유 칩 한 번 탭: 로그인은 이 판 이야기에 한 줄(post_talk, 그 배역과 후보에 붙음), 게스트는 기록만(why_pick)
+   ③ 이 판 이야기 칸에 글 수와 공감 1위 한 줄 미리보기 */
+const IA_WHY=[['원작 이미지','원작 이미지와 닮아서'],['연기 결','연기 결이 이 배역과 맞아서'],['신선함','새 얼굴로 보고 싶어서'],['그냥 최애','그냥 최애라서']];
+function iaWhyGet(rid){try{return localStorage.getItem('dc_whyr_'+rid)||''}catch(e){return ''}}
+function iaRoles(hc,t){const rows=[...hc.querySelectorAll('.mp-roles > .mr')];if(!rows.length)return;
+ t.roles.forEach((r,i)=>{const el=rows[i];if(!el||el.classList.contains('skip')||el.dataset.iar)return;const s=hcRoleStat(r);if(!s)return;el.dataset.iar='1';
+  el.setAttribute('role','button');el.setAttribute('tabindex','0');el.dataset.act='ia-rank';el.dataset.rid=r.id;el.setAttribute('aria-label',`${chS(r.ch)} 역 후보 전체 순위 보기`);
+  el.insertAdjacentHTML('beforeend','<i class="ia-more" aria-hidden="true">›</i>');
+  const w=iaWhyGet(r.id);el.insertAdjacentHTML('afterend',`<div class="ia-why" data-rid="${r.id}"><small>${w?'내 이유':'왜 골랐어요?'}</small>${IA_WHY.map(([k])=>`<button data-act="ia-why" data-rid="${r.id}" data-k="${esc(k)}"${w===k?' class="on"':''}>${esc(k)}</button>`).join('')}</div>`)})}
+function iaRankSheet(t,r){const s=hcRoleStat(r);if(!s)return;const G=!(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF);
+ let cs=(r.cands||[]).filter(c=>!c.keep).map(c=>({...c,votes:+c.votes||0}));if(G&&s.mine&&!cs.some(c=>c.id===s.mine.id))cs.push({id:s.mine.id,name:s.mine.name,votes:0});
+ if(G&&s.mine){const m=cs.find(c=>c.id===s.mine.id);if(m&&m.votes<(+s.mine.votes||0))m.votes=+s.mine.votes||0}
+ cs.sort((a,b)=>b.votes-a.votes);const tot=cs.reduce((a,c)=>a+c.votes,0),few=tot<(typeof LOWN!=='undefined'?LOWN:5);
+ const L=cs.map((c,i)=>{const me=s.mine&&c.id===s.mine.id,u=typeof hcImg==='function'?hcImg(c.name):'',p=tot?Math.round(c.votes/tot*100):0;
+  return `<div class="ia-rk${me?' me':''}"><span class="n">${i+1}</span><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(dnS(c.name))}</b>${me?'<em>내 픽</em>':''}<i style="--p:${p}%"></i></span><span class="v">${few?c.votes+'표':p+'%'}</span></div>`}).join('');
+ dSheet(`${esc(chS(r.ch))} 역 후보 전체`,`<p class="ia-rk-h">《${esc(t.title)}》 ${tot?`지금까지 ${fmt(tot)}표`:'아직 표가 없어요'}</p>${L}`);try{track('ia_rank',{t:t.id,r:r.id})}catch(e){}}
+async function iaWhy(t,rid,k){const r=t.roles.find(x=>x.id===rid),s=r&&hcRoleStat(r);if(!s)return;const ph=(IA_WHY.find(x=>x[0]===k)||[])[1];if(!ph)return;
+ const prev=iaWhyGet(rid);try{localStorage.setItem('dc_whyr_'+rid,k)}catch(e){}
+ document.querySelectorAll(`.ia-why[data-rid="${rid}"]`).forEach(b=>{b.querySelector('small').textContent='내 이유';b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))});
+ try{track('why_pick',{t:t.id,r:rid,c:s.mine.id>0?s.mine.id:null,m:{r:k,from:'result'}})}catch(e){}
+ const LG=typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF;
+ if(!LG){toast('기억해 둘게요');return}
+ if(prev){toast('이유를 바꿨어요');return}
+ try{await rpc('post_talk',{tid:t.id,ck:null,rid,cid:s.mine.id>0?s.mine.id:null,parent:null,txt:`${dnS(s.mine.name)}, ${ph}`});toast('이 판 이야기에 남겼어요');IATP[t.id]=null;const hc=document.querySelector('#deck .hc');if(hc)iaTalkPv(hc,t)}catch(e){toast((e&&e.message)||'잠시 후 다시 눌러 주세요')}}
+const IATP={};
+async function iaTalkPv(hc,t){const c=hc.querySelector('.ia-c.ia-talk');if(!c)return;
+ if(!IATP[t.id])IATP[t.id]=sb.from('v_thread').select('body,up',{count:'exact'}).eq('topic_id',t.id).is('parent_id',null).eq('hidden',false).order('up',{ascending:false}).limit(1).then(r=>({n:r.count||0,q:(r.data||[])[0]||null})).catch(()=>({n:0,q:null}));
+ const x=await IATP[t.id];const b=c.querySelector('b'),sm=c.querySelector('small');if(!b||!sm)return;
+ if(x.n){b.textContent=`이야기 ${fmt(x.n)}개`;sm.textContent=x.q&&x.q.body?`"${String(x.q.body).slice(0,40)}"`:'다른 팬들의 이유와 토론'}else{b.textContent='첫 이야기를 기다려요';sm.textContent='왜 이 배우인지 먼저 남겨 보세요'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ia-why"]');if(b){e.preventDefault();e.stopPropagation();const t=typeof curTopic==='function'&&curTopic();if(t)iaWhy(t,+b.dataset.rid,b.dataset.k);return}
+ const m=e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();const t=typeof curTopic==='function'&&curTopic();const r=t&&t.roles.find(x=>x.id===+m.dataset.rid);if(r)iaRankSheet(t,r)}},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=e.target.closest&&e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();m.click()}},true);
 document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a.ia-c');if(a&&typeof track==='function')track('ia_next',{m:{k:a.dataset.k}})},true);
 setTimeout(()=>{renderTabbar()},0);
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tkmore"]')){e.preventDefault();IATK.n=(IATK.n||6)+8;talkMount()}});

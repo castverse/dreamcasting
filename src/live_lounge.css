@@ -1,0 +1,40 @@
+/* 12/17 팬 라운지 C안(live_lounge.js): 보드 한 장 + 넘기는 카드 */
+.ap2-pn.lg{display:block}
+.ap2-pn.lg:not(.lg-deckon)>.lg-dk,.ap2-pn.lg:not(.lg-deckon)>.lg-deck{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;visibility:hidden}
+.ap2-pn.lg.lg-deckon>.lg-board{display:none}
+.lg-board{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 14px}
+.lg-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:12px;border-radius:16px;border:1px solid #2C2C2A;background:#18181B;color:#F4F1E8;text-align:left;font:inherit;cursor:pointer;overflow:hidden}
+.lg-t:active{transform:scale(.98)}
+.lg-t small{font-size:12px;color:#A8A49A;line-height:1.35;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lg-t b{font-size:15px;line-height:1.35;font-weight:800;color:#F4F1E8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.lg-go{margin-top:auto;font-style:normal;font-size:12.5px;font-weight:800;color:var(--cta,#D4FF3A)}
+.lg-new{font-style:normal;font-size:11px;font-weight:800;color:var(--up,#FF5FA2)}
+.lg-hero{grid-column:span 2;flex-direction:row;gap:0;padding:0;min-height:196px}
+.lg-ph{flex:0 0 44%;align-self:stretch;min-height:196px;display:block;background:#222 center/cover no-repeat;position:relative}
+.lg-ph::after{content:attr(data-cap);position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.lg-tx{flex:1;display:flex;flex-direction:column;gap:3px;padding:12px}
+.lg-hero b{font-size:18px}
+.lg-hero strong{font-size:30px;line-height:1.05;font-weight:900;color:var(--info,#F3EBDD);font-variant-numeric:tabular-nums}
+.lg-ax{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px;width:100%}
+.lg-ax>i{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.lg-ax>i>i{position:absolute;inset:0 auto 0 0;background:var(--info,#F3EBDD);border-radius:9px}
+/* 카드 머리 */
+.lg-dk{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 0 8px;background:#0E0E10;flex-wrap:wrap}
+.lg-back{height:32px;padding:0 12px;border-radius:99px;border:1px solid #3A3A38;background:transparent;color:#F4F1E8;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lg-nm{font-size:15px;font-weight:900;color:#F4F1E8}
+.lg-dots{flex:1 0 100%;display:flex;gap:4px}
+.lg-dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.16)}
+.lg-dots i.on{background:var(--info,#F3EBDD)}
+.lg-dk.ai::after{content:"출연작 줄거리를 보고 AI가 나눈 결과예요";flex:1 0 100%;font-size:11px;color:#8A867C}
+/* 넘기는 카드 */
+.lg-deck{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 6px;scroll-padding:0 16px;overscroll-behavior-x:contain}
+.lg-deck::-webkit-scrollbar{display:none}
+.lg-deck>#rtAct{display:contents}
+.lg-deck>#rtAct>*,.lg-deck>.lg-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:var(--lgh,560px);max-height:var(--lgh,560px);overflow-y:auto;overscroll-behavior-y:contain;margin:0!important;border-radius:16px;background:#141416;padding:14px;box-sizing:border-box;scrollbar-width:none}
+.lg-deck>#rtAct>*::-webkit-scrollbar,.lg-deck>.lg-s::-webkit-scrollbar{display:none}
+.lg-deck>#rtAct>.rt-hd,.lg-deck>#rtAct>.ck-foot{display:none}
+.lg-deck>#rtAct>.rt-hero{padding:0;overflow:hidden}
+.lg-deck>.lg-s:empty{display:none}
+.lg-deck>.lg-s>section,.lg-deck>.lg-s>.acols{margin-top:0}
+.lg-deck>.lg-s>*+*{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.lg-t:active{transform:none}}

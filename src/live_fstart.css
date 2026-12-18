@@ -60,3 +60,6 @@ body.fs-play #iaSeg{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fs-load .fs-big{animation:none}}
 /* 12/17 작품으로: 다른 작품 보기(9개씩) */
 .fs-browse.fs-wmore{margin-top:14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;min-height:48px;color:#EDEAE2;text-decoration:none;font-weight:800}
+/* 12/18 David: 위 "내 최애 덱 N / M" 진행 줄(#fsHud)은 숨김. 원래 자리의 위 칸(배역 투표, VS, 촉, 리그)을 그대로 보여 줌. 덱 진행과 끝 화면은 그대로 */
+#fsHud{display:none!important}
+body.fs-play #iaSeg{visibility:visible}

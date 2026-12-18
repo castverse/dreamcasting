@@ -1,3 +1,9 @@
+/* 12/17 David: 게스트도 로그인 없이 팬 되기와 오늘의 응원. 팬은 기기의 내 최애(dc_fav, 로그인하면 계정 팬으로 올라감), 응원은 기기에 오늘 날짜만(dc_gcheer) */
+function gFanHas(pid){try{return JSON.parse(localStorage.getItem('dc_fav')||'[]').some(x=>x.k==='a'&&String(x.ref)===String(pid))}catch(e){return false}}
+function gFanSet(pid,name,on){try{let a=JSON.parse(localStorage.getItem('dc_fav')||'[]').filter(x=>!(x.k==='a'&&String(x.ref)===String(pid)));if(on)a.unshift({k:'a',ref:String(pid),label:name,at:Date.now(),pinned:false});localStorage.setItem('dc_fav',JSON.stringify(a.slice(0,40)))}catch(e){}}
+function gDay(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)}
+function gCheerToday(pid){try{return (JSON.parse(localStorage.getItem('dc_gcheer')||'{}'))[pid]===gDay()}catch(e){return false}}
+function gCheerSet(pid){try{const o=JSON.parse(localStorage.getItem('dc_gcheer')||'{}');o[pid]=gDay();localStorage.setItem('dc_gcheer',JSON.stringify(o))}catch(e){}}
 /* 12/6 전수 검사(D1): 짧게 보여 주는 자리의 배역 이름. "도민준 (Do Min-joon)"은 도민준, "Touka Kirishima (키리시마 토카)"처럼 원래 이름이 한글이 아니면 한국어 읽기 */
 function chS(v){const s=String(v||'').trim(),m=/^(.*?)\s*\(([^()]*)\)$/.exec(s);if(!m)return s;const a=m[1].trim(),b=m[2].trim();return !/[가-힣]/.test(a)&&/[가-힣]/.test(b)?b:a}
 
@@ -62,7 +68,7 @@ async function openActor(name){name=name.trim();const pm=name.match(/~(\d+)$/),f
 async function renderActor(){const pid=PAGE.pid;
  const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(200),
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
- try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}
+ try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}if(!USER&&gCheerToday(pid))PAGE.fan=Object.assign(PAGE.fan||{},{mine:true});
  try{await loadOrig([name])}catch(e){}
  /* 12/10 David: 필모는 항상 최신으로. 버전이 다르거나 저장한 지 7일이 지났으면 meta로 다시 받음(서버도 7일 지난 것만 새로 받음). 공식 출연 확정 보도는 person_upcoming으로 필모 맨 위에 */
  let prof=pg.person.profile;const pAt=Date.parse(pg.person.profile_at||'')||0;
@@ -71,7 +77,7 @@ async function renderActor(){const pid=PAGE.pid;
  const upL=(await upP)||[];
  if(PAGE&&PAGE.pid===pid)window.PUP={pid,list:upL};
  if(!PAGE||PAGE.pid!==pid)return;
- const p=pg.person,fan=(mine.data||[]).length>0,name=p.name;
+ const p=pg.person,fan=(mine.data||[]).length>0||(!USER&&gFanHas(pid)),name=p.name;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
  /* 12/11 검수된 사진(actor_meta: 흑백 대신 컬러, 위키미디어 공용)을 먼저 */const am=(typeof AMF!=='undefined'&&AMF[name])||null;
  const photo=am&&am.u?am.u:hiRes((am&&am.p?'https://image.tmdb.org/t/p/w500'+am.p:'')||(prof&&prof.photo)||IMG['p:'+name]||'');

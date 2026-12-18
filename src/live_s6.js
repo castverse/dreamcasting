@@ -26,7 +26,7 @@ function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><bu
  ${p.status==='accepted'&&p.tid?`<a class="b sm buy" href="#${esc(p.tid)}">판 보기</a>`:p.mine?'':`<button class="pp-rp" data-act="pprep" data-id="${+p.id}" aria-label="신고">신고</button>`}</li>`}
 (function(){const d=$('#deck');if(!d)return;for(const [id,lb] of [['ppView','작품 제안판'],['rpView','주간 캐스트버스 리포트']]){const s=document.createElement('section');s.id=id;s.className='s6view';s.setAttribute('aria-label',lb);d.parentNode.insertBefore(s,d)}})();
 (function(){const f=navSpecial;navSpecial=function(h){
- if(h==='props'){VIEWX=null;showDeck(false);showHome(false);VIEWX='props';renderTabbar();scrollTo({top:0});ppRender();propsLoad(true).then(ppRender);track('props_view');return}
+ if(h==='props'){VIEWX=null;showDeck(false);showHome(false);VIEWX='props';renderTabbar();scrollTo({top:0});PROPS_ERR=false;ppRender();propsLoad(true).then(ppRender);track('props_view');return}
  const m=/^report(?:\/(-?\d+))?$/.exec(h||'');if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='report';renderTabbar();scrollTo({top:0});rpRender(m[1]!=null?+m[1]:null);track('report_view',{m:{no:m[1]||''}});return}
  f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if((curView()==='props'||curView()==='report')&&a[0])a[0][3]=true;return a}})();

@@ -51,10 +51,10 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
   <div class="hot-head"><span class="hot-chip">요즘 화제 판</span></div>
   <p class="hot-q" role="heading" aria-level="1">${hotQ(t)}</p><p class="hot-r">${esc(chS(r.ch||''))} 역, 누가 어울려요?</p>
-  <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig))}. `:''}한 명만 탭하세요</p>
+  <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig)).replace(/\.$/,'')}. `:''}한 명만 탭하세요</p>
   <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${esc(String(c.id))}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
   <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
-  <div class="hot-alt">${hotMoreOk(r)?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;
+  <div class="hot-alt">${hotMoreOk(r)?`<button class="hot-ab" data-act="hot-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="hot-ab" data-act="hot-other"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg>다른 작품으로</button>`:''}</div></div>`;
   /* 보여 준 묶음 기록(배역, 몇 번째 묶음, 4명 순서). 고른 것과 함께 보면 "보고도 안 고른 배우"가 남음 */
   try{const pg=(HOT.co&&HOT.co[r.id])||0,key=r.id+':'+pg;HOT.logged=HOT.logged||{};if(!HOT.logged[key]){HOT.logged[key]=1;track('hot_set',{t:t.id,r:r.id,m:{pg,shown:C.map(hotSid)}})}}catch(e){}return}
  if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri];
@@ -96,11 +96,26 @@ async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.
   track('vote_done',{t:t.id,r:r.id,c:id,m:{hot:1,pos,n:C.length,pg,shown,pick:hotSid(c)}})}catch(e){HOT.busy=false;toast((e&&e.message)||'잠시 후 다시 골라 주세요');return}
  HOT.picks[HOT.ri]={id:id||c.id,name:c.name};/* 게스트가 고른 풀 배우는 후보 번호가 없어 다른 후보 번호로 전체 표만 받고 내 배우 표는 0 */
  const pk=await rpc('role_peek',{rid:r.id,cid:id||((r.cands||[])[0]||{}).id||null}).catch(()=>null)||{};if(!id)pk.mine=0;HOT.peek[HOT.ri]=pk;HOT.busy=false;hotPaint('result')}
+
+/* 12/17 David: 다른 후보 보기(A 스캔 라인)와 다른 작품으로(B 셔플 덱). 실제로 받아 오는 동안 최소 시간만큼 분석 연출, 받기가 늦으면 끝까지 기다림. 움직임 줄이기면 연출 없음 */
+const HOT_FXM={scan:['배역 결 읽는 중','후보 풀 살피는 중','나이와 장르 맞추는 중','새 후보 4명 고르는 중'],deck:['요즘 화제 판 살피는 중','사진 갖춘 배역 찾는 중','다음 판 고르는 중']};
+const hotRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+async function hotFx(k,fn){const ov=document.getElementById('hotov'),g=ov&&ov.querySelector('.hot-grid'),n=ov&&ov.querySelector('.hot-n');
+ if(!g||hotRM())return fn();ov.querySelectorAll('.hot-ab').forEach(x=>x.disabled=true);const M=HOT_FXM[k];let i=0,cnt=0,tm=0;
+ if(k==='scan'){g.classList.add('fx-scan');g.insertAdjacentHTML('beforeend','<i class="fx-line" aria-hidden="true"></i>');
+  const T=['나이대','장르 경험','권역','성별'];g.querySelectorAll('.hot-c').forEach((c,j)=>{c.insertAdjacentHTML('beforeend',`<em class="fx-tag" style="--d:${.35+j*.28}s">${T[j%4]}</em>`)})}
+ else{const gr=g.getBoundingClientRect(),cx=gr.left+gr.width/2,cy=gr.top+gr.height/2;g.querySelectorAll('.hot-c').forEach((c,j)=>{const b=c.getBoundingClientRect();c.style.setProperty('--dx',(cx-b.left-b.width/2)+'px');c.style.setProperty('--dy',(cy-b.top-b.height/2)+'px');c.style.setProperty('--r',((j%2?1:-1)*(4+j*2))+'deg');c.style.setProperty('--j',j)});g.classList.add('fx-deck')}
+ if(n){n.classList.add('fx-log');const say=()=>{n.innerHTML=`<span class="fx-dot" aria-hidden="true"></span>${M[Math.min(i,M.length-1)]}${k==='deck'&&cnt?`<b>살펴본 판 ${cnt}개</b>`:''}`};say();
+  tm=setInterval(()=>{if(k==='deck'){cnt+=1+Math.floor(Math.random()*3);if(Math.random()<.45)i++}else i++;say()},k==='scan'?560:480)}
+ const min=1800+Math.random()*500;let out;try{[out]=await Promise.all([fn(),new Promise(r=>setTimeout(r,min))])}finally{clearInterval(tm)}return out}
+function hotFxIn(k){if(hotRM())return;const g=document.querySelector('#hotov .hot-grid');if(!g)return;
+ if(k==='deck'){const gr=g.getBoundingClientRect(),cx=gr.left+gr.width/2,cy=gr.top+gr.height/2;g.querySelectorAll('.hot-c').forEach((c,j)=>{const b=c.getBoundingClientRect();c.style.setProperty('--dx',(cx-b.left-b.width/2)+'px');c.style.setProperty('--dy',(cy-b.top-b.height/2)+'px');c.style.setProperty('--j',j)})}
+ g.classList.add(k==='scan'?'fx-in-scan':'fx-in-deck');setTimeout(()=>g.classList.remove('fx-in-scan','fx-in-deck'),1200)}
 document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act]');if(!b)return;e.preventDefault();const a=b.dataset.act,t=hotT();
  if(a==='hot-pick')hotPick(b.dataset.c);
- else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(!r||HOT.busy)return;HOT.busy=true;b.disabled=true;b.textContent='새 후보 찾는 중';
-  hotFill(r).then(ok=>{HOT.busy=false;HOT.co=HOT.co||{};if(ok)HOT.co[r.id]=(HOT.co[r.id]||0)+1;else toast('이 배역은 새 후보를 다 봤어요');track('hot_more',{t:t.id,r:r.id,m:{ok:!!ok,pg:HOT.co[r.id]||0}});hotPaint('main')})}
- else if(a==='hot-other'){HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main')}
+ else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(!r||HOT.busy)return;HOT.busy=true;b.disabled=true;
+  hotFx('scan',()=>hotFill(r)).then(ok=>{HOT.busy=false;HOT.co=HOT.co||{};if(ok)HOT.co[r.id]=(HOT.co[r.id]||0)+1;else toast('이 배역은 새 후보를 다 봤어요');track('hot_more',{t:t.id,r:r.id,m:{ok:!!ok,pg:HOT.co[r.id]||0}});hotPaint('main');if(ok)hotFxIn('scan')})}
+ else if(a==='hot-other'){if(HOT.busy)return;HOT.busy=true;b.disabled=true;hotFx('deck',async()=>{try{for(const x of hotAllCands(hotRoles(HOT.L[(HOT.i+1)%HOT.L.length])[0]||{}).slice(0,4))if(x.name&&!IMG['p:'+x.name]&&typeof loadNames==='function'){await loadNames([x.name]);break}}catch(e){}return 1}).then(()=>{HOT.busy=false;HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main');hotFxIn('deck')})}
  else if(a==='hot-next'){const R=hotRoles(t);if(HOT.ri+1<R.length){HOT.ri++;hotPaint('main')}else{track('hot_done',{t:t.id,m:{n:HOT.picks.length}});hotPaint('recap')}}
  else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}
  else if(a==='hot-cont')hotPaint('next');

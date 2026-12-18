@@ -1,7 +1,7 @@
 /* ================= 12/12 David 승인: 출시 전 화면 정리 (로드맵 feature-roadmap-2026-12-12.md 1장) =================
    핵심 네 가지(캐스팅 투표, VS 한판, 촉, 리그)를 앞세우고, 데이터 해자와 겹치는 집계 화면, 중복 입구를 접음.
    되돌릴 때는 TRIM의 해당 값을 false로. 지운 기능은 없고 숨기거나 입구만 닫음 */
-const TRIM={fire1:1,rank:1,cf1:1,aiBattle:1,direct:1,fanwall:1,aggr:1};
+const TRIM={fire1:1,rank:1,cf1:1,aiBattle:1,direct:1,fanwall:1,aggr:1,faCta:1};
 (function(){
  const css=[];
  /* 1) 배우 탭 화력 모듈: "이번 주" 한 줄만(레이스, 화력 10위 탭과 랭킹 전체 링크 숨김) */
@@ -20,6 +20,8 @@ const TRIM={fire1:1,rank:1,cf1:1,aiBattle:1,direct:1,fanwall:1,aggr:1};
   setInterval(chk,1500);document.addEventListener('DOMContentLoaded',chk);}
  /* 5) 작품 제안 입구 하나로: "바로 판 열기"는 운영자 승인 흐름이 생길 때까지 숨김 */
  if(TRIM.direct){css.push('.pp-direct,#propBox{display:none!important}');}
+ /* 5-1) 결과 화면 "내 캐스팅으로 포스터를 만들었다면" 팬 포스터 올리기 칸(12/17 밤 David: 일단 숨김) */
+ if(TRIM.faCta){css.push('.fa-cta{display:none!important}');}
  /* 6) 팬아트 벽: 운영자 승인 흐름을 갖출 때까지 숨김(올리기 기능과 신고 숨김은 그대로) */
  if(TRIM.fanwall){css.push('.fa-wall{display:none!important}');}
  /* 7) 데이터 해자: 연간 메타 지수, 매체 매트릭스는 불러오지도 않음 */

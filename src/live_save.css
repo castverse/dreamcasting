@@ -14,9 +14,9 @@
 .sv-b2{display:block;width:100%;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
 .sv-lk{display:block;width:100%;margin-top:8px;padding:10px 0;border:0;background:none;color:rgba(255,255,255,.72);font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sv-mine h2{font-size:17px}
-.sv-sh{position:fixed;inset:0;z-index:9800;display:flex;align-items:flex-end;justify-content:center}
+.sv-sh{position:fixed;inset:0;z-index:9800;display:flex;flex-direction:row;align-items:flex-end;justify-content:center}
 .sv-bd{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
-.sv-pn{position:relative;width:100%;max-width:var(--appw,393px);max-height:88vh;overflow:auto;background:#141417;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(24px);opacity:0;transition:transform .22s,opacity .22s;color:#fff}
+.sv-pn{position:relative;width:100%;max-width:var(--appw,393px);max-height:88vh;overflow:auto;background:#141417;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);opacity:1;transition:transform .32s cubic-bezier(.2,.8,.2,1);color:#fff;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
 .sv-sh.on .sv-bd{opacity:1}.sv-sh.on .sv-pn{transform:none;opacity:1}
 .sv-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}
 .sv-sh.busy .sv-x{display:none}
@@ -48,3 +48,8 @@
 .gt-lnk.sv-glk{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.sv-pn,.sv-bd{transition:none}.sv-prog li.now::before{animation:none}}
 .ts-box{z-index:9900}
+
+/* 12/18 David: 저장 권유는 화면 아래에서 올라오는 시트(전역 .mo 모달 규칙과 겹치지 않게 sv-mo), 닫을 때는 아래로 내려감 */
+.sv-pn::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.22);margin:-10px auto 12px}
+.sv-sh.out .sv-bd{opacity:0}.sv-sh.out .sv-pn{transform:translateY(100%)}
+@media (prefers-reduced-motion:reduce){.sv-pn,.sv-bd{transition:none}}

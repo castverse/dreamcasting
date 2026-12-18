@@ -41,10 +41,10 @@ if(SV_ON){new MutationObserver(()=>{if(document.querySelector('#page .pg.melogin
  setInterval(()=>{if(document.querySelector('#page .pg.melogin #svCard'))svMount()},4000)}
 
 /* ---- 공용 시트(입구 화면 위에도 뜨게 자체 겹) ---- */
-function svSheet(html,cls){svClose();const d=document.createElement('div');d.id='svSh';d.className='sv-sh'+(cls?' '+cls:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+function svSheet(html,cls){{const o=document.getElementById('svSh');if(o)o.remove()}const d=document.createElement('div');d.id='svSh';d.className='sv-sh'+(cls?' '+cls:'');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="sv-bd" data-act="sv-x"></div><div class="sv-pn"><button class="sv-x" data-act="sv-x" aria-label="닫기">✕</button>${html}</div>`;document.body.appendChild(d);
  requestAnimationFrame(()=>d.classList.add('on'));const f=d.querySelector('input,button.sv-go,button.sv-way');if(f)setTimeout(()=>f.focus(),60);return d}
-function svClose(){const d=document.getElementById('svSh');if(d)d.remove()}
+function svClose(){const d=document.getElementById('svSh');if(!d)return;d.removeAttribute('id');d.classList.remove('on');d.classList.add('out');setTimeout(()=>d.remove(),330)}
 
 /* ---- 저장 방법 네 가지 ---- */
 function svOpen(from){if(!svGuest()){if(svSaved())return svNewCode();toast('이미 계정에 저장되고 있어요');return}
@@ -109,7 +109,7 @@ if(SV_ON)new MutationObserver(()=>{const g=document.getElementById('gate');if(!g
 function svMoment(k){if(!SV_ON||!svGuest()||svM(k)||document.getElementById('svSh')||document.getElementById('gate'))return;const c=svCnt();if(!c.n)return;svMSet(k);
  const t=k==='back'?'다시 오셨네요. 이 기기의 기록, 저장해 둘까요?':`지금까지 고른 ${c.v||c.n}${c.v?'배역':'개'}, 저장해 둘까요?`;
  const d=svSheet(`<small class="sv-k">중간 저장</small><h2>${t}</h2><p>저장해 두면 기기를 바꿔도 이어 할 수 있어요. 로그인 없이 저장 코드만 받아도 돼요.</p>
- <div class="sv-acts"><button class="sv-go" data-act="sv-open">저장하기</button><button class="sv-b2" data-act="sv-later">나중에</button></div>`,'mo');track('save_moment',{m:{k,n:c.n}})}
+ <div class="sv-acts"><button class="sv-go" data-act="sv-open">저장하기</button><button class="sv-b2" data-act="sv-later">나중에</button></div>`,'sv-mo');track('save_moment',{m:{k,n:c.n}})}
 if(SV_ON){const tr=track;track=function(k,o){const r=tr.apply(this,arguments);try{if(svGuest()){
   if(k==='hot_done')setTimeout(()=>svMoment('hot'),1800);
   else if((k==='guest_vote'||k==='vote_done')&&pend().length>=10)setTimeout(()=>svMoment('v10'),1500)}}catch(e){}return r};
@@ -118,7 +118,7 @@ if(SV_ON){const tr=track;track=function(k,o){const r=tr.apply(this,arguments);tr
 
 /* ---- 클릭 ---- */
 if(SV_ON)document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="sv-"]');if(!b)return;const a=b.dataset.act;
- if(a==='sv-open'){e.preventDefault();svOpen(b.closest('.mo')?'moment':'me')}
+ if(a==='sv-open'){e.preventDefault();svOpen(b.closest('.sv-mo')?'moment':'me')}
  else if(a==='sv-x'){svClose()}
  else if(a==='sv-later'){svClose();toast('나 탭에서 언제든 저장할 수 있어요')}
  else if(a==='sv-g'){track('save_way',{m:{w:'google'}});svProxy('google')}

@@ -3,6 +3,10 @@
    배우는 최근 7일 뉴스 언급, 배역은 판 화제 순위, 작품은 방영 중, 상영 중, 곧 공개(now_titles, Edge Function nowtitles) + 판 화제). 한 번 누르면 다음 단계.
    → 고른 세 개 확인 → seed_deck(배우 후보 배역 a, 고른 작품 배역 w, 같은 결 배역 r) 앞에 고른 배역(p)을 얹어 첫 덱.
    고른 세 개는 기기(dc_seed)에, 로그인했으면 taste_seed_set으로 계정 취향에. 배우와 작품(판이 있으면)은 내 최애(favAdd)에도. 공개 정보만 씀(득표 없음) */
+/* 12/18 David: 유저 동선을 다시 짜는 동안 "세 개만 골라 주세요"(시작 화면 home, 세 단계, 확인 화면, 끝 화면 "세 개 다시 골라 볼래요")는 모두 숨김.
+   시작 화면(fsOpen('home'))을 여는 자리는 덱(캐스팅)으로 보냄. 화제 판 이어 가기의 "좋아하는 배역으로"(배역 하나만, SD.solo)는 그대로. 되돌리기 SEED_ON=true */
+const SEED_ON=false;
+if(!SEED_ON){try{const st=document.createElement('style');st.textContent='[data-act="sd-again"],[data-act="sd-go"]{display:none!important}';document.head.appendChild(st)}catch(e){}}
 const SD={on:false,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,rec:{},q:'',res:null,back:false};
 function sdLoad(){try{return JSON.parse(localStorage.getItem('dc_seed')||'null')}catch(e){return null}}
 function sdSave(){try{const o=SD.solo?(sdLoad()||{}):{};/* 배역 하나만 고른 때는 전에 고른 배우, 작품을 지우지 않음 */
@@ -51,6 +55,7 @@ function sdRead(ov){const rows=SD.rows,L=[];
  <div class="fs-sp"></div><button class="b buy big sd-start" data-act="sd-start"${rows==null?' disabled':''}>이 최애들로 캐스트버스 시작</button>
  <p class="sd-note">고른 세 개는 나 탭에서 언제든 바꿀 수 있어요</p></div>`}
 (function(){const fp=fsPaint;fsPaint=function(k){const ov=document.getElementById('fstart');const kk=k||FS.k;
+  if(ov&&kk==='home'&&!SD.on&&!SEED_ON){FS.k='home';fsClose();fsToDeck();try{track('sd_off',{})}catch(e){}return}
   if(ov&&kk==='home'&&!SD.on){FS.k='home';delete ov.dataset.sdr;sdHome(ov);return}
   if(ov&&SD_K[kk]){FS.k=kk;sdStep(ov,kk);return}
   if(ov&&kk==='sd-read'){FS.k=kk;sdRead(ov);return}
@@ -105,6 +110,7 @@ function SD_last(){return sdLoad()||{}}
 document.addEventListener('submit',e=>{const f=e.target.closest('#fstart .sd-q');if(!f)return;e.preventDefault();const q=(f.q.value||'').trim();sdSearch(f.dataset.k,q);if(f.q)f.q.blur()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="sd-"]');if(!b)return;const a=b.dataset.act;
  e.preventDefault();e.stopImmediatePropagation();
+ if((a==='sd-go'||a==='sd-again')&&!SEED_ON){e.preventDefault();return}
  if(a==='sd-go'||a==='sd-again'){if(a==='sd-again'){try{fsEnd()}catch(x){}fsOpen('home')}Object.assign(SD,{on:true,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,q:'',res:null,back:false});fsPaint('sd-a');try{track('sd_open')}catch(x){}return}
  if(a==='sd-pa'){SD.pid=+b.dataset.pid;SD.name=b.dataset.n||'';SD.aimg=b.dataset.img||'';sdNext('sd-a');return}
  if(a==='sd-pr'){SD.rid=+b.dataset.rid;SD.rch=b.dataset.n||'';SD.rt=b.dataset.rt||'';SD.rtid=b.dataset.tid||'';SD.rtitle=b.dataset.t||'';SD.rimg=b.dataset.img||'';sdNext('sd-r');return}

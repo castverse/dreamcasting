@@ -122,7 +122,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act
  else if(a==='hot-deck'){track('hot_next',{m:{k:'casti'}});hotClose();goDeck(b.dataset.t)}
  else if(a==='hot-fs'){const k=b.dataset.k;track('hot_next',{m:{k}});hotClose();if(typeof HOT_FS0!=='function')return;
   /* 12/17 David: 좋아하는 배역으로는 배역 하나만 고르고 바로 그 배역과 닮은 배역 덱으로(12/18 David: 세 개 고르기 2/3, 3/3로 이어지지 않게, SD.solo) */
-  if(k==='role'&&typeof SD!=='undefined'&&typeof fsPaint==='function'){HOT_FS0('home');Object.assign(SD,{on:true,solo:'r',pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,q:'',res:null,back:false});fsPaint('sd-r');try{track('sd_open',{m:{from:'hot'}})}catch(x){}return}
+  if(k==='role'&&typeof SD!=='undefined'&&typeof fsPaint==='function'){Object.assign(SD,{on:true,solo:'r',pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,q:'',res:null,back:false});HOT_FS0('home');fsPaint('sd-r');try{track('sd_open',{m:{from:'hot'}})}catch(x){}return}
   HOT_FS0(k)}
  else if(a==='hot-x'){track('hot_next',{m:{k:'deck',step:HOT.step}});hotClose();try{if(typeof loadDeck==='function'){DECK=[];}}catch(x){}const hid=t&&t.id;hashGo('cast');try{if(typeof loadDeck==='function')loadDeck()}catch(x){}
   /* 방금 고른 화제 판은 덱 맨 앞에서 한 칸 밀기 */setTimeout(()=>{try{const c=curTopic();if(c&&c.id===hid&&typeof nextTopic==='function')nextTopic()}catch(x){}},1800)}});

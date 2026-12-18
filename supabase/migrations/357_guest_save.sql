@@ -152,7 +152,7 @@ begin
   s := replace(s, $a$return jsonb_build_object('url', 'https://castverse.app/#open/' || tok, 'expires_in_min', 10,
     'note', '이 링크는 10분 동안 한 번만 열려요. 주인에게만 보여 주고, 다른 곳에 남기지 마세요');$a$,
   $a$return jsonb_build_object('url', 'https://castverse.app/#open/' || tok, 'code', substr(dg,1,3) || ' ' || substr(dg,4,3), 'expires_in_min', 10,
-    'note', '링크를 누르거나, 캐스트버스 앱의 "AI에게 받은 코드로 열기" 칸에 6자리 코드를 넣으면 같은 기록이 열려요. 홈 화면에 추가한 앱에서는 코드를 쓰세요. 둘 다 10분 동안 한 번만 쓰여요. 주인에게만 보여 주세요');$a$);
+    'note', '링크를 누르거나, 캐스트버스 나 탭이나 첫 화면의 "저장 코드로 이어 하기" 칸에 6자리 코드를 넣으면 같은 기록이 열려요. 홈 화면에 추가한 앱에서는 코드를 쓰세요. 둘 다 10분 동안 한 번만 쓰여요. 주인에게만 보여 주세요');$a$);
   if position('code_hash' in s) = 0 or position($a$'code', substr(dg$a$ in s) = 0 then raise exception 'mcp_device_link 정의가 예상과 달라요'; end if;
   execute s;
 end $do$;

@@ -47,3 +47,4 @@
 #svRi:focus{outline:2px solid var(--cta,#D4FF3A);outline-offset:1px}
 .gt-lnk.sv-glk{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.sv-pn,.sv-bd{transition:none}.sv-prog li.now::before{animation:none}}
+.ts-box{z-index:9900}

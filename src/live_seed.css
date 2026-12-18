@@ -81,3 +81,18 @@
 .sd-read li b{display:block;font-size:17px;font-weight:900;margin-top:4px}
 .sd-read li small{display:block;font-size:13px;color:#A8A49A;line-height:1.4}
 .sd-read li button{flex:none;min-height:44px;padding:0 6px;border:0;background:none;color:#A8A49A;font:inherit;font-size:13px;cursor:pointer}
+
+/* 12/18 David: 배역 고르기 한 화면(스크롤 없음). 타일이 남는 높이를 채우고, 아래 같은 모양 버튼 두 개 */
+.fs-in.sd-st{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.fs-in.sd-st .fs-sub{margin:0 0 12px;flex:none}
+.fs-in.sd-st h1{font-size:30px;margin:4px 0 6px}
+.fs-in.sd-st .sd-q{height:48px;margin:0 0 12px}
+.fs-in.sd-st .sd-q:before{top:14px}.fs-in.sd-st .sd-q:after{top:29px}
+.fs-in.sd-st .sd-lab{margin:0 0 8px}
+.fs-in.sd-st .sd-g{flex:1;min-height:0;grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(0,1fr))}
+.fs-in.sd-st.res{overflow:auto}
+.fs-in.sd-st.res .sd-g{flex:none;grid-template-rows:none;grid-auto-rows:minmax(130px,22vh)}
+.sd-acts{flex:none;display:flex;gap:8px;margin-top:12px}
+.sd-ab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--ink,#F2EFE6);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sd-ab svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sd-ab:active{transform:scale(.98)}

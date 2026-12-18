@@ -82,7 +82,7 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <button class="fs-way hot-w" data-act="hot-fs" data-k="actor"><b>좋아하는 배우로</b><small>그 배우가 후보인 배역부터 골라요</small><em aria-hidden="true">›</em></button>
   <button class="fs-way hot-w" data-act="hot-fs" data-k="role"><b>좋아하는 배역으로</b><small>끌리는 배역과 닮은 배역부터 골라요</small><em aria-hidden="true">›</em></button>
   <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지 골라요</small><em aria-hidden="true">›</em></button>
-  <div class="fs-sp"></div><button class="fs-browse" data-act="hot-x">그냥 이것저것 골라 볼게요</button></div>`;return}}
+  <button class="fs-way hot-w" data-act="hot-x"><b>그냥 이것저것</b><small>요즘 열린 판을 차례로 골라요</small><em aria-hidden="true">›</em></button></div>`;return}}
 function hotNextBoard(){const t0=hotT(),L=(HOT.all||[]).filter(t=>t.id!==(t0&&t0.id));for(const t of L){const R=hotRoles(t);if(R.length)return {t,r:R[0]}}return null}
 function hotNextWhy(){const n=HOT.picks.filter(Boolean).length,top=HOT.picks.filter((m,i)=>{const p=HOT.peek[i]||{},x=(p.top||[])[0];return m&&x&&x.name===m.name}).length;
  return !n?'요즘 많이 고르는 판이에요':top===n?'방금 팬들 마음과 같은 쪽을 고르셨어요. 이 판도 그 눈으로 골라 볼래요?':top===0?'방금 남들과 다른 배우를 고르셨어요. 이 판에서도 나만의 캐스팅이 나올지 궁금해요':'한 배역은 팬들과 같고, 한 배역은 나만의 선택이었어요. 다음 판에서 결을 더 볼게요'}

@@ -30,17 +30,21 @@ function fsPaint(k){const ov=document.getElementById('fstart');if(!ov)return;FS.
   <p class="fs-lab">${FS.res?(FS.res.length?'찾은 배우':'찾는 배우가 없어요. 다른 표기로도 찾아 보세요'):'오늘 많이 고르는 배우'}</p>
   <div class="fs-grid">${L?L.map(x=>`<button class="fs-ac" data-act="fs-actor" data-pid="${+(x.pid||x.id)}" data-n="${esc(x.name)}"><span${fsPh(x.name)}></span><b>${esc(typeof dnS==='function'?dnS(x.name):x.name)}</b>${x.n?`<small>후보로 오른 배역 ${+x.n}개</small>`:''}</button>`).join(''):'<p class="fs-wait">배우를 불러오는 중이에요</p>'}</div></div>`;
   if(!L)fsSug().then(()=>{if(FS.k==='actor')fsPaint('actor')});return}
- if(FS.k==='work'){const L=FS.res||fsHot().slice(0,12);
+ /* 12/17 David: 한 화면에 9개, "다른 작품 보기"로 겹치지 않는 다음 9개. 이미 고른 판(이 기기 체험 표, 방금 끝낸 화제 판)은 뺌 */
+ if(FS.k==='work'){const key=FS.res?'r:'+FS.q:'hot';if(FS.wkey!==key){FS.wkey=key;FS.wp=0}
+  const done=new Set();try{(typeof pend==='function'?pend():[]).forEach(p=>done.add(p.tid));if(typeof HOT!=='undefined'&&HOT.L&&HOT.L[HOT.i]&&HOT.picks&&HOT.picks.length)done.add(HOT.L[HOT.i].id)}catch(e){}
+  const ALL=(FS.res||fsHot()).filter(t=>!done.has(t.id)),pg=Math.min(FS.wp||0,Math.max(1,Math.ceil(ALL.length/9))-1),L=ALL.slice(pg*9,pg*9+9),more=ALL.length>9;
   ov.innerHTML=`<div class="fs-in">${fsTop(true,'좋아하는 작품으로')}
   <form class="fs-q" data-k="work" role="search"><input type="search" name="q" placeholder="작품 제목" enterkeyhint="search" autocomplete="off" value="${esc(FS.q)}" aria-label="작품 제목"><button class="b">찾기</button></form>
   <p class="fs-lab">${FS.res?(FS.res.length?'찾은 작품':'지금 캐스팅 중인 판에 없는 작품이에요'):'지금 캐스팅 중인 작품'}</p>
-  <div class="fs-grid po">${L.map(t=>{const u=fsPo(t);return `<button class="fs-wk" data-act="fs-work" data-id="${esc(t.id)}"><span${fsBg(u)}>${u?'':`<i>${esc(t.title)}</i>`}</span><b>${esc(t.title)}</b></button>`}).join('')}</div></div>`;return}
+  <div class="fs-grid po">${L.map(t=>{const u=fsPo(t);return `<button class="fs-wk" data-act="fs-work" data-id="${esc(t.id)}"><span${fsBg(u)}>${u?'':`<i>${esc(t.title)}</i>`}</span><b>${esc(t.title)}</b></button>`}).join('')}</div>
+  ${more?`<button class="fs-browse fs-wmore" data-act="fs-wmore">${(pg+1)*9<ALL.length?'다른 작품 보기':'처음 작품부터 다시 보기'}</button>`:''}</div>`;return}
  if(FS.k==='wait'){ov.innerHTML=`<div class="fs-in fs-c">${fsTop(true)}<div class="fs-load"><span class="fs-big"${fsPh(FS.name)}></span><p><b>${esc(fsJo(dnS(FS.name),'에게','에게'))}</b> 어울릴 배역을 대본 더미에서 찾는 중이에요</p></div></div>`;return}
  if(FS.k==='none'){ov.innerHTML=`<div class="fs-in fs-c">${fsTop(true)}<div class="fs-load"><span class="fs-big"${fsPh(FS.name)}></span><p><b>${esc(fsJo(dnS(FS.name),'이','가'))}</b> 후보로 오른 열린 배역이 지금은 없어요.<br>새 판이 열리면 캐스티가 먼저 챙겨 둘게요.</p>
   <button class="b buy big" data-act="fs-go" data-k="actor">다른 배우 고르기</button><button class="fs-browse" data-act="fs-page">${esc(dnS(FS.name))} 페이지 보기</button></div></div>`;return}}
 async function fsSearch(k,q){FS.q=q;if(!q){FS.res=null;fsPaint(k);return}
  try{if(k==='actor'){const L=(await rpc('people_search',{q})||[]).slice(0,12).map(x=>({pid:x.id,name:x.name}));try{await loadNames(L.map(x=>x.name))}catch(e){}FS.res=L}
-  else{const r=await rpc('work_search',{q});const ids=new Set(((r&&r.topics)||[]).map(x=>x.id));FS.res=fsHot().filter(t=>ids.has(t.id)).slice(0,12)}}catch(e){FS.res=[]}
+  else{const r=await rpc('work_search',{q});const ids=new Set(((r&&r.topics)||[]).map(x=>x.id));FS.res=fsHot().filter(t=>ids.has(t.id)).slice(0,27)}}catch(e){FS.res=[]}
  try{track('fs_search',{m:{k,n:(FS.res||[]).length}})}catch(e){}fsPaint(k)}
 async function fsActor(pid,name){if(FS.busy)return;FS.busy=true;FS.pid=+pid;FS.name=name;fsPaint('wait');const t0=Date.now();
  try{const rows=(await rpc('fan_roles',{p_pid:+pid,p_lim:5}).catch(()=>null)||[]).filter(x=>!(typeof pend==='function'&&pend().some(p=>+p.rid===+x.rid)));
@@ -79,6 +83,7 @@ function fsDone(box){const nm=dnS(FS.name);try{track('fs_done',{m:{pid:FS.pid,n:
 })();
 document.addEventListener('submit',e=>{const f=e.target.closest('#fstart .fs-q');if(!f)return;e.preventDefault();const q=(f.q.value||'').trim();fsSearch(f.dataset.k,q);const i=f.q;if(i)i.blur()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fs-"]');if(!b)return;const a=b.dataset.act;
+ if(a==='fs-wmore'){e.preventDefault();const ALLn=b.textContent.indexOf('처음')>=0;FS.wp=ALLn?0:(FS.wp||0)+1;try{track('fs_wmore',{m:{p:FS.wp}})}catch(x){}fsPaint('work');const ov=document.getElementById('fstart');if(ov){const i=ov.querySelector('.fs-in');if(i)i.scrollTop=0;ov.scrollTop=0}return}
  if(a==='fs-x'){e.preventDefault();fsClose();if(!FS.on)fsToDeck();try{track('fs_skip',{m:{k:FS.k}})}catch(x){}return}
  if(a==='fs-go'){e.preventDefault();FS.q='';FS.res=null;fsPaint(b.dataset.k);if(b.dataset.k!=='home')setTimeout(()=>{const i=document.querySelector('#fstart .fs-q input');if(i&&matchMedia('(hover:hover)').matches)i.focus()},50);return}
  if(a==='fs-actor'){e.preventDefault();fsActor(+b.dataset.pid,b.dataset.n);return}

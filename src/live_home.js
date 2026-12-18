@@ -78,8 +78,12 @@ document.addEventListener('pointerup',()=>{const h=$('#hcHex');if(h)setTimeout((
    3) 내 픽과 팬 투표 결과를 비교해 캐스팅 성향 평가(hcType)
    4) 원작 배우와 내 픽 사이 연결고리: 함께 출연한 작품, 나이 차이(cast_links). 소속사는 데이터가 생기면 추가 */
 var HCL={};
-function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;const tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),srt=[...r.cands].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=r.cands.find(c=>c.id===r.mine);
- if(!mine)return null;const rank=1+r.cands.filter(c=>(c.votes||0)>(mine.votes||0)).length;
+/* 12/17 David: 게스트 체험 표(기기에만 있음)도 내 캐스팅으로 셈. 서버 득표에 없으므로 화면에서만 내 한 표를 더함 */
+function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;let mid=r.mine,g=false;
+ if(mid==null){try{const p=(typeof pend==='function'?pend():[]).find(x=>x.rid===r.id);if(p){mid=+p.cid;g=true}}catch(e){}}
+ const cs=g?r.cands.map(c=>c.id===mid?{...c,votes:(c.votes||0)+1}:c):r.cands;
+ const tot=cs.reduce((a,c)=>a+(c.votes||0),0),srt=[...cs].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=cs.find(c=>c.id===mid);
+ if(!mine)return null;const rank=1+cs.filter(c=>(c.votes||0)>(mine.votes||0)).length;
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}
 /* 성향 평가: 1위와 겹친 비율, 내 픽 평균 득표율, 원작과의 연결고리와 나이 차이로 유형과 한 줄 평을 정함 */
 function hcType(S0,links){if(S0.length<2)return null;/* 성향 평가는 2개 이상 배역을 고른 팀 캐스팅에서만 */const S=S0.filter(s=>s.tot>=3),k=S.length;if(!k)return {tag:'선발대 감독',say:'이 판에 거의 처음 표를 던졌어요. 전체 표가 쌓이면 내 픽이 대중픽인지 소신픽인지 드러나요.',badges:[],m1:0,k:0};const m1=S.filter(s=>s.rank===1).length,avg=S.reduce((a,s)=>a+s.share,0)/k,low=S.filter(s=>s.share<.1).length;

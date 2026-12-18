@@ -11,8 +11,10 @@ const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
 function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(r=>!r.mine&&(r.cands||[]).filter(c=>!c.keep&&c.id>0).length>=3);
  R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
 function hotAllCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}const seen=new Set(a.map(c=>c.id));(r.cands||[]).forEach(c=>{if(!seen.has(c.id))a.push(c)});return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name])}
-/* 12/17 David: 후보가 마음에 안 들면 "다른 후보 보기"로 다음 4명(배역마다 넘긴 자리 HOT.co) */
-function hotCands(r){const A=hotAllCands(r),o=(HOT.co&&HOT.co[r.id])||0;if(A.length<=4)return A;const out=[];for(let i=0;i<4;i++)out.push(A[(o+i)%A.length]);return out}
+/* 12/17 David: 후보가 마음에 안 들면 "다른 후보 보기"로 다음 4명. 이미 본 후보와 겹치지 않게 4명씩 끊어 넘김(HOT.co는 배역마다 지금 쪽 번호).
+   본 후보가 다 떨어지면 버튼이 사라짐(앞쪽을 다시 섞어 보여 주지 않음) */
+function hotCands(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.slice(p*4,p*4+4)}
+function hotMoreOk(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=2}
 async function hotLoad(){const L=await rpc('vote_deck',{lim:60}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
  ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,12);
  /* loadNames는 한 번에 38명까지라 나눠서 부름(전엔 앞 두 판만 사진이 채워져 같은 두 판만 반복됐음) */
@@ -40,7 +42,7 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig))}. `:''}한 명만 탭하세요</p>
   <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${+c.id}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
   <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
-  <div class="hot-alt">${hotAllCands(r).length>4?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;return}
+  <div class="hot-alt">${hotMoreOk(r)?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;return}
  if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri];
   /* 12/17: 게스트 체험 표는 서버 집계에 없으므로 화면에서만 내 한 표를 더함. "나와 같은 선택"은 나를 뺀 사람 수 */
   const G=!(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF);
@@ -76,7 +78,7 @@ async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.
  HOT.picks[HOT.ri]={id:c.id,name:c.name};HOT.peek[HOT.ri]=await rpc('role_peek',{rid:r.id,cid:c.id}).catch(()=>null)||{};HOT.busy=false;hotPaint('result')}
 document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act]');if(!b)return;e.preventDefault();const a=b.dataset.act,t=hotT();
  if(a==='hot-pick')hotPick(+b.dataset.c);
- else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(r){HOT.co=HOT.co||{};HOT.co[r.id]=((HOT.co[r.id]||0)+4)%Math.max(1,hotAllCands(r).length);track('hot_more',{t:t.id,r:r.id})}hotPaint('main')}
+ else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(r){HOT.co=HOT.co||{};if(hotMoreOk(r))HOT.co[r.id]=(HOT.co[r.id]||0)+1;track('hot_more',{t:t.id,r:r.id})}hotPaint('main')}
  else if(a==='hot-other'){HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main')}
  else if(a==='hot-next'){const R=hotRoles(t);if(HOT.ri+1<R.length){HOT.ri++;hotPaint('main')}else{track('hot_done',{t:t.id,m:{n:HOT.picks.length}});hotPaint('recap')}}
  else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}

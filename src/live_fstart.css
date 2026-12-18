@@ -58,3 +58,5 @@ body.fs-play #iaSeg{visibility:hidden}
 .fs-done .b{width:100%}
 .fs-sheetgo{width:100%;margin:0 0 12px}
 @media (prefers-reduced-motion:reduce){.fs-load .fs-big{animation:none}}
+/* 12/17 작품으로: 다른 작품 보기(9개씩) */
+.fs-browse.fs-wmore{margin-top:14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;min-height:48px;color:#EDEAE2;text-decoration:none;font-weight:800}

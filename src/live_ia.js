@@ -51,6 +51,8 @@ function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelecto
  at.insertAdjacentHTML('afterend',`<div class="ia-next"><small>다음 한 걸음</small><div class="ia-nb">
  ${rl?`<a class="ia-h" href="#" data-act="dk-goto" data-i="${esc(rl.dataset.i)}"><em>옆으로</em><b>닮은 배역 하나 더</b><span>${esc(nm.slice(0,24))}</span></a>`:`<a class="ia-h" href="#types"><em>옆으로</em><b>닮은 배역 찾기</b><span>배역 탭에서</span></a>`}
  <a class="ia-v" href="#${esc(t.id)}/talk"><em>깊이</em><b>이 판 이야기 보기</b><span>왜 이 배우인지, 다른 사람의 이유</span></a></div></div>`);
+ /* 12/17 David: 다음 한 걸음에 올린 판은 바로 아래 "이어서 고르기"에서 빼서 서로 다른 작품이 보이게 */
+ if(rl){const box=hc.querySelector('#hcRel');rl.remove();if(box&&!box.querySelector('.rl')){const hd=box.querySelector('.hd');if(hd)hd.remove()}}
  track&&track('ia_next_view',{t:t.id})}
 document.addEventListener('click',e=>{const a=e.target.closest('.ia-next a');if(a&&track)track('ia_next',{m:{k:a.classList.contains('ia-h')?'h':'v'}})},true);
 setTimeout(()=>{renderTabbar()},0);

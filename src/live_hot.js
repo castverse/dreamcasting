@@ -10,11 +10,23 @@
 const HOT_ON=true,HOT={L:[],i:0,ri:0,picks:[],peek:[],busy:false,step:'main'};
 function hotRoles(t){const P=['male_lead','female_lead'],R=(t.roles||[]).filter(r=>!r.mine&&(r.cands||[]).filter(c=>!c.keep&&c.id>0).length>=3);
  R.sort((a,b)=>{const x=P.indexOf(a.slot),y=P.indexOf(b.slot);return (x<0?9:x)-(y<0?9:y)});return R.slice(0,2)}
-function hotAllCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}const seen=new Set(a.map(c=>c.id));(r.cands||[]).forEach(c=>{if(!seen.has(c.id))a.push(c)});return a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name])}
+function hotAllCands(r){let a=[];try{a=hcCands(r)}catch(e){a=r.cands||[]}const seen=new Set(a.map(c=>c.id));(r.cands||[]).forEach(c=>{if(!seen.has(c.id))a.push(c)});a=a.filter(c=>!c.keep&&c.id>0&&IMG['p:'+c.name]);
+ /* 12/17 David B안: 판 후보를 다 보면 후보 풀에서 배역에 맞는 새 배우(role_pool_more). 고르기 전에는 후보가 아님 */
+ const nm=new Set(a.map(c=>c.name));return a.concat(((HOT.pool||{})[r.id]||[]).filter(c=>!nm.has(c.name)&&IMG['p:'+c.name]))}
 /* 12/17 David: 후보가 마음에 안 들면 "다른 후보 보기"로 다음 4명. 이미 본 후보와 겹치지 않게 4명씩 끊어 넘김(HOT.co는 배역마다 지금 쪽 번호).
    4명 한 세트를 다 채울 새 후보가 없으면 버튼이 사라짐(앞쪽을 다시 섞거나 2명만 보여 주지 않음) */
 function hotCands(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.slice(p*4,p*4+4)}
-function hotMoreOk(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=4}
+function hotMoreOk(r){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=4||!(HOT.pdone||{})[r.id]}
+/* 다음 4명이 모자라면 풀에서 채움. 이미 보여 준 배우와 판 후보는 서버에서도 뺌 */
+async function hotFill(r){HOT.pool=HOT.pool||{};HOT.pdone=HOT.pdone||{};const L=HOT.pool[r.id]=HOT.pool[r.id]||[];
+ for(let k=0;k<3;k++){const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;if(A.length-(p+1)*4>=4)return true;if(HOT.pdone[r.id])return false;
+  const skip=[...new Set([...(r.cands||[]).map(c=>c.name),...L.map(c=>c.name)])];
+  let got=[];try{got=await rpc('role_pool_more',{p_rid:r.id,p_skip:skip,p_lim:8})||[]}catch(e){HOT.pdone[r.id]=true;return false}
+  if(!got.length){HOT.pdone[r.id]=true;return false}
+  got.forEach(x=>{if(x&&x.name&&!L.some(y=>y.name===x.name))L.push({id:'p'+x.pid,pid:+x.pid,name:x.name,pool:1,votes:0})});
+  try{await loadNames(got.map(x=>x.name))}catch(e){}}
+ const A=hotAllCands(r),p=(HOT.co&&HOT.co[r.id])||0;return A.length-(p+1)*4>=4}
+function hotSid(c){return c.pool?'p'+c.pid:'c'+c.id}
 async function hotLoad(){const L=await rpc('vote_deck',{lim:60}).catch(()=>null)||[];const ok=L.filter(t=>t&&t.id&&!t.done&&hotRoles(t).length>=1);
  ok.sort((a,b)=>(+b.buzz||0)-(+a.buzz||0));const top=ok.slice(0,12);
  /* loadNames는 한 번에 38명까지라 나눠서 부름(전엔 앞 두 판만 사진이 채워져 같은 두 판만 반복됐음) */
@@ -40,9 +52,11 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <div class="hot-head"><span class="hot-chip">요즘 화제 판</span></div>
   <p class="hot-q" role="heading" aria-level="1">${hotQ(t)}</p><p class="hot-r">${esc(chS(r.ch||''))} 역, 누가 어울려요?</p>
   <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig))}. `:''}한 명만 탭하세요</p>
-  <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${+c.id}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
+  <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${esc(String(c.id))}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
   <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
-  <div class="hot-alt">${hotMoreOk(r)?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;return}
+  <div class="hot-alt">${hotMoreOk(r)?`<button class="fs-browse" data-act="hot-more">다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="fs-browse" data-act="hot-other">다른 작품으로</button>`:''}</div></div>`;
+  /* 보여 준 묶음 기록(배역, 몇 번째 묶음, 4명 순서). 고른 것과 함께 보면 "보고도 안 고른 배우"가 남음 */
+  try{const pg=(HOT.co&&HOT.co[r.id])||0,key=r.id+':'+pg;HOT.logged=HOT.logged||{};if(!HOT.logged[key]){HOT.logged[key]=1;track('hot_set',{t:t.id,r:r.id,m:{pg,shown:C.map(hotSid)}})}}catch(e){}return}
  if(HOT.step==='result'){const p=HOT.peek[HOT.ri]||{},me=HOT.picks[HOT.ri];
   /* 12/17: 게스트 체험 표는 서버 집계에 없으므로 화면에서만 내 한 표를 더함. "나와 같은 선택"은 나를 뺀 사람 수 */
   const G=!(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF);
@@ -72,13 +86,20 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
 function hotNextBoard(){const t0=hotT(),L=(HOT.all||[]).filter(t=>t.id!==(t0&&t0.id));for(const t of L){const R=hotRoles(t);if(R.length)return {t,r:R[0]}}return null}
 function hotNextWhy(){const n=HOT.picks.filter(Boolean).length,top=HOT.picks.filter((m,i)=>{const p=HOT.peek[i]||{},x=(p.top||[])[0];return m&&x&&x.name===m.name}).length;
  return !n?'요즘 많이 고르는 판이에요':top===n?'방금 팬들 마음과 같은 쪽을 고르셨어요. 이 판도 그 눈으로 골라 볼래요?':top===0?'방금 남들과 다른 배우를 고르셨어요. 이 판에서도 나만의 캐스팅이 나올지 궁금해요':'한 배역은 팬들과 같고, 한 배역은 나만의 선택이었어요. 다음 판에서 결을 더 볼게요'}
-async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.busy)return;const c=(r.cands||[]).find(x=>+x.id===+cid);if(!c)return;HOT.busy=true;
- try{if(typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF){await castPick(r.id,c.id);r.mine=c.id}else{const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid:c.id,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:c.id,m:{n:a.length,hot:1}})}
-  track('vote_done',{t:t.id,r:r.id,c:c.id,m:{hot:1,pos:hotCands(r).findIndex(x=>+x.id===+c.id),n:hotCands(r).length}})}catch(e){HOT.busy=false;toast((e&&e.message)||'잠시 후 다시 골라 주세요');return}
- HOT.picks[HOT.ri]={id:c.id,name:c.name};HOT.peek[HOT.ri]=await rpc('role_peek',{rid:r.id,cid:c.id}).catch(()=>null)||{};HOT.busy=false;hotPaint('result')}
+async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.busy)return;const C=hotCands(r),c=C.find(x=>String(x.id)===String(cid));if(!c)return;HOT.busy=true;
+ const pos=C.indexOf(c),shown=C.map(hotSid),pg=(HOT.co&&HOT.co[r.id])||0,LG=typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF;let id=c.pool?null:c.id;
+ try{if(c.pool){
+   /* 풀 배우: 로그인이면 지금 후보로 올리고 한 표(add_candidate), 게스트는 기기에 두었다가 로그인 때 올림(flushPending) */
+   if(LG){id=await rpc('add_candidate',{rid:r.id,nm:c.name,pitch:null,pid:c.pid});r.mine=id;track('cand_add',{t:t.id,r:r.id,c:id,m:{from:'hot_pool',pid:c.pid}})}
+   else{const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid:-c.pid,pid:c.pid,nm:c.name,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,m:{n:a.length,hot:1,pid:c.pid}})}}
+  else if(LG){await castPick(r.id,c.id);r.mine=c.id}else{const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid:c.id,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:c.id,m:{n:a.length,hot:1}})}
+  track('vote_done',{t:t.id,r:r.id,c:id,m:{hot:1,pos,n:C.length,pg,shown,pick:hotSid(c)}})}catch(e){HOT.busy=false;toast((e&&e.message)||'잠시 후 다시 골라 주세요');return}
+ HOT.picks[HOT.ri]={id:id||c.id,name:c.name};/* 게스트가 고른 풀 배우는 후보 번호가 없어 다른 후보 번호로 전체 표만 받고 내 배우 표는 0 */
+ const pk=await rpc('role_peek',{rid:r.id,cid:id||((r.cands||[])[0]||{}).id||null}).catch(()=>null)||{};if(!id)pk.mine=0;HOT.peek[HOT.ri]=pk;HOT.busy=false;hotPaint('result')}
 document.addEventListener('click',e=>{const b=e.target.closest('#hotov [data-act]');if(!b)return;e.preventDefault();const a=b.dataset.act,t=hotT();
- if(a==='hot-pick')hotPick(+b.dataset.c);
- else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(r){HOT.co=HOT.co||{};if(hotMoreOk(r))HOT.co[r.id]=(HOT.co[r.id]||0)+1;track('hot_more',{t:t.id,r:r.id})}hotPaint('main')}
+ if(a==='hot-pick')hotPick(b.dataset.c);
+ else if(a==='hot-more'){const r=hotRoles(t)[HOT.ri];if(!r||HOT.busy)return;HOT.busy=true;b.disabled=true;b.textContent='새 후보 찾는 중';
+  hotFill(r).then(ok=>{HOT.busy=false;HOT.co=HOT.co||{};if(ok)HOT.co[r.id]=(HOT.co[r.id]||0)+1;else toast('이 배역은 새 후보를 다 봤어요');track('hot_more',{t:t.id,r:r.id,m:{ok:!!ok,pg:HOT.co[r.id]||0}});hotPaint('main')})}
  else if(a==='hot-other'){HOT.i=(HOT.i+1)%HOT.L.length;HOT.ri=0;track('hot_other',{t:hotT().id});hotPaint('main')}
  else if(a==='hot-next'){const R=hotRoles(t);if(HOT.ri+1<R.length){HOT.ri++;hotPaint('main')}else{track('hot_done',{t:t.id,m:{n:HOT.picks.length}});hotPaint('recap')}}
  else if(a==='hot-share'){const R=hotRoles(t),rows=R.map((r,i)=>HOT.picks[i]?{ch:chS(r.ch||''),name:typeof shNm==='function'?shNm(HOT.picks[i].name):HOT.picks[i].name}:null).filter(Boolean);track('hc_share',{t:t.id,m:{hot:1}});try{shOpen('team',{tid:t.id,title:hotTitle(t),rows})}catch(x){}}

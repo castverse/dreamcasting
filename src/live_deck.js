@@ -81,7 +81,10 @@ async function deckPick(rid,cid){const t=curTopic(),r=curRole();if(!t||!r||r.id!
   nextRole()}catch(e){toast(errMsg(e))}}
 
 async function flushPending(){if(!USER||!PROF)return;const a=pend();if(!a.length)return;setPend([]);let ok=0;
- for(const p of a){try{await castPick(p.rid,p.cid);ok++;track('vote_done',{t:p.tid,r:p.rid,c:p.cid,m:{after_login:true}})}catch(e){}}
+ for(const p of a){try{
+  /* 12/17: 게스트가 고른 판 밖 풀 배우(cid<0)는 로그인하면 후보로 올리고 한 표 */
+  if(p.cid<0&&p.pid&&p.nm){const cid=await rpc('add_candidate',{rid:p.rid,nm:p.nm,pitch:null,pid:p.pid});ok++;track('cand_add',{t:p.tid,r:p.rid,c:cid,m:{from:'hot_pool',pid:p.pid,after_login:true}});continue}
+  await castPick(p.rid,p.cid);ok++;track('vote_done',{t:p.tid,r:p.rid,c:p.cid,m:{after_login:true}})}catch(e){}}
  if(ok){toast(`로그인 전에 고른 ${ok}표를 반영했어요`);track('login_done',{m:{flushed:ok}})}await loadDeck();const t=curTopic();if(t)DR=Math.min(DR+0,t.roles.length)}
 
 function openLoginSheet(g){const m=$('#loginSheet');if(!m)return;const n=pend().length,h=$('#lsH'),pp=m.querySelector('p');if(h&&pp){if(g&&n){h.textContent=`${n}표를 골랐어요! 로그인하면 바로 저장돼요`;pp.textContent='결과 발표 때 내 픽이 1위면 적중 포인트'}else{h.textContent='로그인하면 이 표가 바로 반영돼요';pp.textContent='고른 후보는 저장해 뒀어요'}}m.classList.add('on');setTimeout(()=>{const b=m.querySelector('[data-act=login]');if(b)b.focus()},50)}

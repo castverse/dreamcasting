@@ -80,8 +80,10 @@ document.addEventListener('pointerup',()=>{const h=$('#hcHex');if(h)setTimeout((
 var HCL={};
 /* 12/17 David: 게스트 체험 표(기기에만 있음)도 내 캐스팅으로 셈. 서버 득표에 없으므로 화면에서만 내 한 표를 더함 */
 function hcRoleStat(r){if(!r||!Array.isArray(r.cands))return null;let mid=r.mine,g=false;
- if(mid==null){try{const p=(typeof pend==='function'?pend():[]).find(x=>x.rid===r.id);if(p){mid=+p.cid;g=true}}catch(e){}}
- const cs=g?r.cands.map(c=>c.id===mid?{...c,votes:(c.votes||0)+1}:c):r.cands;
+ let pn=null;if(mid==null){try{const p=(typeof pend==='function'?pend():[]).find(x=>x.rid===r.id);if(p){mid=+p.cid;g=true;pn=p.nm||null}}catch(e){}}
+ let cs=g?r.cands.map(c=>c.id===mid?{...c,votes:(c.votes||0)+1}:c):r.cands;
+ /* 판 밖 풀 배우를 고른 게스트: 아직 후보가 아니라 화면에서만 내 한 표로 더함 */
+ if(g&&mid<0&&pn&&!cs.some(c=>c.id===mid))cs=cs.concat([{id:mid,name:pn,votes:1}]);
  const tot=cs.reduce((a,c)=>a+(c.votes||0),0),srt=[...cs].sort((a,b)=>(b.votes||0)-(a.votes||0)),top=srt[0],mine=cs.find(c=>c.id===mid);
  if(!mine)return null;const rank=1+cs.filter(c=>(c.votes||0)>(mine.votes||0)).length;
  return {r,mine,top,tot,rank,share:tot?(mine.votes||0)/tot:0,topShare:tot?(top.votes||0)/tot:0,n:r.cands.length}}

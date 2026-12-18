@@ -90,7 +90,7 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
   ${n>=3?`<button class="b buy big" data-act="peek-x">계속 고르기</button>${n>=10?`<button class="lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}`:`<button class="b buy big" data-act="peek-x">다음 배역 ${3-n}표 남음</button>`}${gs?`<button class="lk" data-act="peek-share">지금까지 내 캐스팅 공유 (${gs.rows.length}배역)</button>`:''}</div>`;
  document.body.appendChild(el)}
 /* 12/11 David: 게스트도 이 판에서 지금까지 고른 배우로 내 캐스팅 카드 공유(득표 없이, 기기에 둔 체험 표 기준) */
-let GSH=null;function gShData(t){try{if(!t||!Array.isArray(t.roles))return null;const rows=pend().filter(p=>p.tid===t.id).map(p=>{const r=t.roles.find(x=>x.id===p.rid),c=r&&(r.cands||[]).find(x=>x.id===p.cid);return r&&c?{ch:chS(r.ch||''),name:shNm(c.name)}:null}).filter(Boolean);GSH=rows.length?{tid:t.id,title:t.title,rows}:null;return GSH}catch(e){return null}}
+let GSH=null;function gShData(t){try{if(!t||!Array.isArray(t.roles))return null;const rows=pend().filter(p=>p.tid===t.id).map(p=>{const r=t.roles.find(x=>x.id===p.rid),c=r&&((r.cands||[]).find(x=>x.id===p.cid)||(p.cid<0&&p.nm?{name:p.nm}:null));return r&&c?{ch:chS(r.ch||''),name:shNm(c.name)}:null}).filter(Boolean);GSH=rows.length?{tid:t.id,title:t.title,rows}:null;return GSH}catch(e){return null}}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="peek-share"]')||!GSH)return;e.preventDefault();e.stopPropagation();track&&track('hc_share',{t:GSH.tid,m:{guest:1}});shOpen('team',GSH)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="peek-x"],[data-act="peek-save"]');if(!b)return;const el=$('#dkPeek');if(el)el.remove();
  if(b.dataset.act==='peek-save'){openLoginSheet(true);return}nextRole()});

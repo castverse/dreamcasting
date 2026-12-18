@@ -70,6 +70,12 @@ if(LG_ON){
   if([...pn.children].some(c=>!c.matches('.lg-board,.lg-dk,.lg-deck')))lgBuild()}).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="lg-go"],[data-act="lg-board"]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.act==='lg-board')lgClose();else lgOpen(b.dataset.s)},true);
- /* 라운지 안 "이야기하기"는 토론 카드로 넘김 */
- document.addEventListener('click',e=>{const b=e.target.closest('.ap2-pn.lg [data-act="ap2-talk"]');if(!b)return;setTimeout(()=>{const pn=lgPn();if(pn&&!pn.classList.contains('lg-deckon'))lgOpen('talk');else{const S=lgSlides(pn),i=S.findIndex(s=>s[0]==='talk'),dk=pn.querySelector('.lg-deck');if(dk&&S[i])dk.scrollBy({left:S[i][2].getBoundingClientRect().left-dk.getBoundingClientRect().left,behavior:'smooth'})}},30)});
+ /* 라운지 안 "이야기하기"(ap2-talk): 원래 처리는 #fanTalk으로 scrollIntoView를 해 바깥 시트까지 끝으로 내려가고 카드 넘기기와 엉켰음(12/17 David 신고).
+    라운지에서는 여기서 가로채 주제만 고르고, 토론 카드로 넘긴 뒤 시트 위치를 카드 머리에 맞추고 글쓰기 칸에 초점(스크롤 없이) */
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ap2-talk"]');if(!b)return;const pn=lgPn();if(!pn||!pn.classList.contains('lg')||!pn.contains(b))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  try{FT.tp=b.dataset.k;FT.f=b.dataset.k;if(typeof ftPaint==='function')ftPaint()}catch(x){}
+  lgOpen('talk');
+  setTimeout(()=>{const s=pn.querySelector('.lg-s[data-s="talk"]');if(s)s.scrollTop=0;const t=document.getElementById('fanTx');if(t)try{t.focus({preventScroll:true})}catch(x){}},700);
+  track('lounge_talk',{m:{k:b.dataset.k}})},true);
  addEventListener('resize',()=>{const pn=lgPn();if(pn&&pn.classList.contains('lg-deckon'))lgHeight(pn)})}

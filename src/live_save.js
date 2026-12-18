@@ -7,8 +7,8 @@
    - 저장 권유는 세 순간에 한 번씩만: 첫 화제 판 정리, 기기 표 10개, 7일 넘게 지나 돌아왔을 때(dc_sv_m)
    - 되돌리기: SV_ON=false */
 const SV_ON=true,SV={busy:false};
-function svCnt(){let v=0,f=0,c=0;try{v=pend().length}catch(e){}try{f=favLocal().length}catch(e){}
- try{c=Object.keys(JSON.parse(localStorage.getItem('dc_gcheer')||'{}')).length}catch(e){}return {v,f,c,n:v+f+c}}
+function svCnt(){let v=0,f=0,c=0,d=0;try{v=pend().length}catch(e){}try{d=Object.keys(gDk()).length}catch(e){}try{f=favLocal().length}catch(e){}
+ try{c=Object.keys(JSON.parse(localStorage.getItem('dc_gcheer')||'{}')).length}catch(e){}return {v,f,c,d,n:v+f+c+d}}
 function svGuest(){return typeof USER==='undefined'||!USER}
 function svSaved(){return typeof PROF!=='undefined'&&PROF&&PROF.member_kind==='saved'}
 function svM(k){try{const o=JSON.parse(localStorage.getItem('dc_sv_m')||'{}');return !!o[k]}catch(e){return false}}
@@ -49,7 +49,7 @@ function svClose(){const d=document.getElementById('svSh');if(d)d.remove()}
 /* ---- 저장 방법 네 가지 ---- */
 function svOpen(from){if(!svGuest()){if(svSaved())return svNewCode();toast('이미 계정에 저장되고 있어요');return}
  const k=svCnt(),kk=typeof KKO!=='undefined'&&KKO.on,w=(a,t,s,ic)=>`<button class="sv-way" data-act="${a}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${s}</small></span><em aria-hidden="true">›</em></button>`;
- svSheet(`<small class="sv-k">기록 저장하기</small><h2>${k.v?`지금까지 고른 ${k.v}배역,<br>`:''}어떻게 저장할까요?</h2>
+ svSheet(`<small class="sv-k">기록 저장하기</small><h2>${from==='need'?'이 기능은 기록을 저장하면 열려요':k.v?`지금까지 고른 ${k.v}배역,<br>어떻게 저장할까요?`:'어떻게 저장할까요?'}</h2>${from==='need'?'<p>로그인 없이 저장 코드만 받아도 돼요.</p>':''}
  <div class="sv-ways">${w('sv-g','구글로 저장','구글 계정으로 로그인하면 기록이 계정에 이어져요','<svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>')}
  ${kk?w('sv-k2','카카오로 저장','카카오 계정으로 로그인하면 기록이 계정에 이어져요','<svg viewBox="0 0 24 24"><path fill="#FEE500" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>'):''}
  ${w('sv-ai','내 AI로 저장','이메일 없이 Claude, ChatGPT 같은 내 AI 앱이 열쇠가 돼요','<svg viewBox="0 0 24 24" fill="none" stroke="#B9A8FF" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>')}
@@ -130,3 +130,23 @@ if(SV_ON)document.addEventListener('click',e=>{const b=e.target.closest('[data-a
  else if(a==='sv-copy'){const v=b.dataset.v;try{navigator.clipboard.writeText(v).then(()=>toast('복사했어요'),()=>toast(v))}catch(x){toast(v)}track('save_copy',{m:{k:/^https/.test(v)?'url':'code'}})}
  else if(a==='sv-send'){try{navigator.share({title:'캐스트버스 저장 코드',text:'캐스트버스 저장 코드 '+b.dataset.c+'\n나만 보관하세요',url:b.dataset.v}).catch(()=>{})}catch(x){}track('save_copy',{m:{k:'share'}})}},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('svSh')&&!SV.busy)svClose()});
+
+/* ---- 12/17 David: 로그인 요청 자제. 게스트도 덕심 배합표를 만들어 이 기기에 둠(dc_dk), 계정이 생기면 take_set으로 올림 ---- */
+function gDk(){try{return JSON.parse(localStorage.getItem('dc_dk')||'{}')}catch(e){return {}}}
+function gDkSet(o){try{localStorage.setItem('dc_dk',JSON.stringify(o))}catch(e){}}
+function gDkMine(pid){const x=gDk()[pid];return x?{mix:x.mix,title:x.title||'',why:x.why||'',local:true}:null}
+if(SV_ON){
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="dkedit"],[data-act="dksave"]');if(!b||!svGuest()||typeof PAGE==='undefined'||!PAGE||!PAGE.pid)return;
+  if(b.dataset.act==='dkedit'){SV.noAsk=1;setTimeout(()=>{SV.noAsk=0},0);return}
+  e.preventDefault();e.stopImmediatePropagation();if(!DK.ed||DK.ed.order.length<2){toast('재료를 2개 이상 골라 주세요');return}
+  const o=gDk();o[PAGE.pid]={mix:dkEdMix(),title:DK.ed.title||'',why:DK.ed.why||'',at:Date.now()};gDkSet(o);
+  const s=document.getElementById('dkSheet');if(s)s.classList.remove('on');if(DK.d)DK.d.mine=gDkMine(PAGE.pid);dkPaint();toast('이 기기에 저장했어요');track('duksim_save',{m:{pid:PAGE.pid,guest:1}});try{renderTabbar()}catch(x){}},true);
+ /* 이번 클릭만 로그인 창 없이 지나가게 */
+ /* 계정이 꼭 필요한 행동(공감, 신고, 글쓰기 등)도 로그인 창 대신 저장 방법 시트(저장 코드 포함)로 */
+ const nl=needLogin;needLogin=function(){if(svGuest()){if(SV.noAsk)return false;svOpen('need');return true}return nl.apply(this,arguments)};
+ const dl=dkLoad;dkLoad=async function(){const r=await dl.apply(this,arguments);try{if(svGuest()&&PAGE&&DK.d&&!DK.d.mine){const m=gDkMine(PAGE.pid);if(m){DK.d.mine=m;dkPaint()}}}catch(e){}return r};
+ /* 계정이 생기면(로그인, 저장 코드) 기기의 배합표를 계정으로 */
+ setInterval(async()=>{if(document.hidden||svGuest()||typeof PROF==='undefined'||!PROF)return;const o=gDk(),ks=Object.keys(o);if(!ks.length||SV.dkUp)return;SV.dkUp=1;
+  for(const pid of ks){try{await rpc('take_set',{pid:+pid,mx:o[pid].mix,ttl:o[pid].title||null,wy:o[pid].why||null});delete o[pid]}catch(e){}}
+  gDkSet(o);SV.dkUp=0},5000);
+}

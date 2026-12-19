@@ -39,3 +39,4 @@ body.fst-play #fsHud{display:none!important}
 .fst-cont svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 @media (max-height:700px){.fst-h h1{font-size:20px}.fst-bd b{font-size:13px}}
 body.fst-play #tnBar{display:none!important}
+body.fst-play #iaSeg{visibility:hidden}

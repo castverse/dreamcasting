@@ -177,3 +177,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   const file=new File([blob],'castverse-save-code.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'캐스트버스 저장 코드'});return}}catch(x){return}
   const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='castverse-save-code.png';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},1000)}},true);
+
+/* ===== 12/18 3차: 표마다 남은 덱 다시 정렬(행동 신호) =====
+   고른 판의 축(_ax)은 근거가 쌓인 축, 표 없이 "다음 작품"으로 넘긴 판의 종류(cat)는 덜 끌리는 종류.
+   남은 판을 근거가 적은 축 먼저, 넘긴 종류는 뒤로 다시 줄 세움(탐색 판 x는 자리 고정). 되돌리기 FST_REORDER=false */
+const FST_REORDER=true;FST.skipCat={};
+function fstReorder(){if(!FST_REORDER||!FST.on||!Array.isArray(DECK))return;const from=DI+1;if(from>=DECK.length-1)return;
+ const ev={};FST.axUsed.forEach(a=>{ev[a]=(ev[a]||0)+1});
+ const rest=DECK.slice(from),fixed=rest.map((t,i)=>t&&t._fst==='x'?i:-1).filter(i=>i>=0);
+ const mov=rest.filter(t=>!(t&&t._fst==='x')).map((t,i)=>({t,i,s:(ev[t._ax]||0)*10+(FST.skipCat[t.cat]||0)*25+i*0.1}));
+ mov.sort((a,b)=>a.s-b.s);const out=[];let k=0;for(let i=0;i<rest.length;i++){if(fixed.includes(i))out.push(rest[i]);else out.push(mov[k++].t)}
+ const before=rest.map(t=>t.id).join(),after=out.map(t=>t.id).join();if(before===after)return;
+ DECK.splice(from,rest.length,...out);track('fst_reorder',{m:{n:rest.length}})}
+(function(){const T=track;track=function(k,o){const r=T.apply(this,arguments);try{if(FST.on){
+  if(k==='topic_skip'&&o&&o.t){const t=DECK.find(x=>x.id===o.t);if(t&&t.cat)FST.skipCat[t.cat]=(FST.skipCat[t.cat]||0)+1;setTimeout(fstReorder,50)}
+  if(k==='vote_done'||k==='guest_vote')setTimeout(fstReorder,300)}}catch(e){}return r}})();

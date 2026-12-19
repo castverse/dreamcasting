@@ -102,7 +102,7 @@ if(FIRST_ON){
  new MutationObserver(()=>{if(typeof DNA==='undefined'||DNA.mode!=='votes')return;const b=document.querySelector('#dna .dn-fnx');if(b&&b.dataset.act!=='fst-anchor'){b.dataset.act='fst-anchor';b.textContent='이제 어디로 갈까요 ›'}}).observe(document.documentElement,{childList:true,subtree:true});
 }
 document.addEventListener('submit',e=>{const f=e.target.closest('#fstov .fst-q');if(!f)return;e.preventDefault();const q=(f.q.value||'').trim();fstSearch(q);f.q.blur()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-"]');if(!b)return;const a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-"]');if(!b||['fst-br','fst-brx','fst-send','fst-img'].includes(b.dataset.act))return;const a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();
  if(a==='fst-search'){FST.sOpen=!FST.sOpen;if(!FST.sOpen){FST.res=null;FST.q=''}fstPaint();return}
  if(a==='fst-pick'){fstStart(b);return}
  if(a==='fst-any'){fstAny();return}

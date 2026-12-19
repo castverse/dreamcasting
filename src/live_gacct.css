@@ -17,3 +17,4 @@
 .ga-yes{min-height:52px;border:0;border-radius:14px;background:var(--cta,#D4FF3A);color:#141414;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .ck-empty .ck-mute{margin:4px 0 12px}
 @media (prefers-reduced-motion:reduce){.ga-sh .ga-in,.ga-ask .ga-in,.ga-sh .ga-bg{transition:none}}
+.ga-in h2{font-family:inherit}

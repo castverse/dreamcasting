@@ -3,7 +3,8 @@
    9개가 모이면 어느 화면이든 진행 중인 흐름(화제 판, 시작 화면, 다른 시트)이 끝난 뒤 한 번 팝업(dc_dna9).
    "분석 보기"는 votes_dna(352)로 그 표들의 배역 유형과 후보 연기 결을 받아 기존 DNA 리포트(정리 화면, 스토리 4장, 얼마나 맞았나요)를 그대로 보여 줌.
    리포트 끝의 로그인 카드(이어 가는 방법)는 보여 주지 않고 "캐스팅 계속하기"로 닫음(12/17 로그인 질문 숨김). 되돌리기 DNA9_ON=false */
-const DNA9_ON=true,DNA9_N=9;
+/* 12/18 David: 리포트 기준 배역 표 6개(적응형 출제 전제), 팝업 없이 바로 분석 연출(live_first.js 진행 막대가 차면) */
+const DNA9_ON=true,DNA9_N=6;
 function dn9Log(){try{return JSON.parse(localStorage.getItem('dc_vlog')||'[]')}catch(e){return[]}}
 (function(){if(!DNA9_ON||typeof track!=='function')return;const T=track;
  track=function(k,o){try{if((k==='vote_done'||k==='guest_vote')&&o&&o.r&&o.c&&!(o.m&&o.m.after_login)){const a=dn9Log().filter(x=>+x.r!==+o.r);a.push({r:+o.r,c:+o.c,at:Date.now()});localStorage.setItem('dc_vlog',JSON.stringify(a.slice(-40)));setTimeout(dn9Check,2200)}}catch(e){}return T.apply(this,arguments)}})();
@@ -15,7 +16,7 @@ async function dn9Check(){if(!DNA9_ON||dn9Seen())return;const L=dn9Log();if(L.le
  try{const o=JSON.parse(localStorage.getItem('dc_dna')||'null');if(o&&o.card){localStorage.setItem('dc_dna9','had');return}}catch(e){}
  if(typeof USER!=='undefined'&&USER&&typeof vcLoad==='function'){try{const t=await vcLoad();if(t&&(+t.votes_n||0)>40){localStorage.setItem('dc_dna9','veteran');return}}catch(e){}}
  if(dn9Busy()){clearTimeout(DN9_T);DN9_T=setTimeout(dn9Check,2000);return}
- dn9Pop(L.length)}
+ try{localStorage.setItem('dc_dna9',String(Date.now()))}catch(e){}track('dna9_auto',{m:{n:L.length}});dn9Run()}
 function dn9Pop(n){if(document.getElementById('dn9'))return;try{localStorage.setItem('dc_dna9',String(Date.now()))}catch(e){}
  const w=document.createElement('div');w.id='dn9';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','캐스팅 DNA 분석 제안');
  w.innerHTML=`<div class="dn9-bg" data-act="dn9-later"></div><div class="dn9-card"><div class="dn9-mk" aria-hidden="true"><svg viewBox="-60 -60 120 120"><path d="${dn9Wave()}" fill="#D4FF3A" stroke="#F4F1E8" stroke-width="4"/><text x="0" y="-2" text-anchor="middle">DNA</text><text class="q" x="26" y="22" text-anchor="middle">?</text></svg></div>

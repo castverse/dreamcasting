@@ -96,3 +96,7 @@
 .sd-ab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--ink,#F2EFE6);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sd-ab svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sd-ab:active{transform:scale(.98)}
+/* 12/18 #83: 세 개 고르기 찾기 결과 없음 안내 */
+.sd-none{margin:4px 0 0;padding:12px 14px;border-radius:14px;background:#141414;border:1px solid #2A2A2A}
+.sd-none p{margin:0;font-size:13px;line-height:1.5;color:#CFCBC0}
+.sd-none .sd-prop{margin-top:10px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--cta,#D4FF3A);background:none;color:var(--cta,#D4FF3A);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}

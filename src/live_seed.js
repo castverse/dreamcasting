@@ -46,9 +46,13 @@ function sdStep(ov,k){let [kind,title,ph,lab,n]=SD_K[k];const solo=!!SD.solo;if(
  <form class="sd-q" data-k="${k}" role="search"><input type="search" name="q" placeholder="${ph}" enterkeyhint="search" autocomplete="off" value="${esc(SD.q)}" aria-label="${ph}"></form>
  <p class="sd-lab"><b>${SD.res?(SD.res.length?'찾은 결과':'찾는 게 없어요. 다른 표기로도 찾아 보세요'):lab}</b></p>
  ${L?`<div class="sd-g${SD.res?' res':''}">${L.slice(0,SD.res?8:5).map((x,i)=>sdCard(k,x,!SD.res&&i===0)).join('')}</div>`:'<p class="fs-wait">불러오는 중이에요</p>'}
+ ${sdNone(kind)}
  <div class="sd-acts">${more?`<button class="sd-ab" data-act="sd-more" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>다른 ${mw} 보기</button>`:''}<button class="sd-ab" data-act="sd-skip" data-k="${k}">잘 모르겠어요, 넘길게요</button></div></div>`;
  if(!full&&!SD.fullBusy[kind]){SD.fullBusy[kind]=1;rpc('pick3_suggest',{p_kind:kind,p_lim:12}).then(R=>{SD.full[kind]=(R||[]).filter(x=>kind!=='actor'||x.img||IMG['p:'+x.name]);if(FS.k===k&&!SD.res)fsPaint(k)}).catch(()=>{SD.fullBusy[kind]=0})}
  else if(!L)sdRec(kind).then(()=>{if(FS.k===k)fsPaint(k)})}
+/* 12/18 #83: 작품, 배역 찾기는 열린 판만 나옴(덱으로 이어지므로). 0건이면 오타로 오해하지 않게 이유와 작품 제안판 길을 보여 줌 */
+function sdNone(kind){if(!SD.res||SD.res.length||!SD.q||kind==='actor')return '';const q=SD.q.slice(0,40);
+ return `<div class="sd-none"><p>${kind==='work'?`《${esc(q)}》${typeof fsJo==='function'?esc(fsJo(q,'은','는').slice(q.length)):'은'} 아직 판이 열리지 않은 작품일 수 있어요. 판이 열린 작품만 고를 수 있어요`:'판이 열린 작품의 배역만 고를 수 있어요. 아직 판이 없는 작품의 배역일 수 있어요'}</p>${kind==='work'?`<button class="sd-prop" data-act="sd-prop" data-q="${esc(q)}">《${esc(q)}》 판 제안하기</button>`:''}</div>`}
 function sdRead(ov){const rows=SD.rows,L=[];
  const li=(k,img,lab,nm,sub)=>`<li><span class="sd-mi${k==='sd-a'?'':' po'}"${fsBg(img)}></span><div><em>${lab}</em><b>${esc(nm)}</b><small>${sub}</small></div><button data-act="sd-chg" data-k="${k}">바꾸기</button></li>`;
  L.push(SD.name?li('sd-a',SD.aimg||IMG['p:'+SD.name]||'','최애 배우',dnS(SD.name),esc(fsJo(dnS(SD.name),'이','가'))+' 후보로 오른 배역부터'):li('sd-a','','최애 배우','넘겼어요','언제든 골라도 돼요'));
@@ -123,6 +127,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="sd-"
  if(a==='sd-pw'){SD.wkey=b.dataset.key||'';SD.tid=b.dataset.tid||'';SD.title=b.dataset.t||'';SD.wimg=b.dataset.img||'';sdNext('sd-w');return}
  if(a==='sd-skip'){const k=b.dataset.k;if(k==='sd-a'){SD.pid=0;SD.name='';SD.aimg=''}else if(k==='sd-r'){SD.rid=0;SD.rch='';SD.rt='';SD.rtid='';SD.rtitle='';SD.rimg=''}else{SD.tid='';SD.title='';SD.wkey='';SD.wimg=''}sdNext(k);return}
  if(a==='sd-more'){const k=b.dataset.k,kind=SD_K[k][0];SD.pg[kind]=(SD.pg[kind]||0)+1;try{track('sd_more',{m:{k:kind,pg:SD.pg[kind]}})}catch(x){}fsPaint(k);return}
+ if(a==='sd-prop'){const q=b.dataset.q||'';SD.on=false;fsClose();try{track('sd_prop',{m:{n:q.length}})}catch(x){}hashGo('props');
+  let n=0;const fill=()=>{const i=document.getElementById('ppT');if(i&&!i.value&&document.activeElement!==i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}))}if(++n<34)setTimeout(fill,300)};setTimeout(fill,300);return}/* 제안판은 목록을 받으면 다시 그려 칸이 비므로 10초 동안(목록 제한 8초보다 길게) 빈 칸이면 다시 채움 */
  if(a==='sd-chg'){SD.back=true;SD.q='';SD.res=null;fsPaint(b.dataset.k);return}
  if(a==='sd-back'&&SD.solo){sdSoloOff();SD.on=false;SD.q='';SD.res=null;fsClose();try{if(typeof hotEl==='function'&&typeof hotPaint==='function'&&typeof hotT==='function'&&hotT()){hotEl();document.documentElement.classList.add('fs-lock');hotPaint('next');return}}catch(x){}fsToDeck();return}
  if(a==='sd-back'){const k=b.dataset.k;SD.q='';SD.res=null;if(SD.back&&k!=='sd-read'){SD.back=false;fsPaint('sd-read');return}

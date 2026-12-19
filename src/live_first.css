@@ -38,3 +38,5 @@ body.fst-play #fsHud{display:none!important}
 .fst-cont span{display:flex;flex-direction:column;gap:2px}.fst-cont small{font-size:12px;color:#A9A39A}
 .fst-cont svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 @media (max-height:700px){.fst-h h1{font-size:20px}.fst-bd b{font-size:13px}}
+body.fst-play #tnBar{display:none!important}
+#fstHud{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}

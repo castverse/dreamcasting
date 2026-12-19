@@ -13,7 +13,7 @@ function fstEl(){let ov=document.getElementById('fstov');if(!ov){ov=document.cre
 function fstClose(){const ov=document.getElementById('fstov');if(ov)ov.remove();document.documentElement.classList.remove('fs-lock')}
 const fstBg=u=>u?` style="background-image:url('${esc(u)}')"`:'';
 function fstBar(n){const v=Math.min(n,FST_N);return `<div class="fst-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${FST_N}" aria-valuenow="${v}" aria-label="리포트까지 ${v} / ${FST_N}"><span><i style="width:${Math.max(4,v/FST_N*100)}%"></i></span><b>리포트까지 ${v} / ${FST_N}</b></div>`}
-async function fstRec(kind){if(FST.rec[kind])return FST.rec[kind];let L=[];try{L=await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6})||[]}catch(e){}
+async function fstRec(kind){if(FST.rec[kind])return FST.rec[kind];let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
  if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=L.filter(x=>x.rid&&x.tid);
  FST.rec[kind]=L.slice(0,2);return FST.rec[kind]}

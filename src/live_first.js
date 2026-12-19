@@ -6,7 +6,7 @@
    5) 프로필(여섯 축 평균과 근거 수, 입구 종류)은 first_prof_put으로 방문 번호마다 저장(데이터 세트 mart.first_profile)
    되돌리기 FIRST_ON=false */
 const FIRST_ON=true,FST_N=6;
-const FST={on:false,kind:'',key:'',name:'',rec:{},q:'',res:null,busy:false,done:[]};
+const FST={post:{},on:false,kind:'',key:'',name:'',rec:{},q:'',res:null,busy:false,done:[]};
 function fstSeen(){try{return !!localStorage.getItem('dc_first_seen')}catch(e){return true}}
 function fstVotes(){try{return (typeof dn9Log==='function'?dn9Log():[]).length}catch(e){return 0}}
 function fstEl(){let ov=document.getElementById('fstov');if(!ov){ov=document.createElement('div');ov.id='fstov';ov.className='fs-ov fst-ov no-xl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','누구부터 캐스팅해 볼까요');document.body.appendChild(ov)}document.documentElement.classList.add('fs-lock');return ov}
@@ -45,7 +45,7 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
    const by=new Map((r.cands||[]).map(c=>[+c.id,c]));const C=x.cands.map(id=>by.get(+id)).filter(Boolean);return C.length>=2?Object.assign({},r,{cands:C,_fst:1}):r});
   if(!rr.length)return null;if(!t.poster&&!t.vposter&&typeof c2GenPoster==='function'){const tt=(TOPICS||[]).find(y=>y.id===t.id)||t;t.vposter=t.poster=c2GenPoster(tt)}
   return Object.assign({},t,{roles:rr,_fs:1,_fst:x.why,_rid:+x.rid,_cid:x.why==='a'&&x.cands&&x.cands.length?+x.cands[0]:null})}).filter(Boolean);
- FST.done=FST.done.concat(deck.map(t=>t._rid));
+ FST.done=FST.done.concat(deck.map(t=>t._rid));deck.forEach(t=>{const u=t.vposter||t.poster;if(u&&typeof u==='string')FST.post[t.id]=u});
  try{await loadNames(deck.flatMap(t=>t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...(r.cands||[]).map(c=>c.name)])))}catch(e){}
  return deck}
 async function fstStart(b){if(FST.busy)return;FST.busy=true;const k=b.dataset.k,key=b.dataset.key,nm=b.dataset.n||'';
@@ -87,9 +87,9 @@ function fstBest(){const R=typeof DNA!=='undefined'&&DNA.res,d=typeof DNA!=='und
  const hit=(d.roles||[]).filter((r,i)=>{const c=(r.cands||[]).find(x=>x.name===DNA.pick['r'+i]),me=(r.cands||[]).find(x=>x.name===best);if(!c||!c.ft||!me||!me.ft)return DNA.pick['r'+i]===best;let s=0;for(let k=0;k<4;k++)s+=Math.sign(+c.ft[k]||0)===Math.sign(+me.ft[k]||0)?1:0;return s>=3}).length;
  const w=Object.values(tc).sort((a,b)=>b.n-a.n)[0]||null;return {actor:best,hit,n:(d.roles||[]).length,work:w,code:R.code}}
 function fstAnchor(){const ov=fstEl();const B=fstBest();const rep=(typeof RTREP!=='undefined'&&RTREP[B.code])||[];const nm=B.actor?(typeof dnS==='function'?dnS(B.actor):B.actor):'';
- const wImg=B.work?((TOPICS||[]).find(t=>t.id===B.work.tid)||{}).poster:'';
+ const wImg=B.work?(FST.post[B.work.tid]||((TOPICS||[]).find(t=>t.id===B.work.tid)||{}).poster||''):'';
  ov.innerHTML=`<div class="fs-in fst-in fst-anc"><small class="fst-k">리포트를 다 봤어요</small><h1>이제 어디로 갈까요?</h1><p class="fs-sub">한 곳을 정해 두면 다음에도 거기서 시작해요</p>
- ${nm?`<button class="fst-a" data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"><span class="fst-aph"${fstBg(IMG['p:'+B.actor]||'')}></span><span class="fst-at"><small>결이 가장 맞는 배우</small><b>${esc(nm)}</b><em>고른 ${B.n}표 중 ${B.hit}표가 이 배우의 연기 결과 같았어요</em><i>배우 페이지로 ›</i></span></button>`:''}
+ ${nm?`<button class="fst-a" data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"><span class="fst-aph"${fstBg(IMG['p:'+B.actor]||'')}></span><span class="fst-at"><small>결이 가장 맞는 배우</small><b>${esc(nm)}</b><em>${B.hit>=2?`고른 ${B.n}표 중 ${B.hit}표가 이 배우의 연기 결과 같았어요`:'내가 고른 배우 중 내 캐스팅 결과 가장 가까운 배우예요'}</em><i>배우 페이지로 ›</i></span></button>`:''}
  ${B.work?`<button class="fst-a" data-act="fst-go" data-k="w" data-v="${esc(B.work.tid)}"><span class="fst-aph po"${fstBg(wImg||'')}></span><span class="fst-at"><small>가장 많이 고른 작품</small><b>《${esc(B.work.title)}》</b><em>${B.work.n}개 배역을 골랐어요</em><i>작품으로 ›</i></span></button>`:''}
  ${B.code?`<button class="fst-a fst-rt" data-act="fst-go" data-k="r" data-v="${esc(B.code)}"><span class="fst-code">${esc(B.code)}</span><span class="fst-at"><small>내 유형의 배역들</small><b>배역 지도에서 보기</b>${rep.length?`<em>${esc(rep[1]||'')}${rep[1]?' 같은 결':''}</em>`:''}</span></button>`:''}
  <button class="fst-cont" data-act="fst-go" data-k="d"><span><b>내 취향 덱 계속</b><small>고를수록 명함이 정확해져요</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;

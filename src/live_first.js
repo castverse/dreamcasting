@@ -73,8 +73,11 @@ setInterval(()=>{if(!document.hidden&&FST.on)fstHud()},800);
 (function(){if(typeof fsEnd!=='function')return;const fe=fsEnd;fsEnd=function(){FST.on=false;fstHud();return fe.apply(this,arguments)}})();
 /* 시작 화면: 처음 온 게스트는 화제 판 대신 최애 고르기 */
 (function(){if(!FIRST_ON||typeof fsOpen!=='function')return;const F=fsOpen;fsOpen=function(step){const s=step||'home';
- if(s==='home'&&!(typeof USER!=='undefined'&&USER)&&!fstSeen()&&!document.getElementById('fstov')){fstOpen();return}
+ if(s==='home'&&document.getElementById('fstov'))return;
+ if(s==='home'&&!(typeof USER!=='undefined'&&USER)&&!fstSeen()){fstOpen();return}
  return F.apply(this,arguments)}})();
+/* 화제 판이 따로 불려도 최애 고르기 화면이 떠 있으면 열지 않음("아무거나"는 화면을 닫은 뒤 부름) */
+(function(){if(!FIRST_ON||typeof hotOpen!=='function')return;const H=hotOpen;hotOpen=function(){if(document.getElementById('fstov'))return;return H.apply(this,arguments)}})();
 /* ---- 리포트 끝: 이제 어디로 갈까요 ---- */
 function fstBest(){const R=typeof DNA!=='undefined'&&DNA.res,d=typeof DNA!=='undefined'&&DNA.d;if(!R||!d)return {};
  let best=null,bd=1e9;const cnt={},tc={};

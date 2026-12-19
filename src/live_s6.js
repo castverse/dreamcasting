@@ -16,13 +16,17 @@ async function ppWorks(L){const need=[...new Set((L||[]).filter(p=>!p.tid&&!(p.t
   const tks=need.filter(t=>PPW[t]&&!PPW[t].po).map(t=>PPW[t].m+':'+PPW[t].id);
   if(tks.length){const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({works:tks})});if(r.ok){const d=await r.json();for(const t of need){const w=PPW[t];if(w&&d.k&&d.k[w.m+':'+w.id])w.po=String(d.k[w.m+':'+w.id]).replace(/\/t\/p\/w\d+\//,'/t/p/w342/')}}}
   return true}catch(e){return false}}
-async function propsLoad(force){if(PROPS&&!force&&Date.now()-PROPS_AT<60000)return PROPS;try{PROPS=await rpc('prop_feed',{srt:PROPS_SRT,lim:40})||[];PROPS_AT=Date.now()}catch(e){PROPS=PROPS||[]}return PROPS}
+/* 12/18 #84: 응답이 끝나지 않으면 PROPS가 null로 남아 "불러오는 중"에서 멈췄음. 8초 제한, 실패하면 다시 시도 안내(빈 목록으로 바꾸지 않음) */
+let PROPS_ERR=false;
+async function propsLoad(force){if(PROPS&&!force&&Date.now()-PROPS_AT<60000)return PROPS;
+ try{PROPS=await Promise.race([rpc('prop_feed',{srt:PROPS_SRT,lim:40}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),8000))])||[];PROPS_AT=Date.now();PROPS_ERR=false}
+ catch(e){PROPS_ERR=!PROPS;try{track('props_fail',{m:{t:String(e&&e.message||e).slice(0,40)}})}catch(x){}}return PROPS}
 function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><button class="pp-lk${p.liked?' on':''}" data-act="pplike" data-id="${+p.id}" aria-pressed="${!!p.liked}" aria-label="${esc(p.title)} 공감, 지금 ${+p.likes}"><i aria-hidden="true">${p.liked?'♥':'♡'}</i><b>${+p.likes}</b><small>${p.liked?'공감함':'나도 보고 싶어'}</small></button>${ppWkHTML(p)}
  <span class="pp-t"><b>${esc(p.title)}</b><small>${esc(PROP_K[p.kind]||'기타')}, ${esc(p.nick)}${p.status==='accepted'?', 판으로 열렸어요':''}</small>${p.note?`<span class="pp-n">${esc(p.note)}</span>`:''}</span>
  ${p.status==='accepted'&&p.tid?`<a class="b sm buy" href="#${esc(p.tid)}">판 보기</a>`:p.mine?'':`<button class="pp-rp" data-act="pprep" data-id="${+p.id}" aria-label="신고">신고</button>`}</li>`}
 (function(){const d=$('#deck');if(!d)return;for(const [id,lb] of [['ppView','작품 제안판'],['rpView','주간 캐스트버스 리포트']]){const s=document.createElement('section');s.id=id;s.className='s6view';s.setAttribute('aria-label',lb);d.parentNode.insertBefore(s,d)}})();
 (function(){const f=navSpecial;navSpecial=function(h){
- if(h==='props'){VIEWX=null;showDeck(false);showHome(false);VIEWX='props';renderTabbar();scrollTo({top:0});ppRender();propsLoad(true).then(ppRender);track('props_view');return}
+ if(h==='props'){VIEWX=null;showDeck(false);showHome(false);VIEWX='props';renderTabbar();scrollTo({top:0});PROPS_ERR=false;ppRender();propsLoad(true).then(ppRender);track('props_view');return}
  const m=/^report(?:\/(-?\d+))?$/.exec(h||'');if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='report';renderTabbar();scrollTo({top:0});rpRender(m[1]!=null?+m[1]:null);track('report_view',{m:{no:m[1]||''}});return}
  f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if((curView()==='props'||curView()==='report')&&a[0])a[0][3]=true;return a}})();
@@ -32,12 +36,13 @@ function ppRender(){const box=$('#ppView');if(!box||curView()!=='props')return;c
  <div class="pp-r"><select id="ppK" aria-label="종류">${Object.entries(PROP_K).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><input id="ppN" maxlength="140" placeholder="한마디 (선택)" aria-label="한마디"></div>
  <button class="b buy" type="submit">제안하기</button><p class="fl-note">하루 3개까지 제안할 수 있어요. 이미 있는 제안이면 공감 1개로 합쳐져요. 신고가 3건 쌓이면 숨겨져요</p></form>
  <div class="pp-tabs" role="tablist">${[['hot','공감 많은 순'],['new','새 제안']].map(([k,v])=>`<button role="tab" aria-selected="${PROPS_SRT===k}" class="${PROPS_SRT===k?'on':''}" data-act="ppsrt" data-k="${k}">${v}</button>`).join('')}</div>
- ${L?(L.length?`<ul class="pp-ls">${L.map(propRow).join('')}</ul>`:'<p class="hb-e">아직 제안이 없어요. 첫 제안을 남겨 주세요</p>'):'<p class="hb-e">불러오는 중</p>'}`}
+ ${L?(L.length?`<ul class="pp-ls">${L.map(propRow).join('')}</ul>`:'<p class="hb-e">아직 제안이 없어요. 첫 제안을 남겨 주세요</p>'):(PROPS_ERR?'<p class="hb-e">제안 목록을 불러오지 못했어요. <button class="pp-retry" data-act="ppretry">다시 불러오기</button></p>':'<p class="hb-e">불러오는 중</p>')}`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='ppForm')return;e.preventDefault();if(needLogin())return;const t=$('#ppT').value.trim();if(!t)return;const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
  try{const r=await rpc('prop_add',{t,k:$('#ppK').value,n:$('#ppN').value.trim()});toast(r.dup?`이미 있는 제안 《${r.title}》에 공감을 보탰어요`:'제안했어요. 공감이 모이면 판으로 열어요');track('prop_add',{m:{dup:r.dup?1:0}});
   PROPS_SRT=r.dup?PROPS_SRT:'new';await propsLoad(true);ppRender();hubPpPaint(true)}catch(x){toast(s6Err(x));btn.disabled=false}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="pplike"],[data-act="pprep"],[data-act="ppsrt"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
- if(a==='ppsrt'){PROPS_SRT=b.dataset.k;PROPS=null;ppRender();await propsLoad(true);ppRender();return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="pplike"],[data-act="pprep"],[data-act="ppsrt"],[data-act="ppretry"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+ if(a==='ppsrt'){PROPS_SRT=b.dataset.k;PROPS=null;PROPS_ERR=false;ppRender();await propsLoad(true);ppRender();return}
+ if(a==='ppretry'){PROPS_ERR=false;ppRender();await propsLoad(true);ppRender();return}
  if(needLogin())return;const id=+b.dataset.id;
  if(a==='pprep'){if(!confirmSoft(b,'이 제안을 신고할까요? 3건이 쌓이면 숨겨져요','한 번 더 누르면 신고해요'))return;b.disabled=true;try{await rpc('prop_report',{pid:id,why:''});toast('신고했어요');b.textContent='신고함'}catch(x){toast(s6Err(x));b.disabled=false}return}
  b.disabled=true;try{const r=await rpc('prop_like',{pid:id});(PROPS||[]).forEach(p=>{if(+p.id===id){p.liked=r.liked;p.likes=r.likes}});

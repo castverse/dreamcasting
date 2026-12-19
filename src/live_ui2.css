@@ -17,9 +17,9 @@ body.cvbk #cvBack{display:inline-flex}
 body.cvbk:not(.ap2on) main.wrap{padding-top:48px}
 /* 4. 덱 버튼 줄: 둥근 + / 주 버튼(누구로 캐스팅) / 둥근 › */
 .hc-bar.v2{grid-template-columns:52px 1fr 52px;align-items:center}
-.hc-bar.v2 .hb.rd{width:52px;height:52px;border-radius:26px;padding:0;background:transparent;border:1.5px solid #46464c}
+.hc-bar.v2 .hb.rd{width:52px;height:52px;border-radius:26px;padding:0;background:transparent!important;border:1.5px solid #46464c!important;color:#ECE7DC!important;box-shadow:none!important}
 .hc-bar.v2 .hb.rd svg{width:22px;height:22px}
 .hc-bar.v2 .hb.main{height:52px;border-radius:26px;font-size:15px;overflow:hidden;text-overflow:ellipsis}
-.hc-bar.v2 .hb.main b{overflow:hidden;text-overflow:ellipsis;max-width:62%;font-weight:800}
+.hc-bar.v2 .go-t{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hc-bar.v2 .go-t b{font-weight:900}
 .hc-bar.v2 .hb.main:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){.hc-arc .card.on .ph,.ap2-bg,.hc-arc .card.on::before{animation:none}}

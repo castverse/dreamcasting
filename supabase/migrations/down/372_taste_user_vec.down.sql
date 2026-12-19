@@ -37,3 +37,4 @@ begin
   end if;
 end $function$;
 revoke execute on function public.taste_neighbors(text, text, integer, text, text) from public, anon, authenticated;
+comment on function public.taste_neighbors(text, text, integer, text, text) is null;

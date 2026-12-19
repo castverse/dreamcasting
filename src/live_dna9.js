@@ -38,5 +38,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dn9-
  if(a==='dn9-go'||a==='dn9-retry'){if(a==='dn9-retry'){const o=document.getElementById('dna');if(o)o.remove()}dn9Run();return}
  if(a==='dn9-later'){track('dna9_later',{});dn9Close()}},true);
 /* 표로 만든 리포트는 마지막 "어떻게 이어 갈지 보기"(로그인 카드) 대신 캐스팅으로 돌아감 */
-new MutationObserver(()=>{if(DNA.mode!=='votes')return;const b=document.querySelector('#dna .dn-fnx');if(b&&b.dataset.act!=='dna-close'){b.dataset.act='dna-close';b.textContent='캐스팅 계속하기 ›'}}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(()=>{if(DNA.mode!=='votes')return;const b=document.querySelector('#dna .dn-fnx');if(b&&b.dataset.act!=='dna-close'&&b.dataset.act!=='fst-anchor'&&!(typeof FIRST_ON!=='undefined'&&FIRST_ON)){b.dataset.act='dna-close';b.textContent='캐스팅 계속하기 ›'}}).observe(document.documentElement,{childList:true,subtree:true});
 setTimeout(dn9Check,4000);

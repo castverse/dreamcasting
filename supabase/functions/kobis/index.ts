@@ -37,14 +37,20 @@ Deno.serve(async (req) => {
     if (n >= MAX_RUNS) return j({ skip: "daily limit" });
     await setState("runs", { day: today, n: n + 1 });
     const out: Record<string, unknown> = {};
-    // 1) 어제 박스오피스
-    const have = await (await fetch(`${SB}/rest/v1/kobis_box?day=eq.${yd}&select=movie_cd&limit=1`, { headers: H })).json();
-    if (!have.length) {
-      const l = (await k("boxoffice/searchDailyBoxOfficeList", { targetDt: yd.replace(/-/g, "") })).boxOfficeResult.dailyBoxOfficeList;
+    // 1) 박스오피스: 어제와 지난 7일 중 빠진 날을 채움(한 번 실패한 날이 영영 비지 않게, 촉 box 정산 근거)
+    const days: string[] = [];
+    for (let i = 0; i < 7; i++) days.push(new Date(Date.now() + 9 * 36e5 - (i + 1) * 864e5).toISOString().slice(0, 10));
+    const haveDays = new Set(((await (await fetch(`${SB}/rest/v1/kobis_box?day=gte.${days[6]}&select=day`, { headers: H })).json()) as { day: string }[]).map((x) => x.day));
+    const filled: string[] = [];
+    for (const d of days) {
+      if (haveDays.has(d)) continue;
+      const l = (await k("boxoffice/searchDailyBoxOfficeList", { targetDt: d.replace(/-/g, "") })).boxOfficeResult.dailyBoxOfficeList;
+      if (!l.length) continue;
       await upsert("kobis_movie", "movie_cd", l.map((x: Record<string, string>) => ({ movie_cd: x.movieCd, nm: x.movieNm, open_dt: x.openDt || null })));
-      await upsert("kobis_box", "day,movie_cd", l.map((x: Record<string, string>) => ({ day: yd, movie_cd: x.movieCd, rank: +x.rank, nm: x.movieNm, audi_cnt: +x.audiCnt, audi_acc: +x.audiAcc, sales_acc: +x.salesAcc, scrn_cnt: +x.scrnCnt })));
-      out.box = l.length;
+      await upsert("kobis_box", "day,movie_cd", l.map((x: Record<string, string>) => ({ day: d, movie_cd: x.movieCd, rank: +x.rank, nm: x.movieNm, audi_cnt: +x.audiCnt, audi_acc: +x.audiAcc, sales_acc: +x.salesAcc, scrn_cnt: +x.scrnCnt })));
+      filled.push(d);
     }
+    out.box = filled;
     // 2) 한국 영화 목록(최신 연도부터 Y0까지, 끝나면 올해만 다시)
     let cur = (await getState("list")) || { year: +today.slice(0, 4), page: 1 };
     let listed = 0;

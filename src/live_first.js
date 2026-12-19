@@ -44,7 +44,7 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
  const deck=L.map((t,i)=>{const x=rows[i];if(!t)return null;const rr=(t.roles||[]).filter(r=>+r.id===+x.rid&&!r.mine).map(r=>{if(!x.cands||!x.cands.length)return r;
    const by=new Map((r.cands||[]).map(c=>[+c.id,c]));const C=x.cands.map(id=>by.get(+id)).filter(Boolean);return C.length>=2?Object.assign({},r,{cands:C,_fst:1}):r});
   if(!rr.length)return null;if(!t.poster&&!t.vposter&&typeof c2GenPoster==='function'){const tt=(TOPICS||[]).find(y=>y.id===t.id)||t;t.vposter=t.poster=c2GenPoster(tt)}
-  return Object.assign({},t,{roles:rr,_fs:1,_fst:x.why,_rid:+x.rid,_cid:x.why==='a'&&x.cands&&x.cands.length?+x.cands[0]:null})}).filter(Boolean);
+  return Object.assign({},t,{roles:rr,_fs:1,_fst:x.why,_ax:x.ax,_rid:+x.rid,_cid:x.why==='a'&&x.cands&&x.cands.length?+x.cands[0]:null})}).filter(Boolean);
  FST.done=FST.done.concat(deck.map(t=>t._rid));deck.forEach(t=>{const u=t.vposter||t.poster;if(u&&typeof u==='string')FST.post[t.id]=u});
  try{await loadNames(deck.flatMap(t=>t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...(r.cands||[]).map(c=>c.name)])))}catch(e){}
  return deck}
@@ -113,3 +113,67 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
   else if(k==='r'){hashGo('types');setTimeout(()=>{try{rtOpen(v)}catch(x){}},600)}
   else{try{DECK=[];loadDeck()}catch(x){}hashGo('cast')}
   setTimeout(()=>{if(typeof gaAsk==='function')gaAsk('report','이 리포트와 명함, 저장해 둘까요?','지금은 이 기기에만 있어요. 저장 코드를 받아 두면 다른 기기에서도 이어서 해요')},1800);return}},true);
+
+/* ===== 12/18 2차: 판 결과(체험 결과 시트) 주 버튼, 쉬어 가기 VS와 촉, 저장 코드 받은 뒤 화면 ===== */
+/* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
+new MutationObserver(()=>{if(!FST.on)return;const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
+ const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'리포트 보기 ›';b.classList.add('fst-next');
+ if(!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent=left?`리포트까지 ${left}판 남았어요`:'캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}}).observe(document.documentElement,{childList:true,subtree:true});
+/* 2) 쉬어 가기: 3표 뒤 VS 한판, 5표 뒤 촉 하나(건너뛸 수 있고 표 수에는 안 셈). VS는 아직 덜 본 축을 가르는 대결(first_vs) */
+FST.br={};FST.axUsed=[];
+function fstBreak(){if(!FST.on||document.getElementById('fstBr'))return;const n=fstVotes();
+ const k=n===3&&!FST.br.vs?'vs':n===5&&!FST.br.pm?'pm':'';if(!k)return;
+ if(document.getElementById('dkPeek')&&document.getElementById('dkPeek').getClientRects().length){setTimeout(fstBreak,900);return}
+ FST.br[k]=1;const w=document.createElement('div');w.id='fstBr';w.className='ga-ask fst-br';w.setAttribute('role','dialog');w.setAttribute('aria-label','쉬어 가기');
+ w.innerHTML=`<div class="ga-in"><small class="fst-k">쉬어 가기, 표 수에는 안 들어가요</small><h2>${k==='vs'?'VS 한판, 둘 중 한 명만':'촉 하나, 결과를 먼저 맞혀 봐요'}</h2><p class="ga-s">${k==='vs'?'같은 배역의 두 후보 중 더 끌리는 쪽을 골라요. 고르면 바로 돌아와요':'방금 고른 판과 이어진 예측이에요. 걸면 바로 돌아와요'}</p><button class="ga-yes" data-act="fst-br" data-k="${k}">한 판 하기</button><button class="ga-lk" data-act="fst-brx" data-k="${k}">건너뛰기</button></div>`;
+ document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));track('fst_break',{m:{k}})}
+(function(){const T=track;track=function(k,o){const r=T.apply(this,arguments);try{
+  if(FST.on&&(k==='vote_done'||k==='guest_vote'))setTimeout(fstBreak,2400);
+  if(FST.back&&FST.back.k==='vs'&&k==='duel_pick'){const b=FST.back;FST.back=null;setTimeout(()=>{track('fst_break_done',{m:{k:'vs'}});hashGo('cast')},2600)}
+  if(FST.back&&FST.back.k==='pm'&&k==='pm_bet'){FST.back=null;setTimeout(()=>{track('fst_break_done',{m:{k:'pm'}});hashGo('cast')},2200)}}catch(e){}return r}})();
+async function fstBreakGo(k){const w=document.getElementById('fstBr');if(w)w.remove();FST.back={k,at:Date.now()};
+ const tids=(typeof dn9Log==='function'?dn9Log():[]).map(x=>x.r);
+ if(k==='vs'){let tid=null;try{const used=[...new Set(FST.axUsed)];const ax=[5,4,0,1,2,3].find(a=>!used.includes(a));tid=await rpc('first_vs',{p_ax:ax==null?5:ax})}catch(e){}
+  try{if(tid&&typeof VSF_PREF!=='undefined'){VSF_PREF=tid;DUEL=null}}catch(e){}hashGo('vs');setTimeout(()=>{try{VSF_PREF=null}catch(x){}},8000);return}
+ let id=null;try{const L=await rpc('pm_feed',{lim:30})||[];const vt=new Set(DECK.slice(0,DI+1).map(t=>t.id));const m=L.find(x=>vt.has(x.topic_id))||L[0];id=m&&m.id}catch(e){}
+ hashGo(id?'pm/'+id:'pm')}
+/* 덱 판마다 서버가 고른 축을 기억(쉬어 가기 VS가 아직 덜 본 축을 고르게) */
+(function(){const T=track;track=function(k,o){try{if(FST.on&&(k==='vote_done'||k==='guest_vote')&&o&&o.t){const t=DECK.find(x=>x.id===o.t);if(t&&t._ax!=null)FST.axUsed.push(t._ax)}}catch(e){}return T.apply(this,arguments)}})();
+/* 3) 저장 코드 받은 뒤 화면(시안 R5, R6): 나에게 보내기(주), 이미지로 저장, 코드 복사, PC는 QR, 암호 관리자에 저장 */
+const fstPc=()=>{try{return !matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+function fstQr(url){return new Promise(ok=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();ok(q.createSvgTag({cellSize:4,margin:2,scalable:true}))}catch(e){ok('')}};
+ if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>ok('');document.head.appendChild(s)})}
+function fstCodeImg(code,nick,url){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ x.fillStyle='#0E0E0E';x.fillRect(0,0,1080,1350);x.fillStyle='#D4FF3A';x.font='900 56px sans-serif';x.fillText('CASTVERSE',90,160);
+ x.fillStyle='#A9A39A';x.font='500 40px sans-serif';x.fillText('내 기록 저장 코드',90,420);x.fillText(nick||'',90,1060);
+ x.fillStyle='#F3EFE6';x.font='900 92px monospace';x.fillText(code,90,560);x.font='500 36px sans-serif';x.fillStyle='#A9A39A';x.fillText(url.replace('https://',''),90,1120);
+ x.fillStyle='#FF9FC0';x.font='500 34px sans-serif';x.fillText('비밀번호처럼 남에게 보여 주지 마세요',90,680);
+ return new Promise(ok=>c.toBlob(b=>ok(b),'image/png'))}
+if(typeof svTicket==='function'){svTicket=function(c){if(!c||!c.code)return;const code=c.code,url=c.url||('https://castverse.app/#save/'+code),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'캐스팅 게스트';
+ const pc=fstPc();
+ svSheet(`<small class="sv-k">저장 완료</small><h2>저장 코드가 생겼어요</h2><p class="sv-fine">이 코드 하나로 계속 이어져요. 표가 쌓여도 다시 받을 필요 없어요.</p>
+ <form class="fst-pw" id="fstPw" autocomplete="on" action="#"><label class="fst-pwu">${esc(nick)}<input type="text" name="username" autocomplete="username" value="${esc(nick)}" readonly tabindex="-1"></label>
+ <b class="fst-code-b">${esc(code)}</b><input class="fst-pwp" type="password" name="password" autocomplete="new-password" value="${esc(code)}" readonly tabindex="-1" aria-hidden="true">
+ <small class="fst-warn">비밀번호처럼 남에게 보여 주지 마세요</small>
+ <button type="submit" class="fst-pwb">암호 관리자에 저장</button></form>
+ <button class="sv-go fst-send" data-act="fst-send" data-v="${esc(url)}"><b>나에게 보내기</b><small>카톡 나와의 채팅, 메모, 메일</small></button>
+ <div class="sv-acts"><button class="sv-b2" data-act="fst-img" data-c="${esc(code)}" data-u="${esc(url)}">이미지로 저장</button><button class="sv-b2" data-act="sv-copy" data-v="${esc(code)}">코드 복사</button></div>
+ ${pc?'<div class="fst-qr" id="fstQr"><span class="fst-qrb"></span><p>휴대폰 카메라로 찍으면<br>휴대폰에서 바로 이어 해요</p></div>':''}
+ <p class="sv-warn">아이폰 암호나 1Password가 저장할지 물으면 저장을 눌러 주세요. 캐스트버스는 코드를 다시 보여 줄 수 없어요.</p>
+ <button class="sv-lk" data-act="sv-x">다 했어요</button>`,'tk');
+ if(pc)fstQr(url).then(svg=>{const b=document.querySelector('#fstQr .fst-qrb');if(b&&svg)b.innerHTML=svg;else{const q=document.getElementById('fstQr');if(q)q.remove()}});
+ /* 크롬은 PasswordCredential로 바로 저장 창 */
+ try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:nick,password:code,name:'Castverse 저장 코드'})).catch(()=>{})}catch(e){}
+ try{renderTabbar()}catch(e){}track('save_ticket',{m:{pc}})}}
+document.addEventListener('submit',e=>{const f=e.target.closest('#fstPw');if(!f)return;e.preventDefault();track('save_pw',{});
+ try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential(f)).catch(()=>{})}catch(x){}
+ toast('저장할지 묻는 창이 뜨면 저장을 눌러 주세요');const b=f.querySelector('.fst-pwb');if(b){b.disabled=true;b.textContent='저장을 요청했어요'}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="fst-br"],[data-act="fst-brx"],[data-act="fst-send"],[data-act="fst-img"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.act;
+ if(a==='fst-br'){track('fst_break_go',{m:{k:b.dataset.k}});fstBreakGo(b.dataset.k);return}
+ if(a==='fst-brx'){track('fst_break_skip',{m:{k:b.dataset.k}});const w=document.getElementById('fstBr');if(w)w.remove();return}
+ if(a==='fst-send'){const u=b.dataset.v;track('save_send',{});try{if(navigator.share){await navigator.share({title:'캐스트버스 저장 링크',text:'내 캐스트버스 기록 저장 링크(남에게 보내지 마세요)',url:u});return}}catch(x){return}
+  try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요. 메모나 나에게 보내기에 붙여 두세요')}catch(x){toast(u)}return}
+ if(a==='fst-img'){track('save_img',{});const blob=await fstCodeImg(b.dataset.c,(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'',b.dataset.u);if(!blob)return;
+  const file=new File([blob],'castverse-save-code.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'캐스트버스 저장 코드'});return}}catch(x){return}
+  const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='castverse-save-code.png';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},1000)}},true);

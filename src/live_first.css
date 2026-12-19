@@ -40,3 +40,18 @@ body.fst-play #fsHud{display:none!important}
 @media (max-height:700px){.fst-h h1{font-size:20px}.fst-bd b{font-size:13px}}
 body.fst-play #tnBar{display:none!important}
 body.fst-play #iaSeg{visibility:hidden}
+/* 2차: 결과 시트 다음 판, 쉬어 가기, 저장 코드 화면 */
+.fst-left{margin:6px 0 4px;font-size:13px;color:#A9A39A;text-align:center}
+#dkPeek .fst-next{background:var(--cta,#D4FF3A);color:#141414;font-weight:700}
+.fst-br .fst-k{font-size:12px;color:#A9A39A}
+.fst-pw{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:#171717;margin:6px 0}
+.fst-pwu{font-size:12px;color:#A9A39A}
+.fst-pwu input,.fst-pwp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.fst-code-b{font-size:26px;font-weight:900;letter-spacing:.06em;font-family:ui-monospace,Menlo,monospace;color:#F3EFE6;word-break:break-all}
+.fst-warn{font-size:12px;color:#FF9FC0}
+.fst-pwb{align-self:flex-start;min-height:36px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px dashed #3A3A3A;background:transparent;color:#F3EFE6;font:inherit;font-size:13px;cursor:pointer}
+.fst-send{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}.fst-send small{font-size:11px;font-weight:500}
+.fst-qr{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:#171717;margin:8px 0}
+.fst-qrb{width:132px;height:132px;flex:none;border-radius:8px;background:#F3EFE6;padding:6px;box-sizing:border-box}
+.fst-qrb svg{width:100%;height:100%}
+.fst-qr p{margin:0;font-size:13px;line-height:1.6;color:#F3EFE6}

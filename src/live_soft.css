@@ -1,0 +1,48 @@
+/* 12/18 David: 말랑 위젯(뉴모피즘) 스킨. 시안 캔버스 "캐스트버스 나 탭 말랑 위젯 시안"
+   범위: 나 탭(내 페이지 .pg.user, 로그인 전 .pg.melogin)과 하단 탭바. 사진이 주인공인 화면(덱, VS, 배우, 작품)은 평평한 카드 그대로
+   재질: 바탕 #1B1B1B 위에 돌출(밝은 그림자 왼쪽 위 + 어두운 그림자 오른쪽 아래), 홈과 막대는 눌림(안쪽 그림자)
+   색 역할은 그대로: 라임은 누를 수 있는 것과 진행 막대만, 큰 숫자는 크림. 끄기 ?soft=0(기기에 기억), 켜기 ?soft=1 */
+:root{--sf:#1B1B1B;--sf-in:#171717;
+ --sf-up:-6px -6px 14px rgba(255,255,255,.045),8px 8px 18px rgba(0,0,0,.72);
+ --sf-up-s:-4px -4px 9px rgba(255,255,255,.04),5px 5px 12px rgba(0,0,0,.65);
+ --sf-dn:inset 4px 4px 9px rgba(0,0,0,.72),inset -3px -3px 7px rgba(255,255,255,.04)}
+
+/* 나 탭 바탕: 돌출 그림자가 살아나도록 조금 밝힘 */
+html:not(.nosoft) body:has(#page>.pg.user),html:not(.nosoft) body:has(#page>.pg.melogin){background:var(--sf)}
+
+/* 돌출 카드 */
+html:not(.nosoft) :is(.pg.user,.pg.melogin) :is(.s3fol,.vc-gate,.diary,.sv-card,.m2-ai,.m2-rec,.me-c,.me-taste),
+html:not(.nosoft) .pg.user .c2me .pts{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up)!important;border-radius:22px}
+html:not(.nosoft) .pg.user .m2-ai{box-shadow:var(--sf-up),inset 0 0 0 1px rgba(185,168,255,.22)!important}/* AI 카드는 보라 테두리 한 겹 유지 */
+html:not(.nosoft) .pg.user .me-taste{box-shadow:var(--sf-up),inset 0 0 0 1px rgba(212,255,58,.14)!important}
+
+/* 작은 돌출 타일 */
+html:not(.nosoft) .pg.user .c2me .st,html:not(.nosoft) .pg.melogin .ml-i,html:not(.nosoft) .pg.user .m2-act,
+html:not(.nosoft) .pg.user .dindex button{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important;border-radius:18px!important}
+html:not(.nosoft) .pg.user .c2me .pts .st{box-shadow:var(--sf-up-s)!important}
+
+/* 고른 메뉴는 눌려 들어간 모양(예전 라임 테두리와 위로 들림 대신) */
+html:not(.nosoft) .pg.user .dindex button.on{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;transform:none!important}
+html:not(.nosoft) .pg.user .dindex button.on b{color:var(--cta,#D4FF3A)}
+
+/* 눌린 칸: 숫자 칸, 막대 홈 */
+html:not(.nosoft) .pg.melogin .sv-st span{background:var(--sf-in);box-shadow:var(--sf-dn);border-radius:16px}
+html:not(.nosoft) .pg.user .c2me .bar,html:not(.nosoft) :is(.pg.user,.pg.melogin) .vc-bar{height:10px;border-radius:5px;background:var(--sf-in);box-shadow:inset 2px 2px 4px rgba(0,0,0,.75),inset -1px -1px 3px rgba(255,255,255,.04)}
+html:not(.nosoft) .pg.user .c2me .bar i,html:not(.nosoft) :is(.pg.user,.pg.melogin) .vc-bar i{border-radius:5px}
+
+/* 서브 탭 줄(내 캐스팅, 추천, AI): 눌린 홈 안에 고른 탭이 돌출 */
+html:not(.nosoft) .pg.user .m2-bar{background:var(--sf-in);border:0;box-shadow:var(--sf-dn);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:18px}
+html:not(.nosoft) .pg.user .m2-bar button.on{box-shadow:4px 4px 10px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04);border-radius:13px}
+
+/* 뒤로, 톱니, 공유 같은 작은 버튼 */
+html:not(.nosoft) .pg.user>button.b,html:not(.nosoft) .pg.user .me-gear,html:not(.nosoft) .pg.user .s3fol .b:not(.buy){background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosoft) :is(.pg.user,.pg.melogin) :is(.s3fol .buy,.sv-card .sv-go,.m2-cta){box-shadow:5px 5px 12px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04)}
+
+/* 하단 탭바: 유리 대신 말랑한 돌출 바. 라임 물결 원(.tb-ind)과 움직임은 그대로 */
+html:not(.nosoft) .tabbar{background:var(--sf)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ box-shadow:-6px -6px 16px rgba(255,255,255,.045),10px 12px 26px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.04)!important}
+html:not(.nosoft) .tabbar a:not(.on) svg{filter:drop-shadow(1px 1px 1px rgba(0,0,0,.6))}
+html:not(.nosoft) .tabbar a:not(.on):active{border-radius:18px;box-shadow:var(--sf-dn)}
+@media (prefers-reduced-motion:reduce){html:not(.nosoft) .tabbar a:not(.on):active{box-shadow:none}}
+/* 명함 원형 링: 빈 홈이 바탕에 묻히지 않게 더 어둡게 */
+html:not(.nosoft) .pg.user .c2me .rg circle:not(.on){stroke:#121212}

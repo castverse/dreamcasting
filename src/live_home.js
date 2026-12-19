@@ -180,7 +180,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  const g=e.target.closest('[data-act="hca-go"]');if(!g)return;e.preventDefault();const sh=$('#hcAddSheet'),t=curTopic(),r=curRole(),rid=+g.dataset.rid,nm=($('#dlNew')||{value:''}).value.trim(),pitch=($('#dlPitch')||{value:''}).value.trim();
  if(!nm){toast('배우 이름을 적어 주세요');return}
  const pidSel=await psgResolve($('#dlNew'));if(!pidSel)return;
- if(!USER||!PROF){track('login_prompt',{t:t&&t.id,r:rid,m:{add:true}});if(sh)sh.remove();openLoginSheet();return}
+ /* 12/19 David: 계정이 없으면 시트를 지우고 로그인 관문으로 보내던 탓에, 조용한 게스트 계정(gaEnsure)이 만들어진 뒤
+    다시 누를 버튼이 이미 사라져 후보 추가가 끊겼음. 이제 시트를 둔 채 계정을 만들고 같은 자리에서 이어 감 */
+ if(!USER||!PROF){track('login_prompt',{t:t&&t.id,r:rid,m:{add:true}});
+  let ok=false;if(typeof GA_ON!=='undefined'&&GA_ON&&typeof gaEnsure==='function'){g.disabled=true;try{ok=await gaEnsure('cand_add')}catch(x){ok=false}g.disabled=false}
+  if(!ok||!USER||!PROF){if(sh)sh.remove();openLoginSheet();return}}
  g.disabled=true;try{const nm2=($('#dlNew')||{value:nm}).value.trim()||nm;const cid=await rpc('add_candidate',{rid,nm:nm2,pitch:pitch||null,pid:pidSel});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{pitch:!!pitch,from:'bar'}});toast(`${nm2} 후보를 올리고 한 표 넣었어요`);if(r&&r.id===rid&&!r.mine)r.mine=cid;
   if(sh){sh.classList.remove('on');setTimeout(()=>sh.remove(),250)}
   const [fresh]=await Promise.all([rpc('vote_deck',{lim:16}).catch(()=>null),(typeof loadNames==='function'?loadNames([nm2]).catch(()=>{}):null)]);

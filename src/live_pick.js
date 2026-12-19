@@ -73,7 +73,8 @@ async function pkAddLoad(rid,box,again){if(!box||!box.isConnected)return;let d=n
  track('addcands_view',{r:rid,m:{n:L.length}});
  if(typeof loadNames==='function'){await loadNames(L.map(x=>x.name)).catch(()=>{});if(!box.isConnected)return;box.querySelectorAll('.cpk-c').forEach(el=>{const u=hcImg(el.dataset.nm),ph=el.querySelector('.ph'),nb=el.querySelector(':scope > b');if(nb)nb.textContent=dnS(el.dataset.nm);if(u&&ph&&!ph.style.backgroundImage)ph.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`});if(typeof pfScan==='function')pfScan(box,true)}}
 document.addEventListener('click',async e=>{const g=e.target.closest('[data-act="pkadd"]');if(!g)return;e.preventDefault();const sh=$('#hcAddSheet'),t=curTopic(),r=curRole(),rid=+g.dataset.rid,pid=+g.dataset.pid,nm=g.dataset.nm;
- if(!USER||!PROF){if(sh)sh.remove();openLoginSheet();return}
+ if(!USER||!PROF){let ok=false;if(typeof GA_ON!=='undefined'&&GA_ON&&typeof gaEnsure==='function'){g.disabled=true;try{ok=await gaEnsure('cand_add')}catch(x){ok=false}g.disabled=false}
+  if(!ok||!USER||!PROF){if(sh)sh.remove();openLoginSheet();return}}
  g.disabled=true;try{const cid=await rpc('add_candidate',{rid,nm,pitch:null,pid});track('cand_add',{t:t&&t.id,r:rid,c:cid,m:{from:'buddy'}});toast(`${dnS(nm)} 후보를 올리고 한 표 넣었어요`);if(r&&r.id===rid&&!r.mine)r.mine=cid;
   if(sh){sh.classList.remove('on');setTimeout(()=>sh.remove(),250)}
   const [fresh]=await Promise.all([rpc('vote_deck',{lim:16}).catch(()=>null),(typeof loadNames==='function'?loadNames([nm]).catch(()=>{}):null)]);

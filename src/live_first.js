@@ -192,3 +192,13 @@ function fstReorder(){if(!FST_REORDER||!FST.on||!Array.isArray(DECK))return;cons
 (function(){const T=track;track=function(k,o){const r=T.apply(this,arguments);try{if(FST.on){
   if(k==='topic_skip'&&o&&o.t){const t=DECK.find(x=>x.id===o.t);if(t&&t.cat)FST.skipCat[t.cat]=(FST.skipCat[t.cat]||0)+1;setTimeout(fstReorder,50)}
   if(k==='vote_done'||k==='guest_vote')setTimeout(fstReorder,300)}}catch(e){}return r}})();
+
+/* 12/18 쉬어 가기 왕복 고침: VS, 촉으로 다녀오는 동안 첫 세션 덱을 끝내지 않고(hashchange가 fsEnd를 부르던 문제), #cast로 돌아오면 덱과 진행 막대를 다시 그림.
+   쉬어 가기 3분 안에 vs, pm 화면에 있는 동안만 지킴. 다른 화면으로 가면 원래대로 끝냄 */
+(function(){const fe=fsEnd;fsEnd=function(restore){
+  const away=FST.away&&Date.now()-FST.away<180000,h=(location.hash||'').slice(1);
+  if(away&&restore===undefined&&/^(vs|pm)(\/|$)/.test(h))return;
+  FST.away=0;return fe.apply(this,arguments)}})();
+(function(){const g=fstBreakGo;fstBreakGo=function(k){FST.away=Date.now();return g.apply(this,arguments)}})();
+addEventListener('hashchange',()=>{if(!FST.away||!FST.on)return;const h=(location.hash||'').slice(1);
+  if(h===''||h==='cast'){FST.away=0;document.body.classList.add('fs-play','fst-play');setTimeout(()=>{try{fstHud();if(typeof DECKV!=='undefined'&&DECKV)renderDeck()}catch(e){}},80)}});

@@ -107,7 +107,7 @@ function adStatus(b){if(b.status==='open')return b.lead?['지금 1위 예상','o
 function adSlotName(k,key,label){return k==='result'?`${AD_CAT[key]||key} 결과 화면`:k==='actor'?(label?`${label} 배우 페이지`:'배우 페이지'):label?`《${label}》 판 페이지`:'판 페이지'}
 function adHomeV(){const m=AD.me,c=adCounts(m),B=m.bids||[],C=m.creatives||[],R=m.runs||[];
  const next=m.next?`<div class="adc-tier"><div><b>${m.tier?esc(m.tier)+' 서포터':'아직 첫 광고 전'}</b><small>누적 소각 ${adN(m.burned)}P${m.next?`, ${adN(m.next-m.burned)}P 더 쓰면 다음 등급`:''}</small></div><i style="--p:${Math.min(100,Math.round(m.burned/m.next*100))}%"></i></div>`:`<div class="adc-tier"><div><b>${esc(m.tier)} 서포터</b><small>누적 소각 ${adN(m.burned)}P, 가장 높은 등급이에요</small></div><i style="--p:100%"></i></div>`;
- const saved=m.saved?'':`<div class="adc-warn"><b>기록을 저장하면 입찰할 수 있어요</b><p>저장 코드, 구글, 카카오, 내 AI 중 하나로 저장해 두면 포인트와 광고가 계정에 남아요</p><button class="adc-go sm" data-act="adc-save">기록 저장하기</button></div>`;
+ const saved=true?'':`<div class="adc-warn"><b>기록을 저장하면 입찰할 수 있어요</b><p>저장 코드, 구글, 카카오, 내 AI 중 하나로 저장해 두면 포인트와 광고가 계정에 남아요</p><button class="adc-go sm" data-act="adc-save">기록 저장하기</button></div>`;
  const bids=B.slice(0,12).map(b=>{const [s,cl]=adStatus(b),d=adDayLb(b.day);return `<li class="adc-it"><span class="adc-d"><b>${d.m}/${d.d}</b><small>${d.w}</small></span><span class="adc-tx"><b>${esc(adSlotName(b.kind,b.key,b.label))}</b><small class="${cl}">${s}</small></span>
   ${b.status==='open'?`<span class="adc-ac"><button data-act="adc-raise" data-id="${b.id}">${adN(b.amount)}P 올리기</button><button class="lk" data-act="adc-wd" data-id="${b.id}">거두기</button></span>`:`<span class="adc-am">${adN(b.price||b.amount)}P</span>`}</li>`}).join('');
  const runs=R.slice(0,6).map(r=>{const d=adDayLb(r.day);return `<li class="adc-it"><span class="adc-d"><b>${d.m}/${d.d}</b><small>${d.w}</small></span><span class="adc-tx"><b>${esc(adSlotName(r.kind,r.key,((B.find(b=>b.kind===r.kind&&b.key===r.key)||{}).label)||''))}</b><small>${r.hidden?'신고로 숨김':`노출 ${adN(r.imp)}, 누름 ${adN(r.tap)}`}</small></span><span class="adc-am">${adN(r.price)}P</span></li>`}).join('');
@@ -121,7 +121,7 @@ function adHomeV(){const m=AD.me,c=adCounts(m),B=m.bids||[],C=m.creatives||[],R=
   ${crs?`<h2 class="adc-h2">만든 광고</h2><ul class="adc-ls">${crs}</ul>`:''}
   ${!bids&&!runs?`<div class="adc-empty"><b>아직 건 광고가 없어요</b><p>최애 배우 생일, 수상, 광고 모델 발탁을 축하하거나 그냥 응원해 보세요. 이기면 2등보다 1P만 더 내요</p></div>`:''}
   <details class="adc-perk"><summary>서포터 등급 혜택</summary><ul><li><b>신인</b> 첫 낙찰부터, 명예의 광고판에 이름이 남아요</li><li><b>단골</b> 누적 300P, 광고에 단골 표시</li><li><b>큰손</b> 누적 1,500P, 60일 앞까지 예약, 하루 새 입찰 10건</li><li><b>전설</b> 누적 5,000P, 전설 표시와 올해의 서포터 후보</li></ul><p>등급은 경매에서 유리하지 않아요. 같은 금액이면 먼저 낸 사람이 이겨요</p></details>`,
-  `<button class="adc-go" data-act="adc-new"${m.saved?'':' disabled'}>새 광고 입찰하기</button>`)}
+  `<button class="adc-go" data-act="adc-new">새 광고 입찰하기</button>`)}
 
 /* 자리와 날짜 */
 async function adPickSlot(kind,key,label){AD.slot={kind,key:key?String(key):'',label:label||''};AD.days=[];AD.sel=new Set();AD.range=null;

@@ -1,0 +1,1 @@
+-- 376 되돌리기: 373_fan_adboard.sql과 374_fan_adboard_serve.sql의 ad_bid_put, ad_creative_put 정의를 다시 반영

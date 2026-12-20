@@ -397,7 +397,7 @@ function renderDeepT(){const box=$('#tDeep');if(!box)return;if(!DEEP_ON){box.inn
   <div class="dp-sub"><small>세대와 성별 1위</small>${dpDemo(r.demo||[])}</div>
   ${(r.twins||[]).length?`<div class="dp-sub"><small>나와 같은 픽을 한 사람들이 다른 배역에서 많이 고른 배우</small><div class="dp-tw">${r.twins.map(x=>`<span>${esc(x.name)} ${x.n}</span>`).join('')}</div></div>`:''}</section>`}).join('')}</div>`}
 {const f=renderStats;renderStats=function(){f.apply(this,arguments);try{renderDeepT()}catch(e){}}}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="dpbuy"]');if(!b)return;if(!USER){try{openLoginSheet()}catch(x){toast('로그인이 필요해요')}return}const t=topic();if(!t)return;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="dpbuy"]');if(!b)return;if(!USER){try{needLogin()}catch(x){}return}const t=topic();if(!t)return;
  if(!confirmBuy())return;b.disabled=true;try{const n=await rpc('deep_unlock_buy',{tid:t.id});if(PROF&&n)PROF.points-=n;toast(n?'심화 분석을 열었어요. 30P를 썼어요':'이미 열려 있어요');delete DEEP[t.id];loadDeepT(t.id);try{renderWho()}catch(x){}}catch(x){b.disabled=false;toast(errMsg(x))}
  function confirmBuy(){if(PROF&&PROF.points<30){toast('포인트가 모자라요. 30P가 필요해요');return false}return true}});
 
@@ -682,7 +682,7 @@ async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}
  document.querySelectorAll('[data-act="inv-share"]').forEach(b=>b.onclick=async()=>{const c=b.dataset.c,u=url(c),tx=`캐스트버스 초대장이에요. 링크를 누르면 바로 시작돼요`;try{if(navigator.share)await navigator.share({title:'캐스트버스 초대',text:tx,url:u});else{await navigator.clipboard.writeText(tx+' '+u);toast('초대 링크를 복사했어요')}track&&track('invite_share',{})}catch(e){}})}
 /* VS 한판: 게스트도 고를 수 있음(VS_GUEST, 12/18 367부터 서버가 방문 번호로 저장). VS_GUEST가 꺼지면 로그인한 사람만 */
 document.addEventListener('click',e=>{if((USER&&PROF)||window.__vsfx||(typeof VS_GUEST!=='undefined'&&VS_GUEST&&!USER)||(typeof DNP!=='undefined'&&DNP.phase==='vs'))return;/* DNA 분석 중 VS도 통과. 고정 대결 QA 모드는 서버에 쓰지 않으므로 통과 */const b=e.target.closest('#duel [data-act="vsf"],#duel [data-act="vsfBad"],#duel [data-act="vsPick"],#duel [data-act="vsBad"],#duel [data-act="duel"]');if(!b)return;
- e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});toast('로그인하면 투표할 수 있어요');needLogin()},true);
+ e.preventDefault();e.stopImmediatePropagation();track&&track('vs_login_gate',{});needLogin()},true);
 
 /* VS 한판 공유: 다른 탭과 같은 공유 카드(1080x1350, 초대 코드, 공유하기/이미지 저장/링크 복사). X 투표 묻기는 카드 아래 버튼으로 */
 /* 12/6 결정: 외부 공유는 배우를 재발견하는 목적으로만. 두 배우 비교, 득표 경쟁은 공유하지 않음.

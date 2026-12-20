@@ -1,0 +1,37 @@
+/* 12/20 첫 리포트까지 한 길(시안 18), live_onepath.js. 기준 값(--ds-*)만 */
+body.op-lock #tdRow,body.op-lock .hc-rail,body.op-lock #cvBack{display:none!important}
+#opToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:9800;width:min(358px,calc(100vw - 32px));transform:translate(-50%,-12px);opacity:0;pointer-events:none;
+ display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:var(--ds-r-m);background:var(--ds-info);color:#111;box-shadow:0 12px 30px rgba(0,0,0,.6);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
+#opToast.on{opacity:1;transform:translate(-50%,0)}
+#opToast .op-ic{flex:none;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.08);display:grid;place-items:center}
+#opToast .op-ic svg{width:14px;height:14px;fill:none;stroke:#111;stroke-width:2.2}
+#opToast .op-tx{display:flex;flex-direction:column;min-width:0}
+#opToast b{font-family:var(--ds-f-body);font-size:13.5px;font-weight:700}
+#opToast small{font-size:11.5px;color:rgba(0,0,0,.62);line-height:1.4}
+@media (prefers-reduced-motion:reduce){#opToast{transition:none}}
+#dna .dns-c.fit1{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+#dna .dns-c.fit1 .dns-nav{margin-top:auto;flex:none}
+.op-open{display:flex;flex-direction:column;gap:12px;height:100%;box-sizing:border-box}
+.op-open .op-top{display:flex;align-items:center;gap:8px}
+.op-open .op-chip{height:26px;padding:0 10px;font-size:12px;font-weight:700;background:var(--ds-cta);color:#111;border-color:var(--ds-cta)}
+.op-open .op-top small{font-size:12px;color:var(--ds-mute)}
+.op-open .op-h{margin:0;font-family:var(--ds-f-disp);font-weight:400;font-size:25px;line-height:1.3;color:var(--ds-info)}
+.op-open .op-s{margin:0;font-size:13px;color:var(--ds-mute)}
+.op-open .op-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);max-height:300px}
+.op-open .op-t{position:relative;border:0;padding:0;border-radius:var(--ds-r-m);overflow:hidden;background:var(--ds-s2);color:var(--ds-ink);text-align:left;cursor:pointer;min-height:110px;font:inherit}
+.op-open .op-ph{position:absolute;inset:0;background-size:cover;background-position:center 22%}
+.op-open .op-ph.po{background-position:center}
+.op-open .op-ph.vs,.op-open .op-ph.pm,.op-open .op-ph.lg{background:var(--ds-s3);display:grid;place-items:center}
+.op-open .op-ph i{font-style:normal;font-family:var(--ds-f-disp);font-size:40px;color:var(--ds-line2)}
+.op-open .op-tb{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 9px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column}
+.op-open .op-tb small{font-size:11px;color:var(--ds-cta)}
+.op-open .op-tb b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-open .op-save{flex:none;border-radius:var(--ds-r-m);background:var(--ds-s2);padding:14px}
+.op-open .op-save b{font-size:14px}
+.op-open .op-save p{margin:6px 0 10px;font-size:12px;color:var(--ds-mute);line-height:1.5}
+.op-open .op-save div{display:flex;gap:10px;align-items:center}
+.op-open .op-save .ds-btn{flex:1}
+.op-open .op-row{flex:none;margin-top:auto;display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}
+.op-open .op-row .ds-btn.round{width:52px;height:52px;padding:0}
+.op-open .op-row .ds-btn.round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.op-open .op-row .ds-btn.wide{height:52px}

@@ -1,0 +1,67 @@
+/* ===== 12/20 David 결정: 첫 리포트까지 한 길 (시안 18, 캔버스 "캐스트버스 화면 개편 시안" 18번 묶음) =====
+   1) 처음 온 게스트(첫 화면 fstOpen을 본 기기)는 첫 리포트가 나올 때까지 길이 하나: 하나 고르기, 배역 카드 6표, 표마다 결과 시트, 리포트 4장, 모두 열림
+   2) 그동안 다른 버튼(아래 탭, 위 칸 VS 촉 리그, 판 이름, 원작 칩, 배우 페이지 보기, 후보 올리기, 결과 시트의 다른 배역, 이 판 이야기, 공유, 자동 링크, 뒤로 칩)은
+      모양 그대로 보이고 눌리지만 이동하지 않고 안내 한 줄만(opToast). 되는 것: 후보 카드, 캐스팅 버튼, 이 배역 건너뛰기, 다음 판, 리포트, 약관
+   3) 리포트 전에는 덱 위 판 링 줄과 VS, 마감 배너를 숨김(12/20 David). 쉬어 가기 VS, 촉과 중간 저장 권유는 없앰
+   4) 리포트가 나오면 이 기기에 열림 기록(dc_unlocked), 다시 잠기지 않음. 로그인한 계정(익명 아님)은 잠기지 않음
+   5) 리포트 끝 "이제 어디로" 네 갈래를 모두 열림 화면 한 장으로(다음 한 걸음 4칸, 저장 칸 한 번, 캐스팅 계속하기)
+   6) 로그인, 저장은 두 곳에서만 물음(모두 열림 화면, 나 탭). 촉 첫 적중, 리그 완성, 리포트 뒤, 표 10개, 화제 판 끝, 7일 뒤 돌아옴 권유는 없앰
+   7) 리포트 장마다 버튼까지 한 화면(dnsFit: 넘치면 가운데 내용만 줄임)
+   되돌리기 OP_ON=false */
+const OP_ON=true;
+function opLocked(){if(!OP_ON)return false;try{if(localStorage.getItem('dc_unlocked'))return false;if(!localStorage.getItem('dc_lock'))return false}catch(e){return false}
+ if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous)return false;return true}
+function opUnlock(why){try{if(localStorage.getItem('dc_unlocked'))return;localStorage.setItem('dc_unlocked','1');localStorage.removeItem('dc_lock')}catch(e){}
+ document.body.classList.remove('op-lock');track&&track('op_unlock',{m:{why:why||''}})}
+function opSync(){const L=opLocked();document.body.classList.toggle('op-lock',L);return L}
+if(OP_ON){
+ /* 첫 화면을 여는 순간 잠금 시작 */
+ if(typeof fstOpen==='function'){const fo=fstOpen;fstOpen=async function(){try{if(!localStorage.getItem('dc_unlocked'))localStorage.setItem('dc_lock','1')}catch(e){}opSync();return fo.apply(this,arguments)}}
+ setInterval(()=>{if(document.hidden)return;opSync();
+  /* 리포트가 화면에 나오면 열림 */
+  try{if(document.querySelector('#dna .dns-c.on')&&typeof DNA!=='undefined'&&DNA.mode==='votes')opUnlock('report')}catch(e){}},600);
+ /* 잠긴 채 새로 고침하면 첫 세션 진행 막대와 덱을 이어 감 */
+ setTimeout(()=>{if(!opSync()||typeof FST==='undefined'||FST.on||document.getElementById('fstov'))return;try{FST.on=true;FST.kind=FST.kind||'h';document.body.classList.add('fst-play');fstHud()}catch(e){}},2500);
+ /* 쉬어 가기와 중간 저장 권유 없앰 */
+ try{FST.br={vs:1,pm:1};fstBreak=function(){}}catch(e){}
+ try{svMoment=function(){}}catch(e){}
+ try{const ga=gaAsk;gaAsk=function(k){if(k!=='open')return;return ga.apply(this,arguments)}}catch(e){}
+}
+/* 안내 한 줄 */
+function opLeft(){try{return Math.max(0,FST_N-fstVotes())}catch(e){return 0}}
+function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.createElement('div');t.id='opToast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+ const left=opLeft(),n=String(nm||'').replace(/\s+/g,' ').trim();
+ t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?`리포트까지 ${left}표 남았어요. 지금은 이 배역부터 골라 볼까요?`:'리포트를 준비하고 있어요'}</small></span>`;
+ t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
+const OP_OK='.card[data-hc],[data-act="hc-go"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="peek-x"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act^="fst-"]';
+const OP_ROOT='#fstov,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
+window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP_ROOT))return;
+ const el=e.target.closest('a,button,[data-act],[role="button"],input,select');if(!el)return;if(el.id==='dkPeek'||el.matches(OP_OK))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const nm=(el.getAttribute('aria-label')||el.textContent||'').trim().split('\n')[0];opToast(nm.length>14?'':nm);
+ try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}track&&track('op_lock_tap',{m:{a:el.getAttribute('data-act')||el.tagName,h:(location.hash||'').slice(0,20)}})},true);
+/* 리포트 장마다 버튼까지 한 화면: 넘치면 가운데 내용만 줄임 */
+function dnsFit(){const c=document.querySelector('#dna .dns-c.on');if(!c)return;c.classList.add('fit1');
+ const kids=[...c.children].filter(x=>!x.matches('.dns-bar,.dns-k,.dns-nav'));kids.forEach(k=>k.style.zoom='');
+ const over=c.scrollHeight-c.clientHeight;if(over<=1)return;const h=kids.reduce((a,k)=>a+k.getBoundingClientRect().height,0);if(!h)return;
+ const f=Math.max(.6,(h-over-4)/h);kids.forEach(k=>k.style.zoom=String(Math.round(f*1000)/1000))}
+if(OP_ON){new MutationObserver(()=>{clearTimeout(dnsFit._t);dnsFit._t=setTimeout(dnsFit,60)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',()=>setTimeout(dnsFit,80))}
+/* 모두 열림 화면 (시안 18-5) */
+if(OP_ON&&typeof fstAnchor==='function'){fstAnchor=function(){opUnlock('anchor');const ov=fstEl();const B=fstBest();const nm=B.actor?(typeof dnS==='function'?dnS(B.actor):B.actor):'';
+ const wImg=B.work?(FST.post[B.work.tid]||((TOPICS||[]).find(t=>t.id===B.work.tid)||{}).poster||''):'';
+ const T=[];if(nm)T.push(`<button class="op-t" data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"><span class="op-ph"${fstBg(IMG['p:'+B.actor]||'')}></span><span class="op-tb"><small>결이 가장 맞는 배우</small><b>${esc(nm)}</b></span></button>`);
+ if(B.work)T.push(`<button class="op-t" data-act="fst-go" data-k="w" data-v="${esc(B.work.tid)}"><span class="op-ph po"${fstBg(wImg||'')}></span><span class="op-tb"><small>가장 많이 고른 작품</small><b>《${esc(B.work.title)}》</b></span></button>`);
+ T.push(`<button class="op-t op-ic2" data-act="op-go" data-v="vs"><span class="op-ph vs"><i>VS</i></span><span class="op-tb"><small>VS 한판</small><b>둘 중 한 명만</b></span></button>`);
+ T.push(`<button class="op-t op-ic2" data-act="op-go" data-v="pm"><span class="op-ph pm"><i>촉</i></span><span class="op-tb"><small>촉</small><b>결과를 먼저 맞혀요</b></span></button>`);
+ if(T.length<4)T.push(`<button class="op-t op-ic2" data-act="op-go" data-v="league"><span class="op-ph lg"><i>★</i></span><span class="op-tb"><small>리그</small><b>배우 5명으로 내 팀</b></span></button>`);
+ const saved=(typeof BUD_SAVED!=='undefined'&&BUD_SAVED===true)||(typeof USER!=='undefined'&&USER&&!USER.is_anonymous);
+ ov.innerHTML=`<div class="fs-in op-open"><div class="op-top"><span class="ds-chip on op-chip">모두 열림</span><small>탐색, 이야기, VS, 촉, 리그</small></div>
+  <h1 class="op-h">리포트 완성!<br>이제 모든 화면이 열렸어요</h1><p class="op-s">리포트로 고른 다음 한 걸음이에요. 아래 탭도 이제 다 눌러져요</p>
+  <div class="op-g">${T.slice(0,4).join('')}</div>
+  ${saved?'':`<div class="op-save" id="opSave"><b>기록 저장해 둘까요?</b><p>지금은 이 기기에만 있어요. 저장 코드, 구글, 카카오, 내 AI 중 편한 걸로</p><div><button class="ds-btn sec sm" data-act="op-save">저장 방법 보기</button><button class="ds-link" data-act="op-later">나중에</button></div></div>`}
+  <div class="op-row"><button class="ds-btn round sec" data-act="op-go" data-v="explore" aria-label="탐색으로"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/></svg></button><button class="ds-btn wide" data-act="fst-go" data-k="d">캐스팅 계속하기</button></div></div>`;
+ track('fst_anchor_view',{m:{a:!!nm,w:!!B.work,open:1}})};
+ document.addEventListener('click',e=>{const b=e.target.closest('#fstov [data-act^="op-"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.act;
+  if(a==='op-later'){const s=document.getElementById('opSave');if(s)s.remove();track('op_save',{m:{k:'later'}});return}
+  if(a==='op-save'){track('op_save',{m:{k:'open'}});try{gaAccount('open')}catch(x){}return}
+  if(a==='op-go'){const v=b.dataset.v;track('fst_anchor',{m:{k:v}});fstClose();try{FS.on&&fsEnd(false)}catch(x){}hashGo(v);return}},true)}

@@ -40,7 +40,7 @@
 12,
 68,
 367,
-601
+597
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -61,7 +61,7 @@
 12,
 68,
 367,
-601
+597
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -124,7 +124,7 @@
 "r": [
 26,
 99,
-233,
+261,
 40
 ],
 "backgroundSize": "auto",
@@ -188,9 +188,9 @@
 "k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 173,
-107,
-86,
-24
+105,
+114,
+29
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -202,7 +202,7 @@
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(255, 255, 255)",
+"borderTopColor": "rgb(244, 235, 208)",
 "borderTopWidth": "0px",
 "t": ", 둘 중 누구?"
 },
@@ -234,7 +234,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -255,7 +255,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -276,12 +276,12 @@
 -28,
 109,
 447,
-464
+460
 ],
 "backgroundSize": "249px auto",
 "backgroundPosition": "15px 90px",
 "clipPath": "none",
-"filter": "grayscale(0.905204) contrast(1.04526) brightness(0.90948)",
+"filter": "grayscale(0.114635) contrast(1.00573) brightness(0.988536)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -298,7 +298,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -317,7 +317,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2",
 "r": [
 26,
-445,
+441,
 69,
 74
 ],
@@ -338,7 +338,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
 "r": [
 26,
-445,
+441,
 32,
 32
 ],
@@ -359,7 +359,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
 "r": [
 26,
-445,
+441,
 32,
 32
 ],
@@ -380,7 +380,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 39,
-451,
+447,
 6,
 15
 ],
@@ -401,7 +401,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
-461,
+457,
 3,
 6
 ],
@@ -422,7 +422,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
 "r": [
 37,
-463,
+459,
 8,
 8
 ],
@@ -443,7 +443,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>b:1",
 "r": [
 26,
-483,
+479,
 69,
 21
 ],
@@ -465,7 +465,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>em:2",
 "r": [
 26,
-505,
+501,
 69,
 14
 ],
@@ -489,7 +489,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -510,12 +510,12 @@
 -28,
 109,
 447,
-464
+460
 ],
 "backgroundSize": "241px auto",
 "backgroundPosition": "191px 102px",
 "clipPath": "none",
-"filter": "grayscale(0.905204) contrast(1.04526) brightness(0.90948)",
+"filter": "grayscale(0.114635) contrast(1.00573) brightness(0.988536)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -532,7 +532,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -551,7 +551,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2",
 "r": [
 285,
-445,
+441,
 79,
 74
 ],
@@ -572,7 +572,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
 "r": [
 332,
-445,
+441,
 32,
 32
 ],
@@ -593,7 +593,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
 "r": [
 332,
-445,
+441,
 32,
 32
 ],
@@ -614,7 +614,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 346,
-451,
+447,
 6,
 15
 ],
@@ -635,7 +635,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
-458,
+454,
 3,
 9
 ],
@@ -656,7 +656,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
 "r": [
 344,
-463,
+459,
 8,
 8
 ],
@@ -677,7 +677,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>b:1",
 "r": [
 285,
-483,
+479,
 79,
 21
 ],
@@ -699,7 +699,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>em:2",
 "r": [
 285,
-505,
+501,
 79,
 14
 ],
@@ -721,7 +721,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>span.vsb:2",
 "r": [
 159,
-461,
+457,
 72,
 64
 ],
@@ -745,7 +745,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -764,7 +764,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2",
 "r": [
 12,
-539,
+535,
 367,
 26
 ],
@@ -785,7 +785,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>small:0",
 "r": [
 95,
-545,
+541,
 67,
 15
 ],
@@ -807,7 +807,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>a:1",
 "r": [
 168,
-539,
+535,
 60,
 26
 ],
@@ -829,7 +829,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>a:2",
 "r": [
 235,
-539,
+535,
 60,
 26
 ],
@@ -851,7 +851,7 @@
 "k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3",
 "r": [
 12,
-575,
+571,
 367,
 52
 ],
@@ -872,7 +872,7 @@
 "k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3>p:0",
 "r": [
 25,
-596,
+592,
 341,
 18
 ],
@@ -893,7 +893,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4",
 "r": [
 82,
-635,
+631,
 227,
 34
 ],
@@ -914,7 +914,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0",
 "r": [
 94,
-640,
+636,
 54,
 24
 ],
@@ -935,7 +935,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>b:1",
 "r": [
 116,
-640,
+636,
 8,
 24
 ],
@@ -957,7 +957,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>small:2",
 "r": [
 127,
-644,
+640,
 20,
 17
 ],
@@ -979,7 +979,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1",
 "r": [
 158,
-644,
+640,
 139,
 17
 ],
@@ -1000,7 +1000,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
 "r": [
 158,
-644,
+640,
 119,
 17
 ],
@@ -1021,7 +1021,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
 "r": [
 158,
-644,
+640,
 60,
 17
 ],
@@ -1043,7 +1043,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
 "r": [
 224,
-644,
+640,
 53,
 17
 ],
@@ -1065,7 +1065,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
 "r": [
 284,
-649,
+645,
 12,
 6
 ],
@@ -1148,12 +1148,12 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5",
 "r": [
 12,
-678,
+674,
 366,
-62
+66
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -1169,12 +1169,12 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5>button.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.v2r:0",
 "r": [
 12,
-688,
-152,
-48
+684,
+52,
+52
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -1182,21 +1182,42 @@
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
-"display": "flex",
+"display": "grid",
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(58, 58, 58)",
-"borderTopWidth": "1px",
-"t": "둘 다 별로"
+"borderTopColor": "rgb(70, 70, 76)",
+"borderTopWidth": "1px"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5>button.hb.main:1",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.main.v2ok:1",
 "r": [
-172,
-688,
-206,
-48
+74,
+684,
+242,
+52
+],
+"backgroundSize": "auto",
+"backgroundPosition": "0% 0%",
+"clipPath": "none",
+"filter": "none",
+"opacity": "0.5",
+"visibility": "visible",
+"display": "flex",
+"writingMode": "horizontal-tb",
+"objectFit": "fill",
+"objectPosition": "50% 50%",
+"borderTopColor": "rgb(141, 141, 147)",
+"borderTopWidth": "0px",
+"t": "한 쪽을 골라 주세요"
+},
+{
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.v2r:2",
+"r": [
+326,
+684,
+52,
+52
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -1204,13 +1225,12 @@
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
-"display": "flex",
+"display": "grid",
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(212, 255, 58)",
-"borderTopWidth": "1px",
-"t": "다른 대결"
+"borderTopColor": "rgb(70, 70, 76)",
+"borderTopWidth": "1px"
 }
 ],
 "pick": [
@@ -1304,7 +1324,7 @@
 "r": [
 26,
 99,
-233,
+261,
 40
 ],
 "backgroundSize": "auto",
@@ -1368,9 +1388,9 @@
 "k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 173,
-107,
-86,
-24
+105,
+114,
+29
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -1382,7 +1402,7 @@
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(255, 255, 255)",
+"borderTopColor": "rgb(244, 235, 208)",
 "borderTopWidth": "0px",
 "t": ", 둘 중 누구?"
 },
@@ -2458,7 +2478,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.three.v2one.vsf-bar:7",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7",
 "r": [
 12,
 678,
@@ -2479,7 +2499,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.three.v2one.vsf-bar:7>a.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>a.hb:0",
 "r": [
 12,
 688,
@@ -2501,7 +2521,7 @@
 "t": "배우 보기"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.three.v2one.vsf-bar:7>a.hb:1",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>a.hb:1",
 "r": [
 126,
 688,
@@ -2523,7 +2543,7 @@
 "t": "이 배역 판"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.three.v2one.vsf-bar:7>button.auto.hb.main:2",
+"k": "div.vsf.vsx:0>div.hc-bar.three.vsf-bar:7>button.auto.hb.main:2",
 "r": [
 240,
 688,
@@ -2575,7 +2595,7 @@
 12,
 68,
 367,
-601
+597
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2596,7 +2616,7 @@
 12,
 68,
 367,
-601
+597
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2659,7 +2679,7 @@
 "r": [
 26,
 99,
-233,
+261,
 40
 ],
 "backgroundSize": "auto",
@@ -2723,9 +2743,9 @@
 "k": "div.vsf.vsx:0>div.vsf-hd:0>button.vh-r:1>em:2",
 "r": [
 173,
-107,
-86,
-24
+105,
+114,
+29
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2737,7 +2757,7 @@
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(255, 255, 255)",
+"borderTopColor": "rgb(244, 235, 208)",
 "borderTopWidth": "0px",
 "t": ", 둘 중 누구?"
 },
@@ -2769,7 +2789,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2790,12 +2810,12 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(0px 0px, 31.66% 0px, 21.99% 100%, 0px 100%)",
-"filter": "grayscale(1) brightness(0.629) contrast(1.05)",
+"clipPath": "polygon(0px 0px, 27.33% 0px, 18.75% 100%, 0px 100%)",
+"filter": "grayscale(1) brightness(0.583) contrast(1.05)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -2811,7 +2831,7 @@
 -28,
 109,
 447,
-464
+460
 ],
 "backgroundSize": "249px auto",
 "backgroundPosition": "15px 90px",
@@ -2833,7 +2853,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -2852,7 +2872,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2",
 "r": [
 26,
-445,
+441,
 69,
 74
 ],
@@ -2860,7 +2880,7 @@
 "backgroundPosition": "0% 0%",
 "clipPath": "none",
 "filter": "none",
-"opacity": "0.84783",
+"opacity": "0",
 "visibility": "visible",
 "display": "block",
 "writingMode": "horizontal-tb",
@@ -2873,7 +2893,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0",
 "r": [
 26,
-445,
+441,
 32,
 32
 ],
@@ -2894,7 +2914,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0",
 "r": [
 26,
-445,
+441,
 32,
 32
 ],
@@ -2915,7 +2935,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 39,
-451,
+447,
 6,
 15
 ],
@@ -2936,7 +2956,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 40,
-461,
+457,
 3,
 6
 ],
@@ -2957,7 +2977,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>span.hx-b.in:0>span.hx-dor.hxi:0>svg:0>circle:2",
 "r": [
 37,
-463,
+459,
 8,
 8
 ],
@@ -2978,7 +2998,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>b:1",
 "r": [
 26,
-483,
+479,
 69,
 21
 ],
@@ -3000,7 +3020,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.l:0>span.nm:2>em:2",
 "r": [
 26,
-505,
+501,
 69,
 14
 ],
@@ -3024,11 +3044,11 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(33.66% 0px, 100% 0px, 100% 100%, 23.99% 100%)",
+"clipPath": "polygon(29.33% 0px, 100% 0px, 100% 100%, 20.75% 100%)",
 "filter": "grayscale(0) brightness(1)",
 "opacity": "1",
 "visibility": "visible",
@@ -3045,7 +3065,7 @@
 -28,
 109,
 447,
-464
+460
 ],
 "backgroundSize": "241px auto",
 "backgroundPosition": "191px 102px",
@@ -3067,7 +3087,7 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3086,7 +3106,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2",
 "r": [
 285,
-445,
+441,
 79,
 74
 ],
@@ -3107,7 +3127,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0",
 "r": [
 332,
-445,
+441,
 32,
 32
 ],
@@ -3128,7 +3148,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0",
 "r": [
 332,
-445,
+441,
 32,
 32
 ],
@@ -3149,7 +3169,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-tube:0",
 "r": [
 346,
-451,
+447,
 6,
 15
 ],
@@ -3170,9 +3190,9 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
-457,
+453,
 3,
-9
+10
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3191,7 +3211,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>circle:2",
 "r": [
 344,
-463,
+459,
 8,
 8
 ],
@@ -3212,7 +3232,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>b:1",
 "r": [
 285,
-483,
+479,
 79,
 21
 ],
@@ -3234,7 +3254,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>em:2",
 "r": [
 285,
-505,
+501,
 79,
 14
 ],
@@ -3255,8 +3275,8 @@
 {
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>span.vsb:2",
 "r": [
-78,
-461,
+64,
+457,
 72,
 64
 ],
@@ -3280,11 +3300,11 @@
 12,
 149,
 367,
-384
+380
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(32.26% 0px, 33.06% 0px, 23.39% 100%, 22.59% 100%)",
+"clipPath": "polygon(27.93% 0px, 28.73% 0px, 20.15% 100%, 19.35% 100%)",
 "filter": "drop-shadow(rgb(212, 255, 58) 0px 0px 8px)",
 "opacity": "0",
 "visibility": "visible",
@@ -3299,7 +3319,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2",
 "r": [
 12,
-539,
+535,
 367,
 26
 ],
@@ -3320,7 +3340,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>small:0",
 "r": [
 95,
-545,
+541,
 67,
 15
 ],
@@ -3342,7 +3362,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>a:1",
 "r": [
 168,
-539,
+535,
 60,
 26
 ],
@@ -3364,7 +3384,7 @@
 "k": "div.vsf.vsx:0>nav.vs-who:2>a:2",
 "r": [
 235,
-539,
+535,
 60,
 26
 ],
@@ -3386,7 +3406,7 @@
 "k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3",
 "r": [
 12,
-575,
+571,
 367,
 52
 ],
@@ -3407,7 +3427,7 @@
 "k": "div.vsf.vsx:0>div.one.vs-ph.vsres:3>p:0",
 "r": [
 25,
-596,
+592,
 341,
 18
 ],
@@ -3428,7 +3448,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4",
 "r": [
 82,
-635,
+631,
 227,
 34
 ],
@@ -3449,7 +3469,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0",
 "r": [
 94,
-640,
+636,
 54,
 24
 ],
@@ -3470,7 +3490,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>b:1",
 "r": [
 116,
-640,
+636,
 8,
 24
 ],
@@ -3492,7 +3512,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-n:0>small:2",
 "r": [
 127,
-644,
+640,
 20,
 17
 ],
@@ -3514,7 +3534,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1",
 "r": [
 158,
-644,
+640,
 139,
 17
 ],
@@ -3535,7 +3555,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0",
 "r": [
 158,
-644,
+640,
 119,
 17
 ],
@@ -3556,7 +3576,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>span:0",
 "r": [
 158,
-644,
+640,
 60,
 17
 ],
@@ -3578,7 +3598,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-t:0>b:1",
 "r": [
 224,
-644,
+640,
 53,
 17
 ],
@@ -3600,7 +3620,7 @@
 "k": "div.vsf.vsx:0>div.vstk:4>div.vstk-m:1>div.vstk-p:1",
 "r": [
 284,
-649,
+645,
 12,
 6
 ],
@@ -3683,12 +3703,12 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5",
 "r": [
 12,
-678,
+674,
 366,
-62
+66
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3704,12 +3724,12 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5>button.hb:0",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.v2r:0",
 "r": [
 12,
-688,
-152,
-48
+684,
+52,
+52
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3717,21 +3737,42 @@
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
-"display": "flex",
+"display": "grid",
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(58, 58, 58)",
-"borderTopWidth": "1px",
-"t": "둘 다 별로"
+"borderTopColor": "rgb(70, 70, 76)",
+"borderTopWidth": "1px"
 },
 {
-"k": "div.vsf.vsx:0>div.hc-bar.v2one.vsf-bar:5>button.hb.main:1",
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.main.v2ok:1",
 "r": [
-172,
-688,
-206,
-48
+74,
+684,
+242,
+52
+],
+"backgroundSize": "auto",
+"backgroundPosition": "0% 0%",
+"clipPath": "none",
+"filter": "none",
+"opacity": "0.5",
+"visibility": "visible",
+"display": "flex",
+"writingMode": "horizontal-tb",
+"objectFit": "fill",
+"objectPosition": "50% 50%",
+"borderTopColor": "rgb(141, 141, 147)",
+"borderTopWidth": "0px",
+"t": "한 쪽을 골라 주세요"
+},
+{
+"k": "div.vsf.vsx:0>div.hc-bar.v2.vsf-bar:5>button.hb.v2r:2",
+"r": [
+326,
+684,
+52,
+52
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3739,13 +3780,12 @@
 "filter": "none",
 "opacity": "1",
 "visibility": "visible",
-"display": "flex",
+"display": "grid",
 "writingMode": "horizontal-tb",
 "objectFit": "fill",
 "objectPosition": "50% 50%",
-"borderTopColor": "rgb(212, 255, 58)",
-"borderTopWidth": "1px",
-"t": "다른 대결"
+"borderTopColor": "rgb(70, 70, 76)",
+"borderTopWidth": "1px"
 }
 ],
 "undone_n": 1,
@@ -5773,7 +5813,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.c2sp.chem.vsf:0>div.hc-bar.one.v2one.vsf-bar:5",
+"k": "div.c2sp.chem.vsf:0>div.hc-bar.one.vsf-bar:5",
 "r": [
 12,
 678,
@@ -5794,7 +5834,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.c2sp.chem.vsf:0>div.hc-bar.one.v2one.vsf-bar:5>button.hb.main.sp-auto:0",
+"k": "div.c2sp.chem.vsf:0>div.hc-bar.one.vsf-bar:5>button.hb.main.sp-auto:0",
 "r": [
 12,
 688,
@@ -8456,7 +8496,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.xk.xk-cf:0>div.hc-bar.one.v2one.vsf-bar:6",
+"k": "div.vsf.xk.xk-cf:0>div.hc-bar.one.vsf-bar:6",
 "r": [
 12,
 678,
@@ -8477,7 +8517,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.xk.xk-cf:0>div.hc-bar.one.v2one.vsf-bar:6>button.hb.main.sp-auto:0",
+"k": "div.vsf.xk.xk-cf:0>div.hc-bar.one.vsf-bar:6>button.hb.main.sp-auto:0",
 "r": [
 12,
 688,
@@ -10717,7 +10757,7 @@
 "t": "커플 대결"
 },
 {
-"k": "div.vsf.xk.xk-ad:0>div.hc-bar.one.v2one.vsf-bar:5",
+"k": "div.vsf.xk.xk-ad:0>div.hc-bar.one.vsf-bar:5",
 "r": [
 12,
 678,
@@ -10738,7 +10778,7 @@
 "borderTopWidth": "0px"
 },
 {
-"k": "div.vsf.xk.xk-ad:0>div.hc-bar.one.v2one.vsf-bar:5>button.hb.main.sp-auto:0",
+"k": "div.vsf.xk.xk-ad:0>div.hc-bar.one.vsf-bar:5>button.hb.main.sp-auto:0",
 "r": [
 12,
 688,

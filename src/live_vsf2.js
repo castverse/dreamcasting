@@ -9,8 +9,8 @@ function vsf2Name(h){if(!h)return '';const e=h.querySelector('.nm b,.xk-nm,.nm,b
 function vsf2Fix(){if(!VSF2_ON)return;const box=document.getElementById('duel');if(!box)return;const bar=box.querySelector('.vsf-bar');if(!bar)return;
  const hi=box.querySelector('.hi[data-act]');const key=(hi?'h:'+(hi.dataset.v||'')+vsf2Name(hi):'n')+'|'+bar.children.length;
  if(bar.dataset.v2===key)return;
- const bad=bar.querySelector('[data-act="vsBad"],[data-act="xkBad"],[data-act$="Bad"]'),next=bar.querySelector('[data-act="vsNext"]');
- if(!bad||!next||bar.classList.contains('one')){bar.dataset.v2=key;bar.classList.add('v2one');return}
+ const bad=bar.querySelector('[data-act="vsBad"],[data-act="xkBad"],[data-act$="Bad"]'),next=bar.querySelector('[data-act="vsNext"],[data-act="vsfSkip"]');
+ if(!bad||!next||bar.classList.contains('one')){bar.dataset.v2=key;return}
  bar.classList.add('v2');bad.classList.add('v2r');bad.setAttribute('aria-label','둘 다 별로');bad.innerHTML=VSF2_I.bad;
  next.classList.remove('main');next.classList.add('v2r');next.setAttribute('aria-label','다른 대결');next.innerHTML=VSF2_I.next;
  let ok=bar.querySelector('[data-act="vsf2-ok"]');if(!ok){ok=document.createElement('button');ok.className='hb main v2ok';ok.dataset.act='vsf2-ok';bad.after(ok)}

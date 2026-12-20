@@ -2,9 +2,10 @@
 -- 등급 C 기술(새 표 1개, 새 함수 3개, 뷰 1개 바꿈. 기존 표와 열은 바꾸지 않음, 행 삭제 없음)
 -- 기준(실제 유저 1,000명 또는 사람 단독 표 3만 개)에 닿기 전에는 아무것도 계산하지 않음. cron도 만들지 않음
 -- 1) app_config taste_adv(새로 만듦, on false): users 1000, votes 30000, k 24, dims 64, min_support 5, min_cell 50
--- 2) taste_adv_status(p_notify): 실제 유저 수(테스트 계정, AI 회원 제외, 사람 단독 표 1개 이상)와 사람 단독 표 수, 기준 도달 여부.
+-- 사람 단독 표는 데이터 상품과 같은 mart.votes_human(AI 도움 표, AI가 낸 표 제외) + 테스트 계정 제외 + weight > 0
+-- 2) taste_adv_status(p_notify): 실제 유저 수(사람 단독 표 1개 이상)와 사람 단독 표 수, 기준 도달 여부.
 --    p_notify true이고 기준에 처음 닿으면 운영자에게 사이트 안 알림(kind health) 한 번, app_config taste_adv.notified에 시각
--- 3) taste_cooc_build(): cooc_v1(함께 고른 배우). 사람 단독 표(테스트, AI 회원, AI가 낸 표 제외)로 한 사람이 고른 배우 묶음을 만들고,
+-- 3) taste_cooc_build(): cooc_v1(함께 고른 배우). 통계 동의자의 사람 단독 표로 한 사람이 고른 배우 묶음을 만들고,
 --    많이 고른 배우 상위 dims명(앵커)과의 PPMI 값을 L2 정규화해 배우 벡터로 entity_vec(space cooc_v1)에 씀.
 --    근거(고른 사람 수)가 min_support 미만인 배우는 넣지 않음. 이번에 쓰지 않은 cooc_v1 줄은 숨김(hidden, n_support 0, 삭제 없음).
 --    사람이 숨긴 줄(run_id 없음)은 덮어쓰지 않음. 배우 단위 집계라 개인 데이터를 따로 남기지 않음
@@ -16,7 +17,9 @@
 -- 5) mart.taste_community_pref: 372의 빈 뷰를 실제 집계로(공동체 x 배역 x 후보, 칸마다 50명 이상만, 동의자와 사람 단독 표만). 지금은 표가 비어 있어 빈 결과
 -- 안전장치: 스위치 taste_adv(꺼짐)가 켜져야 두 build 함수가 일함. service role과 서버 직접 접속만. 같은 때 두 번 돌지 않게 advisory lock
 -- 켤 때(기준 도달 + David 확인 뒤): update app_config set v = v || '{"on":true}' where k = 'taste_adv';
---   cron 예: select cron.schedule('dc-taste-adv', '13 20 * * *', 'select public.taste_adv_status(true); select public.taste_cooc_build(); select public.taste_community_build()');
+--   cron 예(user_taste는 읽을 때 계산하므로 먼저 밀린 계산을 비움): select cron.schedule('dc-taste-adv', '13 20 * * *', 'select public.taste_adv_status(true); select public.taste_recompute_dirty(5000); select public.taste_cooc_build(); select public.taste_community_build()');
+--   두 build 함수는 실패하면 model_run ok false와 운영자 알림(kind health)을 남김(오류를 jsonb로 돌려주므로 cron 실패로는 안 잡힘)
+--   공동체는 AI 회원(member_kind agent) 계정의 user_taste를 쓰지 않음(취향 값에 AI가 낸 표가 섞일 수 있어서)
 -- 되돌리기: down/375_taste_adv.down.sql
 
 insert into public.app_config(k, v) values ('taste_adv',
@@ -51,9 +54,8 @@ begin
   if not (coalesce(auth.role(), '') = 'service_role' or (auth.role() is null and session_user in ('postgres', 'supabase_admin'))) then raise exception 'forbidden'; end if;
   select c.v into cfg from app_config c where c.k = 'taste_adv';
   select count(distinct v.user_id), count(*) into nu, nv
-    from votes v join profiles p on p.id = v.user_id
-   where p.test_tag is null and coalesce(p.member_kind, '') <> 'agent'
-     and coalesce(v.weight, 1) > 0 and not coalesce(v.by_agent, false);
+    from mart.votes_human v join profiles p on p.id = v.user_id
+   where p.test_tag is null and coalesce(v.weight, 1) > 0;
   ready := nu >= coalesce((cfg->>'users')::bigint, 1000) or nv >= coalesce((cfg->>'votes')::bigint, 30000);
   if ready and coalesce(p_notify, false) and cfg is not null and cfg->>'notified' is null then
     insert into notices(user_id, kind, body, link)
@@ -80,7 +82,9 @@ begin
   select c.v into cfg from app_config c where c.k = 'taste_adv';
   if not coalesce((cfg->>'on')::boolean, false) then return jsonb_build_object('off', true); end if;
   if not pg_try_advisory_xact_lock(hashtext('taste_cooc_build')) then return jsonb_build_object('busy', true); end if;
-  d := greatest(8, least(coalesce((cfg->>'dims')::int, 64), 256));
+  -- 차원은 공간 사전(vec_space)을 따름. 설정과 다르면 쓰지 않음(차원이 섞이면 거리 계산이 깨짐)
+  select s.dims into d from vec_space s where s.space = 'cooc_v1';
+  if d is null or d <> coalesce((cfg->>'dims')::int, d) then return jsonb_build_object('error', 'dims', 'space', d, 'config', cfg->>'dims'); end if;
   ms := greatest(2, coalesce((cfg->>'min_support')::int, 5));
 
   insert into model_run(kind, space, params)
@@ -92,18 +96,20 @@ begin
     -- 한 사람이 고른 배우(중복 없이). 사람 단독 표만
     create temp table _tc_cu on commit drop as
       select distinct v.user_id, c.person_id
-        from votes v
+        from mart.votes_human v
         join profiles p on p.id = v.user_id
+        join profile_private pp on pp.user_id = v.user_id and pp.stats_at is not null
         join candidates c on c.id = v.candidate_id
         join people pe on pe.id = c.person_id
-       where p.test_tag is null and coalesce(p.member_kind, '') <> 'agent'
-         and coalesce(v.weight, 1) > 0 and not coalesce(v.by_agent, false)
+       where p.test_tag is null and coalesce(v.weight, 1) > 0
          and pe.merged_into is null and not coalesce(pe.blocked, false);
+    analyze _tc_cu;
     select count(distinct user_id) into nu from _tc_cu;
     create temp table _tc_pc on commit drop as
       select person_id, count(*)::float8 n from _tc_cu group by person_id having count(*) >= ms;
     create temp table _tc_anc on commit drop as
       select person_id, (row_number() over (order by n desc, person_id))::int as j from _tc_pc order by n desc, person_id limit d;
+    analyze _tc_pc;
     select count(*) into n_anc from _tc_anc;
     -- PPMI: ln(P(a,j) / (P(a) P(j))), 0 아래는 0
     create temp table _tc_w on commit drop as
@@ -144,6 +150,8 @@ begin
   exception when others then
     get stacked diagnostics err = message_text;
     update model_run set built_at = clock_timestamp(), ok = false, note = left(err, 500) where id = rid;
+    insert into notices(user_id, kind, body, link)
+      select id, 'health', left(format('취향 지도 계산 실패(model_run %s): %s', rid, err), 300), 'admin.html' from profiles where is_admin;
     return jsonb_build_object('error', left(err, 200), 'run', rid);
   end;
 end;
@@ -188,6 +196,7 @@ begin
         join profile_private pp on pp.user_id = t.user_id
        where p.test_tag is null and coalesce(p.member_kind, '') <> 'agent' and pp.stats_at is not null
          and coalesce(t.wc_n, 0) + coalesce(t.ld_n, 0) + coalesce(t.mp_n, 0) + coalesce(t.ga_n, 0) > 0;
+    analyze _tm_u;
     select count(*) into nu from _tm_u;
     k := least(greatest(coalesce((cfg->>'k')::int, 24), 2), 60, nu / 50);
 
@@ -223,7 +232,9 @@ begin
 
       select jsonb_build_object('users', nu, 'k', k, 'iters', it, 'converged', moved = 0,
                'sizes', (select jsonb_object_agg(c, n) from (select c, count(*) n from _tm_u group by c) z),
-               'centers', (select jsonb_object_agg(c, to_jsonb(x)) from _tm_c))
+               -- 중심값은 min_cell명 이상인 공동체만(작은 공동체의 중심은 한 사람의 취향 값과 같아질 수 있음)
+               'centers', (select jsonb_object_agg(cc.c, to_jsonb(cc.x)) from _tm_c cc
+                            where (select count(*) from _tm_u u where u.c = cc.c) >= coalesce((cfg->>'min_cell')::int, 50)))
         into m;
     else
       m := jsonb_build_object('users', nu, 'k', k, 'skipped', 'too_few_users');
@@ -240,6 +251,8 @@ begin
   exception when others then
     get stacked diagnostics err = message_text;
     update model_run set built_at = clock_timestamp(), ok = false, note = left(err, 500) where id = rid;
+    insert into notices(user_id, kind, body, link)
+      select id, 'health', left(format('취향 지도 계산 실패(model_run %s): %s', rid, err), 300), 'admin.html' from profiles where is_admin;
     return jsonb_build_object('error', left(err, 200), 'run', rid);
   end;
 end;
@@ -247,13 +260,14 @@ $function$;
 revoke execute on function public.taste_community_build() from public, anon, authenticated;
 comment on function public.taste_community_build() is '취향 공동체 k-means(#33 9단계). 통계 동의 실제 유저만, 스위치 taste_adv, service role만, VOLATILE 유지. 결과는 서버 전용(T3)';
 
--- 372의 빈 뷰를 실제 집계로(열 이름과 타입은 그대로)
+-- 372의 빈 뷰를 실제 집계로(앞 다섯 열 이름과 타입은 그대로, 323 규칙에 따라 일관성 가중 칸 votes_w를 맨 뒤에)
 create or replace view mart.taste_community_pref as
-select tc.community, v.role_id, v.candidate_id, sum(v.weight)::bigint votes, count(distinct v.user_id)::bigint users
+select tc.community, v.role_id, v.candidate_id, sum(v.weight)::bigint votes, count(distinct v.user_id)::bigint users,
+       round(sum(v.weight * v.rel_w), 2)::numeric votes_w
   from public.taste_community tc
   join public.profile_private pp on pp.user_id = tc.user_id and pp.stats_at is not null
-  join public.profiles p on p.id = tc.user_id and p.test_tag is null and coalesce(p.member_kind, '') <> 'agent'
-  join public.votes v on v.user_id = tc.user_id and coalesce(v.weight, 1) > 0 and not coalesce(v.by_agent, false)
+  join public.profiles p on p.id = tc.user_id and p.test_tag is null
+  join mart.votes_human v on v.user_id = tc.user_id and coalesce(v.weight, 1) > 0
  where tc.community >= 0
  group by tc.community, v.role_id, v.candidate_id
 having count(distinct v.user_id) >= coalesce((select (c.v->>'min_cell')::int from public.app_config c where c.k = 'taste_adv'), 50);

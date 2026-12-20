@@ -8,8 +8,8 @@
 #duel .ck-hero.pk-b .ck-ph.half.r{width:80%;clip-path:polygon(14% 0,100% 0,100% 100%,1% 100%)}
 #duel .ck-hero.pk-b .ck-ph.half.l{width:36%;clip-path:polygon(0 0,78% 0,44% 100%,0 100%);filter:grayscale(1) brightness(.45) blur(1px)}
 #duel .ck-hero.pk{box-shadow:inset 0 0 0 3px var(--ds-cta)}
-#duel .ck-hero.pk::after{content:'PICK?';position:absolute;z-index:3;top:52px;padding:4px 10px;border-radius:6px;background:var(--ds-cta);color:#0a0a0a;font-family:var(--ds-f-disp);font-size:20px;transform:rotate(-6deg);box-shadow:0 3px 0 var(--ds-cta-edge)}
-#duel .ck-hero.pk-a::after{left:14px}#duel .ck-hero.pk-b::after{right:14px}
+#duel .ck-hero.pk::after{content:'PICK?';position:absolute;inset:auto;width:auto;height:auto;background-image:none;opacity:1;z-index:3;top:52px;padding:4px 10px;border-radius:6px;background:var(--ds-cta);color:#0a0a0a;font-family:var(--ds-f-disp);font-size:20px;transform:rotate(-6deg);box-shadow:0 3px 0 var(--ds-cta-edge)}
+#duel .ck-hero.pk-a::after{left:14px;top:96px}#duel .ck-hero.pk-b::after{right:14px;top:96px}
 #duel .ck-nav.ck2{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;margin-top:12px;width:100%;box-sizing:border-box}
 #duel .ck2>*{width:100%}
 #duel .ck2-st{display:flex;align-items:center;gap:6px}

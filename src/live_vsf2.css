@@ -1,0 +1,15 @@
+/* 12/19 VS 한판 틀(live_vsf2.js, 시안 캔버스 15, 15-2). 무대는 그대로, 머리와 조작 줄과 연속 기록만. 기준 값(live_ds.css)만 */
+#duel .vsf-hd{row-gap:2px}
+#duel .vsf-hd>a,#duel .vsf-hd .vh-w{font:400 12px var(--ds-f-body);color:var(--ds-mute);text-decoration:none}
+#duel .vsf-hd>b,#duel .vsf-hd .vh-r b{font-family:var(--ds-f-disp);font-weight:400;font-size:23px;line-height:29px;letter-spacing:0;color:var(--ds-info)}
+#duel .vsf-bar.v2{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
+#duel .vsf-bar .v2r{width:52px;height:52px;min-width:0;padding:0;border-radius:var(--ds-r-p);border:1.5px solid var(--ds-line2);background:transparent;color:var(--ds-ink);display:grid;place-items:center;box-shadow:none}
+#duel .vsf-bar .v2r svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#duel .vsf-bar .v2ok{height:52px;min-width:0;padding:0 14px;border:0;border-radius:var(--ds-r-p);background:var(--ds-cta);color:#111;font:700 15px var(--ds-f-body);box-shadow:0 4px 0 var(--ds-cta-edge);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duel .vsf-bar .v2ok[disabled]{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none}
+#duel .vstk{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:8px auto 0;padding:5px 12px;border:0;border-radius:var(--ds-r-p);background:var(--ds-s1);box-shadow:var(--ds-well);box-sizing:border-box}
+#duel .vstk-s{display:none}
+#duel .vstk-n b{font:400 16px var(--ds-f-num)}#duel .vstk-n small{font-size:11px;color:var(--ds-mute)}
+#duel .vstk-m{display:flex;align-items:center;gap:8px}
+#duel .vstk-t{font-size:11px;color:var(--ds-mute)}#duel .vstk-t b{color:var(--ds-info)}
+#duel .vstk-p{margin:0}

@@ -1,0 +1,24 @@
+/* 12/19 촉 틀 개편(시안 15-3), live_ckf2.js. 기준 값(--ds-*)만 */
+#duel .ck-deck .ck-hero{cursor:pointer}
+#duel .ck-deck .ck-hb{padding-bottom:14px}
+#duel .ck-deck .ck-hq{font-family:var(--ds-f-disp);font-weight:400;font-size:21px;color:var(--ds-info)}
+#duel .ck-hero .ck-ph.half{transition:width .45s cubic-bezier(.2,.8,.2,1),filter .35s,clip-path .45s cubic-bezier(.2,.8,.2,1)}
+#duel .ck-hero.pk-a .ck-ph.half.l{width:80%;clip-path:polygon(0 0,99% 0,86% 100%,0 100%)}
+#duel .ck-hero.pk-a .ck-ph.half.r{width:36%;clip-path:polygon(56% 0,100% 0,100% 100%,22% 100%);filter:grayscale(1) brightness(.45) blur(1px)}
+#duel .ck-hero.pk-b .ck-ph.half.r{width:80%;clip-path:polygon(14% 0,100% 0,100% 100%,1% 100%)}
+#duel .ck-hero.pk-b .ck-ph.half.l{width:36%;clip-path:polygon(0 0,78% 0,44% 100%,0 100%);filter:grayscale(1) brightness(.45) blur(1px)}
+#duel .ck-hero.pk{box-shadow:inset 0 0 0 3px var(--ds-cta)}
+#duel .ck-hero.pk::after{content:'PICK?';position:absolute;z-index:3;top:52px;padding:4px 10px;border-radius:6px;background:var(--ds-cta);color:#0a0a0a;font-family:var(--ds-f-disp);font-size:20px;transform:rotate(-6deg);box-shadow:0 3px 0 var(--ds-cta-edge)}
+#duel .ck-hero.pk-a::after{left:14px}#duel .ck-hero.pk-b::after{right:14px}
+#duel .ck2{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+#duel .ck2-st{display:flex;align-items:center;gap:6px}
+#duel .ck2-st .ds-chip{height:32px;padding:0 12px;font-size:13px}
+#duel .ck2-o{margin-left:auto;font-size:13px;color:var(--ds-mute)}
+#duel .ck2-o .num{color:var(--ds-info);font-family:var(--ds-f-num);font-size:16px}
+#duel .ck2-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#duel .ck2-yn .ds-chip{height:42px;justify-content:center;font-size:15px}
+#duel .ck2-row{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}
+#duel .ck2-row .ds-btn.round{width:52px;height:52px;padding:0;font-size:20px}
+#duel .ck2-go{height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duel .ck2-go:disabled{background:var(--ds-s3);color:var(--ds-mute);box-shadow:none}
+@media (prefers-reduced-motion:reduce){#duel .ck-hero .ck-ph.half{transition:none}}

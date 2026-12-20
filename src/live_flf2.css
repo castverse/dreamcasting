@@ -1,0 +1,16 @@
+/* 12/19 리그 틀 개편(시안 15-4), live_flf2.js. 기준 값(--ds-*)만 */
+#flView .fl2{background:none;border:0;padding:4px 0 0;box-shadow:none;display:flex;flex-direction:column;gap:10px}
+#flView .fl2-hd{display:flex;align-items:flex-start;gap:10px}
+#flView .fl2-hd>div{flex:1;min-width:0}
+#flView .fl2-sub{margin:0;font-size:12px;color:var(--ds-mute)}
+#flView .fl2-t{margin:4px 0 0;font-family:var(--ds-f-disp);font-weight:400;font-size:23px;line-height:1.2;color:var(--ds-ink)}
+#flView .fl2-t b{font-weight:400;color:var(--ds-info)}
+#flView .fl2-tt{margin:4px 0 0;font-size:12px;color:var(--ds-mute2)}
+#flView .fl2-bud{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--ds-r-p);border:1px solid var(--ds-line);background:var(--ds-s1);font-size:12px;color:var(--ds-mute)}
+#flView .fl2-bud .num{font-family:var(--ds-f-num);font-size:16px;color:var(--ds-info)}
+#flView .fl2-board{border-radius:var(--ds-r-l);background:var(--ds-s1);border:1px solid var(--ds-line);padding:8px 6px}
+#flView .fl2-hint{margin:0;text-align:center;font-size:13px;color:var(--ds-mute)}
+#flView .fl2-row{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}
+#flView .fl2-row .ds-btn.round{width:52px;height:52px;padding:0}
+#flView .fl2-row .ds-btn.round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#flView .fl2-row .ds-btn.wide{height:52px}

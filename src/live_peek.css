@@ -1,0 +1,27 @@
+/* 12/19 고른 뒤 결과 시트(live_onb.js showPeek, 시안 캔버스 3번). 기준 값(live_ds.css)만 */
+.peek-in.pk2{background:var(--ds-s2);color:var(--ds-ink);border-radius:var(--ds-r-l) var(--ds-r-l) 0 0;padding:8px 20px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:12px;font-family:var(--ds-f-body);box-shadow:var(--ds-raise)}
+.pk2-grab{align-self:center;width:36px;height:4px;border-radius:var(--ds-r-p);background:var(--ds-line2);margin-bottom:2px}
+.pk2-ctx{margin:0}
+.pk2-top{display:flex;gap:14px;align-items:center}
+.pk2-me{position:relative;flex:none;width:88px;height:117px;border-radius:var(--ds-r-m);background:var(--ds-s3) center/cover no-repeat;box-shadow:0 0 0 2px var(--ds-cta)}
+.pk2-me[data-i]::before,.pk2-th[data-i]::before{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;color:var(--ds-mute);font-weight:700}
+.pk2-me em{position:absolute;left:-4px;bottom:8px;font-style:normal;font:400 15px var(--ds-f-num);color:#111;background:var(--ds-cta);padding:1px 6px;border-radius:4px;transform:rotate(-6deg)}
+.pk2-sum{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.pk2-sum>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pk2-dn{flex:none;width:76px;height:76px}
+.pk2-dn text{font:400 17px var(--ds-f-num);fill:var(--ds-info)}
+.pk2-nm{font-size:17px;font-weight:900;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk2-sum .ds-num{font-size:16px}
+.pk2-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pk2-bars li{display:grid;grid-template-columns:26px 74px minmax(0,1fr) 40px;align-items:center;gap:8px;font-size:13px}
+.pk2-th{position:relative;width:26px;height:35px;border-radius:6px;background:var(--ds-s3) center/cover no-repeat}
+.pk2-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ds-mute)}
+.pk2-bars i{height:8px;border-radius:var(--ds-r-p);background:linear-gradient(90deg,var(--ds-line2) var(--p),var(--ds-s3) var(--p))}
+.pk2-bars b{text-align:right;font-weight:700;color:var(--ds-mute);font-variant-numeric:tabular-nums}
+.pk2-bars li.me .pk2-th{box-shadow:0 0 0 2px var(--ds-cta)}
+.pk2-bars li.me .pk2-n,.pk2-bars li.me b{color:var(--ds-info);font-weight:700}
+.pk2-bars li.me i{background:linear-gradient(90deg,var(--ds-info) var(--p),var(--ds-s3) var(--p))}
+.pk2-tot{margin:-4px 0 0}
+.pk2-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk2-side .ds-btn{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk2-lk{align-self:center}

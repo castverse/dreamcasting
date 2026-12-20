@@ -15,7 +15,7 @@ function ck2Act(m){if(CK2.id!==+m.id){CK2.id=+m.id;CK2.k=null}
 if(CKF2_ON){const f=ckListHTML;ckListHTML=function(){let h=f.apply(this,arguments);const m=ck2Cur();if(!m||h.indexOf('ck-deck')<0)return h;
   h=h.replace(/<div class="ck-bts">[\s\S]*?<\/div><\/div><\/article>/,'</div></article>').replace(/<div class="ck-nav">[\s\S]*?<\/div>\s*<\/div>\s*$/,ck2Act(m)+'</div>');
   if(CK2.k)h=h.replace('<article class="ck-hero"',`<article class="ck-hero pk pk-${CK2.k}"`);return h};
- document.addEventListener('click',e=>{if(VSMODE!=='pm')return;
+ window.addEventListener('click',e=>{if(VSMODE!=='pm')return;
   const hero=e.target.closest('.ck-deck .ck-hero');const b=e.target.closest('[data-act="ck2pick"],[data-act="ck2go"]');
   const box=document.getElementById('duel');if(!box)return;
   if(hero&&!b){const m=ck2Cur();if(!m||ckType(m)==='yn')return;e.preventDefault();e.stopImmediatePropagation();

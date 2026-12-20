@@ -57,7 +57,7 @@ html.adcon-lock{overflow:hidden}
 .adc-ft .adc-go{width:100%;height:52px;border-radius:26px;font-size:15px}
 .adc-h1{margin:4px 0 4px;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:26px;line-height:32px;color:#F4EBD0}
 .adc-sub{margin:0 0 14px;font-size:12.5px;color:#9a9a9a;line-height:1.55}
-.adc-h2{margin:18px 0 8px;font-size:13px;font-weight:800;color:#ECE7DC}.adc-h2 small{font-weight:400;color:#8d8d93;margin-left:4px;font-size:11px}
+.adc-h2{margin:18px 0 8px;font-family:'Noto Sans KR',system-ui,sans-serif;letter-spacing:0;font-size:13px;font-weight:800;color:#ECE7DC}.adc-h2 small{font-weight:400;color:#8d8d93;margin-left:4px;font-size:11px}
 .adc-sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .adc-sts span{border-radius:14px;background:#151518;box-shadow:inset 0 2px 6px #0008;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .adc-sts b{font-size:20px;color:#F4EBD0}.adc-sts small{font-size:10.5px;color:#8d8d93}

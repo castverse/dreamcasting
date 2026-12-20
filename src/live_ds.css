@@ -20,7 +20,7 @@
 .ds-card{border-radius:var(--ds-r-l);background:var(--ds-s2);box-shadow:var(--ds-raise);padding:16px;box-sizing:border-box;color:var(--ds-ink)}
 .ds-well{border-radius:var(--ds-r-m);background:var(--ds-s1);box-shadow:var(--ds-well);box-sizing:border-box}
 /* 버튼: 주 버튼은 화면에 하나 */
-.ds-btn{height:52px;padding:0 18px;border:0;border-radius:var(--ds-r-p);background:var(--ds-cta);color:#111;font:700 15px var(--ds-f-body);box-shadow:0 4px 0 var(--ds-cta-edge);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:scale .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.ds-btn{text-decoration:none;box-sizing:border-box;height:52px;padding:0 18px;border:0;border-radius:var(--ds-r-p);background:var(--ds-cta);color:#111;font:700 15px var(--ds-f-body);box-shadow:0 4px 0 var(--ds-cta-edge);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:scale .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
 .ds-btn:active{scale:.96;box-shadow:0 1px 0 var(--ds-cta-edge)}
 .ds-btn[disabled]{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none;cursor:default}
 .ds-btn.wide{width:100%}

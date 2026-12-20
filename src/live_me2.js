@@ -81,4 +81,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="m2t"]
 /* 화면 점검용(?m2qa=1): 서버에 쓰지 않고 AI 탭 단계 카드를 상태별로 그려 봄 */
 let M2QA=null;if(/[?&]m2qa=1/.test(location.search))window.__m2qa=(st,nm,badges)=>{M2QA={st,a:st==='none'?null:{id:1,name:nm||'Claude'}};if(typeof AIRW!=='undefined')AIRW.d={on:true,badges:badges||[{name:'취향 공개',got:st!=='none'&&st!=='taste'},{name:'AI 파트너'},{name:'AI 단골'}]};
  let w=document.getElementById('m2qaBox');if(!w){w=document.createElement('div');w.id='m2qaBox';w.style.cssText='position:fixed;inset:0;z-index:95;background:var(--ds-bg);overflow:auto;padding:20px;box-sizing:border-box;max-width:393px;margin:0 auto';document.body.appendChild(w)}
- w.innerHTML='<div class="pg user">'+m2AiHTML()+'</div>';return true};
+ w.innerHTML='<div class="m2qa">'+m2AiHTML()+'</div>';return true};

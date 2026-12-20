@@ -49,6 +49,6 @@ html.me2on .pg.user>#m2Ai{order:-1}
 .m2-can>.ds-card{padding:12px 10px;display:flex;flex-direction:column;gap:6px}
 .m2-can .ds-well{width:30px;height:30px;border-radius:var(--ds-r-s);display:grid;place-items:center;color:var(--ds-ai)}
 .m2-can b{font-size:12.5px}.m2-can small{font-size:10.5px;color:var(--ds-mute);line-height:1.45}
-.m2-note{margin:10px 0 4px;text-align:center;font-size:11px}
+.m2-note{margin:16px 0 4px;text-align:center;font-size:11px}
 /* 이 탭에서 겹치는 예전 입구 숨김: AI 연동 N단계 막대, 짝꿍 만들기 빈 카드, AI 취향 가져오기 카드(단계 카드가 대신함) */
 html.me2on .pg.user #meDuo .airw,html.me2on .pg.user #meDuo:has(.ag-me-e),html.me2on .pg.user #meTasteImp{display:none!important}

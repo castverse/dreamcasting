@@ -18,7 +18,7 @@ create view mart.taste_community_pref as
 select null::int community, null::bigint role_id, null::bigint candidate_id, null::bigint votes, null::bigint users
 where false;
 revoke all on mart.taste_community_pref from public, anon, authenticated;
-update mart.catalog set note = '예약: 9단계 공동체 계산(실제 유저 1,000명 또는 표 3만 개)이 켜질 때 채움. 지금은 빈 뷰. 통계 동의자만, k 50 이상'
+update mart.catalog set measures = '표, 참여 인원', note = '예약: 9단계 공동체 계산(실제 유저 1,000명 또는 표 3만 개)이 켜질 때 채움. 지금은 빈 뷰. 통계 동의자만, k 50 이상'
  where name = 'taste_community_pref';
 
 drop function if exists public.taste_community_build();
@@ -26,7 +26,8 @@ drop function if exists public.taste_cooc_build();
 drop function if exists public.taste_adv_status(boolean);
 drop table if exists public.taste_community;
 
-update public.entity_vec set hidden = true, n_support = 0 where space = 'cooc_v1';
+-- 사람이 이미 숨긴 줄은 n_support를 두어 다시 적용해도 숨김이 풀리지 않게
+update public.entity_vec set hidden = true, n_support = 0 where space = 'cooc_v1' and not hidden;
 -- model_run이 vec_space를 참조하므로 기록이 남아 있으면 공간 줄은 그대로 두고 비활성만 유지
 delete from public.vec_space v where v.space in ('cooc_v1', 'community_v1')
    and not exists (select 1 from public.model_run m where m.space = v.space)

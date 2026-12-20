@@ -84,7 +84,11 @@ begin
   if not pg_try_advisory_xact_lock(hashtext('taste_cooc_build')) then return jsonb_build_object('busy', true); end if;
   -- 차원은 공간 사전(vec_space)을 따름. 설정과 다르면 쓰지 않음(차원이 섞이면 거리 계산이 깨짐)
   select s.dims into d from vec_space s where s.space = 'cooc_v1';
-  if d is null or d <> coalesce((cfg->>'dims')::int, d) then return jsonb_build_object('error', 'dims', 'space', d, 'config', cfg->>'dims'); end if;
+  if d is null or d <> coalesce((cfg->>'dims')::int, d) then
+    insert into notices(user_id, kind, body, link)
+      select id, 'health', left(format('취향 지도 cooc_v1 차원 불일치(공간 %s, 설정 %s)', d, cfg->>'dims'), 300), 'admin.html' from profiles where is_admin;
+    return jsonb_build_object('error', 'dims', 'space', d, 'config', cfg->>'dims');
+  end if;
   ms := greatest(2, coalesce((cfg->>'min_support')::int, 5));
 
   insert into model_run(kind, space, params)
@@ -273,5 +277,5 @@ select tc.community, v.role_id, v.candidate_id, sum(v.weight)::bigint votes, cou
 having count(distinct v.user_id) >= coalesce((select (c.v->>'min_cell')::int from public.app_config c where c.k = 'taste_adv'), 50);
 revoke all on mart.taste_community_pref from public, anon, authenticated;
 
-update mart.catalog set note = '9단계 공동체 계산(스위치 taste_adv, 실제 유저 1,000명 또는 표 3만 개)이 켜지면 채워짐. 통계 동의자만, 칸마다 50명 이상(min_cell)'
+update mart.catalog set measures = '표, 참여 인원, 일관성 가중 표(votes_w)', note = '9단계 공동체 계산(스위치 taste_adv, 실제 유저 1,000명 또는 표 3만 개)이 켜지면 채워짐. 통계 동의자만, 칸마다 50명 이상(min_cell)'
  where name = 'taste_community_pref';

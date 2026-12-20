@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DS = 'src/live_ds.css'
 HEX = re.compile(r'#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b')
 # 그림자와 덮개용 검정, 흰색(투명도 포함)은 허용
-OK_HEX = re.compile(r'^#(?:0{3,4}|f{3,4}|0{6}(?:[0-9a-f]{2})?|f{6}(?:[0-9a-f]{2})?|111|111111)$', re.I)
+OK_HEX = re.compile(r'^#(?:0{3}[0-9a-f]?|f{3}[0-9a-f]?|0{6}(?:[0-9a-f]{2})?|f{6}(?:[0-9a-f]{2})?|111|111111)$', re.I)
 FONT = re.compile(r'font-family\s*:\s*([^;}]+)')
 FONT_OK = re.compile(r'^\s*(?:inherit|var\(--ds-f-(?:disp|body|num)\))\s*(?:!important)?\s*$')
 LIME_TXT = re.compile(r'(?<![-\w])color\s*:\s*(?:var\(--(?:ds-)?cta\)|var\(--hi\)|#d4ff3a)', re.I)

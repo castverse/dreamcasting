@@ -8,17 +8,6 @@ html.me2on .pg.user .c2me .pts{display:none}
 .pg.user[data-m2t="rec"] [data-m2="ai"],.pg.user[data-m2t="rec"] [data-m2="me"],
 .pg.user[data-m2t="ai"] [data-m2="me"],.pg.user[data-m2t="ai"] [data-m2="rec"]{display:none!important}
 /* AI 상태 카드 */
-.m2-ai{position:relative;margin:4px 0 14px;padding:18px 16px;border-radius:18px;background:#141414;border:1px solid rgba(185,168,255,.28)}
-.m2-ai .m2-h{display:block;font-size:19px;line-height:1.35;color:#F4F1E8;margin:10px 32px 6px 0}
-.m2-ai p{margin:0 0 14px;color:rgba(244,241,232,.72);font-size:14px;line-height:1.5}
-.m2-ai .m2-cta{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:14px;font-size:16px;text-decoration:none}
-.m2-ai .m2-alt{display:block;margin:10px auto 0;background:none;border:0;color:rgba(244,241,232,.6);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
-.m2-ai .m2-fine{display:block;margin-top:12px;color:rgba(244,241,232,.5);font-size:12px;line-height:1.5}
-.m2-ai .m2-more{position:absolute;top:12px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:rgba(244,241,232,.06);color:#F4F1E8;font-size:18px;cursor:pointer}
-.m2-st{display:flex;gap:4px;list-style:none;margin:0;padding:0;counter-reset:m2}
-.m2-st li{flex:1;font-size:11px;color:rgba(244,241,232,.4);padding-top:8px;border-top:3px solid rgba(244,241,232,.12)}
-.m2-st li.ok{color:rgba(244,241,232,.75);border-color:#B9A8FF}
-.m2-st li.now{color:#F4F1E8;font-weight:700;border-color:var(--cta,#D4FF3A)}
 /* 추천 탭 */
 .m2-rec{margin:4px 0 14px;padding:16px;border-radius:18px;background:#141414}
 .m2-rec h3{margin:0;font-size:17px;color:#F4F1E8}.m2-rec header small{display:block;margin:4px 0 10px;color:rgba(244,241,232,.6);font-size:12px}
@@ -38,4 +27,28 @@ html.me2on .pg.user>#meNew{order:-2}
 html.me2on .pg.user>#m2Bar{order:-1}
 html.me2on .pg.user>#m2Ai{order:-1}
 .m2-act .m2-ph{display:block;aspect-ratio:3/4;margin:-2px -4px 8px;border-radius:10px;background:#22221F center 22%/cover no-repeat}
-.m2-ai .m2-q{margin:0 0 14px;padding:12px 14px;border-left:3px solid #B9A8FF;border-radius:0 12px 12px 0;background:rgba(185,168,255,.08);color:#F4F1E8;font-size:14px;line-height:1.55}
+
+/* 12/19 AI 탭 단계 카드(시안 17-1, 17-2): 기준 값(live_ds.css)만 */
+.m2-ai{position:relative;margin:4px 0 14px;display:flex;flex-direction:column;gap:12px}
+.m2-ai .m2-h1{font-size:23px;line-height:29px}
+.m2-ai .ds-sub{font-size:12.5px}
+.m2-ai .m2-alt{align-self:center}
+.m2-ai .m2-fine{font-size:11px;color:var(--ds-mute2)}
+.m2-ai .m2-top{display:flex;align-items:center;justify-content:space-between}
+.m2-ai .m2-on{height:28px;padding:0 10px;border-radius:var(--ds-r-p);background:var(--ds-s1);box-shadow:var(--ds-well);display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ds-ink)}
+.m2-ai .m2-on i{width:7px;height:7px;border-radius:4px;background:var(--ds-cta);animation:m2bl 1.6s ease-in-out infinite}
+@keyframes m2bl{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.m2-ai .m2-on i{animation:none}}
+.m2-ai .m2-more{width:32px;height:32px;border:0;border-radius:var(--ds-r-p);background:var(--ds-s1);color:var(--ds-ink);font-size:16px;cursor:pointer}
+.m2-ai .m2-q{margin:0;padding:12px 14px;color:var(--ds-ink);font-size:13.5px;line-height:1.55}
+.m2-rwh{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ds-mute2)}
+.m2-rw{display:flex;gap:6px;flex-wrap:wrap}
+.m2-bd{height:26px;padding:0 9px;border-radius:var(--ds-r-p);background:var(--ds-s1);box-shadow:var(--ds-well);display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ds-mute2)}
+.m2-bd.got{color:var(--ds-tier)}
+.m2-ch{margin:6px 0 8px}
+.m2-can{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m2-can>.ds-card{padding:12px 10px;display:flex;flex-direction:column;gap:6px}
+.m2-can .ds-well{width:30px;height:30px;border-radius:var(--ds-r-s);display:grid;place-items:center;color:var(--ds-ai)}
+.m2-can b{font-size:12.5px}.m2-can small{font-size:10.5px;color:var(--ds-mute);line-height:1.45}
+.m2-note{margin:10px 0 4px;text-align:center;font-size:11px}
+/* 이 탭에서 겹치는 예전 입구 숨김: AI 연동 N단계 막대, 짝꿍 만들기 빈 카드, AI 취향 가져오기 카드(단계 카드가 대신함) */
+html.me2on .pg.user #meDuo .airw,html.me2on .pg.user #meDuo:has(.ag-me-e),html.me2on .pg.user #meTasteImp{display:none!important}

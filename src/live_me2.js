@@ -40,26 +40,34 @@ function m2AiState(){const L=(typeof AG!=='undefined'&&Array.isArray(AG.list)?AG
  const td=typeof TS!=='undefined'?TS.d||{}:{},pt=typeof TS!=='undefined'?TS.pt||{}:{};
  const pend=!!(pt.pending||(td.pending&&td.pending.card)),has=!!(pt.saved||(td.src&&td.src.ai_import&&td.src.ai_import.status==='ok'&&td.src.ai_import.data));
  return {a,st:!a?'none':pend?'pend':has?'done':'taste'}}
-function m2AiHTML(){const {a,st}=m2AiState(),nm=a?a.name:'';const q=typeof TS_PQ!=='undefined'?TS_PQ:'지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘';
- const steps=['연결','취향','확인','브리핑'],si={none:0,taste:1,pend:2,done:3}[st];
- const dots=`<ol class="m2-st">${steps.map((s,i)=>`<li class="${i<si?'ok':i===si?'now':''}">${s}</li>`).join('')}</ol>`;
- const gear=a?`<button class="m2-more" data-act="agset" data-id="${+a.id}" aria-label="${esc(nm)} 연결 관리">⋯</button>`:'';
- let h;
- if(st==='none')h=`<b class="m2-h">쓰는 AI를 붙이면 추천과 소식을 먼저 챙겨 줘요</b><p>ChatGPT, Claude, Grok 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="b buy big m2-cta" href="#agent">내 AI 연결하기</a><small class="m2-fine">연결 없이도 캐스티가 늘 추천해요</small>`;
- else if(st==='taste')h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 연결됐어요. 이제 취향을 알려 줄 차례예요</b><p>복사해서 ${esc(nm)}에게 붙여 넣으면, 답이 여기로 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="${esc(q)}">${esc(nm)}에게 물어볼 말 복사</button><button class="lk m2-alt" data-act="agcopy" data-t="캐스트버스 3분 캐스팅 DNA 테스트 할래">3분 테스트로 할래요 (복사)</button>`;
+/* 12/19 David(시안 캔버스 17-1, 17-2): AI 탭 입구를 단계 카드 하나로. 예전 "AI 연동 N단계" 막대(#aiRw), 짝꿍 만들기(.ag-me-e), "AI 취향 가져오기"(#meTasteImp)는 이 탭에서 숨기고
+   보상 칩은 카드 안 한 줄, 취향 붙여 넣기는 카드의 보조 버튼이 엶. 화면 부품은 live_ds.css(.ds-*) */
+const M2_CAN=[['<path d="M4 6h16M4 12h10M4 18h7"/>','매일 브리핑','새 소식과 마감 임박을 AI가 먼저'],['<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 12l3 3 5-6"/>','카드로 고르기','AI 앱 안에서 바로 한 표'],['<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>','다른 기기에서','AI가 주는 링크로 이어 하기']];
+function m2Svg(p){return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`}
+function m2Rw(){const d=typeof AIRW!=='undefined'?AIRW.d:null;if(!d||!d.on||!(d.badges||[]).length)return '';
+ const lk='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ return `<div class="m2-rwh"><span>단계마다 열리는 보상</span><button class="ds-link" data-act="agrw">자세히 ›</button></div><div class="m2-rw">${d.badges.slice(0,3).map(b=>`<span class="m2-bd${b.got?' got':''}">${b.got?'':lk}${esc(b.name)}</span>`).join('')}</div>`}
+function m2AiHTML(){const {a,st}=(M2QA&&M2QA.st)?M2QA:m2AiState(),nm=a?a.name:'';const q=typeof TS_PQ!=='undefined'?TS_PQ:'지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘';
+ const steps=['연결','취향 카드','확인','매일 브리핑'],si={none:0,taste:1,pend:2,done:3}[st];
+ const dots=`<ol class="ds-steps" aria-label="AI 연결 단계">${steps.map((s,i)=>`<li class="${i<si?'done':i===si?'now':''}"${i===si?' aria-current="step"':''}><i>${i<si?'✓':i+1}</i>${s}</li>`).join('')}</ol>`;
+ const top=a?`<div class="m2-top"><span class="m2-on"><i aria-hidden="true"></i>${esc(nm)} 연결됨</span><button class="m2-more" data-act="agset" data-id="${+a.id}" aria-label="${esc(nm)} 연결 관리">⋯</button></div>`:'';
+ const imp=typeof TS!=='undefined'&&TS.f&&TS.f.import;let h;
+ if(st==='none')h=`<h2 class="ds-h1 m2-h1">쓰는 AI를 붙이면<br>소식과 추천을 먼저 챙겨 줘요</h2><p class="ds-sub">ChatGPT, Claude, Grok 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="ds-btn wide" href="#agent">내 AI 연결하기</a>${imp?'<button class="ds-link m2-alt" data-act="tsopen">연결 없이 취향만 붙여 넣기</button>':''}`;
+ else if(st==='taste')h=`<h2 class="ds-h1 m2-h1">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 연결됐어요.<br>이제 취향을 알려 줄 차례</h2><p class="ds-sub">복사해서 ${esc(nm)}에게 붙여 넣으면 답이 여기로 와요</p><button class="ds-btn wide" data-act="agcopy" data-t="${esc(q)}">${esc(nm)}에게 물어볼 말 복사</button><button class="ds-link m2-alt" data-act="agcopy" data-t="캐스트버스 3분 캐스팅 DNA 테스트 할래">3분 테스트로 할래요 (복사)</button>`;
  else if(st==='pend'){const td=typeof TS!=='undefined'?TS.d||{}:{},pt=typeof TS!=='undefined'?TS.pt||{}:{};
   /* 12/15 QA: 취향 카드를 저장한 뒤에도 '본 내 취향' 글이 남아 있으면 같은 버튼이 아래 칸으로만 보내 헷갈렸음. 글은 이 카드 안에서 바로 고름 */
-  if(!(td.pending&&td.pending.card)&&pt.pending)h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향, 맞나요?</b><blockquote class="m2-q">${esc(pt.pending)}</blockquote><button class="b buy big m2-cta" data-act="tsport">맞아요, 저장</button><button class="lk m2-alt" data-act="tsportno">아니에요, 빼 주세요</button>`;
-  else h=`<b class="m2-h">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향이 왔어요</b><p>맞는지 보고 한 번만 눌러 저장해요</p><button class="b buy big m2-cta" data-act="m2see">확인하고 저장</button>`}
- else h=`<b class="m2-h">우리 팀: 나 + ${esc(nm)}</b><p>${a.last_used&&typeof agAgo==='function'?`마지막 활동 ${agAgo(a.last_used)}. `:''}매일 한 마디면 새 소식과 추천이 와요</p><button class="b buy big m2-cta" data-act="agcopy" data-t="캐스트버스 브리핑해 줘">오늘 브리핑 받기 (복사)</button>`;
- const out=a?`<small class="m2-fine">${(typeof cvGuestAcct==='function'&&cvGuestAcct())?`${esc(nm)} 앱에서 연결을 지우면 이 게스트 계정에 다시 들어오기 어려워요. 계정까지 지우려면 내 캐스팅 탭 맨 아래 계정 삭제를 먼저.`:`연결 끊기는 ⋯. ${esc(nm)} 앱에서 지우면 두 앱 사이 연결만 끊기고 계정은 그대로예요.`}</small>`:'';
- return `<div class="m2-ai">${gear}${dots}${h}${out}</div>`}
+  if(!(td.pending&&td.pending.card)&&pt.pending)h=`<h2 class="ds-h1 m2-h1">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 본 내 취향,<br>맞나요?</h2><blockquote class="ds-well m2-q">${esc(pt.pending)}</blockquote><button class="ds-btn wide" data-act="tsport">맞아요, 저장</button><button class="ds-link m2-alt" data-act="tsportno">아니에요, 빼 주세요</button>`;
+  else h=`<h2 class="ds-h1 m2-h1">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 보낸 취향 카드,<br>이렇게 이해했어요</h2><p class="ds-sub">맞는지 보고 한 번만 눌러 저장해요</p><button class="ds-btn wide" data-act="m2see">확인하고 저장</button>`}
+ else h=`<h2 class="ds-h1 m2-h1">우리 팀: 나 + ${esc(nm)}</h2><p class="ds-sub">${a.last_used&&typeof agAgo==='function'?`마지막 활동 ${agAgo(a.last_used)}. `:''}매일 한 마디면 새 소식과 추천이 와요</p><button class="ds-btn wide" data-act="agcopy" data-t="캐스트버스 브리핑해 줘">오늘 브리핑 받기 (복사)</button>`;
+ const out=a?`<p class="ds-sub m2-fine">${(typeof cvGuestAcct==='function'&&cvGuestAcct())?`${esc(nm)} 앱에서 연결을 지우면 이 게스트 계정에 다시 들어오기 어려워요. 계정까지 지우려면 내 캐스팅 탭 맨 아래 계정 삭제를 먼저.`:`연결 끊기는 ⋯. ${esc(nm)} 앱에서 지우면 두 앱 사이 연결만 끊기고 계정은 그대로예요.`}</p>`:'';
+ const can=st==='none'?`<h3 class="ds-h3 m2-ch">연결하면 할 수 있는 것</h3><div class="m2-can">${M2_CAN.map(([i,t,s])=>`<div class="ds-card"><span class="ds-well">${m2Svg(i)}</span><b>${t}</b><small>${s}</small></div>`).join('')}</div><p class="ds-sub m2-note">AI가 고른 표는 늘 따로 표시해요. 최종 선택은 언제나 닉네임님</p>`:'';
+ return `<div class="ds-card m2-ai">${top}${dots}${h}${m2Rw()}${out}</div>${can}`}
 function m2Ai(pg){let box=pg.querySelector('#m2Ai');const bar=pg.querySelector('#m2Bar');if(!bar)return;
  if(!box){box=document.createElement('section');box.id='m2Ai';box.dataset.m2='ai';bar.after(box)}
  else if(bar.nextElementSibling!==box)bar.after(box);
  const h=m2AiHTML();if(M2.html.ai!==h){M2.html.ai=h;box.innerHTML=h}}
 /* AI 탭에 들어오면 필요한 자료를 한 번씩 불러 둠(다른 칸이 이미 불렀으면 그대로 씀) */
-let M2_LOAD=0;async function m2Load(){if(Date.now()-M2_LOAD<6e4)return;M2_LOAD=Date.now();try{typeof agLoad==='function'&&await agLoad()}catch(e){}
+let M2_LOAD=0;async function m2Load(){if(Date.now()-M2_LOAD<6e4)return;M2_LOAD=Date.now();try{typeof agLoad==='function'&&await agLoad()}catch(e){}try{typeof aiRwLoad==='function'&&await aiRwLoad()}catch(e){}
  try{if(typeof TS!=='undefined'){if(!TS.d)TS.d=await rpc('my_user_taste',{});TS.pt=await rpc('my_taste_portrait',{})}}catch(e){}}
 setInterval(()=>{if(!M2.on)return;const pg=document.querySelector('.pg.user');if(!pg||!M2own(pg)){document.documentElement.classList.remove('me2on');return}
  document.documentElement.classList.add('me2on');pg.removeAttribute('data-metab');m2Bar(pg);m2Tag(pg);
@@ -69,3 +77,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="m2t"]
  /* 확인하고 저장: 취향 카드가 있으면 그 확인 화면을, 아니면 '본 내 취향' 글이 있는 칸으로 */
  const td=typeof TS!=='undefined'?TS.d||{}:{};if(td.pending&&td.pending.card){const x=document.querySelector('[data-act="tspend"]');if(x){x.click();return}}
  const c=document.getElementById('meTasteImp');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* 화면 점검용(?m2qa=1): 서버에 쓰지 않고 AI 탭 단계 카드를 상태별로 그려 봄 */
+let M2QA=null;if(/[?&]m2qa=1/.test(location.search))window.__m2qa=(st,nm,badges)=>{M2QA={st,a:st==='none'?null:{id:1,name:nm||'Claude'}};if(typeof AIRW!=='undefined')AIRW.d={on:true,badges:badges||[{name:'취향 공개',got:st!=='none'&&st!=='taste'},{name:'AI 파트너'},{name:'AI 단골'}]};
+ let w=document.getElementById('m2qaBox');if(!w){w=document.createElement('div');w.id='m2qaBox';w.style.cssText='position:fixed;inset:0;z-index:95;background:var(--ds-bg);overflow:auto;padding:20px;box-sizing:border-box;max-width:393px;margin:0 auto';document.body.appendChild(w)}
+ w.innerHTML='<div class="pg user">'+m2AiHTML()+'</div>';return true};

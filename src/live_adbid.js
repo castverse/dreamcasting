@@ -262,3 +262,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('adC
 addEventListener('hashchange',()=>{if(location.hash!=='#adboard')adClose()});
 /* 알림 링크 #adboard: 나 탭으로 가서 콘솔을 엶 */
 (function(){if(!AD_ON)return;const f=navSpecial;navSpecial=function(h){if(h==='adboard'){const me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me';setTimeout(()=>adOpen('home'),300);hashGo(me);return}return f(h)}})();
+/* 화면 점검용(?adqa=1): 서버에 아무것도 쓰지 않고 콘솔을 가짜 기록으로 그려 봄 */
+if(/[?&]adqa=1/.test(location.search))window.__adqa=async(me,v,slot,cr)=>{AD.me=me;AD.meAt=Date.now()+1e9;if(!PROF)PROF={nickname:'QA 팬'};document.documentElement.classList.add('adcon-lock');adEl();
+ if(slot){await adPickSlot(slot.kind,slot.key,slot.label);if(slot.day!=null&&AD.days[slot.day])AD.sel=new Set([AD.days[slot.day].day])}if(cr)AD.cr={...adDefCr(),...cr};AD.v=v;adPaint();return AD.days.length};

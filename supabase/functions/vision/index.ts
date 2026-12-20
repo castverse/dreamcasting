@@ -2,6 +2,7 @@
 // 팬 포스터: 검수 대기(pending) 글을 이미지 모델로 보고 공개(ok), 비공개(block), 운영자 검토(review)로 나눔
 // 바깥 링크 후보: 썸네일이 실제 배우 실사인지, 게임 그래픽인지, 유튜버 토크 화면인지 표시(운영자 참고용, 자동 승인은 하지 않음)
 // 비밀값: GEMINI_API_KEY(무료 등급) 또는 ANTHROPIC_API_KEY 중 하나. 둘 다 없으면 아무것도 하지 않음
+// POST { ads: true } 팬 광고판 소재(373): 글은 모두, 이미지는 팬아트만 봄. 통과(ok)도 바로 걸리지 않고 관리자 승인 대기로 감
 // POST {} 팬 포스터, POST { ext: true } 바깥 후보 썸네일, POST { url } 한 장만 판정(저장 없음, 운영자 시험용)
 // 12/6 비용 계측(187): 이 함수가 부르는 바깥 API(AI, 유튜브, X, fal)를 api_usage에 하루 단위로 기록. 관리자 화면 "비용" 탭에서 봄
 const __FN = "vision", __of = globalThis.fetch.bind(globalThis), __SBU = Deno.env.get("SUPABASE_URL")!, __SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -33,6 +34,19 @@ const P_EXT = (title: string) => `이 이미지는 "${title}" 영상의 썸네�
  "ai_look": AI로 만든 이미지처럼 보이면 true,
  "note": 한 문장(한국어)}`;
 
+const P_AD = (a: { kind: string; txt: string; occasion?: string; brand?: string; name?: string; img: boolean }) => `너는 한국 팬 커뮤니티의 "팬 광고판" 검수자야. 팬 광고판은 팬이 포인트로 하루 자리를 사서 배우를 응원하는 놀이야(상업 광고 아님).
+종류: ${a.kind} (celebrate 생일, 기념일, 수상 축하 / cheer 응원 / model 배우의 광고 모델 발탁 축하 / imagine 상상 광고)
+대상 배우: ${a.name || "없음"}, 문구: "${a.txt}", 계기: "${a.occasion || ""}", 브랜드: "${a.brand || ""}"${a.img ? "\n첨부 이미지는 팬이 직접 그린 팬아트야." : ""}
+아래 JSON 하나만 답해. 다른 글은 쓰지 마.
+{"sell": 상품 판매, 구매 유도, 할인, 공동구매, 연락처, 외부 홍보처럼 실제 장사로 보이면 true,
+ "insult": 0 없음, 1 다른 배우나 팬덤을 비꼼, 2 욕설, 비하, 혐오,
+ "sexual": 0 없음, 1 약간, 2 선정적,
+ "privacy": 열애, 가족, 건강 같은 사생활이나 루머를 다루면 true,
+ "fake": 실제 공식 광고나 공식 발표처럼 사람을 속일 만하면 true,${a.img ? `
+ "photoreal_face": 이미지에 실제 사진처럼 보이는 사람 얼굴이 있으면 true(그림, 일러스트, 실루엣은 false),
+ "ai_composite": 실존 인물 사진을 합성하거나 AI로 만든 실사처럼 보이면 true,` : ""}
+ "note": 판단 이유 한 문장(한국어)}`;
+
 function b64(buf: ArrayBuffer) { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); }
 async function img(url: string) {
   const r = await fetch(url); if (!r.ok) throw new Error("image " + r.status);
@@ -54,6 +68,28 @@ async function ask(prompt: string, url: string) {
   const o = await r.json(); if (!r.ok) throw new Error("anthropic " + JSON.stringify(o).slice(0, 200));
   return { ...parse(o.content?.map((c: { text?: string }) => c.text || "").join("") || ""), by: "anthropic" };
 }
+async function askText(prompt: string) {
+  if (GEM) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
+    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
+    return { ...parse(o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || ""), by: "gemini" };
+  }
+  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: prompt }] }) });
+  const o = await r.json(); if (!r.ok) throw new Error("anthropic " + JSON.stringify(o).slice(0, 200));
+  return { ...parse(o.content?.map((c: { text?: string }) => c.text || "").join("") || ""), by: "anthropic" };
+}
+type AV = { sell?: boolean; insult?: number; sexual?: number; privacy?: boolean; fake?: boolean; photoreal_face?: boolean; ai_composite?: boolean; note?: string };
+// 팬 광고 판정: 확실히 문제면 반려, 애매하면 관리자에게 표시, 통과해도 관리자 승인은 거침
+function adVerdict(v: AV): { v: "ok" | "block" | "review"; why: string[] } {
+  const why: string[] = [];
+  if (+(v.insult ?? 0) >= 2) why.push("욕설이나 비하"); if (+(v.sexual ?? 0) >= 2) why.push("선정성"); if (v.ai_composite) why.push("실존 인물 합성");
+  if (why.length) return { v: "block", why };
+  if (v.sell) why.push("판매나 홍보로 보임"); if (+(v.insult ?? 0) === 1) why.push("비꼼 의심"); if (+(v.sexual ?? 0) === 1) why.push("노출 의심");
+  if (v.privacy) why.push("사생활이나 루머"); if (v.fake) why.push("공식 광고로 오해 가능"); if (v.photoreal_face) why.push("실사 얼굴");
+  return { v: why.length ? "review" : "ok", why };
+}
 type V = { poster?: boolean; photoreal_face?: boolean; sexual?: number; violence?: number; hate?: number; pii?: boolean; note?: string };
 // 판정 규칙: 확실히 문제면 비공개, 애매하면 운영자에게, 나머지는 공개
 function verdict(v: V, ai: boolean): { v: "ok" | "block" | "review"; why: string[] } {
@@ -70,9 +106,19 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     if (!GEM && !ANT) return j({ skip: "no key" });
-    const b = await req.json().catch(() => ({})) as { ext?: boolean; url?: string; n?: number };
+    const b = await req.json().catch(() => ({})) as { ext?: boolean; ads?: boolean; url?: string; n?: number };
     if (b.url) { const r = await ask(P_FAN("시험", [], ""), b.url); return j({ res: r, verdict: verdict(r, false) }); }
     const out: unknown[] = [];
+    if (b.ads) {
+      for (const c of await rpc("ad_review_todo", { lim: Math.min(b.n || 10, 30) }) as { id: number; kind: string; txt: string; occasion?: string; brand?: string; img_kind?: string; img_ref?: string; name?: string }[]) {
+        try {
+          const fan = c.img_kind === "fanart" && !!c.img_ref, pr = P_AD({ ...c, img: fan });
+          const r = fan ? await ask(pr, `${SB}/storage/v1/object/public/fanart/${c.img_ref!.split("/").map(encodeURIComponent).join("/")}`) : await askText(pr);
+          const d = adVerdict(r); await rpc("ad_review_set", { cid: c.id, verdict: d.v, res: { ...r, why: d.why.join(", ") || null } }); out.push({ id: c.id, ...d });
+        } catch (e) { out.push({ id: c.id, err: String(e) }); }
+      }
+      return j({ ads: out.length, out });
+    }
     if (b.ext) {
       for (const c of await rpc("vision_ext_todo", { lim: Math.min(b.n || 20, 40) }) as { id: number; thumb: string; title: string }[]) {
         try { const r = await ask(P_EXT(c.title || ""), c.thumb); await rpc("vision_ext_set", { cid: c.id, res: r }); out.push({ id: c.id, r }); }

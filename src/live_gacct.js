@@ -57,6 +57,7 @@ function gaAccount(from){const old=document.getElementById('gaSheet');if(old)old
   <h2>기록 저장과 로그인</h2><p class="ga-s">지금까지 고른 표, 촉, 리그 팀이 그대로 옮겨져요</p>
   ${it('ga-code','저장 코드 받기','로그인 없이 코드 하나로 어디서든 이어 해요','main')}
   ${it('ga-google','구글로 이어 두기','구글 계정으로 이 기록을 지켜요')}
+  ${typeof KKO!=='undefined'&&KKO.on?it('ga-kakao','카카오로 이어 두기','카카오 계정으로 이 기록을 지켜요','kko'):''}
   ${it('ga-ai','내 AI로 이어 두기','이메일 없이 내 AI 앱이 열쇠가 돼요','ai')}
   <p class="ga-or">이미 기록이 있나요?</p>
   ${it('ga-restore','저장 코드로 이어 하기','다른 기기에서 받은 코드를 넣어요')}
@@ -82,6 +83,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ga-"
  gaClose('gaSheet');
  if(a==='ga-code'){track('ga_way',{m:{w:'code'}});if(gaNoAcct()){if(typeof svCodeFlow==='function')svCodeFlow();return}if(typeof svNewCode==='function')svNewCode().then(()=>{GA.acct=null});return}
  if(a==='ga-google'){track('ga_way',{m:{w:'google'}});if(gaNoAcct()){const g=document.querySelector('[data-act="sv-g"]');if(typeof svOpen==='function'){svOpen('account');setTimeout(()=>{const x=document.querySelector('[data-act="sv-g"]');if(x)x.click()},120)}return}
-  if(typeof budLinkSheet==='function')budLinkSheet();return}
+  if(typeof budLinkGoogle==='function')budLinkGoogle();return}
+ if(a==='ga-kakao'){track('ga_way',{m:{w:'kakao'}});if(gaNoAcct()){if(typeof svOpen==='function'){svOpen('account');setTimeout(()=>{const x=document.querySelector('[data-act="sv-k2"]');if(x)x.click()},120)}return}
+  try{sb.auth.linkIdentity({provider:'kakao',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r&&r.error)toast('지금은 카카오 잇기를 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요')})}catch(x){}return}
  if(a==='ga-ai'){track('ga_way',{m:{w:'ai'}});hashGo('agent');return}
  if(a==='ga-restore'){track('ga_way',{m:{w:'restore'}});if(typeof svRestore==='function')svRestore();return}},true);
+
+/* ---- 12/19 David: 예전 "구글로만 이어서 기록 지키기" 안내를 저장 방법 네 가지(저장 코드, 구글, 카카오, 내 AI) 시트 하나로 ----
+   - 손님 계정 명함 줄, 톱니 설정, 손님 로그아웃 확인의 구글 버튼은 모두 gaAccount로
+   - 저장을 마친 계정(저장 코드, 구글, 카카오, 내 AI 중 하나)에는 명함 아래 안내 줄을 띄우지 않음 */
+if(GA_ON){
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="budlinksheet"],[data-act="budlink"]');if(!b||!USER||!USER.is_anonymous)return;
+  e.preventDefault();e.stopImmediatePropagation();try{dSheetClose()}catch(x){}setTimeout(()=>gaAccount(b.dataset.act==='budlink'?'old':'me'),200)},true);
+ setInterval(async()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const k=document.querySelector('.pg.user .bud-keep:not([data-ga])');if(!k)return;k.dataset.ga=1;
+  const a=await gaAcct();if(a&&a.saved){k.remove();return}k.textContent='기록이 아직 이 기기에만 있어요. 저장 방법 보기 ›'},800);
+ new MutationObserver(()=>{if(!USER||!USER.is_anonymous)return;const s=document.querySelector('#dSheet .me-set [data-act="budlink"]:not([data-ga])');if(!s)return;s.dataset.ga=1;s.textContent='기록 저장하기';
+  gaAcct().then(a=>{if(a&&a.saved)s.remove()})}).observe(document.body,{childList:true,subtree:true});
+}

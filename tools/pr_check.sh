@@ -71,5 +71,8 @@ print('\n'.join(out))
 ")
 if echo "$GRD" | grep -q '^E '; then echo "$GRD"; FAIL=1; elif [ -n "$GRD" ]; then echo "$GRD"; echo "(경고만)"; else echo "반복 사고 검사 통과"; fi
 
+# 7. 디자인 기준(12/19 David): 새 CSS는 src/live_ds.css의 --ds-* 값만. 새 파일은 실패, 옛 파일은 알림
+if python3 tools/ds_check.py "$BASE"; then :; else FAIL=1; fi
+
 [ $FAIL = 0 ] && echo "자동 검사 모두 통과" || echo "자동 검사 실패"
 exit $FAIL

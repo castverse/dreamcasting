@@ -74,8 +74,11 @@ setTimeout(async function budAfterLink(){
  const m=$('#nickModal'),i=$('#nickIn'),h=$('#nickH');if(m&&i){i.value='';if(h)h.textContent='이제 쓸 닉네임을 정해 주세요';try{fillConsent()}catch(x){}m.classList.add('on');i.focus()}track('anon_linked')},2500);
 
 /* 나 탭 명함: 익명일 때 "구글로 이어서 기록 지키기" */
-setInterval(()=>{if(!USER||!USER.is_anonymous)return;const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me');if(!card||card.querySelector('.bud-keep'))return;
- card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">손님 계정이에요. 구글로 이어서 기록 지키기 ›</button>')},900);
+/* 12/19: 저장 여부(BUD_SAVED, live_gacct.js가 채움)를 알기 전과 저장한 계정에는 붙이지 않음. 붙인 뒤 지우는 쪽이 따로 있으면 둘이 번갈아 화면이 깜빡였음 */
+let BUD_SAVED=null;
+setInterval(()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me');if(!card)return;const k=card.querySelector('.bud-keep');
+ if(BUD_SAVED!==false){if(k)k.remove();return}if(k)return;
+ card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">기록이 아직 이 기기에만 있어요. 저장 방법 보기 ›</button>')},900);
 /* 톱니 설정 시트에도 같은 버튼 */
 new MutationObserver(()=>{if(!USER||!USER.is_anonymous)return;const s=document.querySelector('#dSheet .me-set');if(!s||s.querySelector('[data-act="budlink"]'))return;
  s.insertAdjacentHTML('afterbegin','<button class="b buy" data-act="budlink">구글로 이어서 기록 지키기</button>')}).observe(document.body,{childList:true,subtree:true});

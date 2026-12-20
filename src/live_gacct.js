@@ -95,8 +95,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ga-"
 if(GA_ON){
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="budlinksheet"],[data-act="budlink"]');if(!b||!USER||!USER.is_anonymous)return;
   e.preventDefault();e.stopImmediatePropagation();try{dSheetClose()}catch(x){}setTimeout(()=>gaAccount(b.dataset.act==='budlink'?'old':'me'),200)},true);
- setInterval(async()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const k=document.querySelector('.pg.user .bud-keep:not([data-ga])');if(!k)return;k.dataset.ga=1;
-  const a=await gaAcct();if(a&&a.saved){k.remove();return}k.textContent='기록이 아직 이 기기에만 있어요. 저장 방법 보기 ›'},800);
+ setInterval(async()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const a=await gaAcct();BUD_SAVED=!!(a&&a.saved)},3000);
  new MutationObserver(()=>{if(!USER||!USER.is_anonymous)return;const s=document.querySelector('#dSheet .me-set [data-act="budlink"]:not([data-ga])');if(!s)return;s.dataset.ga=1;s.textContent='기록 저장하기';
   gaAcct().then(a=>{if(a&&a.saved)s.remove()})}).observe(document.body,{childList:true,subtree:true});
 }

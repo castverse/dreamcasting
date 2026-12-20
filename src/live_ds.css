@@ -1,0 +1,44 @@
+/* ===== 캐스트버스 디자인 기준 (12/19 David 승인, 시안 캔버스 17번 "디자인 기준 파일과 검사")
+   새로 쓰는 CSS는 색, 글꼴, 모서리를 이 파일의 --ds-* 변수와 .ds-* 부품으로만 씀. 기준 밖 값은 tools/ds_check.py가 배포 전에 잡음
+   옛 변수(--bg, --mute, --ink 등)는 파일마다 값이 달라 그대로 두고, 화면을 개편할 때 이 변수로 옮김(2단계), 다 옮기면 옛 정의를 지움(3단계)
+   색 역할(12/3): 라임은 누를 수 있는 것만, 크림은 큰 숫자와 제목 강조, 핑크는 변화, 골드는 등급과 수상, 보라는 AI가 한 것 배지만 */
+:root{
+ --ds-bg:#0d0d0f;--ds-s1:#141416;--ds-s2:#17171a;--ds-s3:#232327;--ds-line:#2c2c33;--ds-line2:#46464c;
+ --ds-ink:#ECE7DC;--ds-mute:#9a9a9a;--ds-mute2:#8d8d93;
+ --ds-cta:#D4FF3A;--ds-cta-edge:#8da61f;--ds-cta-soft:#1a1e10;--ds-info:#F4EBD0;--ds-up:#FF4F7B;--ds-tier:#E6C77A;--ds-ai:#B9A8FF;
+ --ds-r-s:10px;--ds-r-m:14px;--ds-r-l:20px;--ds-r-p:999px;
+ --ds-f-disp:'Black Han Sans','Noto Sans KR',sans-serif;--ds-f-body:'Noto Sans KR',system-ui,sans-serif;--ds-f-num:Anton,'Noto Sans KR',sans-serif;
+ --ds-raise:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--ds-well:inset 0 2px 6px rgba(0,0,0,.6)}
+/* 글자 */
+.ds-h1{margin:0;font-family:var(--ds-f-disp);font-weight:400;font-size:26px;line-height:32px;color:var(--ds-info);letter-spacing:0}
+.ds-h2{margin:0;font-family:var(--ds-f-body);font-weight:700;font-size:15px;line-height:1.4;color:var(--ds-ink);letter-spacing:0}
+.ds-h3{margin:0;font-family:var(--ds-f-body);font-weight:700;font-size:13px;line-height:1.4;color:var(--ds-ink);letter-spacing:0}
+.ds-p{margin:0;font-family:var(--ds-f-body);font-size:13px;line-height:1.6;color:var(--ds-ink)}
+.ds-sub{margin:0;font-family:var(--ds-f-body);font-size:11.5px;line-height:1.55;color:var(--ds-mute)}
+.ds-num{font-family:var(--ds-f-num);font-weight:400;color:var(--ds-info);font-variant-numeric:tabular-nums}
+/* 카드와 홈 */
+.ds-card{border-radius:var(--ds-r-l);background:var(--ds-s2);box-shadow:var(--ds-raise);padding:16px;box-sizing:border-box;color:var(--ds-ink)}
+.ds-well{border-radius:var(--ds-r-m);background:var(--ds-s1);box-shadow:var(--ds-well);box-sizing:border-box}
+/* 버튼: 주 버튼은 화면에 하나 */
+.ds-btn{height:52px;padding:0 18px;border:0;border-radius:var(--ds-r-p);background:var(--ds-cta);color:#111;font:700 15px var(--ds-f-body);box-shadow:0 4px 0 var(--ds-cta-edge);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:scale .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.ds-btn:active{scale:.96;box-shadow:0 1px 0 var(--ds-cta-edge)}
+.ds-btn[disabled]{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none;cursor:default}
+.ds-btn.wide{width:100%}
+.ds-btn.sec{background:transparent;color:var(--ds-ink);box-shadow:none;border:1.5px solid var(--ds-line2);font-size:13px}
+.ds-btn.sm{height:36px;font-size:13px;padding:0 14px}
+.ds-btn.round{width:52px;padding:0;background:transparent;color:var(--ds-ink);border:1.5px solid var(--ds-line2);box-shadow:none}
+.ds-link{border:0;background:none;padding:0;font:400 12px var(--ds-f-body);color:var(--ds-mute);text-decoration:underline;cursor:pointer}
+/* 칩과 칸 전환 */
+.ds-chip{height:30px;padding:0 12px;border:1px solid var(--ds-line);border-radius:var(--ds-r-p);background:var(--ds-s1);color:var(--ds-ink);font:400 12px var(--ds-f-body);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ds-chip.on,.ds-chip[aria-pressed="true"]{border-color:var(--ds-cta);color:var(--ds-cta);background:var(--ds-cta-soft)}
+.ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:4px;height:40px;box-sizing:border-box;border-radius:var(--ds-r-p);background:var(--ds-s2);box-shadow:var(--ds-well)}
+.ds-seg>*{border:0;border-radius:var(--ds-r-p);background:none;color:var(--ds-mute);font:500 13px var(--ds-f-body);cursor:pointer}
+.ds-seg>.on,.ds-seg>[aria-selected="true"]{background:var(--ds-cta);color:#111;font-weight:700}
+/* 단계 표시: 지난 단계 크림, 지금 단계 라임(누를 수 있는 버튼과 같은 색), 남은 단계 회색 */
+.ds-steps{display:flex;align-items:flex-start;list-style:none;margin:0;padding:0}
+.ds-steps>li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font:400 10.5px var(--ds-f-body);color:var(--ds-mute2);position:relative;text-align:center}
+.ds-steps>li>i{width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:11px;background:var(--ds-s3);color:var(--ds-mute2)}
+.ds-steps>li.done>i{background:var(--ds-info);color:#111}
+.ds-steps>li.now{color:var(--ds-ink);font-weight:700}.ds-steps>li.now>i{background:var(--ds-cta);color:#111}
+.ds-steps>li+li::before{content:"";position:absolute;top:10px;right:calc(50% + 14px);width:calc(100% - 28px);height:2px;border-radius:1px;background:var(--ds-s3)}
+.ds-steps>li.done+li::before{background:var(--ds-info)}

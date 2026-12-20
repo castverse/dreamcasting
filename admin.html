@@ -61,7 +61,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 4px;border-bottom:1px solid #1f1f1f;text-align:left}.tb th{color:#999;font-weight:500;white-space:nowrap}.tb td.n,.tb th.n{text-align:right}.tb td{vertical-align:top}.card.wide{grid-column:1/-1}
 .tb .bad{color:#FF4F7B;font-weight:700}.tb .ok{color:#D4FF3A}
 .sm{font-size:11px;color:#888}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><button data-tab="attr">라벨 검수<i data-q="attr"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="fad">팬 광고</button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><button data-tab="attr">라벨 검수<i data-q="attr"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -137,6 +137,11 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div class="bihd"><select id="costD"><option value="30">최근 30일</option><option value="7">최근 7일</option><option value="90">최근 90일</option></select><button data-costload>새로고침</button></div>
 <div id="costBox"><div class="msg">탭을 열면 불러와요</div></div>
 <div class="card" style="margin-top:12px"><h2>AI 짝꿍 모델 성적</h2><div class="sm">우리 쪽 AI 짝꿍(house)의 모델별 추천 수, 결과가 나온 추천 중 적중, 유저 승인, 수정, 거절, 평균 응답 시간, 오류, 호출과 사용량(buddy_model_stats, 223). 이 표를 보고 기본 모델을 바꾸거나 유저에게 선택권을 줘요</div><div id="bmBox"><div class="msg">비용 탭을 열면 불러와요</div></div></div>
+</section>
+<section class="pane rv" data-pane="fad"><h1>팬 광고 승인</h1>
+<div class="sub">팬이 포인트로 입찰한 팬 광고 소재예요. AI가 먼저 보고(통과, 확인 요청), 여기서 승인해야 마감 때 경쟁해요. 마감은 게재 전날 21:00 KST라, 다음 게재일이 가까운 것부터 봐 주세요. 반려하면 입찰은 마감 때 전부 돌려줘요.</div>
+<div class="bihd"><select id="fadS"><option value="wait">대기 중</option><option value="approved">승인됨</option><option value="rejected">반려됨</option></select><button data-fadload>불러오기</button></div>
+<div id="fadList"><div class="msg">탭을 열면 불러와요</div></div>
 </section>
 <section class="pane rv" data-pane="cfr"><h1>광고 모델 순위</h1>
 <div class="sub">상상 CF에서 "이 배우, 어떤 광고 모델이 어울릴까?"로 고른 표와 광고 모델 1:1 대결 승리를 광고 제품별로 모은 배우 순위예요. 점수는 고른 수 + 대결 승리 수, 동점이면 대결 승리, 팬 카피 수 순이에요. 광고 상품 제안 근거로 써요.</div>
@@ -343,6 +348,18 @@ const SHK={team:'내 캐스팅',cast:'새로 캐스팅',hit:'적중',poster:'포
 async function shareFunnel(){const {data:f,error}=await sb.rpc('admin_share_funnel',{days:+$('#biD').value});const bg=document.querySelector('#bi .bg');if(error||!f||!bg)return;
  const st=[['공유 시트 노출',f.view],['받는 곳 고름',f.done],['공유 주소 방문(기기)',f.land],['그 방문의 첫 표',f.vote],['방문 뒤 가입',f.join]];
  bg.insertAdjacentHTML('afterbegin',`<div class="card"><h2>공유 깔때기(${f.days}일)</h2><table class="tb">${st.map(([l,v])=>`<tr><td>${l}</td><td class="n">${n0(v)}</td></tr>`).join('')}</table><h2 style="margin-top:14px">카드 종류별</h2><table class="tb"><tr><th>종류</th><th class="n">노출</th><th class="n">공유</th><th class="n">방문</th></tr>${(f.by_kind||[]).map(r=>`<tr><td>${esc(SHK[r.s]||r.s)}</td><td class="n">${n0(r.nview)}</td><td class="n">${n0(r.ndone)}</td><td class="n">${n0(r.nland)}</td></tr>`).join('')||'<tr><td class="sm">아직 기록이 없어요</td></tr>'}</table><h2 style="margin-top:14px">받는 곳</h2>${bars(f.by_via)}</div>`)}
+/* 12/19 팬 광고 승인(admin_ad_list, admin_ad_decide) */
+const FAD_K={celebrate:'축하',cheer:'응원',model:'모델 발탁 축하',imagine:'상상 광고'};
+async function fadLoad(){$('#fadList').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('admin_ad_list',{p_status:$('#fadS').value});if(error){$('#fadList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
+ const L=(data||[]).sort((a,b)=>String(a.next_day||'9').localeCompare(String(b.next_day||'9')));
+ $('#fadList').innerHTML=L.length?L.map(c=>{const ai=c.ai||{};const img=c.img_kind==='fanart'&&c.img_ref?`<img src="${SB_URL}/storage/v1/object/public/fanart/${c.img_ref.split('/').map(encodeURIComponent).join('/')}" style="max-width:120px;border-radius:8px;display:block;margin-top:6px">`:c.img_ref?`<div class="sm">${esc(c.img_kind)}: ${esc(c.img_ref)}</div>`:'';
+  return `<div class="card"><h2>${esc(c.txt)} <span class="sm">${esc(FAD_K[c.kind]||c.kind)}${c.occasion?', '+esc(c.occasion):''}${c.brand?', 브랜드 '+esc(c.brand):''}</span></h2>
+  <div class="sm">${esc(c.nick||'')} 님, ${esc(c.status)}, 입찰 ${c.bids}건${c.next_day?', 다음 게재 '+c.next_day:''}, 누르면 ${esc(c.link_kind)} ${esc(c.link_ref)}</div>${img}
+  <div class="sm" style="margin-top:6px">AI: ${esc(ai.verdict||'아직')} ${c.flag?'<b style="color:#e0457b">'+esc(c.flag)+'</b>':''} ${esc(ai.note||'')}</div>
+  ${c.status!=='approved'?`<button data-fadok="${c.id}">승인</button>`:''}${c.status!=='rejected'?` <button data-fadno="${c.id}">반려</button>`:''}</div>`}).join(''):'<div class="msg">없어요</div>'}
+document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="fad"]')||t.closest('[data-fadload]')){fadLoad();return}
+ const ok=t.closest('[data-fadok]'),no=t.closest('[data-fadno]');if(!ok&&!no)return;let why=null;if(no){why=prompt('반려 사유(유저에게 보여요)','운영 기준에 맞지 않아요');if(why===null)return}
+ const {error}=await sb.rpc('admin_ad_decide',{cid:+(ok||no).dataset[ok?'fadok':'fadno'],ok:!!ok,p_why:why});if(error){alert(error.message);return}fadLoad()});
 /* 12/6 광고 모델 순위(cf_admin_rank) */
 let CFR=[];
 async function cfrLoad(){$('#cfrList').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('cf_admin_rank',{days:+$('#cfrD').value||0});if(error){$('#cfrList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}CFR=data||[];cfrPaint()}

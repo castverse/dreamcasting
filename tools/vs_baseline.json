@@ -278,10 +278,10 @@
 447,
 460
 ],
-"backgroundSize": "249px auto",
-"backgroundPosition": "15px 90px",
+"backgroundSize": "344px auto",
+"backgroundPosition": "-4px -9px",
 "clipPath": "none",
-"filter": "grayscale(0.114635) contrast(1.00573) brightness(0.988536)",
+"filter": "grayscale(0.197597) contrast(1.00988) brightness(0.98024)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -512,10 +512,10 @@
 447,
 460
 ],
-"backgroundSize": "241px auto",
-"backgroundPosition": "191px 102px",
+"backgroundSize": "330px auto",
+"backgroundPosition": "120px -9px",
 "clipPath": "none",
-"filter": "grayscale(0.114635) contrast(1.00573) brightness(0.988536)",
+"filter": "grayscale(0.197597) contrast(1.00988) brightness(0.98024)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -1478,8 +1478,8 @@
 447,
 464
 ],
-"backgroundSize": "249px auto",
-"backgroundPosition": "15px 90px",
+"backgroundSize": "344px auto",
+"backgroundPosition": "-4px -9px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -1756,8 +1756,8 @@
 447,
 464
 ],
-"backgroundSize": "241px auto",
-"backgroundPosition": "191px 102px",
+"backgroundSize": "330px auto",
+"backgroundPosition": "120px -9px",
 "clipPath": "none",
 "filter": "blur(2.5px)",
 "opacity": "1",
@@ -1879,7 +1879,7 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.lose.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
-410,
+409,
 3,
 9
 ],
@@ -2814,8 +2814,8 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(0px 0px, 27.33% 0px, 18.75% 100%, 0px 100%)",
-"filter": "grayscale(1) brightness(0.583) contrast(1.05)",
+"clipPath": "polygon(0px 0px, 27.45% 0px, 18.84% 100%, 0px 100%)",
+"filter": "grayscale(1) brightness(0.584) contrast(1.05)",
 "opacity": "1",
 "visibility": "visible",
 "display": "block",
@@ -2833,8 +2833,8 @@
 447,
 460
 ],
-"backgroundSize": "249px auto",
-"backgroundPosition": "15px 90px",
+"backgroundSize": "344px auto",
+"backgroundPosition": "-4px -9px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -2880,7 +2880,7 @@
 "backgroundPosition": "0% 0%",
 "clipPath": "none",
 "filter": "none",
-"opacity": "0",
+"opacity": "0.0024816",
 "visibility": "visible",
 "display": "block",
 "writingMode": "horizontal-tb",
@@ -3048,7 +3048,7 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(29.33% 0px, 100% 0px, 100% 100%, 20.75% 100%)",
+"clipPath": "polygon(29.45% 0px, 100% 0px, 100% 100%, 20.84% 100%)",
 "filter": "grayscale(0) brightness(1)",
 "opacity": "1",
 "visibility": "visible",
@@ -3067,8 +3067,8 @@
 447,
 460
 ],
-"backgroundSize": "241px auto",
-"backgroundPosition": "191px 102px",
+"backgroundSize": "330px auto",
+"backgroundPosition": "120px -9px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -3190,9 +3190,9 @@
 "k": "div.vsf.vsx:0>div.fight.vsxr:1>button.idle.r:1>span.nm:2>span.hx-b.in:0>span.hx-smk.hxi:0>svg:0>rect.hx-fill:1",
 "r": [
 347,
-453,
+454,
 3,
-10
+9
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
@@ -3304,7 +3304,7 @@
 ],
 "backgroundSize": "auto",
 "backgroundPosition": "0% 0%",
-"clipPath": "polygon(27.93% 0px, 28.73% 0px, 20.15% 100%, 19.35% 100%)",
+"clipPath": "polygon(28.05% 0px, 28.85% 0px, 20.24% 100%, 19.44% 100%)",
 "filter": "drop-shadow(rgb(212, 255, 58) 0px 0px 8px)",
 "opacity": "0",
 "visibility": "visible",
@@ -7141,8 +7141,8 @@
 339,
 337
 ],
-"backgroundSize": "221.5px 332.5px",
-"backgroundPosition": "13.6px 4.5px",
+"backgroundSize": "371.9px 558.3px",
+"backgroundPosition": "-32.9px -48.8px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -7228,8 +7228,8 @@
 339,
 337
 ],
-"backgroundSize": "175.5px 262.9px",
-"backgroundPosition": "150px 74.1px",
+"backgroundSize": "450px 674.1px",
+"backgroundPosition": "0px -206.1px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -7939,8 +7939,8 @@
 339,
 341
 ],
-"backgroundSize": "224.1px 336.4px",
-"backgroundPosition": "13.6px 4.6px",
+"backgroundSize": "371.9px 558.3px",
+"backgroundPosition": "-32.9px -44.8px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -8070,8 +8070,8 @@
 339,
 341
 ],
-"backgroundSize": "177.5px 266px",
-"backgroundPosition": "147.9px 75px",
+"backgroundSize": "450px 674.1px",
+"backgroundPosition": "0px -202.1px",
 "clipPath": "none",
 "filter": "blur(2.5px)",
 "opacity": "1",
@@ -8785,8 +8785,8 @@
 339,
 337
 ],
-"backgroundSize": "221.5px 332.5px",
-"backgroundPosition": "13.6px 4.5px",
+"backgroundSize": "371.9px 558.3px",
+"backgroundPosition": "-32.9px -48.8px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -8872,8 +8872,8 @@
 339,
 337
 ],
-"backgroundSize": "175.5px 262.9px",
-"backgroundPosition": "150px 74.1px",
+"backgroundSize": "450px 674.1px",
+"backgroundPosition": "0px -206.1px",
 "clipPath": "none",
 "filter": "none",
 "opacity": "1",
@@ -9486,9 +9486,9 @@
 {
 "k": "div.vsf.xk.xk-ad:0>div.xk-po:1",
 "r": [
-26,
+85,
 138,
-339,
+221,
 331
 ],
 "backgroundSize": "auto",
@@ -10197,9 +10197,9 @@
 {
 "k": "div.vsf.xk.xk-ad:0>div.xk-po:1",
 "r": [
-26,
+83,
 138,
-339,
+223,
 335
 ],
 "backgroundSize": "auto",
@@ -10934,9 +10934,9 @@
 {
 "k": "div.vsf.xk.xk-ad:0>div.xk-po:1",
 "r": [
-26,
+85,
 138,
-339,
+221,
 331
 ],
 "backgroundSize": "auto",

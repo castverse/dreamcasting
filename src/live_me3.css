@@ -1,20 +1,21 @@
 /* 12/20 시안 20-1, 20-2: 나 탭 한 화면 + 네 칸. 기준 값(live_ds.css)만 */
-html.me3on .pg.user{display:flex;flex-direction:column}
-html.me3on .pg.user>*{order:5;min-width:0}
-html.me3on .pg.user nav.me-sw,html.me3on .pg.user [data-m3="none"],html.me3on .pg.user #m2Bar,html.me3on .pg.user #m2Ai,html.me3on .pg.user .c2me .pts{display:none!important}
+html.me3on .pg.m3pg{display:flex;flex-direction:column}
+html.me3on .pg.m3pg>*{order:5;min-width:0}
+html.me3on .pg.m3pg nav.me-sw,html.me3on .pg.m3pg [data-m3="none"],html.me3on .pg.m3pg #m2Bar,html.me3on .pg.m3pg #m2Ai,html.me3on .pg.m3pg .c2me .pts{display:none!important}
 /* 첫 화면: 명함, 새로 온 것 한 줄, 네 칸만 */
 html.me3home{overflow:hidden}
 html.me3home body{overflow:hidden}
-html.me3home .pg.user{overflow:hidden;gap:10px}
-html.me3home .pg.user>:not(.c2me):not(#meNew):not(#m3Grid){display:none!important}
-html.me3home .pg.user>.c2me{order:1;flex:none;margin:0}
-html.me3home .pg.user>#meNew{order:2;flex:none;margin:0;padding:0;min-height:0}
+html.me3home .pg.m3pg{overflow:hidden;gap:10px}
+html.me3home .pg.m3pg>:not(.c2me):not(#svCard):not(#meNew):not(#m3Grid){display:none!important}
+html.me3home .pg.m3pg>#svCard{order:1;flex:none}
+html.me3home .pg.m3pg>.c2me{order:1;flex:none;margin:0}
+html.me3home .pg.m3pg>#meNew{order:2;flex:none;margin:0;padding:0;min-height:0}
 html.me3home #meNew .mn-h{display:none}
 html.me3home #meNew .mn-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 html.me3home #meNew .mn-row::-webkit-scrollbar{display:none}
 html.me3home #meNew .mn-c{flex:none;flex-direction:row;height:38px;padding:0 12px;border-radius:var(--ds-r-p,19px);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 html.me3home #meNew .mn-c small{font-size:11px}
-html.me3home .pg.user>#m3Grid{order:3}
+html.me3home .pg.m3pg>#m3Grid{order:3}
 #m3Grid{display:none}
 html.me3home #m3Grid{display:grid;flex:1;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
 .m3-t{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;min-height:0;padding:14px;border:0;color:var(--ds-ink);font:inherit;cursor:pointer;overflow:hidden}
@@ -28,31 +29,31 @@ html.me3home #m3Grid{display:grid;flex:1;min-height:0;grid-template-columns:1fr 
 .m3-ph i{display:block;flex:none;width:32px;height:43px;border-radius:8px;background:var(--ds-s3) center 22%/cover no-repeat}
 /* 칸 화면: 위 섬 + 칸 전환 + 그 칸 카드만 */
 #m3Top{display:none}
-html.me3on .pg.user:not([data-m3k="home"])>#m3Top{display:flex;order:0;flex-direction:column;gap:10px;position:sticky;top:0;z-index:20;padding:8px 0 10px;background:var(--ds-bg)}
+html.me3on .pg.m3pg:not([data-m3k="home"])>#m3Top{display:flex;order:0;flex-direction:column;gap:10px;position:sticky;top:0;z-index:20;padding:8px 0 10px;background:var(--ds-bg)}
 .m3-isl{align-self:center;height:36px;padding:0 14px 0 5px;border:0;border-radius:18px;background:var(--ds-s3);box-shadow:var(--ds-raise);display:inline-flex;align-items:center;gap:8px;color:var(--ds-ink);font:inherit;font-size:13px;cursor:pointer}
 .m3-isl i{display:block;flex:none;width:26px;height:26px;border-radius:13px;background:var(--ds-s1) center/cover no-repeat}
 .m3-seg{display:flex;gap:4px;padding:4px;border-radius:14px}
 .m3-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:var(--ds-mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .m3-seg button.on{background:var(--ds-cta);color:#0A0A0A}
-html.me3on .pg.user:not([data-m3k="home"])>.c2me,html.me3on .pg.user:not([data-m3k="home"])>#meNew,html.me3on .pg.user:not([data-m3k="home"])>button.b{display:none!important}
-html.me3on .pg.user[data-m3k="cast"] [data-m3]:not([data-m3="cast"]):not([data-m3="wrap"]):not([data-m3="fix"]),
-html.me3on .pg.user[data-m3k="fav"] [data-m3]:not([data-m3="fav"]):not([data-m3="wrap"]):not([data-m3="fix"]),
-html.me3on .pg.user[data-m3k="game"] [data-m3]:not([data-m3="game"]):not([data-m3="wrap"]):not([data-m3="fix"]),
-html.me3on .pg.user[data-m3k="ai"] [data-m3]:not([data-m3="ai"]):not([data-m3="wrap"]):not([data-m3="fix"]),
-html.me3on .pg.user[data-m3k="set"] [data-m3]:not([data-m3="set"]):not([data-m3="wrap"]):not([data-m3="fix"]){display:none!important}
-html.me3on .pg.user:not([data-m3k="ai"]) #m3Ai{display:none}
-html.me3on .pg.user[data-m3k="ai"] #m3Ai{order:1}
+html.me3on .pg.m3pg:not([data-m3k="home"])>.c2me,html.me3on .pg.m3pg:not([data-m3k="home"])>#svCard,html.me3on .pg.m3pg:not([data-m3k="home"])>#meNew,html.me3on .pg.m3pg:not([data-m3k="home"])>button.b{display:none!important}
+html.me3on .pg.m3pg[data-m3k="cast"] [data-m3]:not([data-m3="cast"]):not([data-m3="wrap"]):not([data-m3="fix"]),
+html.me3on .pg.m3pg[data-m3k="fav"] [data-m3]:not([data-m3="fav"]):not([data-m3="wrap"]):not([data-m3="fix"]),
+html.me3on .pg.m3pg[data-m3k="game"] [data-m3]:not([data-m3="game"]):not([data-m3="wrap"]):not([data-m3="fix"]),
+html.me3on .pg.m3pg[data-m3k="ai"] [data-m3]:not([data-m3="ai"]):not([data-m3="wrap"]):not([data-m3="fix"]),
+html.me3on .pg.m3pg[data-m3k="set"] [data-m3]:not([data-m3="set"]):not([data-m3="wrap"]):not([data-m3="fix"]){display:none!important}
+html.me3on .pg.m3pg:not([data-m3k="ai"]) #m3Ai{display:none}
+html.me3on .pg.m3pg[data-m3k="ai"] #m3Ai{order:1}
 /* AI 칸에서는 단계 카드가 대신하는 예전 입구 숨김 */
-html.me3on .pg.user #meDuo .airw,html.me3on .pg.user #meDuo:has(.ag-me-e),html.me3on .pg.user #meTasteImp{display:none!important}
+html.me3on .pg.m3pg #meDuo .airw,html.me3on .pg.m3pg #meDuo:has(.ag-me-e),html.me3on .pg.m3pg #meTasteImp{display:none!important}
 /* 칸 화면이 올라옴 */
-.pg.user.m3-in>*:not(#m3Top){animation:m3up .32s cubic-bezier(.2,.8,.2,1) both}
+.pg.m3pg.m3-in>*:not(#m3Top){animation:m3up .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes m3up{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){.pg.user.m3-in>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.pg.m3pg.m3-in>*{animation:none}}
 /* 칸 안은 앞 카드 세 장만, 나머지는 '전체 보기' */
-html.me3on .pg.user:not(.m3-all) [data-m3x="1"]{display:none!important}
+html.me3on .pg.m3pg:not(.m3-all) [data-m3x="1"]{display:none!important}
 #m3More{display:none}
-html.me3on .pg.user:not([data-m3k="home"])>#m3More{display:block;order:9;margin:6px 0 18px}
-html.me3on .pg.user.m3-all>#m3More{display:none!important}
+html.me3on .pg.m3pg:not([data-m3k="home"])>#m3More{display:block;order:9;margin:6px 0 18px}
+html.me3on .pg.m3pg.m3-all>#m3More{display:none!important}
 html.me3home main>p.foot,html.me3home p.foot{display:none!important}
 html.me3home #page{margin-bottom:0}
 /* 로그인 전(게스트) 나 탭도 한 화면: 저장 카드 + 명함 미리보기만. 같은 말을 되풀이하던 큰 글자와 아이콘 줄은 숨김 */
@@ -64,10 +65,10 @@ html:has(.pg.melogin.sv-on) p.foot{display:none!important}
 .pg.melogin.sv-on>#svCard .sv-st span{padding:8px 0}
 .pg.melogin.sv-on>#meDna{margin:0}
 /* 첫 화면 명함은 짧게: 단계 막대는 '내 캐스팅' 칸에서, 숫자 줄은 한 줄 */
-html.me3home .pg.user>.c2me{padding-top:12px;padding-bottom:12px}
-html.me3home .pg.user>.c2me .me-lad,html.me3home .pg.user>.c2me .c2bio{display:none!important}
-html.me3home .pg.user>.c2me .top{min-height:0}
-html.me3home .pg.user>.c2me .sts{margin-top:8px}
-html.me3home .pg.user>.c2me .sts .st{padding-top:6px;padding-bottom:6px}
-html.me3home .pg.user>.c2me .sts .st b{font-size:18px}
+html.me3home .pg.m3pg>.c2me{padding-top:12px;padding-bottom:12px}
+html.me3home .pg.m3pg>.c2me .me-lad,html.me3home .pg.m3pg>.c2me .c2bio{display:none!important}
+html.me3home .pg.m3pg>.c2me .top{min-height:0}
+html.me3home .pg.m3pg>.c2me .sts{margin-top:8px}
+html.me3home .pg.m3pg>.c2me .sts .st{padding-top:6px;padding-bottom:6px}
+html.me3home .pg.m3pg>.c2me .sts .st b{font-size:18px}
 html.me3home #meNew .mn-c b,html.me3home #meNew .mn-c small{display:inline;margin:0}

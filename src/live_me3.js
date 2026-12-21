@@ -49,7 +49,7 @@ function m3Fit(pg){if(M3.k!=='home'){pg.style.height='';return}
  const top=pg.getBoundingClientRect().top+scrollY,tb=document.getElementById('tabbar');const bot=tb?Math.max(84,innerHeight-tb.getBoundingClientRect().top+8):92;
  const h=Math.max(420,innerHeight-top-bot);if(pg.style.height!==h+'px')pg.style.height=h+'px'}
 function m3Go(k){const was=M3.k;M3.k=k;try{sessionStorage.setItem('dc_me3k',k)}catch(e){}
- const pg=document.querySelector('.pg.user');if(pg){pg.dataset.m3k=k;m3Top(pg);m3Ai(pg);m3Fit(pg);pg.classList.remove('m3-in');void pg.offsetWidth;if(k!=='home'&&was==='home')pg.classList.add('m3-in')}
+ const pg=document.querySelector('.pg.user');if(pg){pg.dataset.m3k=k;m3Top(pg);m3Ai(pg);m3Fit(pg);pg.classList.remove('m3-in','m3-all');void pg.offsetWidth;if(k!=='home'&&was==='home')pg.classList.add('m3-in')}
  document.documentElement.classList.toggle('me3home',k==='home');scrollTo(0,0);
  if(k==='ai'&&typeof m2Load==='function')m2Load().then(()=>{const p=document.querySelector('.pg.user');if(p){p.querySelector('#m3Ai')&&(p.querySelector('#m3Ai')._h='');m3Ai(p)}});
  try{track('me3_go',{m:{k,from:was}})}catch(e){}}
@@ -58,10 +58,18 @@ function m3Tick(){if(!ME3_ON)return;const pg=document.querySelector('.pg.user');
  if(location.hash!==M3.hash){M3.hash=location.hash;M3.k='home'}/* 다른 화면에서 들어오면 첫 화면부터 */
  H.classList.remove('me2on');H.classList.add('me3on');H.classList.toggle('me3home',M3.k==='home');
  delete pg.dataset.m2t;pg.removeAttribute('data-metab');pg.dataset.m3k=M3.k;
- m3Tag(pg);m3Grid(pg);m3Top(pg);m3Ai(pg);m3Fit(pg)}
+ m3Tag(pg);m3Grid(pg);m3Top(pg);m3Ai(pg);m3Fit(pg);m3Cut(pg)}
 if(ME3_ON){setInterval(m3Tick,400);addEventListener('resize',()=>{const pg=document.querySelector('.pg.user');pg&&m3Fit(pg)})}
+/* 칸 화면은 보이는 카드 앞 세 장만(설정과 AI 칸은 모두). 나머지는 '전체 보기'로 펼침 */
+function m3Cut(pg){const k=M3.k;let n=0,more=0;const lim=(k==='set'||k==='ai'||k==='home')?99:3;
+ const cand=[...pg.querySelectorAll('[data-m3]')].filter(el=>el.dataset.m3===k&&!el.querySelector('[data-m3="'+k+'"]'));
+ for(const el of cand){if(el.dataset.m3x)el.removeAttribute('data-m3x');}
+ for(const el of cand){if(!el.offsetHeight&&!el.dataset.m3x)continue;n++;if(n>lim){el.dataset.m3x='1';more++}}
+ let b=pg.querySelector('#m3More');if(!b){pg.insertAdjacentHTML('beforeend','<button id="m3More" class="ds-btn sec wide" data-act="m3more" data-m3="fix"></button>');b=pg.querySelector('#m3More')}
+ const t=more?`전체 보기 (${more}개 더)`:'';if(b.textContent!==t)b.textContent=t;b.hidden=!more}
 /* 클릭: 칸 열기, 톱니 시트의 "계정과 초대", 예전 "친구 초대"(meset inv) */
 addEventListener('click',e=>{if(!ME3_ON||!document.documentElement.classList.contains('me3on'))return;
+ const mo=e.target.closest('[data-act="m3more"]');if(mo){e.preventDefault();const pg=document.querySelector('.pg.user');pg&&pg.classList.add('m3-all');try{track('me3_more',{m:{k:M3.k}})}catch(x){}return}
  const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();m3Go(g.dataset.k);return}
  const s=e.target.closest('[data-act="meset"][data-k="inv"],[data-act="m3set"]');if(s){e.preventDefault();e.stopPropagation();try{dSheetClose()}catch(x){}m3Go('set');return}
  const n=e.target.closest('[data-act="meset"][data-k="taste"]');if(n){try{dSheetClose()}catch(x){}m3Go('cast')}},true);

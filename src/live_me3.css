@@ -25,12 +25,12 @@ html.me3home #m3Grid{display:grid;flex:1;min-height:0;grid-template-columns:1fr 
 .m3-big.m3-e{font-size:15px;color:var(--ds-mute)}
 .m3-code{letter-spacing:3px;color:var(--ds-tier)}
 .m3-ph{display:flex;gap:4px;margin-top:auto;padding-bottom:6px}
-.m3-ph i{width:32px;height:43px;border-radius:8px;background:var(--ds-s3) center 22%/cover no-repeat}
+.m3-ph i{display:block;flex:none;width:32px;height:43px;border-radius:8px;background:var(--ds-s3) center 22%/cover no-repeat}
 /* 칸 화면: 위 섬 + 칸 전환 + 그 칸 카드만 */
 #m3Top{display:none}
 html.me3on .pg.user:not([data-m3k="home"])>#m3Top{display:flex;order:0;flex-direction:column;gap:10px;position:sticky;top:0;z-index:20;padding:8px 0 10px;background:var(--ds-bg)}
 .m3-isl{align-self:center;height:36px;padding:0 14px 0 5px;border:0;border-radius:18px;background:var(--ds-s3);box-shadow:var(--ds-raise);display:inline-flex;align-items:center;gap:8px;color:var(--ds-ink);font:inherit;font-size:13px;cursor:pointer}
-.m3-isl i{width:26px;height:26px;border-radius:13px;background:var(--ds-s1) center/cover no-repeat}
+.m3-isl i{display:block;flex:none;width:26px;height:26px;border-radius:13px;background:var(--ds-s1) center/cover no-repeat}
 .m3-seg{display:flex;gap:4px;padding:4px;border-radius:14px}
 .m3-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:var(--ds-mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .m3-seg button.on{background:var(--ds-cta);color:#0A0A0A}
@@ -48,3 +48,8 @@ html.me3on .pg.user #meDuo .airw,html.me3on .pg.user #meDuo:has(.ag-me-e),html.m
 .pg.user.m3-in>*:not(#m3Top){animation:m3up .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes m3up{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.pg.user.m3-in>*{animation:none}}
+/* 칸 안은 앞 카드 세 장만, 나머지는 '전체 보기' */
+html.me3on .pg.user:not(.m3-all) [data-m3x="1"]{display:none!important}
+#m3More{display:none}
+html.me3on .pg.user:not([data-m3k="home"])>#m3More{display:block;order:9;margin:6px 0 18px}
+html.me3on .pg.user.m3-all>#m3More{display:none!important}

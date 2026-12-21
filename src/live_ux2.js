@@ -281,7 +281,7 @@ const AV_ACC={
  sprout:'<path d="M50 31V20" stroke="#3B8F3B" stroke-width="2.5"/><path d="M50 22C44 22 40 18 40 13 46 13 50 16 50 22Z" fill="#6CC04A"/><path d="M50 20C56 20 60 16 60 11 54 11 50 14 50 20Z" fill="#8FDB5E"/><circle cx="41" cy="52" r="1.2" fill="#C97"/><circle cx="59" cy="52" r="1.2" fill="#C97"/>',
  headset:'<path d="M31 46C31 24 69 24 69 46" fill="none" stroke="#222" stroke-width="3"/><rect x="27" y="43" width="7" height="10" rx="3.5" fill="#222"/><path d="M31 52C33 60 40 62 46 60" fill="none" stroke="#222" stroke-width="2"/><circle cx="47" cy="60" r="2.4" fill="#222"/><rect x="58" y="78" width="14" height="10" rx="2" fill="#F5F5F5"/>',
  tie:'<path d="M50 70l-4 4 4 20 4-20z" fill="#C0392B"/><path d="M42 68l8 6 8-6" fill="none" stroke="#fff" stroke-width="2"/><rect x="62" y="80" width="18" height="10" rx="2" fill="#7A5B2E"/>'};
-const AV_P=[['감독','#D4FF3A','#F1C9A5','#2b1d14','#1E1E1E','short','beret'],['스타','#FF5C8A','#E8B48F','#111','#2C2C54','slick','shades'],['평론가','#F5E6C8','#F6D2B8','#7a5230','#5D4037','bob','glasses'],
+const AV_P=[['감독','#FF7A1A','#F1C9A5','#2b1d14','#1E1E1E','short','beret'],['스타','#FF5C8A','#E8B48F','#111','#2C2C54','slick','shades'],['평론가','#F5E6C8','#F6D2B8','#7a5230','#5D4037','bob','glasses'],
  ['음향감독','#7FD6FF','#C68E6A','#1a1a1a','#34495E','curly','phones'],['스턴트','#FF8A4A','#D9A07A','#3a2515','#1F1F1F','none','cap'],['촬영감독','#9BFFC8','#F0C5A0','#222','#2F3E46','none','cam'],
  ['팬','#C9A7FF','#F6D2B8','#5b3a8a','#FF5C8A','bun','light'],['레전드','#FFE36E','#E0AC85','#BDBDBD','#6A1B9A','short','crown'],['각본가','#FFB3C7','#F3CBAF','#3d2b1f','#455A64','long','pencil'],
  ['신인','#B8F0A0','#F8D9C2','#6b4423','#F5F5F5','bob','sprout'],['매니저','#B8C2CC','#BF8A66','#141414','#263238','short','headset'],['프로듀서','#E8C25A','#EBC0A0','#2a2a2a','#1C2833','slick','tie']];
@@ -339,7 +339,7 @@ const SHX={};
 (function(){if(typeof shOpen!=='function')return;const f=shOpen;shOpen=async function(kind,d){SHX.kind=kind;SHX.d=d;return f.apply(this,arguments)}})();
 function shStoryCanvas(img){const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;const c=cv.getContext('2d');
  if((img.naturalHeight||img.height)===1920){c.drawImage(img,0,0);return cv}/* 12/10 #50: 공유 시트 카드가 이미 스토리 규격이면 그대로 */
- c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.fillStyle='#FF7A1A';c.fillRect(0,0,1080,14);
  const w=1000,h=Math.round(img.height*w/img.width);c.drawImage(img,40,150,w,h);
  igFoot(c,Math.min(1920-300,150+h+70));return cv}
 
@@ -350,7 +350,7 @@ const IG_HANDLE='castverse.app';
 function igFoot(c,y){const F=typeof SH_F!=='undefined'?SH_F:'sans-serif';c.save();c.textAlign='center';
  c.fillStyle='rgba(255,255,255,.08)';const x0=150,x1=930,r=40;c.beginPath();c.moveTo(x0+r,y);c.arcTo(x1,y,x1,y+190,r);c.arcTo(x1,y+190,x0,y+190,r);c.arcTo(x0,y+190,x0,y,r);c.arcTo(x0,y,x1,y,r);c.closePath();c.fill();
  c.fillStyle='rgba(255,255,255,.7)';c.font=`600 32px ${F}`;c.fillText('인스타그램에서 같이 골라요',540,y+66);
- c.fillStyle='#D4FF3A';c.font=`800 64px ${F}`;c.fillText('@'+IG_HANDLE,540,y+148);c.restore()}
+ c.fillStyle='#FF7A1A';c.font=`800 64px ${F}`;c.fillText('@'+IG_HANDLE,540,y+148);c.restore()}
 function igCaption(text){const t=String(text||'').replace(/\s*초대 코드 \S+/,'');return `${t}\n\n같이 골라 보고 싶다면 @${IG_HANDLE} 프로필 링크에서\n#캐스트버스 #가상캐스팅`}
 const IG_STEPS=`<div class="igs"><div class="igs-c"><i><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></i><b>1</b><span>공유 목록에서 <em>인스타그램</em>, <em>스토리</em></span></div>
  <div class="igs-c"><i><svg viewBox="0 0 24 24"><path d="M6 4h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M15 4v5h5"/></svg></i><b>2</b><span>위쪽 <em>스티커</em> 버튼에서 <em>링크</em></span></div>

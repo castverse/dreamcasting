@@ -19,7 +19,7 @@ async function dn9Check(){if(!DNA9_ON||dn9Seen())return;const L=dn9Log();if(L.le
  try{localStorage.setItem('dc_dna9',String(Date.now()))}catch(e){}track('dna9_auto',{m:{n:L.length}});dn9Run()}
 function dn9Pop(n){if(document.getElementById('dn9'))return;try{localStorage.setItem('dc_dna9',String(Date.now()))}catch(e){}
  const w=document.createElement('div');w.id='dn9';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','캐스팅 DNA 분석 제안');
- w.innerHTML=`<div class="dn9-bg" data-act="dn9-later"></div><div class="dn9-card"><div class="dn9-mk" aria-hidden="true"><svg viewBox="-60 -60 120 120"><path d="${dn9Wave()}" fill="#D4FF3A" stroke="#F4F1E8" stroke-width="4"/><text x="0" y="-2" text-anchor="middle">DNA</text><text class="q" x="26" y="22" text-anchor="middle">?</text></svg></div>
+ w.innerHTML=`<div class="dn9-bg" data-act="dn9-later"></div><div class="dn9-card"><div class="dn9-mk" aria-hidden="true"><svg viewBox="-60 -60 120 120"><path d="${dn9Wave()}" fill="#FF7A1A" stroke="#F4F1E8" stroke-width="4"/><text x="0" y="-2" text-anchor="middle">DNA</text><text class="q" x="26" y="22" text-anchor="middle">?</text></svg></div>
   <p class="dn9-n"><b class="num">${n}</b>표가 모였어요</p><p class="dn9-h" role="heading" aria-level="2">캐스팅 DNA를 분석할 수 있어요</p><p class="dn9-s">내가 고른 배역과 배우 데이터로, 근거와 함께 보여 드려요</p>
   <button class="dn9-go" data-act="dn9-go">분석 보기</button><button class="dn9-later" data-act="dn9-later">나중에</button></div>`;
  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));track('dna9_show',{m:{n}})}

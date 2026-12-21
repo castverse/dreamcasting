@@ -12,19 +12,19 @@
 .anc-st span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .anc-st b{font-size:14.5px;font-weight:800;color:var(--info,#F4F1E8)}
 .anc-st small{font-size:12.5px;color:#A8A49A;line-height:1.4}
-.anc-st.now{border-color:var(--cta,#D4FF3A)}
-.anc-st.now i{background:var(--cta,#D4FF3A);color:#0A0A0A}
+.anc-st.now{border-color:var(--cta,#FF7A1A)}
+.anc-st.now i{background:var(--cta,#FF7A1A);color:#0A0A0A}
 .anc-st.done{opacity:.62}
 .anc-st.done i{background:#2E2E2A;color:var(--info,#F4F1E8)}
 .anc-st:disabled{cursor:default}
 .anc-x{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;border:1.5px dashed #5A5A50;background:none;color:inherit;font:inherit;cursor:pointer}
 .anc-x small{flex:none;font-size:11.5px;font-weight:800;color:#0A0A0A;background:var(--info,#F4F1E8);padding:2px 7px;border-radius:999px}
 .anc-x b{flex:1;font-size:14px;font-weight:700}
-.anc-x em{font-style:normal;color:var(--cta,#D4FF3A);font-size:18px}
+.anc-x em{font-style:normal;color:var(--cta,#FF7A1A);font-size:18px}
 .anc-sib,.anc-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 2px}
 .anc-sib small,.anc-why small{width:100%;font-size:12.5px;color:#A8A49A;margin-bottom:2px}
 .anc-sib button,.anc-why button{height:36px;padding:0 14px;border-radius:18px;border:1.5px solid #3A3A33;background:#1A1A17;color:var(--info,#F4F1E8);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
-.anc-back{display:inline-flex;align-items:center;height:34px;margin:10px 16px 0;padding:0 14px;border-radius:17px;border:1.5px solid var(--cta,#D4FF3A);background:rgba(212,255,58,.08);color:var(--info,#F4F1E8);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anc-back{display:inline-flex;align-items:center;height:34px;margin:10px 16px 0;padding:0 14px;border-radius:17px;border:1.5px solid var(--cta,#FF7A1A);background:rgba(255,122,26,.08);color:var(--info,#F4F1E8);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anc-keep{display:block;width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:1.5px dashed #5A5A50;background:none;color:var(--info,#F4F1E8);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .anc-done{padding:12px 16px 4px;display:flex;flex-direction:column;gap:4px}
 .anc-done .b{width:100%}
@@ -42,7 +42,7 @@
 /* 두 갈래 시작: 이어 가기 */
 .fs-cont{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 18px}
 .fs-cont small{width:100%;font-size:12.5px;font-weight:700;color:#A8A49A}
-.fs-cont button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:22px;border:1.5px solid var(--cta,#D4FF3A);background:#161614;color:var(--info,#F4F1E8);font:inherit;font-size:14px;font-weight:800;cursor:pointer;max-width:100%}
+.fs-cont button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:22px;border:1.5px solid var(--cta,#FF7A1A);background:#161614;color:var(--info,#F4F1E8);font:inherit;font-size:14px;font-weight:800;cursor:pointer;max-width:100%}
 .fs-cont button span{width:34px;height:34px;border-radius:17px;background:#2A2A26 center 22%/cover no-repeat;flex:none}
 .fs-cont button span.po{border-radius:6px;width:26px;height:36px;background-position:center}
 /* 덱: 배우로, 작품으로 고르는 동안은 캐스티의 다른 배우 추천을 쉬고 메모로 */

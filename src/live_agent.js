@@ -46,7 +46,7 @@ function agmTabs(){const k=AG.app||'claude';return `<div class="agm-tabs" role="
 function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
  let body;
  if(A.chat)body=`<div class="agm-chat"><span class="agm-me">이 MCP 서버 추가해 줘<br><code>castverse…/mcp</code></span><span class="agm-ai">${AGM_OK}추가할게요</span></div>`;
- else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#D4FF3A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
+ else if(A.duet)body=`<div class="agm-duet"><span class="agm-app">Claude<small>여기서 연결</small></span><svg width="44" height="20" viewBox="0 0 48 24" fill="none" stroke="#FF7A1A" stroke-width="2" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg><span class="agm-app agm-dash">Duet<small>같이 씀</small></span></div>`;
  else body=A.s.map((t,i)=>`${i?AGM_DN:''}<div class="agm-st"><i>${i+1}</i><span class="${i===2?'agm-plus':i===3?'agm-paste':''}">${esc(t)}</span></div>`).join('');
  return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
 function agManual(){return `<section class="agm" id="agmBox">${agmStep()}</section>`}

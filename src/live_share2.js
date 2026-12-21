@@ -9,7 +9,7 @@ const SHS_PAD=285;/* (1920-1350)/2 */
 function shStory(cv){if(!cv||cv.width!==1080||cv.height!==1350)return cv;
  const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),F=typeof SH_F!=='undefined'?SH_F:'sans-serif';
  c.fillStyle='#0b0b0b';c.fillRect(0,0,1080,1920);c.drawImage(cv,0,SHS_PAD);
- c.fillStyle='#0b0b0b';c.fillRect(0,SHS_PAD,1080,14);c.fillStyle='#D4FF3A';c.fillRect(0,0,1080,14);
+ c.fillStyle='#0b0b0b';c.fillRect(0,SHS_PAD,1080,14);c.fillStyle='#FF7A1A';c.fillRect(0,0,1080,14);
  /* 아래 여백: 12/11 인스타그램 공식 계정 안내(링크 스티커를 안 붙여도 찾아오게) */
  if(typeof igFoot==='function')igFoot(c,SHS_PAD+1350+44);
  return s}
@@ -98,8 +98,8 @@ function sh2Foot(c,code){const X=72,W=SH_W-144;c.fillStyle='#1d1d1d';c.fillRect(
  c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118)}
 function monthLabel(d){const r=d.same_rate;return r==null?'첫 달을 연 감독':r>=60?'모두의 눈과 닮은 감독':r<=30?'나만의 눈을 믿는 감독':'균형 잡힌 감독'}
 (function(){const f=shDraw;shDraw=function(kind,d,code){if(kind!=='pair'&&kind!=='month')return f.apply(this,arguments);
- const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);c.textBaseline='alphabetic';
- c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);const X=72,W=SH_W-144;let y=210;
+ const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#FF7A1A';c.fillRect(0,0,SH_W,14);c.textBaseline='alphabetic';
+ c.fillStyle='#FF7A1A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);const X=72,W=SH_W-144;let y=210;
  const ey=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=90};
  if(kind==='pair'){ey('친구와 나의 캐스팅');c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y,W,74,2)+50;
   [['친구',d.friend,'#F5E6C8'],['나',d.mine,'#ffffff']]/* 외부 카드에는 친구 닉네임을 싣지 않음(리뷰 반영) */.forEach(([who,nm,col])=>{c.fillStyle='#151515';c.fillRect(X,y,W,190);c.fillStyle=col;c.fillRect(X,y,10,190);

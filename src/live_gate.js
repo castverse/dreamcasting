@@ -152,13 +152,13 @@ html.gt-on,html.gt-on body{overflow:hidden}
   .gt-ad .gta-p::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.06) 22%,rgba(255,255,255,0) 45%,rgba(0,0,0,.18) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 -10px 18px rgba(0,0,0,.25)}
   .gt-ad .gta-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .gt-ad .gta-rs{fill:none;stroke:rgba(0,0,0,.9);stroke-width:34px;vector-effect:non-scaling-stroke;filter:blur(8px)}
-  .gt-ad .gta-rl{fill:none;stroke:rgba(212,255,58,.8);stroke-width:1.6px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(212,255,58,.35))}
+  .gt-ad .gta-rl{fill:none;stroke:rgba(255,122,26,.8);stroke-width:1.6px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(255,122,26,.35))}
 .oh .oh-wall.gt-ad{inset:0}.oh .gt-ad .gta{top:7vh;width:min(68vw,calc(var(--appw,480px)*.68))}
 @media (prefers-reduced-motion:reduce){.gt-ad .gta-run{animation:none}}
 #gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(212,255,58,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8)) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(212,255,58,.2))}
+#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(255,122,26,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8)) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(255,122,26,.2))}
 #gate .gt-cards{width:100%;text-align:left}#gate .gt-cards .dnc-wrap:first-child{width:86%;margin:0 auto;opacity:.92}
 #gate .gt-up{margin:12px 0 0;font-size:13px;font-weight:700;color:#E9CF8C;text-align:center}
 #gate .gt-acc.col{flex-direction:column;margin-top:8px}
@@ -167,7 +167,7 @@ html.gt-on,html.gt-on body{overflow:hidden}
 #gate .gt-s{margin:0;color:rgba(244,241,232,.72);font-size:14px;line-height:1.5}
 #gate .gt-f{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:6px}
 #gate #gtIn{width:100%;box-sizing:border-box;height:56px;border-radius:14px;border:1.5px solid rgba(244,241,232,.2);background:#141414;color:#F4F1E8;font:700 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.28em;text-align:center;outline:none}
-#gate #gtIn:focus{border-color:#D4FF3A}
+#gate #gtIn:focus{border-color:#FF7A1A}
 #gate #gtGo{width:100%}
 #gate .gt-m{min-height:20px;margin:0;font-size:13px;color:rgba(244,241,232,.6)}#gate .gt-m.ok{color:#F4F1E8}#gate .gt-m.no{color:#FF4F7B}
 #gate .gt-or{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;color:rgba(244,241,232,.55);font-size:12px}#gate .gt-or::before,#gate .gt-or::after{content:"";flex:1;height:1px;background:rgba(244,241,232,.15)}
@@ -178,17 +178,17 @@ html.gt-on,html.gt-on body{overflow:hidden}
 .gt-b.g .gdot,.oh-acc .lg.g .gdot{width:16px;height:16px}
 .gt-b.kko,.oh-acc .lg.kko{background:#FEE500;color:#191919;border:1px solid #FEE500}.gt-b.kko svg,.oh-acc .lg.kko svg{fill:#191919}
 .oh-acc{width:100%;display:flex;flex-wrap:wrap;gap:10px}.oh-acc small{width:100%;text-align:center;color:rgba(244,241,232,.6);font-size:12px}
-#gate .gt-wlt{margin-top:14px;background:none;border:0;color:rgba(244,241,232,.7);font-size:13px;padding:8px;cursor:pointer}#gate .gt-wlt b{color:var(--info,#F4F1E8);text-decoration:underline;text-underline-offset:3px;font-weight:600}#gate .gt-wl{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}#gate .gt-wl[hidden]{display:none}#gate .gt-wls{margin:0;font-size:13px;color:rgba(244,241,232,.75);text-align:center}#gate .gt-wl input[type=email]{height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(0,0,0,.45);color:#F4F1E8;font-size:16px;padding:0 14px}#gate .gt-wlc{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:rgba(244,241,232,.7);text-align:left}#gate .gt-wlc input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--cta,#D7FF3A)}#gate .gt-wlb{height:52px;border-radius:14px}#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
+#gate .gt-wlt{margin-top:14px;background:none;border:0;color:rgba(244,241,232,.7);font-size:13px;padding:8px;cursor:pointer}#gate .gt-wlt b{color:var(--info,#F4F1E8);text-decoration:underline;text-underline-offset:3px;font-weight:600}#gate .gt-wl{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}#gate .gt-wl[hidden]{display:none}#gate .gt-wls{margin:0;font-size:13px;color:rgba(244,241,232,.75);text-align:center}#gate .gt-wl input[type=email]{height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(0,0,0,.45);color:#F4F1E8;font-size:16px;padding:0 14px}#gate .gt-wlc{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:rgba(244,241,232,.7);text-align:left}#gate .gt-wlc input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--cta,#FF7A1A)}#gate .gt-wlb{height:52px;border-radius:14px}#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
 #gate .gt-st{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}#gate .gt-st[hidden]{display:none}
 #gate .gt-f .b.big{height:52px;border-radius:14px;width:100%}
 #gate .gt-wlb2{height:50px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(20,20,20,.8);color:#F4F1E8;font:600 15px inherit;cursor:pointer}
 #gate .gt-lnk{margin-top:6px;background:none;border:0;color:rgba(244,241,232,.72);font-size:13px;padding:10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #gate .gt-back{align-self:flex-start;background:none;border:0;color:rgba(244,241,232,.6);font-size:13px;padding:4px 0;cursor:pointer}
 #gate .gt-chip{margin:0;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#1C1C1C;border:1px solid rgba(244,241,232,.15);font-size:12px;color:#F4F1E8}#gate .gt-chip[hidden]{display:none}
-#gate .gt-chip svg{width:12px;height:12px;fill:none;stroke:#D4FF3A;stroke-width:1.8}
-/* 12/17 David: 로그인 부담을 줄이려고 게스트로 둘러보기를 맨 위, 같은 크기의 주 버튼으로 */#gate #gtGuest{background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700}#gate #gtGuest[hidden]{display:none}/* 12/17 David: 로그인 버튼은 채우기 없이 같은 회색 테두리, 글자색만 다르게(게스트 네온, 내 AI 퍼플, 구글 그대로, 카카오 노랑) */#gate #gtSt2 .gt-acc .gt-b{background:transparent!important;border:1.5px solid rgba(244,241,232,.28)!important;box-shadow:none!important;font-weight:700}#gate #gtSt2 #gtGuest{color:#D4FF3A!important}#gate #gtSt2 .gt-ai{color:#B9A8FF!important}#gate #gtSt2 [data-act="kakao"]{color:#FEE500!important}#gate #gtSt2 [data-act="kakao"] svg path{fill:#FEE500!important}#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
+#gate .gt-chip svg{width:12px;height:12px;fill:none;stroke:#FF7A1A;stroke-width:1.8}
+/* 12/17 David: 로그인 부담을 줄이려고 게스트로 둘러보기를 맨 위, 같은 크기의 주 버튼으로 */#gate #gtGuest{background:#FF7A1A;color:#0A0A0A;border:0;font-weight:700}#gate #gtGuest[hidden]{display:none}/* 12/17 David: 로그인 버튼은 채우기 없이 같은 회색 테두리, 글자색만 다르게(게스트 네온, 내 AI 퍼플, 구글 그대로, 카카오 노랑) */#gate #gtSt2 .gt-acc .gt-b{background:transparent!important;border:1.5px solid rgba(244,241,232,.28)!important;box-shadow:none!important;font-weight:700}#gate #gtSt2 #gtGuest{color:#FF7A1A!important}#gate #gtSt2 .gt-ai{color:#B9A8FF!important}#gate #gtSt2 [data-act="kakao"]{color:#FEE500!important}#gate #gtSt2 [data-act="kakao"] svg path{fill:#FEE500!important}#gate #gtH2{outline:none}#gate #gtSt2 .gt-b{min-height:54px;font-size:16px}#gate #gtSt2 .gt-n{margin:0}
 #gate .gt-qlogo{position:absolute;top:14px;left:16px;z-index:3;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}#gate .gt-qlogo img{width:44px;height:44px;border-radius:12px;display:block}#gate .gt-qlogo:active{transform:scale(.92)}
-#gate .gt-f #gtGo{height:52px;border-radius:14px;width:100%;background:#D4FF3A;color:#0A0A0A;border:0;font-weight:700;font-size:16px;cursor:pointer}#gate .gt-f #gtGo:disabled{opacity:.6}
+#gate .gt-f #gtGo{height:52px;border-radius:14px;width:100%;background:#FF7A1A;color:#0A0A0A;border:0;font-weight:700;font-size:16px;cursor:pointer}#gate .gt-f #gtGo:disabled{opacity:.6}
 #gate #gtIn::placeholder{letter-spacing:.04em;font:500 17px/1 -apple-system,system-ui,sans-serif;color:rgba(244,241,232,.4)}
 `;document.head.appendChild(st)})();
 

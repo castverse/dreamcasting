@@ -2,8 +2,8 @@
 /* 1. 누름 반응: transform을 쓰는 요소와 겹치지 않게 scale 속성만 씀 */
 :where(button,.hb,a.fs-way,[data-act]):not(.card):not(.ph):not([data-noprs]){transition:scale .12s ease,filter .12s ease}
 :where(button,.hb,a.fs-way,[data-act]):not(.card):not(.ph):not([data-noprs]):active{scale:.95;filter:brightness(.9)}
-.hb.main,.cvbk-go{box-shadow:0 4px 0 #7f9a14}
-.hb.main:active{box-shadow:0 1px 0 #7f9a14;translate:0 3px}
+.hb.main,.cvbk-go{box-shadow:0 4px 0 #B4500F}
+.hb.main:active{box-shadow:0 1px 0 #B4500F;translate:0 3px}
 /* 2. 살아 있는 사진: 원본 그대로 천천히 당기기(얼굴 변형 없음) */
 @keyframes cvKb{from{scale:1.02}to{scale:1.09}}
 .hc-arc .card.on .ph,.ap2-bg{animation:cvKb 12s ease-in-out infinite alternate;transform-origin:50% 35%}

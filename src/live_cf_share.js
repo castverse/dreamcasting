@@ -1,12 +1,12 @@
 /* ================= 12/2 상상 CF 공유용 글자 카드 (1080x1350, 사진 없음) =================
    cfw: 작품 "가장 어울리는 광고" 순위, cfp: 배우 "CF 캐스팅" 순위와 광고상, cfd: CF 캐스팅 대결
    기존 공유 시트(shOpen)에 kind만 더함. 카드 아래 초대 코드와 주소는 기존 카드와 같은 모양 */
-const CF_CREAM='#F4F1E8',CF_LIME='#D4FF3A';
+const CF_CREAM='#F4F1E8',CF_LIME='#FF7A1A';
 function cfShTape(c){c.save();c.fillStyle=CF_LIME;c.fillRect(0,0,SH_W,64);c.fillStyle='#0b0b0b';c.font=`900 26px ${SH_F}`;
  const ws=['상상 CF','광고 아님','팬 상상'];let x=36,i=0;while(x<SH_W){const t=ws[i%3];c.globalAlpha=i%3===1?.6:1;c.fillText(t,x,42);x+=c.measureText(t).width+44;i++}c.restore()}
 function cfShRows(c,X,W,y,rows,mine){/* 순위 막대 3줄: 1위는 크게 */
  rows.slice(0,3).forEach((o,i)=>{const big=i===0,h=big?150:104,col=big?CF_LIME:'#ffffff';
-  c.fillStyle='#151515';c.fillRect(X,y,W,h);c.fillStyle=big?'rgba(212,255,58,.22)':'rgba(255,255,255,.08)';c.fillRect(X,y,Math.max(16,W*(o.pct||0)/100),h);
+  c.fillStyle='#151515';c.fillRect(X,y,W,h);c.fillStyle=big?'rgba(255,122,26,.22)':'rgba(255,255,255,.08)';c.fillRect(X,y,Math.max(16,W*(o.pct||0)/100),h);
   c.fillStyle=col;c.font=`900 ${big?40:32}px ${SH_F}`;c.fillText(`${i+1}`,X+32,y+(big?92:66));
   c.fillStyle='#ffffff';shFit(c,o.label,W-330,big?66:48,900);c.fillText(o.label,X+92,y+(big?96:68));
   c.fillStyle=col;c.font=`900 ${big?72:50}px ${SH_F}`;const t=`${o.pct||0}%`;c.fillText(t,SH_W-X-32-c.measureText(t).width,y+(big?100:70));
@@ -24,7 +24,7 @@ function cfShDraw(kind,d,code){const cv=document.createElement('canvas');cv.widt
  if(kind==='cfd'){c.fillStyle='#a8a8a8';c.font=`700 38px ${SH_F}`;c.fillText('상상 CF 캐스팅 대결',X,y);y+=114;
   c.fillStyle='#ffffff';shFit(c,`${d.cat} 광고,`,W,92,900);c.fillText(`${d.cat} 광고,`,X,y);y+=104;c.font=`900 92px ${SH_F}`;c.fillText('누가 더 어울려?',X,y);y+=80;
   if(d.brief){c.fillStyle='#bdbdbd';c.font=`600 34px ${SH_F}`;y=shWrap(c,`광고주 브리프: ${d.brief}`,X,y,W,48,2)+30}else y+=20;
-  const bx=(nm,top,col,p,me)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);if(p!=null){c.fillStyle=col===CF_LIME?'rgba(212,255,58,.16)':'rgba(255,79,123,.16)';c.fillRect(X+12,top,(W-12)*p/100,150)}
+  const bx=(nm,top,col,p,me)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);if(p!=null){c.fillStyle=col===CF_LIME?'rgba(255,122,26,.16)':'rgba(255,79,123,.16)';c.fillRect(X+12,top,(W-12)*p/100,150)}
    c.fillStyle='#ffffff';shFit(c,nm+(me?'  (내 선택)':''),W-(p!=null?260:80),66,900);c.fillText(nm+(me?'  (내 선택)':''),X+44,top+98);
    if(p!=null){c.fillStyle=col;c.font=`900 76px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+102)}};
   bx(d.a,y,CF_LIME,d.pa,d.my===d.a);c.fillStyle=CF_LIME;c.font=`900 56px ${SH_F}`;c.fillText('VS',SH_W/2-c.measureText('VS').width/2,y+212);bx(d.b,y+246,'#FF4F7B',d.pa!=null?100-d.pa:null,d.my===d.b);y+=430;

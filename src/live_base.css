@@ -5,7 +5,7 @@
    COLOUR white ground, black ink, highlighter yellow; each category gets one field colour (red, blue, black)
    TYPE Black Han Sans titles + Noto Sans KR text + Inter figures
    LAYOUT category tabs and topic shelf on top; role boards and chart | sheets, feed, ranking; phone stacks in that order */
-:root{color-scheme:light dark;/* 12/2 브랜드 컬러 가이드: 주색(라임) --hi, 보조 하이라이트(핑크) --hi2, 메달(골드) --gold, 팬 콘텐츠 종이(크림) --paper. 그 밖의 색은 무채색만 */--hi:#D4FF3A;--hi2:#FF4F7B;--gold:#E6C77A;--paper:#F4F1E8;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#5a5a5a,#a8a8a8);--panel:light-dark(#f3f3f0,#1c1c1c);--line:light-dark(#dcdcd6,#343434);--up:var(--hi2);--dn:var(--mute);--red:var(--hi2);--s0:var(--hi2);--s1:var(--mute);--s2:light-dark(#111111,#f2f2f0);--s3:var(--hi)}
+:root{color-scheme:light dark;/* 12/2 브랜드 컬러 가이드: 주색(라임) --hi, 보조 하이라이트(핑크) --hi2, 메달(골드) --gold, 팬 콘텐츠 종이(크림) --paper. 그 밖의 색은 무채색만 */--hi:#FF7A1A;--hi2:#FF4F7B;--gold:#E6C77A;--paper:#F4F1E8;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#5a5a5a,#a8a8a8);--panel:light-dark(#f3f3f0,#1c1c1c);--line:light-dark(#dcdcd6,#343434);--up:var(--hi2);--dn:var(--mute);--red:var(--hi2);--s0:var(--hi2);--s1:var(--mute);--s2:light-dark(#111111,#f2f2f0);--s3:var(--hi)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

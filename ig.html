@@ -11,13 +11,13 @@ h1{font-size:20px;margin:6px 0 4px}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 select,button,label{font:inherit;border-radius:12px;border:1px solid #262626;background:#1A1A1A;color:#eee;padding:10px 12px}
 label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
-button.ok{background:#D4FF3A;color:#0A0A0A;border-color:#D4FF3A;font-weight:800}
+button.ok{background:#FF7A1A;color:#0A0A0A;border-color:#FF7A1A;font-weight:800}
 #slides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #slides svg{width:100%;height:auto;border-radius:10px;border:1px solid #222;display:block}
 textarea{width:100%;min-height:170px;margin-top:12px;background:#141414;color:#eee;border:1px solid #262626;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;font-family:inherit}
 .msg{color:#999;padding:30px 0;text-align:center}
 .note{color:#888;font-size:12px;margin-top:8px}
-.xp{background:#141414;border:1px solid #262626;border-radius:14px;padding:12px;margin-top:12px}.xp b{display:block;color:#D4FF3A;font-size:13px;margin-bottom:6px}.xp pre{white-space:pre-wrap;margin:0;font-size:14px;line-height:1.5;font-family:inherit}.xp .cnt{color:#888;font-size:12px;margin-top:6px}.xp button{margin-top:8px;padding:6px 10px;font-size:13px}
+.xp{background:#141414;border:1px solid #262626;border-radius:14px;padding:12px;margin-top:12px}.xp b{display:block;color:#FF7A1A;font-size:13px;margin-bottom:6px}.xp pre{white-space:pre-wrap;margin:0;font-size:14px;line-height:1.5;font-family:inherit}.xp .cnt{color:#888;font-size:12px;margin-top:6px}.xp button{margin-top:8px;padding:6px 10px;font-size:13px}
 #slides.x{grid-template-columns:1fr}
 </style></head><body><div class="w">
 <h1>주간 민심 캐스팅 카드</h1>
@@ -35,7 +35,7 @@ const sb=window.supabase.createClient(SB_URL,ANON);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={us2k:'한국판',k2us:'할리우드판',k2cn:'중국판',k2jp:'일본판',wn:'소설 실사화',ip2live:'실사화',bio:'실화 캐스팅'};
-let W=1080,H=1350;const LIME='#D4FF3A',F="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+let W=1080,H=1350;const LIME='#FF7A1A',F="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 let DATA=[],CUR=null;
 const clean=s=>String(s||'').replace(/\s*\(.*\)$/,'');
 const fit=(s,max,base)=>Math.max(44,Math.min(base,Math.floor(max/Math.max(1,[...s].length))));

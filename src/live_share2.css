@@ -8,13 +8,13 @@
 .sl{position:fixed;inset:0;z-index:300;background:#070707;display:flex;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sl-in{width:min(100%,var(--appw,460px));padding:16px 16px 32px;display:flex;flex-direction:column;gap:14px}
 .sl-in header{display:flex;justify-content:space-between;align-items:center;padding-right:92px}
-.sl-in header b{color:var(--cta,#D4FF3A);font-size:13px;letter-spacing:.12em}
+.sl-in header b{color:var(--cta,#FF7A1A);font-size:13px;letter-spacing:.12em}
 .sl-in header button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
 .sl-in h2{margin:6px 0 2px;font-size:22px;line-height:1.4;font-weight:800;color:#fff}
 .sl-in h2 em{font-style:normal;color:var(--info,#F5E6C8)}
 .sl-g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sl-c{position:relative;padding:0;border:2px solid transparent;border-radius:14px;background:#151515;overflow:hidden;cursor:pointer;color:#fff;font:inherit;text-align:left}
-.sl-c.on{border-color:var(--cta,#D4FF3A)}
+.sl-c.on{border-color:var(--cta,#FF7A1A)}
 .sl-ph{display:block;width:100%;aspect-ratio:3/4;background:#1d1d1d center 22%/cover no-repeat}
 .sl-c b{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 9px;font-size:14px;font-weight:800;background:linear-gradient(transparent,rgba(0,0,0,.85))}
 .sl-n{margin:0;color:var(--mute);font-size:13px;text-align:center}

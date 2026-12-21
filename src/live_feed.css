@@ -2,7 +2,7 @@
 html.feed.fd-snap{scroll-snap-type:y mandatory;scroll-padding-bottom:64px}
 #hub>.fd{scroll-snap-align:center;height:var(--fh);min-height:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;transform-origin:center;border-radius:22px;transition:box-shadow .3s}
 #hub>.fd>header+*{margin-block:auto}
-#hub>.fd.cur{box-shadow:0 0 0 1px rgba(212,255,58,.35),0 18px 44px rgba(0,0,0,.55)}
+#hub>.fd.cur{box-shadow:0 0 0 1px rgba(255,122,26,.35),0 18px 44px rgba(0,0,0,.55)}
 .fd-lens{position:fixed;left:0;right:0;margin:0 auto;max-width:var(--appw);height:9vh;z-index:30;pointer-events:none;display:none;-webkit-backdrop-filter:blur(10px) saturate(.9);backdrop-filter:blur(10px) saturate(.9)}
 html.feed .fd-lens{display:block}
 .fd-lens.t{top:0;-webkit-mask-image:linear-gradient(#000 25%,transparent);mask-image:linear-gradient(#000 25%,transparent)}

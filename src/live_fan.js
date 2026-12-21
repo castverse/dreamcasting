@@ -201,7 +201,7 @@ async function loadPersonTrivia(pid,name){let L=[];try{L=await rpc('person_trivi
 /* ===== 12/1 덕심 배합표: 팬이 배우를 배역 태그 비율로 정의(팬만 만들기, 투표와 점수에는 영향 없음) =====
    설계: 프로젝트 문서 dreamcasting/actor-take-design.md. 조작은 원형 그래프와 조그 다이얼(경계 손잡이를 돌림) */
 const DK={pid:null,d:null,sort:'hot',ed:null,sel:0};
-const DK_PAL=['#D4FF3A','#FF4F7B','#E6C77A','#F2F2F0','#8A8A8A'];
+const DK_PAL=['#FF7A1A','#FF4F7B','#E6C77A','#F2F2F0','#8A8A8A'];
 const dkLab=id=>{for(const g of Object.keys(RTAG))for(const [k,l] of RTAG[g][1])if(k===id)return l;return id};
 const dkSort=mix=>Object.entries(mix||{}).map(([k,v])=>[k,+v]).sort((a,b)=>b[1]-a[1]);
 const dkCol=i=>DK_PAL[i%DK_PAL.length];
@@ -297,7 +297,7 @@ async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canv
  [[0,W0*.2,300],[1,W0*.85,520],[2,W0*.3,900]].forEach(([i,x,y])=>{if(!L[i])return;const g=c.createRadialGradient(x,y,10,x,y,560);g.addColorStop(0,dkCol(i)+'40');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W0,H0)});
  c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,W0,H0);
  c.textAlign='center';c.textBaseline='alphabetic';
- c.fillStyle='#D4FF3A';c.font=`800 30px ${SH_F}`;c.fillText('CASTVERSE',W0/2,96);
+ c.fillStyle='#FF7A1A';c.font=`800 30px ${SH_F}`;c.fillText('CASTVERSE',W0/2,96);
  c.fillStyle='rgba(255,255,255,.7)';c.font=`600 34px ${SH_F}`;c.fillText('덕심 배합표',W0/2,150);
  const cx=W0/2,cy=560,R=330,SW=64,PR=R-SW/2-22;
  c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.lineWidth=SW;c.strokeStyle='rgba(255,255,255,.07)';c.stroke();
@@ -318,7 +318,7 @@ async function dkCanvas(m){const W0=SH_W,H0=SH_H,cv=document.createElement('canv
  const rows=[];let cur=[],wsum=0;items.forEach(it=>{const w=c.measureText(it.t).width+64;if(wsum+w>W0-140&&cur.length){rows.push(cur);cur=[];wsum=0}cur.push(it);wsum+=w});if(cur.length)rows.push(cur);
  c.textAlign='left';rows.slice(0,2).forEach(rw=>{const tw=rw.reduce((s2,it)=>s2+c.measureText(it.t).width+64,0)-24;let x=(W0-tw)/2;rw.forEach(it=>{c.fillStyle=it.col;c.beginPath();c.arc(x+12,y-11,12,0,Math.PI*2);c.fill();c.fillStyle='#f2f2f2';c.fillText(it.t,x+34,y);x+=c.measureText(it.t).width+64});y+=56});
  c.textAlign='center';c.fillStyle='rgba(255,255,255,.5)';c.font=`500 24px ${SH_F}`;c.fillText('팬들이 보는 이 배우의 결',W0/2,H0-150);
- c.fillStyle='#D4FF3A';c.beginPath();if(c.roundRect)c.roundRect(W0/2-250,H0-118,500,72,36);else c.rect(W0/2-250,H0-118,500,72);c.fill();
+ c.fillStyle='#FF7A1A';c.beginPath();if(c.roundRect)c.roundRect(W0/2-250,H0-118,500,72,36);else c.rect(W0/2-250,H0-118,500,72);c.fill();
  c.fillStyle='#111';c.font=`800 32px ${SH_F}`;c.fillText('너의 덕심 배합은?',W0/2,H0-71);c.textAlign='left';
  return cv}
 (function(){const f=shText;shText=function(kind,d,code){if(kind!=='duksim')return f.apply(this,arguments);const base=location.origin+location.pathname.replace(/index\.html$/,''),url=(code?`${base}?invite=${code}`:base)+'#a/'+encodeURIComponent(d.name);

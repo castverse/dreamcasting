@@ -144,7 +144,7 @@ const fstPc=()=>{try{return !matchMedia('(pointer:coarse)').matches}catch(e){ret
 function fstQr(url){return new Promise(ok=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();ok(q.createSvgTag({cellSize:4,margin:2,scalable:true}))}catch(e){ok('')}};
  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>ok('');document.head.appendChild(s)})}
 function fstCodeImg(code,nick,url){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
- x.fillStyle='#0E0E0E';x.fillRect(0,0,1080,1350);x.fillStyle='#D4FF3A';x.font='900 56px sans-serif';x.fillText('CASTVERSE',90,160);
+ x.fillStyle='#0E0E0E';x.fillRect(0,0,1080,1350);x.fillStyle='#FF7A1A';x.font='900 56px sans-serif';x.fillText('CASTVERSE',90,160);
  x.fillStyle='#A9A39A';x.font='500 40px sans-serif';x.fillText('내 기록 저장 코드',90,420);x.fillText(nick||'',90,1060);
  x.fillStyle='#F3EFE6';x.font='900 92px monospace';x.fillText(code,90,560);x.font='500 36px sans-serif';x.fillStyle='#A9A39A';x.fillText(url.replace('https://',''),90,1120);
  x.fillStyle='#FF9FC0';x.font='500 34px sans-serif';x.fillText('비밀번호처럼 남에게 보여 주지 마세요',90,680);

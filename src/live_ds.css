@@ -5,7 +5,7 @@
 :root{
  --ds-bg:#0d0d0f;--ds-s1:#141416;--ds-s2:#17171a;--ds-s3:#232327;--ds-line:#2c2c33;--ds-line2:#46464c;
  --ds-ink:#ECE7DC;--ds-mute:#9a9a9a;--ds-mute2:#8d8d93;
- --ds-cta:#D4FF3A;--ds-cta-edge:#8da61f;--ds-cta-soft:#1a1e10;--ds-info:#F4EBD0;--ds-up:#FF4F7B;--ds-tier:#E6C77A;--ds-ai:#B9A8FF;
+ --ds-cta:#FF7A1A;--ds-cta-edge:#B4500F;--ds-cta-soft:#24150A;--ds-info:#F4EBD0;--ds-up:#FF4F7B;--ds-tier:#E6C77A;--ds-ai:#B9A8FF;
  --ds-r-s:10px;--ds-r-m:14px;--ds-r-l:20px;--ds-r-p:999px;
  --ds-f-disp:'Black Han Sans','Noto Sans KR',sans-serif;--ds-f-body:'Noto Sans KR',system-ui,sans-serif;--ds-f-num:Anton,'Noto Sans KR',sans-serif;
  --ds-raise:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--ds-well:inset 0 2px 6px rgba(0,0,0,.6)}

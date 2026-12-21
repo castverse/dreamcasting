@@ -24,8 +24,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hitsh
  shOpen('hit',{tid:d.tid,rid:d.role_id,title:d.title,ch:chS(d.ch||''),name:dnS(d.name),days:d.me.days,rank:d.me.rank,rumor:!!d.me.before_rumor,at:hitDay(d.me.at),ann:hitDay(d.ann_at),hash:`#hit/${+d.role_id}`});track('hit_share',{m:{rid:d.role_id}})});
 (function(){const f=shDraw;shDraw=function(kind,d,code){if(kind!=='hit')return f.apply(this,arguments);
  const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');
- c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);c.textBaseline='alphabetic';
- c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#FF7A1A';c.fillRect(0,0,SH_W,14);c.textBaseline='alphabetic';
+ c.fillStyle='#FF7A1A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);
  const X=72,W=SH_W-144;let y=210;c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText('공식 발표 전에 맞혔어요',X,y);y+=90;
  c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y,W,74,2)+40;
  c.fillStyle='#E6C77A';c.fillRect(X,y,10,170);c.fillStyle='#ffffff';const s=shFit(c,d.name,W-50,140,900);c.fillText(d.name,X+44,y+s*.88);y+=250;

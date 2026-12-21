@@ -16,8 +16,8 @@ function onbFaces(){const seen=new Set(),out=[];const rank=['classic','buzz','ch
  for(const c of cs){if(seen.has(c.name)||!IMG['p:'+c.name])continue;seen.add(c.name);out.push(c.name);if(out.length>=12)break}return out}
 /* 12/7 David 결정(시안 "캐스트버스 첫 화면 시안" D안): 로그인 전 첫 화면. 장면 다섯 개(캐스팅, VS, 촉, 상상 CF, 리포트)가 5초마다 넘어가고,
    장면마다 큰 기호 하나와 두 줄 제목만 크게. 포스터 월만 배경에 흐리게(12/7 David 결정: 초상권 때문에 첫 화면에 배우 얼굴을 크게 쓰지 않음). 서비스는 아래 글자 한 줄 */
-const OH_S=[{m:'캐스팅',k:'CASTING',big:'?',h:'그 역,\n누가 맡아야 할까',s:'실사화와 리메이크, 배역마다 한 표',a:'#D4FF3A'},
- {m:'VS',k:'VS 한판',big:'VS',h:'둘 중 한 명,\n3초면 충분',s:'고르는 순간 모두의 비율이 열려요',a:'#D4FF3A'},
+const OH_S=[{m:'캐스팅',k:'CASTING',big:'?',h:'그 역,\n누가 맡아야 할까',s:'실사화와 리메이크, 배역마다 한 표',a:'#FF7A1A'},
+ {m:'VS',k:'VS 한판',big:'VS',h:'둘 중 한 명,\n3초면 충분',s:'고르는 순간 모두의 비율이 열려요',a:'#FF7A1A'},
  {m:'촉',k:'PREDICT',big:'촉',h:'모두의 선택을\n맞혀 보세요',s:'맞히면 포인트, 결과는 자동 정산',a:'#FF5C8A'},
  {m:'상상 CF',k:'IMAGINARY CF',big:'CF',h:'내 배우에게\n어울리는 광고',s:'제품을 고르고 카피를 써요',a:'#F5E6C8'},
  {m:'리포트',k:'MY TASTE',big:'DNA',h:'고를수록 보이는\n내 캐스팅 취향',s:'전체 1위와 얼마나 같은지, 나만 아는 배우까지',a:'#E8C25A'}];

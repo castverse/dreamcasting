@@ -8,13 +8,13 @@
 .ga-s{margin:0;font-size:13px;color:#A9A39A;line-height:1.6}
 .ga-w{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;padding:10px 16px;border-radius:14px;border:1px solid #3A3A3A;background:transparent;color:#F3EFE6;font:inherit;text-align:left;cursor:pointer}
 .ga-w b{font-size:15px}.ga-w small{font-size:12px;color:#A9A39A}
-.ga-w.main{background:var(--cta,#D4FF3A);border-color:transparent;color:#141414}.ga-w.main small{color:#141414b3}
+.ga-w.main{background:var(--cta,#FF7A1A);border-color:transparent;color:#141414}.ga-w.main small{color:#141414b3}
 .ga-w.ai b{color:#B9A8FF}
 .ga-or{margin:6px 0 0;font-size:12px;color:#A9A39A}
 .ga-lk{min-height:44px;border:0;background:transparent;color:#A9A39A;font:inherit;font-size:14px;cursor:pointer}
 .ga-ask{position:fixed;left:0;right:0;bottom:0;z-index:9650;display:flex;justify-content:center;pointer-events:none}
 .ga-ask .ga-in{pointer-events:auto;box-shadow:0 -12px 40px #000b}
-.ga-yes{min-height:52px;border:0;border-radius:14px;background:var(--cta,#D4FF3A);color:#141414;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.ga-yes{min-height:52px;border:0;border-radius:14px;background:var(--cta,#FF7A1A);color:#141414;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .ck-empty .ck-mute{margin:4px 0 12px}
 @media (prefers-reduced-motion:reduce){.ga-sh .ga-in,.ga-ask .ga-in,.ga-sh .ga-bg{transition:none}}
 .ga-in h2{font-family:inherit}

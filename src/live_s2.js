@@ -105,60 +105,60 @@ function shWrap(c,t,x,y,w,lh,max){const ws=String(t).split(/(\s+)/);let line='',
 function shFit(c,t,w,size,weight){let s=size;c.font=`${weight||800} ${s}px ${SH_F}`;while(c.measureText(t).width>w&&s>28){s-=4;c.font=`${weight||800} ${s}px ${SH_F}`}return s}
 const shNm=n=>dnS(n||'');
 function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=SH_W;cv.height=SH_H;const c=cv.getContext('2d');
- c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#D4FF3A';c.fillRect(0,0,SH_W,14);
- c.textBaseline='alphabetic';c.fillStyle='#D4FF3A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);
+ c.fillStyle='#0b0b0b';c.fillRect(0,0,SH_W,SH_H);c.fillStyle='#FF7A1A';c.fillRect(0,0,SH_W,14);
+ c.textBaseline='alphabetic';c.fillStyle='#FF7A1A';c.font=`800 34px ${SH_F}`;c.fillText('CASTVERSE',72,110);
  const X=72,W=SH_W-144;let y=210;
  const eyebrow=t=>{c.fillStyle='#a8a8a8';c.font=`600 38px ${SH_F}`;c.fillText(t,X,y);y+=78};
  if(kind==='team'){eyebrow('내 캐스팅 팀');c.fillStyle='#ffffff';const s=shFit(c,`《${d.title}》`,W,84);y+=s*.55;y=shWrap(c,`《${d.title}》`,X,y,W,s+16,2)+50;
   for(const r of (d.rows||[]).slice(0,6)){c.fillStyle='#8f8f8f';c.font=`600 34px ${SH_F}`;c.fillText(`${r.ch} 역`,X,y);y+=60;c.fillStyle='#ffffff';shFit(c,r.name,W,62);c.fillText(r.name,X,y);y+=92}}
- else if(kind==='season'){eyebrow(`주간 캐스팅 시즌 ${d.no}`);c.fillStyle='#D4FF3A';
+ else if(kind==='season'){eyebrow(`주간 캐스팅 시즌 ${d.no}`);c.fillStyle='#FF7A1A';
   if(d.hits!=null){c.font=`900 200px ${SH_F}`;c.fillText(`${d.hits}`,X,y+150);const w0=c.measureText(`${d.hits}`).width;c.fillStyle='#ffffff';c.font=`800 72px ${SH_F}`;c.fillText(`/ ${d.picked} 적중`,X+w0+24,y+150);y+=240;
    if(d.picked){c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText(`적중률 ${Math.round(d.hits/d.picked*100)}%`,X,y);y+=90}}
   else{c.font=`900 160px ${SH_F}`;c.fillText(`${d.picked}`,X,y+130);const w0=c.measureText(`${d.picked}`).width;c.fillStyle='#ffffff';c.font=`800 64px ${SH_F}`;c.fillText(`/ ${d.roles} 배역 골랐어요`,X+w0+24,y+130);y+=210;
    c.fillStyle='#cfcfcf';c.font=`600 40px ${SH_F}`;c.fillText('금요일에 전체 1위와 맞춰 봐요',X,y);y+=90}
-  for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#D4FF3A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
+  for(const t of (d.topics||[]).slice(0,5)){c.fillStyle='#ffffff';shFit(c,`《${t.title}》`,W-220,46,700);c.fillText(`《${t.title}》`,X,y);c.fillStyle='#FF7A1A';c.font=`800 42px ${SH_F}`;const v=t.v;c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=74}}
  else if(kind==='actor'){eyebrow('최애 배우 화력 카드');c.fillStyle='#ffffff';const s=shFit(c,d.name,W,120,900);c.fillText(d.name,X,y+s*.4);y+=s+90;
   const st=[[d.rank?`${d.rank}위`:'순위 밖','화력'],[`${d.races}곳`,'후보로 오른 배역'],[`${d.leading}곳`,'지금 1위']];const cw=W/3;
-  st.forEach(([a,b],i)=>{c.fillStyle='#D4FF3A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
+  st.forEach(([a,b],i)=>{c.fillStyle='#FF7A1A';c.font=`900 76px ${SH_F}`;c.fillText(a,X+i*cw,y);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(b,X+i*cw,y+50)});y+=150;
   if(d.best){c.fillStyle='#ffffff';c.font=`700 46px ${SH_F}`;y=shWrap(c,`《${d.best.title}》 ${chS(d.best.ch||'')} 역에 한 표 보태 주세요`,X,y,W,64,3)+20}
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('캐스트버스 팬 투표 순위',X,SH_H-250)}
  else if(kind==='pm'){eyebrow(`촉, ${d.tag}`);c.fillStyle='#ffffff';c.font=`800 56px ${SH_F}`;y+=6;y=shWrap(c,d.q,X,y,W,74,3)+56;
-  [['a',d.pa,'#D4FF3A'],['b',100-d.pa,'#ffffff']].forEach(([k,p,col])=>{c.fillStyle=col;const nm=d[k];shFit(c,nm,W-200,48,800);c.fillText(nm,X,y);
+  [['a',d.pa,'#FF7A1A'],['b',100-d.pa,'#ffffff']].forEach(([k,p,col])=>{c.fillStyle=col;const nm=d[k];shFit(c,nm,W-200,48,800);c.fillText(nm,X,y);
    c.font=`900 54px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-c.measureText(t).width,y);y+=26;c.fillStyle='#242424';c.fillRect(X,y,W,14);c.fillStyle=col;c.fillRect(X,y,Math.max(8,W*p/100),14);y+=80});
   c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율, ${d.n?`${d.n}명 예측`:'첫 예측을 기다려요'}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
-  const by=Math.min(y,SH_H-410);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
+  const by=Math.min(y,SH_H-410);c.fillStyle='#FF7A1A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
   c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('캐스트버스 촉, 맞히면 포인트',X,SH_H-230)}
- else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#D4FF3A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);
+ else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#FF7A1A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);
   c.fillStyle='#ffffff';shFit(c,d.type,W,104,900);c.fillText(d.type,X,y);y+=118;c.font=`900 104px ${SH_F}`;c.fillText('감독',X,y);y+=90;
   const st=[[d.rate!=null?`${d.rate}%`:'-','적중률'],[`${d.picks}`,'투표'],[d.pct!=null?`${d.pct}%`:'-','안목 상위']];const cw=(W-40)/3;
-  st.forEach(([v,l],i)=>{const bx=X+i*(cw+20);c.strokeStyle='#2a2a2a';c.lineWidth=2;c.strokeRect(bx,y,cw,170);c.fillStyle=i?'#ffffff':'#D4FF3A';c.font=`900 72px ${SH_F}`;c.fillText(v,bx+28,y+96);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(l,bx+28,y+144)});y+=230;
+  st.forEach(([v,l],i)=>{const bx=X+i*(cw+20);c.strokeStyle='#2a2a2a';c.lineWidth=2;c.strokeRect(bx,y,cw,170);c.fillStyle=i?'#ffffff':'#FF7A1A';c.font=`900 72px ${SH_F}`;c.fillText(v,bx+28,y+96);c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(l,bx+28,y+144)});y+=230;
   c.fillStyle='#2a2a2a';c.fillRect(X,y,W,2);y+=70;
   for(const [l,v] of [['가장 빨랐던 촉',d.fast],['가장 많이 고른 배우',d.fav],['올해의 배우(팬 투표)',d.top]]){if(!v)continue;c.fillStyle='#a8a8a8';c.font=`600 36px ${SH_F}`;c.fillText(l,X,y);c.fillStyle='#ffffff';shFit(c,v,W*.55,40,800);c.fillText(v,SH_W-X-c.measureText(v).width,y);y+=72}
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText('캐스트버스 가상 캐스팅 결산',X,SH_H-230)}
  else if(kind==='cast'){/* 12/6: 배우 재발견 카드. 비교 상대, 득표 없음 */eyebrow(`새로 캐스팅한다면${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,64,800);y=shWrap(c,tt,X,y+6,W,78,2)+70;
-  c.fillStyle='#D4FF3A';c.fillRect(X,y,10,180);c.fillStyle='#ffffff';const s=shFit(c,d.name,W-50,150,900);c.fillText(d.name,X+44,y+s*.9);y+=290;
+  c.fillStyle='#FF7A1A';c.fillRect(X,y,10,180);c.fillStyle='#ffffff';const s=shFit(c,d.name,W-50,150,900);c.fillText(d.name,X+44,y+s*.9);y+=290;
   c.fillStyle='#cfcfcf';c.font=`600 44px ${SH_F}`;y=shWrap(c,`이 배역, ${d.name}${(()=>{const ch=d.name.charCodeAt(d.name.length-1);return ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28?'이':'가'})()} 맡으면 어떨까요?`,X,y,W,60,2)+40;
   c.fillStyle='#8a8a8a';c.font=`500 34px ${SH_F}`;shWrap(c,'당신이 다시 캐스팅하고 싶은 배우도 골라 주세요',X,y,W,46,2)}
  else if(kind==='vs'&&(d.pha||d.phb)){/* 12/5 결정: VS 공유 카드에 두 배우 TMDB 사진(얼굴 위치로 자름, 사진 출처 표기) */
   eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역, 누가 어울려?`;shFit(c,tt,W,56,800);y=shWrap(c,tt,X,y+4,W,68,2)+14;
   const G=24,Ws=(W-G)/2,Hs=Math.min(620,SH_H-190-30-96-(d.pa!=null?110:40)-y);
-  [[d.pha,d.a,'#D4FF3A',d.pa],[d.phb,d.b,'#FF4F7B',d.pa!=null?100-d.pa:null]].forEach(([im,nm,col,p],i)=>{const x0=X+i*(Ws+G);c.save();c.beginPath();c.roundRect?c.roundRect(x0,y,Ws,Hs,18):c.rect(x0,y,Ws,Hs);c.clip();c.fillStyle='#1a1a1a';c.fillRect(x0,y,Ws,Hs);
+  [[d.pha,d.a,'#FF7A1A',d.pa],[d.phb,d.b,'#FF4F7B',d.pa!=null?100-d.pa:null]].forEach(([im,nm,col,p],i)=>{const x0=X+i*(Ws+G);c.save();c.beginPath();c.roundRect?c.roundRect(x0,y,Ws,Hs,18):c.rect(x0,y,Ws,Hs);c.clip();c.fillStyle='#1a1a1a';c.fillRect(x0,y,Ws,Hs);
     if(im){const iw=im.naturalWidth,ih=im.naturalHeight,f=im._f;let sc=Math.max(Ws/iw,Hs/ih),cx=iw/2,cy=ih*.3,ay=.3;
      if(f&&f[8]>0&&f[5]>0){sc=Math.max(sc,.42*Hs/(f[5]*ih));cx=(f[6]||f[2]+f[4]/2)*iw;cy=(f[7]||f[3]+f[5]*.45)*ih;ay=.4}
      let dx=x0+Ws/2-cx*sc,dy=y+Hs*ay-cy*sc;dx=Math.min(x0,Math.max(x0+Ws-iw*sc,dx));dy=Math.min(y,Math.max(y+Hs-ih*sc,dy));c.drawImage(im,dx,dy,iw*sc,ih*sc)}
     const g=c.createLinearGradient(0,y+Hs*.6,0,y+Hs);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=g;c.fillRect(x0,y,Ws,Hs);c.restore();
     c.fillStyle=col;c.fillRect(x0,y+Hs-10,Ws,10);c.fillStyle='#ffffff';shFit(c,nm,Ws-40,50,900);c.fillText(nm,x0+22,y+Hs-34);
     if(p!=null){c.font=`900 64px ${SH_F}`;c.fillStyle=col;const t=`${p}%`;c.fillText(t,x0+Ws-22-c.measureText(t).width,y+Hs+80)}});
-  c.fillStyle='#0b0b0b';c.beginPath();c.arc(SH_W/2,y+Hs/2,58,0,7);c.fill();c.fillStyle='#D4FF3A';c.font=`italic 900 54px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+Hs/2+19);
+  c.fillStyle='#0b0b0b';c.beginPath();c.arc(SH_W/2,y+Hs/2,58,0,7);c.fill();c.fillStyle='#FF7A1A';c.font=`italic 900 54px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+Hs/2+19);
   y+=Hs+(d.pa!=null?110:40);
-  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';const by=Math.min(y,SH_H-320);c.fillStyle='#D4FF3A';c.fillRect(X,by,W,96);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,44,800);c.fillText(mt,X+40,by+62);
+  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';const by=Math.min(y,SH_H-320);c.fillStyle='#FF7A1A';c.fillRect(X,by,W,96);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,44,800);c.fillText(mt,X+40,by+62);
   c.fillStyle='#6f6f6f';c.font=`500 22px ${SH_F}`;const cr='사진 TMDB';c.fillText(cr,SH_W-X-c.measureText(cr).width,SH_H-30)}
  else if(kind==='vs'){eyebrow(`1:1 대결${d.ver?`, ${d.ver}`:''}`);c.fillStyle='#ffffff';const tt=`《${d.title}》 ${d.ch} 역`;shFit(c,tt,W,60,800);y=shWrap(c,tt,X,y+10,W,74,2)+10;
   c.fillStyle='#a8a8a8';c.font=`700 44px ${SH_F}`;c.fillText('둘 중 누가 어울려?',X,y);y+=110;
   const bx=(nm,top,col,p)=>{c.fillStyle='#151515';c.fillRect(X,top,W,150);c.fillStyle=col;c.fillRect(X,top,12,150);c.fillStyle='#ffffff';shFit(c,nm,W-(p!=null?260:80),76,900);c.fillText(nm,X+44,top+100);
    if(p!=null){c.fillStyle=col;c.font=`900 80px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-36-c.measureText(t).width,top+104)}};
-  bx(d.a,y,'#D4FF3A',d.pa);c.fillStyle='#D4FF3A';c.font=`900 64px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+218);bx(d.b,y+250,'#FF4F7B',d.pa!=null?100-d.pa:null);y+=440;
-  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';c.fillStyle='#D4FF3A';c.fillRect(X,Math.min(y,SH_H-420),W,110);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,46,800);c.fillText(mt,X+40,Math.min(y,SH_H-420)+70);
+  bx(d.a,y,'#FF7A1A',d.pa);c.fillStyle='#FF7A1A';c.font=`900 64px ${SH_F}`;const vs='VS';c.fillText(vs,SH_W/2-c.measureText(vs).width/2,y+218);bx(d.b,y+250,'#FF4F7B',d.pa!=null?100-d.pa:null);y+=440;
+  const mt=d.my?`나는 ${d.my}. 당신의 선택은?`:'당신의 선택은?';c.fillStyle='#FF7A1A';c.fillRect(X,Math.min(y,SH_H-420),W,110);c.fillStyle='#0b0b0b';shFit(c,mt,W-80,46,800);c.fillText(mt,X+40,Math.min(y,SH_H-420)+70);
   c.fillStyle='#8f8f8f';c.font=`500 28px ${SH_F}`;c.fillText(d.pa!=null?`${fmt(d.n)}명이 고른 가상 캐스팅`:'캐스트버스 가상 캐스팅',X,SH_H-230)}
  c.fillStyle='#1d1d1d';c.fillRect(X,SH_H-190,W,120);c.fillStyle='#ffffff';c.font=`700 38px ${SH_F}`;
  c.fillText(code?`초대 코드 ${code}`:'지금 캐스트버스에서 같이 골라요',X+36,SH_H-118);c.fillStyle='#a8a8a8';c.font=`500 28px ${SH_F}`;const host=location.host+location.pathname.replace(/index\.html$/,'');c.fillText(host,SH_W-X-36-c.measureText(host).width,SH_H-118);

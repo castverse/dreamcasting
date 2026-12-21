@@ -46,7 +46,7 @@ function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w
  const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
  const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');const l=!c?'캐스팅하러 가기':c.dataset.k==='n'?'이 소식 이야기하기':'이 판에 이야기 남기기';if(b.textContent!==l)b.textContent=l}
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
- const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+10:92;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+16;
+ const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+26:108;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+16;
  const h=Math.max(260,Math.round(innerHeight-top-bot-below));if(pg.style.height!==h+'px')pg.style.height=h+'px'}
 function tk2News(id){const x=(NW.d||[]).find(y=>String(y.id)===String(id));if(x&&typeof nwSheet==='function')nwSheet(x)}
 let TK2_LD=0;

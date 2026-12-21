@@ -18,7 +18,8 @@ function enSeen(){try{return !!(localStorage.getItem('dc_fs_seen')||localStorage
 function enLandTarget(){if(typeof favAll!=='function')return null;const a=favAll().filter(x=>x&&x.ref&&(x.k==='a'?x.label:true));if(!a.length)return null;
  a.sort((x,y)=>(y.pinned-x.pinned)||(y.at-x.at));const x=a[0];return {h:x.k==='a'?'a/'+encodeURIComponent(x.label):String(x.ref).replace(/^#/,''),x}}
 function enAtHome(){const h=location.hash||'';return !h||h==='#'||h==='#home'||h==='#cast'}
-function enLand(){if(!ENTRY_ON||EN.landed)return;try{if(sessionStorage.getItem('dc_land'))return}catch(e){}if(!enAtHome())return;
+/* 12/21: 첫 리포트 전(잠김)에는 최애 페이지로 보내지 않음(그 화면의 버튼이 모두 잠겨 갇혔음). 고르던 길은 live_onepath.js opResume */
+function enLand(){if(!ENTRY_ON||EN.landed)return;if(typeof opLocked==='function'&&opLocked())return;try{if(sessionStorage.getItem('dc_land'))return}catch(e){}if(!enAtHome())return;
  const t=enLandTarget();if(!t)return;EN.landed=true;try{sessionStorage.setItem('dc_land','1')}catch(e){}
  try{if(typeof ancSet==='function')ancSet(t.x.k,t.x.ref,t.x.label)}catch(e){}try{track('entry_land',{m:{k:t.x.k,pin:!!t.x.pinned,g:enGuest()}})}catch(e){}hashGo(t.h)}
 /* 로그인하고 돌아오면 누르기 전 보던 화면으로. 없으면 최애 페이지로 */

@@ -215,12 +215,13 @@ html.dn-on,html.dn-on body{overflow:hidden}
 #dna .dn-mk .dn-card b{font-size:12px}#dna .dn-cost{position:absolute;top:6px;right:6px;background:rgba(10,10,10,.78);color:#E6C77A;border-radius:10px;padding:2px 7px;font-size:12px;font-weight:700}#dna .dn-cost.gem{color:#FF4F7B}
 #dna .dn-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:8px}#dna .dn-vs em{font-family:Anton,sans-serif;font-style:normal;font-size:30px;color:#F4F1E8;opacity:.8}
 #dna .dn-go{margin-top:16px;width:100%}
-#dna .dn-load,#dna .dn-lg{width:200px;height:200px}#dna .dn-lg svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 30px rgba(255,122,26,.25))}
+#dna .dn-lg{width:200px;height:200px}#dna .dn-lg svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 30px rgba(255,122,26,.25))}
 #dna .dn-lg text{font-family:Anton,sans-serif;fill:#0A0A0B}#dna .dn-lg .t1{font-size:40px;letter-spacing:1px}#dna .dn-lg .t2{font-size:36px}#dna .dn-lg .q{font-size:36px;fill:#FF4F7B}
 #dna .dn-lg.done svg{animation:dnLgPop .6s cubic-bezier(.2,1.6,.4,1) both}@keyframes dnLgPop{40%{transform:scale(1.12)}100%{transform:scale(1)}}
 #dna .dn-calc small{min-height:20px;max-width:300px;line-height:1.5}#dna .dn-calc small.in{animation:dnAnIn .35s both}
 #dna .dn-cbar{width:220px;height:4px;border-radius:2px;background:#262626;overflow:hidden;margin-top:6px}#dna .dn-cbar i{display:block;height:100%;width:0;background:var(--cta,#FF7A1A);transition:width .35s ease-out}
-#dna .dn-calc{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#dna .dn-load,#dna .dn-calc{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#dna .dn-load b{font-size:17px}#dna .dn-load .b{width:min(280px,80vw)}#dna .dn-load .lk{padding:10px 14px;background:none;border:0;color:rgba(244,241,232,.66);font:inherit;font-size:14px;cursor:pointer}
 #dna .dn-load i{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,122,26,.2);border-top-color:#FF7A1A;animation:dnSpin .8s linear infinite}
 #dna .dn-orb{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF7A1A,rgba(255,122,26,.15) 70%);animation:dnPulse 1.4s ease-in-out infinite}
 #dna .dn-calc b{font-size:17px}#dna .dn-calc small{color:rgba(244,241,232,.6)}

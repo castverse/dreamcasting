@@ -23,7 +23,10 @@ function deckRotate(L){try{if(!L||L.length<3)return L;const h=location.hash.slic
   const f=L[0];mv=(prev&&f&&prev.id===f.id&&!f.done)?f.id:'';sessionStorage.setItem('dc_deck_mv',mv);
   const nf=mv?L[1]:L[0];if(nf)localStorage.setItem('dc_deck_first',JSON.stringify({id:nf.id,at:Date.now()}))}
  if(!mv)return L;const k=L.findIndex(t=>t.id===mv);if(k!==0)return L;const out=L.slice(1);out.splice(Math.min(3,out.length),0,L[0]);return out}catch(e){return L}}
-async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;DECK=passSort(onbSort(await (pre||rpc('vote_deck',{lim:24}))||[])).slice(0,16);DECK=deckRotate(DECK);
+async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;const got=await (pre||rpc('vote_deck',{lim:24}))||[];
+ /* 12/21: 늦게 온 평소 덱이 그사이 시작한 최애 덱(FS.on)을 덮지 않게. 끝나면 돌아갈 덱으로만 둠 */
+ if(typeof FS!=='undefined'&&FS.on){const L=deckRotate(passSort(onbSort(got)).slice(0,16));if(!FS.keep||!(FS.keep.deck||[]).length)FS.keep={deck:L,di:0,dr:0};deckBusy=false;return}
+ DECK=passSort(onbSort(got)).slice(0,16);DECK=deckRotate(DECK);
  const keep=DECK.findIndex(d=>d.id===(DECK[DI]||{}).id);DI=Math.max(0,keep);
  const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}

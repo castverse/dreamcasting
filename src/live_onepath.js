@@ -13,20 +13,32 @@ function opLocked(){if(!OP_ON)return false;try{if(localStorage.getItem('dc_unloc
  if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous)return false;return true}
 function opUnlock(why){try{if(localStorage.getItem('dc_unlocked'))return;localStorage.setItem('dc_unlocked','1');localStorage.removeItem('dc_lock')}catch(e){}
  document.body.classList.remove('op-lock');track&&track('op_unlock',{m:{why:why||''}})}
-function opSync(){const L=opLocked();document.body.classList.toggle('op-lock',L);return L}
+function opSync(){/* 로그인한 계정은 잠기지 않음: 남은 잠금 기록도 지움(12/21) */try{if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous&&localStorage.getItem('dc_lock'))opUnlock('account')}catch(e){}
+ const L=opLocked();document.body.classList.toggle('op-lock',L);return L}
 if(OP_ON){
  /* 첫 화면을 여는 순간 잠금 시작 */
  if(typeof fstOpen==='function'){const fo=fstOpen;fstOpen=async function(){try{if(!localStorage.getItem('dc_unlocked'))localStorage.setItem('dc_lock','1')}catch(e){}opSync();return fo.apply(this,arguments)}}
  setInterval(()=>{if(document.hidden)return;opSync();
   /* 리포트가 화면에 나오면 열림 */
   try{if(document.querySelector('#dna .dns-c.on')&&typeof DNA!=='undefined'&&DNA.mode==='votes')opUnlock('report')}catch(e){}},600);
- /* 잠긴 채 새로 고침하면 첫 세션 진행 막대와 덱을 이어 감 */
- setTimeout(()=>{if(!opSync()||typeof FST==='undefined'||FST.on||document.getElementById('fstov'))return;try{FST.on=true;FST.kind=FST.kind||'h';document.body.classList.add('fst-play');fstHud()}catch(e){}},2500);
+ /* 잠긴 채 새로 고침하면 고르던 길을 이어 감(12/21): 입구가 떠 있으면 지날 때까지 기다리고, 로그인 세션이 있으면 확인할 때까지 기다림 */
+ {const t0=Date.now(),iv=setInterval(()=>{const el=Date.now()-t0;if(document.hidden||document.querySelector('#gate,#shLand'))return;
+  if(el<30000&&opTokWait())return;if(el<4000&&!(typeof DECK!=='undefined'&&DECK.length))return;
+  clearInterval(iv);opResume()},200)}
+ /* 잠긴 동안에는 화제 판 덮개를 열지 않고 고르던 길로(덮개 안 버튼은 잠금에 막힘) */
+ if(typeof hotOpen==='function'){const h0=hotOpen;hotOpen=function(){if(opLocked()){opResume();return}return h0.apply(this,arguments)}}
  /* 쉬어 가기와 중간 저장 권유 없앰 */
  try{FST.br={vs:1,pm:1};fstBreak=function(){}}catch(e){}
  try{svMoment=function(){}}catch(e){}
  try{const ga=gaAsk;gaAsk=function(k){if(k!=='open')return;return ga.apply(this,arguments)}}catch(e){}
 }
+/* 고르던 길 이어 가기(12/21): 표가 없으면 최애 고르기, 있으면 남겨 둔 길(dc_fst)의 덱, 6표가 찼으면 리포트로. 공유 주소로 연 화면은 그대로 둠 */
+function opTokWait(){return typeof enHasTok==='function'&&enHasTok()&&!(typeof USER!=='undefined'&&USER)}
+function opResume(){if(!opSync()||opTokWait()||typeof FST==='undefined'||FST.on||FST.busy||document.querySelector('#gate,#fstov,#dna,#shLand'))return;
+ if(typeof enAtHome==='function'&&!enAtHome())return;
+ const n=fstVotes();if(!n){fstOpen();return}
+ if(n>=FST_N){FST.on=true;document.body.classList.add('fst-play');fstHud();dn9Check();return}
+ fstGo(fstSaved()||{k:'h'},true)}
 /* 안내 한 줄 */
 function opLeft(){try{return Math.max(0,FST_N-fstVotes())}catch(e){return 0}}
 function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.createElement('div');t.id='opToast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
@@ -34,10 +46,12 @@ function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.
  t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?`리포트까지 ${left}표 남았어요. 지금은 이 배역부터 골라 볼까요?`:'리포트를 준비하고 있어요'}</small></span>`;
  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
 const OP_OK='.card[data-hc],[data-act="hc-go"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="peek-x"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act^="fst-"]';
-const OP_ROOT='#fstov,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
+const OP_ROOT='#shLand,#fstov,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
 window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP_ROOT))return;
  const el=e.target.closest('a,button,[data-act],[role="button"],input,select');if(!el)return;if(el.id==='dkPeek'||el.matches(OP_OK))return;
  e.preventDefault();e.stopImmediatePropagation();
+ /* 공유 주소 등 덱 밖에 있을 때 캐스팅 탭은 고르던 길로 돌아가는 문(12/21) */
+ if(typeof enAtHome==='function'&&!enAtHome()&&el.closest('.tabbar a[href="#"],.tabbar a[href="#cast"]')){hashGo('cast');setTimeout(()=>{if(FST.on)fsToDeck();else opResume()},250);return}
  const nm=(el.getAttribute('aria-label')||el.textContent||'').trim().split('\n')[0];opToast(nm.length>14?'':nm);
  try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}track&&track('op_lock_tap',{m:{a:el.getAttribute('data-act')||el.tagName,h:(location.hash||'').slice(0,20)}})},true);
 /* 리포트 장마다 버튼까지 한 화면: 넘치면 가운데 내용만 줄임 */

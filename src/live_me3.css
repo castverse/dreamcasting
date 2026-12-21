@@ -63,3 +63,11 @@ html:has(.pg.melogin.sv-on) p.foot{display:none!important}
 .pg.melogin.sv-on>#svCard p{display:none}
 .pg.melogin.sv-on>#svCard .sv-st span{padding:8px 0}
 .pg.melogin.sv-on>#meDna{margin:0}
+/* 첫 화면 명함은 짧게: 단계 막대는 '내 캐스팅' 칸에서, 숫자 줄은 한 줄 */
+html.me3home .pg.user>.c2me{padding-top:12px;padding-bottom:12px}
+html.me3home .pg.user>.c2me .me-lad,html.me3home .pg.user>.c2me .c2bio{display:none!important}
+html.me3home .pg.user>.c2me .top{min-height:0}
+html.me3home .pg.user>.c2me .c2av{width:64px;height:64px}
+html.me3home .pg.user>.c2me .sts{margin-top:8px}
+html.me3home .pg.user>.c2me .sts .st{padding-top:6px;padding-bottom:6px}
+html.me3home .pg.user>.c2me .sts .st b{font-size:18px}

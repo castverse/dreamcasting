@@ -1,0 +1,4 @@
+/* 12/20 David: 배우와 포스터 사진은 칸에 꼭 맞게. 흐린 배경, 바탕색 띠, 이중 틀 없음 */
+.ck-ynhero .ck-ph::before,.ck-hero .ck-ph.full::before,.ck-ph.one:not(.ck-ini)::before{display:none!important}
+.ck-ynhero .ck-ph::after,.ck-hero .ck-ph.full::after,.ck-ph.one:not(.ck-ini)::after{background-size:cover!important;background-position:center 20%!important}
+.pf-ext::before,.pf-ext::after,.pf-extbox::before{display:none!important}

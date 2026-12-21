@@ -66,7 +66,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(hasC)s=Math.max(s,(c1-c0)*W/ar);/* 12/11: 해상도 상한으로 줄여도 덮어야 할 폭은 지킴(VS 칸 옆 검은 띠) */
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  /* 12/14 David: 얼굴이 사진의 절반을 넘는 클로즈업(TMDB 프로필 대부분)은 VS와 촉 칸을 덮으려다 이마부터 입까지만 보였음. 얼굴(이마~턱)이 칸 높이의 44%를 넘지 않게 줄이고, 덮지 못한 가장자리는 검정으로 부드럽게 사라지게 */
- let cap=false;if(hasC&&f[5]>0&&el.tagName!=='IMG'&&el.closest('#duel,.ck-hero,.ck-picks')){const sc=.44*H/f[5];const s2=Math.min(s,Math.max(sc,H*.78));if(s2<s-.5){s=s2;cap=true}}
+ let cap=false;if(!PF_FIT&&hasC&&f[5]>0&&el.tagName!=='IMG'&&el.closest('#duel,.ck-hero,.ck-picks')){const sc=.44*H/f[5];const s2=Math.min(s,Math.max(sc,H*.78));if(s2<s-.5){s=s2;cap=true}}
  const dw=ar*s,dh=s;
  if(cap){let ox=ax*W-f[6]*dw;/* 12/18 #81: 오른쪽 사진(--fx>.5)은 바깥쪽 오른쪽 끝에 붙임. 왼쪽 끝으로만 당기면 CF처럼 --cov0이 0인 오른쪽 사진이 칸 왼쪽으로 끌려가 오른쪽이 비었음 */ox=ax>.5?Math.max(c1*W-W*.04-dw,ox):Math.min(c0*W+W*.04,ox);let oy=dh<H?H-dh:Math.min(0,Math.max(H-dh,ay*H-f[7]*dh));
   const fd=Math.round(Math.min(48,dw*.18)),x0=Math.round(ox),x1=Math.round(ox+dw),y0=Math.round(oy),mk=[];
@@ -87,12 +87,16 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(orig&&orig*1.15<W*dpr*.75&&W>=150){el.classList.add('pf-low')}
  return true}
 /* 얼굴 없는 사진(포스터, 배경): 해상도만 맞추고, 칸 비율이 사진과 크게 다르면 블러 확장 */
+const PF_FIT=true;/* 12/20 David: 꼭 맞게 채우기. 얼굴 줄이기(가장자리 검정 녹임)와 포스터 양옆 흐림을 끔. 되돌리기 false */
 function pfPoster(el,box,u,p){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<8)return false;const dpr=Math.min(window.devicePixelRatio||1,3);
  const nat=PF.nat[p];if(!nat){if(nat===0)return true;PF.nat[p]=0;const im=new Image();im.onload=()=>{PF.nat[p]=im.naturalWidth/im.naturalHeight;delete el.dataset.pk;pfScan(el.parentElement||document.body,true)};im.src=u;return true}
  const s=Math.max(W/nat,H);const nu=pfSized(u,nat*s*dpr,0);if(nu!==u)pfSetSrc(el,nu);
  /* 12/11 David: VS 한판(배역, 커플, CF)은 얼굴 정보가 없어도 포스터처럼 가운데 두고 양옆을 흐리게 하지 않고 칸을 꽉 채움(다른 배우 사진과 같은 모양) */
  const vsC=!!el.closest('#duel .vsf');if(vsC&&el.tagName!=='IMG'){el.classList.remove('pf-ext');el.style.backgroundSize='cover';el.style.backgroundPosition=el.closest('.l,[data-v="a"]')?'35% 22%':el.closest('.r,[data-v="b"]')?'65% 22%':'center 22%';el.style.backgroundRepeat='no-repeat';return true}
  const mis=nat<.8&&Math.abs(Math.log((W/H)/nat))>.18&&!el.closest('.mp-row');
+ /* 12/20 David: 사진과 포스터는 칸에 꼭 맞게(cover). 비율이 달라도 남는 칸을 흐린 사진이나 바탕색으로 채우거나 틀 안에 작게 넣지 않음 */
+ if(PF_FIT&&mis&&el.tagName!=='IMG'){el.classList.remove('pf-ext');el.style.removeProperty('--nb');el.style.backgroundSize='cover';el.style.backgroundPosition='center 20%';el.style.backgroundRepeat='no-repeat';el.style.backgroundColor='';return true}
+ if(PF_FIT&&mis&&el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition='center 20%';return true}
  if(mis&&el.tagName!=='IMG'){const busy=['::before','::after'].some(x=>{const c=getComputedStyle(el,x).content;return c&&c!=='none'&&c!=='normal'})&&!el.classList.contains('pf-ext');
   if(busy){el.style.backgroundSize='contain';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';el.style.backgroundColor='var(--tc,#141414)'}
   else{if(getComputedStyle(el).position==='static')el.style.position='relative';el.classList.add('pf-ext');el.style.setProperty('--nb',`url("${(nu||u).replace(/"/g,'%22')}")`)}}

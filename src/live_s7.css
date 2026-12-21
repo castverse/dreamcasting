@@ -289,13 +289,13 @@ a.ck-go,.ck-verdict a.ck-go{display:flex!important;align-items:center;justify-co
 /* 왼쪽(예) 고름 */
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y{clip-path:polygon(0 0,80% 0,66% 100%,0 100%)}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y .ck-ph.fill{width:80%}
-.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.n{clip-path:polygon(82% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.5) blur(1.5px)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.n{clip-path:polygon(82% 0,100% 0,100% 100%,68% 100%);filter:grayscale(1) brightness(.5)}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.n .ck-pkb{width:30%}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.y.on) .ck-pick.y .ck-pkb{width:62%}
 /* 오른쪽(아니오) 고름 */
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n{clip-path:polygon(34% 0,100% 0,100% 100%,20% 100%)}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n .ck-ph.fill{width:80%}
-.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.y{clip-path:polygon(0 0,32% 0,18% 100%,0 100%);filter:grayscale(1) brightness(.5) blur(1.5px)}
+.ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.y{clip-path:polygon(0 0,32% 0,18% 100%,0 100%);filter:grayscale(1) brightness(.5)}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.y .ck-pkb{width:30%}
 .ck-det:not(.ck-past) .ck-picks:not(.yn):has(.ck-pick.n.on) .ck-pick.n .ck-pkb{width:62%}
 @media (prefers-reduced-motion:reduce){.ck-det .ck-pick,.ck-det .ck-pick .ck-ph.fill{transition:none!important}}

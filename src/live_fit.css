@@ -2,3 +2,5 @@
 .ck-ynhero .ck-ph::before,.ck-hero .ck-ph.full::before,.ck-ph.one:not(.ck-ini)::before{display:none!important}
 .ck-ynhero .ck-ph::after,.ck-hero .ck-ph.full::after,.ck-ph.one:not(.ck-ini)::after{background-size:cover!important;background-position:center 20%!important}
 .pf-ext::before,.pf-ext::after,.pf-extbox::before{display:none!important}
+.pf-ext{background-size:cover!important;background-position:center 20%!important}
+.pf-extbox>img{object-fit:cover!important;object-position:center 20%}

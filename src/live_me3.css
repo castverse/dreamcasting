@@ -53,3 +53,5 @@ html.me3on .pg.user:not(.m3-all) [data-m3x="1"]{display:none!important}
 #m3More{display:none}
 html.me3on .pg.user:not([data-m3k="home"])>#m3More{display:block;order:9;margin:6px 0 18px}
 html.me3on .pg.user.m3-all>#m3More{display:none!important}
+html.me3home main>p.foot,html.me3home p.foot{display:none!important}
+html.me3home #page{margin-bottom:0}

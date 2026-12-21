@@ -13,6 +13,7 @@ function tk2Ago(a){const m=(Date.now()-new Date(a))/6e4;return m<60?Math.max(1,M
 async function tk2Data(){
  if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
  if(!NW.d||Date.now()-NW.at>120e3){try{NW.d=nwUniq(await rpc('news_feed',{lim:40})||[]);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}
+ try{const nm=[...new Set((NW.d||[]).filter(x=>!x.thumb).flatMap(x=>(x.names||[]).slice(0,1)))];if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}
  if(Date.now()-TK2.favAt>120e3){TK2.favAt=Date.now();const L=typeof favAll==='function'?favAll():[];let a=L.filter(x=>x.k==='a').map(x=>x.label),w=L.filter(x=>x.k!=='a').map(x=>x.label);
   if(typeof USER!=='undefined'&&USER){try{a=a.concat(((await rpc('my_fan_actors',{}))||[]).map(x=>x.name))}catch(e){}}
   TK2.fav={a:[...new Set(a.filter(Boolean))],w:[...new Set(w.filter(Boolean))]}}}
@@ -27,8 +28,8 @@ function tk2Card({k,x},i){
   <span class="tk2-ch">《${esc(x.title)}》${x.ch?` ${esc(chS(x.ch))} 역`:''}</span>
   <div class="tk2-tx">${x.cand?`<small>${esc(dnS(x.cand))} 지지</small>`:''}<b>${esc(x.body)}</b><i>${esc(x.nick||'익명')}, ${tk2Ago(x.at)}${+x.up?`, 공감 ${fmt(+x.up)}`:''}${+x.replies?`, 답글 ${fmt(+x.replies)}`:''}</i></div>
   <nav class="tk2-side"><a href="#${esc(x.tid)}/talk" aria-label="이 이야기 열기"><span>${TK2_IC.talk}</span>${+x.replies?fmt(+x.replies):'답글'}</a><a href="#${esc(x.tid)}" aria-label="이 판으로"><span>판</span>›</a></nav></article>`}
- const kn=NWK[x.kind]||'소식';
- return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${x.thumb?`<i class="tk2-bg" style="background-image:url('${esc(x.thumb)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
+ const kn=NWK[x.kind]||'소식';const ph=x.thumb||((x.names||[]).map(n=>c2Ph(n)).find(Boolean)||'');
+ return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${ph?`<i class="tk2-bg" style="background-image:url('${esc(ph)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
   <span class="tk2-ch">소식, ${esc(kn)}</span>
   <div class="tk2-tx"><b>${esc(x.title)}</b><i>${esc(x.source||'')}${x.pub?`, ${tk2Ago(x.pub)}`:''}</i></div>
   <nav class="tk2-side"><button data-act="nwopen" data-id="${x.id}" aria-label="소식 보기"><span>${TK2_IC.news}</span>보기</button></nav></article>`}

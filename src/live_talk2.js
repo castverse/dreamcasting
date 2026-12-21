@@ -20,7 +20,8 @@ async function tk2Data(){
 function tk2List(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=(NW.d||[]).map(x=>({k:'n',x}));const F=TK2.fav||{a:[],w:[]};
  const hasA=s=>F.a.some(n=>n&&String(s||'').includes(n)),hasW=s=>F.w.some(n=>n&&String(s||'').includes(n));
  if(TK2.f==='news')return N;
- if(TK2.f==='fav')return [...T.filter(({x})=>hasA(x.cand)||hasA(x.body)||hasW(x.title)),...N.filter(({x})=>(x.names||[]).some(n=>F.a.includes(n))||hasW(x.title))];
+ if(TK2.f==='fav'){const seen=new Set();const ft=T.filter(({x})=>hasA(x.cand)||hasA(x.body)||hasW(x.title)).filter(({x})=>{if(seen.has(x.tid))return false;seen.add(x.tid);return true});
+  const fn=N.filter(({x})=>(x.names||[]).some(n=>F.a.includes(n))||hasW(x.title));const out=[];let a=0,b=0;while(a<fn.length||b<ft.length){if(a<fn.length)out.push(fn[a++]);if(b<ft.length)out.push(ft[b++])}return out}
  const out=[];let ti=0,ni=0;while(ti<T.length||ni<N.length){for(let j=0;j<2&&ti<T.length;j++)out.push(T[ti++]);if(ni<N.length)out.push(N[ni++])}return out}
 function tk2Card({k,x},i){
  if(k==='t'){const bg=x.poster?String(x.poster).replace(/\/w(92|154|185|342)\//,'/w500/'):'';
@@ -45,10 +46,11 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
  tk2Idx();tk2Fit()}
 function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const h=pg.clientHeight||1;TK2.i=Math.round(pg.scrollTop/h);
  const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
- const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');const l=!c?'캐스팅하러 가기':c.dataset.k==='n'?'이 소식 이야기하기':'이 판에 이야기 남기기';if(b.textContent!==l)b.textContent=l}
+ const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');let l=!c?'캐스팅하러 가기':'이 판에 이야기 남기기';if(c&&c.dataset.k==='n'){const g=tk2NewsGo(c.dataset.id);l=g?g.l:'소식 자세히 보기'}if(b.textContent!==l)b.textContent=l}
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
  const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+26:108;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+16;
  const h=Math.max(260,Math.round(innerHeight-top-bot-below));if(pg.style.height!==h+'px')pg.style.height=h+'px'}
+function tk2NewsGo(id){const x=(NW.d||[]).find(y=>String(y.id)===String(id));if(!x)return null;const t=(x.topics||[]).find(t=>t&&t.id);if(t)return {h:t.id+'/talk',l:'이 작품 판에 이야기 남기기'};const n=(x.names||[])[0];if(n)return {h:'a/'+encodeURIComponent(n),l:jj(n,'이','가')+' 나온 소식, 팬들과 이야기하기'};return null}
 function tk2News(id){const x=(NW.d||[]).find(y=>String(y.id)===String(id));if(x&&typeof nwSheet==='function')nwSheet(x)}
 let TK2_LD=0;
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on)return;
@@ -58,7 +60,7 @@ if(TK2_ON){setInterval(tk2Tick,700);addEventListener('resize',()=>tk2On()&&tk2Fi
 addEventListener('click',e=>{if(!TK2_ON)return;
  const f=e.target.closest('[data-act="tk2f"]');if(f){e.preventDefault();TK2.f=f.dataset.k;try{sessionStorage.setItem('dc_tk2f',TK2.f)}catch(x){}tk2Paint();try{track('tk2_f',{m:{k:TK2.f}})}catch(x){}return}
  const wb=e.target.closest('[data-act="tk2w"]');if(wb){e.preventDefault();const c=document.querySelector(`#tk2 .tk2-c[data-i="${TK2.i}"]`);try{track('tk2_write',{m:{k:c?c.dataset.k:'none'}})}catch(x){}
-  if(!c){hashGo('cast');return}if(c.dataset.k==='n'){tk2News(c.dataset.id);return}hashGo(c.dataset.go.replace(/^#/,''));return}
+  if(!c){hashGo('cast');return}if(c.dataset.k==='n'){const g=tk2NewsGo(c.dataset.id);if(g){hashGo(g.h)}else tk2News(c.dataset.id);return}hashGo(c.dataset.go.replace(/^#/,''));return}
  const card=e.target.closest('#tk2 .tk2-c');if(card&&!e.target.closest('a,button')){e.preventDefault();if(card.dataset.k==='n'){tk2News(card.dataset.id)}else hashGo(card.dataset.go.replace(/^#/,''));try{track('tk2_open',{m:{k:card.dataset.k}})}catch(x){}}},true);
 /* 작품 제안판은 탐색으로: "열린 판 모두 보기" 시트 맨 아래 입구 */
 document.addEventListener('click',e=>{if(!TK2_ON||!e.target.closest('[data-act="c2allsh"]'))return;

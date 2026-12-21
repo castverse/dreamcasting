@@ -72,3 +72,13 @@ html.me3home .pg.m3pg>.c2me .sts{margin-top:8px}
 html.me3home .pg.m3pg>.c2me .sts .st{padding-top:6px;padding-bottom:6px}
 html.me3home .pg.m3pg>.c2me .sts .st b{font-size:18px}
 html.me3home #meNew .mn-c b,html.me3home #meNew .mn-c small{display:inline;margin:0}
+
+/* 12/20 David: 칸에 사진. 내 캐스팅은 오늘의 화제 판 포스터, 내 최애는 첫 최애 사진, 내 게임과 AI는 선 아이콘 */
+.m3-t{position:relative}
+.m3-t>*{position:relative;z-index:1}
+.m3-t .m3-bg{position:absolute;inset:0;z-index:0;background:center 22%/cover no-repeat}
+.m3-t.m3-has::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.05) 35%,rgba(0,0,0,.85) 100%);pointer-events:none}
+.m3-t.m3-has>small{color:var(--ds-ink)}
+.m3-t .m3-ic{position:absolute;right:12px;top:12px;color:var(--ds-mute)}
+html.me3home #m3Grid{grid-template-rows:1fr 1fr auto}
+.m3-rst{grid-column:1/-1;height:28px;border:0;background:none;color:var(--ds-mute2);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer}

@@ -38,8 +38,13 @@ function m3Tile(k,pg){
  if(k==='game'){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk'));return r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m3-big m3-e">촉 걸어 보기</span>'}
  if(k==='ai'){let st='none';try{st=m2AiState().st}catch(e){}const L={none:'연결 전',taste:'취향 받기',pend:'확인할 취향',done:'브리핑'};return `<span class="m3-big${st==='none'?' m3-e':''}">${L[st]||'연결됨'}</span>`}
  return ''}
+const M3_IC={game:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg>',ai:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>'};
+function m3Bg(k,pg){
+ if(k==='fav'){const f=pg.querySelector('#meFav');const i=f&&[...f.querySelectorAll('img,[style*="background-image"]')][0];if(!i)return '';return i.tagName==='IMG'?(i.currentSrc||i.src):((i.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||'')}
+ if(k==='cast'){try{const L=(typeof TOPICS!=='undefined'&&TOPICS||[]).filter(t=>typeof hubPoster==='function'&&hubPoster(t));if(!L.length)return '';const d=new Date().getDate();const t=[...L].sort((a,b)=>c2Heat(b)-c2Heat(a))[d%Math.min(5,L.length)];return String(hubPoster(t)).replace(/\/w(92|154|185)\//,'/w342/')}catch(e){return ''}}
+ return ''}
 function m3Grid(pg){let g=pg.querySelector('#m3Grid');
- const html=M3_T.map(([k,l,s])=>`<button class="m3-t ds-card" data-act="m3go" data-k="${k}"><b>${l}</b>${m3Tile(k,pg)}<small>${s}</small></button>`).join('');
+ const html=M3_T.map(([k,l,s])=>{const bg=m3Bg(k,pg);return `<button class="m3-t ds-card${bg?' m3-has':''}" data-act="m3go" data-k="${k}">${bg?`<i class="m3-bg" style="background-image:url('${String(bg).replace(/'/g,'%27')}')"></i>`:''}${M3_IC[k]?`<i class="m3-ic">${M3_IC[k]}</i>`:''}<b>${l}</b>${k==='fav'&&bg?'':m3Tile(k,pg)}<small>${s}</small></button>`}).join('')+(m3Guest(pg)?'<button class="m3-rst" data-act="cvreset">이 기기 기록 지우기 (QA용, 처음 온 게스트로 다시)</button>':'');
  if(!g){pg.insertAdjacentHTML('beforeend',`<nav id="m3Grid" class="m3-grid" aria-label="나 탭 칸">${html}</nav>`);return}
  if(g._h!==html){g.innerHTML=html;g._h=html}}
 function m3Top(pg){let t=pg.querySelector('#m3Top');const av=pg.querySelector('.c2me .c2av');const nm=(pg.querySelector('.c2me h1')||{}).textContent||(m3Guest(pg)?'게스트':'');

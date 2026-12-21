@@ -25,8 +25,16 @@ async function gaEnsure(from){if(!gaNoAcct())return true;if(GA.busy)return GA.bu
   finally{setTimeout(()=>{GA.busy=null},0)}})();
  return GA.busy}
 /* 누르던 버튼을 계정이 생긴 뒤 다시 누름 */
-function gaGo(from,fallback){const el=GA.last;toast('시작할게요');
- gaEnsure(from).then(ok=>{if(ok){if(el&&el.isConnected)setTimeout(()=>el.click(),80)}else if(fallback)fallback()})}
+/* 12/20 David 신고(팬 토론에 글이 안 올라감): 계정을 만든 뒤 화면이 다시 그려지면 누르던 버튼과 적던 글이 새로 생긴 칸으로 바뀌어,
+   예전 버튼을 다시 누르지 못하고 글도 사라졌음. 이제 적던 글을 아이디로 기억했다가 다시 채우고, 버튼은 같은 data-act와 data-pid, data-id, data-k로 다시 찾음 */
+function gaSel(el){if(!el||!el.dataset||!el.dataset.act)return '';let q=`[data-act="${el.dataset.act}"]`;for(const k of ['pid','id','k','t','r'])if(el.dataset[k]!=null)q+=`[data-${k}="${String(el.dataset[k]).replace(/"/g,'')}"]`;return q}
+function gaGo(from,fallback){const el=GA.last;toast('시작할게요');const sel=gaSel(el);
+ const keep=[...document.querySelectorAll('textarea[id],input[id]:not([type=hidden]):not([type=checkbox]):not([type=radio])')].filter(x=>x.value).map(x=>[x.id,x.value]);
+ gaEnsure(from).then(ok=>{if(!ok){if(fallback)fallback();return}
+  const go=(n)=>{for(const [id,v] of keep){const x=document.getElementById(id);if(x&&!x.value)x.value=v}
+   let b=el&&el.isConnected?el:null;if(!b&&sel)b=[...document.querySelectorAll(sel)].find(x=>x.offsetParent!==null)||document.querySelector(sel);
+   if(b){b.click();return}if(n>0)setTimeout(()=>go(n-1),300);else toast('준비됐어요. 한 번 더 눌러 주세요')};
+  setTimeout(()=>go(8),120)})}
 if(GA_ON){
  if(typeof needLogin==='function'){const nl=needLogin;needLogin=function(){if(!gaNoAcct())return nl.apply(this,arguments);gaGo('need',()=>nl.apply(this,arguments));return true}}
  if(typeof openLoginSheet==='function'){const ol=openLoginSheet;openLoginSheet=function(){const a=arguments;if(!gaNoAcct())return ol.apply(this,a);gaGo('sheet',()=>ol.apply(this,a))}}

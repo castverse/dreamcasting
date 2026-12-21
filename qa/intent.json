@@ -1,0 +1,66 @@
+{
+ "_doc": "의도 검사(12/20 David). David 피드백 하나 = 기대 모습 하나. 고치기 전에 여기에 먼저 적고 실패를 확인한 뒤 고침. 실행: python3 -I tools/intent_check.py (기본: 사파리 엔진 아이폰 세 크기). 각 journey는 한 기기에서 순서대로 진행, expect 줄 하나가 검사 하나. src는 피드백 날짜와 출처",
+ "profiles": {
+  "safari": {"device": "iPhone 15 Pro", "note": "사파리 브라우저, 주소창과 아래 막대가 있는 393x659"},
+  "mini": {"device": "iPhone 13 Mini", "note": "작은 화면 375 폭 사파리"},
+  "app": {"device": "iPhone 15 Pro", "viewport": [393, 852], "note": "홈 화면 앱(주소창 없음) 393x852"}
+ },
+ "journeys": [
+  {"id": "first", "title": "처음 온 게스트, 첫 리포트까지", "persona": "new", "steps": [
+   {"go": "/", "wait": 7000},
+   {"expect": "visible", "sel": "#fstov", "id": "F1", "t": "처음 화면은 누구부터 캐스팅해 볼까요", "src": "12/18 첫 세션 동선"},
+   {"expect": "in_view", "sel": "#fstov [data-act='fst-pick']", "id": "F2", "t": "처음 화면 카드가 화면 안에 보임", "src": "12/18 한 화면 원칙"},
+   {"tap": "#fstov [data-act='fst-pick']", "wait": 5500},
+   {"expect": "in_view", "sel": "[data-act='hc-go']", "id": "F3", "t": "덱 주 버튼(누구로 캐스팅)이 스크롤 없이 보이고 탭바에 가리지 않음", "src": "12/6 캐스팅 첫 화면, 12/18 모바일 QA #10"},
+   {"expect": "hidden", "sel": "#tdRow", "id": "F4", "t": "리포트 전 덱 위 판 링 줄 숨김", "src": "12/20 시안 18"},
+   {"expect": "hidden", "sel": ".hc-rail", "id": "F5", "t": "리포트 전 VS, 마감 배너 숨김", "src": "12/20 시안 18"},
+   {"tapnav": "#explore", "wait": 600},
+   {"expect": "hash_not", "v": "#explore", "id": "F6", "t": "리포트 전 탐색 탭은 이동하지 않음", "src": "12/20 시안 18"},
+   {"expect": "visible", "sel": "#opToast.on", "id": "F7", "t": "대신 크림색 안내 한 줄", "src": "12/20 시안 18"},
+   {"vote": 1, "keep_peek": true},
+   {"expect": "visible", "sel": "#dkPeek", "id": "F8", "t": "한 표마다 결과 시트", "src": "12/19 시안 3"},
+   {"expect": "bottom_anchored", "sel": "#dkPeek .peek-in", "id": "F9", "t": "결과 시트는 화면 아래에 붙어 올라옴(가운데 떠 있지 않음)", "src": "12/18 모바일 QA #7"},
+   {"expect": "in_view", "sel": "#dkPeek [data-act='peek-x']", "id": "F10", "t": "결과 시트의 다음 판 버튼이 화면 안", "src": "12/19 시안 3"},
+   {"tap": "#dkPeek [data-act='pk2-talk']", "wait": 500},
+   {"expect": "visible", "sel": "#opToast.on", "id": "F11", "t": "리포트 전 이 판 이야기는 안내만", "src": "12/20 시안 18"},
+   {"tap": "#dkPeek [data-act='peek-x']", "wait": 2500},
+   {"vote": 2},
+   {"expect": "absent", "sel": "#fstBr", "id": "F12", "t": "3표 뒤 쉬어 가기 VS 없음", "src": "12/20 시안 18"},
+   {"expect": "absent", "sel": "#svSh,.sv-mo,#gaAsk", "id": "F13", "t": "중간 저장 권유 없음", "src": "12/20 로그인 두 곳"},
+   {"vote": 3, "wait_after": 9000},
+   {"expect": "report_fit", "id": "F14", "t": "리포트 4장 모두 버튼까지 한 화면", "src": "12/20 시안 18-4, 시안 12"},
+   {"finish_report": true},
+   {"expect": "visible", "sel": ".op-open", "id": "F15", "t": "리포트 뒤 모두 열림 화면", "src": "12/20 시안 18-5"},
+   {"expect": "no_vscroll", "sel": "#fstov", "id": "F16", "t": "모두 열림 화면은 스크롤 없이 한 화면", "src": "12/20 시안 18-5"},
+   {"expect": "in_view", "sel": ".op-open [data-act='fst-go'][data-k='d']", "id": "F17", "t": "캐스팅 계속하기 버튼이 화면 안", "src": "12/20 시안 18-5"},
+   {"tap": ".op-open [data-act='fst-go'][data-k='d']", "wait": 2500},
+   {"tapnav": "#explore", "wait": 1500},
+   {"expect": "hash_is", "v": "#explore", "id": "F18", "t": "리포트 뒤에는 탐색 탭이 열림", "src": "12/20 시안 18"}
+  ]},
+  {"id": "back", "title": "리포트를 본 게스트, 주요 화면", "persona": "back", "steps": [
+   {"go": "/#vs", "wait": 7000},
+   {"expect": "in_view", "sel": "#duel .vsf-bar", "id": "B1", "t": "VS 한판 아래 버튼 줄이 스크롤 없이 보이고 가리지 않음", "src": "12/11 VS 정리, 12/19 시안 15-2"},
+   {"tap": "#duel [data-act='c2sp'],#duel [data-act='vsf']", "wait": 900},
+   {"expect": "text", "sel": "#duel .v2ok", "has": "확정", "id": "B2", "t": "VS 첫 탭 뒤 주 버튼이 <이름>으로 확정", "src": "12/19 시안 15-2"},
+   {"expect": "not_text", "re": "로그인하면 투표할 수 있어요", "id": "B3", "t": "VS에서 로그인 문구 없음", "src": "12/20 로그인 두 곳"},
+   {"go": "/#pm", "wait": 6000},
+   {"expect": "count_max", "sel": ".ck-deck .ck-hero button", "n": 0, "id": "B4", "t": "촉 카드 사진 위 버튼 없음", "src": "12/19 시안 15-3, 12/3 촉 상세"},
+   {"expect": "in_view", "sel": ".ck2-row", "id": "B5", "t": "촉 아래 고정 줄이 화면 안", "src": "12/19 시안 15-3"},
+   {"go": "/#league", "wait": 6000},
+   {"expect": "no_vscroll", "id": "B6", "t": "리그는 스크롤 없는 한 화면", "src": "12/19 시안 15-4"},
+   {"go": "/#explore", "wait": 6000},
+   {"expect": "no_vscroll", "id": "B7", "t": "탐색 작품 첫 화면은 스크롤 없는 플립 판", "src": "12/12 작품 첫 화면 플립 판"},
+   {"go": "/#me", "wait": 6000},
+   {"expect": "visible", "sel": "#svCard", "id": "B8", "t": "로그인 전 나 탭 맨 위는 저장 카드", "src": "12/17 게스트 기록 저장"},
+   {"go": "/#a/%EA%B3%A0%EC%9C%A4%EC%A0%95", "wait": 7000},
+   {"expect": "visible", "sel": ".ap2", "id": "B9", "t": "배우 페이지는 큰 사진과 네 칸(개편판)", "src": "12/16 배우 페이지 개편"},
+   {"expect": "no_vscroll", "id": "B10", "t": "배우 페이지 첫 화면은 스크롤 없음", "src": "12/16 배우 페이지 개편"}
+  ]}
+ ],
+ "every_page": [
+  {"expect": "no_hscroll", "id": "G1", "t": "가로로 넘치는 화면 없음", "src": "12/6 전수 검사 유형"},
+  {"expect": "not_text", "re": "광장|DREAM ?CASTING", "id": "G2", "t": "옛 이름(광장, DREAM CASTING) 없음", "src": "12/7 앱 이름, 12/12"},
+  {"expect": "not_text", "re": "\u2014", "id": "G3", "t": "화면 글에 em dash 없음", "src": "작업 규칙"},
+  {"expect": "no_login_sheet", "id": "G4", "t": "로그인 창이 저절로 뜨지 않음", "src": "12/20 로그인 두 곳"}
+ ]
+}

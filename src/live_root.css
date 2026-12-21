@@ -61,3 +61,6 @@ body.tp-pn #tpIsl{display:flex;align-items:center;gap:10px;width:100%;margin:8px
 body.tp-root #topicView>.th.hero.bd{--hh:170px}
 body.cvbk #cvBack{z-index:9500}
 body.cvbk #tnBar{display:none!important}
+/* 12/20 한 화면 마무리: 리그 별 좌석은 화면 높이에 맞춤, 탐색 작품 플립 판과 리그는 아래 여백 때문에 생기던 스크롤 없앰 */
+.fl2-board .fl-star5{width:auto;max-width:100%;height:calc(100dvh - 355px);max-height:480px;min-height:240px;margin:6px auto}
+html:has(#home .c2w.one:not([hidden])) body[data-view=explore] main.wrap,body[data-view=league]:has(#flView .fl2) main.wrap{padding-bottom:0!important;min-height:0!important}

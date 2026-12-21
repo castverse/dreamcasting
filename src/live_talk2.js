@@ -35,8 +35,9 @@ function tk2Card({k,x},i){
   <nav class="tk2-side"><button data-act="nwopen" data-id="${x.id}" aria-label="소식 보기"><span>${TK2_IC.news}</span>보기</button></nav></article>`}
 function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let w=document.getElementById('tk2');
  if(!w){hub.insertAdjacentHTML('afterbegin',`<section id="tk2" class="tk2"><nav class="tk2-seg ds-well" role="tablist"></nav><div class="tk2-pg" tabindex="0"></div><div class="tk2-cnt"></div><button class="tk2-w" data-act="tk2w">이야기 남기기</button></section>`);w=document.getElementById('tk2');
-  w.querySelector('.tk2-pg').addEventListener('scroll',tk2Idx,{passive:true})}
+  w.querySelector('.tk2-pg').addEventListener('scroll',tk2Idx,{passive:true});TK2.key=''}
  const seg=TK2_F.map(([k,l])=>`<button role="tab" data-act="tk2f" data-k="${k}" class="${k===TK2.f?'on':''}" aria-selected="${k===TK2.f}">${l}</button>`).join('');const s=w.querySelector('.tk2-seg');if(s.innerHTML!==seg)s.innerHTML=seg;
+ const pgx=w.querySelector('.tk2-pg');if(pgx&&!pgx.firstElementChild)TK2.key='';/* 허브가 다시 그려져 새 칸이 비었으면 다시 채움 */
  const L=tk2List();const key=TK2.f+'|'+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)).join(',')+'|'+L.filter(c=>c.k==='n'&&!c.x.thumb&&(c.x.names||[]).some(n=>c2Ph(n))).length;
  if(key!==TK2.key){TK2.key=key;const pg=w.querySelector('.tk2-pg');
   pg.innerHTML=L.length?L.map(tk2Card).join(''):`<div class="tk2-e"><b>${TK2.f==='fav'?'내 최애 배우나 작품 이야기가 아직 없어요':'아직 이야기가 없어요'}</b><p>${TK2.f==='fav'?'배우 페이지에서 팬이 되면 그 배우 이야기와 소식이 여기 모여요':'배역을 고른 뒤 이유를 한 줄 남겨 보세요'}</p><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;

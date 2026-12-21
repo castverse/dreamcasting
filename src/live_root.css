@@ -1,0 +1,63 @@
+/* 12/20 시안 21: 첫 화면 문법(큰 그림 + 이름 + 지금 한 줄 + 네 칸)과 경로 칩. src/live_root.js */
+html.rt-on,html.rt-on body{overflow:hidden}
+#rtRoot{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:var(--appw,393px);transform:translateX(-50%);z-index:58;background:var(--ds-bg);color:var(--ds-ink);font-family:var(--ds-f-body);overflow:hidden;animation:rtIn .28s ease-out}
+@keyframes rtIn{from{opacity:0}to{opacity:1}}
+#rtRoot .rt-bg{position:absolute;left:0;right:0;top:0;height:64%;background:var(--ds-s2) center 22%/cover no-repeat;animation:rtKb 22s ease-in-out infinite alternate}
+@keyframes rtKb{from{scale:1}to{scale:1.06}}
+#rtRoot .rt-fade{position:absolute;left:0;right:0;top:28%;height:37%;background:linear-gradient(180deg,rgba(13,13,15,0),var(--ds-bg) 92%);pointer-events:none}
+#rtRoot .rt-in{position:absolute;left:0;right:0;top:0;bottom:calc(98px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 14px}
+#rtRoot .rt-hd{padding:0 4px;cursor:pointer}
+#rtRoot .rt-hd small{display:block;font-size:12px;color:var(--ds-mute);font-weight:700}
+#rtRoot .rt-hd h2{margin:2px 0 0;font:400 34px/1.1 var(--ds-f-disp);color:var(--ds-ink);text-shadow:0 2px 12px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rtRoot .rt-hd p{margin:4px 0 0;font-size:13px;color:var(--ds-ink);opacity:.8}
+.rt-tk{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border-radius:var(--ds-r-m);background:var(--ds-s3);font-size:13px;overflow:hidden}
+.rt-tk em{flex:none;font-style:normal;font-size:11px;padding:2px 8px;border-radius:var(--ds-r-p);border:1px solid var(--ds-line2);color:var(--ds-mute)}
+.rt-tk .rt-tki{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .25s}
+.rt-tk .rt-tki.out{opacity:0;translate:0 -6px}
+.rt-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rt-t{display:flex;flex-direction:column;justify-content:space-between;gap:6px;height:88px;padding:10px 12px;border-radius:var(--ds-r-l);background:var(--ds-s2);border:1px solid var(--ds-line);color:var(--ds-ink);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box;min-width:0}
+.rt-t .rt-tt{display:flex;align-items:center;gap:7px}
+.rt-t .rt-tt b{font-size:16px;font-weight:900}
+.rt-t .rt-tt svg{flex:none;color:var(--ds-tier)}
+.rt-t .rt-tl span{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-t .rt-tl small{display:block;margin-top:2px;font-size:12px;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-t.on{background:var(--ds-cta);border-color:var(--ds-cta);color:#0A0A0A}
+.rt-t.on .rt-tt svg{color:#0A0A0A}
+.rt-t.on .rt-tl small{color:var(--ds-cta-soft)}
+@media (max-height:620px){.rt-t{height:74px;padding:8px 10px}.rt-t .rt-tl small{display:none}#rtRoot .rt-hd h2{font-size:28px}}
+body.rt-on #cvBack{display:none!important}
+/* 경로 칩 */
+#cvBack .rt-cr{white-space:nowrap}
+#cvBack .rt-cr:last-child{color:var(--ds-ink);font-weight:700}
+#cvBack .rt-cr:not(:last-child){color:var(--ds-mute)}
+#cvBack em{font-style:normal;color:var(--ds-mute2);margin:0 4px}
+#cvBack{max-width:calc(var(--appw,393px) - 24px)}
+/* 판 페이지 첫 화면 */
+#tpRoot,#tpIsl{display:none}
+body.tp-root #tpRoot{display:flex;flex-direction:column;gap:10px;padding:10px 0 calc(104px + env(safe-area-inset-bottom,0px))}
+body.tp-root #topicView>.th~*:not(#tpRoot){display:none!important}
+html.tp-root,html.tp-root body{overflow:hidden}
+body.tp-root #topicView>.th .clock{display:none!important}
+body.tp-root #tpRoot .rt-t{height:76px;padding:9px 11px}
+body.tp-root #tpRoot .rt-t .rt-tl small{display:none}
+body.tp-root #tpMore,body.tp-root .tp-more-w{display:none!important}
+body.tp-root #gs,body.tp-pn #gs{display:none!important}
+body.tp-pn #topicView>.th,body.tp-pn #topicView>#tpRoot{display:none!important}
+body.tp-pn #tpIsl{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 4px;padding:8px 12px 8px 8px;border-radius:var(--ds-r-p);border:1px solid var(--ds-line);background:var(--ds-s2);color:var(--ds-ink);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+#tpIsl i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ds-s3) center 20%/cover no-repeat;border:2px solid var(--ds-cta)}
+#tpIsl span{flex:1;min-width:0}
+#tpIsl b{display:block;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tpIsl small{display:block;font-size:12px;color:var(--ds-mute)}
+#tpIsl em{font-style:normal;color:var(--ds-mute)}
+/* 작품 상세 첫 화면 */
+#wkBox .rtw-tiles,#wkBox .rtw-seg{display:none}
+#wkBox.rtw-root .rtw-tiles{display:block;padding:4px 16px 16px}
+#wkBox.rtw-root [data-rtw]{display:none!important}
+#wkBox.rtw-pn .rtw-seg{display:flex;position:sticky;top:0;z-index:3;margin:0 12px 10px;overflow-x:auto}
+#wkBox.rtw-pn .rtw-seg button{flex:none;white-space:nowrap}
+#wkBox.rtw-pn .wk-hero{display:none}
+#wkBox.rtw-pn [data-rtw]{display:none!important}
+#wkBox.rtw-pn[data-rtk="cast"] [data-rtw="cast"],#wkBox.rtw-pn[data-rtk="rate"] [data-rtw="rate"],#wkBox.rtw-pn[data-rtk="about"] [data-rtw="about"],#wkBox.rtw-pn[data-rtk="topics"] [data-rtw="topics"]{display:block!important}
+body.tp-root #topicView>.th.hero.bd{--hh:170px}
+body.cvbk #cvBack{z-index:9500}
+body.cvbk #tnBar{display:none!important}

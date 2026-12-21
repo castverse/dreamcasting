@@ -22,10 +22,12 @@ html.tk2on #tk2{display:flex;flex-direction:column;gap:8px}
 .tk2-side{position:absolute;z-index:2;right:10px;bottom:18px;display:flex;flex-direction:column;gap:14px;align-items:center}
 .tk2-side a,.tk2-side button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;padding:6px 0;border:0;background:none;color:var(--ds-ink);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
 .tk2-side span{width:42px;height:42px;border-radius:21px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900;font-size:13px}
-.tk2-n{text-align:center;font-size:11px;color:var(--ds-mute2);min-height:14px}
+.tk2-cnt{text-align:center;font-size:11px;color:var(--ds-mute2);min-height:14px}
 .tk2-w{height:44px;border:0;border-radius:22px;background:var(--ds-s3);box-shadow:var(--ds-raise);color:var(--ds-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .tk2-e{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--ds-s2);border-radius:24px}
 .tk2-e b{font-size:17px}.tk2-e p{font-size:13px;color:var(--ds-mute);margin:0}
 .tk2-pp{display:block;margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:var(--ds-s3);text-decoration:none;color:var(--ds-ink)}
 .tk2-pp b{display:block;font-size:15px}.tk2-pp span{display:block;margin-top:4px;font-size:12px;color:var(--ds-mute)}
 @media (prefers-reduced-motion:reduce){.tk2-pg{scroll-behavior:auto}}
+#tk2 .hbx-x{display:none!important}
+.tk2-c[data-act] a.xl,.tk2-c .xl{text-decoration:none;color:inherit;pointer-events:none}

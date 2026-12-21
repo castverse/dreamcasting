@@ -23,17 +23,17 @@ function tk2List(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=(NW.d||[]).map(x=>
  const out=[];let ti=0,ni=0;while(ti<T.length||ni<N.length){for(let j=0;j<2&&ti<T.length;j++)out.push(T[ti++]);if(ni<N.length)out.push(N[ni++])}return out}
 function tk2Card({k,x},i){
  if(k==='t'){const bg=x.poster?String(x.poster).replace(/\/w(92|154|185|342)\//,'/w500/'):'';
-  return `<article class="tk2-c" data-i="${i}" data-k="t" data-go="#${esc(x.tid)}/talk">${bg?`<i class="tk2-bg" style="background-image:url('${esc(bg)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
+  return `<article class="tk2-c" data-act="tk2card" data-i="${i}" data-k="t" data-go="#${esc(x.tid)}/talk">${bg?`<i class="tk2-bg" style="background-image:url('${esc(bg)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
   <span class="tk2-ch">《${esc(x.title)}》${x.ch?` ${esc(chS(x.ch))} 역`:''}</span>
   <div class="tk2-tx">${x.cand?`<small>${esc(dnS(x.cand))} 지지</small>`:''}<b>${esc(x.body)}</b><i>${esc(x.nick||'익명')}, ${tk2Ago(x.at)}${+x.up?`, 공감 ${fmt(+x.up)}`:''}${+x.replies?`, 답글 ${fmt(+x.replies)}`:''}</i></div>
   <nav class="tk2-side"><a href="#${esc(x.tid)}/talk" aria-label="이 이야기 열기"><span>${TK2_IC.talk}</span>${+x.replies?fmt(+x.replies):'답글'}</a><a href="#${esc(x.tid)}" aria-label="이 판으로"><span>판</span>›</a></nav></article>`}
  const kn=NWK[x.kind]||'소식';
- return `<article class="tk2-c tk2-n" data-i="${i}" data-k="n" data-id="${x.id}">${x.thumb?`<i class="tk2-bg" style="background-image:url('${esc(x.thumb)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
+ return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${x.thumb?`<i class="tk2-bg" style="background-image:url('${esc(x.thumb)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>'}
   <span class="tk2-ch">소식, ${esc(kn)}</span>
   <div class="tk2-tx"><b>${esc(x.title)}</b><i>${esc(x.source||'')}${x.pub?`, ${tk2Ago(x.pub)}`:''}</i></div>
   <nav class="tk2-side"><button data-act="nwopen" data-id="${x.id}" aria-label="소식 보기"><span>${TK2_IC.news}</span>보기</button></nav></article>`}
 function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let w=document.getElementById('tk2');
- if(!w){hub.insertAdjacentHTML('afterbegin',`<section id="tk2" class="tk2"><nav class="tk2-seg ds-well" role="tablist"></nav><div class="tk2-pg" tabindex="0"></div><div class="tk2-n"></div><button class="tk2-w" data-act="tk2w">이야기 남기기</button></section>`);w=document.getElementById('tk2');
+ if(!w){hub.insertAdjacentHTML('afterbegin',`<section id="tk2" class="tk2"><nav class="tk2-seg ds-well" role="tablist"></nav><div class="tk2-pg" tabindex="0"></div><div class="tk2-cnt"></div><button class="tk2-w" data-act="tk2w">이야기 남기기</button></section>`);w=document.getElementById('tk2');
   w.querySelector('.tk2-pg').addEventListener('scroll',tk2Idx,{passive:true})}
  const seg=TK2_F.map(([k,l])=>`<button role="tab" data-act="tk2f" data-k="${k}" class="${k===TK2.f?'on':''}" aria-selected="${k===TK2.f}">${l}</button>`).join('');const s=w.querySelector('.tk2-seg');if(s.innerHTML!==seg)s.innerHTML=seg;
  const L=tk2List();const key=TK2.f+'|'+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)).join(',');
@@ -42,11 +42,12 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
   pg.scrollTop=0;TK2.i=0;TK2.n=L.length}
  tk2Idx();tk2Fit()}
 function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const h=pg.clientHeight||1;TK2.i=Math.round(pg.scrollTop/h);
- const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-n');if(n.textContent!==t)n.textContent=t;
+ const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
  const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');const l=!c?'캐스팅하러 가기':c.dataset.k==='n'?'이 소식 이야기하기':'이 판에 이야기 남기기';if(b.textContent!==l)b.textContent=l}
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
- const bot=tb?innerHeight-tb.getBoundingClientRect().top+8:92;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-n').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+16;
+ const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+10:92;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+16;
  const h=Math.max(260,Math.round(innerHeight-top-bot-below));if(pg.style.height!==h+'px')pg.style.height=h+'px'}
+function tk2News(id){const x=(NW.d||[]).find(y=>String(y.id)===String(id));if(x&&typeof nwSheet==='function')nwSheet(x)}
 let TK2_LD=0;
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on)return;
  if(Date.now()-TK2_LD>30e3){TK2_LD=Date.now();tk2Data().then(()=>tk2On()&&tk2Paint())}
@@ -55,8 +56,8 @@ if(TK2_ON){setInterval(tk2Tick,700);addEventListener('resize',()=>tk2On()&&tk2Fi
 addEventListener('click',e=>{if(!TK2_ON)return;
  const f=e.target.closest('[data-act="tk2f"]');if(f){e.preventDefault();TK2.f=f.dataset.k;try{sessionStorage.setItem('dc_tk2f',TK2.f)}catch(x){}tk2Paint();try{track('tk2_f',{m:{k:TK2.f}})}catch(x){}return}
  const wb=e.target.closest('[data-act="tk2w"]');if(wb){e.preventDefault();const c=document.querySelector(`#tk2 .tk2-c[data-i="${TK2.i}"]`);try{track('tk2_write',{m:{k:c?c.dataset.k:'none'}})}catch(x){}
-  if(!c){hashGo('cast');return}if(c.dataset.k==='n'){const b=c.querySelector('[data-act="nwopen"]');b&&b.click();return}hashGo(c.dataset.go.replace(/^#/,''));return}
- const card=e.target.closest('#tk2 .tk2-c');if(card&&!e.target.closest('a,button')){e.preventDefault();if(card.dataset.k==='n'){const b=card.querySelector('[data-act="nwopen"]');b&&b.click()}else hashGo(card.dataset.go.replace(/^#/,''));try{track('tk2_open',{m:{k:card.dataset.k}})}catch(x){}}},true);
+  if(!c){hashGo('cast');return}if(c.dataset.k==='n'){tk2News(c.dataset.id);return}hashGo(c.dataset.go.replace(/^#/,''));return}
+ const card=e.target.closest('#tk2 .tk2-c');if(card&&!e.target.closest('a,button')){e.preventDefault();if(card.dataset.k==='n'){tk2News(card.dataset.id)}else hashGo(card.dataset.go.replace(/^#/,''));try{track('tk2_open',{m:{k:card.dataset.k}})}catch(x){}}},true);
 /* 작품 제안판은 탐색으로: "열린 판 모두 보기" 시트 맨 아래 입구 */
 document.addEventListener('click',e=>{if(!TK2_ON||!e.target.closest('[data-act="c2allsh"]'))return;
  setTimeout(()=>{const b=document.querySelector('#dSheet .dsh-b');if(b&&!b.querySelector('.tk2-pp'))b.insertAdjacentHTML('beforeend','<a class="tk2-pp" href="#props" data-act="dshx"><b>보고 싶은 작품이 없나요?</b><span>작품 제안판에 올리면 공감이 모인 작품부터 판이 열려요 ›</span></a>')},60)});

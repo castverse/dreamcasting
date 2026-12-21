@@ -1,0 +1,31 @@
+/* 12/20 시안 20-3: 이야기 탭 한 장씩 넘기는 피드. 기준 값(live_ds.css)만 */
+html.tk2on,html.tk2on body{overflow:hidden}
+html.tk2on #hub>:not(#tk2),html.tk2on p.foot{display:none!important}
+#tk2{display:none}
+html.tk2on #tk2{display:flex;flex-direction:column;gap:8px}
+.tk2-seg{display:flex;gap:4px;padding:4px;border-radius:14px}
+.tk2-seg button{flex:1;height:36px;border:0;border-radius:10px;background:none;color:var(--ds-mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tk2-seg button.on{background:var(--ds-cta);color:#0A0A0A}
+.tk2-pg{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:24px;outline:none}
+.tk2-pg::-webkit-scrollbar{display:none}
+.tk2-c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;border-radius:24px;overflow:hidden;background:var(--ds-s2);cursor:pointer;display:block}
+.tk2-pg>.tk2-c+.tk2-c{margin-top:0}
+.tk2-bg{position:absolute;inset:0;background:var(--ds-s3) center 25%/cover no-repeat}
+.tk2-n .tk2-bg{filter:saturate(.9)}
+.tk2-nob{background:linear-gradient(160deg,var(--ds-s3),var(--ds-s1))}
+.tk2-c::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 22%,transparent 38%,rgba(0,0,0,.88) 78%);pointer-events:none}
+.tk2-ch{position:absolute;z-index:1;left:14px;top:14px;right:14px;width:max-content;max-width:calc(100% - 28px);padding:5px 11px;border-radius:var(--ds-r-p);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);font-size:12px;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk2-tx{position:absolute;z-index:1;left:16px;right:66px;bottom:18px;display:flex;flex-direction:column;gap:8px}
+.tk2-tx small{font-size:12px;color:var(--ds-info)}
+.tk2-tx b{font-size:19px;line-height:1.38;font-weight:900;color:var(--ds-ink);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.tk2-tx i{font-style:normal;font-size:12px;color:var(--ds-mute)}
+.tk2-side{position:absolute;z-index:2;right:10px;bottom:18px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.tk2-side a,.tk2-side button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;padding:6px 0;border:0;background:none;color:var(--ds-ink);font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
+.tk2-side span{width:42px;height:42px;border-radius:21px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900;font-size:13px}
+.tk2-n{text-align:center;font-size:11px;color:var(--ds-mute2);min-height:14px}
+.tk2-w{height:44px;border:0;border-radius:22px;background:var(--ds-s3);box-shadow:var(--ds-raise);color:var(--ds-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tk2-e{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:var(--ds-s2);border-radius:24px}
+.tk2-e b{font-size:17px}.tk2-e p{font-size:13px;color:var(--ds-mute);margin:0}
+.tk2-pp{display:block;margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:var(--ds-s3);text-decoration:none;color:var(--ds-ink)}
+.tk2-pp b{display:block;font-size:15px}.tk2-pp span{display:block;margin-top:4px;font-size:12px;color:var(--ds-mute)}
+@media (prefers-reduced-motion:reduce){.tk2-pg{scroll-behavior:auto}}

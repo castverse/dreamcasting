@@ -4,3 +4,7 @@
 .pf-ext::before,.pf-ext::after,.pf-extbox::before{display:none!important}
 .pf-ext{background-size:cover!important;background-position:center 20%!important}
 .pf-extbox>img{object-fit:cover!important;object-position:center 20%}
+/* 작품 광고 VS: 포스터 뒤 흐린 같은 포스터와 회색 틀을 없애고 포스터만 칸 높이에 맞게 */
+.xk-ad .xk-po{background:none!important}
+.xk-ad .xk-po::before{display:none!important}
+.xk-ad .xk-po i{border-radius:22px;box-shadow:none}

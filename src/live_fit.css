@@ -8,3 +8,4 @@
 .xk-ad .xk-po{background:none!important}
 .xk-ad .xk-po::before{display:none!important}
 .xk-ad .xk-po i{border-radius:22px;box-shadow:none}
+.xk-ad .xk-po{width:fit-content;max-width:calc(100% - 28px);margin-left:auto!important;margin-right:auto!important;border:0!important;outline:0!important;box-shadow:none!important}

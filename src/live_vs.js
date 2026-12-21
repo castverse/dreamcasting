@@ -90,7 +90,7 @@ function vsfAl(n,W,H,side,win){const a=AMF[n];if(!a||!a.f||!a.p)return '';const 
  const L=side==='r'?pad+W*.4:0,Rr=side==='l'?pad+W*.6:BW;
  let s=Math.max((H*.17)/(k*ih),BH*1.04/ih,(cx-L)*1.02/(fx0*iw),(Rr-cx)*1.02/((1-fx0)*iw));
  /* 12/14 David: 클로즈업 사진은 칸을 덮느라 이마부터 입까지만 보였음. 얼굴(이마~턱, 눈 기준 값의 약 2.9배)이 칸 높이의 44%를 넘지 않게 줄이고 모자란 가장자리는 검정으로 사라지게 */
- const sc=Math.max(.44*H/(2.9*f[3]*ih),BH*.78/ih),cap=sc<s;if(cap)s=sc;const bw=iw*s,bh=ih*s;
+ const sc=Math.max(.44*H/(2.9*f[3]*ih),BH*.78/ih),cap=!PF_FIT&&sc<s;if(cap)s=sc;const bw=iw*s,bh=ih*s;
  let x=cx-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const my=BH*.02;if(cap){x=side==='r'?Math.max(Rr-W*.04-bw,x):Math.min(L+W*.04,x);/* 12/18 #81: 오른쪽 사진은 오른쪽 끝에 붙임 */y=bh<BH?BH-bh:Math.min(0,Math.max(BH-bh,y))}else{x=Math.min(L,Math.max(Rr-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y))}
  const x0=Math.round(x),x1=Math.round(x+bw),fd=56,mk=[];if(cap&&y>0)mk.push(`linear-gradient(to bottom,transparent ${Math.round(y)}px,#000 ${Math.round(y)+fd}px)`);if(x0>0)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(x1<BW)mk.push(`linear-gradient(to left,transparent ${BW-x1}px,#000 ${BW-x1+fd}px)`);
  const mask=mk.length?`-webkit-mask-image:${mk.join(',')};mask-image:${mk.join(',')};${mk.length>1?'-webkit-mask-composite:source-in;mask-composite:intersect;':''}`:'';

@@ -41,9 +41,9 @@ function lgBuild(){if(!LG_ON)return;const pn=lgPn();if(!pn||!PAGE||PAGE.kind!=='
  const rt=pn.querySelector('#rtAct');if(rt&&rt.parentElement!==dk)dk.prepend(rt);else if(rt&&dk.firstElementChild!==rt)dk.prepend(rt);
  for(const [k,,,sels] of LG_S){let s=dk.querySelector(`:scope>.lg-s[data-s="${k}"]`);if(!s){s=document.createElement('section');s.className='lg-s';s.dataset.s=k;dk.appendChild(s)}
   for(const sel of sels)pn.querySelectorAll(sel).forEach(el=>{if(el.parentElement!==s&&!el.closest('.lg-board'))s.appendChild(el)})
-  sels.forEach(sel=>{const el=s.querySelector(':scope>'+sel);if(el)s.appendChild(el)})}
+  {let prev=null;sels.forEach(sel=>{const el=s.querySelector(':scope>'+sel);if(!el)return;if(prev?el.previousElementSibling!==prev:el!==s.firstElementChild)s.insertBefore(el,prev?prev.nextSibling:s.firstChild);prev=el})}}/* 12/20: 이미 제자리면 옮기지 않음(옮기면 글쓰기 칸 초점과 입력이 끊겼음) */
  /* 빈 카드 칸은 뒤로, 순서는 rv, best, dks, talk */
- LG_S.forEach(([k])=>{const s=dk.querySelector(`:scope>.lg-s[data-s="${k}"]`);if(s)dk.appendChild(s)});
+ {let prev=dk.querySelector(':scope>#rtAct');LG_S.forEach(([k])=>{const s=dk.querySelector(`:scope>.lg-s[data-s="${k}"]`);if(!s)return;const want=prev?prev.nextElementSibling:dk.firstElementChild;if(s!==want)dk.insertBefore(s,want||null);prev=s})}
  const lock=pn.querySelector(':scope>.ap2-lock');if(lock)lock.remove();
  const bh=lgBoardHTML(pn);let bd=pn.querySelector(':scope>.lg-board');
  if(!bd){pn.insertAdjacentHTML('afterbegin',bh);bd=pn.querySelector(':scope>.lg-board');track('lounge_board_view',{m:{pid:PAGE.pid}});if(lgSeen()[PAGE.pid]==null){lgSeenSet('rv',LG.cnt.rv);lgSeenSet('talk',LG.cnt.talk)}}

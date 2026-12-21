@@ -55,3 +55,7 @@ html.me3on .pg.user:not([data-m3k="home"])>#m3More{display:block;order:9;margin:
 html.me3on .pg.user.m3-all>#m3More{display:none!important}
 html.me3home main>p.foot,html.me3home p.foot{display:none!important}
 html.me3home #page{margin-bottom:0}
+/* 로그인 전(게스트) 나 탭도 한 화면: 저장 카드 + 명함 미리보기만. 같은 말을 되풀이하던 큰 글자와 아이콘 줄은 숨김 */
+.pg.melogin.sv-on>.ml-hero,.pg.melogin.sv-on>.ml-ics{display:none!important}
+html:has(.pg.melogin.sv-on) p.foot{display:none!important}
+.pg.melogin.sv-on{display:flex;flex-direction:column;gap:12px}

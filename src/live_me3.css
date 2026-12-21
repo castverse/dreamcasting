@@ -59,3 +59,7 @@ html.me3home #page{margin-bottom:0}
 .pg.melogin.sv-on>.ml-hero,.pg.melogin.sv-on>.ml-ics{display:none!important}
 html:has(.pg.melogin.sv-on) p.foot{display:none!important}
 .pg.melogin.sv-on{display:flex;flex-direction:column;gap:12px}
+.pg.melogin.sv-on>#svCard{margin:4px 0 0;padding:16px 16px 12px}
+.pg.melogin.sv-on>#svCard p{display:none}
+.pg.melogin.sv-on>#svCard .sv-st span{padding:8px 0}
+.pg.melogin.sv-on>#meDna{margin:0}

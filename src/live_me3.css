@@ -12,7 +12,7 @@ html.me3home .pg.user>#meNew{order:2;flex:none;margin:0;padding:0;min-height:0}
 html.me3home #meNew .mn-h{display:none}
 html.me3home #meNew .mn-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 html.me3home #meNew .mn-row::-webkit-scrollbar{display:none}
-html.me3home #meNew .mn-c{flex:none;height:38px;padding:0 12px;border-radius:var(--ds-r-p,19px);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+html.me3home #meNew .mn-c{flex:none;flex-direction:row;height:38px;padding:0 12px;border-radius:var(--ds-r-p,19px);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 html.me3home #meNew .mn-c small{font-size:11px}
 html.me3home .pg.user>#m3Grid{order:3}
 #m3Grid{display:none}
@@ -67,7 +67,7 @@ html:has(.pg.melogin.sv-on) p.foot{display:none!important}
 html.me3home .pg.user>.c2me{padding-top:12px;padding-bottom:12px}
 html.me3home .pg.user>.c2me .me-lad,html.me3home .pg.user>.c2me .c2bio{display:none!important}
 html.me3home .pg.user>.c2me .top{min-height:0}
-html.me3home .pg.user>.c2me .c2av{width:64px;height:64px}
 html.me3home .pg.user>.c2me .sts{margin-top:8px}
 html.me3home .pg.user>.c2me .sts .st{padding-top:6px;padding-bottom:6px}
 html.me3home .pg.user>.c2me .sts .st b{font-size:18px}
+html.me3home #meNew .mn-c b,html.me3home #meNew .mn-c small{display:inline;margin:0}

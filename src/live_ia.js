@@ -233,7 +233,7 @@ setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')acLayout()}
 /* "알고 계셨나요"에 확정된 소식(수상, 캐스팅 확정, 공개 확정)을 "새 소식"으로 앞에 넣음(person_news_facts 191). 누르면 지금 소식의 그 기사 요약으로.
    이렇게 들어간 기사는 머리 아래 소식 줄에서는 빼서 두 번 나오지 않게 함 */
 (function(){const f=loadPersonTrivia;loadPersonTrivia=async function(pid,name){
- const nm=String(name||'').replace(/\s*\(.*\)$/,'');let F=[];try{F=await rpc('person_news_facts',{nm})||[]}catch(e){}
+ const nm=nmWho(name);let F=[];if(nm)try{F=await rpc('person_news_facts',{nm})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;F=F.slice(0,4);NW.acf=F.map(x=>x.item).filter(Boolean);
  await f.apply(this,arguments);if(!PAGE||PAGE.pid!==pid||!F.length)return;
  const box=$('#trivia');if(!box)return;

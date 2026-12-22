@@ -211,6 +211,8 @@ function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a
 /* ---- 가입 직후 한 번: AI 짝꿍도 연결할까요 ----
    12/22 David: 지금은 AI 짝꿍을 쓰지 않아 끔(리그 모시기를 누르면 게스트 계정이 생기면서 이 시트가 떴음). 되돌리기 AGASK_ON=true */
 const AGASK_ON=false;
+/* 12/22 David: 나 탭 AI 칸(live_me3.js)과 입구의 "내 AI로 계속"(live_gate.js)을 숨김. 저장과 로그인 시트의 내 AI(live_save, live_gacct, live_entry, live_onepath)도 함께. #agent 주소는 그대로 열림. 되돌리기 AIMENU_ON=true */
+const AIMENU_ON=false;
 if(AGASK_ON)setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=localStorage.getItem('dc_agask')}catch(e){return}if(k)return;
  if(document.querySelector('.modal.on,#onb.on,#dSheet:not([hidden])'))return;
  try{localStorage.setItem('dc_agask','1')}catch(e){}

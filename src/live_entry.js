@@ -42,8 +42,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act=
 /* 로그인 시트: 문구와 세 갈래 */
 function enSheetPrep(){const m=document.getElementById('loginModal');if(!m)return;const bx=m.querySelector('.loginbox');if(!bx||bx.dataset.en)return;bx.dataset.en='1';
  const g=bx.querySelector('[data-act="google"]');if(g&&!/계속/.test(g.textContent))g.lastChild.textContent='구글로 계속';
- const close=bx.querySelector('[data-act="loginClose"]');const ai=document.createElement('button');ai.className='lg en-ai';ai.dataset.act='en-ai';ai.innerHTML='내 AI로 계속<small>이메일, 이름 없이</small>';
- if(close)bx.insertBefore(ai,close);else bx.appendChild(ai);if(close)close.textContent='나중에'}
+ const close=bx.querySelector('[data-act="loginClose"]');if(AIMENU_ON){const ai=document.createElement('button');ai.className='lg en-ai';ai.dataset.act='en-ai';ai.innerHTML='내 AI로 계속<small>이메일, 이름 없이</small>';
+ if(close)bx.insertBefore(ai,close);else bx.appendChild(ai)}if(close)close.textContent='나중에'}
 function enSheetText(){const n=typeof pend==='function'?pend().length:0;
  return n?[`고른 ${n}표, 계정에 저장할까요?`,'지금은 이 기기에만 있어요. 저장하면 집계에 들어가고, 실제 캐스팅이 발표되면 먼저 알아본 팬으로 기록돼요.']:['기록을 계정에 저장할까요?','고른 배역과 적중 기록, 명함이 계정에 남아 어느 기기에서든 이어져요.']}
 (function(){if(!ENTRY_ON||typeof needLogin!=='function')return;const f=needLogin;needLogin=function(){

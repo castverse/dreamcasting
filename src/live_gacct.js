@@ -66,7 +66,7 @@ function gaAccount(from){const old=document.getElementById('gaSheet');if(old)old
   ${it('ga-code','저장 코드 받기','로그인 없이 코드 하나로 어디서든 이어 해요','main')}
   ${it('ga-google','구글로 이어 두기','구글 계정으로 이 기록을 지켜요')}
   ${typeof KKO!=='undefined'&&KKO.on?it('ga-kakao','카카오로 이어 두기','카카오 계정으로 이 기록을 지켜요','kko'):''}
-  ${it('ga-ai','내 AI로 이어 두기','이메일 없이 내 AI 앱이 열쇠가 돼요','ai')}
+  ${AIMENU_ON?it('ga-ai','내 AI로 이어 두기','이메일 없이 내 AI 앱이 열쇠가 돼요','ai'):''}
   <p class="ga-or">이미 기록이 있나요?</p>
   ${it('ga-restore','저장 코드로 이어 하기','다른 기기에서 받은 코드를 넣어요')}
   <button class="ga-lk" data-act="ga-x">닫기</button></div>`;

@@ -21,9 +21,9 @@ function vsxApply(f,s){const L=vsxL(f),R=vsxR(f);if(!L||!R)return;
  const hi=!!f.querySelector(':scope>.hi');f.style.setProperty('--wlc',`polygon(${p(s+k-.4)} 0,${p(s+k+.4)} 0,${p(s-k+.4)} 100%,${p(s-k-.4)} 100%)`);f.style.setProperty('--wlo',hi?'1':'0');f.style.setProperty('--vsbx',s.toFixed(2)+'%')}
 function vsxTick(now){VSX.raf=0;const v=document.querySelector('#duel .vsf');if(!v||!vsxOn()||document.hidden||(typeof curView==='function'&&curView()!=='vs')){if(v)v.classList.remove('vsx');return}
  const f=v.querySelector('.fight:not(.chem2),.xk-pair');if(!f){v.classList.remove('vsx');VSX.raf=requestAnimationFrame(vsxTick);return}
- const d=typeof DUEL!=='undefined'&&DUEL;/* 다음 대결을 받는 동안은 지금 모양 그대로(등장 연출이 다시 돌지 않게) */if(!d){VSX.raf=requestAnimationFrame(vsxTick);return}
+ const d=typeof DUEL!=='undefined'&&DUEL;
  v.classList.add('vsx');v.classList.remove('wp-l','wp-r');
- const key=[d.kind||'r',d.pk||'',d.tg||'',d.t0||''].join('|');
+ /* 다음 대결을 받는 동안(DUEL 없음)은 하던 움직임을 이어 감. 등장 연출이 옛 사진에서 다시 돌지 않게 */const key=d?[d.kind||'r',d.pk||'',d.tg||'',d.t0||''].join('|'):VSX.key;
  if(key!==VSX.key){VSX.key=key;VSX.s=VSX.from=VSX.to=50;VSX.t0=now;VSX.dur=0;VSX.start=now+2600;VSX.k0=now;f.classList.remove('vsxr')}
  /* 등장 연출(.intro, 2초 CSS)이 끝나면 이어받음 */ if(now-(VSX.k0||0)>2050)f.classList.add('vsxr');
  const L=vsxL(f),R=vsxR(f);

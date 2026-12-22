@@ -234,8 +234,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act="flnew
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flrules"]');if(!b)return;e.preventDefault();
  dSheet('리그 규칙과 점수표',`<div class="fl-rules-sh">
  <h4 class="s3h4">점수 (모신 뒤에 생긴 것만)</h4><table class="fl-tb"><tr><td>그 배우가 받은 캐스팅 표</td><td>2점</td></tr><tr><td>배역 1:1 대결 승리(한 사람이 같은 대결에 한 번)</td><td>1점</td></tr><tr><td>새 팬</td><td>5점</td></tr><tr><td>출연 검토 보도</td><td>5점</td></tr><tr><td>출연 확정 보도</td><td>20점</td></tr></table>
- <h4 class="s3h4">카드와 가산</h4><table class="fl-tb"><tr><td>주목 카드: 매주 한 번, 내 팀 배우 한 명</td><td>그 주 2배</td></tr><tr><td>신인 발굴 카드: 라운드에 한 번, 원석(비용 8) 배우</td><td>그 주 2배</td></tr><tr><td>전원 교체 카드: 라운드에 한 번</td><td>그 주 영입 제한 없음</td></tr><tr><td>장기 보유: 같은 배우를 14일 넘게</td><td>그 뒤 점수 +20%</td></tr></table>
+ <h4 class="s3h4">카드와 가산</h4><table class="fl-tb"><tr><td>주목 카드: 매주 한 번, 내 팀 배우 한 명</td><td>그 주 2배</td></tr><tr><td>신인 발굴 카드: 라운드에 한 번, 원석(비용 8) 배우</td><td>그 주 2배</td></tr><tr><td>전원 교체 카드: 라운드에 한 번, 팀을 완성한 뒤</td><td>그 주 영입 제한 없음</td></tr><tr><td>장기 보유: 같은 배우를 14일 넘게</td><td>그 뒤 점수 +20%</td></tr></table>
  <h4 class="s3h4">섭외 비용</h4><p>경력과 알려진 정도로 30, 24, 18, 12, 8로 정해요. 매주 월요일, 지난주 새로 모신 팀이 많으면 +1, 자리를 비운 팀이 많으면 -1(라운드 시작 값에서 최대 3까지). 먼저 모신 팀은 모실 때 비용 그대로예요.</p>
- <h4 class="s3h4">팀</h4><p>예산 100으로 5명. 1주차는 자유롭게, 2주차부터는 한 주에 한 명만 새로 모실 수 있어요. 라운드는 4주예요.</p>
+ <h4 class="s3h4">팀</h4><p>예산 100으로 5명. 첫 팀을 완성할 때까지는 언제든 자유롭게, 완성한 뒤에는 한 주에 한 명만 바꿀 수 있어요(1주차는 제한 없음). 라운드는 4주예요.</p>
  <h4 class="s3h4">소식 반영</h4><p>출연 검토와 확정 보도는 여러 언론 보도를 확인해 반영해요. 오보로 밝혀지면 점수를 되돌려요. 운영 기준에 따라 카드와 가산 효과가 적용되지 않는 기간이 있을 수 있어요.</p>
  <p class="me-e">게임 점수예요. 포인트를 걸거나 예산을 살 수 없어요.</p></div>`)});

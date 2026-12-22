@@ -8,8 +8,8 @@ function fl2Row(main){return `<div class="fl2-row"><button class="ds-btn round s
 if(FLF2_ON){
  const f0=flHTML;flHTML=function(){const f=FLG;if(!f)return f0.apply(this,arguments);
   const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0);
-  const rule=picks.length<5?`빈자리 ${5-picks.length}곳, 자리를 누르면 바로 모셔요`:f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)?'이번 주는 전원 교체 카드로 영입 제한이 없어요':(f.adds_left?'이번 주 영입 1번 남았어요':'이번 주 영입을 썼어요. 다음 주 월요일에 다시 생겨요');
-  const main=picks.length<5||f.adds_left||f.week<=1?`<button class="ds-btn wide" data-act="flmkt">영입 시장 열기</button>`:`<button class="ds-btn wide" data-act="fl2more">리그 순위 보기</button>`;
+  const rule=flRuleTx();
+  const main=!flLocked()?`<button class="ds-btn wide" data-act="flmkt">영입 시장 열기</button>`:`<button class="ds-btn wide" data-act="fl2more">리그 순위 보기</button>`;
   return `<section class="me-c fl2" id="flBox"><div class="fl2-hd"><div><p class="fl2-sub">판타지 캐스팅 리그, 라운드 ${+f.round} ${+f.week}주차, ${flDays(f.ends)}일 남음</p>
    <h2 class="fl2-t">우리 팀${f.rank?`, ${fmt(+f.teams||0)}팀 중 <b>${+f.rank}위</b>`:''}</h2><p class="fl2-tt">${esc(tt.t)}${tt.next?`, ${esc(tt.next)}까지 ${fmt(tt.need)}점`:''}</p></div>
    <span class="fl2-bud">예산 <b class="num">${left}</b></span></div>

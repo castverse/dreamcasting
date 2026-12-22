@@ -113,7 +113,7 @@ function hcLinkLines(S,links){const out=[];for(const s of S){const x=links.find(
 function oartBg(t){const a=t.oart,real=typeof tPoster==='function'?tPoster((typeof TOPICS!=='undefined'&&TOPICS||[]).find(x=>x.id===t.id)||t):'',u=a&&a.url||real||t.vposter||t.poster;if(!u)return '';let pos='center 20%';
  if(a&&a.faces&&a.faces.length){const F=a.faces;if(a.w>a.h)return ` style="background-image:url('${esc(u)}');background-position:center"`;const cx=F.reduce((s,f)=>s+f[0]+f[2]/2,0)/F.length,cy=F.reduce((s,f)=>s+f[1]+f[3]/2,0)/F.length;pos=`${Math.round(cx*100)}% ${Math.round(Math.min(.6,cy)*100)}%`}
  return ` style="background-image:url('${esc(u)}');background-position:${pos}"`}
-async function renderDoneC(box,t){track('result_view',{t:t.id});
+async function renderDoneC(box,t){if(typeof D4_ON!=='undefined'&&D4_ON)return d4Render(box,t);/* 12/21 네 칸 결과 화면, live_done4.js. 아래는 D4_ON=false일 때의 예전 화면 */track('result_view',{t:t.id});
  const S=t.roles.map(hcRoleStat).filter(Boolean),ver=verLabel(t.cat)||'';
  if(!(t.id in HCL)){HCL[t.id]=null;rpc('cast_links',{tid:t.id}).then(x=>{HCL[t.id]=x||[];const c=curTopic();if(c&&c.id===t.id&&DR>=c.roles.length)renderDeck()}).catch(()=>{HCL[t.id]=[]})}
  const links=HCL[t.id]||[],ty=hcType(S,links),ll=hcLinkLines(S,links);

@@ -46,7 +46,7 @@ function renderTFeed(){const box=$('#tFeed');if(!box||!D)return;const all=D.comm
   ${re?'':`<div class="tf-rf" id="tfr${c.id}" hidden><input type="text" maxlength="500" placeholder="답글 쓰기" aria-label="답글"><button class="b sm" data-act="tf-post" data-parent="${c.id}">등록</button></div>`}</div>`};
  const tagOpts=`<option value="">작품 전체 이야기</option>${myC?`<option value="c${myC.ckey}">내 캐스팅 팀 이야기</option>`:''}${roles.map(r=>`<option value="r${r.id}">${esc(chS(r.ch||''))} 역 이야기</option>`).join('')}`;
  box.innerHTML=`<div class="sh"><h2>토론</h2><span class="sub">배역 카드 의견과 팀 이야기가 여기 모두 모여요</span></div>
- <div class="tf-form"><textarea id="tfNew" maxlength="500" rows="2" placeholder="${USER?'이 캐스팅에 대한 생각. 근거를 들면 공감을 더 받아요':'로그인하면 글을 쓸 수 있어요'}"></textarea><div class="tf-row"><select id="tfTag" aria-label="글 주제">${tagOpts}</select><button class="b sm buy" data-act="tf-post">글 쓰기</button></div></div>
+ <div class="tf-form"><textarea id="tfNew" maxlength="500" rows="2" placeholder="이 캐스팅에 대한 생각. 근거를 들면 공감을 더 받아요"></textarea><div class="tf-row"><select id="tfTag" aria-label="글 주제">${tagOpts}</select><button class="b sm buy" data-act="tf-post">글 쓰기</button></div></div>
  <div class="tf-chips" role="tablist">${chips.map(([k,l])=>`<button class="${TF.f===k?'on':''}" data-act="tf-f" data-k="${k}">${esc(l)}</button>`).join('')}</div>
  <div class="tf-sort"><button class="${TF.sort==='hot'?'on':''}" data-act="tf-s" data-k="hot">공감순</button><button class="${TF.sort==='new'?'on':''}" data-act="tf-s" data-k="new">최신순</button><span>${top.length}개</span></div>
  ${top.map(c=>item(c)+kids(c.id).map(k=>item(k,true)).join('')).join('')||'<p class="empty3">아직 글이 없어요. 첫 의견을 남겨 주세요</p>'}

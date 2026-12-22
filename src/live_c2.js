@@ -645,11 +645,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
    $('#faUp').classList.remove('on');toast('팬 포스터를 올렸어요');try{sb.functions.invoke('vision',{body:{}}).then(()=>{if($('#faBox')&&SEL===tid)faLoad(tid,FA.srt)}).catch(()=>{})}catch(x){}track('fanart_post',{t:tid});if($('#faBox')&&SEL===tid)faLoad(tid,'new')}
   catch(err){if(path)sb.storage.from('fanart').remove([path]).catch(()=>{});toast(err.message||'올리지 못했어요');b.disabled=false;b.textContent='올리기'}}});
 
-/* VS 결과가 나오면 3.5초 뒤 다음 대결로 자동으로 넘어감. 결과 화면에서 무엇이든 누르면 멈춤(공유, 예측하기 등) */
-const VSF_AUTO=3500;
+/* VS 결과가 나오면 1.5초 뒤 다음 대결로 자동으로 넘어감(12/22 David, 예전 3.5초). 네 종류 대결이 이 값을 함께 씀(live_ux2.js). 결과 화면에서 사진 말고 다른 곳을 누르면 멈춤(공유, 배우 칩 등)
+   움직이는 시간 막대는 되돌리기 하나만(다음 대결 버튼에는 없음) */
+const VSF_AUTO=1500;
 (function(){const f=vsfCast;vsfCast=async function(d,k){const r=f.apply(this,arguments);if(d&&!d.auto){d.at=performance.now();d.auto=setTimeout(()=>{const x=document.querySelector('#xsheet.on,#shSheet.on');if(DUEL===d&&!d.stay&&!x){DUEL=null;newDuel(false).then(()=>renderDuel())}},VSF_AUTO)}return r}})();
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL,g=document.querySelector('#duel [data-act="vsfGo"]');if(g&&d&&d.vsf&&d.res&&!d.res.bad&&d.auto&&!d.stay){g.classList.add('auto');g.style.setProperty('--el',-(performance.now()-d.at)+'ms');g.style.setProperty('--dur',VSF_AUTO+'ms')}}catch(e){}return r}})();
-document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf||!d.res||!d.auto||d.stay)return;if(!e.target.closest('#duel,#xsheet,#shSheet,[data-act="vsshare"]')||e.target.closest('[data-act="vsfGo"]'))return;d.stay=true;clearTimeout(d.auto);const g=document.querySelector('#duel [data-act="vsfGo"]');if(g)g.classList.remove('auto')},true);
+document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf||!d.res||!d.auto||d.stay)return;if(!e.target.closest('#duel,#xsheet,#shSheet,[data-act="vsshare"]')||e.target.closest('[data-act="vsfGo"],.fight'))return;d.stay=true;clearTimeout(d.auto)},true);
 
 /* ================= 초대제(11/28): 초대 코드를 리딤한 사람만 계정(닉네임)을 만들 수 있음 =================
    ?invite=코드 로 들어오면 저장해 두고, 닉네임 창에서 자동으로 채움. 추천 관계는 서버 invite_use에 기록 */

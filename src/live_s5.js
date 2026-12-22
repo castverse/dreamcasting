@@ -1,5 +1,5 @@
 /* ===== 게임 레이어: 판타지 캐스팅 리그(대표 칸) =====
-   4주 한 라운드, 배우 5명, 캐스팅 비용 예산 100, 2주차부터 주 1회 영입. 점수는 영입한 뒤에 생긴 것만(전체 표 2점, 1:1 대결 승리 1점, 새 팬 5점)
+   4주 한 라운드, 배우 5명, 캐스팅 비용 예산 100. 첫 팀을 완성할 때까지는 자유롭게, 완성 뒤 교체는 2주차부터 주 1회(385). 점수는 영입한 뒤에 생긴 것만(전체 표 2점, 1:1 대결 승리 1점, 새 팬 5점)
    거래, 포인트로 예산 사기, 내기는 없음. 가상 매니지먼트이며 실제 소속사와 관계없음 */
 let FLG=null,FLGB=null,FLGM=null,FLGQ='',FLP=null;
 const FL_TITLES=[[0,'신인 매니저'],[20,'캐스팅 실장'],[60,'매니지먼트 이사'],[150,'스타 메이커'],[400,'전설의 대표']];
@@ -7,9 +7,17 @@ const flTitle=p=>{let t=FL_TITLES[0];for(const x of FL_TITLES)if(p>=x[0])t=x;con
 let FLT=null;
 async function flLoad(){try{const [m,b,pd,tr]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>null),rpc('fl_trend').catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;FLT=tr;const ns=[...((FLG&&FLG.picks)||[]).map(x=>x.name)];if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FLG}
 function flDays(iso){const ms=new Date(iso)-Date.now();return ms<=0?0:Math.ceil(ms/864e5)}
+/* 12/22 David: 처음 5명을 채울 때까지는 몇 주차든 자유롭게, 완성한 뒤 교체만 한 주에 한 명(서버 _fl_add_state 385). adds_left가 0이면 이번 주는 더 못 모심(1주차는 null이고 제한 없음) */
+function flWild(){return !!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)}
+function flLocked(){return !!(FLG&&+FLG.week>=2&&!FLG.free&&!FLG.adds_left&&!flWild())}
+function flRuleTx(){const f=FLG,n=(f.picks||[]).length;
+ if(flLocked())return n<5?`빈자리 ${5-n}곳, 다음 주 월요일부터 채울 수 있어요`:'이번 주 교체를 썼어요. 다음 주 월요일에 다시 생겨요';
+ if(n<5)return f.week>=2&&!f.free&&!flWild()?`빈자리 ${5-n}곳, 이번 주에는 한 명 모실 수 있어요`:`빈자리 ${5-n}곳, 자리를 누르면 바로 모셔요`;
+ return f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':flWild()?'이번 주는 전원 교체 카드로 영입 제한이 없어요':'이번 주에 한 명을 바꿀 수 있어요'}
+function flDropTx(){return !FLG||FLG.week<=1||FLG.free||flWild()?'빈자리는 바로 다시 채울 수 있어요':flLocked()?'이번 주 영입을 이미 써서 빈자리는 다음 주 월요일부터 채울 수 있어요':'빈자리는 이번 주에 한 명만 새로 모실 수 있어요'}
 function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3></header><p class="me-e">불러오는 중</p></section>`;
  const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0),slots=[...picks,...Array(Math.max(0,5-picks.length)).fill(null)];
- const rule=f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)?'이번 주는 전원 교체 카드로 영입 횟수 제한이 없어요':(f.adds_left?'이번 주 영입 1번 남았어요':'이번 주 영입을 썼어요. 다음 주 월요일에 다시 생겨요');
+ const rule=flRuleTx();
  return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3><small>라운드 ${+f.round}, ${+f.week}주차 / 4주, ${flDays(f.ends)}일 남음</small></header>
  <div class="fl-sum"><div><b>${f.rank?f.rank+'위':'-'}</b><span>${f.rank?`5명 채운 ${+f.teams||0}팀 중`:'5명을 채우면 순위에'}</span></div><div><b>${left}</b><span>남은 예산</span></div></div>
  <p class="fl-title"><b>${esc(tt.t)}</b>${tt.next?` <small>${esc(tt.next)}까지 ${fmt(tt.need)}점</small>`:''}</p>
@@ -57,7 +65,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flsea
  const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
  dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>섭외 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
  <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
- <p class="me-e">자리를 비우면 예산 ${+p.cost}이 돌아와요. 2주차부터는 한 주에 한 명만 새로 모실 수 있어요</p></div>`)});
+ <p class="me-e">자리를 비우면 예산 ${+p.cost}이 돌아와요. ${flDropTx()}</p></div>`)});
 (function(){const f=flPaint;flPaint=function(){f.apply(this,arguments);const s=document.querySelector('#dSheet:not([hidden]) .fl-seatsh');if(s&&!((FLG&&FLG.picks)||[]).some(x=>+x.pid===+s.dataset.pid))dSheetClose()}})();
 document.addEventListener('click',e=>{if(e.target.closest('#dSheet .fl-seatsh a[href^="#a/"]'))setTimeout(dSheetClose,0)},true);
 /* 12/11 #55: 자동 조(최대 10명), 주목 배우(그 주 점수 2배), 라운드 카드(신인 발굴, 전원 교체), 조 한 줄 대화(신고 3건이면 숨김).
@@ -69,7 +77,7 @@ function flCardNow(k,ex){const t=flWkEndTx();if(k==='wildcard')return `사용 �
 function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p.extra||{};
  const card=(k,t,d)=>{const u=c[k];return `<li><b>${t}</b><small>${d}</small>${u?`<span class="fl-used${u.now?' on':''}">${u.now?flCardNow(k,ex):'이번 라운드에 썼어요'}</span>`:`<button class="b sm" data-act="flcard" data-k="${k}">쓰기</button>`}</li>`};
  const ms=p.members||[],mg=p.msgs||[];
- return `<h4 class="s3h4">라운드 카드</h4><ul class="fl-cards">${card('rookie','신인 발굴','쓴 때부터 이번 주 끝까지 원석 배우 점수 2배')}${card('wildcard','전원 교체','쓴 주(2주차부터)에 영입 횟수 제한 없음')}</ul>
+ return `<h4 class="s3h4">라운드 카드</h4><ul class="fl-cards">${card('rookie','신인 발굴','쓴 때부터 이번 주 끝까지 원석 배우 점수 2배')}${card('wildcard','전원 교체','팀을 완성한 뒤, 쓴 주에 영입 횟수 제한 없음')}</ul>
  ${+ex.total?`<p class="fl-note">새 규칙 점수 ${fmt(+ex.total)}점(주목 배우 ${fmt(+ex.spot||0)}, 신인 발굴 ${fmt(+ex.rookie||0)}, 캐스팅 소식 ${fmt(+ex.news||0)})이 내 점수에 들어 있어요</p>`:''}
  <h4 class="s3h4">내 조</h4>${!p.pod?`<p class="me-e">배우를 한 명 이상 영입하면 최대 10팀이 모인 조에 들어가요</p>`:`
  <ol class="fl-board fl-pod">${ms.map((x,i)=>`<li class="${x.me?'me':''}"><b class="num">${i+1}</b><span class="fl-pn"><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a>${(x.adds||[]).length?`<small>이번 주 영입 ${x.adds.map(n=>esc(dnS(n))).join(', ')}</small>`:''}</span><small>${fmt(+x.pts||0)}점${x.full?'':', 5명 채우는 중'}</small></li>`).join('')}</ol>
@@ -112,7 +120,7 @@ async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.qu
 function flMv(x){const t=+x.trend||0;return t?`<em class="fl-tr ${t>0?'up':'dn'}" aria-label="이번 주 ${t>0?'1 올랐어요':'1 내렸어요'}">${t>0?'▲':'▼'}</em>`:''}
 function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.querySelector('.fl-mk');
  const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
- const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(FLG&&+FLG.week>=2&&!FLG.adds_left&&!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)?`<small class="fl-lock">이번 주 영입을 썼어요. 다음 주 월요일에 다시 영입할 수 있어요</small>`:'');
+ const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(flLocked()?`<small class="fl-lock">이번 주 영입을 썼어요. 다음 주 월요일에 다시 영입할 수 있어요</small>`:'');
  /* 보기 탭과 칩 */
  const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
  const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['hot','지금 뜨는'],['pop','많이 영입'],['gem','원석']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
@@ -125,7 +133,7 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  else L=L.slice().sort((a,b)=>(+b.pts7-+a.pts7));
  const HM=Math.max(1,...L.flatMap(x=>(x.hist||[]).map(y=>+y.pts||0)));
  /* 12/10 David: 2주차부터 이번 주 영입을 이미 썼으면 영입 버튼을 처음부터 막고 이유를 보여 줌(전엔 눌러도 오류 안내가 시트 뒤에 가려져 아무 반응이 없어 보였음) */
- const wkLock=!!(FLG&&+FLG.week>=2&&!FLG.adds_left)&&!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now);
+ const wkLock=flLocked();
  const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left||wkLock,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
   return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
    <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i>${flMv(x)}</b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'섭외 비용'}</small>${+x.nxt?`<small class="fl-nx">다음 주 ${+x.nxt>0?'+1':'-1'} 예상</small>`:''}</span>
@@ -152,7 +160,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  if(a==='flmkt'){flSheet();return}
  if(needLogin())return;b.disabled=true;
  try{if(a==='fladd'){FLG=await rpc('fl_add',{pid:+b.dataset.pid});toast('영입했어요');track('fl_add',{});if((FLG.picks||[]).length>=5&&sh)sh.classList.remove('on');else flMarket(FLGQ)}
-  else{if(!confirmSoft(b,`${b.dataset.n} 배우의 자리를 비울까요? 2주차부터는 한 주에 한 명만 새로 영입할 수 있어요`,'한 번 더 누르면 자리를 비워요')){b.disabled=false;return}FLG=await rpc('fl_drop',{pid:+b.dataset.pid});toast('자리를 비웠어요');track('fl_drop',{})}
+  else{if(!confirmSoft(b,`${b.dataset.n} 배우의 자리를 비울까요? ${flDropTx()}`,'한 번 더 누르면 자리를 비워요')){b.disabled=false;return}FLG=await rpc('fl_drop',{pid:+b.dataset.pid});toast('자리를 비웠어요');track('fl_drop',{})}
   try{[FLGB,FLP]=await Promise.all([rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>FLP)])}catch(x){}await loadNames((FLG.picks||[]).map(x=>x.name)).catch(()=>{});flPaint()}
  catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 addEventListener('hashchange',()=>{const el=$('#flSheet');if(el)el.classList.remove('on')});
@@ -211,7 +219,7 @@ function flSeatBody(p,d){const ph=flSeatPh(p.name);if(!d)return `<div class="fl-
  ${(d.news||[]).length?`<h4 class="s3h4">최근 소식</h4><ul class="fl-nw">${d.news.map(n=>`<li><a href="#talk" data-act="flnews" data-id="${+n.id}">${esc(n.title)}</a></li>`).join('')}</ul>`:''}
  ${op?`<div class="fl-rp"><span class="op ${op[1]}">${op[0]}</span><p>${esc(d.report.summary||'')}</p></div>`:''}
  <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
- <p class="me-e">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. 2주차부터는 한 주에 한 명만 새로 모실 수 있어요</p></div>`}
+ <p class="me-e">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. ${flDropTx()}</p></div>`}
 async function flSeatOpen(p){const pid=+p.pid;dSheet(dnS(p.name),flSeatBody(p,FLS[pid]));
  const paint=d=>{FLS[pid]=d;const el=document.querySelector(`#dSheet:not([hidden]) .fl-seatsh[data-pid="${pid}"]`);if(el)el.outerHTML=flSeatBody(p,d)};
  try{const d=await rpc('fl_seat',{pid});paint(d);

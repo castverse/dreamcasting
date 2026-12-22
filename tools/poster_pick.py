@@ -84,5 +84,10 @@ def main():
         for r in ex.map(one, [(t, an, model) for t in todo]):
             k += bool(r.get('path')); f.write(json.dumps(r) + '\n'); f.flush()
     print('본 작품', len(todo), '바꿀 작품', k)
+    if m == 'run':   # 내 도감 책등 조각과 천 색도 함께 채움(새 포스터만). 실패해도 포스터 고르기 결과는 그대로
+        try:
+            import poster_face
+            print('책등 조각: 본 포스터 %d, 넣음 %d' % poster_face.run(an, model, 1000, sys.argv[6]))
+        except Exception as e: print('책등 조각 실패', type(e).__name__)
 
 if __name__ == '__main__': main()

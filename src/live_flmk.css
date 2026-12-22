@@ -5,8 +5,17 @@
 #flSheet .fl-top{position:static;min-height:46px;box-sizing:border-box;align-items:center}
 #flSheet .fl-vt{min-height:42px}
 #flSheet .fl-ch{min-height:34px}
-#flSheet .s1sh-in>.fl-mk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-top:6px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#flSheet .s1sh-in>.fl-mk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-top:6px;padding-bottom:10px}
 #flSheet .fl-mk::-webkit-scrollbar{display:none}
+/* 검색 줄: 창 맨 아래 오른쪽 엄지 자리. 자판이 올라오면 .kb(높이는 live_s5.js flKb가 자판 위 남은 자리로) */
+#flSheet .fl-find{display:flex;gap:10px;align-items:center;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ds-line)}
+#flSheet .fl-find .fl-q{flex:1;min-width:0;height:52px;margin:0;padding:0 18px;border-radius:26px;box-sizing:border-box;font-size:16px}
+#flSheet .fl-find button{flex:none;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid var(--ds-line);background:var(--ds-s3);color:var(--ds-ink);display:flex;align-items:center;justify-content:center}
+#flSheet .fl-find svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#flSheet.kb{bottom:auto}
+#flSheet.kb .s1sh-in{height:calc(100% - 8px)}
+#flSheet.kb .fl-top,#flSheet.kb .fl-vt,#flSheet.kb .fl-help{display:none}
+#flSheet.kb .fl-find{padding-bottom:10px}
 /* 줄: 사진, 글, 7일 점수, 비용, 버튼이 모든 배우에서 같은 자리 */
 #flSheet .fl-mk li:not(.me-e){display:grid;grid-template-columns:minmax(0,1fr) 40px 44px 58px;gap:8px;height:104px;padding:0;box-sizing:border-box;align-items:center}
 #flSheet .fl-mk .nm>span:last-child{flex:1;min-width:0}

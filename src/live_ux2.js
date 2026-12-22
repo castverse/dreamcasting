@@ -463,7 +463,7 @@ function c2DriftLoop(ts){DRIFT_RAF=0;const dt=DRIFT_LAST?Math.min(64,ts-DRIFT_LA
 (function(){let q=0;const run=()=>{q=0;document.querySelectorAll('#acDisc .am-body .bz-row,#acDisc .am-body .s3fd ol').forEach(r=>{if(r.dataset.drift||r.children.length<3)return;const cs=getComputedStyle(r);if(!/(auto|scroll)/.test(cs.overflowX)||r.scrollWidth<=r.clientWidth+20)return;c2Drift(r,0.018)})};
  new MutationObserver(()=>{if(!q)q=setTimeout(run,300)}).observe(document.body,{childList:true,subtree:true})})();
 /* 12/11 David: 커플 대결 한 화면 맞춤(카드 높이 --chh). 버튼 줄 아래가 탭바(솟은 원 포함) 위에 오도록 */
-function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg||!fg.offsetParent||!fg.getClientRects().length)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;const vsf=document.getElementById('duel')||fg.closest('.vsf');
+function chemFit(){const fg=document.querySelector('#duel .vsf.chem .fight.chem2')||document.querySelector('#duel .vsf.xk-cf .xk-pair');if(!fg||!fg.offsetParent||!fg.getClientRects().length)return;const isX=fg.classList.contains('xk-pair'),V=isX?'--xkh':'--chh',H0=isX?520:230;/* 12/22: 고른 뒤에는 고르기 전에 맞춘 크기 그대로(다시 재면 사진이 커졌음) */if(fg.querySelector('.hi,.win')&&fg.style.getPropertyValue(V))return;const vsf=document.getElementById('duel')||fg.closest('.vsf');
  const tb=document.getElementById('tabbar'),tr=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null,ind=document.querySelector('#tabbar .tb-ind'),it=ind&&ind.getClientRects().length?ind.getBoundingClientRect().top:1e9,vh=(window.visualViewport&&visualViewport.height)||innerHeight,t0=Math.min(tr?tr.top:vh,it),lim=(t0>vh*.5?t0:vh)-8;
  const bar=vsf.querySelector('.vsf-bar'),bt=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top-8:null;const last=()=>{let b=0;for(const el of vsf.querySelectorAll('.vsf>*:not(.vsf-bar)')){const r=el.getBoundingClientRect();if(r.height&&r.bottom>b)b=r.bottom}return b};
  fg.style.setProperty(V,H0+'px');for(let k=0;k<3;k++){const over=last()-(bt!=null?bt:lim);if(over<=1)break;const cur=parseFloat(fg.style.getPropertyValue(V));const nx=Math.max(isX?220:130,Math.round(cur-(isX?over:over/2)-1));if(nx===cur)break;fg.style.setProperty(V,nx+'px')}
@@ -493,9 +493,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-act="xkBad"]')
 /* 12/11 David: 미국 등 해외 배우는 영어 이름 먼저(dnS 그대로). 칸에 넘치면 이름 첫 낱말(first name)만. 배역명(한국어 읽기)도 넘치면 첫 낱말만 */
 const nmFirst=t=>{t=String(t||'').trim();const w=t.split(/\s+/);return w.length>1?w[0]:t};
 function nmOver(el){if(!el||!el.clientWidth)return false;if(el.scrollWidth>el.clientWidth+1)return true;const lh=parseFloat(getComputedStyle(el).lineHeight)||el.offsetHeight;const bs=el.querySelectorAll('b');if(bs.length>1&&Math.abs(bs[0].offsetTop-bs[bs.length-1].offsetTop)>4)return true;return el.offsetHeight>lh*1.6&&!bs.length}
+/* 12/22: 배역 이름과 ", 둘 중 누구?"를 함께 줄여 이름이 잘리지 않게(최소 14px). 그래도 길면 물음만 짧게 */
+/* 글자 폭을 소수점까지 재서 1px도 안 되게 넘쳐 말줄임이 생기는 것까지 잡음 */
+function txOver(b){const g=document.createRange();g.selectNodeContents(b);return g.getBoundingClientRect().width>b.getBoundingClientRect().width+.2}
+function vhFit(box){const r=box&&box.querySelector('.vsf-hd .vh-r'),b=r&&r.querySelector('b'),e=r&&r.querySelector('em');if(!b||!e||!r.clientWidth)return;e.textContent=', 둘 중 누구?';let f=23;const put=()=>{b.style.fontSize=e.style.fontSize=f+'px'},ov=()=>txOver(b);put();while(ov()&&f>14){f--;put()}if(ov()){e.textContent=', 누구?';f=20;put();while(ov()&&f>14){f--;put()}}}
 function nmFitAll(){const box=document.getElementById('duel');if(!box)return;
  /* 12/11 점검: 머리 제목이 넘치면 글자를 줄여 한 줄에(최소 15px) */
- box.querySelectorAll('.vsf-hd b, .vsf-hd h2').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize)||20,k=0;while(b.scrollWidth>b.clientWidth+1&&f>15&&k<12){f-=1;b.style.fontSize=f+'px';k++}});
+ box.querySelectorAll('.vsf-hd b, .vsf-hd h2').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize)||20,k=0;while((b.scrollWidth>b.clientWidth+1||txOver(b))&&f>15&&k<12){f-=1;b.style.fontSize=f+'px';k++}});
+ vhFit(box);
  const hb=box.querySelector('.vsf.chem .vsf-hd>b');if(hb&&nmOver(hb)){const m=/^(.+?) × (.+?), (.*)$/.exec(hb.textContent);if(m)hb.textContent=`${nmFirst(m[1])} × ${nmFirst(m[2])}, ${m[3]}`}
  box.querySelectorAll('.ch-nm').forEach(el=>{if(nmOver(el))el.querySelectorAll('b').forEach(b=>{b.title=b.textContent;b.textContent=nmFirst(b.textContent)})});
  box.querySelectorAll('.xk-nm,.vsf .fight .nm>b').forEach(el=>{if(nmOver(el)){el.title=el.textContent;el.textContent=nmFirst(el.textContent)}})}

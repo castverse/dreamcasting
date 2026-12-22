@@ -45,8 +45,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [d
 (function(){if(typeof hitRender!=='function')return;const f=hitRender;hitRender=function(){const r=f.apply(this,arguments);try{const d=HIT.d;if(d&&d.me&&d.me.hit){
  moShow('hit:'+(+d.role_id),'hit',{tid:d.tid,rid:d.role_id,title:d.title,ch:chS(d.ch||''),name:dnS(d.name),days:d.me.days,rank:d.me.rank,rumor:!!d.me.before_rumor,at:hitDay(d.me.at),ann:hitDay(d.ann_at),hash:`#hit/${+d.role_id}`},'공식 발표 전에 맞혔어요','이 순간을 스토리에 남겨 보세요')}}catch(e){}return r}})();
 /* 한 작품 캐스팅 완성, 내 픽이 그 배역 1위(10표 이상, 결과 화면) */
-(function(){if(typeof renderDoneC!=='function')return;const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{if(!USER||!t||!t.roles)return r;if(typeof D4!=='undefined'&&D4_ON&&D4.pane)return r;/* 12/21: 결과 화면 칸을 보는 중에는 띄우지 않음 */
+(function(){if(typeof renderDoneC!=='function')return;const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);try{if(!USER||!t||!t.roles)return r;
  const S=t.roles.map(hcRoleStat).filter(Boolean);if(typeof HCSH!=='undefined'&&HCSH&&HCSH.tid===t.id&&S[0]){HCSH.rid=S[0].r.id;HCSH.cid=S[0].mine.id}
+ if(typeof D4!=='undefined'&&D4_ON)return r;/* 12/22: 네 칸 결과 화면은 공유 버튼이 이미 있고, 저절로 뜬 시트가 결과를 덮었음. 자동 시트는 예전 결과 화면(D4_ON=false)에서만 */
  if(S.length>=2&&S.length===t.roles.length&&HCSH&&HCSH.tid===t.id&&!moSeen('team:'+t.id)){setTimeout(()=>moShow('team:'+t.id,'team',HCSH,'캐스팅 완성',`《${t.title}》 ${S.length}개 배역을 모두 골랐어요`),900);return r}
  const top=S.find(s=>s.rank===1&&(s.tot||0)>=10&&!moSeen('top:'+s.r.id));
  if(top)setTimeout(()=>moShow('top:'+top.r.id,'cast',{tid:t.id,rid:top.r.id,cid:top.mine.id,title:t.title,ver:verLabel(t.cat)||'',ch:chS(top.r.ch||''),name:dnS(top.mine.name),raw:top.mine.name},'내 픽이 지금 1위예요',`《${t.title}》 ${chS(top.r.ch||'')} 역, 내가 고른 배우를 소개해 보세요`),900)}catch(e){console.warn('moment',e)}return r}})();

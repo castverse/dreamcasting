@@ -1,0 +1,9 @@
+/* @load 20261222-1530 "작품으로 그린 얼굴"(지금은 꺼져 있음). src/live_mosaic.js */
+#mos{position:fixed;z-index:9200;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,var(--appw,393px));background:var(--ds-bg);color:var(--ds-ink)}
+#mos canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.mos-x{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:var(--ds-ink);font-size:16px;cursor:pointer}
+.mos-b{position:absolute;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 12px;border-radius:18px;background:rgba(0,0,0,.72);font-size:13px}
+.mos-b span{flex:1;min-width:0;color:var(--ds-mute)}
+.mos-b b{display:block;font-size:16px;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mos-b .ds-btn{flex:none;width:auto;min-height:44px;padding:0 14px;font-size:13px}
+.mos-go{align-self:flex-start;min-height:44px;padding:0 14px;margin:0 0 6px 4px;border:1px solid var(--ds-line);border-radius:22px;background:rgba(0,0,0,.5);color:var(--ds-ink);font:600 13px var(--ds-f-body);cursor:pointer}

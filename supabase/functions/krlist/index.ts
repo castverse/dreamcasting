@@ -1,6 +1,7 @@
 // 한국 작품 도감 보강(12/22 David): TMDB에서 한국 드라마와 영화를 찾아 ip_work, ip_cast에 더함. 규칙은 docs/rules/2026-12-22-kr-archive.md
 // POST { sync: "tv" | "movie", from, to, lv: "wide" | "core", dry: true } : 기준에 맞고 아직 없는 작품을 한 번에 최대 80편. 기본은 dry(저장 없음)
 //   실제로 넣으려면 dry:false와 app_config arc_kr {"on":true}가 모두 필요. 이미 있는 작품은 건드리지 않음. 새 줄은 grp {kr_arc}
+//   돌려준 skip을 다음 호출에 그대로 넘기고, left가 0이고 fail이 비면 끝
 // 아래 둘은 조사용(저장 없음)
 // POST { m: "tv" | "movie", from: 2017, to: 2020, votes: 3 } : 연도별 discover 결과(짧은 칸 이름)
 // POST { keys: ["tv:123", ...] } (최대 250) : 출연진 수, 방송사, 회차, 상영 시간처럼 거르기에 쓰는 상세
@@ -49,20 +50,23 @@ async function sync(b: any) {
   if (!(from >= 1900 && to >= from && to - from <= 60)) return j({ error: "years" }, 400);
   if (!dry && (await db("app_config?k=eq.arc_kr&select=v"))?.[0]?.v?.on !== true) return j({ error: "arc_kr off" }, 409);
   const rx = new RegExp(await db("rpc/_adult_rx", { method: "POST", body: "{}" }), "i");
-  const dk = m === "tv" ? "first_air_date" : "primary_release_date", keys = new Set<string>(), fail: string[] = [];
+  const dk = m === "tv" ? "first_air_date" : "primary_release_date", keys = new Set<string>(), fail: string[] = [], bad: string[] = [], short: string[] = [];
   await pool(Array.from({ length: to - from + 1 }, (_, i) => from + i), 5, async (y) => {
+    const raw = new Set<number>();
     for (let p = 1; ; p++) {
       try {
         const d = await t(`discover/${m}`, { with_origin_country: "KR", with_original_language: "ko", include_adult: "false", sort_by: "vote_count.desc", "vote_count.gte": String(MINV[lv][m](y)), [dk + ".gte"]: `${y}-01-01`, [dk + ".lte"]: `${y}-12-31`, page: String(p) });
         for (const x of d.results || []) {
-          const g: number[] = x.genre_ids || [];
+          const g: number[] = x.genre_ids || []; raw.add(x.id);
           if (x.poster_path && !g.some((n) => NO.includes(n)) && (m === "movie" || g.some((n) => DR.includes(n)))) keys.add(`${m}:${x.id}`);
         }
-        if (p >= (d.total_pages || 0)) break;
+        // 평가 수가 같은 작품은 쪽 사이에서 자리가 바뀌어 빠질 수 있음. 모자란 수를 알림
+        if (p >= (d.total_pages || 0)) { if (raw.size < (d.total_results || 0)) short.push(`${y} ${raw.size}/${d.total_results}`); break; }
       } catch (e) { fail.push(`${y}/${p} ${e}`); break; }
     }
   });
-  const all = [...keys].filter((k) => !(b.skip || []).includes(k)), have = new Set<string>();
+  const skip: string[] = Array.isArray(b.skip) ? b.skip.map(String) : [];
+  const all = [...keys].filter((k) => !skip.includes(k)), have = new Set<string>();
   for (let i = 0; i < all.length; i += 150) for (const r of await db(`ip_work?select=key&key=in.(${encodeURIComponent(all.slice(i, i + 150).map((k) => `"${k}"`).join(","))})`)) have.add(r.key);
   const todo = all.filter((k) => !have.has(k)), works: any[] = [], cast: any[] = [], hold: string[][] = [], drop: string[][] = [];
   await pool(todo.slice(0, BATCH), 8, async (key) => {
@@ -71,7 +75,7 @@ async function sync(b: any) {
       const title = String(d.title || d.name || "").trim(), c: any[] = (m === "tv" ? d.aggregate_credits : d.credits)?.cast || [], n = c.length;
       const kw = (d.keywords?.results || d.keywords?.keywords || []).map((x: any) => String(x.name)).join("|");
       const year = +String(d.release_date || d.first_air_date || "").slice(0, 4) || null;
-      if (d.adult || ((rx.test(title) || ADKW.test(kw)) && !OKKEY.has(key))) { hold.push([key, title]); return; }
+      if (!OKKEY.has(key) && (d.adult || rx.test(title) || ADKW.test(kw))) { hold.push([key, title]); return; }
       const why = !title || !year || !/[가-힣0-9A-Za-z]/.test(title) || /[\u4e00-\u9fff\u0e00-\u0e7f]/.test(title.replace(/\(.*?\)/g, "")) ? "title"
         : m === "tv" && NOTY.includes(d.type) ? "type" : n < 4 || c.slice(0, 10).filter((x) => x.profile_path).length < 2 ? "cast"
         // 회차가 1~2로 적힌 것은 단막극. 출연진이 많으면 회차 기록이 덜 된 연속극
@@ -80,16 +84,15 @@ async function sync(b: any) {
       works.push({ key, grp: ["kr_arc"], title, title_en: d.original_title || d.original_name, year, lang: d.original_language || null, countries: d.origin_country || [], genres: (d.genres || []).map((x: any) => x.name), pop: d.popularity || null, poster: d.poster_path || null, updated_at: new Date().toISOString() });
       const rows = c.slice(0, CAST).map((x: any, o: number) => ({ key, tmdb_person: x.id, name: x.name, character: (m === "tv" ? x.roles?.[0]?.character : x.character) || "", ord: m === "tv" ? o : x.order ?? o, gender: x.gender ?? null, profile: x.profile_path || null }));
       cast.push(...new Map(rows.map((x) => [x.tmdb_person + "|" + x.character, x])).values());
-    } catch (e) { fail.push(key + " " + e); }
+    } catch (e) { bad.push(key); fail.push(key + " " + e); }
   });
+  let put: any = null;
   if (!dry && works.length) {
-    const put = { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" } };
-    await db("ip_work?on_conflict=key", { ...put, body: JSON.stringify(works) });
-    // 출연진이 작품을 참조하므로 작품부터. 출연진 넣기가 실패하면 방금 넣은 작품을 거둬 출연진 없는 작품이 남지 않게 함
-    try { for (let i = 0; i < cast.length; i += 500) await db("ip_cast?on_conflict=key,tmdb_person,character", { ...put, body: JSON.stringify(cast.slice(i, i + 500)) }); }
-    catch (e) { await db(`ip_work?grp=eq.{kr_arc}&key=in.(${encodeURIComponent(works.map((w) => `"${w.key}"`).join(","))})`, { method: "DELETE" }); throw e; }
+    // 작품과 출연진을 한 트랜잭션으로(중간에 멈춰도 출연진 없는 작품이 남지 않음). 이미 있는 작품은 그대로
+    put = await db("rpc/arc_kr_put", { method: "POST", body: JSON.stringify({ p_works: works, p_cast: cast }) });
   }
-  return j({ m, lv, dry, list: all.length, have: have.size, add: works.length, cast: cast.length, left: Math.max(0, todo.length - BATCH), hold, drop, fail, seen: todo.slice(0, BATCH), titles: works.map((w) => w.title) });
+  return j({ m, lv, dry, list: all.length, have: have.size, add: works.length, cast: cast.length, put, left: Math.max(0, todo.length - BATCH) + bad.length, hold, drop, fail, short,
+    skip: [...skip, ...(dry ? todo.slice(0, BATCH).filter((k) => !bad.includes(k)) : [...hold, ...drop].map((x) => x[0]))], titles: works.map((w) => w.title) });
 }
 Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ error: "POST only" }, 405);

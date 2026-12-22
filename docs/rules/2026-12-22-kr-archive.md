@@ -1,8 +1,8 @@
 # 아카이브 한국 작품 보강 (2026-12-22 David 승인)
 
-- Edge Function krlist `{sync, from, to, lv, dry}`가 TMDB의 한국 드라마와 영화를 ip_work, ip_cast에 더함. 기본은 dry(저장 없음), 실제로 넣으려면 dry:false와 app_config arc_kr 켜기. 한 번에 80편이라 left가 0이 될 때까지 같은 연도로 다시 부름(hold와 drop은 seen을 skip으로 넘겨 건너뜀). verify_jwt 끔, service role 또는 x-buddy-key만
-- 고르는 기준: 원어 한국어, 포스터 있음, 출연진 4명 이상. 예능, 토크, 뉴스, 다큐, 키즈, 애니, 단막극(1~2회), 60분 미만 영화는 뺌. 평가 수 하한은 시기마다 다름(krlist MINV). TMDB 평가 수는 한국에서의 인기와 달라서(모래시계 5~9개) 옛 작품과 드라마는 낮게 둠
+- Edge Function krlist `{sync, from, to, lv, dry}`가 TMDB의 한국 드라마와 영화를 ip_work, ip_cast에 더함. 기본은 dry(저장 없음), 실제로 넣으려면 dry:false와 app_config arc_kr 켜기. 한 번에 80편이라, 돌려준 skip을 그대로 넘기며 같은 연도로 다시 부르고 left가 0이고 fail이 비면 끝(같은 작품이 세 번 실패하면 적어 두고 넘어감). short는 목록에서 빠졌을 수 있는 연도. 저장은 arc_kr_put이 작품과 출연진을 한 트랜잭션으로. verify_jwt 끔, service role 또는 x-buddy-key만
+- 고르는 기준: 원어 한국어, 포스터 있음, 출연진 4명 이상(앞 10명 중 사진 2장 이상), 드라마는 극 장르가 있는 것만. 예능, 토크, 뉴스, 다큐, 키즈, 애니, 단막극(1~2회, 출연진 12명 이상이면 회차 기록이 덜 된 연속극으로 보고 넣음), 60분 미만 영화는 뺌. 평가 수 하한은 시기마다 다름(krlist MINV). TMDB 평가 수는 한국에서의 인기와 달라서(모래시계 5~9개) 옛 작품과 드라마는 낮게 둠
 - 성인물: TMDB adult 표시로는 새므로 제목(_adult_rx)과 키워드(softcore 등)로 걸러 hold로 돌려줌. 넣지 않음. 일반 작품인데 걸린 것은 사람이 확인하고 OKKEY에 더함
 - 이미 있는 작품은 건드리지 않음. 새 줄은 grp {kr_arc}, 출연진은 12명까지(서버 공간). 넣기 전후에 `select sum(pg_database_size(datname)) from pg_database`로 용량 확인(무료 한도 500MB)
-- 넣은 뒤 arc_meta_refresh() 실행. 추천에 쓰이는 곳: role_pool_more, buddy_addcands_src(한국어 출연작 수), fl_tier_score(리그 섭외 등급의 경력), yt_targets. 앞뒤 결과를 비교할 것
+- 넣은 뒤 arc_meta_refresh() 실행. 추천에 쓰이는 곳: role_pool_more, buddy_addcands_src(한국어 출연작 수), fl_tier_score(리그 섭외 등급의 경력), pool_regions_refresh, work_search, rolecard_todo, ott_draft_todo(넷플릭스 톱10에 오른 2년 넘은 작품은 판 초안이 될 수 있음). 앞뒤 결과를 비교할 것
 - 되돌리기: supabase/migrations/down/381_arc_kr.down.sql

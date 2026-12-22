@@ -29,7 +29,7 @@ const arcGlow=u=>u?`<i class="fr-gw"${arcBg(u)} aria-hidden="true"></i>`:'';
 function arcWork(x){const m=ARC.wmap&&ARC.wmap.get(x.k),km=String(x.k||'').split(':'),mk=m?(m.s?`<em class="arc-mk">★ ${(m.s/20).toFixed(1)}</em>`:m.c?'<em class="arc-mk">캐스팅함</em>':''):'';
  return `<button type="button" class="arc-c w" data-act="arc-w" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.t)}${x.y?', '+x.y+'년':''}${x.c?', '+esc(x.c)+' 역':''}">${arcGlow(arcPo(x.p))}<span class="ph"${arcBg(arcPo(x.p))}>${x.p?'':`<i>${esc(x.t)}</i>`}</span>${mk}</button>`}
 function arcActor(x){const fav=arcFavs('a').some(f=>+f.ref===+x.id),mk=fav?'<em class="arc-mk fav">내 최애</em>':ARC.pset&&ARC.pset.has(+x.id)?'<em class="arc-mk">캐스팅함</em>':'';
- return `<a class="arc-c a" href="#a/${encodeURIComponent(x.n)}~${+x.id}"><span class="ph"${arcBg(arcFace(x.n,x.p))}></span><span class="cap"><b>${esc(dnS(x.n))}</b>${x.w?`<small>${esc(x.w)}</small>`:''}</span>${mk}</a>`}
+ return `<a class="arc-c a" href="#a/${encodeURIComponent(x.n)}~${+x.id}"><span class="ph"${arcBg(arcFace(x.n,x.p))}></span><span class="cap"><b>${esc(dnS(x.n))}</b>${x.w||nmTag(x.n)?`<small>${esc(x.w||x.n.replace(/^.*\(([^()]*)\)$/,'$1'))}</small>`:''}</span>${mk}</a>`}
 /* 배역 카드에는 배우 이름을 쓰지 않음(12/22 David: 배역 자체에만 집중) */
 function arcRole(x){const o=(x.o||'').trim(),u=(o&&arcFace(o,x.img))||arcPo(x.po);
  return `<a class="arc-c r" href="#role/${+x.id}"><span class="ph"${arcBg(u)}></span><span class="cap"><b>${esc(chS(x.ch||''))}</b><small>${esc(x.t||'')}</small></span></a>`}

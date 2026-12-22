@@ -58,7 +58,7 @@ if(WP_ON){
  closeWork=function(){if(wpOn())wpBack();else wpClose0()};
  rtWkPaint=wpPaint;
  const ow=openWork;openWork=function(m,id,i,o){const on=wpOn(),k=m+':'+(+id),cur=on&&WK?{m:WK.media,id:+WK.id,t:WK.title,i:WK.i}:null,pd=WP.pend&&WP.pend.k===k?WP.pend:null;WP.pend=null;WP.panel=null;WP.k=k;if(WP.re&&WP.re[k]&&WP.re[k].bad)delete WP.re[k];{const b=document.getElementById('wkBox');if(b)delete b.dataset.fail}
-  if(pd){WP.st=pd.st;WP.real=true}else if(WP.back)WP.back=false;else if(!on){WP.st=[];WP.real=false}else if(cur&&cur.m+':'+cur.id!==k)WP.st.push(cur);
+  if(pd){WP.st=pd.st;WP.real=true}else if(WP.back)WP.back=false;else if(!on){WP.st=[];WP.real=!!(o&&o.fromHash)}else if(cur&&cur.m+':'+cur.id!==k)WP.st.push(cur);
   const p=ow.call(this,m,id,i,o);if(pd)WP.nav=pd.nav;else if(!on)WP.nav=WK_NAV;const h=location.hash;if(WK&&WK.media+':'+WK.id!==k)WK=null;wpReq(k);wpPaint();
   return Promise.resolve(p).then(r=>{if(wpOn()&&location.hash===h)wpPaint();return r})};
  const hw=hideWork;hideWork=function(){const r=hw.apply(this,arguments);wpClass();return r};
@@ -69,11 +69,14 @@ if(WP_ON){
  const hg=hashGo;hashGo=function(v){const from=ui2Hash(),to=decodeURIComponent(String(v==null?'':v).replace(/^#/,'')),fw=/^w\//.test(from),t=WP.title,n=UI2.st.length;
   if(UI2.busy&&WP.ret[to])WP.pend=WP.ret[to];const r=hg.apply(this,arguments);
   if(fw&&!UI2.busy&&UI2.st.length>=Math.min(n+1,20)&&!UI2_ROOT.test(to)&&!/^w\//.test(to)){const k=from.slice(2);WP.ret[from]={k,nav:WP.nav,st:WP.st.slice()};UI2.st[UI2.st.length-1]={h:from,n:t||'작품'};const q=UI2.st[UI2.st.length-2];if(q&&q.h===from)UI2.st.pop();ui2Save();setTimeout(ui2Paint,90)}return r};
- const ub=ui2Back;ui2Back=function(){const s=document.getElementById('dSheet');if(wpOn()&&!(s&&s.classList.contains('in'))){wpBack();return true}return ub.apply(this,arguments)};
+ const ub=ui2Back;ui2Back=function(){if(WP.pop)return true;/* 위 popstate가 한 단계만 처리 */const s=document.getElementById('dSheet');if(wpOn()&&!(s&&s.classList.contains('in'))){wpBack();return true}return ub.apply(this,arguments)};
  /* 휴대폰과 브라우저의 뒤로: 화면 속 뒤로와 똑같이 한 단계만. 주소를 이 작품으로 되돌려 놓아 다른 뒤로 처리와 겹치지 않게 함 */
- addEventListener('popstate',e=>{if(!(e.state&&e.state.cvb&&wpOn()&&WP.k))return;e.stopImmediatePropagation();const u=location.pathname+location.search+'#w/'+WP.k;
+ addEventListener('popstate',e=>{if(!(e.state&&e.state.cvb&&wpOn()&&WP.k))return;e.stopImmediatePropagation();WP.pop=1;const u=location.pathname+location.search+'#w/'+WP.k;
   try{history.replaceState({cvb:1},'',u);history.pushState({cvt:1},'',u)}catch(x){}
-  setTimeout(()=>{if(document.querySelector('#dSheet.in'))dSheetClose();else if(wpOn())wpBack()},30)},true);
+  setTimeout(()=>{WP.pop=0;if(document.querySelector('#dSheet.in'))dSheetClose();else if(wpOn())wpBack()},40)},true);
+ /* 작품 페이지가 떠 있는 동안 뒤 화면(도감, 배우)은 그대로 둠. 주소 처리(live_body.html hashchange)가 이 파일보다 먼저 돌아 #w/ 주소를 모르는 화면으로 보고 걷어 냈음 */
+ const nv=navSpecial;navSpecial=function(h){if(wkParse('#'+(h||''))&&document.querySelector('#wkModal.on'))return true;return nv.apply(this,arguments)};
+ const cp=closePage;closePage=function(){if(WP.pop)return;return cp.apply(this,arguments)};
  addEventListener('keydown',e=>{if(e.key==='Escape'&&wpOn()&&document.querySelector('#dSheet.in')){e.stopImmediatePropagation();dSheetClose()}},true);
  /* 누른 포스터가 그대로 큰 사진 자리로 커짐(live_zoom.js) */
  ZM_TO.w=()=>document.querySelector('#wkModal.on .wkp-hero');

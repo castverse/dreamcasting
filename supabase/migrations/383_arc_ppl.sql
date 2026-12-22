@@ -1,6 +1,6 @@
 -- 383 한국 작품 도감의 배우 잇기(12/22 David 승인 4단계). Edge Function krlist {people}가 TMDB 인물 정보를 받아 넘기면 people에 잇거나 새로 만듦
--- 헷갈리는 사람(같은 이름, 성인물 위주 등)은 만들지 않고 arc_ppl_seen에 이유만 남김. 스위치는 arc_kr과 함께 씀
-create table if not exists public.arc_ppl_seen(tmdb_id int primary key, why text not null, at timestamptz not null default now());
+-- 헷갈리는 사람(같은 이름, 성인물 위주 등)은 만들지 않고 arc_ppl_seen에 이유만 남김. 잇거나 만든 줄도 여기 적어 되돌릴 때 씀. 스위치는 arc_kr과 함께 씀
+create table if not exists public.arc_ppl_seen(tmdb_id int primary key, why text not null, person_id bigint, prev jsonb, at timestamptz not null default now());
 alter table public.arc_ppl_seen enable row level security;
 revoke all on public.arc_ppl_seen from public, anon, authenticated;
 
@@ -18,31 +18,39 @@ language sql stable security definer set search_path to 'public' as $$
 -- link: 이름과 생일이 같고 TMDB 번호가 비어 있던 사람에 번호를 채움. new: 같은 이름이 없는 새 사람. 그 밖은 이유만
 create or replace function public.arc_ppl_put(p jsonb, p_dry boolean default true) returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
-declare r record; q bigint; k int; w text; res jsonb := '[]'; g smallint; nm text;
+declare r record; q bigint; cnt int; same_b int; w text; pv jsonb; res jsonb := '[]'; g smallint; nm text;
 begin
-  if not p_dry and coalesce((select v->'on' = 'true'::jsonb from app_config where k = 'arc_kr'), false) is not true then raise exception 'arc_kr off'; end if;
+  if not p_dry and coalesce((select v->'on' = 'true'::jsonb from app_config ac where ac.k = 'arc_kr'), false) is not true then raise exception 'arc_kr off'; end if;
   for r in select * from jsonb_to_recordset(p) as x(t int, name text, bday date, dday date, gender smallint, en text, pop numeric, pob text, dep text, n int, x int, adult boolean) loop
-    q := null; w := null; nm := btrim(coalesce(r.name, '')); g := nullif(r.gender, 0);
-    select count(*), min(id) filter (where tmdb_id is null and birth = r.bday and (g is null or coalesce(gender, 0) in (0, g))) into k, q
-      from people where merged_into is null and (name = nm or aliases @> array[nm]);
+    q := null; w := null; pv := null; nm := btrim(coalesce(r.name, '')); g := nullif(r.gender, 0);
+    -- 이름은 띄어쓰기와 기호를 뺀 것(cs_norm)이나 별칭까지 같은 사람으로 봄. 잇는 것은 이름이 정확히 같고 생일이 같은 사람이 하나뿐일 때만
+    select count(*), count(*) filter (where birth = r.bday), min(id) filter (where name = nm and tmdb_id is null and birth = r.bday and (g is null or coalesce(gender, 0) in (0, g)))
+      into cnt, same_b, q from people where merged_into is null and (cs_norm(name) = cs_norm(nm) or aliases @> array[nm]);
     if exists (select 1 from people where tmdb_id = r.t) then w := 'have';
     elsif coalesce(r.adult, false) or (coalesce(r.x, 0) >= 2 and r.x * 5 >= coalesce(r.n, 0)) then w := 'screen';
+    elsif exists (select 1 from cast_pool cp where cp.tmdb_id = r.t and cp.blocked) or exists (select 1 from likeness_optout l where cs_norm(l.name) = cs_norm(nm)) then w := 'block';
     elsif nm !~ '^[가-힣]+( [가-힣]+)*$' then w := 'name';
     elsif coalesce(r.dep, 'Acting') <> 'Acting' then w := 'dep';
     elsif exists (select 1 from cast_pool cp where cp.tmdb_id = r.t and cp.person_id is not null and cp.person_id is distinct from q) then w := 'pool';
-    elsif q is not null and (select count(*) from people where merged_into is null and name = nm and birth = r.bday) = 1 then w := 'link';
-    elsif k > 0 then w := 'same';
+    elsif q is not null and same_b = 1 then w := 'link';
+    elsif cnt > 0 or exists (select 1 from jsonb_array_elements(p) e where cs_norm(e->>'name') = cs_norm(nm) and (e->>'t')::int <> r.t)
+      or exists (select 1 from arc_ppl_seen s where s.why = 'same' and s.prev->>'name' = nm and s.tmdb_id <> r.t)
+      or exists (select 1 from cast_pool cp where cp.person_id is null and cp.name = nm and cp.tmdb_id is distinct from r.t)
+      or exists (select 1 from candidates c where c.person_id is null and c.name = nm) then w := 'same';
     else w := 'new'; end if;
     if not p_dry then
       if w = 'link' then
+        select jsonb_build_object('name_en', name_en, 'gender', gender, 'pop', pop, 'died', died, 'acted', acted, 'srcs', srcs) into pv from people where id = q;
         update people set tmdb_id = r.t, name_en = coalesce(name_en, r.en), gender = coalesce(nullif(gender, 0), g), pop = r.pop, died = coalesce(died, r.dday),
           acted = true, srcs = (select array_agg(distinct s) from unnest(srcs || array['tmdb']) s), updated_at = now() where id = q;
       elsif w = 'new' then
         insert into people(tmdb_id, name, name_en, gender, pop, region, acted, kinds, birth, died, pob, srcs)
           values (r.t, nm, r.en, g, r.pop, case when r.pob ~* 'korea|한국|대한민국' or (coalesce(r.pob, '') = '' and nm ~ '^[가-힣]{2,4}$') then 'kr' end,
             true, array['actor'], r.bday, r.dday, nullif(r.pob, ''), array['tmdb', 'kr_arc']) returning id into q;
-      elsif w <> 'have' then
-        insert into arc_ppl_seen(tmdb_id, why) values (r.t, w) on conflict (tmdb_id) do update set why = excluded.why, at = now();
+      else pv := jsonb_build_object('name', nm); end if;
+      if w <> 'have' then
+        insert into arc_ppl_seen(tmdb_id, why, person_id, prev) values (r.t, w, case when w in ('link', 'new') then q end, pv)
+          on conflict (tmdb_id) do update set why = excluded.why, person_id = excluded.person_id, prev = excluded.prev, at = now();
       end if;
     end if;
     res := res || jsonb_build_object('t', r.t, 'w', w, 'id', q, 'n', nm);

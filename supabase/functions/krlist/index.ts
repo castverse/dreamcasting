@@ -104,20 +104,20 @@ async function people(b: any) {
   if (!dry && (await db("app_config?k=eq.arc_kr&select=v"))?.[0]?.v?.on !== true) return j({ error: "arc_kr off" }, 409);
   const rx = new RegExp(await db("rpc/_adult_rx", { method: "POST", body: "{}" }), "i");
   const q = await db("rpc/arc_ppl_todo", { method: "POST", body: JSON.stringify({ p_lim: lim, p_lead: Math.max(1, +(b.lead ?? 2)), p_skip: skip }) });
-  const rows: any[] = [], fail: string[] = [], day = (x: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) ? x : null;
+  const rows: any[] = [], fail: string[] = [], bad: number[] = [], day = (x: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) ? x : null;
   await pool(q.ids as number[], 8, async (id) => {
     try {
-      const d = await t(`person/${id}`, { append_to_response: "combined_credits" }), c: any[] = d.combined_credits?.cast || [];
+      const d = await t(`person/${id}`, { append_to_response: "combined_credits" }), c: any[] = (d.combined_credits?.cast || []).filter((x: any) => !(x.genre_ids || []).some((g: number) => [10767, 10763, 10764, 99, 10402].includes(g)) && !/^(self|himself|herself|본인)/i.test(x.character || ""));
       const ko = [...new Set((d.also_known_as || []).map((x: string) => x.trim()).filter((x: string) => /^[가-힣]{2,5}$/.test(x)))] as string[];
       const name = /[가-힣]/.test(d.name || "") ? d.name : ko.length === 1 ? ko[0] : d.name || "";
       const en = [d.name, ...(d.also_known_as || [])].find((x: string) => /^[A-Za-z][A-Za-z .'-]+$/.test(x || "")) || null;
       const seen = new Map<string, any>(c.map((x) => [`${x.media_type}:${x.id}`, x]));
       rows.push({ t: id, name, bday: day(d.birthday), dday: day(d.deathday), gender: d.gender || null, en, pop: d.popularity ?? null, pob: d.place_of_birth || "", dep: d.known_for_department || null, adult: !!d.adult,
         n: seen.size, x: [...seen.values()].filter((x) => x.adult || (rx.test(x.title || x.name || "") && (x.vote_count || 0) < 200)).length });
-    } catch (e) { fail.push(id + " " + e); }
+    } catch (e) { fail.push(id + " " + e); bad.push(id); }
   });
   const res = rows.length ? await db("rpc/arc_ppl_put", { method: "POST", body: JSON.stringify({ p: rows, p_dry: dry }) }) : [];
-  return j({ dry, todo: q.left, res, fail, skip: dry ? [...skip, ...rows.map((x) => x.t)] : skip });
+  return j({ dry, todo: q.left, res, fail, skip: [...skip, ...bad, ...(dry ? rows.map((x) => x.t) : [])] });
 }
 Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ error: "POST only" }, 405);

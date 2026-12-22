@@ -201,10 +201,10 @@ addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.nw-s
 (function(){const f=talkMount;talkMount=async function(){const r=await f.apply(this,arguments);try{await newsMount()}catch(e){}return r}})();
 /* 12/6 David 결정: 배우 페이지에는 그 배우 소식 제목만 보여 주고(인지), 요약은 이야기 탭 "지금 소식"에서 읽음(소비).
    VS 한판처럼 보여 주는 곳과 즐기는 곳을 나눔. 누르면 #talk로 옮기고 그 소식 시트를 바로 엶 */
-async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'');if(!nm)return;
+async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&nmWho(PAGE.name);if(!nm)return;
  const hero=document.querySelector('.pg.actor .ahero, .ahero');if(!hero)return;
  let D=[];try{D=nwUniq(await rpc('news_feed',{lim:6,who:[nm]})||[])}catch(e){}
- if(!(PAGE&&PAGE.kind==='a'&&String(PAGE.name||'').replace(/\s*\(.*\)$/,'')===nm))return;
+ if(!(PAGE&&PAGE.kind==='a'&&nmWho(PAGE.name)===nm))return;
  NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
  hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dnS(nm))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
@@ -233,7 +233,7 @@ setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a')acLayout()}
 /* "알고 계셨나요"에 확정된 소식(수상, 캐스팅 확정, 공개 확정)을 "새 소식"으로 앞에 넣음(person_news_facts 191). 누르면 지금 소식의 그 기사 요약으로.
    이렇게 들어간 기사는 머리 아래 소식 줄에서는 빼서 두 번 나오지 않게 함 */
 (function(){const f=loadPersonTrivia;loadPersonTrivia=async function(pid,name){
- const nm=String(name||'').replace(/\s*\(.*\)$/,'');let F=[];try{F=await rpc('person_news_facts',{nm})||[]}catch(e){}
+ const nm=nmWho(name);let F=[];if(nm)try{F=await rpc('person_news_facts',{nm})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;F=F.slice(0,4);NW.acf=F.map(x=>x.item).filter(Boolean);
  await f.apply(this,arguments);if(!PAGE||PAGE.pid!==pid||!F.length)return;
  const box=$('#trivia');if(!box)return;

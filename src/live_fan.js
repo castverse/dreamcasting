@@ -138,7 +138,7 @@ function credRoll(name,awards,works,prof){
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}
 async function loadHonors(pid,prof){const tp=prof&&prof.tmdb&&(String(prof.tmdb).match(/person\/(\d+)/)||[])[1];const ws=(PAGE&&PAGE.works)||[];
  if(!tp&&!ws.length)return;
- try{const r=await fetch(SB_URL+'/functions/v1/honors',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({person:tp?+tp:null,name:(PAGE&&PAGE.name)||'',works:ws.slice(0,120).map(w=>[w.type==='영화'?'movie':'tv',+w.id])})});
+ try{const r=await fetch(SB_URL+'/functions/v1/honors',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({person:tp?+tp:null,name:nmWho(PAGE&&PAGE.name),works:ws.slice(0,120).map(w=>[w.type==='영화'?'movie':'tv',+w.id])})});
   const d=await r.json();if(!r.ok||d.error||!PAGE||PAGE.pid!==pid)return;if(!d.p_ok&&!Object.keys(d.w||{}).length)return;
   PAGE.hon={p:d.p_ok?d.p:null,w:d.w||{}};if(!PAGE.hon.p)delete PAGE.hon.p;
   const c=$('#cred');if(!c)return;const keep=c.querySelector('.cr-win.hold');c.outerHTML=credRoll(PAGE.name||'',PAGE.awards||[],ws,PAGE.prof);if(keep){const w=document.querySelector('#cred .cr-win');if(w)w.classList.add('hold')}bindCred()}catch(e){}}

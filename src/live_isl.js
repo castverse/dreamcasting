@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="abk-g
 setInterval(()=>{if(!document.hidden)try{abkPaint()}catch(e){}},500);
 
 /* ---- 가벼운 것 1: 배우 소식은 배우 페이지 위 요약 시트로 ---- */
-async function abkNews(id){const nm=String(PAGE.name||'').replace(/\s*\(.*\)$/,''),pid=PAGE.pid;
+async function abkNews(id){const nm=nmWho(PAGE.name),pid=PAGE.pid;
  if(!ABK.nw[pid])ABK.nw[pid]=rpc('news_feed',{lim:12,who:[nm]}).catch(()=>[]);
  const L=await ABK.nw[pid]||[];const x=L.find(y=>String(y.id)===String(id));
  if(!x){NW.f='';NW.open=id;hashGo('talk');return}

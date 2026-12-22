@@ -24,4 +24,5 @@
 .pk2-tot{margin:-4px 0 0}
 .pk2-side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pk2-side .ds-btn{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk2-lk{align-self:center}
+.pk2-lk{align-self:center;position:relative}
+.pk2-lk::after{content:'';position:absolute;inset:-10px -20px -14px}

@@ -54,8 +54,8 @@ function ap2SubHTML(){const nm=PAGE.name;
  <nav class="ap2-tabs" aria-label="배우 페이지 네 칸">${AP2_T.map(([k,t])=>`<button data-act="ap2-tab" data-t="${k}" class="t-${k}">${t}</button>`).join('')}</nav>
  ${AP2_T.map(([k])=>`<div class="ap2-pn" data-t="${k}" hidden></div>`).join('')}</div></section>`}
 /* 오늘 새로 온 것: 소식, 물망 배역, 생일, 알고 계셨나요(날마다 다른 한 줄) */
-async function ap2Ticker(){const nm=String(PAGE.name||'').replace(/\s*\(.*\)$/,''),pid=PAGE.pid,L=[];
- let N=[],T=[];try{N=(typeof nwUniq==='function'?nwUniq:(x=>x))(await rpc('news_feed',{lim:3,who:[nm]})||[])}catch(e){}
+async function ap2Ticker(){const nm=nmBase(PAGE.name),wh=nmWho(PAGE.name),pid=PAGE.pid,L=[];
+ let N=[],T=[];try{if(wh)N=(typeof nwUniq==='function'?nwUniq:(x=>x))(await rpc('news_feed',{lim:3,who:[wh]})||[])}catch(e){}
  try{T=await rpc('person_trivia',{pid})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;
  N.slice(0,2).forEach(x=>L.push({k:'새 소식',c:'k-nw',t:x.title,a:'acnw',id:x.id}));

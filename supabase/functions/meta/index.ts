@@ -1,3 +1,4 @@
+import { posterPicks, swapPoster } from "../_shared/poster.ts";
 import { callGemini, GEM_KEY } from "./ai.ts";
 // 메타 정보 Edge Function (TMDB + Wikidata)
 // 요청 (POST, 하나만):
@@ -275,7 +276,9 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return j({ error: "json" }, 400, h); }
   try {
     if (typeof b.person === "number") {
-      const r = await person(b.person, token) as { error?: string; status?: number };
+      const r = await person(b.person, token) as { error?: string; status?: number; profile?: { works?: { id: number; type: string; poster?: string }[] } };
+      const ws = r.profile?.works, pkey = (w: { id: number; type: string }) => `${w.type === "영화" ? "movie" : "tv"}:${w.id}`;
+      if (ws?.length) { const pk = await posterPicks(ws.map(pkey)); for (const w of ws) w.poster = swapPoster(w.poster || "", pk.get(pkey(w))); }
       return j(r, r.status || 200, h);
     }
     if (typeof b.topic === "string" && b.topic.length <= 40) {

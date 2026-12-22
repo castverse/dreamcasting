@@ -10,6 +10,8 @@
 #duel .vsf.xk-ad .xk-ops .xk-o .xk-cp,#duel .vsf.xk-ad .xk-ops .xk-o b{display:block;width:calc(50% - 35px);font:400 16px/21px var(--ds-f-disp);letter-spacing:0;word-break:keep-all;text-wrap:balance;color:var(--ds-ink)}
 #duel .vsf.xk-ad .xk-ops .xk-o b{font-size:20px;line-height:26px}
 #duel .xk-ad .xk-ops .xk-vs{z-index:2;display:grid;place-items:center;width:36px;height:28px;padding:0;border-radius:var(--ds-r-m);background:var(--ds-bg);box-shadow:none;font:400 14px/1 var(--ds-f-num);color:var(--ds-info)}
+/* 아주 긴 문구는 네 줄까지(카드 밖으로 잘리지 않게) */
+#duel .vsf.xk-ad .xk-ops .xk-o .xk-cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 /* 첫 탭: 고른 쪽만 주황. 확정 안내는 아래 주 버튼("정장 광고로 확정")이 하므로 카드 위 알약은 뺌 */
 #duel .xk-ad .xk-ops .ch-ask{display:none}
 #duel .xk-ad .xk-ops:has([data-v="a"].hi) .va-a,#duel .xk-ad .xk-ops:has([data-v="a"].win) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].hi) .va-b,#duel .xk-ad .xk-ops:has([data-v="b"].win) .va-b{fill:var(--ds-cta-soft);stroke:var(--ds-cta)}

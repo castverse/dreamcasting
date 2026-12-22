@@ -1,5 +1,6 @@
 // 작품 상세 Edge Function: 필모그래피 카드를 누르면 줄거리, 주요 출연진, 광장 안 연결(투표 주제, 배우 페이지)을 돌려줌
 // 요청: { media: "movie" | "tv", id: TMDB id }. 결과는 tmdb_cache에 7일 캐시
+import { posterPicks, swapPoster } from "../_shared/poster.ts";
 const ORIGINS = [/^https:\/\/(www\.)?castverse\.app$/, /^https:\/\/pdavid97\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/, /^null$/];
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, TTL = 7 * 864e5;
 const TOKEN = Deno.env.get("TMDB_TOKEN") || "";
@@ -61,8 +62,9 @@ async function detail(media: string, id: number) {
   const names = [...pid.values()].map((p) => p.name);
   const races = names.length ? await (await rest(`candidates?select=name,roles!candidates_role_id_fkey!inner(ch,topic_id,topics!inner(title,closed_at))&in_set=is.true&roles.topics.closed_at=is.null&name=in.(${names.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})&limit=30`)).json() : [];
   const adapt = await (await rest(`work?select=id,adaptation!adaptation_src_work_id_fkey(direction,status,dst:work!adaptation_dst_work_id_fkey(title,year,media,tmdb_id)),orig:adaptation!adaptation_dst_work_id_fkey(direction,src:work!adaptation_src_work_id_fkey(title,year,media,tmdb_id))&media=eq.${media}&tmdb_id=eq.${id}`)).json();
+  const pk = (await posterPicks([`${media}:${id}`])).get(`${media}:${id}`);
   return {
-    ...base,
+    ...base, poster: swapPoster(String(base.poster || ""), pk),
     cast: (base.cast as { tmdb_id: number }[]).map((m) => ({ ...m, pid: pid.get(m.tmdb_id)?.id || null })),
     topics: Array.isArray(topics) ? topics : [],
     races: (Array.isArray(races) ? races : []).map((r: { name: string; roles: { ch: string; topic_id: string; topics: { title: string } } }) => ({ name: r.name, ch: r.roles.ch, tid: r.roles.topic_id, title: r.roles.topics.title })),

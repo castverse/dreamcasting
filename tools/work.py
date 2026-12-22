@@ -10,7 +10,7 @@
   python3 tools/work.py deploycheck      deploy.sh가 부름. 겹치면 알리기만 하고 막지 않음
 
 겹침: 같은 파일을 고치거나, 서버(DB) 변경이 둘 이상이면 시작하지 않음(종료 코드 1).
-24시간 동안 소식이 없는 줄은 끝난 것으로 봄. 더 걸리거나 고칠 파일이 늘면 start를 다시 함(앞서 적은 파일과 서버는 그대로 이어받음).
+24시간 동안 소식이 없는 줄은 끝난 것으로 봄. 고칠 파일이 늘면 start를 다시 함(앞서 적은 파일과 서버는 이어받음). 24시간이 지났으면 이어받지 못하니 전체를 다시 적음.
 """
 import sys,json,re,uuid,subprocess,argparse,pathlib,datetime
 ROOT=pathlib.Path(__file__).resolve().parent.parent
@@ -74,7 +74,7 @@ def paths(s):
     out=[]
     for x in split(s):
         q=pathlib.Path(x);q=q if q.is_absolute() else ROOT/q
-        if not q.exists() and (ROOT/'src'/x).exists(): q=ROOT/'src'/x
+        if not q.exists() and ((ROOT/'src'/x).exists() or re.fullmatch(r'live_\w+\.(js|css)',x)): q=ROOT/'src'/x
         q=q.resolve()
         if not q.is_relative_to(ROOT): sys.exit(f'저장소 밖 경로: {x}')
         if q.is_dir(): sys.exit(f'폴더 말고 고칠 파일을 적어 주세요: {x}')

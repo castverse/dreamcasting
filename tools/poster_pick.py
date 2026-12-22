@@ -34,12 +34,13 @@ def count(path, model):
     g = cv2.resize(cv2.cvtColor(im[:int(h * .8)], cv2.COLOR_BGR2GRAY), (17, 16), interpolation=cv2.INTER_AREA)
     return sum(1 if a >= FULL else .35 for a in ws if a >= SMALL), sum(a >= SMALL for a in ws), (g[:, 1:] > g[:, :-1]).flatten()
 
-def better(b, c):
+def better(b, c, lang='ko'):
     """지금 포스터 c를 b로 바꿀지: b에 두 명 이상 나오고, 지금보다 또렷이 많거나, 사람 수가 같으면서 한국어 제목일 때.
-    제목 글자만 다른 같은 그림이면 한국어 제목 쪽으로만 바꿈"""
+    제목 글자만 다른 같은 그림이면 한국어 제목 쪽으로만 바꿈. 외국 작품은 지금 것이 대개 한국어 제목이라 사람이 확실히 많아질 때만"""
     eb, ec = min(5., b['e']), min(5., c['e'])
     if eb < 1.7: return False
     if (b['g'] != c['g']).mean() < .16: return b['l'] == 'ko' and c['l'] != 'ko'
+    if lang != 'ko' and b['l'] != 'ko' and b['n'] - c['n'] < (2 if c['n'] < 2 else 3): return False
     if b['n'] <= c['n'] and not (b['l'] == 'ko' and c['l'] not in ('ko', '')): return False
     return eb >= ec + .7 or (ec < 1.7 and eb > ec + .3) or (eb >= ec - .3 and b['l'] == 'ko' and c['l'] not in ('ko', ''))
 
@@ -63,7 +64,7 @@ def one(a):
         if bad * 3 > len(L): return {'key': key, 'err': '사진 받기 실패 %d/%d' % (bad, len(L))}
         if not L: return {'key': key, 'path': None, 'n': 0, 'cur': None}
         b = max(enumerate(L), key=lambda z: rate(z[1], z[0], lang))[1]
-        ok = b['e'] >= 1.7 and (not c0 or c0['g'] is None or better(b, c0))
+        ok = b['e'] >= 1.7 and (not c0 or c0['g'] is None or better(b, c0, lang))
         return {'key': key, 'path': b['p'] if ok and b is not c0 else None, 'n': int((b if ok else c0 or b)['n']), 'cur': cur if cur != '/' else None, 'n0': c0['n'] if c0 else 0}
     except Exception as e:
         return {'key': key, 'err': str(e)[:80]}

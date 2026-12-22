@@ -56,18 +56,12 @@ begin
   else new.poster := _poster_swap(new.poster, p, 'https://image.tmdb.org/t/p/w342'); end if;
   return new;
 end $$;
-drop trigger if exists poster_pick_t on topics;
-create trigger poster_pick_t before insert or update of work on topics for each row execute function _poster_trg();
-drop trigger if exists poster_pick_t on ip_work;
-create trigger poster_pick_t before insert or update of poster on ip_work for each row execute function _poster_trg();
-drop trigger if exists poster_pick_t on now_titles;
-create trigger poster_pick_t before insert or update of poster on now_titles for each row execute function _poster_trg();
-drop trigger if exists poster_pick_t on ott_top10;
-create trigger poster_pick_t before insert or update of poster, tkey on ott_top10 for each row execute function _poster_trg();
-drop trigger if exists poster_pick_t on film_type;
-create trigger poster_pick_t before insert or update of poster on film_type for each row execute function _poster_trg();
-drop trigger if exists poster_pick_t on tmdb_cache;
-create trigger poster_pick_t before insert or update of url on tmdb_cache for each row when (new.k like 'k:%') execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of work on topics for each row execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of poster on ip_work for each row execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of poster on now_titles for each row execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of poster, tkey on ott_top10 for each row execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of poster on film_type for each row execute function _poster_trg();
+create or replace trigger poster_pick_t before insert or update of url on tmdb_cache for each row when (new.k like 'k:%') execute function _poster_trg();
 
 -- 이미 들어 있는 줄에 반영(위 트리거가 실제 값을 바꿈). 바뀐 작품 줄 수
 create or replace function public._poster_apply(ks text[]) returns int

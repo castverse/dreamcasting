@@ -38,7 +38,6 @@ body.ap2on #gnav{display:none!important}
 .ap2-tl span{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap2-tl small{display:block;margin-top:2px;font-size:12px;color:#A8A49A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap2-tile.t-hall .ap2-tt svg{color:var(--tier)}.ap2-tile.t-cheer .ap2-tt svg{color:var(--up)}.ap2-tile.t-lounge .ap2-tt svg{color:#8FD3FF}.ap2-tile.t-cast .ap2-tt svg{color:#F4F1E8}
-.ap2-tile.lime{background:var(--cta);border-color:var(--cta);color:#0A0A0A}.ap2-tile.lime .ap2-tt svg{color:#0A0A0A}.ap2-tile.lime small{color:#2F3A0A}
 .ap2-new{position:absolute;top:10px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--up);color:#0A0A0A;font-size:11px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 @media (max-height:720px){.ap2-hero>.ap2-st.big{height:56dvh}.ap2-fade{top:28dvh;height:29dvh}.ap2-tile{height:88px;padding:10px 12px}.ap2-nm h1{font-size:30px}.ap2-tk,.ap2-tki,.ap2-tki0{height:48px}}
 /* 서브: 큰 사진 위로 시트, 끝까지 올리면 섬 */

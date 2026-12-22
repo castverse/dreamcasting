@@ -15,6 +15,8 @@
 - 디자인은 모바일이 기본. 데스크탑도 가운데 앱 폭(src/live_app.css의 --appw)으로 같은 화면을 보여줌. tools/build.py가 480px 이상 max-width 규칙은 항상 적용하고 min-width(데스크탑 전용) 규칙은 빼므로, 새 CSS는 모바일 기준으로만 작성
 
 ## 여러 작업 세션이 함께 작업할 때 (12/1 결정)
+- **시작 전에(12/21 David)**: `git fetch origin main`으로 최신을 받고 `python3 tools/work.py rules`(CLAUDE.md 뒤에 생긴 규칙 파일 목록, 건드릴 화면과 관련된 것을 읽음), 코드나 서버를 고치면 `python3 tools/work.py start "하는 일" --files ... --db ...`로 다른 채팅과 겹치는지 확인. 배포까지 끝나면 `done`. 자세한 것은 docs/rules/2026-12-21-parallel-work.md
+- **새 규칙은 이 파일 끝에 덧붙이지 않고** docs/rules/YYYY-MM-DD-주제.md로 작업마다 하나씩. 새 src 파일은 tools/build.py 목록에 넣지 않고 첫 줄에 `/* @load 20261222-0930 설명 */`
 - 배포는 항상 `bash tools/deploy.sh`로만. 스크립트가 원격 최신 코드를 받아 내 커밋을 그 위로 얹고, index.html을 src 조각으로 다시 빌드하고, 문법 검사를 통과해야 푸시함. "충돌"로 멈추면 그 원본 파일을 최신 원격과 손으로 합친 뒤 다시 배포
 - index.html은 직접 고치지 않음(결과물이라 다시 빌드하면 덮어씀). 고칠 것은 src 조각에서
 - 작업 시작 전 `git fetch origin main` 후 `git log HEAD..FETCH_HEAD`로 다른 세션이 올린 것을 먼저 확인하고 받아 둠

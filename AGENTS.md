@@ -10,7 +10,8 @@
 - PR 본문 첫 줄에 "등급: A / B / C 기술 / C 사업"을 적음
 - David의 결정은 대화에서 내린 지시가 곧 승인(Claude가 decided:approve, agent:ready 라벨을 붙여 기록). 이슈마다 approve 댓글은 필요 없음
 - David의 결정이 필요하면 직접 묻지 말고 결정 요청 이슈(템플릿 "결정 요청")를 만들고 하던 일은 계속함. 선택지, 기본안, 마감, 승인 시 다음 행동을 적음
-- 결정 기록: 큰 결정은 docs/decisions/YYYY-MM-DD-주제.md로 남기고 CLAUDE.md에 한 줄
+- 결정 기록: 큰 결정은 docs/decisions/YYYY-MM-DD-주제.md로, 작업별 규칙은 docs/rules/YYYY-MM-DD-주제.md로 남김(CLAUDE.md 끝에 덧붙이지 않음)
+- 코드나 서버를 고치기 전에 `python3 tools/work.py start`로 다른 채팅과 겹치는지 확인하고, 끝나면 `done`(docs/rules/2026-12-21-parallel-work.md)
 
 ## 위험 등급과 처리 (12/9 David 결정, 이슈 #34가 정본)
 | 등급 | 예 | 리뷰 | 머지와 반영 |

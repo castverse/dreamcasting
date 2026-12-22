@@ -33,6 +33,8 @@ rebuild
 git add -A
 if ! git diff --cached --quiet; then G commit -q -m "$MSG"; fi
 
+git fetch -q origin main && python3 tools/work.py deploycheck || true
+
 for TRY in 1 2 3; do
   # 2. 원격 최신 코드 위로 얹기
   git fetch -q origin main

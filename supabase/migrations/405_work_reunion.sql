@@ -17,6 +17,9 @@ language sql stable security definer set search_path to 'public' as $function$
     select w.key, w.title, w.year, w.poster, o.nms, o.n, o.s
       from o join ip_work w on w.key = o.key cross join me
      where w.poster is not null and not _arc_skip(w.genres) and not same_franchise(w.title, w.title_en, me.title, me.title_en)
+       -- 해리 포터처럼 부제가 붙어 위 함수가 못 잡는 시리즈: 앞 두 낱말이 같고 띄어쓰기를 뺀 길이가 5자 이상
+       and not (split_part(w.title, ' ', 1) || split_part(w.title, ' ', 2) = split_part(me.title, ' ', 1) || split_part(me.title, ' ', 2)
+                and split_part(w.title, ' ', 2) <> '' and length(split_part(w.title, ' ', 1) || split_part(w.title, ' ', 2)) >= 5)
      order by o.n desc, o.s, w.key limit least(greatest(coalesce(p_lim, 12), 1), 24))
   select coalesce(jsonb_agg(jsonb_build_object('k', key, 't', title, 'y', year, 'p', poster, 'n', nms) order by n desc, s, key), '[]'::jsonb) from r
 $function$;

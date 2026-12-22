@@ -7,7 +7,9 @@
 - 넣은 뒤 arc_meta_refresh() 실행. 추천에 쓰이는 곳: role_pool_more, buddy_addcands_src(한국어 출연작 수), fl_tier_score(리그 섭외 등급의 경력), pool_regions_refresh, work_search, rolecard_todo, ott_draft_todo(넷플릭스 톱10에 오른 2년 넘은 작품은 판 초안이 될 수 있음). 앞뒤 결과를 비교할 것
 - 되돌리기: supabase/migrations/down/381_arc_kr.down.sql
 - 단막극 묶음 프로그램(베스트극장, 드라마 스페셜 등)은 krlist ANTH로 뺌
-- 12/22 첫 실행: 2,422편 넣음(원어 한국어 445편에서 2,867편). 넣은 뒤 arc_kr은 다시 끔
+- 12/22 첫 실행: 2,422편 넣음(원어 한국어 445편에서 2,867편)
 - 배우 잇기(383): krlist `{people: 60, lead: 2, dry}`가 앞 5명 배역으로 lead편 이상 나온 사진 있는 배우를 people에 이음. 이름과 생일이 같고 TMDB 번호만 비어 있던 사람은 번호를 채우고, 같은 이름이 없으면 새로 만듦. 같은 이름, 성인물로 보이는 출연작이 많은 사람, 한글 이름이 없는 사람은 만들지 않고 arc_ppl_seen에 이유만 남김(명단은 저장소와 이슈에 적지 않음). 사람 한 명에 출연 기록이 약 14KB 쌓이므로(dc-ingest-credits) 무료 한도 500MB 안에서는 lead 2까지만, 유료 전환 뒤 1로 넓힘
 - 도감에서 숨기기: ip_work.genres에 '도감 숨김'을 더하면 _arc_skip이 도감 목록과 숫자에서 뺌
 - 12/22 전후 비교: 리그 비용은 1,536명 중 64명이 한 단계만 바뀜. 한국 배우를 뽑는 배역의 추가 후보(role_pool_more)는 장르 경험 점수가 골고루 차서 원작 나이대에 가까운 배우가 앞으로 옴. 외국 배우 배역은 거의 그대로
+- 매달 갱신(386): cron dc-arc-kr-tv, dc-arc-kr-movie, dc-arc-kr-people(매달 5일 18:05~18:20 UTC, arc_kr_kick)가 지난해와 올해 작품과 새 배우를 더함. 그래서 arc_kr은 켜 둠. 용량이 arc_kr.max_mb(485)를 넘으면 쉼, 유료 전환 뒤 올릴 것
+- 배우 잇기 첫 실행(12/22): 번호를 이은 사람 228명, 새로 만든 사람 444명, 확인이 필요해 넣지 않은 사람 107명(대부분 같은 이름)

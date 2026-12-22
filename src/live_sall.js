@@ -57,8 +57,9 @@ function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d
  let O=(SALL_ORD[SALL.ctx]||SALL_ORD.exp).slice();
  const sim=d.people.length&&!d.people.some(x=>x.cast||sallN(x.n+dispName(x.n)).includes(n));/* 이름이 비슷하기만 한 배우 */
  if(d.people.length&&d.people.every(x=>x.cast)&&O.indexOf('people')<O.indexOf('works'))O=O.filter(k=>k!=='people'),O.splice(O.indexOf('works')+1,0,'people');/* 작품 이름으로 찾으면 작품 다음에 출연진 */
+ const far=d.works.length&&!d.works.some(x=>{const t=sallN(x.t);return t.includes(n)||(t.length>1&&n.includes(t))});/* 제목이 비슷하기만 한 작품 */
  if(sim)O=O.filter(k=>k!=='people').concat('people');
- if(SALL.late)O=O.filter(k=>k!=='works').concat('works');
+ if(SALL.late||far)O=O.filter(k=>k!=='works').concat('works');
  if(d.menu.some(x=>x.ex))O=['menu',...O.filter(k=>k!=='menu')];
  const nm=k=>k==='people'?(d.people.some(x=>x.cast)?'이 작품에 나온 배우':sim?'혹시 이 배우를 찾으셨나요?':'배우'):k==='vote'?'열린 투표':SALL_CH.find(c=>c[0]===k)[1];
  const sec=k=>{const L=d[k]||[];if(!L.length||(f!=='all'&&f!==k))return '';const m=f==='all'?3:99;
@@ -103,11 +104,13 @@ if(SALL_ON&&ARC_ON){
  const pl=pmLoad;pmLoad=async function(){const w=PM.want,r=await pl.apply(this,arguments);if(w&&!ckFind(w)){try{const m=await rpc('pm_one',{p_id:+w});if(m&&m.id){PM.list=[m,...(PM.list||[])];if(m.a&&m.b)await loadNames([m.a.name,m.b.name].filter(Boolean))}}catch(e){}PM.want=null}return r};
  /* ---------- 나 탭 설정: 닉네임 검색 허용(12/22 David: 스스로 켠 회원만) ---------- */
  const FB={uid:null,on:false,can:false,busy:false};
- const fbSet=b=>{b.setAttribute('aria-checked',FB.on);b.textContent=FB.on?'켜짐':'꺼짐'};
+ const fbSet=b=>{b.setAttribute('aria-checked',FB.on);b.classList.toggle('on',FB.on===true);b.textContent=FB.on?'켜짐':'꺼짐'};
  if(typeof m3Tag==='function'){const mt=m3Tag;m3Tag=function(pg){
   if(USER&&PROF&&M3.k==='set'&&pg.classList.contains('user')){
    if(FB.uid!==USER.id){FB.uid=USER.id;FB.can=false;rpc('findable_get').then(d=>{FB.on=!!(d&&d.on);FB.can=!!(d&&d.can)}).catch(()=>{setTimeout(()=>{FB.uid=null},15000)})}
    else if(FB.can&&!pg.querySelector('#sallFb')){const at=pg.querySelector(':scope>.acct-out');(at?h=>at.insertAdjacentHTML('beforebegin',h):h=>pg.insertAdjacentHTML('beforeend',h))(`<section id="sallFb" class="sv-card sall-fb"><div><b>닉네임으로 나를 찾을 수 있게</b><button type="button" role="switch" class="ds-chip" data-act="sall-fb" aria-label="닉네임으로 나를 찾을 수 있게"></button></div><p>켜면 다른 사람이 검색에서 내 닉네임과 프로필 그림을 보고, 눌러서 내 프로필 페이지로 올 수 있어요. 언제든 끌 수 있어요</p></section>`);fbSet(pg.querySelector('#sallFb [role=switch]'))}}
   return mt.apply(this,arguments)}}
+ /* 한 글자(궁, 시)도 잠깐 멈추면 찾고, 다 지우면 안내로 돌아감. 두 글자부터는 live_arc.js가 찾음 */
+ let ft1=0;document.addEventListener('input',e=>{if(e.target.id!=='arcQ')return;clearTimeout(ft1);const v=e.target.value.trim();if(!v)sallRun('');else if(v.length===1&&/[가-힣a-z0-9]/i.test(v))ft1=setTimeout(()=>{if(v!==ARC.q)sallRun(v)},700)});
  document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="sall-fb"]');if(!b)return;e.preventDefault();e.stopPropagation();if(FB.busy)return;FB.busy=true;const to=!FB.on;
   try{FB.on=!!(await rpc('findable_set',{p_on:to}));toast(FB.on?'이제 닉네임으로 나를 찾을 수 있어요':'이제 검색에 나오지 않아요');track('findable',{m:{on:FB.on?1:0}})}catch(x){toast(errMsg(x))}FB.busy=false;const n=document.querySelector('#sallFb [role=switch]');if(n)fbSet(n)},true)}

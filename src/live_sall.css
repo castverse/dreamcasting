@@ -20,4 +20,3 @@ html.fnd .fnd-b.on{color:var(--ds-cta)!important;background:var(--ds-cta-soft)!i
 .sall-fb b{font-size:14.5px}
 .sall-fb p{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ds-mute)}
 .sall-fb .ds-chip{flex:none;height:44px;min-width:72px;justify-content:center}
-.sall-fb .ds-chip[aria-checked="true"]{border-color:var(--ds-cta);color:var(--ds-cta);background:var(--ds-cta-soft)}

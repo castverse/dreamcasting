@@ -1,5 +1,5 @@
 /* @load 20261222-2300 작품, 배우, 배역 사진 모양 구분(12/22 David). 규칙은 docs/rules/2026-12-22-photo-frames.md
-   작품 = 라이트박스(액자, 종이 두께, 뒤로 번지는 포스터 색), 배우 = 프로필(테두리 없이 꽉 차게, 큰 이름), 배역 = 무대(아치, 바닥 조명, 배역 이름만)
+   작품 = 라이트박스(액자, 종이 두께, 뒤로 번지는 포스터 색), 배우 = 프로필(테두리 없이 꽉 차게, 큰 이름), 배역 = 무대(아치, 뒤에서 비추는 후광, 배역 이름만)
    내 도감의 작은 칸(.arc-r5)은 따로 */
 /* 작품 */
 #arc[data-v="works"] .arc-g{gap:20px 16px;padding:10px 20px 20px}
@@ -20,11 +20,12 @@
 :is(.arc-g,.arc-sg)>.arc-c.a>.cap b{font:400 19px/1.08 var(--ds-f-disp);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;word-break:keep-all;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 /* 배역 */
 .arc-sg:has(>.arc-c.r){gap:16px 12px}
-.arc-g.two{gap:18px 16px;padding:0 24px 16px}
+.arc-g.two{gap:18px 16px;margin-top:0;padding:16px 24px 16px}
 :is(.arc-g,.arc-sg)>.arc-c.r{text-align:center}
-:is(.arc-g,.arc-sg)>.arc-c.r::before{content:"";position:absolute;left:-6%;right:-6%;bottom:30px;height:44px;background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--ds-cta),rgba(255,122,26,.35) 45%,rgba(255,122,26,0));pointer-events:none}
+/* 조명은 사진 밖으로(12/22 David, 시안 31번 A안): 아치 뒤에서 크림빛이 번지고, 사진 위에는 색을 덮지 않음 */
+:is(.arc-g,.arc-sg)>.arc-c.r::before{content:"";position:absolute;left:0;right:0;top:0;aspect-ratio:7/9;border-radius:50% 50% 0 0/38.9% 38.9% 0 0;box-shadow:0 -2px 14px 2px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta));opacity:.72;pointer-events:none}
 :is(.arc-g,.arc-sg)>.arc-c.r>.ph{border-radius:50% 50% 0 0/38.9% 38.9% 0 0;aspect-ratio:7/9;--fy:.46}
-:is(.arc-g,.arc-sg)>.arc-c.r>.ph::after{top:0;height:auto;background:linear-gradient(205deg,rgba(255,122,26,.42),rgba(255,122,26,0) 42%),linear-gradient(0deg,rgba(255,122,26,.5),rgba(255,122,26,0) 20%)}
+:is(.arc-g,.arc-sg)>.arc-c.r>.ph::after{top:0;height:auto;border-radius:inherit;background:none;box-shadow:inset 0 0 0 1.5px var(--ds-info);-webkit-mask-image:linear-gradient(#000 30%,rgba(0,0,0,.15));mask-image:linear-gradient(#000 30%,rgba(0,0,0,.15))}
 :is(.arc-g,.arc-sg)>.arc-c.r>.cap{position:relative;display:block;left:0;right:0;bottom:0;height:46px;padding-top:9px;box-sizing:border-box}
 :is(.arc-g,.arc-sg)>.arc-c.r>.cap b{font:400 18px/1.15 var(--ds-f-disp);color:var(--ds-info);text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .arc-sg>.arc-c.r>.cap b{font-size:15px}
@@ -33,4 +34,7 @@
 /* 첫 방문 "누구부터 캐스팅해 볼까요?"도 같은 모양 */
 .fst-c.fst-w .fst-ph{inset:4px auto 50px 50%;aspect-ratio:2/3;max-width:92%;transform:translateX(-50%) perspective(520px) rotateY(-11deg);box-sizing:border-box;border:3px solid var(--ds-s3);border-radius:3px;background-size:contain;background-repeat:no-repeat;background-position:center;background-color:var(--ds-s3);box-shadow:3px 0 0 var(--ds-ink),4px 1px 0 var(--ds-mute2),10px 10px 18px rgba(0,0,0,.6)}
 .fst-c:not(.fst-w)[data-k="a"] .fst-ph{border-radius:0}
-.fst-c:not(.fst-w)[data-k="r"] .fst-ph{border-radius:999px 999px 0 0;box-shadow:0 10px 22px -8px var(--ds-cta)}
+.fst-c:not(.fst-w)[data-k="r"] .fst-ph{border-radius:999px 999px 0 0;box-shadow:0 0 0 1.5px var(--ds-info),0 -2px 14px 0 color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta))}
+/* 후광이 칸 위에서 잘리지 않게 */
+.fst-c:not(.fst-w)[data-k="r"]{overflow:visible}
+.fst-res{padding:16px 10px 0;margin:-16px -10px 0}

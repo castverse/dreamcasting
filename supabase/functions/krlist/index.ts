@@ -43,6 +43,8 @@ const NO = [10767, 10763, 10764, 16, 10762, 99], DR = [18, 80, 9648, 35, 10765, 
 const NOTY = ["Reality", "Talk Show", "News", "Documentary", "Video"];
 const ADKW = /softcore|pinku|erotic movie|pornograph/i;
 // 표시나 제목에 걸리지만 사람이 확인한 일반 작품: 음란서생, 야한(夜限) 사진관
+// 여러 단막극을 한 제목으로 묶은 프로그램은 배역이 회차마다 달라 넣지 않음(전설의 고향은 이름난 연작이라 그대로)
+const ANTH = /베스트\s?극장|드라마\s?(스페셜|스테이지|페스타|시티)|단막/;
 const OKKEY = new Set(["movie:133336", "tv:223890"]);
 const CAST = 12, BATCH = 80;
 async function sync(b: any) {
@@ -76,10 +78,11 @@ async function sync(b: any) {
       const kw = (d.keywords?.results || d.keywords?.keywords || []).map((x: any) => String(x.name)).join("|");
       const year = +String(d.release_date || d.first_air_date || "").slice(0, 4) || null;
       if (!OKKEY.has(key) && (d.adult || rx.test(title) || ADKW.test(kw))) { hold.push([key, title]); return; }
-      const why = !title || !year || !/[가-힣0-9A-Za-z]/.test(title) || /[\u4e00-\u9fff\u0e00-\u0e7f]/.test(title.replace(/\(.*?\)/g, "")) ? "title"
+      let why = !title || !year || !/[가-힣0-9A-Za-z]/.test(title) || /[\u4e00-\u9fff\u0e00-\u0e7f]/.test(title.replace(/\(.*?\)/g, "")) ? "title"
         : m === "tv" && NOTY.includes(d.type) ? "type" : n < 4 || c.slice(0, 10).filter((x) => x.profile_path).length < 2 ? "cast"
         // 회차가 1~2로 적힌 것은 단막극. 출연진이 많으면 회차 기록이 덜 된 연속극
         : m === "tv" && (d.number_of_episodes || 0) <= 2 && n < 12 ? "single" : m === "movie" && d.runtime > 0 && d.runtime < 60 ? "short" : "";
+      if (!why && m === "tv" && ANTH.test(title)) why = "단막극 묶음";
       if (why) { drop.push([key, title, why]); return; }
       works.push({ key, grp: ["kr_arc"], title, title_en: d.original_title || d.original_name, year, lang: d.original_language || null, countries: d.origin_country || [], genres: (d.genres || []).map((x: any) => x.name), pop: d.popularity || null, poster: d.poster_path || null, updated_at: new Date().toISOString() });
       const rows = c.slice(0, CAST).map((x: any, o: number) => ({ key, tmdb_person: x.id, name: x.name, character: (m === "tv" ? x.roles?.[0]?.character : x.character) || "", ord: m === "tv" ? o : x.order ?? o, gender: x.gender ?? null, profile: x.profile_path || null }));

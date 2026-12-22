@@ -6,3 +6,5 @@
 - 이미 있는 작품은 건드리지 않음. 새 줄은 grp {kr_arc}, 출연진은 12명까지(서버 공간). 넣기 전후에 `select sum(pg_database_size(datname)) from pg_database`로 용량 확인(무료 한도 500MB)
 - 넣은 뒤 arc_meta_refresh() 실행. 추천에 쓰이는 곳: role_pool_more, buddy_addcands_src(한국어 출연작 수), fl_tier_score(리그 섭외 등급의 경력), pool_regions_refresh, work_search, rolecard_todo, ott_draft_todo(넷플릭스 톱10에 오른 2년 넘은 작품은 판 초안이 될 수 있음). 앞뒤 결과를 비교할 것
 - 되돌리기: supabase/migrations/down/381_arc_kr.down.sql
+- 단막극 묶음 프로그램(베스트극장, 드라마 스페셜 등)은 krlist ANTH로 뺌
+- 12/22 첫 실행: 2,422편 넣음(원어 한국어 445편에서 2,867편). 넣은 뒤 arc_kr은 다시 끔

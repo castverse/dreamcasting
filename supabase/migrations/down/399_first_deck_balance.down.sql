@@ -1,4 +1,4 @@
--- 395 되돌리기. 덱만 되돌리려면: update app_config set v = '{"on": false}' where k = 'deck_bal';
+-- 399 되돌리기. 덱만 되돌리려면: update app_config set v = '{"on": false}' where k = 'deck_bal';
 select cron.unschedule('dc-rtype-open');
 do $do$
 declare d text := pg_get_functiondef('public.first_deck'::regproc);

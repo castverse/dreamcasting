@@ -1,0 +1,1 @@
+-- 400 되돌리기: 399의 _first_deck_bal과 _rtype_open_todo를 다시 실행(supabase/migrations/399_first_deck_balance.sql). 덱만 끄려면 update app_config set v='{"on":false}' where k='deck_bal'

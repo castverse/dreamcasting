@@ -1,19 +1,19 @@
 /* @load 20261222-2310 리포트 점수를 실제 선택으로(12/22 David): 고른 배우를 같은 배역의 다른 후보와 견준 점수.
    예전에는 배역 유형(rtype)도 점수에 넣어, 누구를 골라도 같은 점수가 나왔음("지킨다 99").
    축마다 d = 고른 배우의 연기 결 - 그때 보인 후보들의 평균. 점수 v(-1~1) = d의 합 / 그쪽으로 갈 수 있었던 최대.
-   z = d의 합 / 아무나 골랐을 때의 흔들림. 크기가 아니라 z로 말의 세기를 정함(표가 적거나 고르게 골랐으면 단정하지 않음).
+   z = d의 합 / 아무나 골랐을 때의 흔들림. z가 작으면(표가 적거나 고르게 고름) 점수도 50 쪽으로 당김. 말은 크기가 아니라 z로 말의 세기를 정함(표가 적거나 고르게 골랐으면 단정하지 않음).
    좋아하는 배역으로 시작한 사람은 그 배역도 직접 고른 것이라 한 번의 선택으로 셈.
    표 기반 리포트(DNA.mode 'votes')만. 규칙은 docs/rules/2026-12-22-report-real-choice.md */
 const PREF_MIN=.15;/* 후보끼리 이만큼도 다르지 않은 축은 견주지 않음 */
 const PREF_Z=[1.65,2.3];/* 네 축 중 가장 강한 축의 z: 앞보다 작으면 "아직 뚜렷하지 않음", 뒤보다 크면 "확실히" */
 /* 표를 낼 때 화면에 있던 후보 id. 화제 판은 이벤트의 shown, 덱은 그 배역 카드의 후보 */
 function prefShown(o){try{const s=o&&o.m&&o.m.shown;if(Array.isArray(s)){const a=s.filter(x=>/^c\d+$/.test(x)).map(x=>+x.slice(1));if(a.length>1)return a}
-  for(const t of(typeof DECK!=='undefined'&&DECK)||[]){const r=(t&&t.roles||[]).find(x=>+x.id===+o.r);if(r)return (r.cands||[]).slice(0,24).map(c=>+c.id).filter(Boolean)}}catch(e){}return null}
+  for(const t of(typeof DECK!=='undefined'&&DECK)||[]){const r=(t&&t.roles||[]).find(x=>+x.id===+o.r);if(r)return ((typeof hcCands==='function'&&hcCands(r))||r.cands||[]).map(c=>+c.id).filter(Boolean)}}catch(e){}return null}
 function prefSet(r,L){const x=L.find(y=>+y.r===+r.rid),s=x&&Array.isArray(x.s)?new Set(x.s.map(Number)):null;if(!s)return r.cands;const a=r.cands.filter(c=>s.has(+c.id)||c.name===r.pick);return a.length>1?a:r.cands}
 /* P: [{x 고른 값, a 그때 보인 값들}] → {v, z, n, d} */
 function prefAxis(P){let s=0,up=0,dn=0,va=0;const d=[];P.forEach(({x,a})=>{const mx=Math.max(...a),mn=Math.min(...a);if(x==null||a.length<2||mx-mn<PREF_MIN){d.push(null);return}
   const m=a.reduce((p,q)=>p+q,0)/a.length,e=x-m;s+=e;up+=mx-m;dn+=m-mn;va+=a.reduce((p,q)=>p+(q-m)*(q-m),0)/a.length;d.push(e>=0?e/(mx-m):e/(m-mn))});
- return {v:s>=0?(up?s/up:0):s/dn,z:va?s/Math.sqrt(va):0,n:d.filter(e=>e!=null).length,d}}
+ const n=d.filter(e=>e!=null).length,z=va?s/Math.sqrt(va):0,v=s>=0?(up?s/up:0):s/dn;return {v:v*Math.min(1,Math.abs(z)/PREF_Z[1])*Math.min(1,n/3)/* 견준 선택이 세 번 안 되면 더 당김 */,z,n,d}}
 /* 직접 고른 배역(좋아하는 배역으로 시작): 그 배역의 유형을 배우 한 번 고른 것과 같은 무게로 */
 function prefRole(){try{const o=typeof fstSaved==='function'?fstSaved():null;return o&&o.k==='r'&&/^[WC][LD][MP][GA]$/.test(o.key||'')?o:null}catch(e){return null}}
 function prefCalc(){const d=DNA.d,L=typeof dn9Log==='function'?dn9Log():[],role=prefRole(),num=x=>x==null||x===''||isNaN(+x)?null:+x;

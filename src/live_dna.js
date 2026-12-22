@@ -136,7 +136,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
    const A=L.filter(x=>x.age).map(x=>x.age);if(A.length>=3)T.push(`<div><b class="num" data-cu="${Math.round(A.reduce((a,b)=>a+b,0)/A.length)}" data-u="세">0세</b><p>드림팀 평균 나이</p></div>`);
    if(XP.n){if(XP.med)T.push(`<div><b class="num" data-cu="${Math.round(XP.med/100)/10}" data-u="초" data-f="1">0초</b><p>한 선택에 걸린 시간(가운데 값)</p></div>`);if(XP.seen!=null)P(XP.seen*100,100,'배역 카드에서 넘겨 본 후보 비율');
     const dec=XP.n,ch=Object.values(DNA.bh||{}).filter(b=>b.flip>0).length+L.filter(x=>x.swaps>0).length;P(ch,dec,'확정 전에 마음을 바꾼 선택')}
-   return T.slice(0,3).join('')})()}</div>`;/* 한 줄 세 칸까지만(12/21: 넘치면 지도와 버튼이 화면 끝에 붙었음) */
+   return (DNA.mode==='votes'?T.slice(0,3):T).join('')})()}</div>`;/* 한 줄 세 칸까지만(12/21: 넘치면 지도와 버튼이 화면 끝에 붙었음) */
  const CARD={code,nm:nm||code,dir:Q[1],spec:Q[2],how:sty===0?'끝까지 살펴보고 고름':sty===1?'첫눈에 고름':'보통 속도로 고름',ax:[0,1,2,3].map(i=>[ltr(i),side(i),sc(R.v[i])]),at:Date.now()};
  try{const o=JSON.parse(localStorage.getItem('dc_dna')||'{}');o.card=CARD;localStorage.setItem('dc_dna',JSON.stringify(o))}catch(e){}
  const c4=`${dnaCardHTML(CARD,{ctx:'dna'})}

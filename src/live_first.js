@@ -19,14 +19,15 @@ async function fstRec(kind){if(FST.rec[kind]&&FST.rec[kind].length)return FST.re
  for(let i=0;i<3;i++){L=await fstRec1(kind);if(L.length)break;if(i<2)await new Promise(r=>setTimeout(r,i?1800:700))}
  FST.rec[kind]=L;return L}
 /* 배역 카드 사진은 그 배역의 원작 배우(12/21: 판 포스터를 쓰면 김신 역에 김고은이 나왔음). 사진이 없으면 포스터 */
-async function fstOrig(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(u){x.img=u;x.on=o}})}catch(e){}return L}
+async function fstOrig(L){await Promise.race([fstOrig1(L),new Promise(r=>setTimeout(r,2500))]);const T=L.map(x=>({...x}));return [...T.filter(x=>x.op),...T.filter(x=>!x.op)]}
+async function fstOrig1(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(o)x.on=o;if(u){x.img=u;x.op=1}})}catch(e){}}
 async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
  if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(L.filter(x=>x.rid&&x.tid));
  return kind==='role'?L:L.slice(0,2)}
 /* 화면에 놓을 두 장: 배역은 위 작품 칸과 같은 판, 위 배우 칸과 같은 사람이 겹치지 않게(12/21). 겹치지 않는 것이 모자라면 그대로 채움 */
-function fstShow(k){const L=FST.rec[k];if(k!=='role'||!L)return L;const W=FST.rec.work,A=FST.rec.actor;if(!W||!A)return null;
- const t=new Set(W.map(x=>x.tid)),n=new Set(A.map(x=>x.name)),ok=x=>!t.has(x.tid)&&!n.has(x.on);return [...L.filter(ok),...L.filter(x=>!ok(x))].slice(0,2)}
+function fstShow(k){const L=FST.rec[k];if(k!=='role'||!L)return L;if(L._s)return L._s;/* 한 번 놓은 두 장은 바꾸지 않음 */const W=FST.rec.work||[],A=FST.rec.actor||[];if((!FST.rec.work||!FST.rec.actor)&&Date.now()-(FST.t0||0)<4000)return null;
+ const t=new Set(W.map(x=>x.tid)),n=new Set(A.map(x=>x.name)),ok=x=>!t.has(x.tid)&&!n.has(x.on);return L._s=[...L.filter(ok),...L.filter(x=>!ok(x))].slice(0,2)}
 function fstCard(kind,x){let img='',nm='',sub='',d='';
  if(kind==='actor'){img=x.img||IMG['p:'+x.name]||'';nm=typeof dnS==='function'?dnS(x.name):x.name;sub=x.chip||'';d=`data-act="fst-pick" data-k="a" data-key="${+x.pid}" data-n="${esc(x.name)}"`}
  else if(kind==='work'){img=x.img||'';nm=x.title;sub=x.chip||'';d=`data-act="fst-pick" data-k="w" data-key="${esc(x.tid||'')}" data-n="${esc(x.title)}"`}
@@ -39,9 +40,10 @@ function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L
  ${FST.res?`<div class="fst-res">${FST.res.length?FST.res.map(x=>fstCard(x._k,x)).join(''):'<p class="fs-wait">찾는 게 없어요. 다른 표기로도 찾아 보세요</p>'}</div>`:row('actor','배우')+row('work','작품')+row('role','배역')}
  <button class="fst-any" data-act="fst-any">잘 모르겠어요, 아무거나 보여 주세요 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
  if(FST.sOpen){const i=ov.querySelector('.fst-q input');if(i&&document.activeElement!==i)setTimeout(()=>i.focus(),30)}}
-async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.res=null;FST.q='';FST.sOpen=false;fstPaint();track('fst_open',{});
+async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.res=null;FST.q='';FST.sOpen=false;FST.t0=Date.now();fstPaint();track('fst_open',{});
  /* 12/21: 칸마다 받는 대로 그림(한 칸이 늦어도 나머지는 바로). 이미 골라서 덱을 받는 중이거나 검색칸을 열어 두었으면 건드리지 않음 */
  const again=()=>{if(document.getElementById('fstov')&&!FST.busy&&!FST.res&&!FST.sOpen)fstPaint()};
+ setTimeout(again,4100);/* 배우나 작품 칸이 늦어도 배역 칸은 4초 뒤 그림 */
  await Promise.all(['actor','work','role'].map(k=>fstRec(k).then(again)))}
 async function fstSearch(q){FST.q=q;if(!q){FST.res=null;fstPaint();return}
  const [a,w,r]=await Promise.all([rpc('people_search',{q}).catch(()=>[]),rpc('pick3_work_search',{q}).catch(()=>[]),rpc('pick3_role_search',{q}).catch(()=>[])]);
@@ -138,7 +140,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
  if(a==='fst-pick'){fstStart(b);return}
  if(a==='fst-any'){fstAny();return}
  if(a==='fst-more'){FST.done=[];fstGo(fstSaved()||{k:'h'},true);return}
- if(a==='fst-anchor'){fstProfPut();const o=document.getElementById('dna');if(o)o.remove();document.documentElement.classList.remove('dn-on');FS.on&&fsEnd(false);FST.on=false;fstAnchor();return}
+ if(a==='fst-anchor'){if(b.classList.contains('dns-sk'))track('onb_fit',{m:{a:'skip'}});fstProfPut();const o=document.getElementById('dna');if(o)o.remove();document.documentElement.classList.remove('dn-on');FS.on&&fsEnd(false);FST.on=false;fstHud();/* 새로고침 뒤 리포트만 본 경우 FS.on이 꺼져 있어 진행 막대와 fst-play가 남았음(12/21) */fstAnchor();return}
  if(a==='fst-go'){const k=b.dataset.k,v=b.dataset.v||'';track('fst_anchor',{m:{k}});fstClose();
   if(k==='a'){hashGo('a/'+encodeURIComponent(v))}
   else if(k==='w'){hashGo(v)}

@@ -24,7 +24,7 @@ const r5Slow=()=>r5Votes().reduce((a,x)=>x.b.ms>a.b.ms?x:a);
 /* ---------- 1장 표지(12/22 David, 시안 27 C안) ----------
    v는 -1~1(양수면 왼쪽 결). 점수는 50 + 50|v|, 막대는 가운데에서 내 쪽으로 (점수 - 50)% 길이. 0이면 가는 눈금만 남음 */
 function r5Cover(R,AX,bi,nm,nPick,nEv){const sc=v=>Math.round(50+50*Math.min(1,Math.abs(v))),L=[0,1,2,3];
- return `<div class="r5-cv"><p>${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거로`:'으로'} 읽어 낸 당신은</p><h1>${esc(nm)}</h1><p>이런 배역을 캐스팅할 때 가장 신이 나는 감독이에요</p></div>
+ return `<div class="r5-cv"><p>${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거로`:'으로'} 읽어 낸 당신은</p><h1>${esc(nm)}</h1><p>${R.rel&&typeof prefSure==='function'?(prefSure(R,bi)?'이런 배역에 어울리는 배우에게 끌려요':'아직은 살짝 기운 정도라, 표가 쌓이면 바뀔 수 있어요'):'이런 배역을 캐스팅할 때 가장 신이 나는 감독이에요'}</p></div>
   <p class="r5-code" aria-label="유형 코드 ${esc(R.code)}">${L.map(i=>`<b class="${i===bi?'top':''}">${esc(R.v[i]>=0?AX[i][1]:AX[i][3])}</b>`).join('')}</p>
   <div class="r5-axs">${L.map(i=>{const A=AX[i],l=R.v[i]>=0,s=sc(R.v[i]);return `<div class="r5-ax${i===bi?' top':''}" role="img" aria-label="${esc(A[0])}: ${esc(l?A[2]:A[4])} ${s}점"><div class="r5-axt"><span class="${l?'on':''}"><b>${A[1]}</b>${esc(A[2])}${l?`<b>${s}</b>`:''}</span><span class="${l?'':'on'}">${l?'':`<b>${s}</b>`}${esc(A[4])}<b>${A[3]}</b></span></div><span class="r5-axb"><i class="${l?'l':''}" style="--w:${s-50}%;--d:${(.2+i*.12).toFixed(2)}s"></i></span></div>`}).join('')}</div>`}
 

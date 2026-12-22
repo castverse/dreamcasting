@@ -98,7 +98,7 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.setAttribute('role','dialog');el.setAttribute('aria-label',`${r.ch} 역 결과`);
  el.innerHTML=`<div class="peek-in pk2" data-act="pk2">
   <i class="pk2-grab" aria-hidden="true"></i>
-  <p class="ds-sub pk2-ctx">${esc(chS?chS(r.ch):r.ch)} 역, 내 ${n}번째 캐스팅</p>
+  <p class="ds-sub pk2-ctx">${esc(chS?chS(r.ch):r.ch)} 역</p>
   <div class="pk2-top"><span class="pk2-me"${ph(me)}><em>CAST!</em></span>
    <div class="pk2-sum">${dn}<div><b class="pk2-nm">${dispHTML(me)}</b><span class="ds-sub">${same}</span><span class="ds-sub">${msg}</span></div></div></div>
   <ul class="pk2-bars">${rows.map(x=>`<li class="${x.name===me?'me':''}"><span class="pk2-th"${ph(x.name)}></span><span class="pk2-n">${esc(dnS?dnS(x.name):x.name)}</span><i style="--p:${Math.round(x.v/mx*100)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></li>`).join('')}</ul>

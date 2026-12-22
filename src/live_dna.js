@@ -73,7 +73,7 @@ function dnaCalcRun(){const L=[`고른 ${dnaCount()}개를 배역 데이터와 �
  {const path=document.getElementById('dnLgP');if(path){let d='';SH[0].forEach((r,q)=>{const th=q/N*Math.PI*2;d+=(q?'L':'M')+(Math.cos(th)*r*R0).toFixed(1)+' '+(Math.sin(th)*r*R0).toFixed(1)});path.setAttribute('d',d+'Z')}}
  requestAnimationFrame(frame)}
 /* 분석: 고른 배역의 유형 축 + 고른 배우의 연기 결(film_type) 축, 원작 거리, 인기 단계와 섭외 비용 */
-function dnaCalc(){const d=DNA.d,ax=[0,0,0,0],an=[0,0,0,0],ev={orig:[],star:[],axis:[[],[],[],[]]};const sgn=(code,i)=>{const c=code[i];return ['W','L','M','G'].includes(c)?1:-1};
+function dnaCalc(){/* 12/22: 표로 만든 리포트는 같은 배역 후보와 견준 점수(live_pref.js) */if(DNA.mode==='votes'&&typeof prefCalc==='function')return prefCalc();const d=DNA.d,ax=[0,0,0,0],an=[0,0,0,0],ev={orig:[],star:[],axis:[[],[],[],[]]};const sgn=(code,i)=>{const c=code[i];return ['W','L','M','G'].includes(c)?1:-1};
  const add=(code,ft,label,nm)=>{for(let i=0;i<4;i++){let v=0,w=0;if(code){v+=sgn(code,i);w++}if(ft&&ft[i]!=null){v+=+ft[i];w++}if(w){ax[i]+=v/w;an[i]++;ev.axis[i].push({v:v/w,label,nm})}}};
  (d.roles||[]).forEach((r,i)=>{const n=DNA.pick['r'+i];if(!n)return;const c=r.cands.find(x=>x.name===n);if(!c)return;add(r.rtype,c.ft,`${typeof chS==='function'?chS(r.ch):r.ch} 역의 ${n}`,n);
   if(c.gap)ev.orig.push(c.gap==='가까움'?1:c.gap==='새 해석'?-1:0);const pops=r.cands.map(x=>+x.pop||0).sort((a,b)=>a-b),mid=pops[Math.floor(pops.length/2)];ev.star.push((+c.pop||0)>mid?1:(+c.pop||0)<mid?-1:0)});
@@ -98,7 +98,7 @@ function dnaReport(){const R=dnaCalc(),d=DNA.d;R.xp=dnaExplore();DNA.res=R;const
  const pk=[...Object.values(DNA.pick).filter(n=>typeof n==='string'),...R.team].slice(0,3);
  try{localStorage.setItem('dc_dna',JSON.stringify({code,at:Date.now(),v:R.v.map(x=>Math.round(x*100)/100),orig:R.orig,star:R.star,picks:DNA.pick,team:DNA.seatLog.filter(x=>x&&x.name).length?DNA.seatLog.filter(x=>x&&x.name):R.team}))}catch(e){}
  track('onb_done',{m:{code,orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100}});
- try{rpc('dna_save',{p_sid:SID,p_res:{bh:Object.assign({},DNA.bh,{xp:{e:Math.round(R.xp.e*100)/100,med:R.xp.med,seen:R.xp.seen,flips:R.xp.flips}}),explore:Math.round(R.xp.e*100)/100,code,v:R.v.map(x=>Math.round(x*100)/100),orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100,picks:DNA.pick,team:DNA.seatLog.filter(x=>x&&x.name).length?DNA.seatLog.filter(x=>x&&x.name):R.team}}).catch(()=>{})}catch(e){}
+ try{rpc('dna_save',{p_sid:SID,p_res:{bh:Object.assign({},DNA.bh,R.rel?{sc:2,z:R.z.map(x=>Math.round(x*100)/100),shown:R.seen}:{},{xp:{e:Math.round(R.xp.e*100)/100,med:R.xp.med,seen:R.xp.seen,flips:R.xp.flips}}),explore:Math.round(R.xp.e*100)/100,code,v:R.v.map(x=>Math.round(x*100)/100),orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100,picks:DNA.pick,team:DNA.seatLog.filter(x=>x&&x.name).length?DNA.seatLog.filter(x=>x&&x.name):R.team}}).catch(()=>{})}catch(e){}
  return dnaStory(R,code,nm,rep,AX,bi)}
 /* 12/13 David B안: 리포트는 스토리 4장(12/22부터 5장, 누르면 다음 장). 숫자와 그림이 먼저, 문장은 그 숫자를 위트 있게. 4장째 감독 명함 아래에서 평가하기 전에는 다른 화면으로 가는 길 없음 */
 const DNA_WIT={W:'따뜻한 눈빛으로 사람을 품는 배역',C:'눈빛 하나로 방 온도를 낮추는 서늘한 배역',L:'어두운 세상에서도 밝게 버티는 배역',D:'사연을 깊이 숨긴 그늘진 배역',M:'몸싸움보다 머리싸움으로 판을 움직이는 배역',P:'대사보다 몸으로 증명하는 배역',G:'무언가를 끝까지 지켜 내는 사람의 이야기',A:'판을 뒤집고 원하는 것을 차지하는 사람의 이야기'};
@@ -106,7 +106,7 @@ const DNA_WIT={W:'따뜻한 눈빛으로 사람을 품는 배역',C:'눈빛 하�
 function dnaWit(k,score){const t=DNA_WIT[k];if(!t)return '';return `${t}에 ${score>=80?'확실히 끌리는':score>=65?'많이 끌리는':'조금 더 끌리는'} 편이에요`};
 const DNA_QD={OS:['검증된 조합으로 흥행을 지키는 타입','정공법 제작자','원작 팬도 스타 팬도 실망시키지 않는 캐스팅'],NS:['스타에게 낯선 옷을 입혀 보는 타입','흥행 실험가','익숙한 스타에게서 처음 보는 얼굴 꺼내기'],OG:['원작 그대로인 숨은 얼굴을 찾는 타입','고증 장인','원작 이미지에 딱 맞는 새 얼굴 찾기'],NG:['덜 알려진 얼굴에서 주인공을 찾는 타입','발굴 전문 감독','덜 알려진 배우에게서 새 주인공 찾기']};
 function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math.min(1,Math.abs(v))),side=i=>R.v[i]>=0?AX[i][2]:AX[i][4],ltr=i=>R.v[i]>=0?AX[i][1]:AX[i][3];
- const nPick=Object.keys(DNA.pick).length+R.team.length,nEv=R.an.reduce((a,x)=>a+x,0);
+ const nPick=Object.keys(DNA.pick).length+R.team.length+(R.role?1:0),nEv=R.rel?0:R.an.reduce((a,x)=>a+x,0);/* 근거 수는 실제 선택만(12/22) */
  const evb=R.ev.axis[bi],same=evb.filter(x=>(x.v>=0)===(R.v[bi]>=0)).length;
  /* 성향 지도: x는 원작 그대로(왼쪽) ~ 새 해석(오른쪽), y는 검증된 스타(위) ~ 숨은 원석(아래) */
  const X=Math.max(12,Math.min(88,50-R.orig*45)),Y=Math.max(12,Math.min(88,50-R.star*45)),qd=(R.orig>0?'O':'N')+(R.star>0?'S':'G'),Q=DNA_QD[qd],XP=R.xp||{e:0,n:0},sty=XP.n>=4&&XP.e>=.25?0:XP.n>=4&&XP.e<=-.25?1:-1,QT=sty<0?Q[0]:DNA_QS[qd][sty];
@@ -122,10 +122,10 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
   <div class="dns-poles" aria-label="네 가지 축, 양쪽 끝 여덟 가지 중 내 쪽">${[0,1,2,3].map(i=>{const p=R.v[i]>=0,pc=sc(R.v[i]),A=AX[i];return `<div class="dns-pole"><span class="${p?'on':''}"><b>${A[1]}</b>${esc(A[2])}${p?`<em class="num">${pc}</em>`:''}</span><i>${esc(A[0])}</i><span class="${p?'':'on'}">${p?'':`<em class="num">${pc}</em>`}${esc(A[4])}<b>${A[3]}</b></span></div>`}).join('')}</div>
   <h1 class="dns-h">${esc(nm||code)}</h1><p class="dns-sub2">이런 배역을 캐스팅할 때 가장 신이 나는 감독이에요</p>`}${rep?`<div class="dns-rep">${rep[2]?`<span class="ph" style="background-image:url('https://image.tmdb.org/t/p/w500/${esc(rep[2])}.jpg')"></span>`:''}<div><small>16개 유형 중 하나, 이 유형의 대표 배역</small><b>${esc(rep[1])}</b><em>《${esc(rep[0])}》</em></div></div>`:''}`;
  const c2=`<div class="dns-big"><b class="num" data-cu="${sc(R.v[bi])}">0</b><span>${esc(side(bi))}</span></div>
-  <p class="dns-say">${evb.length?`${evb.length}번 중 ${same}번,<br>${esc(side(bi))} 결의 선택이었어요`:'가장 또렷하게 드러난 결이에요'}</p>
+  <p class="dns-say">${R.rel?prefSay(R,bi,esc(side(bi))):evb.length?`${evb.length}번 중 ${same}번,<br>${esc(side(bi))} 결의 선택이었어요`:'가장 또렷하게 드러난 결이에요'}</p>
   <div class="dns-ax">${[0,1,2,3].map(i=>`<div class="${i===bi?'top':''}"><span>${esc(side(i))}</span><i style="--w:${sc(R.v[i])}%"></i><b class="num" data-cu="${sc(R.v[i])}">0</b></div>`).join('')}</div>
-  ${(()=>{const E=[];evb.filter(x=>(x.v>=0)===(R.v[bi]>=0)&&x.nm).forEach(x=>{if(!E.some(y=>y.nm===x.nm))E.push(x)});const T=E.slice(0,3);return T.length?`<div class="dns-ev"><small>이 결을 보여 준 내 선택</small><div>${T.map(x=>`<span><i class="ph" style="background-image:url('${esc(dnaPh(x.nm))}')"></i><b>${esc(dnS(x.nm))}</b><em>${esc(x.label===x.nm?'드림팀으로 모심':x.label.slice(0,x.label.lastIndexOf('의 '))+'으로 고름')}</em></span>`).join('')}</div></div>`:''})()}<p class="dns-wit">${esc(dnaWit(ltr(bi),sc(R.v[bi])))}</p>`;
- const c3=`<p class="dns-lead s">캐스팅 감독으로서 당신은</p><h2 class="dns-h2">${esc(QT)}</h2><p class="dns-why">고른 배우가 원작 이미지와 얼마나 가까운지, 얼마나 알려졌는지로 그린 지도예요</p>
+  ${(()=>{const E=[];evb.filter(x=>(R.rel?(R.v[bi]>=0?x.v>.02:x.v<-.02):(x.v>=0)===(R.v[bi]>=0))&&x.nm).sort((x,y)=>R.rel?Math.abs(y.v)-Math.abs(x.v):0).forEach(x=>{if(!E.some(y=>y.nm===x.nm))E.push(x)});const T=E.slice(0,3);return T.length?`<div class="dns-ev"><small>이 결을 보여 준 내 선택</small><div>${T.map(x=>`<span><i class="ph" style="background-image:url('${esc(dnaPh(x.nm))}')"></i><b>${esc(dnS(x.nm))}</b><em>${esc(x.label===x.nm?'드림팀으로 모심':x.label.slice(0,x.label.lastIndexOf('의 '))+'으로 고름')}</em></span>`).join('')}</div></div>`:''})()}<p class="dns-wit">${esc(R.rel?prefWit(R,bi,ltr(bi)):dnaWit(ltr(bi),sc(R.v[bi])))}</p>${R.rel?'<p class="dns-why">같은 배역의 다른 후보와 견준 점수예요. 50이면 반반</p>':''}`;
+ const c3=`<p class="dns-lead s">캐스팅 감독으로서 당신은</p><h2 class="dns-h2">${esc(QT)}</h2><p class="dns-why">${R.rel?'다른 후보보다 원작 이미지에 가까운지, 더 알려졌는지로 그린 지도예요':'고른 배우가 원작 이미지와 얼마나 가까운지, 얼마나 알려졌는지로 그린 지도예요'}</p>
   <div class="dns-map" role="img" aria-label="캐스팅 성향 지도, ${esc(Q[1])}"><i class="vx"></i><i class="hx"></i>
    <small class="t">검증된 스타</small><small class="bt">숨은 원석</small><small class="l">원작 그대로</small><small class="r">새 해석</small>
    ${Object.entries(DNA_QD).map(([k,q])=>`<em class="q ${k}${k===qd?' me':''}">${esc(q[1])}</em>`).join('')}

@@ -7,7 +7,7 @@
 const DNA9_ON=true,DNA9_N=6;
 function dn9Log(){try{return JSON.parse(localStorage.getItem('dc_vlog')||'[]')}catch(e){return[]}}
 (function(){if(!DNA9_ON||typeof track!=='function')return;const T=track;
- track=function(k,o){try{if((k==='vote_done'||k==='guest_vote')&&o&&o.r&&o.c&&!(o.m&&o.m.after_login)){const a=dn9Log().filter(x=>+x.r!==+o.r);a.push({r:+o.r,c:+o.c,at:Date.now()});localStorage.setItem('dc_vlog',JSON.stringify(a.slice(-40)));setTimeout(dn9Check,2200)}}catch(e){}return T.apply(this,arguments)}})();
+ track=function(k,o){try{if((k==='vote_done'||k==='guest_vote')&&o&&o.r&&o.c&&!(o.m&&o.m.after_login)){const a=dn9Log().filter(x=>+x.r!==+o.r);const sh=typeof prefShown==='function'?prefShown(o):null;a.push({r:+o.r,c:+o.c,at:Date.now(),...(sh?{s:sh}:{})});localStorage.setItem('dc_vlog',JSON.stringify(a.slice(-40)));setTimeout(dn9Check,2200)}}catch(e){}return T.apply(this,arguments)}})();
 /* 12/21: 첫 리포트를 못 받은 기기(잠김)는 기록이 있어도 다시 시도 */
 function dn9Lk(){return typeof opLocked==='function'&&opLocked()}
 function dn9Seen(){try{return !!localStorage.getItem('dc_dna9')&&!dn9Lk()}catch(e){return true}}

@@ -22,7 +22,7 @@ body.arc-on #iaSeg,body.arc-on #tnBar,body.rt-on #tnBar{display:none!important}
 .arc-g.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .arc-c{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:var(--ds-ink);text-decoration:none;text-align:left;font:inherit;cursor:pointer;min-width:0}
 .arc-c .ph{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:2/3;border-radius:var(--ds-r-m);background:var(--ds-s3) center 20%/cover no-repeat;overflow:hidden}
-.arc-c.a .ph,.arc-c.r .ph{aspect-ratio:3/4}
+.arc-c.a .ph,.arc-c.r .ph{aspect-ratio:3/4;--fy:.33}
 .arc-c .ph i{padding:6px;font:400 14px/1.2 var(--ds-f-disp);text-align:center;color:var(--ds-ink)}
 .arc-c.a .ph::after,.arc-c.r .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82));pointer-events:none}
 .arc-c .cap{position:absolute;left:9px;right:6px;bottom:8px;pointer-events:none}

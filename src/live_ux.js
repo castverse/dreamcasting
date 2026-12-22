@@ -47,6 +47,6 @@ setTimeout(devSend,2500);setInterval(devSend,15000);
  const hide=row=>{row.classList.remove('fx');row.querySelectorAll('.mp-s.on').forEach(x=>x.classList.remove('on'))};
  if(fine){document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');if(s&&!s.classList.contains('on'))show(s.parentElement,s)});
   document.addEventListener('mouseout',e=>{const row=e.target.closest&&e.target.closest('.mp-row');if(row&&!row.contains(e.relatedTarget))hide(row)})}
- document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s');
-  document.querySelectorAll('.mp-row.fx').forEach(r=>{if(!s||r!==s.parentElement)hide(r)});if(!s||fine)return;
-  const row=s.parentElement;if(s.classList.contains('on')){const all=[...row.querySelectorAll('.mp-s')],nx=all[all.indexOf(s)+1];nx?show(row,nx):hide(row)}else show(row,s)})})();
+ /* 12/21 David: 사진을 누르면 이름을 누른 것과 같이 그 배우 페이지로(예전엔 누르면 사진만 커졌음). 배역 줄의 사진도 같음 */
+ const go=e=>{const s=e.target.closest&&e.target.closest('.mp-row .mp-s[data-n],.mp-roles .mr .ph[data-n]');if(!s)return;e.preventDefault();e.stopPropagation();if(typeof opLocked==='function'&&opLocked()){e.stopImmediatePropagation();if(typeof opToast==='function')opToast('배우 페이지');return}track&&track('result_actor',{m:{k:s.classList.contains('mp-s')?'strip':'row'}});hashGo('a/'+encodeURIComponent(s.dataset.n+(s.dataset.p?'~'+s.dataset.p:'')))};
+ addEventListener('click',go,true);addEventListener('keydown',e=>{if(e.key==='Enter')go(e)},true)})();

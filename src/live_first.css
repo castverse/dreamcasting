@@ -57,3 +57,9 @@ body.fst-play #iaSeg{visibility:hidden}
 .fst-qr p{margin:0;font-size:13px;line-height:1.6;color:#F3EFE6}
 /* 검색 결과 카드는 칸 높이가 없으므로 비율로(12/21) */
 .fst-res .fst-c{height:auto;aspect-ratio:3/4}
+
+/* 12/21 David: 작품 칸은 한 사람만 주목받지 않게 포스터 전체를 자르지 않고, 이름은 포스터 아래 */
+.fst-c.fst-w{background:transparent;border-radius:0}
+.fst-c.fst-w .fst-ph{inset:0 0 46px;background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+.fst-c.fst-w .fst-bd{background:transparent;text-align:center;padding:4px 6px 2px}
+.fst-c.fst-w .fst-ph:not([style*=url]){background:#232323}

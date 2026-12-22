@@ -121,7 +121,7 @@ function fstMore(box){box.innerHTML='<div class="dk-empty"><p>다음 판을 불�
 function fstBest(){const R=typeof DNA!=='undefined'&&DNA.res,d=typeof DNA!=='undefined'&&DNA.d;if(!R||!d)return {};
  let best=null,bd=1e9;const cnt={},tc={};
  (d.roles||[]).forEach((r,i)=>{const n=DNA.pick['r'+i];if(!n)return;cnt[n]=(cnt[n]||0)+1;tc[r.tid]=tc[r.tid]||{n:0,title:r.title,tid:r.tid};tc[r.tid].n++;
-  const c=(r.cands||[]).find(x=>x.name===n);if(!c||!c.ft)return;let s=0;for(let k=0;k<4;k++)s+=Math.pow((+c.ft[k]||0)-(+R.v[k]||0),2);s-=cnt[n]*0.3;if(s<bd){bd=s;best=n}});
+  const c=(r.cands||[]).find(x=>x.name===n);if(!c||!c.ft)return;let s=0;for(let k=0;k<4;k++)s+=Math.pow((+c.ft[k]||0)-(+(R.pf||R.v)[k]||0),2);s-=cnt[n]*0.3;if(s<bd){bd=s;best=n}});
  if(!best){best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||''}
  const hit=(d.roles||[]).filter((r,i)=>{const c=(r.cands||[]).find(x=>x.name===DNA.pick['r'+i]),me=(r.cands||[]).find(x=>x.name===best);if(!c||!c.ft||!me||!me.ft)return DNA.pick['r'+i]===best;let s=0;for(let k=0;k<4;k++)s+=Math.sign(+c.ft[k]||0)===Math.sign(+me.ft[k]||0)?1:0;return s>=3}).length;
  /* 모두 한 번씩이면 이 기기에서 가장 먼저 고른 판(votes_dna는 고른 순서를 지키지 않음, 12/21) */let w=Object.values(tc).sort((a,b)=>b.n-a.n)[0]||null;
@@ -136,7 +136,7 @@ function fstAnchor(){const ov=fstEl();const B=fstBest();const rep=(typeof RTREP!
  track('fst_anchor_view',{m:{a:!!nm,w:!!B.work,r:!!B.code}})}
 function fstProfPut(){try{const R=typeof DNA!=='undefined'&&DNA.res;if(!R)return;const sid=typeof SID!=='undefined'?SID:(localStorage.getItem('dcSid')||'');
  const m=[...R.v.map(x=>Math.round(x*100)/100),Math.round((R.orig||0)*100)/100,Math.round((R.star||0)*100)/100],nn=[...(R.an||[0,0,0,0]),R.on||0,R.sn||0];
- rpc('first_prof_put',{p_sid:sid,p_entry:FST.kind||'h',p_prof:{m,nn,code:R.code},p_n:fstVotes()}).catch(()=>{})}catch(e){}}
+ rpc('first_prof_put',{p_sid:sid,p_entry:FST.kind||'h',p_prof:{m,nn,code:R.code,...(R.rel?{sc:2}:{})},p_n:fstVotes()}).catch(()=>{})}catch(e){}}
 if(FIRST_ON){
  /* 리포트 마지막 버튼: 캐스팅 계속하기 대신 이제 어디로 갈까요 */
  new MutationObserver(()=>{if(typeof DNA==='undefined'||DNA.mode!=='votes')return;const b=document.querySelector('#dna .dn-fnx');if(b&&b.dataset.act!=='fst-anchor'){b.dataset.act='fst-anchor';b.textContent='이제 어디로 갈까요 ›'}}).observe(document.documentElement,{childList:true,subtree:true});

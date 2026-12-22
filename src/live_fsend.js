@@ -8,7 +8,7 @@ const FSE_ON=true;
 function fseIntroText(){try{if(FS.seed&&typeof SD!=='undefined'&&SD.rch){const ch=chS(SD.rch||''),j=typeof fsJo==='function'?fsJo(ch,'과','와'):ch+'와';return `${SD.rtitle?'《'+esc(SD.rtitle)+'》 ':''}${esc(j)} 닮은 배역 <b>${FS.n}곳</b>을 골랐어요`}
  /* 12/21: 첫 덱(first_deck)은 그 배우가 후보인 판 뒤에 다른 배우들의 판도 이어지므로, 실제로 후보인 곳만 셈 */
  if(FS.name&&(DECK||[]).some(t=>t&&t._fst)){const n=esc(dnS(FS.name))+' 님이',k=DECK.filter(t=>t._fst==='a').length;
-  return k>=DECK.length?`${n} 후보인 배역 <b>${k}곳</b>을 골랐어요`:k?`${n} 후보인 배역 <b>${k}곳</b>부터, 이어서 다른 판 <b>${DECK.length-k}곳</b>도 골랐어요`:`${n} 후보인 배역은 아직 없어요. 다른 판 <b>${DECK.length}곳</b>을 골랐어요`}
+  return k>=DECK.length?`${n} 후보인 배역 <b>${k}곳</b>을 골랐어요`:k?`${n} 후보인 배역 <b>${k}곳</b>부터, 이어서 다른 판 <b>${DECK.length-k}곳</b>도 골랐어요`:!FST.na&&!fstVotes()?`${n} 후보인 배역은 아직 없어요. 다른 판 <b>${DECK.length}곳</b>을 골랐어요`:`이어서 다른 판 <b>${DECK.length}곳</b>을 골랐어요`}
  if(FS.name){const n=dnS(FS.name);return `${esc(typeof fsJo==='function'?fsJo(n,'이','가'):n)} 후보인 배역 <b>${FS.n}곳</b>을 골랐어요`}}catch(e){}return `배역 <b>${FS.n}곳</b>을 골랐어요`}
 function fseIntro(){if(!FS.on||FS._intro)return;FS._intro=1;const d=document.createElement('div');d.id='fseIn';d.setAttribute('role','status');
  d.innerHTML=`<div class="fse-in-c"><small>이번 덱</small><p>${fseIntroText()}</p><i aria-hidden="true"></i></div>`;document.body.appendChild(d);
@@ -25,7 +25,7 @@ function fseVotes(){try{return JSON.parse(localStorage.getItem('dc_vlog')||'[]')
 function fseMeHref(){return (typeof PROF!=='undefined'&&PROF&&PROF.nickname)?'u/'+encodeURIComponent(PROF.nickname):'me'}
 function fseDone(box){const P=fsePicks(),n=fseVotes(),dnaOk=typeof DNA9_ON!=='undefined'&&DNA9_ON&&n>=(typeof DNA9_N!=='undefined'?DNA9_N:9)&&typeof dn9Run==='function';
  try{track('fs_done',{m:{pid:FS.pid,n:FS.n,picked:P.length,seed:!!FS.seed,v:n}})}catch(e){}
- const head=FS.seed?`닮은 배역 ${FS.n}곳,<br>다 골랐어요`:(FS.name?`${esc(typeof fsJo==='function'?fsJo(dnS(FS.name),'이','가'):dnS(FS.name))} 설 자리,<br>${FS.n}곳을 둘러봤어요`:`${FS.n}곳을 다 골랐어요`);
+ const head=FS.seed?`닮은 배역 ${FS.n}곳,<br>다 골랐어요`:(FS.name&&!(DECK||[]).some(t=>t&&t._fst)?`${esc(typeof fsJo==='function'?fsJo(dnS(FS.name),'이','가'):dnS(FS.name))} 설 자리,<br>${FS.n}곳을 둘러봤어요`:(DECK||[]).some(t=>t&&t._fst)?`이번 덱 ${FS.n}곳을<br>둘러봤어요`:`${FS.n}곳을 다 골랐어요`);
  const cards=P.slice(0,8).map(p=>{const u=typeof hcImg==='function'?hcImg(p.name):(IMG['p:'+p.name]||'');return `<a class="fse-pk" href="#a/${encodeURIComponent(p.name)}"><span${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(p.name))}</b><small>${esc(chS(p.r.ch||''))} 역</small></a>`}).join('');
  const left=Math.max(0,(typeof DNA9_N!=='undefined'?DNA9_N:9)-n);
  const dnaBtn=`<button class="fse-b" data-act="fse-dna"><b>${dnaOk?'내 캐스팅 DNA 보기':'내 캐스팅 DNA 열기'}</b><small>${dnaOk?`고른 ${n}표로 취향을 읽어요`:`${left}표만 더 고르면 열려요`}</small></button>`;

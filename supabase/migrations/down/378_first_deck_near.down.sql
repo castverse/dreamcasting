@@ -94,3 +94,5 @@ begin
   end loop;
   return v_rows;
 end $function$;
+
+update app_config set v = v || '{"on":false}' where k = 'deck_near';

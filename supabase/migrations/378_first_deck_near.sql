@@ -1,7 +1,8 @@
 -- 378 배우로 시작한 첫 덱: 그 배우가 후보인 판 다음에 같은 권역 배우가 후보인 판을 먼저 잇는다(12/21 David).
 -- 전에는 모자란 자리를 화제 순으로 채워 박보검을 골라도 세 번째 판부터 미국판, 실화 판이 나왔음.
 -- 스위치 app_config deck_near(꺼진 채 배포). 꺼져 있거나 배우 경로가 아니면 예전과 같은 결과.
--- 함께: role_open을 배역마다 부르던 것(1,232개, 한 번에 0.17초씩 서너 번)을 같은 조건으로 풀어 씀. 결과는 같음
+-- 함께: role_open을 배역마다 부르던 것(1,232개, 한 번에 0.17초씩 서너 번)을 같은 조건으로 풀어 씀. 결과는 같음.
+-- 이 조건은 topic_open과 같아야 하므로 topic_open을 고칠 때 함께 고칠 것. 이 부분의 문제는 스위치가 아니라 down으로 되돌림
 insert into app_config(k, v) values ('deck_near', '{"on":false}') on conflict (k) do nothing;
 
 CREATE OR REPLACE FUNCTION public.first_deck(p_kind text, p_key text DEFAULT NULL::text, p_done bigint[] DEFAULT '{}'::bigint[], p_prof jsonb DEFAULT NULL::jsonb, p_lim integer DEFAULT 8)
@@ -19,7 +20,7 @@ declare
   v_tmdb text; v_gen jsonb; v_cat text;
   v_reg text; v_near boolean := false; v_n jsonb;
 begin
-  if v_pid is not null and coalesce((select (v->>'on')::boolean from app_config where k = 'deck_near'), false) then
+  if v_pid is not null and coalesce((select v->'on' = 'true'::jsonb from app_config where k = 'deck_near'), false) then
     select region into v_reg from people where id = v_pid;
     v_near := v_reg is not null;
   end if;
@@ -66,16 +67,20 @@ begin
              from candidates c join people p on p.id = c.person_id where c.role_id = r.id and c.in_set)
       order by r.topic_id, r.pos, r.id)
     select coalesce(jsonb_agg(jsonb_build_object('tid', tid, 'rid', rid, 'why', 'n', 'cat', cat) order by b desc, tid), '[]') into v_n from z0;
-    -- 4, 7번째 탐색 판도 같은 권역에서, 앞 여섯 판에 없는 종류로
-    select coalesce(jsonb_agg(e || '{"why":"x"}' order by o), '[]') into v_x from (
-      select e, o from (
-        select distinct on (e->>'cat') e, o from jsonb_array_elements(v_n) with ordinality w(e, o)
-        where e->>'cat' not in (select y->>'cat' from jsonb_array_elements(v_path || v_n) with ordinality u(y, k) where k <= v_lim - 2)
-        order by e->>'cat', o) d order by o limit 2) q;
-    select v_path || coalesce(jsonb_agg(e order by o), '[]') into v_path from jsonb_array_elements(v_n) with ordinality w(e, o)
-      where not exists (select 1 from jsonb_array_elements(v_x) x where x->>'tid' = e->>'tid');
-    -- 같은 권역 판만으로 못 채우면 탐색 판도 앞으로 돌리고, 남은 자리는 예전 방식으로
-    if jsonb_array_length(v_path) + jsonb_array_length(v_x) < v_lim then v_path := v_path || v_x; v_x := '[]'; end if;
+    if jsonb_array_length(v_n) = 0 then
+      v_near := false;  -- 이 권역 배우가 후보인 판이 없으면 예전 방식 그대로
+    elsif jsonb_array_length(v_path) + jsonb_array_length(v_n) >= v_lim then
+      -- 4, 7번째 탐색 판도 같은 권역에서: 앞 여섯 자리 밖의 판 중 앞 여섯 자리에 가장 적게 나온 종류 먼저
+      with al as (select e, o from jsonb_array_elements(v_path || v_n) with ordinality w(e, o)),
+      ot as (select a.e, a.o, (select count(*) from al b where b.o <= v_lim - 2 and b.e->>'cat' = a.e->>'cat')
+                + row_number() over (partition by a.e->>'cat' order by a.o) s
+             from al a where a.o > greatest(v_lim - 2, jsonb_array_length(v_path)))
+      select coalesce(jsonb_agg(e || '{"why":"x"}' order by s, o), '[]') into v_x from (select * from ot order by s, o limit 2) q;
+      select v_path || coalesce(jsonb_agg(e order by o), '[]') into v_path from jsonb_array_elements(v_n) with ordinality w(e, o)
+        where not exists (select 1 from jsonb_array_elements(v_x) x where x->>'tid' = e->>'tid');
+    else
+      v_path := v_path || v_n; v_x := '[]';  -- 모자란 자리만 아래 예전 방식으로 채움
+    end if;
   end if;
 
   if jsonb_array_length(v_path) < v_lim - 2 then
@@ -90,6 +95,7 @@ begin
       order by b desc limit greatest(0, v_lim - 2 - jsonb_array_length(v_path))) z;
   end if;
 
+  -- 같은 권역 판이 모자라면 남은 자리 수만큼만, 같은 권역 판 뒤에 붙임
   if not v_near or jsonb_array_length(v_path) + jsonb_array_length(v_x) < v_lim then
   select coalesce(jsonb_agg(jsonb_build_object('tid', tid, 'rid', rid, 'why', 'x', 'cat', cat)), '[]') into v_x from (
     select * from (
@@ -99,12 +105,13 @@ begin
         and t.cat not in (select e->>'cat' from jsonb_array_elements(v_path) e)
         and (select count(*) from candidates c where c.role_id = r.id and c.in_set and c.person_id is not null) >= 4
       order by t.cat, coalesce(t.buzz,0) desc, r.pos) z
-    order by b desc limit 2) q;
+    order by b desc limit case when v_near then least(2, v_lim - jsonb_array_length(v_path)) else 2 end) q;
+    if v_near then v_path := v_path || v_x; v_x := '[]'; end if;
   end if;
 
   v_all := '[]';
   for r in select value from jsonb_array_elements(v_path) loop
-    if jsonb_array_length(v_all) in (3, 6) and jsonb_array_length(v_x) > 0 then
+    if jsonb_array_length(v_all) < v_lim and jsonb_array_length(v_all) in (3, 6) and jsonb_array_length(v_x) > 0 then
       v_all := v_all || jsonb_build_array(v_x->0); v_x := v_x - 0;
     end if;
     exit when jsonb_array_length(v_all) >= v_lim;

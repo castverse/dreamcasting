@@ -48,6 +48,7 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
  let rows=[];FST.err=false;
  /* 12/21: 서버가 한 번 실패하면 잠깐 뒤 한 번 더(실패를 "맞는 판 없음"으로 읽지 않게) */
  for(let i=0;i<2;i++){try{rows=await rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8})||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}
+ FST.na=rows.filter(y=>y.why==='a').length;/* 고른 배우가 후보인 판 수(안내 문구용) */
  if(first&&first.rid)rows=[{tid:first.tid,rid:first.rid,why:'p',cands:null}].concat(rows.filter(x=>+x.rid!==+first.rid));
  const L=await Promise.all(rows.map(x=>rpc('vote_deck',{lim:1,want:x.tid}).then(d=>(d||[]).find(t=>t.id===x.tid)).catch(()=>null)));
  const deck=L.map((t,i)=>{const x=rows[i];if(!t)return null;const rr=(t.roles||[]).filter(r=>+r.id===+x.rid&&!r.mine).map(r=>{if(!x.cands||!x.cands.length)return r;

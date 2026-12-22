@@ -24,14 +24,17 @@ async function arcMine(force){if(ARC.mine&&!force&&Date.now()-ARC.mineAt<6e4)ret
  ARC.mineP=rpc('arc_mine',USER?{}:{p_rids:g.map(p=>+p.rid),p_cids:g.map(p=>+p.cid)}).then(d=>{if(d){ARC.mine=d;ARC.mineAt=Date.now();ARC.pset=new Set(d.people.map(x=>+x.id));ARC.wmap=new Map(d.works.map(x=>[x.k,x]))}return ARC.mine}).finally(()=>{ARC.mineP=null});return ARC.mineP}
 function arcFavs(k){try{return favLocal().filter(x=>x.k===k)}catch(e){return []}}
 /* ---------- 조각 ---------- */
+/* 사진 모양 구분(12/22 David, live_frame.css): 작품은 액자와 번지는 빛, 배우는 테두리 없는 프로필, 배역은 아치와 바닥 조명 */
+const arcGlow=u=>u?`<i class="fr-gw"${arcBg(u)} aria-hidden="true"></i>`:'';
 function arcWork(x){const m=ARC.wmap&&ARC.wmap.get(x.k),km=String(x.k||'').split(':'),mk=m?(m.s?`<em class="arc-mk">★ ${(m.s/20).toFixed(1)}</em>`:m.c?'<em class="arc-mk">캐스팅함</em>':''):'';
- return `<button type="button" class="arc-c w" data-act="arc-w" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.t)}${x.y?', '+x.y+'년':''}${x.c?', '+esc(x.c)+' 역':''}"><span class="ph"${arcBg(arcPo(x.p))}>${x.p?'':`<i>${esc(x.t)}</i>`}</span>${mk}</button>`}
+ return `<button type="button" class="arc-c w" data-act="arc-w" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.t)}${x.y?', '+x.y+'년':''}${x.c?', '+esc(x.c)+' 역':''}">${arcGlow(arcPo(x.p))}<span class="ph"${arcBg(arcPo(x.p))}>${x.p?'':`<i>${esc(x.t)}</i>`}</span>${mk}</button>`}
 function arcActor(x){const fav=arcFavs('a').some(f=>+f.ref===+x.id),mk=fav?'<em class="arc-mk fav">내 최애</em>':ARC.pset&&ARC.pset.has(+x.id)?'<em class="arc-mk">캐스팅함</em>':'';
  return `<a class="arc-c a" href="#a/${encodeURIComponent(x.n)}~${+x.id}"><span class="ph"${arcBg(arcFace(x.n,x.p))}></span><span class="cap"><b>${esc(dnS(x.n))}</b>${x.w?`<small>${esc(x.w)}</small>`:''}</span>${mk}</a>`}
+/* 배역 카드에는 배우 이름을 쓰지 않음(12/22 David: 배역 자체에만 집중) */
 function arcRole(x){const o=(x.o||'').trim(),u=(o&&arcFace(o,x.img))||arcPo(x.po);
- return `<a class="arc-c r" href="#role/${+x.id}"><span class="ph"${arcBg(u)}></span><span class="cap"><b>${esc(chS(x.ch||''))}</b><small>${esc([x.t,o?dnS(o):''].filter(Boolean).join(', '))}</small></span></a>`}
+ return `<a class="arc-c r" href="#role/${+x.id}"><span class="ph"${arcBg(u)}></span><span class="cap"><b>${esc(chS(x.ch||''))}</b><small>${esc(x.t||'')}</small></span></a>`}
 /* 빈 칸도 들어올 사진과 같은 비율로(작품 2:3, 배우와 배역 3:4). 12/22 화면 밀림 */
-const arcSkel=(n,k)=>Array.from({length:n},()=>`<span class="arc-c sk ${k||'w'}" aria-hidden="true"><span class="ph"></span></span>`).join('');
+const arcSkel=(n,k)=>Array.from({length:n},()=>`<span class="arc-c sk ${k||'w'}" aria-hidden="true"><span class="ph"></span>${k==='r'?'<span class="cap"></span>':''}</span>`).join('');
 function arcSearch(){return `<a class="arc-q" href="#find" role="search">${arcIc(ARC_P.find)}배우, 작품, 배역 찾기</a>`}
 function arcSegHTML(k){return `<nav class="ds-seg arc-seg" aria-label="도감 칸">${ARC_SEG.map(([h,n])=>`<button type="button" data-act="arc-go" data-h="${h}" class="${h===k?'on':''}"${h===k?' aria-current="page"':''}>${n}</button>`).join('')}</nav>`}
 function arcHead(t,n,b,ic){return `<header class="arc-hd"><h1>${esc(t)} <small id="arcN">${n||''}</small></h1>${b?`<button type="button" class="ds-btn sec sm" data-act="${b[0]}">${ic?arcIc(ARC_P.sort,15):''}${esc(b[1])}</button>`:''}</header>`}

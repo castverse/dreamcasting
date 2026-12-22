@@ -1,4 +1,4 @@
--- 399 되돌리기: arc_mine을 380 정의로
+-- 402 되돌리기: arc_mine을 380 정의로
 create or replace function public.arc_mine(p_rids bigint[] default '{}'::bigint[], p_cids bigint[] default '{}'::bigint[])
  returns jsonb language sql stable security definer set search_path to 'public' as $function$
   with v as (select role_id rid, candidate_id cid, created_at at from votes where auth.uid() is not null and user_id = auth.uid()

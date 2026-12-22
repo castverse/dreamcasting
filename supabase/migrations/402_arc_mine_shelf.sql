@@ -1,4 +1,4 @@
--- 399 내 도감 소장 선반(12/22 David, 시안 28 C안): arc_mine에 shelf를 더함. 작품마다 연도와 내가 캐스팅한 배역(배역 번호, 이름, 내가 고른 배우와 사진)
+-- 402 내 도감 소장 선반(12/22 David, 시안 28 C안): arc_mine에 shelf를 더함. 작품마다 연도와 내가 캐스팅한 배역(배역 번호, 이름, 내가 고른 배우와 사진)
 -- 본인 기록만(T1). 후보, 득표, 다른 사람의 선택은 넣지 않음. 판이 다시 열리면 표가 votes_archive로 옮겨져 도감에서 사라지던 것도 함께 읽음
 create or replace function public.arc_mine(p_rids bigint[] default '{}'::bigint[], p_cids bigint[] default '{}'::bigint[])
  returns jsonb language sql stable security definer set search_path to 'public' as $function$

@@ -33,7 +33,7 @@ function rtExpData(){const L=rtTop(),d=new Date().getDate(),P=L.filter(t=>typeof
  const lines=[];(RT.ott||[]).slice(0,3).forEach(o=>lines.push(`넷플릭스 이번 주 ${o.rank}위 《${o.title_ko||o.title}》`));
  if(t)lines.push(`오늘의 발견 《${t.title}》 ${verLabel(t.cat)||''}`);lines.push(`열린 판 ${L.length}개`);
  const nw=L.filter(x=>x.opens_at&&Date.now()-new Date(x.opens_at)<14*864e5).length;
- return {small:'오늘의 발견',name:t?t.title:'탐색',sub:t?[verLabel(t.cat),`열린 판 ${L.length}개`].filter(Boolean).join(', '):`열린 판 ${L.length}개`,bg:t?rtImg(hubPoster(t)):'',lines,tid:t&&t.id,
+ return {small:'오늘의 발견',name:t?t.title:'아카이브',sub:t?[verLabel(t.cat),`열린 판 ${L.length}개`].filter(Boolean).join(', '):`열린 판 ${L.length}개`,bg:t?rtImg(hubPoster(t)):'',lines,tid:t&&t.id,
   tiles:[{k:'explore',t:'작품',ic:'work',act:'rt-go',a:`열린 판 ${L.length}개`,b:nw?`새로 열린 판 ${nw}개`:'화제작, 이어서 고르기'},{k:'actors',t:'배우',ic:'actor',act:'rt-go',a:'팬 많은 배우',b:'오늘 생일, 이번 주 화력'},
    {k:'types',t:'배역',ic:'role',act:'rt-go',a:'16 결 지도',b:'유명 배역으로 읽는 결'},{k:'find',t:'찾기',ic:'find',act:'rt-go',a:'배우, 작품 한 번에',b:'이름 두 글자부터'}]}}
 function rtRootHTML(D,k){return `<div class="rt-bg"${D.bg?` style="background-image:url('${String(D.bg).replace(/'/g,'%27')}')"`:''}></div><i class="rt-fade" aria-hidden="true"></i>
@@ -66,7 +66,7 @@ addEventListener('hashchange',()=>{if(Date.now()-RT.keepAt<900)return;rtHide()})
 setInterval(()=>{if(RT.k&&rtLocked())rtHide()},1000);
 
 /* ---------- 경로 칩 ---------- */
-function rtTabRoot(){const v=typeof curView==='function'?curView():'';if(PAGE&&PAGE.kind==='a')return {h:'explore',n:'탐색'};if(['explore','actors','types','rank','topic'].includes(v))return {h:'explore',n:'탐색'};
+function rtTabRoot(){const v=typeof curView==='function'?curView():'';if(PAGE&&PAGE.kind==='a')return {h:'explore',n:'아카이브'};if(['explore','actors','types','rank','topic'].includes(v))return {h:'explore',n:'아카이브'};
  if(['hub','props','report','season','recap'].includes(v))return {h:'talk',n:'이야기'};if(PAGE&&PAGE.kind==='u')return {h:'me',n:'나'};return {h:'cast',n:'캐스팅'}}
 function rtCut(s,n){s=String(s||'');return s.length>n?s.slice(0,n)+'…':s}
 if(RT_ON&&typeof ui2Paint==='function'){const up=ui2Paint;ui2Paint=function(){up.apply(this,arguments);try{rtCrumb()}catch(e){}}}

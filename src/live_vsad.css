@@ -1,0 +1,33 @@
+/* @load 20261222-2000 VS 한판 작품 광고 고르기 버튼, 사선 무대(12/22 David C안). src/live_vsad.js, 규칙 docs/rules/2026-12-22-vs-ad-buttons.md */
+#duel .xk-ad .xk-ops{display:block;position:relative;height:142px;margin:0 6px 2px;padding:0}
+#duel .xk-ad .va-bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));pointer-events:none}
+#duel .xk-ad .va-bg path{fill:var(--ds-s2);stroke:var(--ds-line);stroke-width:2;vector-effect:non-scaling-stroke}
+/* 글자는 VS에서 먼 바깥 모서리에 붙임: 왼쪽 문구는 왼쪽 위, 오른쪽 문구는 오른쪽 아래. 폭은 VS 배지(폭 36) 옆에서 9px 앞까지 */
+#duel .vsf.xk-ad .xk-ops .xk-o{position:absolute;inset:0;width:100%;min-height:0;display:flex;flex-direction:column;gap:6px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1;filter:none;transform:none;color:var(--ds-ink);z-index:1}
+#duel .vsf.xk-ad .xk-ops .xk-o[data-v="a"]{padding:14px 0 0 16px;justify-content:flex-start;align-items:flex-start;text-align:left;clip-path:polygon(0 0,58% 0,42% 100%,0 100%)}
+#duel .vsf.xk-ad .xk-ops .xk-o[data-v="b"]{padding:0 16px 14px 0;justify-content:flex-end;align-items:flex-end;text-align:right;clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+#duel .vsf.xk-ad .xk-ops .xk-o small{font:500 12px/18px var(--ds-f-body);letter-spacing:0;color:var(--ds-mute);opacity:1;white-space:nowrap}
+#duel .vsf.xk-ad .xk-ops .xk-o .xk-cp,#duel .vsf.xk-ad .xk-ops .xk-o b{display:block;width:calc(50% - 35px);font:400 16px/21px var(--ds-f-disp);letter-spacing:0;word-break:keep-all;text-wrap:balance;color:var(--ds-ink)}
+#duel .vsf.xk-ad .xk-ops .xk-o b{font-size:20px;line-height:26px}
+#duel .xk-ad .xk-ops .xk-vs{z-index:2;display:grid;place-items:center;width:36px;height:28px;padding:0;border-radius:var(--ds-r-m);background:var(--ds-bg);box-shadow:none;font:400 14px/1 var(--ds-f-num);color:var(--ds-info)}
+/* 아주 긴 문구는 네 줄까지(카드 밖으로 잘리지 않게) */
+#duel .vsf.xk-ad .xk-ops .xk-o .xk-cp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+/* 첫 탭: 고른 쪽만 주황. 확정 안내는 아래 주 버튼("정장 광고로 확정")이 하므로 카드 위 알약은 뺌 */
+#duel .xk-ad .xk-ops .ch-ask{display:none}
+#duel .xk-ad .xk-ops:has([data-v="a"].hi) .va-a,#duel .xk-ad .xk-ops:has([data-v="a"].win) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].hi) .va-b,#duel .xk-ad .xk-ops:has([data-v="b"].win) .va-b{fill:var(--ds-cta-soft);stroke:var(--ds-cta)}
+#duel .xk-ad .xk-ops:has([data-v="a"].dim) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].dim) .va-b{fill:var(--ds-s1);stroke:var(--ds-s3)}
+#duel .vsf.xk-ad .xk-ops .xk-o:is(.hi,.win) small{color:var(--ds-info)}
+#duel .vsf.xk-ad .xk-ops .xk-o:is(.hi,.win) :is(.xk-cp,b){color:var(--ds-info)}
+#duel .vsf.xk-ad .xk-ops .xk-o.dim :is(small,.xk-cp,b){color:var(--ds-mute2)}
+#duel .xk-ad .xk-ops:has([data-v="a"]:focus-visible) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"]:focus-visible) .va-b{stroke:var(--ds-info)}
+#duel .vsf.xk-ad .xk-ops .xk-o:focus-visible{outline:none}
+/* 확정 뒤: 다른 쪽은 사라지고, 스티커는 VS가 있던 사선 위, 득표는 비워진 자리에. 고른 문구를 가리지 않음 */
+#duel .xk-ad .xk-ops:has([data-v="a"].lose) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].lose) .va-b{visibility:hidden}
+#duel .vsf.xk-ad .xk-ops .xk-o.win{clip-path:none}
+#duel .vsf.xk-ad .xk-ops .xk-o .ch-pick{top:50%;left:57%}
+#duel .vsf.xk-ad .xk-ops .xk-o[data-v="b"] .ch-pick{left:43%}
+#duel .vsf.xk-ad .xk-ops .xk-o .xk-pc{position:absolute;top:50%;bottom:auto;left:84%;right:auto;transform:translate(-50%,-50%);font:400 34px/1 var(--ds-f-num);color:var(--ds-info)}
+#duel .vsf.xk-ad .xk-ops .xk-o[data-v="b"] .xk-pc{left:16%}
+/* 작은 휴대폰: 문구를 한 단계 작게, 낮은 화면에서는 연속 기록 줄이 아래 버튼과 겹치므로 뺌 */
+@media (max-width:374px){#duel .vsf.xk-ad .xk-ops .xk-o .xk-cp{font-size:15px;line-height:20px}}
+@media (max-height:700px){#duel .xk-ad .vstk{display:none}}

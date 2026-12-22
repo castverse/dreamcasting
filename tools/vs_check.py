@@ -4,7 +4,7 @@ python3 -I tools/vs_check.py                   # 기준값과 비교 + 원칙 �
 python3 -I tools/vs_check.py --base URL --only role
 실서비스 ?vsfx=<종류> 고정 대결 모드를 씀(표와 기록은 서버에 남지 않음, src/live_qa.js).
 보는 것: 화면이 계산한 값(사진 배율과 위치, 자르기, 필터, 투명도, 보임, 글자 방향, 위치와 크기)과 움직임 이름과 길이.
-원칙 검사(CLAUDE.md VS 한판 연출 원칙): 등장 1초, 사진 크기와 위치 불변, 두 번 탭 확정(12/13), 다른 쪽 가림, 스티커, 되돌리기 6초, 3.5초 뒤 다음 판, 이름 가로."""
+원칙 검사(CLAUDE.md VS 한판 연출 원칙): 등장 1초, 사진 크기와 위치 불변, 두 번 탭 확정(12/13), 다른 쪽 가림, 스티커, 되돌리기 6초, 1.5초 뒤 다음 판(12/22), 이름 가로."""
 import argparse, asyncio, json, os, sys
 from playwright.async_api import async_playwright
 
@@ -59,7 +59,7 @@ async def run_kind(browser, base, kind):
         R["idle"] = await page.evaluate(SNAP_JS, PROPS)
         n_before = await page.evaluate("window.__vsfx.n")
         await tap(page, "a")
-        await page.wait_for_timeout(1300)
+        await page.wait_for_timeout(900)  # 12/22: 확정 뒤 1.5초면 다음 판으로 넘어가므로 그 전에 읽음
         R["pick"] = await page.evaluate(SNAP_JS, PROPS)
         R["undo_vis"] = await page.evaluate("(()=>{const u=document.getElementById('vsUndo');if(!u)return false;const s=getComputedStyle(u);return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0})()")
         if R["undo_vis"]:

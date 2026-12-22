@@ -1,3 +1,4 @@
+import { posterPicks, swapPoster } from "../_shared/poster.ts";
 // TMDB 이미지 중계 Edge Function
 // 방문자는 TMDB 키 없이 배우 프로필 사진과 작품 포스터 주소를 받음. 키는 서버 비밀값으로만 보관
 // 비밀값(Supabase 대시보드 > Edge Functions > Secrets):
@@ -136,11 +137,12 @@ Deno.serve(async (req) => {
   if (typeof im === "string" && /^(tv|movie):\d{1,9}$/.test(im)) {
     try {
       const [m, id] = im.split(":");
-      const u = new URL(`https://api.themoviedb.org/3/${m}/${id}/images`); u.searchParams.set("include_image_language", "ko,en,null");
+      const u = new URL(`https://api.themoviedb.org/3/${m}/${id}/images`); u.searchParams.set("include_image_language", "ko,en,null,ja,zh");
       const r = await fetch(u, { headers: auth(u) });
       if (r.status === 401) throw new Error("TMDB 401");
-      const d = r.ok ? await r.json() : {};
-      const pick = (a: Record<string, unknown>[]) => (a || []).slice(0, 30).map((x) => ({ p: x.file_path, w: x.width, h: x.height, l: x.iso_639_1, v: x.vote_average }));
+      if (!r.ok) return j({ error: "TMDB " + r.status }, 502, h); // 잠깐 막힌 것을 "포스터 없음"으로 읽지 않게
+      const d = await r.json();
+      const pick = (a: Record<string, unknown>[]) => (a || []).slice(0, 60).map((x) => ({ p: x.file_path, w: x.width, h: x.height, l: x.iso_639_1, v: x.vote_average }));
       return j({ posters: pick(d.posters), backdrops: pick(d.backdrops) }, 200, h);
     } catch (e) { return j({ error: String(e) }, 500, h); }
   }
@@ -164,6 +166,7 @@ Deno.serve(async (req) => {
         out[k] = ps; fresh.push({ k: "pd:" + k, url: ps.join("|") });
       }));
       await cachePut(fresh);
+      const pk = await posterPicks(ks); for (const k of pk.keys()) out[k] = []; // 단체 포스터를 고른 작품은 한 사람 포스터로 넘기지 않음
       return j(out, 200, h);
     } catch (e) { return j({ error: String(e) }, 500, h); }
   }
@@ -289,5 +292,6 @@ Deno.serve(async (req) => {
     return j({ error: String(e) }, String(e).includes("401") ? 502 : 500, h);
   }
   await cachePut(fresh);
+  const pk = await posterPicks(works); for (const w of works) if (out.k[w]) out.k[w] = swapPoster(out.k[w], pk.get(w));
   return j(out, 200, h);
 });

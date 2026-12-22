@@ -38,7 +38,8 @@ function devInfo(){const ua=navigator.userAgent||'',uad=navigator.userAgentData;
  const br=/KAKAOTALK/i.test(ua)?'카카오톡':/NAVER\(inapp|NAVER/.test(ua)?'네이버앱':/Instagram/.test(ua)?'인스타그램':/FBAN|FBAV/.test(ua)?'페이스북':/SamsungBrowser/.test(ua)?'삼성 인터넷':/Edg\//.test(ua)?'Edge':/Whale/.test(ua)?'웨일':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'기타';
  let pwa=false;try{pwa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
- return {dev:tab?'tablet':mob?'mobile':'desktop',os,br,w:Math.round(innerWidth),h:Math.round(innerHeight),dpr:Math.round((devicePixelRatio||1)*10)/10,pwa,lang:(navigator.language||'').slice(0,12),tz}}
+ const SK=+document.documentElement.dataset.k||1;/* live_scale.js 배율을 되돌려 실제 창 크기로 */
+ return {dev:tab?'tablet':mob?'mobile':'desktop',os,br,w:Math.round(innerWidth*SK),h:Math.round(innerHeight*SK),dpr:Math.round((devicePixelRatio||1)/(tab||mob?1:SK)*10)/10,pwa,lang:(navigator.language||'').slice(0,12),tz}}
 let DEV_U='x';function devSend(){const u=USER&&USER.id||'';if(u===DEV_U)return;DEV_U=u;if(!SID)return;try{rpc('log_device',{sid:SID,d:devInfo()}).catch(()=>{})}catch(e){}}
 setTimeout(devSend,2500);setInterval(devSend,15000);
 /* 결과 화면 내 캐스팅 띠: 롤오버(마우스)나 탭하면 그 배우 사진을 칸 전체로 (12/2) */

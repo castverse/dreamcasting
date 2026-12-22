@@ -54,12 +54,28 @@ window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP
  if(typeof enAtHome==='function'&&!enAtHome()&&el.closest('.tabbar a[href="#"],.tabbar a[href="#cast"]')){hashGo('cast');setTimeout(()=>{if(FST.on)fsToDeck();else opResume()},250);return}
  const nm=(el.getAttribute('aria-label')||el.textContent||'').trim().split('\n')[0];opToast(nm.length>14?'':nm);
  try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}track&&track('op_lock_tap',{m:{a:el.getAttribute('data-act')||el.tagName,h:(location.hash||'').slice(0,20)}})},true);
-/* 리포트 장마다 버튼까지 한 화면: 넘치면 가운데 내용만 줄임 */
-function dnsFit(){const c=document.querySelector('#dna .dns-c.on');if(!c)return;c.classList.add('fit1');
- const kids=[...c.children].filter(x=>!x.matches('.dns-bar,.dns-k,.dns-nav'));kids.forEach(k=>k.style.zoom='');
- const over=c.scrollHeight-c.clientHeight;if(over<=1)return;const h=kids.reduce((a,k)=>a+k.getBoundingClientRect().height,0);if(!h)return;
- const f=Math.max(.6,(h-over-4)/h);kids.forEach(k=>k.style.zoom=String(Math.round(f*1000)/1000))}
-if(OP_ON){new MutationObserver(()=>{clearTimeout(dnsFit._t);dnsFit._t=setTimeout(dnsFit,60)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',()=>setTimeout(dnsFit,80))}
+/* 리포트 장마다 버튼까지 한 화면에 꽉 차게(12/22 David: 기기마다 빈 공간 없이). 넘치면 가운데 내용을 줄이고,
+   남으면 최대 DNS_UP배까지 키운 뒤 그래도 남는 높이는 칸 사이에 고르게 나눔. 장이 몇 개든, 장 안에 무엇이 있든 같은 규칙.
+   장 안의 한 칸이 스스로 늘어나면(flex:1, 예 성향 지도) 남는 높이가 없으므로 그대로 둠 */
+const DNS_UP=1.25;
+function dnsFit(){const c=document.querySelector('#dna .dns-c.on');if(!c)return;if(!c.classList.contains('fit1'))c.classList.add('fit1');
+ const nav=c.querySelector(':scope>.dns-nav'),kids=[...c.children].filter(x=>!x.matches('.dns-bar,.dns-k,.dns-nav,.dns-mk'));
+ kids.forEach(k=>{k.style.zoom='';k.style.marginTop=''});
+ /* 배율을 건 칸의 좌표는 브라우저마다 달라서, 배율 없는 빈 표시를 버튼 바로 앞에 두고 그 자리를 잼 */
+ let mk=c.querySelector(':scope>.dns-mk');if(nav&&!mk){mk=document.createElement('i');mk.className='dns-mk';c.insertBefore(mk,nav)}
+ const see=kids.filter(k=>k.getBoundingClientRect().height>0);if(!see.length)return;
+ const over=()=>c.scrollHeight-c.clientHeight,set=f=>kids.forEach(k=>k.style.zoom=String(f)),
+  slack=()=>nav?nav.getBoundingClientRect().top-mk.getBoundingClientRect().top:0;
+ const o0=over(),s0=slack();if(o0<=1&&s0<24)return;
+ /* 버튼에 닿지 않는 가장 큰 배율을 반씩 좁혀 찾음(줄 바꿈이 달라져 비율로 바로 계산할 수 없음) */
+ let lo=o0>1?.6:1,hi=o0>1?1:DNS_UP;set(hi);
+ if(over()<=1&&slack()>=0)lo=hi;else for(let i=0;i<6;i++){const f=Math.round((lo+hi)*500)/1000;set(f);if(over()<=1&&slack()>=0)lo=f;else hi=f}
+ set(lo);if(over()>1)return;
+ const s=slack()-8;if(s<16)return;const gap=Math.min(s/(see.length+1),64);
+ see.forEach(k=>{const m=parseFloat(getComputedStyle(k).marginTop)||0;k.style.marginTop=(m+gap/lo)+'px'});
+ if(over()>1)see.forEach(k=>k.style.marginTop='')}
+if(OP_ON){try{document.fonts.ready.then(()=>dnsFit())}catch(e){}
+ new MutationObserver(()=>{const c=document.querySelector('#dna .dns-c.on');if(c&&!c.classList.contains('fit1'))dnsFit();clearTimeout(dnsFit._t);dnsFit._t=setTimeout(dnsFit,60)}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});addEventListener('resize',()=>setTimeout(dnsFit,80))}
 /* 모두 열림 화면 (시안 18-5) */
 if(OP_ON&&typeof fstAnchor==='function'){fstAnchor=function(){opUnlock('anchor');const ov=fstEl();const B=fstBest();const nm=B.actor?(typeof dnS==='function'?dnS(B.actor):B.actor):'';
  const wImg=B.work?(FST.post[B.work.tid]||((TOPICS||[]).find(t=>t.id===B.work.tid)||{}).poster||''):'';
@@ -72,7 +88,7 @@ if(OP_ON&&typeof fstAnchor==='function'){fstAnchor=function(){opUnlock('anchor')
  ov.innerHTML=`<div class="fs-in op-open"><div class="op-top"><span class="ds-chip on op-chip">모두 열림</span><small>아카이브, 이야기, VS, 촉, 리그</small></div>
   <h1 class="op-h">리포트 완성!<br>이제 모든 화면이 열렸어요</h1><p class="op-s">리포트로 고른 다음 한 걸음이에요. 어디로 가도 괜찮아요</p>
   <div class="op-g">${T.slice(0,4).join('')}</div>
-  ${saved?'':`<div class="op-save" id="opSave"><b>기록 저장해 둘까요?</b><p>지금은 이 기기에만 있어요. 저장 코드, 구글, 카카오, 내 AI 중 편한 걸로</p><div><button class="ds-btn sec sm" data-act="op-save">저장 방법 보기</button><button class="ds-link" data-act="op-later">나중에</button></div></div>`}
+  ${saved?'':`<div class="op-save" id="opSave"><b>기록 저장해 둘까요?</b><p>지금은 이 기기에만 있어요. 저장 코드, 구글, 카카오${AIMENU_ON?', 내 AI':''} 중 편한 걸로</p><div><button class="ds-btn sec sm" data-act="op-save">저장 방법 보기</button><button class="ds-link" data-act="op-later">나중에</button></div></div>`}
   <div class="op-row"><button class="ds-btn round sec" data-act="op-go" data-v="explore" aria-label="아카이브로"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/></svg></button><button class="ds-btn wide" data-act="fst-go" data-k="d">캐스팅 계속하기</button></div></div>`;
  track('fst_anchor_view',{m:{a:!!nm,w:!!B.work,open:1}})};
  document.addEventListener('click',e=>{const b=e.target.closest('#fstov [data-act^="op-"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.act;

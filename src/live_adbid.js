@@ -15,7 +15,7 @@ const AD_CAT={us2k:'한국판',k2us:'미국판',k2jp:'일본판',k2cn:'중국판
 const adWk=['일','월','화','수','목','금','토'];
 function adDayLb(d){const x=new Date(d+'T00:00:00');return {w:adWk[x.getDay()],d:x.getDate(),m:x.getMonth()+1}}
 function adN(n){return (+n||0).toLocaleString('ko-KR')}
-function adOff(){return !AD_ON||document.body.classList.contains('fst-play')}
+function adOff(){return !AD_ON||fqOn()||document.body.classList.contains('fst-play')}
 
 /* ---- 광고 띠 한 칸 ---- */
 const AD_SIL='<svg viewBox="0 0 100 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="50" cy="40" r="19" fill="#000"/><path d="M10 120c4-32 20-46 40-46s36 14 40 46z" fill="#000"/></svg>';

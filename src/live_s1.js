@@ -83,7 +83,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag
 let EYE=null,EYE_LD=false;
 // 12/12: 불러오는 중에 다시 부르면 같은 약속을 기다림(예전엔 null을 바로 돌려줘 renderRank2가 마이크로태스크로 끝없이 돌며 화면이 멈췄음)
 let EYE_P=null;async function eyeLoad(force){if(EYE_P)return EYE_P;if(EYE&&!force)return EYE;EYE_LD=true;EYE_P=(async()=>{try{EYE=await rpc('eye_board',{lim:20})||{board:[]}}catch(e){EYE=EYE||{board:[]}}EYE_LD=false;EYE_P=null;return EYE})();return EYE_P}
-renderRank=function(){const b=$('#rank');if(!b)return;if(!EYE){b.innerHTML='<p class="empty3">불러오는 중</p>';eyeLoad().then(()=>renderRank());return}
+renderRank=function(){const b=$('#rank');if(!b)return;if(!EYE){b.innerHTML='<p class="empty3">불러오는 중</p>';if(fqOn()){fqRun('rank',()=>renderRank());return}eyeLoad().then(()=>renderRank());return}
  const L=EYE.board||[];
  b.innerHTML=(L.length?`<div class="c2rk">${L.map(r=>`<a class="c2rr${PROF&&r.nickname===PROF.nickname?' me':''}" href="#u/${encodeURIComponent(r.nickname)}"><span class="n">${r.rank}</span><span class="av ini">${esc(String(r.nickname).slice(0,1))}</span><span class="nm"><b>${esc(r.nickname)}</b><small>촉 ${fmt(r.n)}개 중 ${fmt(r.hits)}개 적중</small></span><span class="v">${r.rate}<small>%</small></span></a>`).join('')}</div>`:'<p class="empty3">촉 예측이 정산되면 적중률 순위가 생겨요.</p>')
   +`<button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button>`};

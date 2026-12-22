@@ -28,7 +28,7 @@ async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();cons
  if(typeof FS!=='undefined'&&FS.on){const L=deckRotate(passSort(onbSort(got)).slice(0,16));if(!FS.keep||!(FS.keep.deck||[]).length)FS.keep={deck:L,di:0,dr:0};deckBusy=false;return}
  DECK=passSort(onbSort(got)).slice(0,16);DECK=deckRotate(DECK);
  const keep=DECK.findIndex(d=>d.id===(DECK[DI]||{}).id);DI=Math.max(0,keep);
- const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
+ const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();/* 첫 덱은 fstDeck이 제 사진을 따로 받음(12/21). 평소 덱으로 돌아갈 때 fqNow('names') */if(fqOn()&&!(typeof FST!=='undefined'&&FST.on)&&names.length)fqRun('names',()=>loadNames(names).then(()=>{if(DECKV)renderDeck()}).catch(()=>{}));else await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}
 function curTopic(){return DECK[DI]}
 function curRole(){const t=curTopic();if(!t)return null;return t.roles[DR]}
@@ -216,7 +216,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 
 /* ===== 7일 롤링 라운드: 매일 새 판이 열리고, 7일 뒤 마감과 결과 발표 ===== */
 let RB={results:[],opened:[],closing:[]};
-async function loadRounds(){try{RB=await rpc('round_board',{})||RB;if(DECKV)renderDeck();const ns=(RB.results||[]).flatMap(r=>(r.roles||[]).map(x=>x.win).filter(Boolean));if(ns.length){await loadNames(ns);if(DECKV)renderDeck()}}catch(e){}}
+async function loadRounds(){if(fqOn()){fqRun('rounds',loadRounds);return}try{RB=await rpc('round_board',{})||RB;if(DECKV)renderDeck();const ns=(RB.results||[]).flatMap(r=>(r.roles||[]).map(x=>x.win).filter(Boolean));if(ns.length){await loadNames(ns);if(DECKV)renderDeck()}}catch(e){}}
 function roundLeft(t){const ms=new Date(t.closes_at)-Date.now(),h=Math.ceil(ms/36e5);return ms<=0?'마감':h<=24?`오늘 자정 마감`:`마감 D-${Math.ceil(ms/864e5)}`}
 const isNewT=d=>d.opens_at&&Date.now()-new Date(d.opens_at)<864e5;
 function stTag(d){const ms=new Date(d.closes_at)-Date.now();return isNewT(d)?`<em class="tg n">${d.season>1?`${d.season}회차`:'NEW'}</em>`:ms>0&&ms<864e5?'<em class="tg c">오늘 마감</em>':''}

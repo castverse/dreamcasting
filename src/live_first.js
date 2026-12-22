@@ -57,14 +57,18 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
  for(let i=0;i<2;i++){try{rows=await rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8})||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}
  FST.na=rows.filter(y=>y.why==='a').length;/* 고른 배우가 후보인 판 수(안내 문구용) */
  if(first&&first.rid)rows=[{tid:first.tid,rid:first.rid,why:'p',cands:null}].concat(rows.filter(x=>+x.rid!==+first.rid));
- const L=await Promise.all(rows.map(x=>rpc('vote_deck',{lim:1,want:x.tid}).then(d=>(d||[]).find(t=>t.id===x.tid)).catch(()=>null)));
+ /* 12/21: 처음에 받아 둔 덱(24판)에 있는 판은 다시 받지 않음(판마다 vote_deck을 한 번씩 더 불러 가장 무거웠음). 10분 넘게 지났으면 새로 */
+ let have=new Map();if(!USER&&Date.now()-FQ_T0<6e5&&window.__deckRaw){const g=await Promise.race([window.__deckRaw,new Promise(r=>setTimeout(r,2500))]);have=new Map((g||[]).map(t=>[t.id,t]))}
+ const L=await Promise.all(rows.map(x=>(have.get(x.tid)||{roles:[]}).roles.some(r=>+r.id===+x.rid)?JSON.parse(JSON.stringify(have.get(x.tid)))/* 평소 덱과 같은 객체를 나눠 쓰지 않게 복사 */:rpc('vote_deck',{lim:1,want:x.tid}).then(d=>(d||[]).find(t=>t.id===x.tid)).catch(()=>null)));
  const deck=L.map((t,i)=>{const x=rows[i];if(!t)return null;const rr=(t.roles||[]).filter(r=>+r.id===+x.rid&&!r.mine).map(r=>{if(!x.cands||!x.cands.length)return r;
    const by=new Map((r.cands||[]).map(c=>[+c.id,c]));const C=x.cands.map(id=>by.get(+id)).filter(Boolean);return C.length>=2?Object.assign({},r,{cands:C,_fst:1}):r});
   if(!rr.length)return null;if(!t.poster&&!t.vposter&&typeof c2GenPoster==='function'){const tt=(TOPICS||[]).find(y=>y.id===t.id)||t;t.vposter=t.poster=c2GenPoster(tt)}
   return Object.assign({},t,{roles:rr,_fs:1,_fst:x.why,_ax:x.ax,_rid:+x.rid,_cid:x.why==='a'&&x.cands&&x.cands.length?+x.cands[0]:null})}).filter(Boolean);
  if(rows.length&&!deck.length)FST.err=true;/* 판 줄은 왔는데 카드가 비면 맞는 판이 없는 게 아니라 받기 실패 */
  FST.done=FST.done.concat(deck.map(t=>t._rid));deck.forEach(t=>{const u=t.vposter||t.poster;if(u&&typeof u==='string')FST.post[t.id]=u});
- try{await loadNames(deck.flatMap(t=>t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...(r.cands||[]).map(c=>c.name)])))}catch(e){}
+ try{const ns=[...new Set(deck.flatMap(t=>t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...(r.cands||[]).map(c=>c.name)])))];/* loadNames는 한 번에 38명까지 */for(let i=0;i<ns.length;i+=38){const w=loadNames(ns.slice(i,i+38));if(!i)await w;else w.catch(()=>{})}}catch(e){}
+ /* 덱에 나올 사진의 얼굴 위치를 한 번에(카드마다 따로 묻지 않게) */
+ try{deck.forEach(t=>{[t.vposter,t.poster].forEach(u=>{const p=pfPath(u);if(p)pfAsk(p)});t.roles.forEach(r=>[r.orig,...(r.cands||[]).map(c=>c.name)].forEach(n=>{if(!n)return;[hcImg(n),IMG['p:'+n]].forEach(u=>{const p=pfPath(u);if(p)pfAsk(p)})}))})}catch(e){}
  return deck}
 /* 12/21: 고른 길을 기기에 남겨(dc_fst) 새로고침해도 같은 길로 이어 감. k는 a 배우, w 작품, r 배역, h 아무거나 */
 function fstSaved(){try{const o=JSON.parse(localStorage.getItem('dc_fst')||'null');return o&&/^[awrh]$/.test(o.k)?o:null}catch(e){return null}}
@@ -78,7 +82,7 @@ async function fstGo(o,again,keep){if(FST.busy)return;FST.busy=true;const k=o.k,
  const got=k==='r'&&dn9Log().some(x=>+x.r===+o.rid);let deck=[];try{deck=await fstDeck(k,key,k==='r'&&!got&&o.rid?{rid:+o.rid,tid:o.tid}:null)}catch(e){deck=[]}FST.busy=false;
  if(!deck.length){if(k!=='h'){toast(FST.err?'연결이 불안정해요. 요즘 화제 판부터 보여 드릴게요':'지금 열린 판에서 딱 맞는 자리를 찾지 못했어요. 화제 판으로 시작할게요');fstGo({k:'h'},true,FST.err);return}
   /* 화제 판도 못 받으면 평소 덱으로. 진행 막대와 6표 세기는 그대로 */
-  FST.on=true;fstClose();document.body.classList.add('fst-play');fstHud();fsToDeck();return}
+  FST.on=true;fstClose();document.body.classList.add('fst-play');fqNow('names');fstHud();fsToDeck();return}
  if(!FS.on)FS.keep={deck:DECK,di:DI,dr:DR};FS.on=true;FS.seed=false;FS.pid=k==='a'?+key:0;FS.name=k==='a'?nm:'';FS.n=deck.length;
  DECK=deck;DI=0;DR=0;if(typeof HC!=='undefined'){HC.key='';HC.voted=false;HC.confirm=false}FST.on=true;
  try{if(k==='a'&&typeof ancSet==='function')ancSet('a',+key,nm);else if(k==='w'&&typeof ancSet==='function')ancSet('w',key,nm)}catch(e){}

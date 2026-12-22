@@ -65,6 +65,6 @@ function fandomHTML(f){if(f&&f.locked)return `<section class="s3fd s3lock" id="s
 (function(){const f=acRender;acRender=function(){f.apply(this,arguments);const box=$('#acHub');if(!box)return;
  const put=()=>{if(curView()!=='actors')return;const o=box.querySelector('#s3Fandom');if(o)o.remove();const h=fandomHTML(FANDOM);if(!h)return;const hd=box.querySelector('.ac-hd');if(hd)hd.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('afterbegin',h)};
  put();fandomLoad().then(put)}})();
-setTimeout(()=>{fandomLoad().then(()=>{if(curView()==='hub'&&!$('#s3Fandom'))hubRender()})},300);
+setTimeout(()=>fqRun('fandom',()=>fandomLoad().then(()=>{if(curView()==='hub'&&!$('#s3Fandom'))hubRender()})),300);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="s3login"]');if(!b)return;e.preventDefault();try{needLogin()}catch(x){}});

@@ -62,7 +62,7 @@ async function fsActor(pid,name){if(FS.busy)return;FS.busy=true;FS.pid=+pid;FS.n
 function fsHud(){let h=document.getElementById('fsHud');if(!FS.on){if(h)h.remove();document.body.classList.remove('fs-play');return}
  if(!h){h=document.createElement('div');h.id='fsHud';document.body.appendChild(h)}
  const i=Math.min(DI+1,FS.n);h.innerHTML=`<span class="fs-me" data-act="fs-hud"><span class="fs-mp"${fsPh(FS.name)}></span>내 배우 <b>${esc(dnS(FS.name))}</b></span><span class="fs-cnt">${i} / ${FS.n}</span><button data-act="fs-end" aria-label="배우로 고르기 끝내기">✕</button>`}
-function fsEnd(restore){if(!FS.on)return;FS.on=false;fsHud();const k=FS.keep;FS.keep=null;
+function fsEnd(restore){if(!FS.on)return;fqNow('names');FS.on=false;fsHud();const k=FS.keep;FS.keep=null;
  if(restore!==false){if(k&&k.deck&&k.deck.length){DECK=k.deck;DI=k.di;DR=k.dr}else{DECK=[];DI=0;DR=0;try{loadDeck()}catch(e){}}}
  if(typeof HC!=='undefined')HC.key='';try{if(DECKV)renderDeck()}catch(e){}}
 function fsDone(box){const nm=dnS(FS.name);try{track('fs_done',{m:{pid:FS.pid,n:FS.n}})}catch(e){}

@@ -30,7 +30,7 @@ E
 # build.py는 index.html 앞부분을 그대로 두므로 다시 빌드해도 지워지지 않음
 check_marks(){
   local CF
-  CF=$(grep -rnE '^(<<<<<<<|>>>>>>>)( |$)' index.html src || true)
+  CF=$(grep -rnE '^(<{7,}|>{7,})( |$)' index.html src || true)
   if [ -n "$CF" ]; then echo "충돌 표시가 남아 있어 푸시하지 않음. 양쪽 내용을 확인해 합친 뒤 다시 배포:"; echo "$CF" | cut -c1-160 | head; exit 1; fi
 }
 

@@ -73,7 +73,7 @@ setInterval(()=>{if(RT.k&&rtLocked())rtHide()},1000);
 function rtTabRoot(){const v=typeof curView==='function'?curView():'';if(PAGE&&PAGE.kind==='a')return {h:'explore',n:'아카이브'};if(v==='topic')return {h:'cast',n:'캐스팅'};/* 12/21: 판은 투표하는 곳이라 캐스팅 소속 */if(['arc','explore','actors','types','rank'].includes(v))return {h:'explore',n:'아카이브'};
  if(['hub','props','report','season','recap'].includes(v))return {h:'talk',n:'이야기'};if(PAGE&&PAGE.kind==='u')return {h:'me',n:'나'};return {h:'cast',n:'캐스팅'}}
 function rtCut(s,n){s=String(s||'');return s.length>n?s.slice(0,n)+'…':s}
-if(RT_ON&&typeof ui2Paint==='function'){const up=ui2Paint;ui2Paint=function(){up.apply(this,arguments);try{rtCrumb()}catch(e){}}}
+if(RT_ON&&typeof ui2Paint==='function'){const up=ui2Paint;ui2Paint=function(){up.apply(this,arguments);/* 위 함수가 첫 칸 글자를 바꾸므로 항상 다시 그림 */const cb=document.getElementById('cvBack');if(cb)cb._rt=null;try{rtCrumb()}catch(e){}}}
 function rtCrumb(){const b=document.getElementById('cvBack');if(!b)return;const h=ui2Hash(),other=document.querySelector('.abk:not([hidden]),.anc-back'),
   block=document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')||document.body.classList.contains('fst-play')||RT.k||(typeof ARC!=='undefined'&&ARC.v&&ARC.v!=='role');
  const show=!UI2_ROOT.test(h)&&!other&&!block&&(typeof curView!=='function'||!['deck','vs','pm','league','explore','actors','types','hub'].includes(curView())||UI2.st.length);

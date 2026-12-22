@@ -31,7 +31,7 @@ function onbHero(ov){const ps=[...new Set(DECK.map(d=>d.vposter||d.poster).filte
   <div class="oh-foot"><nav class="oh-nav" aria-label="서비스">${OH_S.map((x,k)=>`<button data-act="onb-hgo" data-i="${k}">${x.m}</button>`).join('')}</nav>
   <!-- 12/9 David: 처음 온 사람의 세 갈래. 본인(구글), 내 AI 에이전트, 게스트 -->
   <button class="b buy big" data-act="onb-login" id="ohMain">구글로 시작하기</button>
-  <button class="b oh-ag" data-act="onb-myai">내 AI 에이전트로 시작<small>Claude, ChatGPT, Gemini, Grok</small></button>
+  <button class="b oh-ag" data-act="onb-myai">내 AI 에이전트로 시작<small>Claude, ChatGPT, Gemini</small></button>
   <button class="lk oh-guest" data-act="onb-ai">게스트로 둘러보기</button>
   <p class="oh-legal" hidden>시작하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하는 것으로 봐요</p></div></div></div>`;
  /* 12/13 David: 첫 화면 배경도 A안(로고 모핑 창 + 3D 포스터 벽) */ try{const w=ov.querySelector('.oh-wall');if(w&&typeof gtaBuild==='function'&&ps.length>=5)gtaBuild(w,ps)}catch(e){}

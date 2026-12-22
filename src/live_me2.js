@@ -52,7 +52,7 @@ function m2AiHTML(){const {a,st}=(M2QA&&M2QA.st)?M2QA:m2AiState(),nm=a?a.name:''
  const dots=`<ol class="ds-steps" aria-label="AI 연결 단계">${steps.map((s,i)=>`<li class="${i<si?'done':i===si?'now':''}"${i===si?' aria-current="step"':''}><i>${i<si?'✓':i+1}</i>${s}</li>`).join('')}</ol>`;
  const top=a?`<div class="m2-top"><span class="m2-on"><i aria-hidden="true"></i>${esc(nm)} 연결됨</span><button class="m2-more" data-act="agset" data-id="${+a.id}" aria-label="${esc(nm)} 연결 관리">⋯</button></div>`:'';
  const imp=typeof TS!=='undefined'&&TS.f&&TS.f.import;let h;
- if(st==='none')h=`<h2 class="ds-h1 m2-h1">쓰는 AI를 붙이면<br>소식과 추천을 먼저 챙겨 줘요</h2><p class="ds-sub">ChatGPT, Claude, Grok 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="ds-btn wide" href="#agent">내 AI 연결하기</a>${imp?'<button class="ds-link m2-alt" data-act="tsopen">연결 없이 취향만 붙여 넣기</button>':''}`;
+ if(st==='none')h=`<h2 class="ds-h1 m2-h1">쓰는 AI를 붙이면<br>소식과 추천을 먼저 챙겨 줘요</h2><p class="ds-sub">ChatGPT, Claude 같은 AI 앱에 주소 하나만 넣으면 돼요</p><a class="ds-btn wide" href="#agent">내 AI 연결하기</a>${imp?'<button class="ds-link m2-alt" data-act="tsopen">연결 없이 취향만 붙여 넣기</button>':''}`;
  else if(st==='taste')h=`<h2 class="ds-h1 m2-h1">${esc(nm)}${jj(nm,'이','가').slice(nm.length)} 연결됐어요.<br>이제 취향을 알려 줄 차례</h2><p class="ds-sub">복사해서 ${esc(nm)}에게 붙여 넣으면 답이 여기로 와요</p><button class="ds-btn wide" data-act="agcopy" data-t="${esc(q)}">${esc(nm)}에게 물어볼 말 복사</button><button class="ds-link m2-alt" data-act="agcopy" data-t="캐스트버스 3분 캐스팅 DNA 테스트 할래">3분 테스트로 할래요 (복사)</button>`;
  else if(st==='pend'){const td=typeof TS!=='undefined'?TS.d||{}:{},pt=typeof TS!=='undefined'?TS.pt||{}:{};
   /* 12/15 QA: 취향 카드를 저장한 뒤에도 '본 내 취향' 글이 남아 있으면 같은 버튼이 아래 칸으로만 보내 헷갈렸음. 글은 이 카드 안에서 바로 고름 */

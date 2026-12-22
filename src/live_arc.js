@@ -24,7 +24,7 @@ async function arcMine(force){if(ARC.mine&&!force&&Date.now()-ARC.mineAt<6e4)ret
  ARC.mineP=rpc('arc_mine',USER?{}:{p_rids:g.map(p=>+p.rid),p_cids:g.map(p=>+p.cid)}).then(d=>{if(d){ARC.mine=d;ARC.mineAt=Date.now();ARC.pset=new Set(d.people.map(x=>+x.id));ARC.wmap=new Map(d.works.map(x=>[x.k,x]))}return ARC.mine}).finally(()=>{ARC.mineP=null});return ARC.mineP}
 function arcFavs(k){try{return favLocal().filter(x=>x.k===k)}catch(e){return []}}
 /* ---------- 조각 ---------- */
-/* 사진 모양 구분(12/22 David, live_frame.css): 작품은 액자와 번지는 빛, 배우는 테두리 없는 프로필, 배역은 아치와 바닥 조명 */
+/* 사진 모양 구분(12/22 David, live_frame.css): 작품은 액자와 번지는 빛, 배우는 테두리 없는 프로필, 배역은 아치와 뒤 후광 */
 const arcGlow=u=>u?`<i class="fr-gw"${arcBg(u)} aria-hidden="true"></i>`:'';
 function arcWork(x){const m=ARC.wmap&&ARC.wmap.get(x.k),km=String(x.k||'').split(':'),mk=m?(m.s?`<em class="arc-mk">★ ${(m.s/20).toFixed(1)}</em>`:m.c?'<em class="arc-mk">캐스팅함</em>':''):'';
  return `<button type="button" class="arc-c w" data-act="arc-w" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.t)}${x.y?', '+x.y+'년':''}${x.c?', '+esc(x.c)+' 역':''}">${arcGlow(arcPo(x.p))}<span class="ph"${arcBg(arcPo(x.p))}>${x.p?'':`<i>${esc(x.t)}</i>`}</span>${mk}</button>`}

@@ -3,7 +3,7 @@
 #duel .vsf-hd>a,#duel .vsf-hd .vh-w{font:400 12px var(--ds-f-body);color:var(--ds-mute);text-decoration:none}
 #duel .vsf-hd>b,#duel .vsf-hd .vh-r b,#duel .vsf-hd .vh-r em{font-style:normal;font-family:var(--ds-f-disp);font-weight:400;font-size:23px;line-height:29px;letter-spacing:0;color:var(--ds-info)}
 #duel .vsf-bar.v2{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center}
-#duel .vsf-bar .v2r{width:52px;height:52px;min-width:0;padding:0;border-radius:var(--ds-r-p);border:1.5px solid var(--ds-line2);background:transparent;color:var(--ds-ink);display:grid;place-items:center;box-shadow:none}
+#duel .vsf-bar .v2r{width:52px;height:52px;min-width:0;padding:0;border-radius:var(--ds-r-p);border:1.5px solid var(--ds-line2)!important;background:transparent!important;color:var(--ds-ink)!important;display:grid!important;place-items:center;box-shadow:none}
 #duel .vsf-bar .v2r svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #duel .vsf-bar .v2ok{height:52px;min-width:0;padding:0 14px;border:0;border-radius:var(--ds-r-p);background:var(--ds-cta);color:#111;font:700 15px var(--ds-f-body);box-shadow:0 4px 0 var(--ds-cta-edge);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #duel .vsf-bar .v2ok[disabled]{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none}

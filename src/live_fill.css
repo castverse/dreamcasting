@@ -1,0 +1,44 @@
+/* @load 20261222-1930 기기마다 빈 공간 없이(12/22 David): 폰 화면 채우기와 리그 시트. 규칙 docs/rules/2026-12-22-screen-fit.md. 기준 값(--ds-*)만 */
+/* 리포트: 명함이 좁은 폰(360, 375)에서 오른쪽이 잘리던 것(최소 높이가 비율을 따라 폭을 넓혔음), 다음 버튼 두 줄 */
+.dnc{width:100%}.dnc-en{white-space:nowrap;letter-spacing:0}
+#dna .dns-nx{white-space:nowrap;padding:0 8px;flex:1 1 auto;font-size:clamp(13px,3.75vw,15px);letter-spacing:-.02em}
+#dna .dns-mk{flex:none;display:block;height:0}
+#dna .dns-pv{white-space:nowrap;flex:none}
+#dna .dns-c.fit1 .dn-fit:not(.done){flex:1 1 auto;grid-auto-rows:minmax(52px,1fr);max-height:240px}
+#dna .dns-c.fit1 .dn-fit:not(.done) .b{height:auto;font-size:17px}
+/* AI 안내: 남는 높이만큼 고르는 칸이 커짐 */
+.agw-body{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:calc(100dvh - 560px)}
+.agw-apps{grid-auto-rows:minmax(0,1fr);flex:1}
+.agw-app{min-height:clamp(64px,calc(64px + (100dvh - 770px)*.3),130px);justify-content:center}
+/* 리그 규칙과 점수표: 스크롤 없이 한 화면. 글자와 간격은 화면 높이를 따라 커짐 */
+.dsh-p:has(.fl-rules-sh){max-height:95dvh}
+.dsh-p:has(.fl-rules-sh) header{padding:6px 18px 4px}
+.dsh-p:has(.fl-rules-sh) .dsh-b{overflow-x:hidden;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.fl-rules-sh{font-size:clamp(12px,1.72dvh,14.5px);line-height:1.45;word-break:keep-all}
+.fl-rules-sh h4{margin:clamp(8px,1.7dvh,18px) 0 clamp(3px,.6dvh,7px);font-size:1.1em;font-weight:900;color:var(--ds-info)}
+.fl-rules-sh h4:first-child{margin-top:0}
+.fl-rules-sh p{margin:0;font-size:1em;line-height:inherit;color:var(--ds-ink);opacity:.86}
+.fl-rules-sh p.sm{margin-top:4px;font-size:.9em;color:var(--ds-mute);opacity:1}
+.fl-pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fl-pts span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:clamp(5px,1dvh,12px) 2px;border-radius:var(--ds-r-s);background:var(--ds-s3);font-size:.86em;line-height:1.25;text-align:center;color:var(--ds-mute)}
+.fl-pts b{font-family:var(--ds-f-num);font-weight:400;font-size:clamp(20px,3.4dvh,32px);line-height:1.05;color:var(--ds-info)}
+.fl-cd{list-style:none;margin:0;padding:0}
+.fl-cd li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:clamp(3px,.75dvh,9px) 0;border-bottom:1px solid var(--ds-line)}
+.fl-cd li:last-child{border-bottom:0}
+.fl-cd b{font-weight:800}
+.fl-cd span{color:var(--ds-mute);font-size:.94em}
+.fl-cd em{font-style:normal;font-weight:700;color:var(--ds-info);white-space:nowrap}
+/* 순위와 보상, 숫자 읽는 법: 세 줄씩 */
+.fl-r3{margin-top:14px;padding:12px 14px;border-radius:var(--ds-r-m);background:var(--ds-s3)}
+.fl-r3 h4{margin:0 0 4px;font-size:14px;font-weight:900;color:var(--ds-info)}
+.fl-r3 ol+h4{margin-top:12px}
+.fl-r3 ol{margin:0;padding:0 0 0 18px}
+.fl-r3 li{font-size:13px;line-height:1.6;word-break:keep-all}
+.fl-l3{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.fl-l3 li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;line-height:1.5;word-break:keep-all}
+.fl-l3 b{color:var(--ds-info)}
+/* 393보다 넓은 폰(394~479)은 양옆 여백 없이 화면 폭 전체를 씀. 480부터는 live_scale.js가 통째로 키움 */
+@media (max-width:479px){:root{--appw:480px}}
+/* 키 작은 폰(360x640): VS 연속 보상 줄이 버튼 글자와 겹치던 것 */
+@media (max-height:680px) and (max-width:374px){#duel .vstk{display:none}}
+.ck-deck .ck-hero{min-height:0}

@@ -19,7 +19,9 @@ if(FLF2_ON){
   box.innerHTML=`<section class="me-c fl2" id="flBox"><div class="fl2-hd"><div><p class="fl2-sub">판타지 캐스팅 리그</p><h2 class="fl2-t">배우 5명으로 내 팀</h2><p class="fl2-tt">4주 동안 모신 배우가 받은 표와 새 팬이 내 점수가 돼요</p></div></div>
    <div class="fl2-board">${st}</div><p class="fl2-hint">빈자리를 누르면 바로 시작해요</p>${fl2Row('<button class="ds-btn wide" data-act="fllogin">내 팀 꾸리기</button>')}</section>`;return r};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fl2more"]');if(!b)return;e.preventDefault();
-  const B=FLGB||[];const body=`<div class="fl2-sh">${flSpotHTML()}${flPodHTML()}${B.length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${B.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순이에요</p>`:(USER?'<p class="fl-note">아직 5명을 채운 팀이 없어요</p>':'<p class="fl-note">내 팀을 꾸리면 리그 순위를 볼 수 있어요</p>')}
-   <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P(5명 채운 팀이 3팀 이상인 조)':''}. 포인트는 캐스트버스 안에서만 쓰는 점수예요</p><p class="fl-note">가상 매니지먼트 게임</p></div>`;
+  const B=FLGB||[];const body=`<div class="fl2-sh">${flSpotHTML()}${flPodHTML()}${B.length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${B.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol>`:(USER?'<p class="fl-note">아직 5명을 채운 팀이 없어요</p>':'<p class="fl-note">내 팀을 꾸리면 리그 순위를 볼 수 있어요</p>')}
+   <div class="fl-r3"><h4>순위</h4><ol><li>배우 5명을 다 모신 팀만 순위에 올라요</li><li>팀 점수가 높은 순서예요</li><li>점수가 같으면 새 팬, 표, 대결 승리 순으로 봐요</li></ol>
+   <h4>보상</h4><ol><li>라운드가 끝나면 5명을 채운 팀에 드려요</li><li>1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P':''}</li><li>${FLP&&FLP.on?'조 1위는 5명 채운 팀이 3팀 이상일 때만 드려요':'포인트는 캐스트버스 안에서만 써요'}</li></ol></div>
+   <p class="fl-note">가상 매니지먼트 게임${FLP&&FLP.on?', 포인트는 캐스트버스 안에서만 써요':''}</p></div>`;
   dSheet('순위와 보상',body);track&&track('fl2_more',{})},true);
 }

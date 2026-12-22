@@ -38,7 +38,7 @@ body.tp-root #tpRoot{display:flex;flex-direction:column;gap:10px;padding:10px 0 
 body.tp-root #topicView>.th~*:not(#tpRoot){display:none!important}
 html.tp-root,html.tp-root body{overflow:hidden}
 body.tp-root #topicView>.th .clock{display:none!important}
-body.tp-root #tpRoot .rt-t{height:76px;padding:9px 11px}
+body.tp-root #tpRoot .rt-t{height:clamp(76px,calc(76px + (100dvh - 660px)*.2),128px);padding:9px 11px}
 body.tp-root #tpRoot .rt-t .rt-tl small{display:none}
 body.tp-root #tpMore,body.tp-root .tp-more-w{display:none!important}
 body.tp-root #gs,body.tp-pn #gs{display:none!important}
@@ -58,13 +58,14 @@ body.tp-pn #tpIsl{display:flex;align-items:center;gap:10px;width:100%;margin:8px
 #wkBox.rtw-pn .wk-hero{display:none}
 #wkBox.rtw-pn [data-rtw]{display:none!important}
 #wkBox.rtw-pn[data-rtk="cast"] [data-rtw="cast"],#wkBox.rtw-pn[data-rtk="rate"] [data-rtw="rate"],#wkBox.rtw-pn[data-rtk="about"] [data-rtw="about"],#wkBox.rtw-pn[data-rtk="watch"] [data-rtw="watch"],#wkBox.rtw-pn[data-rtk="tv"] [data-rtw="tv"]{display:block!important}
-body.tp-root #topicView>.th.hero.bd{--hh:170px}
+/* 12/22 David: 화면이 길수록 머리 사진과 네 칸이 함께 커져 탭바 위까지 채움(660px보다 긴 만큼을 사진 반, 칸 두 줄에 나눔) */
+body.tp-root #topicView>.th.hero.bd{--hh:clamp(170px,calc(170px + (100dvh - 660px)*.55),420px)}
 /* 12/22: 가로 배경 사진이 없는 판은 포스터가 커서 아래 두 칸(이 판 이야기, 작품 정보)이 탭바 뒤로 숨고 스크롤도 안 됐음. 남는 높이에 맞춤 */
-body.tp-root #topicView>.th.hero:not(.bd){--hh:clamp(96px,calc(100dvh - 520px - env(safe-area-inset-bottom,0px)),560px)}
+body.tp-root #topicView>.th.hero:not(.bd){--hh:clamp(96px,calc(100dvh - 520px - max(0px,(100dvh - 660px)*.4) - env(safe-area-inset-bottom,0px)),560px)}
 body.cvbk #cvBack{z-index:9500}
 body.cvbk #tnBar{display:none!important}
 /* 12/20 한 화면 마무리: 리그 별 좌석은 화면 높이에 맞춤, 탐색 작품 플립 판과 리그는 아래 여백 때문에 생기던 스크롤 없앰 */
-.fl2-board .fl-star5{width:auto;max-width:100%;height:calc(100dvh - 355px);max-height:480px;min-height:240px;margin:6px auto}
+.fl2-board .fl-star5{width:auto;max-width:100%;height:calc(100dvh - 355px);max-height:580px;min-height:240px;margin:6px auto}
 html:has(#home .c2w.one:not([hidden])) body[data-view=explore] main.wrap,body[data-view=league]:has(#flView .fl2) main.wrap{padding-bottom:0!important;min-height:0!important}
 
 /* 12/21: 아이폰은 누를 수 있는 모양이 아닌 곳의 탭을 넘겨 주지 않음 */

@@ -17,7 +17,7 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true}}catch(e){}return false}
 /* 12/16 David(시안 캔버스 "캐스트버스 첫 화면 입구 시안" v2): 입구는 두 단계.
    1) 초대 코드(테스트 기간에만): 코드 입력 + 대기 명단 + "이미 계정이 있어요, 로그인하기"
-   2) 로그인: 내 AI로 계속, 구글, 카카오(같은 크기) + 코드를 통과한 사람에게만 "게스트로 둘러보기"
+   2) 로그인: 내 AI로 계속(12/22 숨김, live_agent.js AIMENU_ON), 구글, 카카오(같은 크기) + 코드를 통과한 사람에게만 "게스트로 둘러보기"
    초대 코드는 입장권. 통과하면 계정을 만들든 게스트로 둘러보든 자유. 완전 오픈 때는 1단계만 빼고 2단계가 첫 화면(게스트 줄은 그대로) */
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
@@ -36,7 +36,7 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   <button type="button" class="gt-back" data-act="gt-back">‹ 코드 다시 넣기</button>
   <p class="gt-chip" id="gtChip" hidden></p>
   <h1 id="gtH2" tabindex="-1">어떻게 이어 갈까요?</h1>
-  <div class="gt-acc col"><button type="button" class="lg gt-b gt-guest" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button><button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
+  <div class="gt-acc col"><button type="button" class="lg gt-b gt-guest" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button>${AIMENU_ON?'<button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button>':''}<button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
   </section>
   <img class="gt-logo sm gt-foot" src="brand/icon-512.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
  </div>`;

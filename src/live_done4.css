@@ -3,6 +3,8 @@
 body:has(#deck .d4)[data-view=deck]::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(105px + env(safe-area-inset-bottom,0px));background:var(--ds-bg);z-index:56}
 body[data-view=deck]:has(#deck .d4) #iaSeg,body[data-view=deck]:has(#deck .d4) #cvBack,body[data-view=deck]:has(#deck .d4) #tnBar{display:none!important}
 html:has(body[data-view=deck] #deck .d4){overflow:hidden}
+/* 작품 정보, 닉네임 창은 결과 화면 위로 */
+body[data-view=deck]:has(#deck .d4) .modal{z-index:80}
 .d4 a{color:inherit;text-decoration:none}
 .d4 button{font-family:inherit}
 .d4 .d4-bg{background:var(--ds-s3) center 20%/cover no-repeat;display:grid;place-items:center;font:400 26px var(--ds-f-disp);color:var(--ds-mute2)}
@@ -109,11 +111,11 @@ body:has(.abk:not([hidden])) .d4-isl{max-width:calc(100% - 88px)}
 .d4-n .d4-nt b{font-size:17px;line-height:1.3;color:var(--ds-info);-webkit-line-clamp:2}
 .d4-n .d4-nt>span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .d4-n>i{align-self:center;padding-right:16px;font-style:normal;font-size:20px;color:var(--ds-mute)}
-.d4-ad{flex:none}.d4-ad[hidden]{display:none}
+.d4-ad{flex:none}.hc.d4 .d4-ad,.hc.d4 .d4-ad .adb{margin:0}.d4-ad[hidden]{display:none}
 .d4-em{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 .d4-em h2{margin:0;font-size:19px;color:var(--ds-info);word-break:keep-all}.d4-em p{margin:0;font-size:14px;color:var(--ds-mute)}
 .d4-em.sm{flex:none;padding:28px 16px;border-radius:16px;background:var(--ds-s2)}
 .d4-ld{flex:0 1 96px;border-radius:16px;background:var(--ds-s2);opacity:.6}
 .d4-ws{display:grid;gap:10px;margin-top:14px}
 .d4-ws .ds-btn.on{border-color:var(--ds-cta)}
-@media (max-height:700px){.hc.d4{gap:10px}.d4-hd h1{font-size:26px}.d4-c{padding:9px 13px}.d4-c b{font-size:15px}.d4-rs{gap:8px}.d4-ty{padding:9px 12px}}
+@media (max-height:700px){.hc.d4{gap:10px}.d4-hd h1{font-size:26px}.d4-c{padding:9px 13px}.d4-c b{font-size:15px}.d4-rs{gap:8px}.d4-ty{padding:9px 12px}.d4-n{min-height:68px}.d4-n .d4-nt{padding:6px 14px;gap:2px}}

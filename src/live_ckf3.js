@@ -77,7 +77,7 @@ function c3Flush(keep){return Promise.all(C3.q.map(x=>c3Send(x,keep)))}
 function c3Back(m){if(!(PM.list||[]).some(x=>+x.id===+m.id))PM.list=[m,...(PM.list||[])]}
 async function c3Pick(k,box){const m=c3Cur();if(!m||C3.sel||C3.busy||+m.id!==C3.id)return;
  if(!PROF){if(typeof gaNoAcct==='function'&&gaNoAcct()&&typeof gaEnsure==='function'){C3.busy=true;toast('시작할게요');const ok=await gaEnsure('pm');if(ok)await c3FreeLoad();C3.busy=false;
-   if(!ok){if(typeof svOpen==='function')svOpen('need');return}if(VSMODE!=='pm'||!c3Root())return;c3Paint(box);return c3Pick(k,box)}
+   if(!ok){if(typeof svOpen==='function')svOpen('need');return}if(VSMODE!=='pm')return;const i=ckSorted().findIndex(x=>+x.id===+m.id);if(i<0)return;CK.v='list';CK.i=i;c3Paint(document.getElementById('duel'));return c3Pick(k,document.getElementById('duel'))}
   needLogin();return}
  const p=c3Pts(),fr=p<10;if(fr&&!c3Free()){toast('포인트가 모자라요. 배역 두 번 고르면 10P가 모여요');track&&track('ck3_poor',{});return}
  for(const x of C3.q)c3Send(x);

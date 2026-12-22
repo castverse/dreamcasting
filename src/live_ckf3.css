@@ -1,0 +1,77 @@
+/* @load 20261223-0010 촉 A안(12/22 David, 시안 29). src/live_ckf3.js. 기준 값(--ds-*)만 */
+#duel>.ck3{border:0!important;background:none;border-radius:0;box-shadow:none}
+#duel .ck3{color:var(--ds-ink);font-family:var(--ds-f-body);padding:4px 0 0;text-align:left}
+#duel .ck3 button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#duel .ck3 .num{font-family:var(--ds-f-num);font-weight:400}
+#duel .ck3 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#duel .c3-top{height:32px;display:flex;align-items:center;gap:8px;font-size:12px}
+#duel .c3-k{color:var(--ds-mute);white-space:nowrap}
+#duel .c3-cd{color:var(--ds-up);font-weight:700;white-space:nowrap}
+#duel .c3-my{margin-left:auto;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--ds-line2);background:none;font-size:12px;white-space:nowrap}
+#duel .c3-pt{font-size:18px;color:var(--ds-info);white-space:nowrap}#duel .c3-pt small{font-size:12px;margin-left:1px}
+#duel .c3-q{margin-top:8px;min-height:78px;display:flex;align-items:center;gap:8px}
+#duel .c3-q>div{flex:1;min-width:0}
+#duel .c3-q h1{margin:0;font-family:var(--ds-f-disp);font-weight:400;font-size:23px;line-height:1.24;color:var(--ds-info);word-break:keep-all;overflow-wrap:anywhere}
+#duel .c3-q p{margin:3px 0 0;font-size:12px;line-height:18px;color:var(--ds-mute)}
+#duel .c3-r{flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;background:none;display:grid;place-items:center}
+#duel .c3-r i{width:28px;height:28px;box-sizing:border-box;border:1px solid var(--ds-line2);border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700}
+#duel .c3-st{position:relative;margin-top:10px;height:420px;border-radius:24px;overflow:hidden;background:var(--ds-s1);isolation:isolate}
+#duel .ck3.in .c3-st{animation:c3In .36s cubic-bezier(.2,.8,.2,1)}@keyframes c3In{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
+#duel .c3-s{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;overflow:hidden;background:var(--ds-s1)}
+#duel .c3-s,#duel .c3-sl,#duel .c3-ph,#duel .c3-tx,#duel .c3-nm span{transition:clip-path .7s cubic-bezier(.3,.9,.3,1),filter .5s,transform .7s cubic-bezier(.3,.9,.3,1),opacity .3s,background-color .3s,left .7s cubic-bezier(.3,.9,.3,1)}
+#duel .c3-s:focus-visible{outline:0}#duel .c3-s:focus-visible~.c3-sh{box-shadow:inset 0 0 0 3px var(--ds-info)}
+#duel .c3-s.dim{filter:grayscale(1) brightness(.7)}#duel .c3-s.off{filter:grayscale(1) brightness(.4)}
+#duel .c3-ph{position:absolute;display:block;background:center/cover no-repeat;transform-origin:0 0}
+#duel .t-duel .c3-ph{transform:translateX(calc(var(--x1,0px)*var(--vk,0)))}
+#duel .t-duel .c3-s.pk .c3-ph{transform:translate(var(--x2,0px),var(--y2,0px)) scale(var(--z,1))}
+#duel .t-duel .c3-ph::before,#duel .t-duel .c3-ph::after{content:"";position:absolute;top:0;bottom:0;width:100%;background:inherit;transform:scaleX(-1)}#duel .t-duel .c3-ph::before{right:calc(100% - 1px)}#duel .t-duel .c3-ph::after{left:calc(100% - 1px)}
+#duel .t-duel .c3-s:not(.pk){-webkit-mask-image:linear-gradient(#000 calc(var(--mb,9999px) - 70px),transparent var(--mb,9999px));mask-image:linear-gradient(#000 calc(var(--mb,9999px) - 70px),transparent var(--mb,9999px))}
+/* 작품은 액자 있는 약간 입체 */
+#duel .t-work .c3-s[data-k="a"]{background:var(--ds-s3)}#duel .t-work .c3-s[data-k="b"]{background:var(--ds-s2)}
+#duel .t-work .c3-ph{transform-origin:50% 50%;border-radius:3px;box-shadow:0 0 0 3px var(--ds-ink),4px 5px 0 3px var(--ds-mute2),0 14px 30px rgba(0,0,0,.55);transform:perspective(700px) rotateY(10deg)}
+#duel .t-work .c3-s[data-k="b"] .c3-ph{transform:perspective(700px) rotateY(-10deg)}
+#duel .t-work .c3-s.pk .c3-ph{transform:translateX(var(--x2,0px)) scale(var(--z,1))}
+#duel .t-yn .c3-s[data-k="a"]{background:var(--ds-s3)}#duel .t-yn .c3-s[data-k="b"]{background:var(--ds-s2)}#duel .t-yn .c3-s.pk{background:var(--ds-cta-soft)}
+#duel .c3-tx{position:absolute;left:25%;top:42%;max-width:46%;transform:translate(-50%,-50%);font-family:var(--ds-f-disp);font-weight:400;font-size:34px;line-height:1.15;color:var(--ds-info);word-break:keep-all;text-align:center}
+#duel .c3-s[data-k="b"] .c3-tx{left:74%}#duel .c3-s.pk .c3-tx{left:50%;max-width:80%;transform:translate(-50%,-50%) scale(1.6)}
+#duel .c3-sl{position:absolute;inset:0;background:var(--ds-bg);pointer-events:none}
+#duel .c3-sh{position:absolute;inset:0;border-radius:24px;background:linear-gradient(transparent calc(100% - 150px),rgba(0,0,0,.88));pointer-events:none}
+#duel .c3-nm{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
+#duel .c3-nm span{flex:1 1 0;min-width:0;max-width:48%}#duel .c3-nm span[data-k="b"]{text-align:right}
+#duel .c3-nm b{display:block;font-size:20px;line-height:1.25;color:#fff;word-break:keep-all;overflow-wrap:anywhere}#duel .t-work .c3-nm b{font-size:16px}
+#duel .c3-nm b.c3-lg{font-size:17px}
+#duel .c3-nm small{display:block;margin-top:2px;font-size:13px;line-height:20px;color:var(--ds-ink)}
+#duel .c3-nm .off{flex:0 0 0;opacity:0;height:0}#duel .c3-nm .pk{max-width:100%}#duel .c3-nm .pk b{font-size:26px}
+#duel .c3on .c3-nm{gap:0}
+#duel .c3-pk{position:absolute;top:18px;right:14px;opacity:0;transform:rotate(-8deg) scale(1.5);background:var(--ds-cta);color:#111;font-family:var(--ds-f-disp);font-size:28px;line-height:1;padding:9px 12px 8px;border-radius:8px;box-shadow:0 4px 0 var(--ds-cta-edge);pointer-events:none}
+#duel .c3b .c3-pk{right:auto;left:14px}#duel .c3on .c3-pk{opacity:1;transform:rotate(-8deg);transition:opacity .12s .15s,transform .25s .15s cubic-bezier(.3,1.6,.5,1)}
+#duel .c3-bar{margin-top:10px;height:44px;display:flex;align-items:center;gap:8px}
+#duel .c3-seg{height:44px;box-sizing:border-box;padding:4px;border-radius:22px;background:var(--ds-s2);box-shadow:var(--ds-well);display:flex}
+#duel .c3-seg button{width:46px;height:36px;padding:0;border:0;border-radius:18px;background:none;font-size:13px;font-weight:700;color:var(--ds-mute)}
+#duel .c3-seg button[aria-pressed="true"]{color:var(--ds-cta);background:var(--ds-cta-soft)}#duel .c3-seg button:disabled{opacity:.35}
+#duel .c3-un{position:relative;overflow:hidden;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ds-line2);background:none;font-size:13px;font-weight:700;white-space:nowrap}
+#duel .c3-un i{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ds-cta);transform-origin:0 50%;animation:c3Un 6s linear both}@keyframes c3Un{to{transform:scaleX(0)}}
+#duel .c3-nx{margin-left:auto;height:44px;padding:0 0 0 10px;border:0;background:none;display:flex;align-items:center;gap:2px;font-size:13px;white-space:nowrap}
+#duel .c3-no{font-size:13px;color:var(--ds-info);white-space:nowrap}#duel .c3-no .num{font-size:18px;margin:0 2px 0 4px}
+#duel .ck3 .c3-go{height:40px;padding:0 16px;font-size:14px;color:#111}
+#duel .c3-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 내 촉 */
+#duel .ck3.mine h1{margin:10px 0 14px;font-family:var(--ds-f-disp);font-weight:400;font-size:28px;line-height:1.2;color:var(--ds-info)}
+#duel .c3-mh{height:44px;display:flex;align-items:center;justify-content:space-between}#duel .c3-mh button{height:44px;padding:0;border:0;background:none;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700}
+#duel .c3-n{display:grid;grid-template-columns:repeat(3,1fr)}#duel .c3-n b{display:block;font-size:30px;line-height:38px;color:var(--ds-info)}#duel .c3-n small{font-size:12px;color:var(--ds-mute)}
+#duel .c3-tabs{margin:16px 0 8px;height:44px;box-sizing:border-box;padding:4px;border-radius:22px;background:var(--ds-s2);box-shadow:var(--ds-well);display:grid;grid-template-columns:repeat(3,1fr)}
+#duel .c3-tabs button{padding:0;border:0;border-radius:18px;background:none;font-size:13px;font-weight:700;color:var(--ds-mute)}#duel .c3-tabs button[aria-selected="true"]{background:var(--ds-cta);color:#111}
+#duel .mine ul,#duel .mine ol{margin:0;padding:0;list-style:none}
+#duel .mine ul li,#duel .mine ul li>button{display:flex;align-items:center;gap:12px;min-height:84px;width:100%}#duel .mine ul li{border-bottom:1px solid var(--ds-line)}#duel .mine ul li>button{padding:0;border:0;background:none;text-align:left;font-size:inherit}
+#duel .mine ul div{flex:1;min-width:0}#duel .mine ul div small{display:block;font-size:12px;line-height:18px;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#duel .mine ul div b{display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duel .c3-th{flex:none;width:51px;height:68px;border-radius:12px;background:var(--ds-s3) center 20%/cover no-repeat}#duel .c3-th.po{width:46px;border-radius:3px;background-position:center;box-shadow:0 0 0 2px var(--ds-ink);margin:0 2px}
+#duel .c3-th.tx{display:grid;place-items:center;text-align:center;font-family:var(--ds-f-disp);font-size:14px;line-height:1.2;color:var(--ds-info);word-break:keep-all}
+#duel .c3-v{flex:none;text-align:right;font-size:20px;white-space:nowrap}#duel .c3-v small{display:block;font-size:11px;color:var(--ds-mute)}#duel .c3-v.up{color:var(--ds-up)}
+#duel .c3-rk li{height:52px;display:flex;align-items:center;gap:14px;padding:0 12px;border-radius:14px}#duel .c3-rk li.me{background:var(--ds-s3)}#duel .c3-rk .num{width:22px;font-size:20px;color:var(--ds-info)}#duel .c3-rk span{flex:1;font-size:15px}#duel .c3-rk small{font-size:13px;color:var(--ds-mute)}
+#duel .c3-e,#duel .c3-f{margin:0;text-align:center;font-size:13px;color:var(--ds-mute)}#duel .c3-e{padding:44px 0}#duel .c3-f{padding:14px 0}
+.c3-ru{margin:0;padding:0 0 0 18px;font-size:14px;line-height:1.6;color:var(--ds-ink)}.c3-ru li+li{margin-top:8px}
+/* 지난 결과 한 장: 분홍 대신 기준 색 */
+#duel .ck3p .ck-dt h3{color:var(--ds-info)}#duel .ck3p .ck-pick,#duel .ck3p .ck-pick.on{border-color:transparent}#duel .ck3p .ck-pick.on{border-color:var(--ds-cta)}
+#duel .ck3p .ck-pkb .num{color:var(--ds-info)!important}#duel .ck3p .ck-pp:not(.won){filter:grayscale(1) brightness(.7)}#duel .ck3p .ck-mine{background:var(--ds-cta)!important}
+#duel .ck3p .ck-go{border-radius:var(--ds-r-p);display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media (prefers-reduced-motion:reduce){#duel .ck3 *{animation-duration:.01s!important;transition:none!important}#duel .c3-un i{animation-duration:6s!important}}

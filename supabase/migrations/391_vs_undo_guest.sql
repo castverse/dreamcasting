@@ -1,4 +1,4 @@
--- 386 (12/22 David VS 되돌리기): 배역, 커플 대결의 게스트 표는 vs_log에 방문 번호(sid)로 남는데 vs_undo는 로그인한 사람 것만 지워 게스트는 늘 실패했음. 화면이 보내는 방문 번호(dev)로 그 기기의 비로그인 표만 지움
+-- 391 (12/22 David VS 되돌리기): 배역, 커플 대결의 게스트 표는 vs_log에 방문 번호(sid)로 남는데 vs_undo는 로그인한 사람 것만 지워 게스트는 늘 실패했음. 화면이 보내는 방문 번호(dev)로 그 기기의 비로그인 표만 지움
 create or replace function public.vs_undo(kind text, pk text default null, rid bigint default null, x bigint default null, y bigint default null, cat text default null, tg text default null, dev text default null)
 returns jsonb language plpgsql security definer set search_path to 'public' as $f$
 declare u uuid := auth.uid(); me text; n int := 0; c int; g text := nullif(left(btrim(coalesce(dev, '')), 64), '');

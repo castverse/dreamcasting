@@ -1,4 +1,4 @@
--- 386 되돌리기: 297의 vs_undo로
+-- 391 되돌리기: 297의 vs_undo로
 -- 297 (12/12 David): VS 한판 한 번 탭 확정 + 되돌리기. 되돌리기는 내가 방금 낸 표만 지우고 같은 대결로 돌아감
 create or replace function public.vs_undo(kind text, pk text default null, rid bigint default null, x bigint default null, y bigint default null, cat text default null, tg text default null, dev text default null)
 returns jsonb language plpgsql security definer set search_path to 'public' as $f$

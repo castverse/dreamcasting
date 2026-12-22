@@ -50,7 +50,7 @@ function renderDeck(){const box=$('#deck');if(!box||!DECKV)return;const t=curTop
  const news=(t.news||[])[0];
  box.innerHTML=`<div class="dk dk2">${storyRings()}
  <article class="dk-card" id="dkCard" style="${t.poster?`--bg:url('${esc(t.poster)}')`:''}">
-  <header class="dk-head"><div><button class="dk-wk" data-act="works" aria-label="오늘의 작품 모두 보기">작품 ${DI+1} / ${DECK.length} <i aria-hidden="true">▾</i></button><small>${esc(verLabel(t.cat)||CATS.find(c=>c.id===t.cat)?.name||'')}${t.season>1?`, ${t.season}번째 캐스팅`:''}, <b class="${new Date(t.closes_at)-Date.now()<864e5?'urg':''}">${roundLeft(t)}</b></small><h2><a class="dk-tl" href="#${esc(t.id)}">${esc(t.title)}</a></h2></div>
+  <header class="dk-head"><div><button class="dk-wk" data-act="works" aria-label="오늘의 작품 모두 보기">작품 ${DI+1} / ${DECK.length} <i aria-hidden="true">▾</i></button><small>${esc(verLabel(t.cat)||CATS.find(c=>c.id===t.cat)?.name||'')}${againTxt(t)}, <b class="${new Date(t.closes_at)-Date.now()<864e5?'urg':''}">${roundLeft(t)}</b></small><h2><a class="dk-tl" href="#${esc(t.id)}">${esc(t.title)}</a></h2></div>
    <div class="dk-steps" aria-label="배역 진행">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}" title="${esc(SLOT[x.slot]||'')} ${esc(x.ch)}"></i>`).join('')}</div></header>
   <div class="dk-q"><span class="slot">${esc(SLOT[r.slot]||'배역')}</span><h3>${esc(r.ch)} 역은 누구?</h3>${r.descr?`<p class="ds">${esc(r.descr)}</p>`:''}${dialHintOn()?'<p class="hint">돌려서 고르고, 맨 위 사진을 한 번 더 탭하면 확정</p>':''}</div>
   ${dialHTML(t,r,cands,picked,tot)}
@@ -222,18 +222,18 @@ let RB={results:[],opened:[],closing:[]};
 async function loadRounds(){if(fqOn()){fqRun('rounds',loadRounds);return}try{RB=await rpc('round_board',{})||RB;if(DECKV)renderDeck();const ns=(RB.results||[]).flatMap(r=>(r.roles||[]).map(x=>x.win).filter(Boolean));if(ns.length){await loadNames(ns);if(DECKV)renderDeck()}}catch(e){}}
 function roundLeft(t){const ms=new Date(t.closes_at)-Date.now(),h=Math.ceil(ms/36e5);return ms<=0?'마감':h<=24?`오늘 자정 마감`:`마감 D-${Math.ceil(ms/864e5)}`}
 const isNewT=d=>d.opens_at&&Date.now()-new Date(d.opens_at)<864e5;
-function stTag(d){const ms=new Date(d.closes_at)-Date.now();return isNewT(d)?`<em class="tg n">${d.season>1?`${d.season}회차`:'NEW'}</em>`:ms>0&&ms<864e5?'<em class="tg c">오늘 마감</em>':''}
+function stTag(d){const ms=new Date(d.closes_at)-Date.now();return isNewT(d)?`<em class="tg n">NEW</em>`:ms>0&&ms<864e5?'<em class="tg c">오늘 마감</em>':''}
 
 function openResult(tid,season){document.querySelectorAll('.rres-ov').forEach(o=>o.remove());try{const a=JSON.parse(localStorage.getItem('dcResSeen')||'[]');if(!a.includes(tid+':'+season)){a.push(tid+':'+season);localStorage.setItem('dcResSeen',JSON.stringify(a.slice(-60)))}}catch(e){}const r=(RB.results||[]).find(x=>x.tid===tid&&String(x.season)===String(season));if(!r)return;
  const mine=r.roles.filter(x=>x.mine),hit=mine.filter(x=>x.mine===x.win).length;
  /* 12/6: 결과 발표가 여러 개면 이전, 다음으로 넘겨 봄(옆으로 밀어도 됨) */
  const RL=(RB.results||[]).filter(x=>Date.now()-new Date(x.at)<2*864e5);if(!RL.includes(r))RL.unshift(r);const RI=RL.indexOf(r);
  const ov=document.createElement('div');ov.className='rres-ov';ov.innerHTML=`<div class="rres" role="dialog" aria-label="${esc(r.title)} 결과"><button class="x" data-act="rres-x" aria-label="닫기">×</button>
-  <header${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><small>${r.season>1?`${r.season}회차 `:''}최종 결과, ${fmt(r.voters||0)}명 참여</small><h3>${esc(r.title)}</h3>
+  <header${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><small>최종 결과, ${fmt(r.voters||0)}명 참여</small><h3>${esc(r.title)}</h3>
   ${mine.length?`<p class="sc"><b>${hit}</b><span>/ ${mine.length} 적중</span>${r.pts?`<em>+${r.pts}P</em>`:''}</p>`:''}</header>
   <ol>${r.roles.map(x=>{const pct=x.total?Math.round(x.v/x.total*100):0,ok=x.mine&&x.mine===x.win,u=x.win&&IMG['p:'+x.win];return `<li class="${ok?'ok':x.mine?'no':''}"><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((x.win||'?')[0])}</span>
    <div><small>${esc(x.ch)}</small><b>${x.win?`<a href="#a/${encodeURIComponent(x.win)}">${dispHTML(x.win)}</a>`:'투표 없음'}</b><i style="--p:${pct}%"></i><span>${pct}%${x.mine?(ok?' 🎯 내 픽 적중':`, 내 픽 ${dispHTML(x.mine)}`):''}</span></div></li>`}).join('')}</ol>
-  <p class="nx">언더독 보너스: 내가 골랐을 때 1위가 아니던 배우가 최종 1위면 +10P를 더 드려요. 이 작품은 이틀 뒤 새 시즌으로 다시 열려요.</p>
+  <p class="nx">언더독 보너스: 내가 골랐을 때 1위가 아니던 배우가 최종 1위면 +10P를 더 드려요. 이 작품은 나중에 새 투표로 다시 열릴 수 있어요.</p>
   <a class="b buy" href="#${esc(tid)}" data-act="rres-x">작품 페이지에서 자세히</a>${RL.length>1?`<nav class="rres-pg"><button data-act="rres-go" data-i="${RI-1}"${RI>0?'':' disabled'} aria-label="이전 결과">‹ 이전</button><span>${RI+1} / ${RL.length}</span><button data-act="rres-go" data-i="${RI+1}"${RI<RL.length-1?'':' disabled'} aria-label="다음 결과">다음 결과 ›</button></nav>`:''}</div>`;
  document.body.appendChild(ov);const go=i=>{const x=RL[i];if(x)openResult(x.tid,x.season)};ov.addEventListener('click',e=>{const g=e.target.closest('[data-act="rres-go"]');if(g){go(+g.dataset.i);return}if(e.target===ov||e.target.closest('[data-act="rres-x"]'))ov.remove()});
  let sx=null;ov.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ov.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)go(RI+(dx<0?1:-1))},{passive:true})}
@@ -278,7 +278,7 @@ function storyRings(){const rs=(RB.results||[]).filter(r=>Date.now()-new Date(r.
  const seenR=(()=>{try{return JSON.parse(localStorage.getItem('dcResSeen')||'[]')}catch(e){return[]}})();for(const r of rs)out.push(ring('res'+(seenR.includes(r.tid+':'+r.season)?' p2':''),r.poster,r.title,`data-act="rres" data-t="${esc(r.tid)}" data-s="${r.season}" aria-label="${esc(r.title)} 결과 발표"`,'<b>발표</b>'));
  const pr={cls:0,new:1,live:2},items=DECK.map((d,i)=>({d,i,h:hexInfo(d)}));
  items.sort((a,b)=>((a.h.part===2)-(b.h.part===2))||pr[a.h.st]-pr[b.h.st]||(b.h.pips.length-a.h.pips.length)||(a.h.left-b.h.left));
- for(const {d,i,h} of items){const dd=Math.ceil(h.left/864e5),lab=h.st==='cls'?'D-0':h.st==='new'?(d.season>1?'S'+d.season:'NEW'):'D-'+Math.max(1,dd);
+ for(const {d,i,h} of items){const dd=Math.ceil(h.left/864e5),lab=h.st==='cls'?'D-0':h.st==='new'?'NEW':'D-'+Math.max(1,dd);
   const say=[h.st==='cls'?'오늘 마감':h.st==='new'?'새 판':'진행 중',h.pips.includes('hot')&&'화제',h.pips.includes('news')&&'새 소식',h.pips.includes('tight')&&'박빙',h.part===2?'투표 완료':h.part===1?'일부 투표':h.part===0?'아직 안 함':''].filter(Boolean).join(', ');
   out.push(ring(h.st+(h.part===2?' p2':h.part===1?' p1':''),d.vposter||d.poster,d.title,`data-act="dk-goto" data-i="${i}" aria-label="${esc(d.title)}, ${say}"`,`<b>${lab}</b>`,hexSvg(h.pips,h.part)))}
  if(USER)out.push(ring('wk',null,'주간 결산','data-act="week-story"','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'));
@@ -287,7 +287,7 @@ function storyRings(){const rs=(RB.results||[]).filter(r=>Date.now()-new Date(r.
 function openHexKey(){const old=$('#hexKey');if(old)old.remove();const el=document.createElement('div');el.id='hexKey';el.className='wsheet';
  const sw=(c,t,s)=>`<li><i class="hk ${c}"></i><span><b>${t}</b><small>${s}</small></span></li>`;
  el.innerHTML=`<div class="ws-in hk-in" role="dialog" aria-label="타일 색의 뜻"><div class="ws-h"><b>타일 색의 뜻</b><button class="x" data-act="hk-x" aria-label="닫기">✕</button></div>
- <h4>테두리: 남은 시간</h4><ul>${sw('cls','오늘 마감','24시간 안에 투표가 닫혀요')}${sw('res','결과 발표','최근 이틀 사이 결과가 나왔어요')}${sw('new','새 판','열린 지 이틀 안 된 판이나 새 시즌')}${sw('live','진행 중','마감까지 여유 있는 판')}</ul>
+ <h4>테두리: 남은 시간</h4><ul>${sw('cls','오늘 마감','24시간 안에 투표가 닫혀요')}${sw('res','결과 발표','최근 이틀 사이 결과가 나왔어요')}${sw('new','새 판','열린 지 이틀 안 된 판')}${sw('live','진행 중','마감까지 여유 있는 판')}</ul>
  <h4>위쪽 빛 조각: 지금 뜨는 이야기</h4><ul>${sw('p-hot','화제','뉴스와 검색 화제 점수 상위 20%')}${sw('p-news','새 소식','하루 안에 관련 기사가 나왔어요')}${sw('p-tight','박빙','1, 2위 차이 5% 이내. 내가 투표한 배역에서만 보여요')}</ul>
  ${USER?`<h4>아래쪽 선: 내 참여</h4><ul>${sw('pt0','비어 있음','아직 투표 안 한 작품')}${sw('pt1','반만 채움','일부 배역만 투표했어요')}${sw('pt2','다 채움','모든 배역 투표 완료')}</ul>`:''}</div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-act="hk-x"]')){el.classList.remove('on');setTimeout(()=>el.remove(),250)}});try{track('hex_key',{})}catch(x){}}

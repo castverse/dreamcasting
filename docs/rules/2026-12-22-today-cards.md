@@ -12,3 +12,5 @@
 - 되돌리기 TD_ON=false(하루 한 장), 저절로 넘김만 끄기 TD_AUTO=false, 서버는 supabase/migrations/down/396_arc_today_list.down.sql
 - 배역 장에는 배우 이름을 적지 않음(배역 이름, 한 줄 요약, 작품 이름만. docs/rules/2026-12-22-photo-frames.md)
 - 키가 작은 휴대폰(세로 700px 이하)은 "지금" 안내 줄을 접어 글자가 얼굴을 덜 덮게 함
+- 사진 크기(12/22 David "너무 저품질"): 첫 화면 큰 사진은 rtImg가 화면이 실제로 쓰는 픽셀로 고름(휴대폰 w780, 확대된 PC와 태블릿 w1280). TMDB는 작은 원본도 달라는 크기로 늘려서 주므로 받은 사진의 naturalWidth로는 원본 크기를 알 수 없음(original의 크기를 봐야 함)
+- 천천히 커지는 사진(.rt-bg) 위의 어둠(.rt-fade)은 사진보다 양옆으로 3px 넓게. 폭이 같으면 가장자리에 가는 흰 줄이 보임

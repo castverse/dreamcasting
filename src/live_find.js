@@ -2,13 +2,15 @@
 /* 버튼을 탭바 안에 두어 탭바가 숨거나 가려질 때 함께 움직임. 누르면 통합 찾기(#find)와 자판이 바로 열림.
    첫 리포트 전 한 길과 리포트 화면에서는 숨김(live_find.css). 되돌리기 FND_ON=false */
 const FND_ON=true;
-function fndFocus(){const q=document.getElementById('arcQ');if(!q)return false;q.focus({preventScroll:true});if(q.value)q.select();return true}
+/* 찾기에서 연 작품 페이지는 ARC.v를 둔 채 위에 덮이므로 주소까지 봄 */
+function fndFocus(){const q=document.getElementById('arcQ');if(!q||RT.k||ARC.v!=='find'||location.hash!=='#find')return false;q.focus({preventScroll:true});if(q.value)q.select();return true}
 /* 아이폰은 누른 순간에만 자판을 열어 주므로, 화면이 바뀌는 동안 보이지 않는 입력칸이 자판을 잡고 있다가 넘겨줌 */
 function fndGo(){try{track('find_btn',{m:{from:RT.k?'root_'+RT.k:curView()}})}catch(e){}
- if(!RT.k&&ARC.v==='find'&&fndFocus())return;
+ if(fndFocus())return;
  const t=document.createElement('input');t.className='fnd-hold';t.setAttribute('aria-hidden','true');t.tabIndex=-1;document.body.appendChild(t);t.focus({preventScroll:true});
  rtOpenHash('find');
- let n=0;(function wait(){if((ARC.v==='find'&&fndFocus())||++n>20){t.remove();return}setTimeout(wait,50)})()}
+ /* 화면이 다시 그려지면 입력칸도 바뀌므로, 같은 칸이 0.1초 그대로일 때 넘김 */
+ let n=0,last=null;(function wait(){const q=document.getElementById('arcQ');if((q&&q===last&&fndFocus())||++n>12){t.remove();return}last=q;setTimeout(wait,100)})()}
 function fndPut(){const b=document.getElementById('tabbar');if(!b||b.querySelector('.fnd-b'))return;
  b.insertAdjacentHTML('beforeend',`<button type="button" class="fnd-b" aria-label="배우, 작품, 배역 찾기">${arcIc(ARC_P.find,22)}</button>`)}
 if(FND_ON&&ARC_ON){document.documentElement.classList.add('fnd');

@@ -134,7 +134,7 @@ function nwSheet(x){document.querySelector('.nw-sheet')?.remove();
  const d=document.createElement('div');d.className='nw-sheet';d.innerHTML=`<div class="nw-bd" data-act="nwclose"></div><div class="nw-pan" role="dialog" aria-label="소식 요약">
  <button class="nw-x" data-act="nwclose" aria-label="닫기">×</button>
  ${x.thumb?`<div class="nw-hero" style="background-image:url('${esc(x.thumb)}')"></div>`:''}
- <em class="nw-k">${esc(NWK[x.kind]||'소식')}</em><h3>${esc(x.title)}</h3><small class="nw-src">${esc(x.source||'')}${x.pub?`, ${new Date(x.pub).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}`:''}</small>
+ <em class="nw-k">${esc(tk2Kind({k:'n',x}))}</em><h3>${esc(x.title)}</h3><small class="nw-src">${esc(x.source||'')}${x.pub?`, ${new Date(x.pub).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})}`:''}</small>
  ${x.summary?`<p class="nw-sum">${esc(x.summary)}</p>`:''}
  ${x.kind==='incident'?'<p class="nw-note">보도 내용 기준이에요. 확인되지 않은 내용은 단정하지 않아요</p>':''}
  ${tps.length?`<div class="nw-acts"><small>이 작품 캐스팅 판</small>${nwTpBtns(tps)}</div>`:''}
@@ -165,7 +165,7 @@ async function nwWorks(x,d,tps){const box=d.querySelector('.nw-wk');if(!box)retu
  /* 같은 기사에서 다른 표기가 이미 작품을 찾았으면("지판사2"와 "지옥에서 온 판사2") 못 찾은 줄임말은 빼기 */
  for(let i=found.length-1;i>=0;i--){const f=found[i];if(!f.tp&&!f.key&&found.some(g=>g!==f&&(g.tp||g.key)&&(nwMatch(f.q,g.t)||nwMatch(f.q,g.q))))found.splice(i,1)}
  if(!found.length||!d.isConnected)return;
- box.innerHTML=`<small>작품</small>${found.map(f=>!f.tp&&!f.key?`<span class="nw-b nw-none" title="TMDB에 아직 등록되지 않은 작품이에요">《${esc(f.q)}》 작품 정보 준비 중</span>`:f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 캐스팅 판 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
+ box.innerHTML=`<small>작품</small>${found.map(f=>!f.tp&&!f.key?`<span class="nw-b nw-none" title="TMDB에 아직 등록되지 않은 작품이에요">《${esc(f.q)}》 작품 정보 준비 중</span>`:f.tp?`<a class="nw-b nw-b1" href="#${esc(f.tp.id)}" data-act="nwclose">《${esc(f.q)}》 ${esc(nwVer(f.tp)||'관련 캐스팅')} 보기 ›</a>`:`<button class="nw-b nw-b1" data-act="wk-open" data-m="${esc(f.key[0])}" data-id="${+f.key[1]}">《${esc(f.q)}》 작품 정보 ›</button>`).join('')}`;box.hidden=false}
 /* 12/11 David(라인의 법칙 등 전수 점검): 기사 속 제목과 작품 제목 맞추기. 같은 제목 3점, 부제(콜론, 괄호, 줄표 뒤)나 시즌 숫자를 뺀 제목이 같으면 2점, 5글자 이하 줄임말(첫 글자가 같고 글자가 순서대로 들어 있음) 1점.
    예: "찐한 고백"과 "찐한 고백: 183Hz", "시그널2"와 "시그널", "나 홀로 집에 2"와 "나 홀로 집에 2: 뉴욕을 헤매다", "궁개꽃"과 "궁에는 개꽃이 산다", "지판사2"와 "지옥에서 온 판사". 앞부분만 같은 다른 작품("어벤져스"와 "어벤져스 2" 말고 "라이어"와 "라이어 게임")은 잇지 않고, 줄임말 규칙도 글자가 붙어서 들어 있으면 다른 작품으로 봄("007"과 "007 스카이폴", "도깨비"와 "도깨비 신부") */
 function nwNt(v){return String(v||'').normalize('NFKC').toLowerCase().replace(/[\s:\-'".,!?~《》「」『』‘’“”·]/g,'')}
@@ -185,12 +185,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act^="nw"]
  else if(k==='nwrep'){e.preventDefault();nwReport(a)}});
 /* 12/10 이슈 #35: 같은 작품의 판이 여럿이면(미국판, 일본판 등) 작품 버튼 하나에 권역판 라벨로 나눔 */
 const NW_CAT={k2us:'미국판',us2k:'한국판',jp2k:'한국판',k2cn:'중국판',k2jp:'일본판',k2tw:'대만판',k2hk:'홍콩판',k2:'리메이크',wn:'실사화',ip2live:'실사화',bio:'전기 영화'};
+/* 12/22 David: 투표는 원작이 아니라 가상 캐스팅 판에 대한 것이라 배역 투표 화면과 같은 판 이름을 붙임("《굿파트너》 미국판 투표하러 가기"). 판 이름이 없으면 "관련" */
+function nwVer(t){const c=t&&(t.cat||((TOPICS||[]).find(x=>x.id===t.id)||{}).cat);return (c&&verLabel(c))||''}
 function nwTpBtns(tps){const g=new Map();for(const t of tps){const k=t.wk||t.title;if(!g.has(k))g.set(k,[]);g.get(k).push(t)}
  return [...g.values()].map(L=>{const t0=L[0],any=L.some(t=>t.open);
   /* 12/11 David: 판 버튼 옆에 그 판 작품의 상세 정보도. 같은 제목의 다른 작품(애니와 실사 등)과 헷갈리지 않게 연도를 붙임 */
   const tm=String(t0.wk||'').match(/themoviedb\.org\/(movie|tv)\/(\d+)/),info=tm?`<button class="nw-b" data-act="wk-open" data-m="${tm[1]}" data-id="${+tm[2]}">《${esc(t0.title)}》${t0.y?`(${esc(t0.y)})`:''} 작품 정보 ›</button>`:'';
-  if(L.length===1)return `<a class="nw-b nw-b1" href="#${esc(t0.id)}" data-act="nwclose">《${esc(t0.title)}》 ${t0.open?'투표하러 가기':'결과 보기'} ›</a>${info}`;
-  return `<div class="nw-b nw-b1 nw-bg"><span>《${esc(t0.title)}》 ${any?'투표하러 가기':'결과 보기'}</span><span class="nw-vs">${L.map(t=>`<a href="#${esc(t.id)}" data-act="nwclose">${esc(NW_CAT[t.cat]||'판')} ›</a>`).join('')}</span></div>${info}`}).join('')}
+  if(L.length===1)return `<a class="nw-b nw-b1" href="#${esc(t0.id)}" data-act="nwclose">《${esc(t0.title)}》 ${esc(nwVer(t0)||'관련')} ${t0.open?'투표하러 가기':'투표 결과 보기'} ›</a>${info}`;
+  return `<div class="nw-b nw-b1 nw-bg"><span>《${esc(t0.title)}》 관련 ${any?'투표하러 가기':'투표 결과 보기'}</span><span class="nw-vs">${L.map(t=>`<a href="#${esc(t.id)}" data-act="nwclose">${esc(nwVer(t)||NW_CAT[t.cat]||'판')} ›</a>`).join('')}</span></div>${info}`}).join('')}
 /* 연결 오류 신고: 로그인 유저가 누르면 서버가 바로 연결을 끊고 회귀 테스트 세트에 남김 */
 async function nwReport(a){if(typeof needLogin==='function'&&needLogin())return;
  if(a.dataset.on)return;a.dataset.on='1';

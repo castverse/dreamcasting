@@ -44,7 +44,7 @@
 .shf-tx span{font-size:13px;line-height:1.5;color:var(--ds-mute)}
 .shf-tx em{font-size:16px;font-style:normal}
 .shf-now.many{flex-direction:column-reverse;align-items:stretch;justify-content:center;gap:6px;padding:0}
-.shf-now.many .shf-rs{gap:12px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.shf-now.many .shf-rs{gap:12px;padding:16px 16px 0;margin-top:-16px;overflow-x:auto;scrollbar-width:none}
 .shf-now.many .shf-rs::-webkit-scrollbar{display:none}
 .shf-now.many .shf-r{width:84px}.shf-now.many .shf-ar{height:105px}.shf-now.many .shf-r b{font-size:15px}
 .shf-now.many .shf-tx{flex:none;flex-direction:row;align-items:center;gap:10px;padding:0 16px}

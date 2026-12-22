@@ -124,7 +124,7 @@ const FLM={v:'hot',reg:null};
 const FL_REG={kr:'한국',intl:'영미권',cn:'중국',jp:'일본'},FL_TIER={8:'원석'};
 function flStars(){try{return new Set(JSON.parse(localStorage.getItem('dc_flstar')||'[]'))}catch(e){return new Set()}}
 async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.querySelector('.fl-mk');list.innerHTML='<li class="me-e">불러오는 중</li>';
- try{FLGM=await rpc('fl_market',{q:q||null,lim:500})||[]}catch(e){FLGM=[]}
+ const sq=FLM.sq=(FLM.sq||0)+1;let d=[];try{d=await rpc('fl_market',{q:q||null,lim:500})||[]}catch(e){}if(sq!==FLM.sq)return;FLGM=d;
  const by=FLM.reg?FLGM.filter(x=>x.reg===FLM.reg):FLGM;await loadNames(by.slice(0,FLM_N).map(x=>x.name)).catch(()=>{});flMkPaint()}
 /* 12/22: 권역마다 영입할 수 있는 배우를 모두 보여 줌(전엔 점수 높은 200명만 받고 화면에는 60명까지라 중국 55명 중 2명만 나왔음). 목록은 30명씩 이어 붙이고, 사진과 원어 이름도 보이는 만큼만 받아 그 줄만 바꿈(줄 높이가 같아 자리는 그대로) */
 const FLM_N=30;
@@ -159,17 +159,26 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}
  el.innerHTML=`<div class="s1sh-in"><header><h3>영입 시장</h3><button data-act="flx" aria-label="닫기">닫기</button></header>
  <div class="fl-top"></div>
- <input class="fl-q" id="flQ" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}">
  <div class="fl-vt" role="tablist"></div><div class="fl-ch"></div>
  <details class="fl-help"><summary>숫자 읽는 법</summary><ul class="fl-l3"><li><b>영입 비용</b>모실 때 쓰는 예산(8은 원석), 매주 월요일 바뀌어요</li><li><b>7일 점수</b>받은 표 2점, 1:1 대결 승리 1점, 새 팬 5점</li><li><b>영입률</b>이번 라운드에 이 배우를 모신 팀 비율</li></ul></details>
- <ul class="fl-mk"></ul></div>`;
+ <ul class="fl-mk"></ul>
+ <div class="fl-find"><input class="fl-q" id="flQ" enterkeyhint="search" autocomplete="off" placeholder="배우 이름, 배역, 출연작으로 찾기" aria-label="배우 이름, 배역, 출연작으로 찾기" value="${esc(FLGQ)}"><button data-act="flqb"></button></div></div>`;flFindBtn();
  el.classList.add('on');flMarket(FLGQ);track('fl_market',{})}
 document.addEventListener('click',e=>{const b=e.target.closest('#flSheet [data-act="flv"],#flSheet [data-act="flc"],#flSheet [data-act="flstar"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
  if(a==='flv')FLM.v=b.dataset.v;
  else if(a==='flc'){const k=b.dataset.k;if(k==='race')FLM.race=!FLM.race;else if(k==='star')FLM.star=!FLM.star;else if(k==='cost'){const c=+b.dataset.c;FLM.cost=FLM.cost===c?null:c}else if(k==='reg'){FLM.reg=FLM.reg===b.dataset.r?null:b.dataset.r}}
  else{const st=flStars(),id=+b.dataset.pid;st.has(id)?st.delete(id):st.add(id);try{localStorage.setItem('dc_flstar',JSON.stringify([...st]))}catch(x){}}
  try{track('fl_filter',{m:{a,v:FLM.v}})}catch(x){}flMkPaint()},true);
-let FLGQT=0;document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;clearTimeout(FLGQT);FLGQ=e.target.value;FLGQT=setTimeout(()=>flMarket(FLGQ),300)});
+let FLGQT=0;document.addEventListener('input',e=>{if(e.target.id!=='flQ')return;clearTimeout(FLGQT);FLGQ=e.target.value;flFindBtn();FLGQT=setTimeout(()=>flMarket(FLGQ),300)});
+/* 12/22 David: 검색은 오른쪽 엄지 자리. 검색 줄은 창 맨 아래, 오른쪽 둥근 버튼은 비어 있으면 돋보기(누르면 자판), 글이 있으면 지우기.
+   자판이 올라오면(visualViewport) 창을 자판 위 남은 자리에 맞춰 검색 줄이 가려지지 않게 하고, 그동안 예산, 탭, 안내는 접어 결과를 더 보여 줌 */
+function flFindBtn(){const b=document.querySelector('#flSheet [data-act="flqb"]');if(!b)return;const x=!!FLGQ;b.setAttribute('aria-label',x?'검색어 지우기':'배우 찾기');b.innerHTML=x?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'}
+document.addEventListener('click',e=>{if(!e.target.closest('#flSheet [data-act="flqb"]'))return;const q=$('#flQ');if(!q)return;if(FLGQ){clearTimeout(FLGQT);FLGQ=q.value='';flFindBtn();flMarket('')}q.focus()});
+document.addEventListener('keydown',e=>{if(e.target.id==='flQ'&&e.key==='Enter'&&!e.isComposing)e.target.blur()});
+let FLKH=0;function flKb(){const el=$('#flSheet'),v=window.visualViewport;if(!el||!v)return;const f=el.classList.contains('on')&&document.activeElement&&document.activeElement.id==='flQ';if(!f)FLKH=Math.max(innerHeight,v.height);
+ const up=f&&v.height<FLKH-120;el.classList.toggle('kb',up);el.style.top=up?v.offsetTop+'px':'';el.style.height=up?v.height+'px':''}
+try{visualViewport.addEventListener('resize',flKb);visualViewport.addEventListener('scroll',flKb)}catch(e){}
+document.addEventListener('focusin',e=>{if(e.target.id==='flQ'){FLKH=Math.max(FLKH,innerHeight);flKb()}});document.addEventListener('focusout',e=>{if(e.target.id==='flQ')setTimeout(flKb,60)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="flmkt"],[data-act="fladd"],[data-act="fldrop"],[data-act="flx"]');const sh=$('#flSheet');
  if(!b){if(sh&&e.target===sh)sh.classList.remove('on');return}e.preventDefault();const a=b.dataset.act;
  if(a==='flx'){sh&&sh.classList.remove('on');return}

@@ -37,3 +37,4 @@
 .fst-c:not(.fst-w)[data-k="r"] .fst-ph{border-radius:999px 999px 0 0;box-shadow:0 0 0 1.5px var(--ds-info),0 -2px 14px 0 color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta))}
 /* 후광이 칸 위에서 잘리지 않게 */
 .fst-c:not(.fst-w)[data-k="r"]{overflow:visible}
+.fst-res{padding:16px 10px 0;margin:-16px -10px 0}

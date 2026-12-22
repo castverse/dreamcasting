@@ -84,9 +84,10 @@ async function sync(b: any) {
   });
   if (!dry && works.length) {
     const put = { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" } };
-    // 출연진부터 넣어, 중간에 멈춰도 출연진 없는 작품이 도감에 남지 않게 함(다음 실행이 이어서 채움)
-    for (let i = 0; i < cast.length; i += 500) await db("ip_cast?on_conflict=key,tmdb_person,character", { ...put, body: JSON.stringify(cast.slice(i, i + 500)) });
     await db("ip_work?on_conflict=key", { ...put, body: JSON.stringify(works) });
+    // 출연진이 작품을 참조하므로 작품부터. 출연진 넣기가 실패하면 방금 넣은 작품을 거둬 출연진 없는 작품이 남지 않게 함
+    try { for (let i = 0; i < cast.length; i += 500) await db("ip_cast?on_conflict=key,tmdb_person,character", { ...put, body: JSON.stringify(cast.slice(i, i + 500)) }); }
+    catch (e) { await db(`ip_work?grp=eq.{kr_arc}&key=in.(${encodeURIComponent(works.map((w) => `"${w.key}"`).join(","))})`, { method: "DELETE" }); throw e; }
   }
   return j({ m, lv, dry, list: all.length, have: have.size, add: works.length, cast: cast.length, left: Math.max(0, todo.length - BATCH), hold, drop, fail, seen: todo.slice(0, BATCH), titles: works.map((w) => w.title) });
 }

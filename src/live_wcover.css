@@ -23,3 +23,10 @@
 .wc>.arc-e{margin:auto}
 @media (max-height:700px){.wc-sw,.wc-sp{height:74px}.wc-t{width:44px;height:66px;margin:0 6px}.wc-sw::after{width:48px;height:70px;margin-left:-24px}.wc-cp{height:58px;padding-top:0}.wc-cp b{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.wc-am{animation:none}}
+/* 찾기 결과, 시트, 판 고르기, 첫 방문의 작품 카드도 같은 평평한 표지로(live_frame.css의 기울임, 흰 옆면, 번지는 빛을 덮음) */
+.arc-sg:has(>.arc-c.w){gap:16px 12px;padding:4px 0}
+:is(.arc-g,.arc-sg)>.arc-c.w{perspective:none}
+:is(.arc-g,.arc-sg)>.arc-c.w>.fr-gw{display:none}
+:is(.arc-g,.arc-sg)>.arc-c.w>.ph{border:0;border-radius:8px;outline:0;transform:none;box-shadow:0 8px 16px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35)}
+:is(.arc-g,.arc-sg)>.arc-c.w>.ph::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.12),rgba(255,255,255,0) 32%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none}
+.fst-c.fst-w .fst-ph{transform:translateX(-50%);border:0;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 8px 16px rgba(0,0,0,.45)}

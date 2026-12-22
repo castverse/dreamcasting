@@ -75,3 +75,5 @@ html:has(#home .c2w.one:not([hidden])) body[data-view=explore] main.wrap,body[da
 #wkBox .rtw-bt{padding:0 16px 18px}
 #wkBox .wk-want,#wkBox.rtw-pn .rtw-bt{display:none}
 #wkBox .rtw-bt .ds-btn.on{background:var(--ds-cta-soft);color:var(--ds-cta);box-shadow:none}
+/* 12/22: 낮은 화면에서 좌석 점수가 가운데 숫자와 아래 사진에 겹쳤음. 별을 가로로 넓히고 점수는 좌석을 눌러 봄 */
+@media (max-height:700px){.fl2-board .fl-star5{width:100%}.fl2-board .fl-seat{width:56px}.fl2-board .fl-seat.spot{width:66px}.fl2-board .fl-seat em{max-width:92px}.fl2-board .fl-seat small{display:none}}

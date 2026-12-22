@@ -2,6 +2,7 @@
 // POST { sync: "tv" | "movie", from, to, lv: "wide" | "core", dry: true } : 기준에 맞고 아직 없는 작품을 한 번에 최대 80편. 기본은 dry(저장 없음)
 //   실제로 넣으려면 dry:false와 app_config arc_kr {"on":true}가 모두 필요. 이미 있는 작품은 건드리지 않음. 새 줄은 grp {kr_arc}
 //   돌려준 skip을 다음 호출에 그대로 넘기고, left가 0이고 fail이 비면 끝
+// POST { people: 60, lead: 2, dry: true } : 새 작품의 주요 배우 중 people에 없는 사람을 잇거나 만듦(arc_ppl_put). dry:false는 arc_kr이 켜져 있어야 함
 // 아래 둘은 조사용(저장 없음)
 // POST { m: "tv" | "movie", from: 2017, to: 2020, votes: 3 } : 연도별 discover 결과(짧은 칸 이름)
 // POST { keys: ["tv:123", ...] } (최대 250) : 출연진 수, 방송사, 회차, 상영 시간처럼 거르기에 쓰는 상세
@@ -42,9 +43,9 @@ const MINV: Record<string, Record<string, (y: number) => number>> = {
 const NO = [10767, 10763, 10764, 16, 10762, 99], DR = [18, 80, 9648, 35, 10765, 10759, 10768, 10766];
 const NOTY = ["Reality", "Talk Show", "News", "Documentary", "Video"];
 const ADKW = /softcore|pinku|erotic movie|pornograph/i;
-// 표시나 제목에 걸리지만 사람이 확인한 일반 작품: 음란서생, 야한(夜限) 사진관
 // 여러 단막극을 한 제목으로 묶은 프로그램은 배역이 회차마다 달라 넣지 않음(전설의 고향은 이름난 연작이라 그대로)
 const ANTH = /베스트\s?극장|드라마\s?(스페셜|스테이지|페스타|시티)|단막/;
+// 표시나 제목에 걸리지만 사람이 확인한 일반 작품: 음란서생, 야한(夜限) 사진관
 const OKKEY = new Set(["movie:133336", "tv:223890"]);
 const CAST = 12, BATCH = 80;
 async function sync(b: any) {
@@ -97,12 +98,34 @@ async function sync(b: any) {
   return j({ m, lv, dry, list: all.length, have: have.size, add: works.length, cast: cast.length, put, left: Math.max(0, todo.length - BATCH) + bad.length, hold, drop, fail, short,
     skip: [...skip, ...(dry ? todo.slice(0, BATCH).filter((k) => !bad.includes(k)) : [...hold, ...drop].map((x) => x[0]))], titles: works.map((w) => w.title) });
 }
+// 작품에 나온 배우를 people에 이음. 같은 이름과 성인물 위주 출연자는 DB 함수가 걸러 이유만 남김
+async function people(b: any) {
+  const dry = b.dry !== false, lim = Math.min(Math.max(+b.people || 60, 1), 80), skip: number[] = Array.isArray(b.skip) ? b.skip.map(Number).filter(Number.isInteger) : [];
+  if (!dry && (await db("app_config?k=eq.arc_kr&select=v"))?.[0]?.v?.on !== true) return j({ error: "arc_kr off" }, 409);
+  const rx = new RegExp(await db("rpc/_adult_rx", { method: "POST", body: "{}" }), "i");
+  const q = await db("rpc/arc_ppl_todo", { method: "POST", body: JSON.stringify({ p_lim: lim, p_lead: Math.max(1, +(b.lead ?? 2)), p_skip: skip }) });
+  const rows: any[] = [], fail: string[] = [], day = (x: unknown) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")) ? x : null;
+  await pool(q.ids as number[], 8, async (id) => {
+    try {
+      const d = await t(`person/${id}`, { append_to_response: "combined_credits" }), c: any[] = d.combined_credits?.cast || [];
+      const ko = [...new Set((d.also_known_as || []).map((x: string) => x.trim()).filter((x: string) => /^[가-힣]{2,5}$/.test(x)))] as string[];
+      const name = /[가-힣]/.test(d.name || "") ? d.name : ko.length === 1 ? ko[0] : d.name || "";
+      const en = [d.name, ...(d.also_known_as || [])].find((x: string) => /^[A-Za-z][A-Za-z .'-]+$/.test(x || "")) || null;
+      const seen = new Map<string, any>(c.map((x) => [`${x.media_type}:${x.id}`, x]));
+      rows.push({ t: id, name, bday: day(d.birthday), dday: day(d.deathday), gender: d.gender || null, en, pop: d.popularity ?? null, pob: d.place_of_birth || "", dep: d.known_for_department || null, adult: !!d.adult,
+        n: seen.size, x: [...seen.values()].filter((x) => x.adult || (rx.test(x.title || x.name || "") && (x.vote_count || 0) < 200)).length });
+    } catch (e) { fail.push(id + " " + e); }
+  });
+  const res = rows.length ? await db("rpc/arc_ppl_put", { method: "POST", body: JSON.stringify({ p: rows, p_dry: dry }) }) : [];
+  return j({ dry, todo: q.left, res, fail, skip: dry ? [...skip, ...rows.map((x) => x.t)] : skip });
+}
 Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ error: "POST only" }, 405);
   const key = req.headers.get("x-buddy-key") || "", auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!(auth === SR || (key && await keyOk(key)))) return j({ error: "forbidden" }, 403);
   const b = await req.json().catch(() => ({}));
   if (b.sync) { try { return TK ? await sync(b) : j({ error: "TMDB_TOKEN 없음" }, 500); } catch (e) { return j({ error: String(e) }, 502); } }
+  if (b.people) { try { return TK ? await people(b) : j({ error: "TMDB_TOKEN 없음" }, 500); } catch (e) { return j({ error: String(e) }, 502); } }
   if (Array.isArray(b.keys)) {
     const out: any[] = [], fail: string[] = [];
     await pool(b.keys.filter((k: unknown) => /^(tv|movie):\d+$/.test(String(k))).slice(0, 250), 10, async (k: string) => {

@@ -35,7 +35,7 @@ const SALL_M=[
  ['개인정보처리방침','','개인정보 보호','me',()=>{location.href='/privacy.html'}],
  ['문의하기','support@castverse.app','고객센터 신고 도움 이메일','me',()=>{location.href='mailto:support@castverse.app'}]];
 function sallMenu(q){const T=String(q).split(/\s+/).map(sallN).filter(Boolean),n=sallN(q);if(!T.length)return [];
- return SALL_M.map((m,i)=>({m,i,t:sallN(m[0]),h:sallN(m[0]+m[2])})).filter(x=>n.length<2?x.t===n:T.every(t=>x.h.includes(t))).sort((a,b)=>(b.t===n)-(a.t===n)||b.t.includes(n)-a.t.includes(n)||a.i-b.i).slice(0,6).map(x=>({i:x.i,ex:x.t===n}))}
+ return SALL_M.map((m,i)=>({m,i,t:sallN(m[0]),h:sallN(m[0]+m[2])})).filter(x=>n.length<2?x.t===n:T.every(t=>x.h.includes(t))).sort((a,b)=>(b.t===n)-(a.t===n)||b.t.includes(n)-a.t.includes(n)||a.i-b.i).slice(0,6).map(x=>({i:x.i,ex:x.t===n||(n.length>3&&x.t.includes(n))}))}
 /* ---------- 카드와 줄 ---------- */
 const sallVer=c=>typeof verLabel==='function'?verLabel(c)||'':'';
 const sallRow=(k,i,ph,b,s)=>`<button type="button" class="sall-r" data-act="sall-go" data-k="${k}" data-i="${i}">${ph}<span><b>${esc(b)}</b>${s?`<small>${esc(s)}</small>`:''}</span></button>`;

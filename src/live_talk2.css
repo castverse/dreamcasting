@@ -55,3 +55,11 @@ html.tk2on #tk2{display:flex;flex-direction:column;gap:8px}
 .tk2-fv button[hidden]{display:none}
 /* 약관 공지 줄이 카드의 태그를 가려 이 화면에서는 쉼(다른 화면에서는 그대로) */
 html.tk2on #tnBar{display:none!important}
+.tk2-el{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tk2-el button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--ds-line);border-radius:14px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tk2-el .ph{flex:none;width:54px;height:72px;border-radius:10px;background:#0002 center 20%/cover;display:grid;place-items:center}
+.tk2-el button>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tk2-el b{font-size:15px}.tk2-el small{font-size:12.5px;color:var(--ds-mute);line-height:1.4}
+.tk2-el em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--ds-cta)}
+.tk2-c.tk2-s[data-k=e]{display:flex;flex-direction:column;justify-content:center}
+.tk2-s[data-k=e]>.ds-btn{align-self:flex-start}

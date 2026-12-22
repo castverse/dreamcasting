@@ -10,7 +10,7 @@
 @keyframes c4In{from{opacity:0;translate:26px 0}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){.c4-card.in{animation:none}}
 .c4-hero{position:absolute;left:0;right:0;top:0;height:calc(100% - 200px);overflow:hidden;background:var(--ds-bg)}
-.c4-hero .c4-po{position:absolute;left:0;right:0;top:0;aspect-ratio:2/3;background:var(--ds-bg) center 0/100% auto no-repeat}/* 포스터 전체가 보이게 */
+.c4-hero .c4-po{position:absolute;left:0;right:0;top:0;aspect-ratio:2/3;background:var(--ds-bg) center 0/100% auto no-repeat;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}/* 포스터 전체가 보이게 */
 .c4-fade{position:absolute;left:0;right:0;top:calc(100% - 520px);height:322px;background:linear-gradient(180deg,rgba(13,13,15,0),var(--ds-bg) 90%);pointer-events:none}
 .c4-vs{position:absolute;left:0;right:0;top:0;aspect-ratio:393/500;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 .c4-vs>span{position:absolute;inset:0;overflow:hidden}

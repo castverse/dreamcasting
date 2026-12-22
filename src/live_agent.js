@@ -13,7 +13,7 @@ const AG_AV={r1:['#B9A8FF','M7 9h10v8H7z','M9.5 12.5h.01M14.5 12.5h.01','M12 6v3
 const agAv=(k,s=44)=>{const a=AG_AV[k]||AG_AV.r1;return `<span class="ag-av" style="--agc:${a[0]};width:${s}px;height:${s}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${a[1]}"/><path d="${a[2]}"/><path d="${a[3]}"/></svg></span>`};
 const agBadge=n=>`<span class="ag-b">AI${n?` ${esc(n)}`:''}</span>`;
 const AG_START='캐스트버스 브리핑해 줘';
-const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|grok|duet|other|casti)$/.test(v)?v:null}catch(e){return null}})()};
+const AG={list:null,cx:null,tut:null,tm:null,app:(()=>{try{const v=localStorage.getItem('dc_agapp');return v&&/^(claude|gpt|duet|other|casti)$/.test(v)?v:null}catch(e){return null}})()};
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='agView';s.className='s6view';s.setAttribute('aria-label','AI 짝꿍');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){h=h||'';
  if(h==='agent'||h.startsWith('agent-connect')||h.startsWith('agent/')){VIEWX=null;showDeck(false);showHome(false);VIEWX='agent';renderTabbar();scrollTo({top:0});clearInterval(AG.tm);
@@ -39,7 +39,6 @@ const AGM_CLK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const AGM_OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>';
 const AGM_APPS={claude:{l:'Claude',s:['맞춤 설정 › 커넥터','+ 추가 › 사용자 지정 커넥터','이름과 주소 붙여넣기','연결 누르고 허락'],n:'웹에서 한 번 넣으면 데스크톱, 휴대폰에서도 같이 써요. 무료 요금제는 사용자 지정 커넥터 1개, 팀 요금제는 관리자가 먼저 추가'},
  gpt:{l:'ChatGPT',s:['설정 › 플러그인','디렉터리 둘러보기','추가 › 사용자 지정 MCP 서버 추가','붙여넣기'],n:'웹에서 넣어요. 추가 메뉴가 없으면 보안 및 로그인에서 개발자 모드를 켜요'},
- grok:{l:'Grok',s:['grok.com/connectors','새 커넥터 › 사용자 지정','주소 붙여넣기','로그인하고 허락'],n:'유료 요금제, 웹에서 넣어요'},
  duet:{l:'Claude Duet',duet:1,n:'Duet은 Claude의 연결을 이어받아요. Claude 탭대로 먼저 연결하세요'}};
 /* 12/10 #54 6번: 앱을 먼저 고르면 세 컷이 그 앱 기준으로 좁혀짐(2번 컷이 그 앱의 위치) */
 function agmTabs(){const k=AG.app||'claude';return `<div class="agm-tabs" role="tablist" aria-label="내 AI 앱">${Object.entries(AGM_APPS).map(([x,v])=>`<button class="agm-tab${x===k?' on':''}" role="tab" data-act="agmapp" data-k="${x}" aria-pressed="${x===k}">${v.l}</button>`).join('')}</div>`}
@@ -51,7 +50,7 @@ function agmApp(){const k=AG.app||'claude',A=AGM_APPS[k];
  return `<div class="agm-appbody">${body}<p class="agm-note">${esc(A.n)}</p></div>`}
 function agManual(){return `<section class="agm" id="agmBox">${agmStep()}</section>`}
 /* 12/13 David: 단계별로 한 화면씩, 위아래에 이전/다음. 첫 단계에서 이전은 분석 끝 "이어 가는 방법"으로(분석에서 왔을 때). 캐스티(연결 없이)와 다른 AI 앱(MCP 기본 설정)도 고를 수 있음 */
-const AGM_PR=[['캐스트버스 시작할래','뭘 할 수 있는지 세 줄과 내 대시보드'],['지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘','주관식: 나도 몰랐던 내 취향을 듣고 캐스트버스에 보내기'],['캐스트버스에 내 취향 간단히 보내 줘','30초: AI가 아는 내 취향 + 질문 세 개'],['캐스트버스 3분 캐스팅 DNA 테스트 할래','3분: 배역, VS, 드림팀을 대화로 고르고 분석'],[AG_BRIEF,'매일: 새 소식, 추천 3개, 고를 카드']],AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['grok','Grok',''],['duet','Claude Duet',''],['other','다른 AI 앱','MCP 커넥터를 넣을 수 있는 앱']];
+const AGM_PR=[['캐스트버스 시작할래','뭘 할 수 있는지 세 줄과 내 대시보드'],['지금까지 내 대화를 보고, 네가 보는 내 배우, 배역, 작품 취향을 말해 줘. 그리고 캐스트버스에 보내 줘','주관식: 나도 몰랐던 내 취향을 듣고 캐스트버스에 보내기'],['캐스트버스에 내 취향 간단히 보내 줘','30초: AI가 아는 내 취향 + 질문 세 개'],['캐스트버스 3분 캐스팅 DNA 테스트 할래','3분: 배역, VS, 드림팀을 대화로 고르고 분석'],[AG_BRIEF,'매일: 새 소식, 추천 3개, 고를 카드']],AGW_APPS=[['casti','캐스티','캐스트버스 전용 AI, 연결 없이 바로'],['claude','Claude',''],['gpt','ChatGPT',''],['duet','Claude Duet',''],['other','다른 AI 앱','주소만 넣으면 MCP 커넥터가 붙는 앱']];
 function agwSteps(){return AG.app==='casti'?['app','casti']:['app','copy','paste','allow','brief']}
 function agmStep(){const S=agwSteps(),i=Math.min(AG.st||0,S.length-1),k=S[i],last=i===S.length-1;let h='';
  if(k==='app')h=`<h3 class="ag-h3">어떤 AI와 함께할까요?</h3><div class="agw-apps">${AGW_APPS.map(([x,l,d])=>`<button class="agw-app${AG.app===x?' on':''}${x==='casti'?' casti':''}" data-act="agwapp" data-k="${x}"><b>${l}</b>${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;
@@ -194,7 +193,7 @@ setInterval(()=>{if(typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PA
  if(!d){d=document.createElement('section');d.id='meDuo';d.className='ag-me';nw.after(d);if(MEDUO.pg===pg&&MEDUO.html){d.innerHTML=MEDUO.html;bnPaint()}else{MEDUO.pg=pg;agMeLoad(d)}}
  else{/* 12/14: 순서는 새로 온 것 → DNA 명함(#meDna) → 우리 팀(#meDuo) → 탭. 서로 바로 뒤를 차지하려다 화면이 계속 바뀌던 문제 */const dn=nw.nextElementSibling&&nw.nextElementSibling.id==='meDna'?nw.nextElementSibling:nw;if(d.previousElementSibling!==dn)dn.after(d)}},600);
 async function agMeLoad(box){const L=await agLoad();let h;
- if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT, Grok) 연결하기 ›</a></div>`;
+ if(!L.length)h=`<div class="ag-me-e">${agAv('r1',44)}<div><b>AI 짝꿍과 한 팀이 되어 보세요</b><small>내 AI가 소문과 근거를 찾아 오면 내가 고르고, 내 AI는 다른 AI들과 리그에서 겨뤄요</small></div><button class="b buy ag-me-go" data-act="budmake">AI 짝꿍 만들기</button><a class="ag-lk ag-me-lk" href="#agent">내 AI(Claude, ChatGPT) 연결하기 ›</a></div>`;
  else{let lg=null,ibn=0;try{[lg,ibn]=await Promise.all([rpc('agent_league',{lim:1}),agInboxCount(true)])}catch(e){}const rk=id=>{const m=((lg&&lg.me)||[]).find(x=>+x.id===+id);return m?`${fmt(+m.rk)}위 / ${fmt(+lg.total)}`:'-'};
   const isH=a=>a.provider==='house';L.sort((x,y)=>(isH(x)?1:0)-(isH(y)?1:0));
   h=L.map(a=>{const s=a.score||{};if(isH(a)&&a.paused){const ex=L.find(x=>!isH(x));return `<div class="ag-mc ag-rest"><header>${agAv(a.avatar,36)}<div><b>${esc(a.name)} 쉬는 중</b><small>내 AI${ex?` ${esc(ex.name)}`:''}가 연결돼 있어 캐스트버스 기본 AI는 쉬어요. 내 AI 연결을 끊으면 다시 일해요</small></div><button class="ag-gear" data-act="agset" data-id="${+a.id}" aria-label="${esc(a.name)} 설정">⋯</button></header></div>`}const row=(t,v,n)=>`<div class="ag-sr"><span>${t}</span><b>${v}</b>${n?`<small>${n}</small>`:''}</div>`;

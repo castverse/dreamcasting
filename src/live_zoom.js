@@ -16,7 +16,7 @@ function zmGo(kind,el,s0){if(!ZM_ON||matchMedia('(prefers-reduced-motion:reduce)
  const t0=performance.now(),pre=zmPre(kind);let g0=0;const off=()=>{if(z.dataset.off)return;z.dataset.off='1';z.classList.add('off');setTimeout(()=>z.remove(),260)},
   grow=(r,rad)=>{g0=g0||performance.now();z.classList.add('go');put(r,rad)};
  if(pre){void z.offsetWidth;grow(pre,'0px')}
- (function wait(){if(id!==ZM.n||!z.isConnected)return;const e=to(),r=e&&(e!==old||kind==='t')&&e.isConnected?e.getBoundingClientRect():null,now=performance.now();
+ (function wait(){if(id!==ZM.n||!z.isConnected)return;const e=to();if(kind==='t'&&e){const w=e.closest('#tdRow');w.style.scrollBehavior='auto';hcTodoFocus();w.style.scrollBehavior=''}/* 판 줄이 그 판으로 다 밀린 자리로 보냄. 밀리기 전 자리를 재면 화면 밖으로 날아갔음 */const r=e&&(e!==old||kind==='t')&&e.isConnected?e.getBoundingClientRect():null,now=performance.now();
   if(r&&r.width>20&&r.height>20){if(!pre){void z.offsetWidth;grow(r,getComputedStyle(e).borderRadius)}setTimeout(off,Math.max(0,520-(now-g0)));return}
   if(now-t0>1600){off();return}requestAnimationFrame(wait)})()}
 /* 이동을 막는 처리기(첫 리포트 전 잠금 등)가 먼저 돌도록 다음 순간에, 실제로 이동했을 때만 */

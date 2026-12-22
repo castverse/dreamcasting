@@ -148,3 +148,5 @@ body.r5-open .tabbar a:not(.on){animation:r5Bl .7s .9s ease-in-out both}
 body.r5-open .tabbar a:nth-of-type(3){animation-delay:1.1s}body.r5-open .tabbar a:nth-of-type(4){animation-delay:1.3s}
 @media (max-height:700px){.r5-open-in{gap:9px!important}.r5-oth button{height:66px}.r5-oth svg{width:19px;height:19px}.r5-big h2{font-size:27px}.r5-big p{margin:4px 0 9px;font-size:14px}.r5-big>div{padding-bottom:15px}.r5-todo{padding:9px 10px}}
 @media (prefers-reduced-motion:reduce){.r5-a,.r5-c>i,body.r5-open .tabbar a{animation:none!important}.r5-o,.r5-oth button{transition:none}}
+/* 12/22: 낮은 화면에서 제목이 배우 얼굴을 덮었음. 두 얼굴을 글 위쪽 칸에 맞춤 */
+@media (max-height:700px){.r5-art.vs{bottom:38%;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.r5-art.vs .ph:first-child{inset:0 44% 0 0;clip-path:polygon(0 0,100% 0,78.6% 100%,0 100%)}.r5-art.vs .ph:nth-child(2){inset:0 0 0 44%;clip-path:polygon(21.4% 0,100% 0,100% 100%,0 100%)}.r5-art.vs~div p{display:none}.r5-art.vs~div h2{margin-bottom:9px}}

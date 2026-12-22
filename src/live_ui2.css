@@ -1,6 +1,8 @@
 /* 12/19 공통 부품 1단계 (시안 "캐스트버스 화면 개편 시안" 0번): 누름 반응, 살아 있는 사진, 뒤로 칩, 덱 버튼 줄 */
 /* 1. 누름 반응: transform을 쓰는 요소와 겹치지 않게 scale 속성만 씀 */
 :where(button,.hb,a.fs-way,[data-act]):not(.card):not(.ph):not([data-noprs]){transition:scale .12s ease,filter .12s ease}
+/* 12/22 David: 결과 시트의 "이 판 내 캐스팅 공유"가 눌리지 않았음. :active는 감싼 칸에도 걸려서, data-act가 붙은 큰 칸 안의 버튼을 누르면 칸 전체가 줄며 버튼이 커서 밖으로 나갔음. 안쪽 버튼을 누르는 동안 감싼 칸은 움직이지 않음 */
+:where([data-act],button,.hb,a.fs-way):not(.card):not(.ph):not([data-noprs]):active:has(:is(button,a,input,textarea,select,[data-act]):active){scale:none;filter:none}
 :where(button,.hb,a.fs-way,[data-act]):not(.card):not(.ph):not([data-noprs]):active{scale:.95;filter:brightness(.9)}
 .hb.main,.cvbk-go{box-shadow:0 4px 0 #B4500F}
 .hb.main:active{box-shadow:0 1px 0 #B4500F;translate:0 3px}

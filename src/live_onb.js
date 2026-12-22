@@ -96,7 +96,7 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
  const msg=tot0===0?'이 배역의 첫 표예요':rows[0]&&(rows[0].name===me||rows[0].v===mine)?'지금 1위와 같은 표':`지금 1위 ${esc(dnS?dnS(rows[0].name):rows[0].name)}`;
  const tid=t&&t.id;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.setAttribute('role','dialog');el.setAttribute('aria-label',`${r.ch} 역 결과`);
- el.innerHTML=`<div class="peek-in pk2" data-act="pk2">
+ el.innerHTML=`<div class="peek-in pk2" data-act="pk2" data-noprs>
   <i class="pk2-grab" aria-hidden="true"></i>
   <p class="ds-sub pk2-ctx">${esc(chS?chS(r.ch):r.ch)} 역</p>
   <div class="pk2-top"><span class="pk2-me"${ph(me)}><em>CAST!</em></span>

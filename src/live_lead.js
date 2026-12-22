@@ -20,8 +20,8 @@ function ldkLay(){const arc=document.getElementById('hcArc'),r=curRole();if(!arc
  const t=`+${n-6}`;if(b.firstChild?.textContent!==t){b.innerHTML=`<b>${t}</b><span>다른 후보</span>`;b.setAttribute('aria-label',`다른 후보 ${n-6}명 보기`)}}
 if(LDK_ON){
  const tf=hcTf;hcTf=function(){const o=tf.apply(this,arguments);o.tf='none';o.z=o.on?3:1;return o};
- hcFlutter=function(){};/* 확정 연출은 조명(live_lead.css .picked) */
+ hcFlutter=function(el){el.classList.remove('on','ask-on');el.style.zIndex=1;const a=el.querySelector('.ask');if(a)a.remove()};/* 확정 연출은 조명(live_lead.css .picked) */
  const hu=hcUpdate;hcUpdate=function(){const r=hu.apply(this,arguments);try{ldkLay()}catch(e){}return r};
  /* 다른 후보: 조연 다섯 자리를 다음 묶음으로. 주연은 그대로 */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ld-more"]');if(!b)return;e.preventDefault();e.stopPropagation();if(HC.voted||(HC.swiped&&Date.now()-HC.swiped<300))return;const o=LDK.ord,rest=o.slice(1);LDK.ord=[o[0],...rest.slice(5),...rest.slice(0,5)];
-  ldkLay();const arc=b.parentElement;arc.classList.remove('ld-in');void arc.offsetWidth;arc.classList.add('ld-in');try{track('ld_more',{t:curTopic().id,r:curRole().id,m:{n:o.length}})}catch(x){}},true)}
+  HC.confirm=false;hcUpdate();const arc=b.parentElement;arc.classList.remove('ld-in');void arc.offsetWidth;arc.classList.add('ld-in');try{track('ld_more',{t:curTopic().id,r:curRole().id,m:{n:o.length}})}catch(x){}},true)}

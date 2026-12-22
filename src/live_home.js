@@ -66,7 +66,7 @@ document.addEventListener('pointerup',e=>{if(HCX==null)return;const dx=e.clientX
 document.addEventListener('click',e=>{if(!$('#hcArc'))return;const c=e.target.closest('#hcArc .card');
  if(c){e.preventDefault();if(HC.swiped&&Date.now()-HC.swiped<300)return;hcTap(+c.dataset.hc);return}
  if(HC.confirm&&e.target.closest('.hc')&&!e.target.closest('a,button')){HC.confirm=false;hcUpdate()}});
-document.addEventListener('keydown',e=>{if(!$('#hcArc')||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;if(e.key==='ArrowRight')hcMove(1);else if(e.key==='ArrowLeft')hcMove(-1);else if(e.key==='Enter')hcTap(HC.sel)});
+document.addEventListener('keydown',e=>{if(!$('#hcArc')||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;if(e.key==='ArrowRight')hcMove(1);else if(e.key==='ArrowLeft')hcMove(-1);else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button:not(.card),a,[role="button"]')))hcTap(HC.sel)})/* 12/22: 다른 버튼에 초점이 있을 때 Enter는 그 버튼만 */;
 
 /* 육각 타일 줄은 왼쪽에서 오른쪽으로 계속 흐름. 손가락을 대면 멈췄다가 떼면 다시 흐름 */
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('#hcHex');if(h)h.classList.add('hold')});
@@ -193,8 +193,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 /* 새 후보를 카드 더미 맨 앞에 끼워 넣고, 날아 들어오는 카드에 CAST 도장을 찍은 뒤 다음 배역으로 */
 function hcAddCast(t,rid,cid,nm){const r=curRole();if(!r||r.id!==rid||!DECKV||!$('#hcArc')){nextRole();return}
  r.cands=r.cands||[];let c=r.cands.find(x=>x.id===cid);if(!c){c={id:cid,name:nm,votes:1};}r.cands=[c,...r.cands.filter(x=>x.id!==cid)];r.mine=cid;
- HC.key=t.id+'|'+r.id;HC.sel=0;HC.confirm=false;HC.voted=false;renderDeck();
- const el=document.querySelector('#hcArc .card[data-hc="0"]');if(el){el.classList.add('new-in','is-new');el.addEventListener('animationend',ev=>{if(ev.animationName==='hcNewIn')el.classList.remove('new-in')})}
+ HC.key=t.id+'|'+r.id;HC.sel=Math.max(0,hcCands(r).findIndex(x=>x.id===cid));/* 12/22: 후보는 섞여 보이므로 맨 앞이 아니라 새 후보의 자리 */HC.confirm=false;HC.voted=false;renderDeck();
+ const el=document.querySelector(`#hcArc .card[data-hc="${HC.sel}"]`);if(el){el.classList.add('new-in','is-new');el.addEventListener('animationend',ev=>{if(ev.animationName==='hcNewIn')el.classList.remove('new-in')})}
  const h=$('#hcHint');if(h)h.textContent=`${dispName(nm)} 님이 후보로 들어왔어요`;
  const key=HC.key;setTimeout(()=>{if(HC.key!==key)return;HC.voted=true;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(e){}hcUpdate();const h2=$('#hcHint');if(h2)h2.textContent=`${dispName(nm)}에게 첫 표를 던졌어요`;
   setTimeout(()=>{if(HC.key===key)nextRole()},1500)},700)}

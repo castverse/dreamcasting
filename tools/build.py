@@ -70,11 +70,13 @@ def git_out(*a):
 keep={f'app.{hj}.js',f'app.{hc}.css'}
 # 원격 main과 합치는 중(커밋 전)에 빌드하면 main 쪽 최근 파일이 HEAD 기록에 없어 지워졌음(12/22). MERGE_HEAD와 origin/main 기록도 함께 봄
 hist=dict.fromkeys(h for r in ('HEAD','MERGE_HEAD','origin/main') if git_out('rev-parse','-q','--verify',r) for h in git_out('log',f'-{KEEP_OLD}','--format=%H',r,'--','index.html').decode().split())
+ok=lambda n,b:hashlib.sha1(b).hexdigest()[:10]==n[4:14]
 for h in hist:
     for n in re.findall(r'"assets/app/(app\.[0-9a-f]{10}\.(?:js|css))"',git_out('show',f'{h}:index.html').decode()):
         if n in keep:continue
-        if not (ad/n).exists():
-            b=git_out('show',f'{h}:assets/app/{n}')
+        # 이름의 해시와 내용이 다르면(git이 옛 번들끼리 합쳐 충돌 표시가 섞인 일, 12/22) 맞는 내용으로 되살림
+        if not ((ad/n).exists() and ok(n,(ad/n).read_bytes())):
+            b=next((b for c in hist for b in [git_out('show',f'{c}:assets/app/{n}')] if b and ok(n,b)),None)
             if not b:continue
             (ad/n).write_bytes(b)
         keep.add(n)

@@ -136,11 +136,11 @@ Deno.serve(async (req) => {
   if (typeof im === "string" && /^(tv|movie):\d{1,9}$/.test(im)) {
     try {
       const [m, id] = im.split(":");
-      const u = new URL(`https://api.themoviedb.org/3/${m}/${id}/images`); u.searchParams.set("include_image_language", "ko,en,null");
+      const u = new URL(`https://api.themoviedb.org/3/${m}/${id}/images`); u.searchParams.set("include_image_language", "ko,en,null,ja,zh");
       const r = await fetch(u, { headers: auth(u) });
       if (r.status === 401) throw new Error("TMDB 401");
       const d = r.ok ? await r.json() : {};
-      const pick = (a: Record<string, unknown>[]) => (a || []).slice(0, 30).map((x) => ({ p: x.file_path, w: x.width, h: x.height, l: x.iso_639_1, v: x.vote_average }));
+      const pick = (a: Record<string, unknown>[]) => (a || []).slice(0, 60).map((x) => ({ p: x.file_path, w: x.width, h: x.height, l: x.iso_639_1, v: x.vote_average }));
       return j({ posters: pick(d.posters), backdrops: pick(d.backdrops) }, 200, h);
     } catch (e) { return j({ error: String(e) }, 500, h); }
   }

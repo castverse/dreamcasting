@@ -9,7 +9,7 @@ const BH_ON=true,BH={k:'',rid:0,t0:0,vis:0,last:0,first:0,cur:0,seen:new Set(),o
 const BH_ALL=()=>typeof LDK_ON!=='undefined'&&LDK_ON;
 function bhLoad(){try{return JSON.parse(localStorage.getItem('dc_bh')||'[]')}catch(e){return []}}
 function bhSave(a){try{localStorage.setItem('dc_bh',JSON.stringify(a.slice(-80)))}catch(e){}}
-function bhStart(r,cs){Object.assign(BH,{k:HC.key,rid:+r.id,t0:performance.now(),vis:0,last:performance.now(),first:0,cur:0,seen:new Set(),order:cs.map(c=>+c.id),dwell:{},revisit:0,flip:0,conf:0,info:0,n:cs.length,l0:0})}
+function bhStart(r,cs){Object.assign(BH,{k:HC.key,rid:+r.id,ch:r.ch||'',t0:performance.now(),vis:0,last:performance.now(),first:0,cur:0,seen:new Set(),order:cs.map(c=>+c.id),dwell:{},revisit:0,flip:0,conf:0,info:0,n:cs.length,l0:0})}
 function bhTick(){if(!BH_ON)return;const now=performance.now();
  let r=null,cs=null;try{if(document.getElementById('hcArc')&&typeof curRole==='function'){r=curRole();cs=r?hcCands(r):null}}catch(e){}
  if(!r||!cs||!cs.length||HC.voted){BH.last=now;return}
@@ -21,10 +21,10 @@ function bhTick(){if(!BH_ON)return;const now=performance.now();
 function bhDone(rid,cid,skip){if(!BH_ON||+rid!==BH.rid||!BH.t0)return;
  const pick=+cid,top=Object.entries(BH.dwell).filter(([k])=>+k!==pick&&!(BH_ALL()&&+k===BH.l0)).sort((a,b)=>b[1]-a[1])[0];
  const rec={r:+rid,c:pick||null,ms:Math.round(BH.vis),first:Math.round(BH.first||BH.vis),n:BH.n,seen:BH.seen.size,revisit:BH.revisit,flip:BH.flip,pos:pick?Math.max(0,BH.order.indexOf(pick)):null,
-  top:top&&top[1]>Math.max(1500,(BH.dwell[pick]||0)*1.2)?{c:+top[0],ms:Math.round(top[1])}:null,pickMs:Math.round(BH.dwell[pick]||0),info:BH.info,skip:!!skip,all:BH_ALL()?1:0,at:Date.now()};
+  top:top&&top[1]>Math.max(1500,(BH.dwell[pick]||0)*1.2)?{c:+top[0],ms:Math.round(top[1])}:null,pickMs:Math.round(BH.dwell[pick]||0),lead:pick&&BH.l0===pick?1:0,info:BH.info,skip:!!skip,...(skip?{ch:BH.ch}:{}),all:BH_ALL()?1:0,at:Date.now()};
  const a=bhLoad().filter(x=>!(x.r===rec.r&&!x.skip&&!rec.skip));a.push(rec);bhSave(a);BH.t0=0;BH.k=''}
 if(BH_ON){setInterval(bhTick,150);document.addEventListener('visibilitychange',()=>{BH.last=performance.now()});
- const tr0=track;track=function(k,o){try{if((k==='vote_done'||k==='guest_vote')&&o&&o.r&&o.c)bhDone(o.r,o.c,false);else if(k==='skip'&&BH.rid)bhDone(BH.rid,0,true)}catch(e){}return tr0.apply(this,arguments)};
+ const tr0=track;track=function(k,o){try{if((k==='vote_done'||k==='guest_vote')&&o&&o.r&&o.c)bhDone(o.r,o.c,false);else if((k==='skip'||k==='topic_skip')&&BH.rid)bhDone(BH.rid,0,true)}catch(e){}return tr0.apply(this,arguments)};
  document.addEventListener('click',e=>{if(!BH.t0)return;if(e.target.closest('.hc-og,[data-act="hc-og"],a[href^="#a/"],[data-act="rinfo"]'))BH.info++},true);
  /* 결과 시트에 머문 시간: 덱 결과 시트가 열려 있던 시간 */
  setInterval(()=>{if(document.hidden)return;const p=document.getElementById('dkPeek');const on=!!(p&&p.offsetParent!==null);

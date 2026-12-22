@@ -10,7 +10,7 @@ if [ -z "$MB" ]; then echo "기준 브랜치($BASE)와 공통 조상을 찾지 �
 CHANGED=$(git diff --name-only --diff-filter=AM "$MB" HEAD)
 
 # 0. 합치다 남은 충돌 표시(12/22: index.html에 남아 화면 맨 위에 그대로 보였음)
-CF=$(grep -nE '^(<<<<<<<|>>>>>>>)( |$)' index.html src/* 2>/dev/null)
+CF=$(grep -nE '^(<{7,}|>{7,})( |$)' index.html src/* 2>/dev/null)
 if [ -n "$CF" ]; then echo "충돌 표시가 남아 있음:"; echo "$CF" | cut -c1-160 | head; FAIL=1; fi
 
 # 1. 금지 문장부호(em dash, 가운뎃점): 이번에 더한 줄만 검사. index.html과 assets/app은 src로 만든 결과물이라 제외

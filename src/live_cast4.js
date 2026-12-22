@@ -1,6 +1,6 @@
 /* @load 20261222-0101 캐스팅 첫 화면: 카드 네 장(12/21 David 승인, 시안 23 A안과 24-9)
    배역 투표, VS 한판, 촉, 리그를 큰 카드 한 장씩. 위 칸의 주황이 10초 동안 차오르면 다음 카드. 화면에 손을 대거나 직접 넘기면 멈춤, 움직임 줄이기면 넘기지 않음.
-   배역 투표 순서: 고르다 만 판, 내 최애가 후보인 판, 마감 임박, 새로 열린 판, 나머지(덱 순서). 왜 나왔는지 이름표로 적음. "판 고르기" 시트는 예전 탐색 탭의 열린 판 목록을 옮긴 것
+   배역 투표 순서: 고르다 만 판, 내 최애가 후보인 판, 내가 고른 배역과 같은 결(12/22), 마감 임박, 새로 열린 판, 나머지(덱 순서). 왜 나왔는지 이름표로 적음. "판 고르기" 시트는 예전 탐색 탭의 열린 판 목록을 옮긴 것
    되돌리기 C4_ON=false(예전 큰 그림과 네 칸) */
 const C4_ON=true,C4_T=10000;
 const C4={i:0,v:0,p:0,at:0,run:false,el:null,left:0,busy:false,vsP:null};
@@ -9,11 +9,36 @@ const C4_IC={swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',grid:'<rect x="4" y="4"
 const c4Rnd=(a,ic,l)=>`<button type="button" class="ds-btn round" data-act="c4-${a}" aria-label="${l}">${arcIc(C4_IC[ic],20)}</button>`;
 const c4Chip=(t,c)=>t?`<em class="${c||''}">${esc(t)}</em>`:'';
 function c4Mine(r){return !!r.mine||pend().some(p=>+p.rid===+r.id)}
+/* 같은 결(12/22 David): 최애 배역과 최근에 고른 배역 20개의 유형(rtype)에서 가장 많이 나온 두 유형. 공개된 배역 유형과 내 표만 씀(서버 함수 없음).
+   보고 있는 카드가 갑자기 바뀌지 않게, 늦게 온 결과(C4G.nx)는 화면을 연 직후 손대기 전이나 다음에 카드를 넘길 때만 반영 */
+const C4G={L:[],nx:null,rt:{},busy:false,shown:0,hit:false,uid:null},C4G_MAX=4;
+function c4gApply(){if(C4G.nx){C4G.L=C4G.nx;C4G.nx=null}}
+const c4gUid=()=>USER?USER.id:'';
+async function c4gLoad(){if(C4G.busy)return;C4G.busy=true;const uid=c4gUid();let nx=null;try{
+ const seen=new Map();let seed=null;try{seed=JSON.parse(localStorage.getItem('dc_seed')||'null')}catch(e){}
+ const add=(r,at)=>{r=+r;if(r>0&&(seen.get(r)||0)<=at)seen.set(r,at)};
+ if(USER){const {data,error}=await sb.from('votes').select('role_id,created_at').eq('user_id',USER.id).order('created_at',{ascending:false}).limit(20);if(error)throw error;(data||[]).forEach(v=>add(v.role_id,+new Date(v.created_at)))}
+ else{try{JSON.parse(localStorage.getItem('dc_vlog')||'[]').forEach(v=>add(v.r,+v.at||0))}catch(e){}pend().forEach(v=>add(v.rid,+v.at||0))}
+ const mine=[...seen].sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0]),fr=seed&&seed.rt?+seed.rid||0:0;
+ if(!mine.length&&!(seed&&seed.rt)){nx=[];return}
+ const need=[...new Set([...mine,...(fr?[fr]:[]),...(DECK||[]).flatMap(t=>(t.roles||[]).map(r=>+r.id))])].filter(i=>!(i in C4G.rt));
+ if(need.length){const {data,error}=await sb.from('roles').select('id,ch,rtype,topic_id').in('id',need);if(error)throw error;need.forEach(i=>{C4G.rt[i]=null});(data||[]).forEach(r=>{C4G.rt[+r.id]=r})}
+ const G={},put=(k,r,w)=>{const g=G[k]||(G[k]={k,n:0,src:[]});g.n+=w;g.src.push(r)};
+ if(seed&&seed.rt)put(seed.rt,C4G.rt[fr]||{ch:seed.rch||'',topic_id:''},3);
+ mine.forEach(i=>{const r=C4G.rt[i];if(r&&r.rtype)put(r.rtype,r,1)});
+ nx=Object.values(G).sort((a,b)=>b.n-a.n).slice(0,2);
+}catch(e){}finally{C4G.busy=false;/* 받는 사이 로그인이 바뀌었으면 버리고 다시 */if(uid!==c4gUid())setTimeout(c4gLoad,300);else if(nx)C4G.nx=nx;if(C4G.nx&&!C4G.hit&&Date.now()-C4G.shown<2000){c4gApply();if(C4.i===0)c4Paint()}}}
+/* 판 하나에서 같은 결인 배역과, 그 까닭이 된 내가 고른 배역. 같은 작품의 다른 판은 까닭으로 쓰지 않음 */
+function c4Grain(t,T){for(let k=0;k<C4G.L.length;k++){const g=C4G.L[k],r=t.roles.find(q=>!c4Mine(q)&&(C4G.rt[+q.id]||{}).rtype===g.k);if(!r)continue;
+  const src=g.src.find(q=>q.ch&&q.topic_id!==t.id&&((rtTopicOf(q.topic_id)||{}).title!==T.title));if(src)return {r,k,ch:chS(src.ch)}}return null}
 /* 배역 투표에 낼 판과 이유 */
 function c4Votes(){const fav=new Set(arcFavs('a').map(f=>f.label)),now=Date.now(),L=(typeof DECK!=='undefined'&&DECK||[]).filter(t=>t.roles&&t.roles.length);
- return L.map((t,i)=>{const n=t.roles.length,m=t.roles.filter(c4Mine).length;if(m>=n)return null;const T=rtTopicOf(t.id)||t,left=new Date(t.closes_at||T.closes_at||0)-now,f=t.roles.find(r=>!c4Mine(r)&&(r.cands||[]).some(c=>fav.has(c.name)));
+ const O=L.map((t,i)=>{const n=t.roles.length,m=t.roles.filter(c4Mine).length;if(m>=n)return null;const T=rtTopicOf(t.id)||t,left=new Date(t.closes_at||T.closes_at||0)-now,f=t.roles.find(r=>!c4Mine(r)&&(r.cands||[]).some(c=>fav.has(c.name)));
   const fn=f&&(f.cands.find(c=>fav.has(c.name))||{}).name,soon=left>0&&left<3*864e5,fresh=T.opens_at&&now-new Date(T.opens_at)<3*864e5;
-  const s=m?0:f?1:soon?2:fresh?3:4;return {t,T,n,m,s,i,soon:left>0?left:0,role:f&&!m?f:t.roles.find(r=>!c4Mine(r)),why:m?'고르다 만 판':f?`최애 ${dnS(fn)} 후보`:soon?'곧 마감':fresh?'새로 열린 판':'열린 판'}}).filter(Boolean).sort((a,b)=>a.s-b.s||a.i-b.i)}
+  const g=m||f?null:c4Grain(t,T),s=m?0:f?1:soon?3:fresh?4:5;return {t,T,n,m,s,i,g,soon:left>0?left:0,role:f&&!m?f:t.roles.find(r=>!c4Mine(r)),why:m?'고르다 만 판':f?`최애 ${dnS(fn)} 후보`:soon?'곧 마감':fresh?'새로 열린 판':'열린 판'}}).filter(Boolean).sort((a,b)=>a.s-b.s||a.i-b.i);
+ /* 같은 결은 앞에서 최대 네 판만: 나머지는 마감 임박과 새 판이 묻히지 않게 제 자리에 */
+ O.filter(x=>x.g).sort((a,b)=>a.g.k-b.g.k||a.i-b.i).slice(0,C4G_MAX).forEach(x=>{x.s=2;x.role=x.g.r;x.why=`${jj(x.g.ch,'과','와')} 같은 결`});
+ return O.sort((a,b)=>a.s-b.s||(a.s===2?a.g.k-b.g.k:0)||a.i-b.i)}
 function c4Left(ms){if(!ms)return '';const h=ms/36e5;return h<24?`${Math.max(1,Math.floor(h))}시간 남음`:`${Math.floor(h/24)}일 남음`}
 function c4Po(T){return rtImg((typeof hubPoster==='function'&&hubPoster(T))||(typeof shPoster==='function'&&shPoster(T))||'')}
 function c4Vote(){const L=c4Votes(),x=L.length?L[C4.v%L.length]:null;C4.cur=x;
@@ -39,32 +64,32 @@ function c4Data(){return [c4Vote,c4Vs,c4Pm,c4Lg][C4.i]()}
 function c4Show(why){let el=document.getElementById('rtRoot');if(!el){document.body.insertAdjacentHTML('beforeend','<section id="rtRoot" aria-label="캐스팅 첫 화면"></section>');el=document.getElementById('rtRoot')}
  if(typeof arcHide==='function')arcHide();el.className='c4';el.dataset.k='cast';el._lines=[];RT.k='cast';clearInterval(RT.tk);document.documentElement.classList.add('rt-on');document.body.classList.add('rt-on');
  C4.i=0;C4.v=0;C4.vsT=0;C4.run=!matchMedia('(prefers-reduced-motion:reduce)').matches;C4.left=C4_T;C4.at=Date.now();
- el.innerHTML=`<nav class="c4-seg" aria-label="캐스팅 놀이 네 가지">${C4_N.map((n,i)=>`<button type="button" data-act="c4-tab" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button>`).join('')}</nav><div class="c4-card" data-act="c4-hero" aria-live="off"></div>`;c4Paint(1);c4PmLoad();c4LgLoad();
+ el.innerHTML=`<nav class="c4-seg" aria-label="캐스팅 놀이 네 가지">${C4_N.map((n,i)=>`<button type="button" data-act="c4-tab" data-i="${i}"><i aria-hidden="true"></i><span>${n}</span></button>`).join('')}</nav><div class="c4-card" data-act="c4-hero" aria-live="off"></div>`;C4G.shown=Date.now();C4G.hit=false;C4.nd=(DECK||[]).length;if(C4G.uid!==c4gUid()){C4G.uid=c4gUid();C4G.L=[];C4G.nx=null}c4gApply();c4Paint(1);c4gLoad();c4PmLoad();c4LgLoad();
  try{track('root_view',{m:{k:'cast',why:why||''}})}catch(e){}return true}
 function c4Paint(fresh){const el=document.getElementById('rtRoot');if(!el||RT.k!=='cast'||!el.classList.contains('c4'))return;const D=c4Data(),c=el.querySelector('.c4-card');
  const h=`<div class="c4-hero k${C4.i}">${D.hero}</div><i class="c4-fade" aria-hidden="true"></i><div class="c4-in">${D.mid||''}<div class="c4-chs">${D.chips}</div><h2${D.sm||D.h.length>17?' class="sm"':''}>${esc(D.h)}</h2>${D.p?`<p>${esc(D.p)}</p>`:''}<div class="c4-bt"><button type="button" class="ds-btn" data-act="c4-go" data-g="${D.go}">${esc(D.btn)}</button>${D.rnd}</div></div>`;
  if(c._h!==h){c.innerHTML=h;c._h=h}if(fresh){c.classList.remove('in');void c.offsetWidth;c.classList.add('in')}
  el.querySelectorAll('.c4-seg button').forEach((b,i)=>{const on=i===C4.i;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});c4Bar()}
 function c4Bar(){const b=document.querySelector('#rtRoot .c4-seg .on i');if(b)b.style.transform=`scaleX(${C4.run?Math.min(1,1-C4.left/C4_T):1})`}
-function c4To(i,auto){C4.i=(i+4)%4;C4.left=C4_T;c4Paint(1);try{if(!auto)track('c4_tab',{m:{i:C4.i}})}catch(e){}}
+function c4To(i,auto){C4.i=(i+4)%4;C4.left=C4_T;c4gApply();c4Paint(1);try{if(!auto)track('c4_tab',{m:{i:C4.i}})}catch(e){}}
 function c4Stop(){if(!C4.run)return;C4.run=false;c4Bar()}
 /* 10초 채움. 화면이 가려져 있거나 시트가 떠 있으면 시간이 흐르지 않음 */
 setInterval(()=>{const n=Date.now(),dt=Math.min(400,n-C4.at);C4.at=n;if(!C4.run||RT.k!=='cast'||document.hidden)return;const s=document.getElementById('dSheet');if((s&&!s.hidden)||document.querySelector('.modal.on,.mo.on,#gate,#onb'))return;C4.left-=dt;if(C4.left<=0)c4To(C4.i+1,true);else c4Bar()},100);
 /* 판 화면이 늦게 준비되면 다시 그림 */
-setInterval(()=>{if(RT.k==='cast'&&!document.hidden&&C4.i===0&&(!C4.cur||C4.nd!==(DECK||[]).length)){C4.nd=(DECK||[]).length;c4Paint()}},700);
+setInterval(()=>{if(RT.k==='cast'&&!document.hidden&&C4.i===0&&(!C4.cur||C4.nd!==(DECK||[]).length)){const n=(DECK||[]).length,ch=C4.nd!==n;C4.nd=n;c4Paint();if(ch)c4gLoad()/* 판이 하나도 안 남으면 이 조건이 계속 참이라 판 수가 바뀔 때만 */}},700);
 (function(){let x0=0,y0=0,on=false,sw=0;const R=e=>e.target.closest&&e.target.closest('#rtRoot.c4');
- document.addEventListener('pointerdown',e=>{if(!R(e))return;on=true;x0=e.clientX;y0=e.clientY;c4Stop()},{passive:true});
+ document.addEventListener('pointerdown',e=>{if(!R(e))return;on=true;x0=e.clientX;y0=e.clientY;C4G.hit=true;c4Stop()},{passive:true});
  document.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4&&RT.k==='cast'){sw=Date.now();c4To(C4.i+(dx<0?1:-1))}},{passive:true});
- addEventListener('keydown',e=>{if(RT.k==='cast'&&document.querySelector('#rtRoot.c4')&&(e.key==='Tab'||e.key==='Enter'))c4Stop()});
+ addEventListener('keydown',e=>{if(RT.k==='cast'&&document.querySelector('#rtRoot.c4')&&(e.key==='Tab'||e.key==='Enter')){C4G.hit=true;c4Stop()}});
  window.addEventListener('click',e=>{if(!R(e))return;e.preventDefault();e.stopPropagation();c4Stop();if(Date.now()-sw<400)return;
   const b=e.target.closest('[data-act]'),a=b?b.dataset.act:'c4-hero';
   if(a==='c4-tab'){c4To(+b.dataset.i);return}
   if(a==='c4-pick'){c4Pick('');return}
-  if(a==='c4-swap'){try{track('c4_swap',{m:{i:C4.i}})}catch(x){}if(C4.i===0){C4.v++;c4Paint(1)}else if(C4.i===1){b.disabled=true;c4Duel(true)}else if(C4.i===2){C4.p++;c4Paint(1)}else{rtHide();c4Nav('league');setTimeout(()=>{const t=document.createElement('button');t.dataset.act='fl2more';t.hidden=true;document.body.appendChild(t);t.click();t.remove()},700)}return}
+  if(a==='c4-swap'){try{track('c4_swap',{m:{i:C4.i}})}catch(x){}if(C4.i===0){const id=C4.cur&&C4.cur.t.id;if(C4G.nx){c4gApply();const L=c4Votes();C4.v=L[0]&&L[0].t.id===id?1:0}else C4.v++;c4Paint(1)}else if(C4.i===1){b.disabled=true;c4Duel(true)}else if(C4.i===2){C4.p++;c4Paint(1)}else{rtHide();c4Nav('league');setTimeout(()=>{const t=document.createElement('button');t.dataset.act='fl2more';t.hidden=true;document.body.appendChild(t);t.click();t.remove()},700)}return}
   /* 큰 그림이나 좌석을 눌러도 주 버튼과 같은 곳으로 */
   const g=document.querySelector('#rtRoot [data-act="c4-go"]');if(!g)return;c4Go(g.dataset.g)},true)})();
 function c4Nav(h){const c=decodeURIComponent(location.hash.slice(1));if(c===h||(h==='cast'&&c==='')){try{navSpecial(h);renderTabbar()}catch(x){hashGo(h)}}else hashGo(h);scrollTo({top:0})}
-function c4Go(g){try{track('root_tile',{m:{root:'cast',k:g}})}catch(x){}
+function c4Go(g){try{track('root_tile',{m:{root:'cast',k:g,...(g==='vote'&&C4.cur?{s:C4.cur.s}:{})}})}catch(x){}
  if(g==='vote'&&C4.cur){const x=C4.cur;rtHide();const i=DECK.findIndex(d=>d.id===x.t.id);if(i>=0){DI=i;const r=DECK[i].roles.findIndex(q=>q.id===x.role.id);DR=r>=0?r:firstOpenRole(DECK[i]);c4Nav('cast');try{renderDeck()}catch(e){}}else goDeck(x.t.id,x.role.id,null,'root');return}
  if(g==='pmone'&&C4.pc){PM.want=+C4.pc.id;PM.list=null;PM.done=null;PM.side=null;rtHide();c4Nav('pm');return}/* 주소를 pm/번호로 쓰면 위 칸 줄과 뒤로 칩이 겹침 */
  rtHide();c4Nav(g==='vote'?'cast':g==='pmone'?'pm':g)}

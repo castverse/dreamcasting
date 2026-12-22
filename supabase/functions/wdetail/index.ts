@@ -49,6 +49,14 @@ async function detail(media: string, id: number) {
     };
     await rest("tmdb_cache?on_conflict=k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify([{ k: ck, url: JSON.stringify(base), updated_at: new Date().toISOString() }]) });
   }
+  // 12/22 David: 성우는 사이트에서 뺌. 애니메이션은 출연진을 내지 않고, 다른 작품에서는 성우로 판정된 사람(389 voice_stat)만 뺌
+  const cast0 = (base.cast || []) as { tmdb_id: number }[];
+  if ((base.genres as string[] || []).includes("애니메이션")) base = { ...base, cast: [] };
+  else if (cast0.length) {
+    const vr = await rest(`voice_stat?select=tmdb_id&st=eq.voice&tmdb_id=in.(${cast0.map((m) => m.tmdb_id).join(",")})`);
+    const vs = new Set(((vr.ok ? await vr.json() : []) as { tmdb_id: number }[]).map((x) => x.tmdb_id));
+    if (vs.size) base = { ...base, cast: cast0.filter((m) => !vs.has(m.tmdb_id)) };
+  }
   // 12/6 David: 한국 작품인데 TMDB 배역 이름이 로마자(Cha Eun-kyung)면 한글 이름으로(meta와 같은 chko 캐시를 함께 씀)
   try { if ((base.ol || (/[가-힣]/.test(String(base.original || "")) ? "ko" : "")) === "ko") await koCast(media, id, String(base.title || ""), base.cast as { ch: string; che?: string }[]); else await koCast(media, id, String(base.title || ""), base.cast as { ch: string; che?: string; chk?: string }[], true); } catch (_) { /* 그대로 */ }
   // 광장 안 연결: 이 작품을 다루는 투표 주제, 출연 배우의 광장 페이지(people id)와 지금 후보로 오른 가상 캐스팅

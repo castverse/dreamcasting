@@ -94,9 +94,9 @@ function workInfoHTML(d,o){o=o||{};const {fw,i}=o.noActor?{fw:null,i:null}:workF
  ${(()=>{const byN={};(d.races||[]).forEach(r=>(byN[r.name]=byN[r.name]||[]).push(r));const inCast=new Set(d.cast.map(c=>c.name)),rest=(d.races||[]).filter(r=>!inCast.has(r.name));
  const rows=d.cast.map((c,i)=>{const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=wkChName(d,c),rs=byN[c.name]||[],h='#a/'+encodeURIComponent(c.name);
   return `<div class="wk-cr"><a class="wk-crph" href="${h}" data-act="wk-go" aria-label="${esc(c.name)} 배우 페이지"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(c.name[0]||'')}</i>`}</a><div class="wk-crt"><a class="wk-crn" href="${h}" data-act="wk-go" data-nm="${esc(c.name)}">${typeof dispHTML==='function'?dispHTML(c.name):esc(c.name)}</a>${ch?`<small>${esc(ch)} 역</small>`:''}${rs.length?`<div class="wk-crr"><span class="wk-crl">가상 캐스팅 후보 ${rs.length}</span>${rs.map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:''}</div></div>`}).join('');
- /* 12/6: 애니메이션은 출연진이 목소리 배우(성우). 실사 배우로 오해하지 않게 제목과 안내를 바꿈 */
+ /* 12/22 David: 성우는 사이트에서 뺌. 애니메이션은 출연진 칸을 내지 않음(wdetail도 빈 목록을 줌) */
  const ani=(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g))||/애니/.test(d.genre||'');
- return (d.cast.length?`<div class="wk-sec"><b>${ani?'목소리 출연(성우)':'주요 출연진'}</b>${ani?'<p class="wk-ani">애니메이션의 목소리 배우예요. 실사판 출연진이 아니에요</p>':''}<div class="wk-crs">${rows}</div></div>`:'')+(rest.length?`<div class="wk-sec"><b>이 작품 배우가 후보로 오른 가상 캐스팅</b>${rest.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)}, 《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:'')})()}
+ return (d.cast.length&&!ani?`<div class="wk-sec"><b>주요 출연진</b><div class="wk-crs">${rows}</div></div>`:'')+(rest.length?`<div class="wk-sec"><b>이 작품 배우가 후보로 오른 가상 캐스팅</b>${rest.slice(0,8).map(r=>`<a class="wk-chip" href="#${esc(r.tid)}" data-act="wk-go">${esc(r.name)}, 《${esc(r.title)}》 ${esc(r.ch)} 역</a>`).join('')}</div>`:'')})()}
 `}
 function renderWorkSheet(){const d=WK;if(!d)return;const box=$('#wkBox');
  box.innerHTML=`<div class="wk-hero"${d.backdrop?` style="background-image:url('${esc(d.backdrop)}')"`:''}><button class="wk-x" data-act="wk-close" aria-label="닫기">×</button></div>

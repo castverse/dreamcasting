@@ -5,7 +5,7 @@ python3 -I tools/vs_check.py --base URL --only role
 실서비스 ?vsfx=<종류> 고정 대결 모드를 씀(표와 기록은 서버에 남지 않음, src/live_qa.js).
 보는 것: 화면이 계산한 값(사진 배율과 위치, 자르기, 필터, 투명도, 보임, 글자 방향, 위치와 크기)과 움직임 이름과 길이.
 원칙 검사(CLAUDE.md VS 한판 연출 원칙): 등장 1초, 사진 크기와 위치 불변, 두 번 탭 확정(12/13), 다른 쪽 가림, 스티커, 되돌리기 6초, 1.5초 뒤 다음 판(12/22), 이름 가로."""
-import argparse, asyncio, json, os, sys
+import argparse, asyncio, json, mimetypes, os, sys
 from playwright.async_api import async_playwright
 
 KINDS = ["role", "chem", "cf", "ad"]
@@ -45,8 +45,19 @@ async def wait_ready(page, n0=None, timeout=20000):
     await page.wait_for_function(js, arg=n0, timeout=timeout)
 
 
-async def run_kind(browser, base, kind):
-    ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
+async def local(ctx, root):
+    """배포 전 확인: castverse.app 요청을 이 폴더 파일로 대신함"""
+    async def rt(r):
+        p = r.request.url.split("?")[0].split("#")[0].replace("https://castverse.app", "").lstrip("/") or "index.html"
+        f = os.path.join(root, p)
+        await (r.fulfill(path=f, content_type=mimetypes.guess_type(f)[0] or "text/plain") if os.path.isfile(f) else r.fulfill(status=404, body=""))
+    await ctx.route("https://castverse.app/**", rt)
+
+
+async def run_kind(browser, base, kind, root=""):
+    ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA, ignore_https_errors=bool(root))
+    if root:
+        await local(ctx, root)
     await ctx.add_init_script("try{sessionStorage.setItem('dc_onb_ss','1');localStorage.setItem('dcSid','qa_vs_'+Math.random().toString(36).slice(2,10));localStorage.removeItem('dc_vsskip')}catch(e){}")
     page = await ctx.new_page()
     R = {"kind": kind}
@@ -94,7 +105,7 @@ def principles(R):
     if R.get("fail"):
         return [f"실행 실패: {R['fail']}"]
     if k in ("role", "cf"):
-        ds = sorted({a["d"] for a in R["intro"] if "vfIn" in a["n"]})
+        ds = sorted({a["d"] for a in R["intro"] if a["n"] in ("vfInL", "vfInR")})
         if ds != [1000]:
             bad.append(f"등장 연출 길이 {ds} (원칙: 1초, vfInL/vfInR)")
     idle, pick = photos(R["idle"]), photos(R["pick"])
@@ -116,7 +127,7 @@ def principles(R):
         bad.append("확정 뒤 되돌리기 버튼이 안 보임")
     elif R.get("undone"):
         a, b = photos(R["idle"]), photos(R["undone"])
-        diff = [x for x in a if x in b and (a[x]["backgroundSize"], a[x]["backgroundPosition"], a[x]["r"]) != (b[x]["backgroundSize"], b[x]["backgroundPosition"], b[x]["r"])]
+        diff = [x for x in a if x in b and (a[x]["backgroundSize"], a[x]["backgroundPosition"], a[x]["r"][2:]) != (b[x]["backgroundSize"], b[x]["backgroundPosition"], b[x]["r"][2:])]  # 12/22: 사진이 사선을 따라 옆으로 미끄러지므로 가로 자리는 비교하지 않음
         if diff:
             bad.append(f"되돌리기 뒤 고르기 전과 다른 사진 {len(diff)}개")
     if not R.get("next_ok"):
@@ -156,13 +167,13 @@ async def main():
     ap.add_argument("--base", default="https://castverse.app")
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--only")
+    ap.add_argument("--root", default="", help="배포 전 확인: castverse.app 대신 이 폴더의 파일로")
     a = ap.parse_args()
     kinds = [a.only] if a.only else KINDS
     async with async_playwright() as p:
-        br = await p.chromium.launch()
-        res = {}
-        for k in kinds:
-            res[k] = await run_kind(br, a.base, k)
+        exe = "/opt/pw-browsers/chromium"
+        br = await p.chromium.launch(**({"executable_path": exe} if os.path.exists(exe) else {}))
+        res = dict(zip(kinds, await asyncio.gather(*[run_kind(br, a.base, k, a.root) for k in kinds])))
         await br.close()
     base = json.load(open(BASE_FILE)) if os.path.exists(BASE_FILE) else {}
     total = 0

@@ -26,6 +26,14 @@ if r.returncode: print(r.stderr[-1500:]);sys.exit('문법 검사 실패: 푸시�
 E
 }
 
+# 합치다 남은 충돌 표시가 있으면 푸시하지 않음(12/22: index.html에 남아 화면 맨 위에 그대로 보였음).
+# build.py는 index.html 앞부분을 그대로 두므로 다시 빌드해도 지워지지 않음
+check_marks(){
+  local CF
+  CF=$(grep -rnE '^(<{7,}|>{7,})( |$)' index.html src || true)
+  if [ -n "$CF" ]; then echo "충돌 표시가 남아 있어 푸시하지 않음. 양쪽 내용을 확인해 합친 뒤 다시 배포:"; echo "$CF" | cut -c1-160 | head; exit 1; fi
+}
+
 rebuild(){ python3 tools/build.py >/dev/null; }
 
 # 1. 내 변경 커밋
@@ -61,7 +69,8 @@ for TRY in 1 2 3; do
   # 3. 합쳐진 원본으로 다시 빌드
   rebuild
   if ! git diff --quiet index.html || [ -n "$(git status --porcelain assets/app)" ]; then git add -A index.html assets/app; G commit -q -m "index.html 다시 빌드(원격 변경과 합친 원본 기준)"; fi
-  # 4. 문법 검사
+  # 4. 충돌 표시와 문법 검사
+  check_marks
   check_js
   # 5. 푸시. 거절되면(그사이 다른 세션이 올림) 처음부터 다시
   if OUT=$(git -c push.negotiate=true push -q origin HEAD:main 2>&1); then

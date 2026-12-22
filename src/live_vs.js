@@ -80,25 +80,8 @@ renderDuel=function(){const box=$('#duel');if(!box)return;
  if(DUEL&&DUEL.vsf)return vsfRender(box);
  if(!DUEL&&VSF_EMPTY&&!duelLoading){box.innerHTML='<div class="vsf vsf-empty"><b>지금 열린 대결을 모두 골랐어요</b><span>새 판이 열리거나 후보가 늘면 다시 대결이 생겨요</span></div>';return}
  return _vsfRender()};
-/* 12/12 David: 두 사람 얼굴을 칸 전체 가운데에 맞추면 사선 양쪽이 한 얼굴처럼 이어져 보였음. 얼굴은 자기 쪽 보이는 칸의 가운데(왼쪽 30%, 오른쪽 70%, 고른 쪽은 넓어진 칸의 가운데)로 */
-function vsfAl(n,W,H,side,win){const a=AMF[n];if(!a||!a.f||!a.p)return '';const f=a.f,iw=500,ih=750,pad=40,k=(f[2]+f[3])/2;if(k<.09)return '';
- /* 12/11 David: 눈 맞춤 사진이 칸을 다 덮지 못하면 뒤의 흐린 같은 사진이 비쳐 두 장이 겹쳐 보였음. 칸(여백 포함) 전체를 덮도록 크기와 위치를 맞춤(기울기 여유 6%) */
- /* 12/12 David: 각 사진은 자기 쪽 보이는 칸(왼쪽 0~60%, 오른쪽 40~100%, 확정한 쪽은 전체)만 덮고 얼굴을 그 칸 가운데에. 칸 전체에 맞추면 두 얼굴이 사선 양쪽으로 한 얼굴처럼 이어졌음 */
- /* 12/12 David: 고르기 전과 탭, 확정 뒤 모두 같은 사진 배율과 위치. 얼굴은 자기 쪽(왼쪽 38%, 오른쪽 62%, 12/12 David: 확대를 줄이려고 30/70에서 옮김)에 두고, 사진은 칸 전체를 덮을 만큼 키움 */
- /* 12/13 David: 칸 전체를 덮으려고 사진을 키우니 얼굴이 칸 절반만큼 커져 사선에서 두 얼굴이 겹쳐 보였음. 사진은 자기 쪽 보이는 칸(왼쪽 0~60%, 오른쪽 40~100%)과 위아래만 덮고, 얼굴은 칸 높이의 17%, 덮지 못한 바깥은 검정으로 부드럽게 사라짐(고른 쪽이 넓어져도 배율과 위치 그대로) */
- const BW=W+2*pad,BH=H+2*pad,ex=W*(side==='l'?.41:side==='r'?.59:.5),ey=H*.41,fx0=Math.min(.9,Math.max(.1,f[0])),cx=ex+pad;
- const L=side==='r'?pad+W*.4:0,Rr=side==='l'?pad+W*.6:BW;
- let s=Math.max((H*.17)/(k*ih),BH*1.04/ih,(cx-L)*1.02/(fx0*iw),(Rr-cx)*1.02/((1-fx0)*iw));
- /* 12/22: 고른 쪽이 칸 전체로 넓어졌을 때 옆이 검게 비지 않게, 처음부터 보이는 칸 전체를 덮음(양옆 여유는 6px + 기울인 만큼). 얼굴이 사진 한쪽에 치우쳤으면 1.15배까지만 키우고 나머지는 옆으로 옮겨서 덮음. 고르기 전후 배율과 위치는 그대로 */
- const sp=6+Math.min(24,H*.59*Math.abs(Math.sin((f[5]||0)*Math.PI/180)));
- if(PF_FIT)s=Math.max(s,(W+2*sp)/iw,Math.min(s*1.15,Math.max((cx-pad+sp)/(fx0*iw),(W+pad+sp-cx)/((1-fx0)*iw))));
- /* 12/14 David: 클로즈업 사진은 칸을 덮느라 이마부터 입까지만 보였음. 얼굴(이마~턱, 눈 기준 값의 약 2.9배)이 칸 높이의 44%를 넘지 않게 줄이고 모자란 가장자리는 검정으로 사라지게 */
- const sc=Math.max(.44*H/(2.9*f[3]*ih),BH*.78/ih),cap=!PF_FIT&&sc<s;if(cap)s=sc;const bw=iw*s,bh=ih*s;
- let x=cx-f[0]*iw*s,y=ey+pad-f[1]*ih*s;const my=BH*.02;if(cap){x=side==='r'?Math.max(Rr-W*.04-bw,x):Math.min(L+W*.04,x);/* 12/18 #81: 오른쪽 사진은 오른쪽 끝에 붙임 */y=bh<BH?BH-bh:Math.min(0,Math.max(BH-bh,y))}else{x=Math.min(L,Math.max(Rr-bw,x));y=Math.min(-my,Math.max(BH+my-bh,y));if(PF_FIT)x=Math.min(pad-sp,Math.max(W+pad+sp-bw,x))}
- const x0=Math.round(x),x1=Math.round(x+bw),fd=56,mk=[];if(cap&&y>0)mk.push(`linear-gradient(to bottom,transparent ${Math.round(y)}px,#000 ${Math.round(y)+fd}px)`);if(!PF_FIT&&x0>0)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(!PF_FIT&&x1<BW)mk.push(`linear-gradient(to left,transparent ${BW-x1}px,#000 ${BW-x1+fd}px)`);
- const mask=mk.length?`-webkit-mask-image:${mk.join(',')};mask-image:${mk.join(',')};${mk.length>1?'-webkit-mask-composite:source-in;mask-composite:intersect;':''}`:'';
- return `top:-${pad}px;left:-${pad}px;right:-${pad}px;bottom:-${pad}px;background-image:url('https://image.tmdb.org/t/p/h632${esc(a.p)}');background-repeat:no-repeat;background-size:${Math.round(bw)}px auto;background-position:${x0}px ${Math.round(y)}px;${mask}transform-origin:${Math.round(cx)}px ${Math.round(ey+pad)}px;transform:rotate(${-f[5]}deg)`}
-function vsfPh(n,W,H,side,win){const al=vsfAl(n,W,H,side,win),a0=AMF[n];if(al)return `<span class="ph al" style="${al}"></span>`;const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);return `<span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span>`}
+/* 사진 자리(배율, 위치)는 live_face.js가 정함. 여기서는 어느 사진인지만 적음 */
+function vsfPh(n){const u=vfUrl(n);return u?`<span class="ph" data-vfu="${esc(u)}"></span>`:'<span class="ph"></span>'}
 /* 커플 대결: 가로로 넓은 칸에 세로 사진을 꽉 채우면 얼굴이 잘리므로, 사진 전체(contain)를 흐린 같은 사진 위에 올림 */
 function vsfPhC(n){const a=AMF[n],u=hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:IMG['p:'+n]);if(!u)return '<span class="ph"></span>';return `<span class="ph bgc" style="background-image:url('${esc(u)}')"></span><span class="ph phc" style="background-image:url('${esc(u)}')"></span>`}
 function vsfNm(n){const d=dispName(n),m=d.match(/^(.*?)\s*\(([^()]*)\)$/);return m?`<b>${esc(m[1])}</b><em>${esc(m[2])}</em>`:`<b>${esc(d)}</b>`}

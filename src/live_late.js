@@ -11,3 +11,15 @@
  const fit=()=>{const v=on;if(!v||!idle(v)||!v.getClientRects().length)return;const c=v.querySelector('.fight,.xk-pair,.xk-po');if(!c)return;const h=c.getBoundingClientRect().height;vsBarFit();if(Math.abs(c.getBoundingClientRect().height-h)<2)return;VSFIT.k='';renderDuel()};
  const ro=new ResizeObserver(()=>{cancelAnimationFrame(w);w=requestAnimationFrame(fit)});
  const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const v=document.querySelector('#duel .vsf');if(v&&v!==on){if(on)ro.unobserve(on);on=v;ro.observe(v)}}catch(e){}return r}})();
+/* VS 배역 대결: 첫 탭으로 다시 그린 순간 제목이 잘려 보이지 않게, 그리자마자 한 번 더 맞춤(공유 버튼이 붙은 뒤의 폭으로) */
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{vhFit(document.getElementById('duel'))}catch(e){}return r}})();
+/* 되돌리기 알림은 표를 낸 화면에서만. 다른 탭으로 옮기면 그 화면 버튼을 덮지 않게 바로 닫음 */
+(function(){const f=showUndo;showUndo=function(){const r=f.apply(this,arguments),v=curView();const el=document.getElementById('undoBar');if(!el)return r;
+ if(UNDO_MO)UNDO_MO.disconnect();UNDO_MO=new MutationObserver(()=>{if(curView()===v&&!document.body.classList.contains('rt-on'))return;UNDO_MO.disconnect();clearTimeout(UNDO_T);el.classList.remove('on')});UNDO_MO.observe(document.body,{attributes:true,attributeFilter:['data-view','class']});return r}})();
+var UNDO_MO,VSB_RE=0;
+/* VS: 글꼴이 늦게 와 사진 칸이 한 번 더 줄었으면 그 크기를 기억함. 옛 크기를 다시 쓰면 고르는 순간 사진이 커졌음 */
+(function(){const f=vsBarFit;vsBarFit=function(){const r=f.apply(this,arguments);try{const d=DUEL,v=document.querySelector('#duel .vsf');if(!d||!v||!VSFIT.v||d.res||v.querySelector('.win,.lose,.xk-res:not(.vs-ph)'))return r;
+ if(VSFIT.k!==[d.kind||'',d.pk||'',d.tg||'',d.t0||'',d.tid||'',d.rid||''].join('|'))return r;const f0=VSFIT.v.f,q=s=>v.querySelector(s),fg=q('.fight.chem2'),xp=q('.xk-pair'),xo=q('.xk-po'),fi=q('.fight:not(.chem2)');
+ VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height};
+ /* 배역 대결은 칸 높이로 사진 배율을 정하므로 높이가 바뀌면 고르기 전에 한 번 다시 그림 */
+ if(fi&&f0&&f0!==VSFIT.v.f&&!v.querySelector('.hi')&&!VSB_RE){VSB_RE=1;requestAnimationFrame(()=>{try{if(DUEL===d&&!d.res&&!document.querySelector('#duel .hi,#duel .win'))renderDuel()}finally{setTimeout(()=>VSB_RE=0,400)}})}}catch(e){}return r}})();

@@ -84,3 +84,5 @@ html.me3home #m3Grid{grid-template-rows:1fr 1fr auto}
 .m3-rst{grid-column:1/-1;height:28px;border:0;background:none;color:var(--ds-mute2);font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer}
 /* 12/22 David: AI 칸을 숨겨 세 칸이면 마지막 칸이 한 줄을 다 씀 */
 .m3-t.m3-w{grid-column:1/-1}
+/* 12/22: 짧은 휴대폰에서 칸 아래 설명이 잘리던 것 */
+@media (max-height:700px){.m3-t{padding:9px 12px}.m3-t>b{font-size:14px;line-height:1.25}.m3-t>small{line-height:1.25}.m3-big{font-size:21px;padding-bottom:2px}.m3-ph{padding-bottom:3px}.m3-ph i{width:26px;height:35px}}

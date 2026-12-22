@@ -75,19 +75,23 @@ async def judge(pg, x):
         return (not v), ('로그인 창 열림' if v else '없음')
     if k == 'report_fit':
         bad = []
-        for i in range(4):
-            r = await pg.evaluate("(()=>{const c=document.querySelector('#dna .dns-c.on');if(!c)return null;const n=c.querySelector('.dns-nav');const b=n?n.getBoundingClientRect():null;return {k:c.dataset.c,nb:b?Math.round(b.bottom):null,h:innerHeight}})()")
+        # 장 수는 정해 두지 않음: 다음 버튼이 없을 때까지. 리플레이 장은 정답 보기와 다음, 두 번 누름
+        seen = set()
+        for i in range(9):
+            r = await pg.evaluate("(()=>{const c=document.querySelector('#dna .dns-c.on');if(!c)return null;const n=c.querySelector('.dns-nav');const b=n?n.getBoundingClientRect():null;return {k:c.dataset.p,t:c.querySelector('.dns-k').textContent,nb:b?Math.round(b.bottom):null,h:innerHeight}})()")
             if not r:
                 return False, '리포트가 열리지 않음'
+            seen.add(r['k'])
             if r['nb'] is None or r['nb'] > r['h'] + 1:
-                bad.append(f"{int(r['k'])+1}장 버튼 아래끝 {r['nb']}/{r['h']}")
-            if i < 3:
-                b = await pg.query_selector('#dna .dns-c.on [data-act="dna-sn"][data-d="1"]')
-                if not b:
-                    break
-                await b.click()
-                await pg.wait_for_timeout(1800)
-        return (not bad), ('; '.join(bad) or '4장 모두 화면 안')
+                bad.append(f"{r['t']} 버튼 아래끝 {r['nb']}/{r['h']}")
+            b = await pg.query_selector('#dna .dns-c.on [data-act="dna-sn"][data-d="1"]')
+            if not b:
+                break
+            await b.click()
+            await pg.wait_for_timeout(1800)
+        if 'z' not in seen:
+            bad.append('명함 장까지 가지 못함')
+        return (not bad), ('; '.join(bad) or f'{len(seen)}장 모두 화면 안')
     return False, f'모르는 검사 {k}'
 
 
@@ -129,7 +133,7 @@ async def do_step(pg, s, base):
             await pg.wait_for_timeout(s['wait_after'])
         return None
     if s.get('finish_report'):
-        for _ in range(4):
+        for _ in range(9):
             b = await pg.query_selector('#dna .dns-c.on [data-act="dna-sn"][data-d="1"]')
             if not b:
                 break

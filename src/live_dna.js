@@ -100,7 +100,7 @@ function dnaReport(){const R=dnaCalc(),d=DNA.d;R.xp=dnaExplore();DNA.res=R;const
  track('onb_done',{m:{code,orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100}});
  try{rpc('dna_save',{p_sid:SID,p_res:{bh:Object.assign({},DNA.bh,{xp:{e:Math.round(R.xp.e*100)/100,med:R.xp.med,seen:R.xp.seen,flips:R.xp.flips}}),explore:Math.round(R.xp.e*100)/100,code,v:R.v.map(x=>Math.round(x*100)/100),orig:Math.round(R.orig*100)/100,star:Math.round(R.star*100)/100,picks:DNA.pick,team:DNA.seatLog.filter(x=>x&&x.name).length?DNA.seatLog.filter(x=>x&&x.name):R.team}}).catch(()=>{})}catch(e){}
  return dnaStory(R,code,nm,rep,AX,bi)}
-/* 12/13 David B안: 리포트는 스토리 4장(누르면 다음 장). 숫자와 그림이 먼저, 문장은 그 숫자를 위트 있게. 4장째 감독 명함 아래에서 평가하기 전에는 다른 화면으로 가는 길 없음 */
+/* 12/13 David B안: 리포트는 스토리 4장(12/22부터 5장, 누르면 다음 장). 숫자와 그림이 먼저, 문장은 그 숫자를 위트 있게. 4장째 감독 명함 아래에서 평가하기 전에는 다른 화면으로 가는 길 없음 */
 const DNA_WIT={W:'따뜻한 눈빛으로 사람을 품는 배역',C:'눈빛 하나로 방 온도를 낮추는 서늘한 배역',L:'어두운 세상에서도 밝게 버티는 배역',D:'사연을 깊이 숨긴 그늘진 배역',M:'몸싸움보다 머리싸움으로 판을 움직이는 배역',P:'대사보다 몸으로 증명하는 배역',G:'무언가를 끝까지 지켜 내는 사람의 이야기',A:'판을 뒤집고 원하는 것을 차지하는 사람의 이야기'};
 /* 12/13 David: 단정 대신 경향으로. 점수가 높을수록 조금 더 분명한 말 */
 function dnaWit(k,score){const t=DNA_WIT[k];if(!t)return '';return `${t}에 ${score>=80?'확실히 끌리는':score>=65?'많이 끌리는':'조금 더 끌리는'} 편이에요`};
@@ -112,9 +112,11 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
  const X=Math.max(12,Math.min(88,50-R.orig*45)),Y=Math.max(12,Math.min(88,50-R.star*45)),qd=(R.orig>0?'O':'N')+(R.star>0?'S':'G'),Q=DNA_QD[qd],XP=R.xp||{e:0,n:0},sty=XP.n>=4&&XP.e>=.25?0:XP.n>=4&&XP.e<=-.25?1:-1,QT=sty<0?Q[0]:DNA_QS[qd][sty];
  let vsLow=0,vsN=0,near=0,nearN=0;(d.vs||[]).forEach((r,i)=>{const n=DNA.pick['v'+i];if(!n)return;const c=r.cands.find(x=>x.name===n),o=r.cands.find(x=>x.name!==n);if(c&&o){vsN++;if((+c.pop||0)<(+o.pop||0))vsLow++}});
  [...(d.roles||[]).map((r,i)=>[r,DNA.pick['r'+i]]),...(d.vs||[]).map((r,i)=>[r,DNA.pick['v'+i]])].forEach(([r,n])=>{if(!n)return;const c=r.cands.find(x=>x.name===n);if(c&&c.gap){nearN++;if(c.gap==='가까움')near++}});
- const bars=k=>`<div class="dns-bar">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
- const nav=k=>k===3?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>${DNA.mode==='votes'?'<button class="dns-pv dns-sk" data-act="fst-anchor">건너뛰기 ›</button>':''}</div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${['가장 강하게 끌린 결 보기','내 캐스팅 감독 스타일 보기','감독 명함 받기'][k]} ›</button></div>`;
- const card=(k,inner)=>`<section class="dns-c k${k}${k===0?' on':''}" data-c="${k}">${bars(k)}<small class="dns-k">${k+1} / 4</small>${inner}${nav(k)}</section>`;
+ /* 12/22 시안 19: 장 이름 a 표지, b 끌리는 결, r 결정 리플레이(live_rep5.js, 기록이 모자라면 없음), m 캐스팅 스타일, z 명함 */
+ const RP=DNA.mode==='votes'&&typeof r5Replay==='function'?r5Replay():'',PG=RP?['a','b','r','m','z']:['a','b','m','z'],NX={b:'가장 강하게 끌린 결 보기',r:'고른 순간 다시 보기',m:'내 캐스팅 스타일 보기',z:'감독 명함 받기'},KC={a:'k0',b:'k1',r:'kr',m:'k2',z:'k3'};
+ const bars=k=>`<div class="dns-bar">${PG.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
+ const nav=k=>k===PG.length-1?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>${DNA.mode==='votes'?'<button class="dns-pv dns-sk" data-act="fst-anchor">건너뛰기 ›</button>':''}</div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${NX[PG[k+1]]} ›</button></div>`;
+ const card=(p,inner)=>{const k=PG.indexOf(p);return `<section class="dns-c ${KC[p]}${k===0?' on':''}" data-c="${k}" data-p="${p}">${bars(k)}<small class="dns-k">${k+1} / ${PG.length}</small>${inner}${nav(k)}</section>`};
  const c1=`<p class="dns-lead">${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거`:''}로<br>읽어 낸 당신이<br>끌리는 배역의 결은</p>
   <div class="dns-ltr">${[0,1,2,3].map(i=>`<span class="${Math.abs(R.v[i])>=.34?'hi':''}" style="--d:${.25+i*.18}s">${ltr(i)}</span>`).join('')}</div>
   <div class="dns-poles" aria-label="네 가지 축, 양쪽 끝 여덟 가지 중 내 쪽">${[0,1,2,3].map(i=>{const p=R.v[i]>=0,pc=sc(R.v[i]),A=AX[i];return `<div class="dns-pole"><span class="${p?'on':''}"><b>${A[1]}</b>${esc(A[2])}${p?`<em class="num">${pc}</em>`:''}</span><i>${esc(A[0])}</i><span class="${p?'':'on'}">${p?'':`<em class="num">${pc}</em>`}${esc(A[4])}<b>${A[3]}</b></span></div>`}).join('')}</div>
@@ -129,22 +131,22 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
    ${Object.entries(DNA_QD).map(([k,q])=>`<em class="q ${k}${k===qd?' me':''}">${esc(q[1])}</em>`).join('')}
    <span class="dot" style="left:${X}%;top:${Y}%"></span></div>
   <p class="dns-leg"><span><i class="me"></i>나</span><span><i class="av"></i>전체 평균</span><span><i class="cl"></i>다른 사람들이 모인 곳</span><em id="dnDistN"></em></p>
-  <div class="dns-two">${(()=>{const T=[],P=(a,b,t)=>{if(b)T.push(`<div><b class="num" data-cu="${Math.round(a/b*100)}" data-u="%">0%</b><p>${t}</p></div>`)};
+  ${DNA.mode==='votes'&&typeof R5_ON!=='undefined'&&R5_ON?r5Style(XP):`<div class="dns-two">${(()=>{const T=[],P=(a,b,t)=>{if(b)T.push(`<div><b class="num" data-cu="${Math.round(a/b*100)}" data-u="%">0%</b><p>${t}</p></div>`)};
    P(vsLow,vsN,'VS에서 덜 알려진 쪽을 고른 비율');P(near,nearN,'원작 이미지와 가까운 후보를 고른 비율');
    const L=DNA.seatLog.filter(x=>x&&x.name),tl=R.team.length;P(R.team.filter(n=>((d.market||[]).find(m=>m.name===n)||{}).cost<=11).length,tl,'드림팀 중 원석 배우');
    if(L.length)P(L.filter(x=>x.reg==='kr').length,L.length,'드림팀 중 한국 배우');
    const A=L.filter(x=>x.age).map(x=>x.age);if(A.length>=3)T.push(`<div><b class="num" data-cu="${Math.round(A.reduce((a,b)=>a+b,0)/A.length)}" data-u="세">0세</b><p>드림팀 평균 나이</p></div>`);
    if(XP.n){if(XP.med)T.push(`<div><b class="num" data-cu="${Math.round(XP.med/100)/10}" data-u="초" data-f="1">0초</b><p>한 선택에 걸린 시간(가운데 값)</p></div>`);if(XP.seen!=null)P(XP.seen*100,100,'배역 카드에서 넘겨 본 후보 비율');
     const dec=XP.n,ch=Object.values(DNA.bh||{}).filter(b=>b.flip>0).length+L.filter(x=>x.swaps>0).length;P(ch,dec,'확정 전에 마음을 바꾼 선택')}
-   return (DNA.mode==='votes'?T.slice(0,3):T).join('')})()}</div>`;/* 한 줄 세 칸까지만(12/21: 넘치면 지도와 버튼이 화면 끝에 붙었음) */
+   return (DNA.mode==='votes'?T.slice(0,3):T).join('')})()}</div>`}`;/* 표로 만든 리포트는 고르는 방식 칸(12/22 시안 19), 값이 없는 0% 칸은 없음 */
  const CARD={code,nm:nm||code,dir:Q[1],spec:Q[2],how:sty===0?'끝까지 살펴보고 고름':sty===1?'첫눈에 고름':'보통 속도로 고름',ax:[0,1,2,3].map(i=>[ltr(i),side(i),sc(R.v[i])]),at:Date.now()};
  try{const o=JSON.parse(localStorage.getItem('dc_dna')||'{}');o.card=CARD;localStorage.setItem('dc_dna',JSON.stringify(o))}catch(e){}
  const c4=`${dnaCardHTML(CARD,{ctx:'dna'})}
   <h2 class="dns-h2 c">이 분석, 얼마나 맞았나요?</h2>
   <div class="dn-fit">${[['no','전혀'],['bit','조금'],['much','상당히'],['all','완전히']].map(([k,l])=>`<button class="b" data-act="dna-fit" data-k="${k}">${l}</button>`).join('')}</div><div id="dnFitA"></div>`;
- return `<div class="dns" data-cur="0">${card(0,c1)}${card(1,c2)}${card(2,c3)}${card(3,c4)}</div>`}
+ return `<div class="dns" data-cur="0">${card('a',c1)}${card('b',c2)}${RP?card('r',RP):''}${card('m',c3)}${card('z',c4)}</div>`}
 document.addEventListener('click',e=>{const w=e.target.closest('#dna .dns');if(!w)return;const sn=e.target.closest('[data-act="dna-sn"]');if(!sn&&e.target.closest('button,a'))return;const cur=+w.dataset.cur||0;
- const r=w.getBoundingClientRect(),back=sn?+sn.dataset.d<0:(e.clientX<r.left+r.width*.28&&cur>0);if(!sn&&cur>=3)return;const n=Math.max(0,Math.min(3,back?cur-1:cur+1));if(sn)e.stopPropagation();w.dataset.cur=n;w.querySelectorAll('.dns-c').forEach(c=>c.classList.toggle('on',+c.dataset.c===n));try{document.getElementById('dna').scrollTop=0}catch(x){}track('onb_step',{m:{s:'rep'+n}})});
+ const r=w.getBoundingClientRect(),back=sn?+sn.dataset.d<0:(e.clientX<r.left+r.width*.28&&cur>0);const P=w.querySelectorAll('.dns-c'),last=P.length-1;if(!sn&&cur>=last)return;if(sn)e.stopPropagation();if(typeof r5Hold==='function'&&r5Hold(P[cur],!back,!!sn))return;const n=Math.max(0,Math.min(last,back?cur-1:cur+1));w.dataset.cur=n;w.querySelectorAll('.dns-c').forEach(c=>c.classList.toggle('on',+c.dataset.c===n));try{document.getElementById('dna').scrollTop=0}catch(x){}if(typeof r5Turn==='function')r5Turn(n,last);track('onb_step',{m:{s:'rep'+n,p:P[n].dataset.p}})});
 const DNA_FIT={no:['인정할게요. 이번엔 캐스팅 미스예요','첫 오디션에서 주연을 못 알아본 감독도 많았대요. 배역 다섯 개만 더 고르면 분석을 처음부터 다시 짜 볼게요. 이번엔 정말로 당신 쪽으로'],
  bit:['절반의 적중, 절반의 숙제','윤곽은 잡혔는데 디테일이 비어요. 고를수록 축 점수가 움직이니, 다음 판에서 나머지 반쪽을 채워 주세요'],
  much:['거의 다 왔어요','남은 한 끗은 아직 안 본 장르에 있을 확률이 높아요. 다음 판을 몇 개만 더 고르면 그 한 끗까지 잡아 볼게요'],
@@ -551,7 +553,7 @@ function dnaBhEnd(k,x){const b=DNA.bt;if(!b||b.k!==k)return;clearTimeout(DNA.btT
  DNA.bh[k]=Object.assign({ms,flip:b.k[0]==='r'?0:b.flip},b.k[0]==='r'?{seen:Math.max(1,b.seen.size),n:x&&x.n||0,all:typeof LDK_ON!=='undefined'&&LDK_ON?1:0}:{});DNA.bt=null}
 /* 탐색 깊이 -1(첫눈에 결정) ~ 1(끝까지 살펴봄). 시간(5초가 가운데, 20초면 끝), 넘겨 본 비율, 마음 바꾼 비율의 평균 */
 function dnaExplore(){const B=DNA.bh||{},S=DNA.seatLog.filter(x=>x&&x.name),ms=[],sn=[];let flips=0,dec=0;
- Object.values(B).forEach(b=>{if(b.ms)ms.push(b.ms);dec++;flips+=b.flip||0;if(b.n>1&&b.seen&&!b.all)sn.push((Math.min(b.seen,b.n)-1)/(b.n-1))});
+ Object.values(B).filter(b=>b&&typeof b==='object').forEach(b=>{if(b.ms)ms.push(b.ms);dec++;flips+=b.flip||0;if(b.n>1&&b.seen&&!b.all)sn.push((Math.min(b.seen,b.n)-1)/(b.n-1))});
  S.forEach(x=>{if(x.ms)ms.push(x.ms);dec++;flips+=x.swaps||0});
  if(!dec)return {e:0,n:0};const med=ms.length?ms.slice().sort((a,b)=>a-b)[Math.floor(ms.length/2)]:0,cl=v=>Math.max(-1,Math.min(1,v));
  const parts=[];if(med)parts.push(cl(Math.log2(med/5000)/2));if(sn.length)parts.push(cl((sn.reduce((a,v)=>a+v,0)/sn.length-.5)*2));const fr=flips/dec;parts.push(fr>0?cl(fr*3-.2):-.4);

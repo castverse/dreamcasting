@@ -1,5 +1,6 @@
 -- 되돌리기. 새로 만든 사람은 지우지 않고 merged_into를 자기 자신으로 두어 검색과 도감에서 숨김
 -- 번호를 이은 사람은 arc_ppl_seen에 적어 둔 예전 값으로 그 줄만 되돌림. 기록 표는 남김
+-- 다시 보이게: update people p set merged_into = null from arc_ppl_seen s where s.why = 'new' and s.person_id = p.id and p.merged_into = p.id;
 begin;
 update app_config set v = '{"on":false}' where k = 'arc_kr';
 update people p set merged_into = p.id from arc_ppl_seen s where s.why = 'new' and s.person_id = p.id and p.merged_into is null;

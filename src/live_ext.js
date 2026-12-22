@@ -68,6 +68,7 @@ async function openActor(name){name=name.trim();const pm=name.match(/~(\d+)$/),f
 async function renderActor(){const pid=PAGE.pid;
  const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(200),
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
+ if(!pg||!pg.person){/* 12/22 사이트에서 뺀 사람(성우 등)의 주소로 들어온 경우 */if(PAGE&&PAGE.pid===pid)showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h1>${esc(PAGE.name||'')}</h1><p class="sub">캐스트버스에 배우 페이지가 없는 분이에요. 다른 배우를 찾아봐 주세요.</p></div>`);return}
  try{PAGE.fan=await rpc('actor_fan',{pid})}catch(e){PAGE.fan=null}if(!USER&&gCheerToday(pid))PAGE.fan=Object.assign(PAGE.fan||{},{mine:true});
  try{await loadOrig([name])}catch(e){}
  /* 12/10 David: 필모는 항상 최신으로. 버전이 다르거나 저장한 지 7일이 지났으면 meta로 다시 받음(서버도 7일 지난 것만 새로 받음). 공식 출연 확정 보도는 person_upcoming으로 필모 맨 위에 */
@@ -267,11 +268,11 @@ function perfOf(pid,w){return (PERF[pid]||[]).find(p=>p.tmdb_id===w.id&&p.media=
 async function loadYearIndex(){const y=+($('#yIdx')?.value||NOW_Y);try{const d=await rpc('actor_year_index',{yr:y,lim:10});const b=$('#yIdxList');if(b)b.innerHTML=(d||[]).map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}${hxIcon(r.buzz,true,22)}<small>연기 ${r.acting}, 평가 ${fmt(r.ratings)}</small></span><b class="num">${r.meta}</b></div>`).join('')||`<p class="empty3">${y}년에 나온 작품의 연기 평가가 쌓이면 지수가 나와요. 배우 페이지 크레딧에서 ☆ 연기 평가를 눌러 점수를 줄 수 있어요.</p>`}catch(e){}}
 
 /* 새 주제 제안: 배역 줄 */
-function propRows(list){const box=$('#pRoles');if(!box)return;const row=r=>`<div class="prow"><select class="pk" aria-label="종류"><option value="actor" ${r.kind!=='option'?'selected':''}>인물(배우, 성우)</option><option value="option" ${r.kind==='option'?'selected':''}>선택지(장르, 개발사 등)</option></select><input class="pc" type="text" maxlength="20" placeholder="배역 또는 항목 이름" value="${esc(r.ch||'')}"><input class="po" type="text" maxlength="20" placeholder="원작 배우 (선택)" value="${esc(r.orig||'')}"><input class="pa" type="text" maxlength="20" placeholder="배역 나이 (선택)" value="${esc(r.age||'')}"><button class="lk" data-act="pdel" aria-label="지우기">지우기</button></div>`;
+function propRows(list){const box=$('#pRoles');if(!box)return;const row=r=>`<div class="prow"><select class="pk" aria-label="종류"><option value="actor" ${r.kind!=='option'?'selected':''}>인물(배우)</option><option value="option" ${r.kind==='option'?'selected':''}>선택지(장르, 개발사 등)</option></select><input class="pc" type="text" maxlength="20" placeholder="배역 또는 항목 이름" value="${esc(r.ch||'')}"><input class="po" type="text" maxlength="20" placeholder="원작 배우 (선택)" value="${esc(r.orig||'')}"><input class="pa" type="text" maxlength="20" placeholder="배역 나이 (선택)" value="${esc(r.age||'')}"><button class="lk" data-act="pdel" aria-label="지우기">지우기</button></div>`;
  if(list===null){box.insertAdjacentHTML('beforeend',row({}));return}box.innerHTML=(list.length?list:[{},{}]).map(row).join('')}
 let PCAT_LAST=null;
-const PRESET={game:[{ch:'장르',kind:'option'},{ch:'개발사',kind:'option'},{ch:'플랫폼',kind:'option'},{ch:'주인공 목소리',kind:'actor'}],
- '애니메이션':[{ch:'제작 스튜디오',kind:'option'},{ch:'그림체',kind:'option'},{ch:'주인공 성우',kind:'actor'}],'웹툰':[{ch:'연재 플랫폼',kind:'option'},{ch:'작가',kind:'option'},{ch:'장르',kind:'option'}]};
+const PRESET={game:[{ch:'장르',kind:'option'},{ch:'개발사',kind:'option'},{ch:'플랫폼',kind:'option'}],
+ '애니메이션':[{ch:'제작 스튜디오',kind:'option'},{ch:'그림체',kind:'option'}],'웹툰':[{ch:'연재 플랫폼',kind:'option'},{ch:'작가',kind:'option'},{ch:'장르',kind:'option'}]};
 const MED_DEF={wn:['웹소설','드라마'],k2:['드라마','드라마'],us2k:['드라마','드라마'],k2us:['드라마','드라마'],k2cn:['드라마','드라마'],k2tw:['드라마','드라마'],k2hk:['드라마','드라마'],k2jp:['드라마','드라마'],jp2k:['드라마','드라마'],ip2live:['웹툰','드라마'],live2x:['드라마','게임']};
 function propMode(){const c=$('#pCat').value;if(PCAT_LAST!==c){PCAT_LAST=c;const d=MED_DEF[c]||['드라마','드라마'];$('#pSrc').value=d[0];$('#pDst').value=d[1]}
  $('#pHint').textContent=c==='live2x'?'드라마나 영화 제목을 넣고, 게임이면 장르, 개발사, 플랫폼처럼 고를 항목을 배역 대신 적어요. 연극, 뮤지컬로 옮기는 것도 원작 매체와 만들 매체에서 고를 수 있어요':c==='ip2live'?'웹툰, 소설, 만화, 게임 원작의 주요 인물을 배역으로 적어요':'리메이크 분류는 작품명을 넣으면 원작 배역과 배우를 자동으로 채워요';

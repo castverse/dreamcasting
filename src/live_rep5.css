@@ -65,11 +65,33 @@
 .r5-n3 .ds-num{font-size:26px;line-height:1.2;margin-right:3px}
 .r5-n3 small{display:block;font-size:12px;color:var(--ds-mute)}
 
-/* 평가를 고른 뒤에는 고른 답만 남겨 명함과 글이 한 화면에 */
-#dna .dns-c.k3 .dn-fit.done{grid-template-columns:1fr}
-#dna .dns-c.k3 .dn-fit.done .b:not(.on){display:none}
+/* 1장 표지(12/22 David, 시안 27 C안): 유형 이름이 맨 위, 네 결은 가운데에서 점수만큼 차는 막대. 금색은 이름과 가장 강한 결에만 */
+.r5-cv{margin-top:22px;word-break:keep-all}
+.r5-cv p{margin:0;text-wrap:balance;font-size:14px;line-height:1.5;color:var(--ds-mute)}
+.r5-cv h1{margin:8px 0;font-family:var(--ds-f-disp);font-weight:400;font-size:46px;line-height:1.1;color:var(--ds-tier);letter-spacing:0}
+.r5-code{margin:20px 0 0;font-family:var(--ds-f-num);font-size:30px;line-height:1;letter-spacing:.14em;color:var(--ds-ink)}
+.r5-code b{font-weight:400}.r5-code b.top{color:var(--ds-tier)}
+.r5-axs{margin-top:26px;display:flex;flex-direction:column;gap:22px}
+.r5-axt{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:1.4}
+.r5-axt span{display:flex;align-items:baseline;gap:5px;color:var(--ds-mute2)}
+.r5-axt b{font-family:var(--ds-f-num);font-weight:400;font-size:18px}
+.r5-axt .on{color:var(--ds-ink);font-weight:700}
+.r5-ax.top .on{color:var(--ds-tier)}
+.r5-axb{position:relative;display:block;margin-top:5px;height:10px;border-radius:5px;background:var(--ds-s3)}
+.r5-axb i{position:absolute;top:0;bottom:0;left:50%;width:max(3px,var(--w));border-radius:0 5px 5px 0;background:var(--ds-mute);transform-origin:0 50%;animation:r5Side .8s var(--d,0s) cubic-bezier(.2,.8,.2,1) both}
+.r5-axb i.l{left:auto;right:50%;border-radius:5px 0 0 5px;transform-origin:100% 50%}
+.r5-ax.top .r5-axb i{background:var(--ds-tier)}
+.r5-axb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ds-bg)}
+@keyframes r5Side{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.r5-axb i{animation:none}}
+
+/* 평가를 고른 뒤에는 네 답을 한 줄로 모아 명함과 글이 한 화면에. 고른 답만 색, 나머지도 눌러 바꿀 수 있음 */
+#dna .dn-fit.done{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#dna .dn-fit.done .b{min-height:46px;padding:0 4px;font-size:15px;white-space:nowrap;color:var(--ds-ink)}
+#dna .dn-fit.done .b.on{background:var(--ds-cta-soft)!important;border-color:var(--ds-cta)!important;color:var(--ds-cta)!important}
 /* 낮은 화면에서 1, 2장: 통째로 줄이면 글자가 너무 작아져 여백과 큰 글자부터 줄임 */
 @media (max-height:780px){
+.r5-cv{margin-top:12px}.r5-cv p{font-size:13px}.r5-cv h1{margin:4px 0;font-size:38px}.r5-code{margin-top:12px;font-size:24px}.r5-axs{margin-top:14px;gap:12px}.r5-axb{height:8px;margin-top:3px}
 #dna .dns-c.k0,#dna .dns-c.k1{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 #dna .dns-c.k0 .dns-k,#dna .dns-c.k1 .dns-k{margin-top:10px}
 #dna .dns-c.k0 .dns-lead{margin-top:8px;font-size:17px;line-height:1.4}

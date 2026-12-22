@@ -1,6 +1,6 @@
 /* @load 20261222-1930 기기마다 빈 공간 없이(12/22 David): 폰 화면 채우기와 리그 시트. 규칙 docs/rules/2026-12-22-screen-fit.md. 기준 값(--ds-*)만 */
 /* 리포트: 명함이 좁은 폰(360, 375)에서 오른쪽이 잘리던 것(최소 높이가 비율을 따라 폭을 넓혔음), 다음 버튼 두 줄 */
-.dnc{width:100%}.dnc-en{white-space:nowrap;letter-spacing:0}
+.dnc{width:100%}.dnc-who{flex:1;container-type:inline-size}.dnc-en{white-space:nowrap;letter-spacing:0;font-size:min(9.5px,5cqw)}@media (max-width:380px){.dnc-ttl{margin-top:3px}}
 #dna .dns-nx{white-space:nowrap;padding:0 8px;flex:1 1 auto;font-size:clamp(13px,3.75vw,15px);letter-spacing:-.02em}
 #dna .dns-mk{flex:none;display:block;height:0}
 #dna .dns-pv{white-space:nowrap;flex:none}

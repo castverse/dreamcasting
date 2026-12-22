@@ -46,7 +46,7 @@ function svSheet(html,cls){{const o=document.getElementById('svSh');if(o)o.remov
  requestAnimationFrame(()=>d.classList.add('on'));const f=d.querySelector('input,button.sv-go,button.sv-way');if(f)setTimeout(()=>f.focus(),60);return d}
 function svClose(){const d=document.getElementById('svSh');if(!d)return;d.removeAttribute('id');d.classList.remove('on');d.classList.add('out');setTimeout(()=>d.remove(),330)}
 
-/* ---- 저장 방법 네 가지(12/22 David: 내 AI는 숨김, live_agent.js AIMENU_ON. 이미 AI로 저장한 사람은 svRestore의 6자리 코드나 #open 링크로 돌아옴) ---- */
+/* ---- 저장 방법 네 가지(12/22 내 AI는 숨김, live_agent.js AIMENU_ON, docs/rules/2026-12-22-agent-ask-off.md. 이미 AI로 저장한 사람은 svRestore의 6자리 코드나 #open 링크로 돌아옴) ---- */
 function svOpen(from){if(!svGuest()){if(svSaved())return svNewCode();toast('이미 계정에 저장되고 있어요');return}
  const k=svCnt(),kk=typeof KKO!=='undefined'&&KKO.on,w=(a,t,s,ic)=>`<button class="sv-way" data-act="${a}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${s}</small></span><em aria-hidden="true">›</em></button>`;
  svSheet(`<small class="sv-k">기록 저장하기</small><h2>${from==='need'?'이 기능은 기록을 저장하면 열려요':k.v?`지금까지 고른 ${k.v}배역,<br>어떻게 저장할까요?`:'어떻게 저장할까요?'}</h2>${from==='need'?'<p>로그인 없이 저장 코드만 받아도 돼요.</p>':''}

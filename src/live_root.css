@@ -2,7 +2,7 @@
 html.rt-on,html.rt-on body{overflow:hidden}
 #rtRoot{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:var(--appw,393px);transform:translateX(-50%);z-index:58;background:var(--ds-bg);color:var(--ds-ink);font-family:var(--ds-f-body);overflow:hidden;animation:rtIn .28s ease-out}
 @keyframes rtIn{from{opacity:0}to{opacity:1}}
-#rtRoot .rt-bg{position:absolute;left:0;right:0;top:0;height:64%;background:var(--ds-s2) center 22%/cover no-repeat;animation:rtKb 22s ease-in-out infinite alternate}
+#rtRoot .rt-bg{position:absolute;left:0;right:0;top:0;height:64%;background:var(--ds-s2) center 22%/cover no-repeat;animation:rtKb 22s ease-in-out infinite alternate;transform-origin:50% 100%}/* 12/21 David: 천천히 커질 때 아래로 넘쳐 제목 밑에 사진 띠가 보이던 것 */
 @keyframes rtKb{from{scale:1}to{scale:1.06}}
 #rtRoot .rt-fade{position:absolute;left:0;right:0;top:28%;height:37%;background:linear-gradient(180deg,rgba(13,13,15,0),var(--ds-bg) 92%);pointer-events:none}
 #rtRoot .rt-in{position:absolute;left:0;right:0;top:0;bottom:calc(98px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 14px}

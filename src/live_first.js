@@ -44,7 +44,7 @@ async function fstSearch(q){FST.q=q;if(!q){FST.res=null;fstPaint();return}
  FST.res=[...A.filter(x=>IMG['p:'+x.name]).slice(0,4),...(w||[]).slice(0,3).map(x=>({...x,_k:'work'})),...(r||[]).slice(0,3).map(x=>({...x,_k:'role'}))];
  track('fst_search',{m:{n:FST.res.length}});fstPaint()}
 /* 덱 만들기: first_deck 줄마다 그 판을 받아 배역 하나와 후보 4명만 남김 */
-async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);
+async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);FST.d0=done.length;
  let rows=[];FST.err=false;
  /* 12/21: 서버가 한 번 실패하면 잠깐 뒤 한 번 더(실패를 "맞는 판 없음"으로 읽지 않게) */
  for(let i=0;i<2;i++){try{rows=await rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8})||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}

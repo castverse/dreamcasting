@@ -1,6 +1,6 @@
 -- 378 배우로 시작한 첫 덱: 그 배우가 후보인 판 다음에 같은 권역 배우가 후보인 판을 먼저 잇는다(12/21 David).
 -- 전에는 모자란 자리를 화제 순으로 채워 박보검을 골라도 세 번째 판부터 미국판, 실화 판이 나왔음.
--- 스위치 app_config deck_near(꺼진 채 배포). 꺼져 있거나 배우 경로가 아니면 예전과 같은 결과.
+-- 스위치 app_config deck_near(꺼진 채 배포). 꺼져 있거나 배우 경로가 아니면 예전과 같은 결과(p_lim 6에서 7개를 주던 것만 6개로).
 -- 함께: role_open을 배역마다 부르던 것(1,232개, 한 번에 0.17초씩 서너 번)을 같은 조건으로 풀어 씀. 결과는 같음.
 -- 이 조건은 topic_open과 같아야 하므로 topic_open을 고칠 때 함께 고칠 것. 이 부분의 문제는 스위치가 아니라 down으로 되돌림
 insert into app_config(k, v) values ('deck_near', '{"on":false}') on conflict (k) do nothing;

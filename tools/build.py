@@ -44,8 +44,13 @@ js+=''.join('\n'+(root/'src'/n).read_text() for n in auto_files('js'))
 body=body[:k]+js+'\n'+body[k:]
 # 12/11 로딩 개선: 큰 스크립트와 스타일을 index.html 밖의 파일(내용 해시 이름)로 빼서 브라우저가 다음 방문에 다시 받지 않게 하고, 공백을 줄임
 import hashlib,subprocess,shutil
+# 화면 배율(12/22, src/live_scale.js): vh, vw 단위를 변수로 바꿔 배율을 건 PC 화면에서도 창 높이에 맞게(변수가 없는 휴대폰은 원래 단위 그대로)
+def vunits(t):return re.sub(r'(?<![\w.#$}-])(-?(?:\d+\.?\d*|\.\d+))([dsl]?)(vh|vw|vmin|vmax)\b',lambda m:f'calc({m[1]}*var(--{m[2]}{m[3]},1{m[2]}{m[3]}))',t)
+css=vunits(css)
+# dvh를 모르는 옛 브라우저는 vh로
+css=':root{--dvh:1vh;--svh:1vh;--lvh:1vh}@supports (height:1dvh){:root{--dvh:1dvh;--svh:1svh;--lvh:1lvh}}\n'+css
 a0=body.rindex('<script>\n{');a1=body.index('</script>',a0)
-appjs=body[a0+len('<script>'):a1]
+appjs=vunits(body[a0+len('<script>'):a1])
 def mini(src,ext):
     if os.environ.get('DC_NOMIN'):return src
     try:
@@ -75,5 +80,5 @@ for f in ad.glob('app.*'):
     if f.name not in keep:f.unlink()
 (ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
 body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
-(root/'index.html').write_text(head+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+body+'\n</body>\n</html>\n')
+(root/'index.html').write_text(head+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+'<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+body+'\n</body>\n</html>\n')
 print('built')

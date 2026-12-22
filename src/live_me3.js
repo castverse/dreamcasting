@@ -6,7 +6,7 @@
    되돌리기 ME3_ON=false 또는 ?me3=0 */
 const ME3_ON=(()=>{try{const q=new URLSearchParams(location.search).get('me3');if(q==='0')localStorage.setItem('dc_me3off','1');if(q==='1')localStorage.removeItem('dc_me3off');return localStorage.getItem('dc_me3off')!=='1'}catch(e){return true}})();
 const M3={k:'home',hash:'',at:0};
-const M3_T=[['cast','내 캐스팅','성향, 기록, 이어서 고르기'],['fav','내 최애','배우, 작품, 팬 캘린더'],['game','내 게임','촉, 리그, 팬 광고판'],['ai','AI','연결, 취향, 브리핑']];
+const M3_T=[['cast','내 캐스팅','성향, 기록, 이어서 고르기'],['fav','내 최애','배우, 작품, 팬 캘린더'],['game','내 게임','촉, 리그, 팬 광고판'],['ai','AI','연결, 취향, 브리핑']].filter(x=>x[0]!=='ai'||AIMENU_ON);/* 12/22 David: AI 칸 숨김(live_agent.js AIMENU_ON) */
 if(ME3_ON&&typeof M2!=='undefined')M2.on=false;
 function m3Own(pg){if(pg&&pg.classList.contains('melogin'))return true;return typeof M2own==='function'?M2own(pg):!!(pg&&pg.querySelector('.c2me'))}
 function m3Pg(){return document.querySelector('.pg.user')||document.querySelector('.pg.melogin')}
@@ -44,7 +44,7 @@ function m3Bg(k,pg){
  if(k==='cast'){try{const L=(typeof TOPICS!=='undefined'&&TOPICS||[]).filter(t=>typeof hubPoster==='function'&&hubPoster(t));if(!L.length)return '';const d=new Date().getDate();const t=[...L].sort((a,b)=>c2Heat(b)-c2Heat(a))[d%Math.min(5,L.length)];return String(hubPoster(t)).replace(/\/w(92|154|185)\//,'/w342/')}catch(e){return ''}}
  return ''}
 function m3Grid(pg){let g=pg.querySelector('#m3Grid');
- const html=M3_T.map(([k,l,s])=>{const bg=m3Bg(k,pg);return `<button class="m3-t ds-card${bg?' m3-has':''}" data-act="m3go" data-k="${k}">${bg?`<i class="m3-bg" style="background-image:url('${String(bg).replace(/'/g,'%27')}')"></i>`:''}${M3_IC[k]?`<i class="m3-ic">${M3_IC[k]}</i>`:''}<b>${l}</b>${k==='fav'&&bg?'':m3Tile(k,pg)}<small>${s}</small></button>`}).join('')+(m3Guest(pg)?'<button class="m3-rst" data-act="cvreset">이 기기 기록 지우기 (QA용, 처음 온 게스트로 다시)</button>':'');
+ const html=M3_T.map(([k,l,s],i)=>{const bg=m3Bg(k,pg);return `<button class="m3-t ds-card${bg?' m3-has':''}${M3_T.length%2&&i===M3_T.length-1?' m3-w':''}" data-act="m3go" data-k="${k}">${bg?`<i class="m3-bg" style="background-image:url('${String(bg).replace(/'/g,'%27')}')"></i>`:''}${M3_IC[k]?`<i class="m3-ic">${M3_IC[k]}</i>`:''}<b>${l}</b>${k==='fav'&&bg?'':m3Tile(k,pg)}<small>${s}</small></button>`}).join('')+(m3Guest(pg)?'<button class="m3-rst" data-act="cvreset">이 기기 기록 지우기 (QA용, 처음 온 게스트로 다시)</button>':'');
  if(!g){pg.insertAdjacentHTML('beforeend',`<nav id="m3Grid" class="m3-grid" aria-label="나 탭 칸">${html}</nav>`);return}
  if(g._h!==html){g.innerHTML=html;g._h=html}}
 function m3Top(pg){let t=pg.querySelector('#m3Top');const av=pg.querySelector('.c2me .c2av');const nm=(pg.querySelector('.c2me h1')||{}).textContent||(m3Guest(pg)?'게스트':'');

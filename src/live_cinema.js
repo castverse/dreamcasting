@@ -18,18 +18,18 @@ function bindFilmCarousel(){const tr=$('#fcTrack');if(!tr)return;const cards=[..
 function fcGo(d){const tr=$('#fcTrack');if(!tr)return;const cards=[...tr.querySelectorAll('.fc-c')];const cur=Math.max(0,cards.findIndex(c=>c.classList.contains('on')));const n=Math.min(cards.length-1,Math.max(0,cur+d));const c=cards[n];if(c)tr.scrollTo({left:c.offsetLeft-(tr.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
 
 /* 작품 상세 시트(작품 팝업). 판이 없는 작품도 주소(#w/movie:123)를 가짐. 12/1 */
-let WK=null,WK_NAV=null;/* WK_NAV: 시트를 열기 전 주소. null이면 링크로 바로 들어온 경우 */
+let WK=null,WK_NAV=null,WK_Q=0;/* WK_Q: 마지막으로 연 작품만 화면에 씀(늦게 온 답은 버림) *//* WK_NAV: 시트를 열기 전 주소. null이면 링크로 바로 들어온 경우 */
 const wkHash=(m,id)=>`#w/${m}:${+id}`;
 function wkParse(h){const x=/^#?w\/(movie|tv):(\d+)$/.exec(h||'');return x?{m:x[1],id:+x[2]}:null}
-async function openWork(m,id,i,o){o=o||{};if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
+async function openWork(m,id,i,o){o=o||{};const q=++WK_Q;if(!$('#wkModal')){const d=document.createElement('div');d.className='modal wkm';d.id='wkModal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="wk" id="wkBox"></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeWork()})}
  /* 주소 남기기: 시트 안에서 다른 작품으로 넘어가면 바꾸기만, 처음 열 때는 한 칸 쌓기 */
  if(!o.fromHash&&location.hash!==wkHash(m,id)){const u=location.pathname+location.search+wkHash(m,id);
   if(wkParse(location.hash))history.replaceState(null,'',u);else{WK_NAV=hnorm(location.hash);history.replaceState(null,'',u)}}/* 12/11 David: 뒤로 가기 없음. 기록을 쌓지 않음 */
  $('#wkModal').classList.add('on');$('#wkBox').innerHTML='<p class="dl" style="padding:24px">작품 정보를 불러오는 중이에요</p>';track('work_open',{m:{media:m,id,via:o.fromHash?'link':'app'}});
- try{const d=await wdetail(m,id);WK={...d,i};renderWorkSheet()}catch(e){$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
+ try{const d=await wdetail(m,id);if(q!==WK_Q)return;WK={...d,i};renderWorkSheet()}catch(e){if(q!==WK_Q)return;$('#wkBox').innerHTML=`<p class="dl" style="padding:24px">${esc(errMsg(e))}</p><button class="b sm" data-act="wk-close">닫기</button>`}}
 const WDC={};async function wdetail(m,id){const k=m+':'+id;if(WDC[k])return WDC[k];const r=await fetch(SB_URL+'/functions/v1/wdetail',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({media:m,id})});const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'불러오지 못했어요');return WDC[k]=d}
 /* 시트 숨기기만(주소는 그대로). 시트 안 링크로 다른 화면에 갈 때 */
-function hideWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null}
+function hideWork(){const m=$('#wkModal');if(m)m.classList.remove('on');WK=null;WK_Q++}
 /* 닫기: 앱 안에서 연 시트면 뒤로 가기로, 링크로 바로 들어왔으면 주소만 지움 */
 let WK_EXPECT=null;const hnorm=h=>h&&h!=='#'?h:'#';
 function closeWork(){const was=$('#wkModal')&&$('#wkModal').classList.contains('on');hideWork();if(!was||!wkParse(location.hash))return;

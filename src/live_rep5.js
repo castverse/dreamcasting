@@ -21,6 +21,13 @@ const r5Back=x=>(x.b.revisit||0)+(x.b.flip||0);
 const r5All=()=>r5Votes().some(x=>x.b.all);
 const r5Slow=()=>r5Votes().reduce((a,x)=>x.b.ms>a.b.ms?x:a);
 
+/* ---------- 1장 표지(12/22 David, 시안 27 C안) ----------
+   v는 -1~1(양수면 왼쪽 결). 점수는 50 + 50|v|, 막대는 가운데에서 내 쪽으로 (점수 - 50)% 길이. 0이면 가는 눈금만 남음 */
+function r5Cover(R,AX,bi,nm,nPick,nEv){const sc=v=>Math.round(50+50*Math.min(1,Math.abs(v))),L=[0,1,2,3];
+ return `<div class="r5-cv"><p>${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거로`:'으로'} 읽어 낸 당신은</p><h1>${esc(nm)}</h1><p>이런 배역을 캐스팅할 때 가장 신이 나는 감독이에요</p></div>
+  <p class="r5-code" aria-label="유형 코드 ${esc(R.code)}">${L.map(i=>`<b class="${i===bi?'top':''}">${esc(R.v[i]>=0?AX[i][1]:AX[i][3])}</b>`).join('')}</p>
+  <div class="r5-axs">${L.map(i=>{const A=AX[i],l=R.v[i]>=0,s=sc(R.v[i]);return `<div class="r5-ax${i===bi?' top':''}" role="img" aria-label="${esc(A[0])}: ${esc(l?A[2]:A[4])} ${s}점"><div class="r5-axt"><span class="${l?'on':''}"><b>${A[1]}</b>${esc(A[2])}${l?`<b>${s}</b>`:''}</span><span class="${l?'':'on'}">${l?'':`<b>${s}</b>`}${esc(A[4])}<b>${A[3]}</b></span></div><span class="r5-axb"><i class="${l?'l':''}" style="--w:${s-50}%;--d:${(.2+i*.12).toFixed(2)}s"></i></span></div>`}).join('')}</div>`}
+
 /* ---------- 3장 결정 리플레이 ---------- */
 function r5Replay(){if(!R5_ON)return '';R5.rows=r5Rows();R5.pick=null;R5.pickP=null;r5Speed();const V=r5Votes();if(V.length<3)return '';
  const slow=r5Slow(),rest=V.filter(x=>x!==slow).sort((a,b)=>b.b.ms-a.b.ms),opt=[slow,rest[0],rest[rest.length-1]].sort((a,b)=>a.at-b.at);
@@ -110,7 +117,7 @@ if(R5_ON&&typeof fstAnchor==='function'&&typeof fstClose==='function'){
   const C=r5Copy(s),B=fstBest(),cur={vs:'vs',pm:'pm',lg:'league'}[s.k],saved=(typeof BUD_SAVED!=='undefined'&&BUD_SAVED===true)||(typeof USER!=='undefined'&&USER&&!USER.is_anonymous),soon=r5Soon();
   const O=[['vs','VS 한판','둘 중 한 명'],['pm','촉','결과 맞히기'],['league','리그','내 팀 꾸리기'],['explore','아카이브','작품과 배우'],['talk','이야기','팬들 한마디']].filter(x=>x[0]!==cur).slice(0,4);
   const todo=(t,on,at)=>`<li${on?' class="done"':''}>${on?`<span><i>${r5Svg('<path d="M5 12.5l4.500 4.500L19 7.500"/>')}</i>${t}</span>`:`<button ${at}><i></i>${t}</button>`}</li>`;
-  ov.innerHTML=`<div class="fs-in op-open r5-open-in"><div class="r5-hd"><h1 class="ds-h1">먼저 이것부터</h1><span>모든 화면이 열렸어요</span></div>
+  ov.innerHTML=`<div class="fs-in op-open r5-open-in"><div class="r5-hd"><h1 class="ds-h1">먼저 이것부터</h1><span>모든 메뉴가 열렸어요</span></div>
    <section class="r5-big">${r5Art(s)}<div><h2>${esc(C[0])}</h2><p>${esc(C[1])}</p><button class="ds-btn wide" ${C[4]}>${C[2]}</button></div></section>
    <div class="r5-oth">${O.map(x=>`<button data-act="op-go" data-v="${x[0]}">${r5Svg(R5_IC[x[0]])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
    <section class="r5-todo" aria-label="오늘의 세 가지"><p><b>오늘의 세 가지</b><em>1 / 3</em></p><ul>${todo('첫 리포트',1)}${todo(C[3],0,C[4])}${B.actor?todo('팬 되기',0,`data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"`):''}</ul></section>

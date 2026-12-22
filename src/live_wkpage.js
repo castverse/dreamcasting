@@ -20,7 +20,7 @@ function wpPerson(d,c){const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h
  return `<a class="wkp-p" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}" data-act="wk-go"><span class="ph"${wpBg(u)}>${u?'':`<i aria-hidden="true">${esc(n[0]||'')}</i>`}</span><span class="wkp-cap"><b>${esc(n)}</b>${ch?`<small>${esc(ch)} 역</small>`:''}</span></a>`}
 function wpWork(x){const[m,id]=String(x.k).split(':'),n=(x.n||[]).map(dnS);return `<button type="button" class="wkp-w" data-act="wk-open" data-m="${esc(m)}" data-id="${+id}" aria-label="${esc(x.t)}, ${esc(n.join(', '))}"><span class="wkp-po nc-keep"${wpBg(arcPo(x.p))}></span><b>${esc(x.t)}</b><small>${esc(n.slice(0,2).join(', '))}${n.length>2?` 외 ${n.length-2}명`:''}</small></button>`}
 /* 다시 만난 작품: 이 작품 출연진 두 명 이상이 함께 나온 다른 작품(work_reunion). 서버에 없거나 비면 칸을 내지 않음 */
-function wpReq(k){const c=WP.re=WP.re||{};if(!c[k])c[k]={v:null,p:rpc('work_reunion',{p_key:k,p_lim:12}).then(r=>Array.isArray(r)?r:[]).catch(()=>[]).then(r=>{c[k].v=r;if(WK&&WK.media+':'+(+WK.id)===k)wpPaint()})};return c[k].v}
+function wpReq(k){const c=WP.re=WP.re||{};if(!c[k])c[k]={v:null,p:rpc('work_reunion',{p_key:k,p_lim:12}).then(r=>Array.isArray(r)?r:[]).catch(()=>null).then(r=>{const x=c[k];if(!x)return;x.bad=!r;x.v=r||[];if(WK&&WK.media+':'+(+WK.id)===k)wpPaint()})};return c[k].v}
 function wpRe(d){return wpAni(d)?[]:wpReq(d.media+':'+(+d.id))}
 function wpOpenTopics(d){return (d.topics||[]).filter(t=>typeof hubOpen!=='function'||hubOpen(rtTopicOf(t.id)||t))}
 function wpBtns(d){const k=d.media+':'+(+d.id),tps=wpOpenTopics(d),any=tps[0]||rtTop0(d),w=d._want;
@@ -32,7 +32,7 @@ function wpRate(d){const ws=WSC[d.media+':'+d.id]||{},soon=d.year&&+d.year>NOW_Y
 function wpActor(d){const f=PAGE&&PAGE.kind==='a'&&!WP.real?workFw(d).fw:null;return f&&document.querySelector('#wkBox .wk-rate .rs-in[data-rs="perf"]')?dnS(PAGE.name||''):''}
 function wpHero(d){const w=[...new Set((d.watch||[]).map(x=>x.name))].slice(0,2),a=wpActor(d);
  return `<div class="wkp-hero nc-keep"${wpBg(rtImg(d.poster||WP.pre||d.backdrop))}><i class="wkp-fade" aria-hidden="true"></i>${wpBackHTML()}<button type="button" class="wkp-sh" data-act="wk-share" aria-label="이 작품 공유">${wpSvg('share')}</button>
- <div class="wkp-tt"><h1>${esc(d.title)}</h1><p class="wkp-mt">${esc(wpMeta(d))}</p>${d.overview?`<button type="button" class="wkp-ov${w.length||a?' one':''}" data-act="wkp-pn" data-k="about" aria-label="소개 모두 보기">${esc(d.overview)}</button>`:''}${a?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="rate">${esc(a)} 님의 연기에도 별점 남기기 ›</button>`:w.length?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="about">${esc(w.join(', '))}에서 볼 수 있어요 ›</button>`:''}</div></div>`}
+ <div class="wkp-tt" data-act="wkp-pn" data-k="about"><h1>${esc(d.title)}</h1><p class="wkp-mt">${esc(wpMeta(d))}</p>${d.overview?`<button type="button" class="wkp-ov${w.length||a?' one':''}" data-act="wkp-pn" data-k="about" aria-label="소개 모두 보기">${esc(d.overview)}</button>`:''}${a?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="rate">${esc(a)} 님의 연기에도 별점 남기기 ›</button>`:w.length?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="about">${esc(w.join(', '))}에서 볼 수 있어요 ›</button>`:''}</div></div>`}
 const wpH2=(t,k)=>`<div class="wkp-h"><h2>${t}</h2><button type="button" data-act="wkp-pn" data-k="${k}">모두 보기 ›</button></div>`;
 function wpRootHTML(d){const C=wpCast(d),R=wpRe(d),n=C.length,two=R&&!R.length&&n>=6,show=C.slice(0,two?6:3);
  return `<div class="wkp-s wkp-root${n?'':' nocast'}${two?' two':''}${R&&!R.length?' nore':''}">${wpHero(d)}${wpRate(d)}${n?`${wpH2('출연진','cast')}<div class="wkp-g3" style="--n:${Math.min(3,n)}">${show.map(c=>wpPerson(d,c)).join('')}</div>`:''}${R&&!R.length?'':`${wpH2('다시 만난 작품','re')}<div class="wkp-g4">${R?R.slice(0,4).map(wpWork).join(''):'<span class="wkp-w"><span class="wkp-po nc-keep"></span><b>&nbsp;</b><small>&nbsp;</small></span>'.repeat(4)}</div>`}${wpBtns(d)}<p class="wkp-src">작품 정보와 사진: TMDB</p></div>`}
@@ -57,7 +57,7 @@ const wpClose0=closeWork;
 if(WP_ON){
  closeWork=function(){if(wpOn())wpBack();else wpClose0()};
  rtWkPaint=wpPaint;
- const ow=openWork;openWork=function(m,id,i,o){const on=wpOn(),k=m+':'+(+id),cur=on&&WK?{m:WK.media,id:+WK.id,t:WK.title,i:WK.i}:null,pd=WP.pend&&WP.pend.k===k?WP.pend:null;WP.pend=null;WP.panel=null;
+ const ow=openWork;openWork=function(m,id,i,o){const on=wpOn(),k=m+':'+(+id),cur=on&&WK?{m:WK.media,id:+WK.id,t:WK.title,i:WK.i}:null,pd=WP.pend&&WP.pend.k===k?WP.pend:null;WP.pend=null;WP.panel=null;WP.k=k;if(WP.re&&WP.re[k]&&WP.re[k].bad)delete WP.re[k];{const b=document.getElementById('wkBox');if(b)delete b.dataset.fail}
   if(pd){WP.st=pd.st;WP.real=true}else if(WP.back)WP.back=false;else if(!on){WP.st=[];WP.real=false}else if(cur&&cur.m+':'+cur.id!==k)WP.st.push(cur);
   const p=ow.call(this,m,id,i,o);if(pd)WP.nav=pd.nav;else if(!on)WP.nav=WK_NAV;const h=location.hash;if(WK&&WK.media+':'+WK.id!==k)WK=null;wpReq(k);wpPaint();
   return Promise.resolve(p).then(r=>{if(wpOn()&&location.hash===h)wpPaint();return r})};
@@ -70,7 +70,11 @@ if(WP_ON){
   if(UI2.busy&&WP.ret[to])WP.pend=WP.ret[to];const r=hg.apply(this,arguments);
   if(fw&&!UI2.busy&&UI2.st.length>=Math.min(n+1,20)&&!UI2_ROOT.test(to)&&!/^w\//.test(to)){const k=from.slice(2);WP.ret[from]={k,nav:WP.nav,st:WP.st.slice()};UI2.st[UI2.st.length-1]={h:from,n:t||'작품'};const q=UI2.st[UI2.st.length-2];if(q&&q.h===from)UI2.st.pop();ui2Save();setTimeout(ui2Paint,90)}return r};
  const ub=ui2Back;ui2Back=function(){const s=document.getElementById('dSheet');if(wpOn()&&!(s&&s.classList.contains('in'))){wpBack();return true}return ub.apply(this,arguments)};
- addEventListener('popstate',e=>{if(e.state&&e.state.cvb&&wpOn()&&!UI2.st.length&&!document.querySelector('#dSheet.in'))setTimeout(()=>{if(wpOn())wpBack()},30)});
+ /* 휴대폰과 브라우저의 뒤로: 화면 속 뒤로와 똑같이 한 단계만. 주소를 이 작품으로 되돌려 놓아 다른 뒤로 처리와 겹치지 않게 함 */
+ addEventListener('popstate',e=>{if(!(e.state&&e.state.cvb&&wpOn()&&WP.k))return;e.stopImmediatePropagation();const u=location.pathname+location.search+'#w/'+WP.k;
+  try{history.replaceState({cvb:1},'',u);history.pushState({cvt:1},'',u)}catch(x){}
+  setTimeout(()=>{if(document.querySelector('#dSheet.in'))dSheetClose();else if(wpOn())wpBack()},30)},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&wpOn()&&document.querySelector('#dSheet.in')){e.stopImmediatePropagation();dSheetClose()}},true);
  /* 누른 포스터가 그대로 큰 사진 자리로 커짐(live_zoom.js) */
  ZM_TO.w=()=>document.querySelector('#wkModal.on .wkp-hero');
  const zp=zmPre;zmPre=function(k){if(k!=='w')return zp.apply(this,arguments);const b=zp('a');return b?{...b,height:Math.max(200,innerHeight*.37)}:null};

@@ -6,19 +6,6 @@ head=idx[:idx.index('<style>')] if '<style>' in idx else idx[:idx.index('<link r
 base=(root/'src/live_base.css')
 if not base.exists(): base.write_text(idx[idx.index('<style>')+7:idx.index('/* 확장: 큰 배우 사진')] if '/* 확장: 큰 배우 사진' in idx else '')
 css='\n'.join((root/f'src/{n}').read_text() for n in ['live_base.css','live_ext.css','live_v2.css','live_deck.css','live_nav.css','live_app.css','live_c2.css','live_hub.css','live_s1.css','live_s2.css','live_s3.css','live_s4.css','live_s5.css','live_s6.css','live_s7.css','live_feed.css','live_cf.css','live_brand.css','live_agent.css','live_aihint.css','live_pick.css','live_debate.css','live_buddy.css','live_taste.css','live_share2.css','live_fstart.css','live_anchor.css','live_seed.css', 'live_entry.css', 'live_me2.css','live_ap2.css','live_rate.css','live_isl.css','live_hot.css','live_nocasti.css','live_dna9.css','live_save.css','live_lounge.css','live_fsend.css','live_soft.css','live_gacct.css','live_first.css','live_ui2.css','live_adbid.css','live_peek.css','live_vsf2.css','live_ds.css','live_ckf2.css','live_flf2.css','live_onepath.css','live_me3.css','live_talk2.css','live_fit.css','live_root.css'])
-# 새 화면 파일 자동 등록(12/21 David): 위 목록은 더 늘리지 않음. 새 src/live_*.js, live_*.css는 첫 줄에 "@load 날짜-시각" 표시만 넣으면
-# (예: /* @load 20261222-0930 결과 화면 */) 옛 목록 뒤에 표시 순서대로 붙음. 싣지 않을 파일은 "@load off"
-import re
-LISTED=set(re.findall(r"live_\w+\.(?:js|css)",'\n'.join(l for l in pathlib.Path(__file__).read_text().splitlines() if l.startswith(('css=','js=')))))|{'live_extra.css'}
-def auto_files(ext):
-    out=[]
-    for f in sorted((root/'src').glob('live_*.'+ext)):
-        if f.name in LISTED: continue
-        m=re.match(r'\s*/\*\s*@load\s+(off|\d{8}-\d{4})\b',f.read_text())
-        if not m: raise SystemExit(f'빌드 멈춤: src/{f.name} 첫 줄에 /* @load 20261222-0930 설명 */ 표시가 없음(싣지 않으려면 @load off)')
-        if m.group(1)!='off': out.append((m.group(1),f.name))
-    return [n for _,n in sorted(out)]
-css+=''.join('\n'+(root/'src'/n).read_text() for n in auto_files('css'))
 # 모바일 디자인을 모든 화면의 기본으로: 480px 이상을 겨냥한 모바일 규칙(max-width)은 항상 적용, 데스크탑 전용 규칙(min-width)은 뺌
 import re
 def mobile_only(c):
@@ -37,11 +24,23 @@ def mobile_only(c):
         else: out.append(c[a:j])
         i=j
     return ''.join(out)
+# 새 화면 파일 자동 등록(12/21 David): css, js 목록은 더 늘리지 않음. 새 src/live_*.js, live_*.css는 첫 줄에 "@load 날짜-시각" 표시만 넣으면
+# (예: /* @load 20261222-0930 결과 화면 */) 옛 목록 뒤에 표시 순서대로 붙음. 싣지 않을 파일은 "@load off"
+LISTED=set(re.findall(r"live_\w+\.(?:js|css)",'\n'.join(l for l in pathlib.Path(__file__).read_text().splitlines() if l.startswith(('css=','js=')))))|{'live_extra.css'}
+def auto_files(ext):
+    out=[]
+    for f in sorted((root/'src').glob('live_*.'+ext)):
+        if f.name in LISTED: continue
+        m=re.match(r'\s*/\*\s*@load\s+(off|\d{8}-\d{4})\b',f.read_text())
+        if not m: raise SystemExit(f'빌드 멈춤: src/{f.name} 첫 줄에 /* @load 20261222-0930 설명 */ 표시가 없음(싣지 않으려면 @load off)')
+        if m.group(1)!='off': out.append((m.group(1),f.name))
+    return [n for _,n in sorted(out)]
+css+=''.join('\n'+(root/'src'/n).read_text() for n in auto_files('css'))
 css=mobile_only(css)
 body=(root/'src/live_body.html').read_text()
 js=(root/'src/live_ext.js').read_text()+'\n'+(root/'src/live_v2.js').read_text()+'\n'+(root/'src/live_deck.js').read_text()+'\n'+(root/'src/live_insight.js').read_text()+'\n'+(root/'src/live_cinema.js').read_text()+'\n'+(root/'src/live_nav.js').read_text()+'\n'+(root/'src/live_fan.js').read_text()+'\n'+(root/'src/live_onb.js').read_text()+'\n'+(root/'src/live_topic.js').read_text()+'\n'+(root/'src/live_shelves.js').read_text()+'\n'+(root/'src/live_reel.js').read_text()+'\n'+(root/'src/live_vs.js').read_text()+'\n'+(root/'src/live_home.js').read_text()+'\n'+(root/'src/live_c2.js').read_text()+'\n'+(root/'src/live_hub.js').read_text()+'\n'+(root/'src/live_fire.js').read_text()+'\n'+(root/'src/live_s1.js').read_text()+'\n'+(root/'src/live_s2.js').read_text()+'\n'+(root/'src/live_s3.js').read_text()+'\n'+(root/'src/live_s4.js').read_text()+'\n'+(root/'src/live_s5.js').read_text()+'\n'+(root/'src/live_s6.js').read_text()+'\n'+(root/'src/live_s7.js').read_text()+'\n'+(root/'src/live_feed.js').read_text()+'\n'+(root/'src/live_cf.js').read_text()+'\n'+(root/'src/live_cf_hub.js').read_text()+'\n'+(root/'src/live_cf_duel.js').read_text()+'\n'+(root/'src/live_cf_share.js').read_text()+'\n'+(root/'src/live_ux.js').read_text()+'\n'+(root/'src/live_photo.js').read_text()+'\n'+(root/'src/live_pdeck.js').read_text()+'\n'+(root/'src/live_acx.js').read_text()+'\n'+(root/'src/live_ia.js').read_text()+'\n'+(root/'src/live_ux2.js').read_text()+'\n'+(root/'src/live_hit.js').read_text()+'\n'+(root/'src/live_agent.js').read_text()+'\n'+(root/'src/live_aihint.js').read_text()+'\n'+(root/'src/live_pick.js').read_text()+'\n'+(root/'src/live_debate.js').read_text()+'\n'+(root/'src/live_buddy.js').read_text()+'\n'+(root/'src/live_taste.js').read_text()+'\n'+(root/'src/live_share2.js').read_text()+'\n'+(root/'src/live_dna.js').read_text()+'\n'+(root/'src/live_gate.js').read_text()+'\n'+(root/'src/live_account.js').read_text()+'\n'+(root/'src/live_trim.js').read_text()+'\n'+(root/'src/live_vsx.js').read_text()+'\n'+(root/'src/live_kq.js').read_text()+'\n'+(root/'src/live_fstart.js').read_text()+'\n'+(root/'src/live_anchor.js').read_text()+'\n'+(root/'src/live_seed.js').read_text()+'\n'+(root/'src/live_nodna.js').read_text()+'\n'+(root/'src/live_entry.js').read_text()+'\n'+(root/'src/live_me2.js').read_text()+'\n'+(root/'src/live_rate.js').read_text()+'\n'+(root/'src/live_ap2.js').read_text()+'\n'+(root/'src/live_isl.js').read_text()+'\n'+(root/'src/live_hot.js').read_text()+'\n'+(root/'src/live_nocasti.js').read_text()+'\n'+(root/'src/live_dna9.js').read_text()+'\n'+(root/'src/live_save.js').read_text()+'\n'+(root/'src/live_lounge.js').read_text()+'\n'+(root/'src/live_fsend.js').read_text()+'\n'+(root/'src/live_soft.js').read_text()+'\n'+(root/'src/live_gacct.js').read_text()+'\n'+(root/'src/live_first.js').read_text()+'\n'+(root/'src/live_ui2.js').read_text()+'\n'+(root/'src/live_adbid.js').read_text()+'\n'+(root/'src/live_vsf2.js').read_text()+'\n'+(root/'src/live_ckf2.js').read_text()+'\n'+(root/'src/live_flf2.js').read_text()+'\n'+(root/'src/live_onepath.js').read_text()+'\n'+(root/'src/live_bh.js').read_text()+'\n'+(root/'src/live_me3.js').read_text()+'\n'+(root/'src/live_talk2.js').read_text()+'\n'+(root/'src/live_root.js').read_text()+'\n'+(root/'src/live_qa.js').read_text()
-js+=''.join('\n'+(root/'src'/n).read_text() for n in auto_files('js'))
 k=body.rindex('}\n</script>')
+js+=''.join('\n'+(root/'src'/n).read_text() for n in auto_files('js'))
 body=body[:k]+js+'\n'+body[k:]
 # 12/11 로딩 개선: 큰 스크립트와 스타일을 index.html 밖의 파일(내용 해시 이름)로 빼서 브라우저가 다음 방문에 다시 받지 않게 하고, 공백을 줄임
 import hashlib,subprocess,shutil

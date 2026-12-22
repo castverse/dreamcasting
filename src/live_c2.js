@@ -478,7 +478,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 loadAges=function(){};
 
 /* 좋아요, 인생작을 누르면 포스터가 나 탭(시네마 서재)으로 날아가 걸림 */
-function tlFly(from,poster,life){const tabs=[...document.querySelectorAll('#tabbar a,#tabbar button')],me=tabs[tabs.length-1];if(!me||!poster)return;
+function tlFly(from,poster,life){const tabs=[...document.querySelectorAll('#tabbar a')],me=tabs[tabs.length-1];if(!me||!poster)return;
  const a=from.getBoundingClientRect(),b=me.getBoundingClientRect(),img=document.createElement('div');img.className='tlfly'+(life?' life':'');img.style.backgroundImage=`url('${poster}')`;
  Object.assign(img.style,{left:(a.left+a.width/2-36)+'px',top:(a.top-110)+'px'});document.body.appendChild(img);
  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top-(a.top-110)-20;

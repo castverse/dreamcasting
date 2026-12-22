@@ -1,0 +1,6 @@
+/* @load 20261222-2350 오른쪽 엄지 자리 검색 버튼. src/live_find.js */
+.fnd-b{display:none}
+html.fnd body:not(.op-lock,.fst-play,.r5-open) .tabbar{width:calc(min(100vw,var(--appw,480px)) - 88px)!important;left:calc(50% - 32px)!important}
+html.fnd body:not(.op-lock,.fst-play,.r5-open) .fnd-b{position:absolute;right:-64px;top:50%;margin-top:-26px;width:52px;height:52px;padding:0;border:0;border-radius:var(--ds-r-p);background:var(--ds-s3);box-shadow:var(--ds-raise);color:var(--ds-ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fnd-hold{position:fixed;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px}
+#arc>.arc-seg:first-child{margin-top:0}

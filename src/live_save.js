@@ -46,13 +46,13 @@ function svSheet(html,cls){{const o=document.getElementById('svSh');if(o)o.remov
  requestAnimationFrame(()=>d.classList.add('on'));const f=d.querySelector('input,button.sv-go,button.sv-way');if(f)setTimeout(()=>f.focus(),60);return d}
 function svClose(){const d=document.getElementById('svSh');if(!d)return;d.removeAttribute('id');d.classList.remove('on');d.classList.add('out');setTimeout(()=>d.remove(),330)}
 
-/* ---- 저장 방법 네 가지 ---- */
+/* ---- 저장 방법 네 가지(12/22 David: 내 AI는 숨김, live_agent.js AIMENU_ON. 이미 AI로 저장한 사람은 svRestore의 6자리 코드나 #open 링크로 돌아옴) ---- */
 function svOpen(from){if(!svGuest()){if(svSaved())return svNewCode();toast('이미 계정에 저장되고 있어요');return}
  const k=svCnt(),kk=typeof KKO!=='undefined'&&KKO.on,w=(a,t,s,ic)=>`<button class="sv-way" data-act="${a}"><i aria-hidden="true">${ic}</i><span><b>${t}</b><small>${s}</small></span><em aria-hidden="true">›</em></button>`;
  svSheet(`<small class="sv-k">기록 저장하기</small><h2>${from==='need'?'이 기능은 기록을 저장하면 열려요':k.v?`지금까지 고른 ${k.v}배역,<br>어떻게 저장할까요?`:'어떻게 저장할까요?'}</h2>${from==='need'?'<p>로그인 없이 저장 코드만 받아도 돼요.</p>':''}
  <div class="sv-ways">${w('sv-g','구글로 저장','구글 계정으로 로그인하면 기록이 계정에 이어져요','<svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>')}
  ${kk?w('sv-k2','카카오로 저장','카카오 계정으로 로그인하면 기록이 계정에 이어져요','<svg viewBox="0 0 24 24"><path fill="#FEE500" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>'):''}
- ${w('sv-ai','내 AI로 저장','이메일 없이 Claude, ChatGPT 같은 내 AI 앱이 열쇠가 돼요','<svg viewBox="0 0 24 24" fill="none" stroke="#B9A8FF" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>')}
+ ${AIMENU_ON?w('sv-ai','내 AI로 저장','이메일 없이 Claude, ChatGPT 같은 내 AI 앱이 열쇠가 돼요','<svg viewBox="0 0 24 24" fill="none" stroke="#B9A8FF" stroke-width="1.8"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>'):''}
  ${w('sv-code','로그인 없이 저장 코드 받기','이 기록만의 코드 CAST-XXXX-XXXX를 받아 두면 어디서든 이어 해요','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg>')}</div>
  <p class="sv-fine">어느 방법이든 이 기기에서 고른 표와 최애가 그대로 옮겨져요.</p>`);track('save_open',{m:{from:from||'me',n:k.n}})}
 function svProxy(a){svClose();const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.body.appendChild(b);b.click();setTimeout(()=>b.remove(),100)}

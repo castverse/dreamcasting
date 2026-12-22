@@ -6,6 +6,9 @@
    되돌리기 FSE_ON=false */
 const FSE_ON=true;
 function fseIntroText(){try{if(FS.seed&&typeof SD!=='undefined'&&SD.rch){const ch=chS(SD.rch||''),j=typeof fsJo==='function'?fsJo(ch,'과','와'):ch+'와';return `${SD.rtitle?'《'+esc(SD.rtitle)+'》 ':''}${esc(j)} 닮은 배역 <b>${FS.n}곳</b>을 골랐어요`}
+ /* 12/21: 첫 덱(first_deck)은 그 배우가 후보인 판 뒤에 다른 배우들의 판도 이어지므로, 실제로 후보인 곳만 셈 */
+ if(FS.name&&(DECK||[]).some(t=>t&&t._fst)){const n=esc(dnS(FS.name))+' 님이',k=DECK.filter(t=>t._fst==='a').length;
+  return k>=DECK.length?`${n} 후보인 배역 <b>${k}곳</b>을 골랐어요`:k?`${n} 후보인 배역 <b>${k}곳</b>부터, 이어서 다른 판 <b>${DECK.length-k}곳</b>도 골랐어요`:`${n} 후보인 배역은 아직 없어요. 다른 판 <b>${DECK.length}곳</b>을 골랐어요`}
  if(FS.name){const n=dnS(FS.name);return `${esc(typeof fsJo==='function'?fsJo(n,'이','가'):n)} 후보인 배역 <b>${FS.n}곳</b>을 골랐어요`}}catch(e){}return `배역 <b>${FS.n}곳</b>을 골랐어요`}
 function fseIntro(){if(!FS.on||FS._intro)return;FS._intro=1;const d=document.createElement('div');d.id='fseIn';d.setAttribute('role','status');
  d.innerHTML=`<div class="fse-in-c"><small>이번 덱</small><p>${fseIntroText()}</p><i aria-hidden="true"></i></div>`;document.body.appendChild(d);

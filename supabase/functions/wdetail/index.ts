@@ -27,15 +27,20 @@ async function detail(media: string, id: number) {
   const since = new Date(Date.now() - TTL).toISOString();
   const c = await (await rest(`tmdb_cache?select=url&k=eq.${encodeURIComponent(ck)}&updated_at=gte.${since}`)).json();
   let base: Record<string, unknown>;
-  if (Array.isArray(c) && c[0]) base = JSON.parse(c[0].url);
+  const hit0 = Array.isArray(c) && c[0] ? JSON.parse(c[0].url) : null;
+  if (hit0 && Array.isArray(hit0.watch)) base = hit0; // 12/22: 볼 수 있는 곳(watch)이 없던 예전 캐시는 다시 받음
   else {
-    const d = await tm(`/${media}/${id}`, { language: "ko-KR", append_to_response: media === "tv" ? "aggregate_credits" : "credits" });
+    const d = await tm(`/${media}/${id}`, { language: "ko-KR", append_to_response: (media === "tv" ? "aggregate_credits" : "credits") + ",watch/providers" });
+    if (!d?.id && hit0) return { ...hit0, topics: [], races: [], remakes: [], origins: [] };
     if (!d?.id) return null;
     const cr = (media === "tv" ? d.aggregate_credits?.cast : d.credits?.cast) || [];
     base = {
       media, id, title: d.title || d.name, original: d.original_title || d.original_name || "", ol: d.original_language || "",
       year: String(d.release_date || d.first_air_date || "").slice(0, 4), overview: d.overview || "",
       genres: (d.genres || []).map((g: { name: string }) => g.name), rating: Math.round((d.vote_average || 0) * 10) / 10, votes: d.vote_count || 0,
+      // 국내 스트리밍 시청처(JustWatch 제공, TMDB watch/providers). 광고 요금제 중복은 뺌
+      watch: ((d["watch/providers"]?.results?.KR?.flatrate || []) as { provider_name: string; logo_path?: string }[]).filter((p) => !/with Ads/i.test(p.provider_name)).slice(0, 8).map((p) => ({ name: p.provider_name, logo: IMG(p.logo_path, "w92") })),
+      watch_link: d["watch/providers"]?.results?.KR?.link || "",
       poster: IMG(d.poster_path), backdrop: IMG(d.backdrop_path, "w780"),
       cast: cr.slice(0, 10).map((m: { id: number; name: string; character?: string; roles?: { character: string }[]; profile_path?: string }) => ({
         tmdb_id: m.id, name: m.name, ch: String(m.character || m.roles?.[0]?.character || "").replace(/\s*\(.*$/, "").slice(0, 30), photo: IMG(m.profile_path, "w185"),

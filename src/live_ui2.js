@@ -6,7 +6,7 @@
    되돌리기: UI2_ON=false */
 const UI2_ON=true;
 const UI2={st:[],busy:false,hapAt:0};
-const UI2_ROOT=/^(|cast|vs|pm|league|explore|actors|types|talk|me|start)$/;
+const UI2_ROOT=/^(|cast|vs|pm|league|explore|actors|types|mydex|find|talk|me|start)$/;
 function ui2Hash(){return decodeURIComponent((location.hash||'').slice(1))}
 function ui2Name(h){h=h||'';const R={'':'캐스팅',cast:'캐스팅',vs:'VS 한판',pm:'촉',league:'리그',explore:'아카이브',actors:'배우',types:'배역',talk:'이야기',me:'나',props:'작품 제안',agent:'AI 연결'};
  if(h in R)return R[h];if(/^a\//.test(h))return h.slice(2).replace(/\s*\(.*$/,'');if(/^pm\//.test(h))return '촉';if(/^cf\//.test(h))return '상상 CF';if(/^hit\//.test(h))return '적중';
@@ -22,7 +22,7 @@ function ui2Paint(){if(!UI2_ON)return;let b=document.getElementById('cvBack');
 function ui2Back(){const s=document.getElementById('dSheet');if(s&&s.classList.contains('in')&&typeof dSheetClose==='function'){dSheetClose();return true}
  const top=UI2.st.pop();ui2Save();if(!top){ui2Paint();return false}UI2.busy=true;try{hashGo(top.h)}finally{UI2.busy=false}try{track('ui2_back',{m:{to:top.h.split('/')[0]}})}catch(e){}setTimeout(ui2Paint,60);return true}
 if(UI2_ON&&typeof hashGo==='function'){const hg=hashGo;hashGo=function(v){const from=ui2Hash(),to=String(v==null?'':v).replace(/^#/,'');
-  if(!UI2.busy&&decodeURIComponent(to)!==from){if(UI2_ROOT.test(decodeURIComponent(to)))UI2.st=[];else{UI2.st.push({h:from,n:ui2Name(from)});if(UI2.st.length>20)UI2.st.shift()}ui2Save()}
+  if(!UI2.busy&&decodeURIComponent(to)!==from){if(UI2_ROOT.test(decodeURIComponent(to)))UI2.st=[];else{const f0=/^w\//.test(from)&&typeof WK_NAV!=='undefined'&&WK_NAV!=null?decodeURIComponent(String(WK_NAV).replace(/^#/,'')):from;/* 12/22: 작품 시트에서 떠나면 시트가 아니라 그 아래 화면을 쌓음 */UI2.st.push({h:f0,n:ui2Name(f0)});if(UI2.st.length>20)UI2.st.shift()}ui2Save()}
   const r=hg.apply(this,arguments);setTimeout(ui2Paint,80);return r}}
 addEventListener('hashchange',()=>setTimeout(ui2Paint,120));
 /* 브라우저 뒤로(덫이 화면을 붙잡은 뒤): 쌓인 곳이 있으면 그리로 */

@@ -57,7 +57,7 @@ body.tp-pn #tpIsl{display:flex;align-items:center;gap:10px;width:100%;margin:8px
 #wkBox.rtw-pn .rtw-seg button{flex:none;white-space:nowrap}
 #wkBox.rtw-pn .wk-hero{display:none}
 #wkBox.rtw-pn [data-rtw]{display:none!important}
-#wkBox.rtw-pn[data-rtk="cast"] [data-rtw="cast"],#wkBox.rtw-pn[data-rtk="rate"] [data-rtw="rate"],#wkBox.rtw-pn[data-rtk="about"] [data-rtw="about"],#wkBox.rtw-pn[data-rtk="topics"] [data-rtw="topics"]{display:block!important}
+#wkBox.rtw-pn[data-rtk="cast"] [data-rtw="cast"],#wkBox.rtw-pn[data-rtk="rate"] [data-rtw="rate"],#wkBox.rtw-pn[data-rtk="about"] [data-rtw="about"],#wkBox.rtw-pn[data-rtk="watch"] [data-rtw="watch"],#wkBox.rtw-pn[data-rtk="tv"] [data-rtw="tv"]{display:block!important}
 body.tp-root #topicView>.th.hero.bd{--hh:170px}
 body.cvbk #cvBack{z-index:9500}
 body.cvbk #tnBar{display:none!important}
@@ -67,3 +67,8 @@ html:has(#home .c2w.one:not([hidden])) body[data-view=explore] main.wrap,body[da
 
 /* 12/21: 아이폰은 누를 수 있는 모양이 아닌 곳의 탭을 넘겨 주지 않음 */
 #rtRoot .rt-in{cursor:pointer}
+
+/* 12/21 작품 페이지 아래 두 버튼(시안 24-3) */
+#wkBox .rtw-bt{padding:0 16px 18px}
+#wkBox .wk-want,#wkBox.rtw-pn .rtw-bt{display:none}
+#wkBox .rtw-bt .ds-btn.on{background:var(--ds-cta-soft);color:var(--ds-cta);box-shadow:none}

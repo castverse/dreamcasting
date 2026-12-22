@@ -29,34 +29,38 @@ function rtCastData(){const dk=typeof DECK!=='undefined'&&DECK||[];let t=(typeof
  return {small:'오늘의 판',name:T?T.title:'캐스팅',sub:T?[ver,left?`배역 ${left}개 남음`:'모두 골랐어요'].filter(Boolean).join(', '):'열린 판을 불러오는 중',bg,lines,
   tiles:[{k:'cast',t:'배역 투표',ic:'vote',act:'rt-go',a:dl?`이어서 ${dl}배역 남음`:'배역 카드 고르기',b:'한 배역씩 캐스팅',on:true},{k:'vs',t:'VS 한판',ic:'vs',act:'rt-go',a:'둘 중 한 명',b:'배역, 커플, CF 대결'},
    {k:'pm',t:'촉',ic:'pm',act:'rt-go',a:RT.pmN?`열린 촉 ${RT.pmN}개`:'결과 예측',b:'맞히면 포인트'},{k:'league',t:'리그',ic:'lg',act:'rt-go',a:'다섯 배우 모시기',b:'우리 팀 점수와 순위'}]}}
-function rtExpData(){const L=rtTop(),d=new Date().getDate(),P=L.filter(t=>typeof hubPoster==='function'&&hubPoster(t));const t=P.length?P[d%P.length]:null;
- const lines=[];(RT.ott||[]).slice(0,3).forEach(o=>lines.push(`넷플릭스 이번 주 ${o.rank}위 《${o.title_ko||o.title}》`));
- if(t)lines.push(`오늘의 발견 《${t.title}》 ${verLabel(t.cat)||''}`);lines.push(`열린 판 ${L.length}개`);
- const nw=L.filter(x=>x.opens_at&&Date.now()-new Date(x.opens_at)<14*864e5).length;
- return {small:'오늘의 발견',name:t?t.title:'아카이브',sub:t?[verLabel(t.cat),`열린 판 ${L.length}개`].filter(Boolean).join(', '):`열린 판 ${L.length}개`,bg:t?rtImg(hubPoster(t)):'',lines,tid:t&&t.id,
-  tiles:[{k:'explore',t:'작품',ic:'work',act:'rt-go',a:`열린 판 ${L.length}개`,b:nw?`새로 열린 판 ${nw}개`:'화제작, 이어서 고르기'},{k:'actors',t:'배우',ic:'actor',act:'rt-go',a:'팬 많은 배우',b:'오늘 생일, 이번 주 화력'},
-   {k:'types',t:'배역',ic:'role',act:'rt-go',a:'16 결 지도',b:'유명 배역으로 읽는 결'},{k:'find',t:'찾기',ic:'find',act:'rt-go',a:'배우, 작품 한 번에',b:'이름 두 글자부터'}]}}
-function rtRootHTML(D,k){return `<div class="rt-bg"${D.bg?` style="background-image:url('${String(D.bg).replace(/'/g,'%27')}')"`:''}></div><i class="rt-fade" aria-hidden="true"></i>
- <div class="rt-in"><div class="rt-hd"${k==='exp'&&D.tid?` data-act="rt-open" data-tid="${esc(D.tid)}"`:k==='cast'?' data-act="rt-go" data-k="cast"':''}><small>${esc(D.small)}</small><h2>${esc(D.name)}</h2><p>${esc(D.sub)}</p></div>
+/* 12/21 David 승인(시안 24-1): 오늘의 도감(배역, 배우, 작품이 날마다 번갈아)과 네 칸. 투표, 마감, 순위는 적지 않음 */
+function rtExpData(){const M=ARC.meta,d=ARC.today,m=ARC.mine,lines=[];let o={small:'오늘의 도감',name:'아카이브',sub:'배우, 작품, 배역을 펼쳐 보는 곳',bg:'',tid:''};
+ if(d&&d.kind==='role'){const og=(d.o||'').trim();o={small:'오늘의 도감, 배역',name:chS(d.ch),sub:[d.sum,`《${d.t}》${og?`, 원작 ${dnS(og)}`:''}`].filter(Boolean).join('. '),bg:rtImg((og&&arcFace(og,d.img))||arcPo(d.po)),tid:'role/'+d.id,tags:d.tags}}
+ if(d&&d.kind==='actor')o={small:d.bd?'오늘의 도감, 오늘 생일인 배우':'오늘의 도감, 배우',name:dnS(d.n),sub:(d.w||[]).map(x=>`《${x}》`).join(', '),bg:rtImg(arcFace(d.n,d.p)),tid:`a/${d.n}~${d.id}`};
+ if(d&&d.kind==='work')o={small:'오늘의 도감, 작품',name:d.t,sub:[d.y?d.y+'년':'',...(d.g||[]).filter(x=>!/[A-Za-z&]/.test(x))].filter(Boolean).join(', '),bg:rtImg(arcPo(d.p)),wk:d.k};
+ (RT.ott||[]).slice(0,3).forEach(x=>lines.push(`넷플릭스 이번 주 ${x.rank}위 《${x.title_ko||x.title}》`));if(!lines.length)lines.push('연도, 첫 글자, 배역의 결로 찾아보세요');
+ return {...o,lines,tiles:[{k:'explore',t:'작품 도감',ic:'work',act:'rt-go',a:M?`${fmt(M.works)}편`:'작품 찾기',b:'연도와 장르로 펼쳐 보기'},{k:'actors',t:'배우 도감',ic:'actor',act:'rt-go',a:M?`${fmt(M.people)}명`:'배우 찾기',b:'이름과 대표작'},
+  {k:'types',t:'배역 도감',ic:'role',act:'rt-go',a:M?`${fmt(M.roles)}개`:'배역 찾기',b:'16가지 결로 나눠 보기'},{k:'mydex',t:'내 도감',ic:'about',act:'rt-go',a:m&&(m.pn||m.wn)?`배우 ${m.pn}명, 작품 ${m.wn}편`:'아직 비어 있어요',b:'내가 만난 배우와 작품'}]}}
+function rtRootHTML(D,k){return `${k==='exp'?arcSearch():''}<div class="rt-bg"${D.bg?` style="background-image:url('${String(D.bg).replace(/'/g,'%27')}')"`:''}></div><i class="rt-fade" aria-hidden="true"></i>
+ <div class="rt-in"><div class="rt-hd"${k==='exp'&&(D.tid||D.wk)?` data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"`:k==='cast'?' data-act="rt-go" data-k="cast"':''}><small>${esc(D.small)}</small><h2>${esc(D.name)}</h2><p>${esc(D.sub)}</p>${D.tags&&D.tags.length?`<div class="arc-tg">${D.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}</div>
  <div class="rt-tk" aria-live="off"><em>지금</em><span class="rt-tki">${esc(D.lines[0]||'')}</span></div>${rtTiles(D.tiles)}</div>`}
-function rtShow(k,why){if(!RT_ON||rtLocked())return false;let el=document.getElementById('rtRoot');if(!el){document.body.insertAdjacentHTML('beforeend','<section id="rtRoot" aria-label="첫 화면"></section>');el=document.getElementById('rtRoot')}
- const D=k==='exp'?rtExpData():rtCastData();el.innerHTML=rtRootHTML(D,k);el.dataset.k=k;el._lines=D.lines;RT.k=k;RT.tkI=0;document.documentElement.classList.add('rt-on');document.body.classList.add('rt-on');
+function rtShow(k,why){if(!RT_ON||rtLocked())return false;if(k==='cast'&&typeof c4Show==='function'&&C4_ON)return c4Show(why);let el=document.getElementById('rtRoot');if(!el){document.body.insertAdjacentHTML('beforeend','<section id="rtRoot" aria-label="첫 화면"></section>');el=document.getElementById('rtRoot')}
+ if(k==='exp'&&typeof arcHide==='function')arcHide();el.className='';el.setAttribute('aria-label',k==='exp'?'아카이브 첫 화면':'캐스팅 첫 화면');const D=k==='exp'?rtExpData():rtCastData();el.innerHTML=rtRootHTML(D,k);el.dataset.k=k;el._lines=D.lines;RT.k=k;RT.tkI=0;document.documentElement.classList.add('rt-on');document.body.classList.add('rt-on');
  clearInterval(RT.tk);RT.tk=setInterval(rtTick,3600);try{track('root_view',{m:{k,why:why||''}})}catch(e){}rtFill(k);return true}
 function rtHide(){if(!RT.k)return;RT.k=null;clearInterval(RT.tk);const el=document.getElementById('rtRoot');if(el)el.remove();document.documentElement.classList.remove('rt-on');document.body.classList.remove('rt-on')}
 function rtTick(){const el=document.getElementById('rtRoot');if(!el||document.hidden)return;const L=el._lines||[];if(L.length<2)return;RT.tkI=(RT.tkI+1)%L.length;const s=el.querySelector('.rt-tki');if(!s)return;s.classList.add('out');setTimeout(()=>{s.textContent=L[RT.tkI];s.classList.remove('out')},260)}
 async function rtFill(k){try{if(k==='cast'&&!RT.newsAt){RT.newsAt=1;const [n,pm]=await Promise.all([rpc('news_feed',{lim:6}).catch(()=>[]),rpc('pm_feed',{lim:30}).catch(()=>[])]);RT.news=(n||[]).slice(0,4);RT.pmN=(pm||[]).length;if(RT.k==='cast')rtRefresh()}
+ if(k==='exp'){const re=()=>{if(RT.k==='exp')rtRepaint()};if(ARC.today===undefined)arcToday().then(re).catch(()=>{});if(!ARC.meta)arcMeta().then(()=>{if(RT.k==='exp')rtRefresh()}).catch(()=>{});arcMine().then(()=>{if(RT.k==='exp')rtRefresh()}).catch(()=>{})}
  if(k==='exp'&&!RT.ottAt){RT.ottAt=1;const o=await rpc('ott_top10_get',{platform:'netflix',country:'KR'}).catch(()=>[]);RT.ott=(o||[]).filter(x=>x.rank<=3).sort((a,b)=>(a.kind===b.kind?a.rank-b.rank:a.kind==='tv'?-1:1)).slice(0,3);if(RT.k==='exp')rtRefresh()}}catch(e){}}
+function rtRepaint(){const el=document.getElementById('rtRoot');if(!el||RT.k!=='exp')return;const D=rtExpData();el.innerHTML=rtRootHTML(D,'exp');el._lines=D.lines}
 function rtRefresh(){const el=document.getElementById('rtRoot');if(!el||!RT.k)return;const D=RT.k==='exp'?rtExpData():rtCastData();el._lines=D.lines;const tk=el.querySelector('.rt-tki');if(tk&&!tk.textContent&&D.lines[0])tk.textContent=D.lines[0];const tl=el.querySelector('.rt-tiles');if(tl)tl.outerHTML=rtTiles(D.tiles)}
-const RT_GO={cast:'cast',vs:'vs',pm:'pm',league:'league',explore:'explore',actors:'actors',types:'types'};
-document.addEventListener('click',e=>{const b=e.target.closest('#rtRoot [data-act]')||(()=>{const h=e.target.closest('#rtRoot')&&document.querySelector('#rtRoot .rt-hd[data-act]');return h&&e.clientY<h.getBoundingClientRect().bottom?h:null})();/* 12/21: 큰 포스터를 눌러도 제목과 같은 곳으로 */if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act,k=b.dataset.k;
+const RT_GO={cast:'cast',vs:'vs',pm:'pm',league:'league',explore:'explore',actors:'actors',types:'types',mydex:'mydex'};
+/* 이미 그 주소면 hashGo가 아무 일도 하지 않아 덮개 뒤 화면이 드러남: 그 화면을 다시 엶 */
+function rtOpenHash(h){rtHide();if(decodeURIComponent(location.hash.slice(1))!==h){hashGo(h);return}if(/^[au]\//.test(h))openRoute();else navSpecial(h);renderTabbar()}
+document.addEventListener('click',e=>{if(e.target.closest('#rtRoot .arc-q')){e.preventDefault();e.stopPropagation();rtOpenHash('find');return}const b=e.target.closest('#rtRoot [data-act]')||(()=>{const h=e.target.closest('#rtRoot')&&document.querySelector('#rtRoot .rt-hd[data-act]');return h&&e.clientY<h.getBoundingClientRect().bottom?h:null})();/* 12/21: 큰 포스터를 눌러도 제목과 같은 곳으로 */if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act,k=b.dataset.k;
  try{track('root_tile',{m:{root:RT.k,k:k||a}})}catch(x){}
- if(a==='rt-open'){rtHide();hashGo('#'+b.dataset.tid);return}
- if(k==='find'){rtHide();hashGo('explore');setTimeout(()=>{const q=document.getElementById('gq');if(q){q.focus();q.scrollIntoView({block:'center'})}},350);return}
+ if(a==='rt-open'){const wk=b.dataset.wk;if(wk){openWork(wk.split(':')[0],+wk.split(':')[1]);return}rtOpenHash(b.dataset.tid);return}
  const to=RT_GO[k];rtHide();if(!to)return;const h=decodeURIComponent(location.hash.slice(1));if((h===to||(to==='cast'&&h===''))&&typeof navSpecial==='function'){try{navSpecial(to);renderTabbar()}catch(x){hashGo(to)}}else hashGo(to);scrollTo({top:0})},true);
 /* 하단 탭: 캐스팅, 탐색은 언제나 첫 화면 */
 document.addEventListener('click',e=>{if(!RT_ON)return;const a=e.target.closest('#tabbar a');if(!a||rtLocked())return;const h=a.getAttribute('href')||'',k=h==='#'||h==='#cast'?'cast':h==='#explore'?'exp':null;
  if(!k){rtHide();return}e.preventDefault();e.stopPropagation();const cur=decodeURIComponent(location.hash.slice(1)),grp=typeof curView==='function'?curView():'';
- const inGrp=k==='cast'?['deck','vs','pm','league','cf'].includes(grp):['explore','actors','types','rank'].includes(grp);
+ const inGrp=k==='cast'?['deck','vs','pm','league','cf'].includes(grp):['arc','explore','actors','types','rank'].includes(grp);
  if(!inGrp){RT.keepAt=Date.now();hashGo(k==='cast'?'cast':'explore')}setTimeout(()=>rtShow(k,'tab'),inGrp?0:120)},true);
 addEventListener('hashchange',()=>{if(Date.now()-RT.keepAt<900)return;rtHide()});
 /* 앱을 열 때 캐스팅 첫 화면(세션마다 한 번, 공유 주소와 첫 리포트 한 길은 제외) */
@@ -66,12 +70,12 @@ addEventListener('hashchange',()=>{if(Date.now()-RT.keepAt<900)return;rtHide()})
 setInterval(()=>{if(RT.k&&rtLocked())rtHide()},1000);
 
 /* ---------- 경로 칩 ---------- */
-function rtTabRoot(){const v=typeof curView==='function'?curView():'';if(PAGE&&PAGE.kind==='a')return {h:'explore',n:'아카이브'};if(['explore','actors','types','rank','topic'].includes(v))return {h:'explore',n:'아카이브'};
+function rtTabRoot(){const v=typeof curView==='function'?curView():'';if(PAGE&&PAGE.kind==='a')return {h:'explore',n:'아카이브'};if(v==='topic')return {h:'cast',n:'캐스팅'};/* 12/21: 판은 투표하는 곳이라 캐스팅 소속 */if(['arc','explore','actors','types','rank'].includes(v))return {h:'explore',n:'아카이브'};
  if(['hub','props','report','season','recap'].includes(v))return {h:'talk',n:'이야기'};if(PAGE&&PAGE.kind==='u')return {h:'me',n:'나'};return {h:'cast',n:'캐스팅'}}
 function rtCut(s,n){s=String(s||'');return s.length>n?s.slice(0,n)+'…':s}
 if(RT_ON&&typeof ui2Paint==='function'){const up=ui2Paint;ui2Paint=function(){up.apply(this,arguments);try{rtCrumb()}catch(e){}}}
 function rtCrumb(){const b=document.getElementById('cvBack');if(!b)return;const h=ui2Hash(),other=document.querySelector('.abk:not([hidden]),.anc-back'),
-  block=document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')||document.body.classList.contains('fst-play')||RT.k;
+  block=document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')||document.body.classList.contains('fst-play')||RT.k||(typeof ARC!=='undefined'&&ARC.v&&ARC.v!=='role');
  const show=!UI2_ROOT.test(h)&&!other&&!block&&(typeof curView!=='function'||!['deck','vs','pm','league','explore','actors','types','hub'].includes(curView())||UI2.st.length);
  document.body.classList.toggle('cvbk',!!show);if(!show)return;
  const st=UI2.st.slice(-2),root=rtTabRoot(),C=[];if(!st.length||!UI2_ROOT.test(UI2.st[0].h)&&UI2.st.length<=2)C.push({h:root.h,n:root.n,i:-1});
@@ -113,20 +117,29 @@ setInterval(()=>{if(document.hidden)return;try{rtTpPaint();const g=document.getE
 addEventListener('hashchange',()=>setTimeout(rtTpPaint,60));
 
 /* ---------- 작품 상세 첫 화면 ---------- */
-const RT_WK=[['cast','출연진','cast'],['rate','평점','star'],['about','소개','about'],['topics','이 작품 판','vote']];
-function rtWkSec(el){if(el.classList.contains('wk-rate')||el.matches('[class*="wk-perf"],[class*="wkp"]'))return 'rate';if(el.classList.contains('wk-ov'))return 'about';
+const RT_WK=[['cast','출연진과 배역','cast'],['rate','평점','star'],['watch','볼 수 있는 곳','find'],['about','소개','about'],['tv','알고 계셨나요','info']];/* 12/21 시안 24-3: 이 작품 판은 칸이 아니라 아래 '캐스팅하기' 버튼으로 */
+function rtWkSec(el){if(el.classList.contains('wk-rate')||el.matches('[class*="wk-perf"],[class*="wkp"]'))return 'rate';if(el.classList.contains('wk-ov'))return 'about';if(el.classList.contains('wk-tv')||el.classList.contains('tv'))return 'tv';if(el.classList.contains('wk-watch'))return 'watch';
  if(el.classList.contains('wk-sec')){const t=(el.querySelector('b')||{}).textContent||'';if(/출연진|목소리/.test(t))return 'cast';if(/리메이크/.test(t))return 'about';return 'topics'}return null}
 function rtWkPaint(){const box=document.getElementById('wkBox'),m=document.getElementById('wkModal');if(!RT_ON||!box||!m||!m.classList.contains('on')||!box.querySelector('.wk-top'))return;
- const S={};let past=false;[...box.children].forEach(el=>{if(el.classList.contains('wk-top')){past=true;return}if(!past||el.matches('.rtw-tiles,.rtw-seg,p.dl'))return;const k=rtWkSec(el)||'about';if(k){el.dataset.rtw=k;S[k]=(S[k]||0)+1}});const has=RT_WK.filter(x=>S[x[0]]);if(has.length<2){box.classList.remove('rtw-root','rtw-pn');return}
+ const S={};let past=false;[...box.children].forEach(el=>{if(el.classList.contains('wk-top')){past=true;return}if(!past||el.matches('.rtw-tiles,.rtw-seg,.rtw-bt,p.dl'))return;const k=rtWkSec(el)||'about';if(k){el.dataset.rtw=k;S[k]=(S[k]||0)+1}});if(S.watch&&S.tv&&S.about){box.querySelectorAll('[data-rtw="about"]').forEach(x=>{x.dataset.rtw='tv'});delete S.about}/* 칸은 네 개까지(시안 24-3): 볼 수 있는 곳이 있으면 소개와 뒷이야기를 한 칸으로 */const has=RT_WK.filter(x=>S[x[0]]).map(x=>x[0]==='tv'&&S.watch?['tv','소개와 뒷이야기','info']:x);if(has.length<2){box.classList.remove('rtw-root','rtw-pn');return}
  if(box._rtd!==WK){box._rtd=WK;RT.wk.panel=null}
  box.classList.toggle('rtw-root',!RT.wk.panel);box.classList.toggle('rtw-pn',!!RT.wk.panel);if(RT.wk.panel)box.dataset.rtk=RT.wk.panel;
- const d=WK||{},cast=box.querySelectorAll('[data-rtw="cast"] .wk-cr').length,tp=box.querySelectorAll('[data-rtw="topics"] .wk-chip').length;
- const sub={cast:[cast?`주요 출연 ${cast}명`:'출연진','배역과 배우 페이지'],rate:['작품 평점',d.votes>=20?`TMDB ${d.rating}`:'별로 남기기'],about:['줄거리, 리메이크 계보',[d.year,(d.genres||[])[0]].filter(Boolean).join(', ')],topics:[tp?`판 ${tp}개`:'가상 캐스팅','이 작품으로 캐스팅']};
- const T=has.map(([k,t,ic])=>({k,t,ic,act:'rt-wk',a:sub[k][0],b:sub[k][1],on:k==='topics'&&tp}));
+ const d=WK||{},cast=box.querySelectorAll('[data-rtw="cast"] .wk-cr').length;
+ const sub={cast:[cast?`주요 출연 ${cast}명`:'출연진','배역과 배우 페이지'],rate:['작품 평점',d.votes>=20?`TMDB ${d.rating}`:'별로 남기기'],about:['줄거리, 리메이크 계보',[d.year,(d.genres||[])[0]].filter(Boolean).join(', ')],watch:[((d.watch||[]).slice(0,2).map(x=>x.name).join(', '))||'스트리밍',(d.watch||[]).length>2?`모두 ${d.watch.length}곳`:'국내 기준'],tv:['같은 배우, 같은 제작진','뒷이야기']};
+ const T=has.map(([k,t,ic])=>({k,t,ic,act:'rt-wk',a:sub[k][0],b:sub[k][1]}));
  let g=box.querySelector('.rtw-tiles');const top=box.querySelector('.wk-top');if(!g){top.insertAdjacentHTML('afterend','<div class="rtw-tiles"></div>');g=box.querySelector('.rtw-tiles')}
  const html=rtTiles(T);if(g._h!==html){g.innerHTML=html;g._h=html}
  let seg=box.querySelector('.rtw-seg');if(!seg){g.insertAdjacentHTML('afterend','<nav class="rtw-seg ds-seg" aria-label="작품 정보 칸"></nav>');seg=box.querySelector('.rtw-seg')}
- const sh=`<button type="button" data-act="rt-wk" data-k="root">‹ 첫 화면</button>`+has.map(([k,t])=>`<button type="button" data-act="rt-wk" data-k="${k}" class="${RT.wk.panel===k?'on':''}">${t}</button>`).join('');if(seg._h!==sh){seg.innerHTML=sh;seg._h=sh}}
+ const sh=`<button type="button" data-act="rt-wk" data-k="root">‹ 첫 화면</button>`+has.map(([k,t])=>`<button type="button" data-act="rt-wk" data-k="${k}" class="${RT.wk.panel===k?'on':''}">${t}</button>`).join('');if(seg._h!==sh){seg.innerHTML=sh;seg._h=sh}
+ const wk=(d.media==='movie'?'movie':'tv')+':'+(+d.id);if(!(d.topics||[]).length&&!d._wantQ){d._wantQ=1;rpc('work_want_get',{wk}).then(w=>{d._want=w;if(WK===d)rtWkPaint()}).catch(()=>{})}
+ const tps=(d.topics||[]).filter(t=>typeof hubOpen!=='function'||hubOpen(rtTopicOf(t.id)||t)),any=tps[0]||rtTop0(d);let bt=box.querySelector('.rtw-bt');if(!bt){seg.insertAdjacentHTML('afterend','<div class="rtw-bt arc-bt"></div>');bt=box.querySelector('.rtw-bt')}
+ const bh=(tps.length?'<button type="button" class="ds-btn" data-act="rtw-cast">캐스팅하기</button>':`<button type="button" class="ds-btn${d._want&&d._want.on?' on':''}" data-act="wkwant" data-k="${wk}">${d._want&&d._want.on?`요청했어요 (${+d._want.n}명)`:'이 작품 판 제안하기'}</button>`)+(any?`<button type="button" class="ds-btn sec" data-act="rtw-talk" data-t="${esc(any.id)}">소식과 이야기</button>`:'');if(bt._h!==bh){bt.innerHTML=bh;bt._h=bh}bt.classList.toggle('one',!any)}
+function rtTop0(d){return (typeof TOPICS!=='undefined'&&TOPICS||[]).find(x=>x.work&&+x.work.tmdb_id===+d.id&&(x.work.kind==='영화')===(d.media==='movie')&&(!x.opens_at||new Date(x.opens_at)<=Date.now()))||null}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtw-cast"],[data-act="rtw-talk"],[data-act="rtw-pick"]');if(!b)return;e.preventDefault();e.stopPropagation();const leave=()=>{WK_NAV=null;hideWork();if(typeof dSheetClose==='function')dSheetClose()};
+ if(b.dataset.act==='rtw-talk'){leave();hashGo(b.dataset.t+'/talk');return}
+ if(b.dataset.act==='rtw-pick'){leave();goDeck(b.dataset.t,null,null,'work');return}
+ const L=((WK&&WK.topics)||[]).filter(t=>typeof hubOpen!=='function'||hubOpen(rtTopicOf(t.id)||t));if(L.length>1){dSheet('어느 판으로 캐스팅할까요',`<div class="arc-ch">${L.map(t=>`<button type="button" class="ds-chip" data-act="rtw-pick" data-t="${esc(t.id)}">${esc(t.title)} ${esc(verLabel(t.cat)||'')}</button>`).join('')}</div>`);return}
+ if(L[0]){const id=L[0].id;leave();goDeck(id,null,null,'work')}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('#wkBox [data-act="rt-wk"]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k;RT.wk.panel=k==='root'?null:k;rtWkPaint();const box=document.getElementById('wkBox');if(box)box.scrollTop=0;try{track('wk_tile',{m:{k}})}catch(x){}},true);
 if(RT_ON&&typeof renderWorkSheet==='function'){const rw=renderWorkSheet;renderWorkSheet=function(){const r=rw.apply(this,arguments);setTimeout(rtWkPaint,0);return r}}
 setInterval(()=>{if(!document.hidden)try{rtWkPaint()}catch(e){}},700);

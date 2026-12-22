@@ -9,7 +9,7 @@ const PF={f:{},ask:new Set(),t:0,nat:{},tc:{},ro:null};
 const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['w1280',1280],['original',1e9]];
 const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');return m&&m[1]};
 const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');
-const PF_SKIP='.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
+const PF_SKIP='.arc-c.w,.arc-mp,.c4-po,.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
 function pfAsk(p){if(p in PF.f||PF.ask.has(p))return;PF.ask.add(p);pfFlush()}
 function pfFlush(){clearTimeout(PF.t);PF.t=setTimeout(async()=>{const ps=[...PF.ask].slice(0,120);ps.forEach(x=>PF.ask.delete(x));
  try{const r=await rpc('face_get',{paths:ps})||{};ps.forEach(x=>PF.f[x]=r[x]||0)}catch(e){ps.forEach(x=>PF.f[x]=0)}pfScan(document.body,true);if(PF.ask.size)pfFlush()},160)}

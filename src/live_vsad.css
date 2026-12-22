@@ -14,7 +14,7 @@
 #duel .xk-ad .xk-ops .ch-ask{display:none}
 #duel .xk-ad .xk-ops:has([data-v="a"].hi) .va-a,#duel .xk-ad .xk-ops:has([data-v="a"].win) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].hi) .va-b,#duel .xk-ad .xk-ops:has([data-v="b"].win) .va-b{fill:var(--ds-cta-soft);stroke:var(--ds-cta)}
 #duel .xk-ad .xk-ops:has([data-v="a"].dim) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"].dim) .va-b{fill:var(--ds-s1);stroke:var(--ds-s3)}
-#duel .vsf.xk-ad .xk-ops .xk-o:is(.hi,.win) small{color:var(--ds-cta)}
+#duel .vsf.xk-ad .xk-ops .xk-o:is(.hi,.win) small{color:var(--ds-info)}
 #duel .vsf.xk-ad .xk-ops .xk-o:is(.hi,.win) :is(.xk-cp,b){color:var(--ds-info)}
 #duel .vsf.xk-ad .xk-ops .xk-o.dim :is(small,.xk-cp,b){color:var(--ds-mute2)}
 #duel .xk-ad .xk-ops:has([data-v="a"]:focus-visible) .va-a,#duel .xk-ad .xk-ops:has([data-v="b"]:focus-visible) .va-b{stroke:var(--ds-info)}

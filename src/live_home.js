@@ -34,7 +34,7 @@ function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 �
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dnS(c.name),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
-<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${t.season>1?`, ${t.season}번째 캐스팅`:''}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
+<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${againTxt(t)}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
 <div class="hc-arc${HC.voted?' picked':''}" id="hcArc">${cards}${HC.voted?'<div class="cast">CAST!</div>':''}</div>
 <p class="hc-hint" id="hcHint">${hcHint(r,cs)}</p>
 <div class="hc-bar v2"><button class="hb rd" data-act="hc-add" data-rid="${r.id}" aria-label="후보 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="hb main" data-act="hc-go" id="hcGo">캐스팅</button>${DR<t.roles.length-1?`<button class="hb rd" data-act="dk-skip" aria-label="이 배역 건너뛰기">`:`<button class="hb rd" data-act="dk-nexttopic" aria-label="${DECK[DI+1]?'다음 작품으로':'작품 넘기기'}">`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
@@ -66,7 +66,7 @@ document.addEventListener('pointerup',e=>{if(HCX==null)return;const dx=e.clientX
 document.addEventListener('click',e=>{if(!$('#hcArc'))return;const c=e.target.closest('#hcArc .card');
  if(c){e.preventDefault();if(HC.swiped&&Date.now()-HC.swiped<300)return;hcTap(+c.dataset.hc);return}
  if(HC.confirm&&e.target.closest('.hc')&&!e.target.closest('a,button')){HC.confirm=false;hcUpdate()}});
-document.addEventListener('keydown',e=>{if(!$('#hcArc')||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;if(e.key==='ArrowRight')hcMove(1);else if(e.key==='ArrowLeft')hcMove(-1);else if(e.key==='Enter')hcTap(HC.sel)});
+document.addEventListener('keydown',e=>{if(!$('#hcArc')||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;if(e.key==='ArrowRight')hcMove(1);else if(e.key==='ArrowLeft')hcMove(-1);else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button,a,[role="button"]')))hcTap(HC.sel)})/* 12/22: 다른 버튼에 초점이 있을 때 Enter는 그 버튼만 */;
 
 /* 육각 타일 줄은 왼쪽에서 오른쪽으로 계속 흐름. 손가락을 대면 멈췄다가 떼면 다시 흐름 */
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('#hcHex');if(h)h.classList.add('hold')});
@@ -193,8 +193,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 /* 새 후보를 카드 더미 맨 앞에 끼워 넣고, 날아 들어오는 카드에 CAST 도장을 찍은 뒤 다음 배역으로 */
 function hcAddCast(t,rid,cid,nm){const r=curRole();if(!r||r.id!==rid||!DECKV||!$('#hcArc')){nextRole();return}
  r.cands=r.cands||[];let c=r.cands.find(x=>x.id===cid);if(!c){c={id:cid,name:nm,votes:1};}r.cands=[c,...r.cands.filter(x=>x.id!==cid)];r.mine=cid;
- HC.key=t.id+'|'+r.id;HC.sel=0;HC.confirm=false;HC.voted=false;renderDeck();
- const el=document.querySelector('#hcArc .card[data-hc="0"]');if(el){el.classList.add('new-in','is-new');el.addEventListener('animationend',ev=>{if(ev.animationName==='hcNewIn')el.classList.remove('new-in')})}
+ HC.key=t.id+'|'+r.id;HC.sel=Math.max(0,hcCands(r).findIndex(x=>x.id===cid));/* 12/22: 후보는 섞여 보이므로 맨 앞이 아니라 새 후보의 자리 */HC.confirm=false;HC.voted=false;renderDeck();
+ const el=document.querySelector(`#hcArc .card[data-hc="${HC.sel}"]`);if(el){el.classList.add('new-in','is-new');el.addEventListener('animationend',ev=>{if(/^(hcNewIn|ldNew)$/.test(ev.animationName))el.classList.remove('new-in')})}
  const h=$('#hcHint');if(h)h.textContent=`${dispName(nm)} 님이 후보로 들어왔어요`;
  const key=HC.key;setTimeout(()=>{if(HC.key!==key)return;HC.voted=true;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(e){}hcUpdate();const h2=$('#hcHint');if(h2)h2.textContent=`${dispName(nm)}에게 첫 표를 던졌어요`;
   setTimeout(()=>{if(HC.key===key)nextRole()},1500)},700)}

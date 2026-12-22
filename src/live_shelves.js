@@ -2,7 +2,7 @@
 var EXCAT=null;
 function shPoster(t){return t.work&&(t.work.poster||t.work.backdrop)||tPoster(t)||''}
 function shCard(t,o){o=o||{};const p=shPoster(t),ms=new Date(t.closes_at)-Date.now(),cls=t.closed_at||ms<=0;
- const tag=cls?'<em class="tg r">결과</em>':(t.opens_at&&Date.now()-new Date(t.opens_at)<864e5)?`<em class="tg n">${t.season>1?'시즌 '+t.season:'NEW'}</em>`:ms<864e5?'<em class="tg c">오늘 마감</em>':'';
+ const tag=cls?'<em class="tg r">결과</em>':(t.opens_at&&Date.now()-new Date(t.opens_at)<864e5)?`<em class="tg n">NEW</em>`:ms<864e5?'<em class="tg c">오늘 마감</em>':'';
  return `<a class="shc${o.wide?' wide':''}" href="#${esc(t.id)}"><span class="shp"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(t.title)}</i>`}${tag}</span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||(CATS.find(c=>c.id===t.cat)||{}).name||'')}${cls?'':`, ${roundLeft(t)}`}</small></a>`}
 function shRow(title,list,more,sub){if(!list.length)return '';return `<section class="shrow"><div class="shh"><h2>${title}</h2>${sub?`<small>${sub}</small>`:''}${more?`<button data-act="excat" data-c="${more}">모두</button>`:''}</div><div class="shs">${list.map(t=>shCard(t)).join('')}</div></section>`}
 function renderShelves(){const box=$('#home');if(!box)return;const all=(TOPICS||[]).filter(t=>!t.opens_at||new Date(t.opens_at)<=new Date());

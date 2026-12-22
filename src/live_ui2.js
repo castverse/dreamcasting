@@ -28,7 +28,7 @@ addEventListener('hashchange',()=>setTimeout(ui2Paint,120));
 /* 브라우저 뒤로(덫이 화면을 붙잡은 뒤): 쌓인 곳이 있으면 그리로 */
 addEventListener('popstate',e=>{if(!UI2_ON||!(e.state&&e.state.cvb))return;setTimeout(()=>{if(UI2.st.length||document.querySelector('#dSheet.in'))ui2Back()},30)});
 document.addEventListener('click',e=>{if(e.target.closest('#cvBack')){e.preventDefault();ui2Back()}});
-setInterval(()=>{if(!document.hidden)ui2Paint()},1500);setTimeout(ui2Paint,800);
+setInterval(()=>{if(!document.hidden)ui2Paint()},1500);setTimeout(()=>ui2Paint(),800);/* 12/22: 함수 이름을 바로 넘기면 live_root.js가 감싸기 전 것이 불려 본문이 38px 올라갔다 내려왔음 */
 /* ---- 손끝 반응 ---- */
 const UI2_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function ui2Hap(){let off=false;try{off=localStorage.getItem('dc_nohap')==='1'}catch(e){}if(off)return;const now=Date.now();if(now-UI2.hapAt<70)return;UI2.hapAt=now;

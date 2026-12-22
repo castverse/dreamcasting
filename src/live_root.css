@@ -59,6 +59,8 @@ body.tp-pn #tpIsl{display:flex;align-items:center;gap:10px;width:100%;margin:8px
 #wkBox.rtw-pn [data-rtw]{display:none!important}
 #wkBox.rtw-pn[data-rtk="cast"] [data-rtw="cast"],#wkBox.rtw-pn[data-rtk="rate"] [data-rtw="rate"],#wkBox.rtw-pn[data-rtk="about"] [data-rtw="about"],#wkBox.rtw-pn[data-rtk="watch"] [data-rtw="watch"],#wkBox.rtw-pn[data-rtk="tv"] [data-rtw="tv"]{display:block!important}
 body.tp-root #topicView>.th.hero.bd{--hh:170px}
+/* 12/22: 가로 배경 사진이 없는 판은 포스터가 커서 아래 두 칸(이 판 이야기, 작품 정보)이 탭바 뒤로 숨고 스크롤도 안 됐음. 남는 높이에 맞춤 */
+body.tp-root #topicView>.th.hero:not(.bd){--hh:clamp(96px,calc(100dvh - 520px - env(safe-area-inset-bottom,0px)),560px)}
 body.cvbk #cvBack{z-index:9500}
 body.cvbk #tnBar{display:none!important}
 /* 12/20 한 화면 마무리: 리그 별 좌석은 화면 높이에 맞춤, 탐색 작품 플립 판과 리그는 아래 여백 때문에 생기던 스크롤 없앰 */

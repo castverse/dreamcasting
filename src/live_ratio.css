@@ -1,0 +1,5 @@
+/* @load 20261222-1500 사진 칸 비율 고정(12/22 David: 화면 밀림 해결). 규칙은 docs/rules/2026-12-22-photo-direction.md */
+/* 도감, 캐스팅 첫 화면, 처음 여는 동안의 빈 틀(#bootCv)이 덮고 있는 동안 아래 화면은 그리지 않음(가려진 채 길이가 바뀌며 화면 전체가 밀린 것으로 잡히고, 늦게 받은 사진까지 그리느라 느렸음) */
+body:is(.arc-on,.rt-on,:has(#bootCv:not(.off))) main.wrap>:not(.tabbar),body:has(#bootCv:not(.off)) .tabbar{visibility:hidden}
+/* 배우 페이지가 열리기 직전, 아래 깔린 옛 본문의 맨 아래 안내 글이 잠깐 올라왔다 사라지지 않게(출처 글은 배우 페이지 시트 맨 아래에 있음) */
+html.r-ap2 body:has(#page .pg.actor) main.wrap .foot,html.r-ap2 body:has(#page>.pg>p.dl:only-child) main.wrap .foot{visibility:hidden}

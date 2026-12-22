@@ -548,14 +548,14 @@ function dnaBhTick(){const b=DNA.bt;if(!b)return;try{if(b.k[0]==='r'&&typeof HC!
   if(b.k[0]==='v'){const h=document.querySelector('#duel .hi,#duel [class*="hi "]');const w=h?(h.className.match(/\b(a|b|l|r|left|right)\b/)||[''])[0]||h.className:null;if(w&&b.last!=null&&w!==b.last)b.flip++;if(w)b.last=w}}catch(e){}
  clearTimeout(DNA.btT);DNA.btT=setTimeout(dnaBhTick,200)}
 function dnaBhEnd(k,x){const b=DNA.bt;if(!b||b.k!==k)return;clearTimeout(DNA.btT);const ms=Math.min(120000,Date.now()-b.t0);
- DNA.bh[k]=Object.assign({ms,flip:b.k[0]==='r'?0:b.flip},b.k[0]==='r'?{seen:Math.max(1,b.seen.size),n:x&&x.n||0}:{});DNA.bt=null}
+ DNA.bh[k]=Object.assign({ms,flip:b.k[0]==='r'?0:b.flip},b.k[0]==='r'?{seen:Math.max(1,b.seen.size),n:x&&x.n||0,all:typeof LDK_ON!=='undefined'&&LDK_ON?1:0}:{});DNA.bt=null}
 /* 탐색 깊이 -1(첫눈에 결정) ~ 1(끝까지 살펴봄). 시간(5초가 가운데, 20초면 끝), 넘겨 본 비율, 마음 바꾼 비율의 평균 */
 function dnaExplore(){const B=DNA.bh||{},S=DNA.seatLog.filter(x=>x&&x.name),ms=[],sn=[];let flips=0,dec=0;
- Object.values(B).forEach(b=>{if(b.ms)ms.push(b.ms);dec++;flips+=b.flip||0;if(b.n>1&&b.seen)sn.push((Math.min(b.seen,b.n)-1)/(b.n-1))});
+ Object.values(B).forEach(b=>{if(b.ms)ms.push(b.ms);dec++;flips+=b.flip||0;if(b.n>1&&b.seen&&!b.all)sn.push((Math.min(b.seen,b.n)-1)/(b.n-1))});
  S.forEach(x=>{if(x.ms)ms.push(x.ms);dec++;flips+=x.swaps||0});
  if(!dec)return {e:0,n:0};const med=ms.length?ms.slice().sort((a,b)=>a-b)[Math.floor(ms.length/2)]:0,cl=v=>Math.max(-1,Math.min(1,v));
  const parts=[];if(med)parts.push(cl(Math.log2(med/5000)/2));if(sn.length)parts.push(cl((sn.reduce((a,v)=>a+v,0)/sn.length-.5)*2));const fr=flips/dec;parts.push(fr>0?cl(fr*3-.2):-.4);
- return {e:parts.reduce((a,v)=>a+v,0)/parts.length,n:dec,med,seen:sn.length?sn.reduce((a,v)=>a+v,0)/sn.length:null,flips,cands:Object.values(B).filter(b=>b.n>1).map(b=>[b.seen,b.n])}}
+ return {e:parts.reduce((a,v)=>a+v,0)/parts.length,n:dec,med,seen:sn.length?sn.reduce((a,v)=>a+v,0)/sn.length:null,flips,cands:Object.values(B).filter(b=>b.n>1&&!b.all).map(b=>[b.seen,b.n])}}
 /* 4분면 x 고르는 방식: deep(끝까지 살펴봄), quick(첫눈에), 가운데는 DNA_QD 기본 */
 const DNA_QS={OS:['검증된 조합도 끝까지 따져 보고 고르는 타입','흥행 공식을 한눈에 알아보는 타입'],NS:['스타의 낯선 얼굴을 오래 들여다보는 타입','스타에게 낯선 옷을 단번에 입히는 타입'],OG:['원작에 딱 맞는 새 얼굴을 끝까지 찾는 타입','원작 이미지를 한눈에 겹쳐 보는 타입'],NG:['오디션장 맨 뒷줄까지 보는 타입','첫눈에 원석을 알아보는 타입']};
 

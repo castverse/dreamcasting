@@ -56,8 +56,23 @@ def mini(src,ext):
 appjs=mini(appjs,'js');appcss=mini(css,'css')
 ad=root/'assets/app';ad.mkdir(parents=True,exist_ok=True)
 hj=hashlib.sha1(appjs.encode()).hexdigest()[:10];hc=hashlib.sha1(appcss.encode()).hexdigest()[:10]
+# 12/22 직전 배포 파일 남기기: index.html은 브라우저와 CDN에 10분 캐시되므로 옛 파일을 바로 지우면 배포 직후 스타일이 404가 됨.
+# 최근 index.html 버전 KEEP_OLD개가 부르는 파일은 남기고(지워졌으면 git에서 되살림) 그보다 오래된 것만 지움. git 기록을 못 읽으면 예전처럼 동작
+KEEP_OLD=12
+def git_out(*a):
+    try:return subprocess.run(['git',*a],cwd=root,capture_output=True,timeout=60,check=True).stdout
+    except Exception:return b''
+keep={f'app.{hj}.js',f'app.{hc}.css'}
+for h in git_out('log',f'-{KEEP_OLD}','--format=%H','--','index.html').decode().split():
+    for n in re.findall(r'"assets/app/(app\.[0-9a-f]{10}\.(?:js|css))"',git_out('show',f'{h}:index.html').decode()):
+        if n in keep:continue
+        if not (ad/n).exists():
+            b=git_out('show',f'{h}:assets/app/{n}')
+            if not b:continue
+            (ad/n).write_bytes(b)
+        keep.add(n)
 for f in ad.glob('app.*'):
-    if f.name not in (f'app.{hj}.js',f'app.{hc}.css'):f.unlink()
+    if f.name not in keep:f.unlink()
 (ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
 body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
 (root/'index.html').write_text(head+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+body+'\n</body>\n</html>\n')

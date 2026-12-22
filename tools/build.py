@@ -68,7 +68,9 @@ def git_out(*a):
     try:return subprocess.run(['git',*a],cwd=root,capture_output=True,timeout=60,check=True).stdout
     except Exception:return b''
 keep={f'app.{hj}.js',f'app.{hc}.css'}
-for h in git_out('log',f'-{KEEP_OLD}','--format=%H','--','index.html').decode().split():
+# 원격 main과 합치는 중(커밋 전)에 빌드하면 main 쪽 최근 파일이 HEAD 기록에 없어 지워졌음(12/22). MERGE_HEAD와 origin/main 기록도 함께 봄
+hist=dict.fromkeys(h for r in ('HEAD','MERGE_HEAD','origin/main') if git_out('rev-parse','-q','--verify',r) for h in git_out('log',f'-{KEEP_OLD}','--format=%H',r,'--','index.html').decode().split())
+for h in hist:
     for n in re.findall(r'"assets/app/(app\.[0-9a-f]{10}\.(?:js|css))"',git_out('show',f'{h}:index.html').decode()):
         if n in keep:continue
         if not (ad/n).exists():

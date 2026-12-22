@@ -1,0 +1,21 @@
+/* @load 20261223-0030 배역 지도 B안(12/22 David, 시안 30). src/live_rmap.js */
+.dsh-p:has(#rmap){max-height:94dvh}
+.dsh-p:has(#rmap) .dsh-b{overflow:hidden;padding-top:0}
+#rmap{display:flex;flex-direction:column;gap:8px;height:min(760px,calc(94dvh - 90px - env(safe-area-inset-bottom,0px)));word-break:keep-all}
+/* 사진은 남는 높이를 채우고 아래 고르기 줄은 늘 같은 자리 */
+.rm-st{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center;margin-bottom:6px}
+.rm-ar{position:relative;width:min(88cqw,72cqh);aspect-ratio:3/4}
+/* 사진 위에는 색을 덮지 않고 아치 뒤에서 크림빛이 번짐(시안 31 A안) */
+.rm-ar::before{content:"";position:absolute;inset:-1.5% -9% -1%;border-radius:50%;background:radial-gradient(closest-side,rgba(244,235,208,.9),rgba(244,235,208,.34) 78%,rgba(244,235,208,0));pointer-events:none}
+.rm-ph{position:absolute;inset:0;border-radius:50% 50% 4px 4px/37.5% 37.5% 4px 4px;background-color:var(--ds-s3);background-repeat:no-repeat}
+.rm-ph.in{animation:rmIn .35s ease-out}
+@keyframes rmIn{from{opacity:.35}to{opacity:1}}
+.rm-nm{position:absolute;left:0;right:0;bottom:0;padding:64px 12px 14px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.88) 62%);border-radius:0 0 4px 4px}
+.rm-nm h3{margin:0;font:400 clamp(20px,8.8cqh,34px)/1.15 var(--ds-f-disp);color:var(--ds-info);letter-spacing:0}
+.rm-who{margin:4px 0 0;font:400 13px/1.4 var(--ds-f-body);color:var(--ds-ink)}
+.rm-tg{flex:none;display:grid;grid-template-columns:1fr 1fr;height:48px;padding:3px;box-sizing:border-box;border-radius:var(--ds-r-p);background:var(--ds-bg);box-shadow:var(--ds-well)}
+.rm-tg button{border:0;border-radius:var(--ds-r-p);background:none;color:var(--ds-mute);font:400 15px var(--ds-f-body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rm-tg button.on{background:var(--ds-line2);color:var(--ds-info);font-weight:700}
+#rmap>.ds-btn{flex:none;margin:6px 0 4px}
+@media (max-height:700px){#rmap{gap:5px}.rm-tg{height:44px}#rmap>.ds-btn{height:48px;margin-top:3px}.rm-nm{padding-top:36px;padding-bottom:9px}}
+@media (prefers-reduced-motion:reduce){.rm-ph.in{animation:none}}

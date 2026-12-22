@@ -63,3 +63,10 @@ body.fst-play #iaSeg{visibility:hidden}
 .fst-c.fst-w .fst-ph{inset:0 0 46px;background-size:contain;background-repeat:no-repeat;background-position:center bottom}
 .fst-c.fst-w .fst-bd{background:transparent;text-align:center;padding:4px 6px 2px}
 .fst-c.fst-w .fst-ph:not([style*=url]){background:#232323}
+
+/* 12/22 David: 클로즈업 사진은 얼굴 아래쪽이 이름 칸에 가려졌음(박강두 역). 배우, 배역 카드도 작품 카드처럼 사진과 이름을 위아래로 나누고, 사진 칸은 머리끝부터 턱까지 들어오는 세로 비율로 */
+.fst-c:not(.fst-w){display:flex;flex-direction:column;align-items:center;background:transparent;border-radius:0}
+.fst-c:not(.fst-w) .fst-ph{position:relative;inset:auto;flex:1 1 0;min-height:0;aspect-ratio:7/9;max-width:100%;border-radius:12px;background-color:var(--ds-s2);--fy:.45}
+.fst-c:not(.fst-w) .fst-bd{position:static;flex:none;width:100%;box-sizing:border-box;height:46px;background:transparent;text-align:center;padding:4px 6px 2px}
+.fst-res .fst-c:not(.fst-w){aspect-ratio:3/4.4}
+.fst-bd b.fst-lg{font-size:13px;letter-spacing:-.04em;line-height:22px}

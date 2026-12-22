@@ -25,3 +25,5 @@ body.abk-on .anc-back{display:none!important}
 .isv-all{display:block;margin:12px auto 0;border:0;background:none;color:#D9D5CA;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .isv-r{margin:0 0 12px;font-size:17px;font-weight:800}.isv-r em{font-style:normal;color:var(--info,#F4F1E8)}
 .isv-bars{margin-bottom:14px}
+.abk.mini.low{left:auto;right:max(58px,calc(50% - var(--appw,480px)/2 + 58px))}
+.abk.mini.low.tk{right:max(20px,calc(50% - var(--appw,480px)/2 + 20px));top:calc(82px + env(safe-area-inset-top))}

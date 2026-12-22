@@ -128,3 +128,4 @@
 .fl-rp{background:#1c1c25;border-radius:12px;padding:8px 10px;margin:8px 0}.fl-rp .op{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px}.fl-rp .op.buy{background:var(--up);color:#0b0b10}.fl-rp .op.hold{background:var(--info);color:#0b0b10}.fl-rp .op.watch{border:1px solid #8fb4ff;color:#8fb4ff}.fl-rp p{margin:4px 0 0;font-size:13px}
 .fl-tb{width:100%;border-collapse:collapse;font-size:13px;margin:2px 0 8px}.fl-tb td{padding:6px 4px;border-bottom:1px solid #2a2a35}.fl-tb td:last-child{text-align:right;color:var(--info);white-space:nowrap}
 .fl-rules-sh p{font-size:13px;line-height:1.55;margin:2px 0 8px}
+.fl-seat em.rd{margin-top:0;font-size:11px;font-weight:500;line-height:1.2;color:var(--ds-mute)}

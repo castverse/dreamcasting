@@ -17,13 +17,14 @@ function abkPaint(){const I=abkGet(),show=!!(I&&Date.now()-I.at<ABK_TTL&&!abkHer
  if(!show){if(ABK.el){ABK.el.remove();ABK.el=null;clearInterval(ABK.tm)}return}
  const h=location.hash||'',key=I.pid+'|'+I.at;if(h!==ABK.h){ABK.h=h;ABK.exp=Date.now()+4000}
  /* 화면에 들어온 뒤 4초는 이름까지 펼쳐 보여 주고, 그 뒤엔 얼굴 원 하나로 접어 화면을 가리지 않음 */
- const mini=Date.now()>ABK.exp;
+ /* 12/22: 이야기와 나 탭은 위쪽에 칸과 닉네임이 있어 처음부터 접은 채 빈 오른쪽 위 모서리에 둠(나 탭은 톱니 왼쪽, 이야기 탭은 카드 사진 모서리) */
+ const low=/^#(talk|u\/|me\b)/.test(h),mini=low||Date.now()>ABK.exp;
  if(!ABK.el||ABK.key!==key){if(ABK.el)ABK.el.remove();ABK.key=key;const nm=dnS(I.nm),L=I.ph&&I.ph.length?I.ph:[];
   const d=document.createElement('div');d.className='abk';d.innerHTML=`<button class="abk-b" data-act="abk-go" aria-label="${esc(nm)} 페이지로 돌아가기"><span class="abk-cir" data-round>${L.map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}" decoding="async">`).join('')||`<i>${esc(nm.slice(0,1))}</i>`}</span><span class="abk-t"><b>${esc(nm)}</b><small>‹ 페이지로 돌아가기</small></span></button><button class="abk-x" data-act="abk-x" aria-label="돌아가기 섬 닫기">×</button>`;
   document.body.appendChild(d);ABK.el=d;ABK.i=0;clearInterval(ABK.tm);
   if(L.length>1&&!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))ABK.tm=setInterval(()=>{if(document.hidden||!ABK.el)return;const im=ABK.el.querySelectorAll('.abk-cir img');if(!im.length)return;ABK.i=(ABK.i+1)%im.length;im.forEach((x,j)=>x.classList.toggle('on',j===ABK.i))},3200);
   try{track&&track('isl_show',{m:{pid:I.pid,h:h.slice(0,12)}})}catch(e){}}
- ABK.el.classList.toggle('mini',mini);const tb=document.getElementById('tnBar'),r=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null;ABK.el.style.top=r&&r.bottom>0&&r.top<50?Math.round(r.bottom+6)+'px':''}
+ ABK.el.classList.toggle('mini',mini);ABK.el.classList.toggle('low',low);ABK.el.classList.toggle('tk',low&&/^#talk/.test(h));const tb=document.getElementById('tnBar'),r=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null;ABK.el.style.top=!(low&&/^#talk/.test(h))&&r&&r.bottom>0&&r.top<50?Math.round(r.bottom+6)+'px':''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="abk-go"],[data-act="abk-x"]');if(!b)return;e.preventDefault();e.stopPropagation();const I=abkGet();if(!I)return;
  if(b.dataset.act==='abk-x'){try{track&&track('isl_x',{m:{pid:I.pid}})}catch(x){}abkOff();return}
  try{track&&track('isl_back',{m:{pid:I.pid,h:(location.hash||'').slice(0,12)}})}catch(x){}

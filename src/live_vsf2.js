@@ -5,7 +5,7 @@
 const VSF2_ON=true;
 const VSF2_I={bad:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V4M7 14l4 6c1.1 0 2-.9 2-2v-3h5.3a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.1 4H7M7 14H4V4h3"/></svg>',
  next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'};
-function vsf2Name(h){if(!h)return '';const ad=h.querySelector('.xk-o small');if(ad)return ad.textContent.trim();/* 작품 광고는 문구 대신 광고 이름("정장 광고") */const e=h.querySelector('.nm b,.xk-nm,.nm,b');let t=e?e.textContent.trim():'';t=t.replace(/\s*\([^)]*\)\s*$/,'').trim();if(/^[가-힣]/.test(t))t=t.replace(/[A-Za-z].*$/,'').trim();return t.length>9?t.slice(0,9)+'…':t}
+function vsf2Name(h){if(!h)return '';const ad=h.querySelector('.xk-o small');if(ad)return ad.textContent.trim();/* 작품 광고는 문구 대신 광고 이름("정장 광고") */const e=h.querySelector('.nm b,.xk-nm,.nm,b');let t=e?e.textContent.trim():'';t=t.replace(/\s*\([^)]*\)\s*$/,'').trim();if(/^[가-힣]/.test(t))t=t.replace(/[A-Za-z].*$/,'').trim();if(t.length>(/^[가-힣]/.test(t)?9:13)&&/\s/.test(t))t=t.split(/\s+/)[0];/* 12/22: 긴 이름은 말줄임 대신 첫 낱말만 */return t.length>13?t.slice(0,12)+'…':t}
 function vsf2Fix(){if(!VSF2_ON)return;const box=document.getElementById('duel');if(!box)return;const bar=box.querySelector('.vsf-bar');if(!bar)return;
  const hi=box.querySelector('.hi[data-act]');const key=(hi?'h:'+(hi.dataset.v||'')+vsf2Name(hi):'n')+'|'+bar.children.length;
  if(bar.dataset.v2===key)return;

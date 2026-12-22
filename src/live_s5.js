@@ -65,7 +65,7 @@ function flStarHTML(picks,f){const rk=flRkOn();const sp=FLG&&FLG.boost?+FLG.boos
  ${flMidHTML(f)}
  ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;
   if(!p)return `<button class="fl-seat empty" role="listitem" ${st} data-act="flmkt" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`;
-  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 카드':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}<em>${esc(dnS(p.name))}</em><small>${fmt(+p.pts||0)}점${rk&&+p.cost<=8?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
+  const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 카드':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}${flSeatNm(p.name)}<small>${fmt(+p.pts||0)}점${rk&&+p.cost<=8?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;flSeatOpen(p);return;
  const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
  dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>영입 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
@@ -79,8 +79,12 @@ function flSpotHTML(){const f=FLG;if(!f||!(f.picks||[]).length)return '';const b
  return b?`<p class="fl-boostl on"><b>주목 카드</b> 이번 주 ${esc(dnS(b.name))} 점수 2배</p>`:`<p class="fl-boostl"><b>주목 카드</b> 이번 주 한 번, 내 팀 배우 한 명의 점수를 2배로. 좌석을 눌러 걸어요</p>`}
 function flCardNow(k,ex){const t=flWkEndTx();if(k==='wildcard')return `사용 중: ${t}까지 영입 횟수 제한 없음`;
  const ns=flRkNames();return `사용 중: ${ns.length?esc(ns.join(', '))+' 점수 2배':'지금 팀에 원석 배우가 없어요'}, ${t}까지${+ex.rookie?`<br>지금까지 더 받은 점수 +${fmt(+ex.rookie)}점`:'<br>새로 받는 점수부터 2배로 쌓여요'}`}
+/* 12/22: 중화권 이름은 한자와 한글 읽기를 두 줄로(한 줄이면 읽기가 잘렸음) */
+function flSeatNm(n){const d=dnS(n),m=/^(.+?)\s*\(([^()]+)\)$/.exec(d);return m?`<em>${esc(m[1])}</em><em class="rd">${esc(m[2])}</em>`:`<em>${esc(d)}</em>`}
 function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p.extra||{};
- const card=(k,t,d)=>{const u=c[k];return `<li><b>${t}</b><small>${d}</small>${u?`<span class="fl-used${u.now?' on':''}">${u.now?flCardNow(k,ex):'이번 라운드에 썼어요'}</span>`:`<button class="b sm" data-act="flcard" data-k="${k}">쓰기</button>`}</li>`};
+ /* 12/22: 서버가 거절할 카드는 누르기 전에 이유를 보여 줌(fl_card_use와 같은 조건) */
+ const no=k=>!(FLG&&(FLG.picks||[]).length)?'배우를 모신 뒤에 쓸 수 있어요':k==='wildcard'&&FLG.free?'팀을 완성하고 2주차부터 써요':'';
+ const card=(k,t,d)=>{const u=c[k];return `<li><b>${t}</b><small>${d}</small>${u?`<span class="fl-used${u.now?' on':''}">${u.now?flCardNow(k,ex):'이번 라운드에 썼어요'}</span>`:no(k)?`<span class="fl-used">${no(k)}</span>`:`<button class="b sm" data-act="flcard" data-k="${k}">쓰기</button>`}</li>`};
  const ms=p.members||[],mg=p.msgs||[];
  return `<h4 class="s3h4">라운드 카드</h4><ul class="fl-cards">${card('rookie','신인 발굴','쓴 때부터 이번 주 끝까지 원석 배우 점수 2배')}${card('wildcard','전원 교체','팀을 완성한 뒤, 쓴 주에 영입 횟수 제한 없음')}</ul>
  ${+ex.total?`<p class="fl-note">새 규칙 점수 ${fmt(+ex.total)}점(주목 배우 ${fmt(+ex.spot||0)}, 신인 발굴 ${fmt(+ex.rookie||0)}, 캐스팅 소식 ${fmt(+ex.news||0)})이 내 점수에 들어 있어요</p>`:''}

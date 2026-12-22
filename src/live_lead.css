@@ -5,11 +5,11 @@
 .hc-arc.lead .card.on{box-shadow:none}
 .hc-arc.lead .card.ld-off{display:none}
 .hc-arc.lead .card::after{background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.82))}
-.hc-arc.lead .card:not(.on)::after{background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.75))}
+.hc-arc.lead .card:not(.on)::after{background:linear-gradient(180deg,transparent 42%,rgba(0,0,0,.82))}
 /* 조연: 이름만. 번호와 최근작은 주연에서 */
 .hc-arc.lead .card .no{display:none}
 .hc-arc.lead .card:not(.on) .nm{left:8px;right:6px;bottom:7px}
-.hc-arc.lead .card:not(.on) .nm b{font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-arc.lead .card:not(.on) .nm b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.2;font-weight:700;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;overflow:hidden}
 .hc-arc.lead .card:not(.on) .nm small{display:none}
 .hc-arc.lead .card.on .nm b{font-size:24px}
 .hc-arc.lead .card.keep:not(.on){box-shadow:none}

@@ -53,3 +53,5 @@ html.tk2on #tk2{display:flex;flex-direction:column;gap:8px}
 .tk2-fv button{height:40px;border:0;background:none;color:var(--ds-ink);font:inherit;font-size:13px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk2-fv button:first-child{padding:0 2px 0 14px}.tk2-fv button:last-child{flex:none;width:38px;color:var(--ds-mute);font-size:16px}
 .tk2-fv button[hidden]{display:none}
+/* 약관 공지 줄이 카드의 태그를 가려 이 화면에서는 쉼(다른 화면에서는 그대로) */
+html.tk2on #tnBar{display:none!important}

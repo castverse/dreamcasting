@@ -14,6 +14,9 @@ if len(sys.argv) > 1 and sys.argv[1] == 'put':
         rq = urllib.request.Request(f'{SB}/rest/v1/rpc/face_put', data=json.dumps({'rows': L[i:i+300], 'tok': tok}).encode(), method='POST',
             headers={'apikey': an, 'Authorization': 'Bearer ' + an, 'Content-Type': 'application/json'})
         print(urllib.request.urlopen(rq).read().decode())
+    # 12/22: 원본 사진 자체에서 턱이 잘린 것은 화면에서 고칠 수 없으므로 따로 알림(후보에 쓰이면 pimg로 다른 사진을 골라 바꿈, docs/rules/2026-12-22-face-fit.md)
+    cut = [r['path'] for r in L if r.get('n') and r['fy'] + r['fh'] > 1.0]
+    print('원본에서 턱이 잘린 사진', len(cut), ' '.join(cut[:20]))
     sys.exit(0)
 an, model = sys.argv[1], sys.argv[2]; lim = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
 def get(u, hdr=None):

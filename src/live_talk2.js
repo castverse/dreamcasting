@@ -40,7 +40,7 @@ function tk2Why(x){if(!x.cand)return '';const w=IA_WHY.find(([,l])=>String(x.bod
 const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐스팅 소식',press:'제작 소식',shoot:'제작 소식',release:'공개 소식',award:'수상 소식',variety:'예능 소식',incident:'사건 사고'};
 function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
 function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...((y.lc&&y.lc.works)||[])]).filter(Boolean))]:[c.x.title]}
-function tk2Line(c){const x=c.x,w=tk2Works(c).slice(0,1).map(t=>`《${t}》`)[0]||'',r=c.k!=='n'&&x.ch?chS(x.ch)+' 역':'';
+function tk2Line(c){const x=c.x,w=tk2Works(c).slice(0,1).map(t=>`《${t}》${c.k!=='n'&&nwVer({id:x.tid})?' '+nwVer({id:x.tid}):''}`)[0]||'',r=c.k!=='n'&&x.ch?chS(x.ch)+' 역':'';
  const N=c.k==='n'?tk2Names(c):[c.k==='m'?x.nm:x.cand].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
 const tk2Head=c=>{const l=tk2Line(c);return l?`<small class="tk2-ln">${esc(l)}</small>`:''};
 /* 같은 작품이 연달아 나오지 않게: 앞 두 장과 겹치면 뒤에서 겹치지 않는 카드를 당겨 오고, 끝에 몰리면 앞쪽 빈틈에 끼움. 기사는 제목 속 작은따옴표 이름도 봄(보여 주지는 않음) */
@@ -126,7 +126,7 @@ function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);const {k,x}=c,G=c.g||[x],b
   return `<article class="tk2-c" data-act="tk2card" data-i="${i}" data-k="t" data-go="#${esc(x.tid)}/talk">${top}
   <div class="tk2-tx">${tk2Head(c)}${why?`<b>${esc(nk)} 님이 ${esc(jj(dnS(x.cand),'을','를'))} 골랐어요</b><small class="tk2-rs">${esc(why)}</small>`:`<b>${esc(x.body)}</b>`}<i>${why?'':esc(nk)+' 님, '}${tk2Ago(x.at)}${+x.up?`, 공감 ${fmt(+x.up)}`:''}${+x.replies?`, 답글 ${fmt(+x.replies)}`:''}</i>${my}</div>
   <nav class="tk2-side"><a href="#${esc(x.tid)}/talk" aria-label="이 이야기 열기"><span>${TK2_IC.talk}</span>${+x.replies?fmt(+x.replies):'답글'}</a>${pan}</nav></article>`}
- const srcs=[...new Set(G.map(y=>tk2Src(y.source)).filter(Boolean))],src=G.length>1?(srcs.length>1?`언론사 ${fmt(srcs.length)}곳, 기사 ${fmt(G.length)}건`:`${srcs[0]||''} 기사 ${fmt(G.length)}건`):tk2Src(x.source);
+ const src=tk2Src(x.source);/* 12/22 David: 언론사와 기사 수는 사진 위에 쓰지 않음(누르면 뜨는 창의 원문 목록에만) */
  return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${top}
   <div class="tk2-tx">${tk2Head(c)}<b>${esc(x.title)}</b><i>${esc(src)}${x.pub?`, ${tk2Ago(x.pub)}`:''}</i>${my}</div>
   <nav class="tk2-side"><button data-act="tk2nw" data-id="${x.id}" aria-label="소식 보기"><span>${TK2_IC.news}</span>보기</button></nav></article>`}
@@ -158,7 +158,7 @@ function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
  const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+26:108;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+(w.querySelector('.tk2-w').hidden?8:16);
  const h=Math.max(260,Math.round(innerHeight-top-bot-below));if(pg.style.height!==h+'px')pg.style.height=h+'px'}
-function tk2NewsGo(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(!x)return null;const t=(x.topics||[]).find(t=>t&&t.id);if(t)return {h:t.id+'/talk',l:'이 작품 판에 이야기 남기기'};const ns=x.names||[],n=ns.find(n=>TK2.me.some(v=>v.nm===n))||ns.find(n=>((TK2.fav||{}).a||[]).includes(n))||ns[0];if(n)return {h:'a/'+encodeURIComponent(n),l:jj(n,'이','가')+' 나온 소식, 팬들과 이야기하기'};return null}
+function tk2NewsGo(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(!x)return null;const t=(x.topics||[]).find(t=>t&&t.id);if(t)return {h:t.id+'/talk',l:nwVer(t)?`《${t.title}》 ${nwVer(t)}에 이야기 남기기`:'이 작품 판에 이야기 남기기'};const ns=x.names||[],n=ns.find(n=>TK2.me.some(v=>v.nm===n))||ns.find(n=>((TK2.fav||{}).a||[]).includes(n))||ns[0];if(n)return {h:'a/'+encodeURIComponent(n),l:jj(n,'이','가')+' 나온 소식, 팬들과 이야기하기'};return null}
 function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(!x||typeof nwSheet!=='function')return;nwSheet(x);
  const c=tk2Group(tk2NewsAll()).find(c=>c.x===x);if(!c||c.g.length<2)return;const pan=document.querySelector('.nw-sheet .nw-pan');if(!pan)return;
  /* 묶인 기사는 언론사별 원문(반드시 go 경유, 클릭 기록) */

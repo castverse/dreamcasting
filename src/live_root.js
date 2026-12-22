@@ -31,7 +31,7 @@ function rtCastData(){const dk=typeof DECK!=='undefined'&&DECK||[];let t=(typeof
    {k:'pm',t:'촉',ic:'pm',act:'rt-go',a:RT.pmN?`열린 촉 ${RT.pmN}개`:'결과 예측',b:'맞히면 포인트'},{k:'league',t:'리그',ic:'lg',act:'rt-go',a:'다섯 배우 모시기',b:'우리 팀 점수와 순위'}]}}
 /* 12/21 David 승인(시안 24-1): 오늘의 도감(배역, 배우, 작품이 날마다 번갈아)과 네 칸. 투표, 마감, 순위는 적지 않음 */
 function rtExpData(){const M=ARC.meta,d=ARC.today,m=ARC.mine,lines=[];let o={small:'오늘의 도감',name:'아카이브',sub:'배우, 작품, 배역을 펼쳐 보는 곳',bg:'',tid:''};
- if(d&&d.kind==='role'){const og=(d.o||'').trim();o={small:'오늘의 도감, 배역',name:chS(d.ch),sub:[d.sum,`《${d.t}》${og?`, 원작 ${dnS(og)}`:''}`].filter(Boolean).join('. '),bg:rtImg((og&&arcFace(og,d.img))||arcPo(d.po)),tid:'role/'+d.id,tags:d.tags}}
+ if(d&&d.kind==='role'){const og=(d.o||'').trim();o={small:'오늘의 도감, 배역',name:chS(d.ch),sub:[d.sum,`《${d.t}》`].filter(Boolean).join('. '),bg:rtImg((og&&arcFace(og,d.img))||arcPo(d.po)),tid:'role/'+d.id,tags:d.tags}}
  if(d&&d.kind==='actor')o={small:d.bd?'오늘의 도감, 오늘 생일인 배우':'오늘의 도감, 배우',name:dnS(d.n),sub:(d.w||[]).map(x=>`《${x}》`).join(', '),bg:rtImg(arcFace(d.n,d.p)),tid:`a/${d.n}~${d.id}`};
  if(d&&d.kind==='work')o={small:'오늘의 도감, 작품',name:d.t,sub:[d.y?d.y+'년':'',...(d.g||[]).filter(x=>!/[A-Za-z&]/.test(x))].filter(Boolean).join(', '),bg:rtImg(arcPo(d.p)),wk:d.k};
  (RT.ott||[]).slice(0,3).forEach(x=>lines.push(`넷플릭스 이번 주 ${x.rank}위 《${x.title_ko||x.title}》`));if(!lines.length)lines.push('연도, 첫 글자, 배역의 결로 찾아보세요');

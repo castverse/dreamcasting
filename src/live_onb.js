@@ -107,7 +107,10 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
   <button class="ds-btn wide" data-act="peek-x">다음 배역 ›</button>
   ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">이 판 내 캐스팅 공유${gs.rows.length>1?` (${gs.rows.length}배역)`:''}</button>`:''}</div>`;
  el.addEventListener('click',e=>{if(e.target===el){el.remove();nextRole()}});
- document.body.appendChild(el);track('peek_view',{r:r.id,m:{n,few}})}
+ document.body.appendChild(el);
+ /* 12/22: 덱에 없던 후보(1위 등)는 사진을 받은 적이 없어 글자 칸으로 나왔음 */
+ const miss=rows.map((x,i)=>[x.name,i]).filter(([n])=>!IMG['p:'+n]);if(miss.length)loadNames(miss.map(m=>m[0])).then(()=>miss.forEach(([n,i])=>{const s=el.querySelectorAll('.pk2-th')[i],u=IMG['p:'+n];if(s&&u){s.style.backgroundImage=`url('${u}')`;s.removeAttribute('data-i')}if(u&&n===me){const m=el.querySelector('.pk2-me');m.style.backgroundImage=`url('${u}')`;m.removeAttribute('data-i')}})).catch(()=>{});
+ track('peek_view',{r:r.id,m:{n,few}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pk2-actor"],[data-act="pk2-talk"]');if(!b)return;e.preventDefault();const el=$('#dkPeek');if(el)el.remove();
  track('peek_side',{m:{k:b.dataset.act==='pk2-actor'?'actor':'talk'}});
  if(b.dataset.act==='pk2-actor')hashGo('#a/'+encodeURIComponent(b.dataset.n));else if(b.dataset.t)hashGo('#'+b.dataset.t+'/talk')});

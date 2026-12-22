@@ -125,7 +125,8 @@ body.ap2on #gnav{display:none!important}
 .wk-pf[open] .wk-pq::after{content:''}
 .wk-pa{font-size:12px;font-weight:600;color:#9a9a9a}.wk-pa b{color:var(--info,#F3EEE0);font-size:13px}
 /* 12/16 밤: 팬 토론 주제 */
-.ap2-tt{display:flex;flex-direction:column;gap:8px}
+/* 12/22: 첫 화면 네 칸의 제목(span.ap2-tt)까지 세로로 바꿔 셋째 줄이 잘렸음. 이야기 칸(section)에만 */
+section.ap2-tt{display:flex;flex-direction:column;gap:8px}
 .ap2-tt .tt-p{background:#111;border:1px solid #222;border-radius:12px;padding:10px 12px}.ap2-tt .tt-p p{margin:0 0 4px;font-size:13.5px;line-height:1.5;color:#eee}.ap2-tt .tt-p small{font-size:11.5px;color:#888}
 #fanTalk .ft-tps,#fanTalk .ft-fs{display:flex;gap:6px;flex-wrap:wrap}
 #fanTalk .ft-tps{margin-bottom:8px}

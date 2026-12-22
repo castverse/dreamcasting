@@ -26,13 +26,16 @@ function deckRotate(L){try{if(!L||L.length<3)return L;const h=location.hash.slic
 async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;const got=await (pre||rpc('vote_deck',{lim:24}))||[];
  /* 12/21: 늦게 온 평소 덱이 그사이 시작한 최애 덱(FS.on)을 덮지 않게. 끝나면 돌아갈 덱으로만 둠 */
  if(typeof FS!=='undefined'&&FS.on){const L=deckRotate(passSort(onbSort(got)).slice(0,16));if(!FS.keep||!(FS.keep.deck||[]).length)FS.keep={deck:L,di:0,dr:0};deckBusy=false;return}
- DECK=passSort(onbSort(got)).slice(0,16);DECK=deckRotate(DECK);
- const keep=DECK.findIndex(d=>d.id===(DECK[DI]||{}).id);DI=Math.max(0,keep);
+ const was=(DECK[DI]||{}).id;DECK=passSort(onbSort(got)).slice(0,16);DECK=deckRotate(DECK);
+ const keep=was?DECK.findIndex(d=>d.id===was):-1;
+ /* 12/22: 보던 판이 새 덱에 없으면 아직 안 고른 배역이 있는 첫 판부터(첫 리포트 뒤 '캐스팅 계속하기'와 새로고침이 이미 고른 배역을 다시 물었음) */
+ if(keep>=0)DI=keep;else{DI=Math.max(0,DECK.findIndex(t=>firstOpenRole(t)<t.roles.length));DR=DECK[DI]?firstOpenRole(DECK[DI]):0}
  const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();/* 첫 덱은 fstDeck이 제 사진을 따로 받음(12/21). 평소 덱으로 돌아갈 때 fqNow('names') */if(fqOn()&&!(typeof FST!=='undefined'&&FST.on)&&names.length)fqRun('names',()=>loadNames(names).then(()=>{if(DECKV)renderDeck()}).catch(()=>{}));else await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}
 function curTopic(){return DECK[DI]}
 function curRole(){const t=curTopic();if(!t)return null;return t.roles[DR]}
-function firstOpenRole(t){const i=t.roles.findIndex(r=>!r.mine&&!pend().some(p=>p.rid===r.id));return i<0?t.roles.length:i}
+function rolePicked(r){return !!r.mine||pend().some(p=>p.rid===r.id)}
+function firstOpenRole(t){const i=t.roles.findIndex(r=>!rolePicked(r));return i<0?t.roles.length:i}
 
 function showDeck(on){DECKV=on;const d=$('#deck');if(!d)return;d.hidden=!on;['tabs','shelf'].forEach(id=>{const e=$('#'+id);if(e)e.hidden=on});const desk=document.querySelector('.desk');if(desk)desk.hidden=on;
  if(on){track('deck_view');if(!DECK.length)loadDeck();else renderDeck()}else cardLeave()}
@@ -71,7 +74,7 @@ function renderDone(t){const box=$('#deck');track('result_view',{t:t.id});
  relNext(t);
  if(t.seen)rpc('topic_combos',{tid:t.id}).then(cs=>{const el=$('#dkCombo');if(!el)return;const i=(cs||[]).findIndex(c=>c.mine);el.innerHTML=i>=0?`내 조합은 <b>${(cs||[]).length}개 조합 중 ${i+1}위</b>, 같은 조합 ${cs[i].users}명. 토론 ${cs[i].comments}개`:`모든 배역을 고르면 조합 순위에 올라가요. 지금 조합 ${(cs||[]).length}개`}).catch(()=>{})}
 
-function nextRole(){const t=curTopic();if(!t)return;cardLeave();DR++;if(DR>=t.roles.length){}renderDeck()}
+function nextRole(){const t=curTopic();if(!t)return;cardLeave();DR++;/* 12/22: 이미 고른 배역은 건너뜀(다시 묻기 카드는 그대로) */while(DR<t.roles.length&&!t.roles[DR]._re&&rolePicked(t.roles[DR]))DR++;renderDeck()}
 function nextTopic(){cardLeave();DI++;const t=curTopic();DR=t?firstOpenRole(t):0;renderDeck()}
 
 async function deckPick(rid,cid){const t=curTopic(),r=curRole();if(!t||!r||r.id!==rid)return;track('cand_tap',{t:t.id,r:rid,c:cid});

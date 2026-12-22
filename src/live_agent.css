@@ -164,7 +164,9 @@ body[data-view=agent] .desk,body[data-view=agent] #tabs,body[data-view=agent] #s
 .agw-tbl{display:flex;flex-direction:column;gap:8px;background:#131314;border-radius:14px;padding:12px 14px}.agw-tbl div{display:grid;grid-template-columns:72px 1fr;gap:10px;font-size:13px;align-items:baseline}.agw-tbl span{color:rgba(244,241,232,.55)}.agw-tbl code{word-break:break-all;font-size:12px}
 .agw-casti p{margin:0 0 8px;line-height:1.6}.agw-casti ul{margin:0;padding-left:18px;line-height:1.7;color:rgba(244,241,232,.8);font-size:14px}
 .agw-acts{display:flex;flex-direction:column;gap:10px;margin-top:6px}.agw-acts .lg{min-height:50px;border-radius:14px;background:#131314;color:#F4F1E8;border:1px solid rgba(244,241,232,.28);font:700 15px inherit}
-.agw-later{display:block;margin:6px auto 0;font-size:13px}
+.agw-later{display:block;margin:6px auto 0;padding:10px 12px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* 12/22: 위 칸(배역 투표, VS, 촉, 리그 / 전체, 내 최애, 소식)을 가려 눌리지 않던 약관 공지 줄을 그 아래로 */
+body.ia-seg .tn-bar,body.ia-talk .tn-bar{top:calc(env(safe-area-inset-top) + 58px)}
 .agw-st{font-size:12px;color:rgba(244,241,232,.5)}
 
 /* 12/15 AI 연결 4단계 제안 문장 */

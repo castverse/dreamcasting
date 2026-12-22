@@ -8,7 +8,7 @@ function track(k,o={}){UXQ.push({k,t:o.t||null,r:o.r||null,c:o.c||null,ms:o.ms!=
 function flushUx(){clearTimeout(uxTimer);uxTimer=null;if(!UXQ.length)return;const evs=UXQ.splice(0,50);rpc('log_ux',{sid:SID,evs}).catch(()=>{})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){cardLeave();flushUx()}});
 
-let DECK=[],DI=0,DR=0,DECKV=false,deckBusy=false,cardAt=0,cardKey='',DONE_T=null;
+let DECK=[],DI=0,DR=0,DECKV=false,deckBusy=false,cardAt=0,cardKey='',DONE_T=null,deckErr=0,deckRt=0;
 const SLOT={male_lead:'남주',female_lead:'여주',male_sub:'남자 서브',female_sub:'여자 서브',lead:'주연',support:'조연'};
 const WHY={fan:'내가 팬인 배우가 후보',taste:'내 취향과 맞는 작품',buzz:'이번 주 화제'};
 const PENDING_K='dcPending1';
@@ -23,14 +23,17 @@ function deckRotate(L){try{if(!L||L.length<3)return L;const h=location.hash.slic
   const f=L[0];mv=(prev&&f&&prev.id===f.id&&!f.done)?f.id:'';sessionStorage.setItem('dc_deck_mv',mv);
   const nf=mv?L[1]:L[0];if(nf)localStorage.setItem('dc_deck_first',JSON.stringify({id:nf.id,at:Date.now()}))}
  if(!mv)return L;const k=L.findIndex(t=>t.id===mv);if(k!==0)return L;const out=L.slice(1);out.splice(Math.min(3,out.length),0,L[0]);return out}catch(e){return L}}
-async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;const got=await (pre||rpc('vote_deck',{lim:24}))||[];
+async function loadDeck(){if(deckBusy)return;deckBusy=true;try{loadRounds();const pre=window.__deckP;window.__deckP=null;const got=(pre&&await pre)||await rpc('vote_deck',{lim:24})||[];/* 미리 받기가 실패하면 null이라 다시 받음 */deckErr=0;
  /* 12/21: 늦게 온 평소 덱이 그사이 시작한 최애 덱(FS.on)을 덮지 않게. 끝나면 돌아갈 덱으로만 둠 */
  if(typeof FS!=='undefined'&&FS.on){const L=deckRotate(passSort(onbSort(got)).slice(0,16));if(!FS.keep||!(FS.keep.deck||[]).length)FS.keep={deck:L,di:0,dr:0};deckBusy=false;return}
  const was=(DECK[DI]||{}).id;DECK=passSort(onbSort(got)).slice(0,16);DECK=deckRotate(DECK);
  const keep=was?DECK.findIndex(d=>d.id===was):-1;
  /* 12/22: 보던 판이 새 덱에 없으면 아직 안 고른 배역이 있는 첫 판부터(첫 리포트 뒤 '캐스팅 계속하기'와 새로고침이 이미 고른 배역을 다시 물었음) */
  if(keep>=0)DI=keep;else{DI=Math.max(0,DECK.findIndex(t=>firstOpenRole(t)<t.roles.length));DR=DECK[DI]?firstOpenRole(DECK[DI]):0}
- const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();/* 첫 덱은 fstDeck이 제 사진을 따로 받음(12/21). 평소 덱으로 돌아갈 때 fqNow('names') */if(fqOn()&&!(typeof FST!=='undefined'&&FST.on)&&names.length)fqRun('names',()=>loadNames(names).then(()=>{if(DECKV)renderDeck()}).catch(()=>{}));else await loadNames(names)}catch(e){}deckBusy=false;if(DECKV)renderDeck()}
+ const names=DECK.flatMap(d=>d.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)]));if(DECKV)renderDeck();/* 첫 덱은 fstDeck이 제 사진을 따로 받음(12/21). 평소 덱으로 돌아갈 때 fqNow('names') */if(fqOn()&&!(typeof FST!=='undefined'&&FST.on)&&names.length)fqRun('names',()=>loadNames(names).then(()=>{if(DECKV)renderDeck()}).catch(()=>{}));else await loadNames(names)}catch(e){if(!DECK.length){deckErr++;deckRetry()}}deckBusy=false;if(DECKV)renderDeck()}
+/* 12/22: 불러오기에 실패한 것을 "열린 투표가 없어요"로 보여 주던 문제. 3, 6, 12, 24초 뒤 저절로 다시 받고(서버가 바쁠 때 한꺼번에 몰리지 않게 조금씩 어긋나게), 그 뒤에는 버튼으로만 */
+function deckRetry(){clearTimeout(deckRt);if(deckErr>4)return;deckRt=setTimeout(function go(){if(DECK.length)return;if(document.hidden){deckRt=setTimeout(go,3000);return}loadDeck()},1500*2**deckErr*(1+Math.random()*.3))}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="dk-retry"]'))return;e.preventDefault();if(deckBusy)return;clearTimeout(deckRt);loadDeck();if(DECKV)renderDeck()});
 function cardLeave(){if(cardKey&&cardAt){const [t,r]=cardKey.split('|');track('card_view',{t,r:+r||null,ms:performance.now()-cardAt});cardAt=0;cardKey=''}}
 function curTopic(){return DECK[DI]}
 function curRole(){const t=curTopic();if(!t)return null;return t.roles[DR]}
@@ -41,7 +44,7 @@ function showDeck(on){DECKV=on;const d=$('#deck');if(!d)return;d.hidden=!on;['ta
  if(on){track('deck_view');if(!DECK.length)loadDeck();else renderDeck()}else cardLeave()}
 
 function renderDeck(){const box=$('#deck');if(!box||!DECKV)return;const t=curTopic();cardLeave();
- if(!DECK.length){box.innerHTML=`<div class="dk-empty">${deckBusy?'카드를 고르는 중이에요':'지금 열린 투표가 없어요'}</div>`;return}
+ if(!DECK.length){box.innerHTML=`<div class="dk-empty">${deckBusy?'카드를 고르는 중이에요':deckErr?'투표를 불러오지 못했어요<br><button type="button" class="ds-btn sec" data-act="dk-retry" style="margin-top:14px">다시 불러오기</button>':'지금 열린 투표가 없어요'}</div>`;return}
  if(!t){deckEnd(box);return}
  if(DR>=t.roles.length){renderDone(t);return}
  const r=t.roles[DR],p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);

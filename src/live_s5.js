@@ -10,11 +10,16 @@ function flDays(iso){const ms=new Date(iso)-Date.now();return ms<=0?0:Math.ceil(
 /* 12/22 David: 처음 5명을 채울 때까지는 몇 주차든 자유롭게, 완성한 뒤 교체만 한 주에 한 명(서버 _fl_add_state 385). adds_left가 0이면 이번 주는 더 못 모심(1주차는 null이고 제한 없음) */
 function flWild(){return !!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)}
 function flLocked(){return !!(FLG&&+FLG.week>=2&&!FLG.free&&!FLG.adds_left&&!flWild())}
+/* 라운드 마지막 주에는 다음 주가 새 라운드라 이번 팀의 빈자리를 채울 수 없음(12/22) */
+function flLast(){return !!(FLG&&+FLG.week>=4)}
+/* 아직 안 쓴 전원 교체 카드가 있으면 마지막 주에도 채울 길이 있음 */
+function flWcLeft(){return !!(FLP&&FLP.on&&!(FLP.cards&&FLP.cards.wildcard))}
 function flRuleTx(){const f=FLG,n=(f.picks||[]).length;
+ if(flLocked()&&flLast())return n<5?flWcLeft()?`이번 주 영입을 썼어요. 전원 교체 카드를 쓰면 빈자리 ${5-n}곳을 바로 채울 수 있어요`:`빈자리 ${5-n}곳은 이번 라운드에 채울 수 없어요. 새 라운드는 다음 주 월요일에 시작해요`:'이번 주 교체를 썼어요. 새 라운드는 다음 주 월요일에 시작해요';
  if(flLocked())return n<5?`빈자리 ${5-n}곳, 다음 주 월요일부터 채울 수 있어요`:'이번 주 교체를 썼어요. 다음 주 월요일에 다시 생겨요';
  if(n<5)return f.week>=2&&!f.free&&!flWild()?`빈자리 ${5-n}곳, 이번 주에는 한 명 모실 수 있어요`:`빈자리 ${5-n}곳, 자리를 누르면 바로 모셔요`;
  return f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':flWild()?'이번 주는 전원 교체 카드로 영입 제한이 없어요':'이번 주에 한 명을 바꿀 수 있어요'}
-function flDropTx(){return !FLG||FLG.week<=1||FLG.free||flWild()?'빈자리는 바로 다시 채울 수 있어요':flLocked()?'이번 주 영입을 이미 써서 빈자리는 다음 주 월요일부터 채울 수 있어요':'빈자리는 이번 주에 한 명만 새로 모실 수 있어요'}
+function flDropTx(){return !FLG||FLG.week<=1||FLG.free||flWild()?'빈자리는 바로 다시 채울 수 있어요':flLocked()&&flLast()&&flWcLeft()?'이번 주 영입을 이미 써서 전원 교체 카드를 써야 다시 채울 수 있어요':flLocked()&&flLast()?'마지막 주라 이번 라운드에는 다시 채울 수 없고, 5명이 안 되면 순위와 보상에서 빠져요':flLocked()?'이번 주 영입을 이미 써서 빈자리는 다음 주 월요일부터 채울 수 있어요':'빈자리는 이번 주에 한 명만 새로 모실 수 있어요'}
 function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3></header><p class="me-e">불러오는 중</p></section>`;
  const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0),slots=[...picks,...Array(Math.max(0,5-picks.length)).fill(null)];
  const rule=flRuleTx();
@@ -120,7 +125,7 @@ async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.qu
 function flMv(x){const t=+x.trend||0;return t?`<em class="fl-tr ${t>0?'up':'dn'}" aria-label="이번 주 ${t>0?'1 올랐어요':'1 내렸어요'}">${t>0?'▲':'▼'}</em>`:''}
 function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.querySelector('.fl-mk');
  const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
- const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(flLocked()?`<small class="fl-lock">이번 주 영입을 썼어요. 다음 주 월요일에 다시 영입할 수 있어요</small>`:'');
+ const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(flLocked()?`<small class="fl-lock">이번 주 영입을 썼어요. ${flLast()?'새 라운드는 다음 주 월요일에 시작해요':'다음 주 월요일에 다시 영입할 수 있어요'}</small>`:'');
  /* 보기 탭과 칩 */
  const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
  const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['hot','지금 뜨는'],['pop','많이 영입'],['gem','원석']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
@@ -137,7 +142,7 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left||wkLock,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
   return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
    <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i>${flMv(x)}</b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'영입 비용'}</small>${+x.nxt?`<small class="fl-nx">다음 주 ${+x.nxt>0?'+1':'-1'} 예상</small>`:''}</span>
-   <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?'다음 주에':x.cost>left?'예산 초과':'영입'}</button></li>`};
+   <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?(flLast()?'영입 끝':'다음 주에'):x.cost>left?'예산 초과':'영입'}</button></li>`};
  let h=L.slice(0,60).map(row).join('');
  list.innerHTML=h||`<li class="me-e">조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>`}
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}

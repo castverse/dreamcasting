@@ -8,4 +8,5 @@
 .xk-ad .xk-po{background:none!important}
 .xk-ad .xk-po::before{display:none!important}
 .xk-ad .xk-po i{border-radius:22px;box-shadow:none}
-.xk-ad .xk-po{width:fit-content;max-width:calc(100% - 28px);margin-left:auto!important;margin-right:auto!important;border:0!important;outline:0!important;box-shadow:none!important}
+/* 폭은 비율로 정함: fit-content로 두면 사파리에서 폭이 0이 되어 포스터가 사라졌음(12/22) */
+.xk-ad .xk-po{width:auto;aspect-ratio:2/3;max-width:calc(100% - 28px);margin-left:auto!important;margin-right:auto!important;border:0!important;outline:0!important;box-shadow:none!important}

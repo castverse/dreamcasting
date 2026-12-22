@@ -80,7 +80,7 @@ const ONB_T0=Date.now();setTimeout(function wait(){if(location.hash==='#welcome'
 /* 체험 투표: 비로그인도 계속 고를 수 있음(12/3 이탈 점검). 표는 기기에 두고, 3표부터 저장 권유는 하되 막지 않음. GUEST_MAX표에서만 로그인 필요 */
 const GUEST_MAX=100000;/* 12/15 David: 체험 표 한도 없앰. 저장 권유는 가치가 생기는 순간에만(live_entry.js) */
 async function guestPick(t,r,cid){const a=pend().filter(p=>p.rid!==r.id);a.push({tid:t.id,rid:r.id,cid,at:Date.now()});setPend(a);track('guest_vote',{t:t.id,r:r.id,c:cid,m:{n:a.length}});
- const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length,t)}
+ const pk=await rpc('role_peek',{rid:r.id,cid}).catch(()=>null);/* 표를 내고 바로 다른 화면으로 옮겼으면 결과 시트를 그 화면 위에 띄우지 않고 다음 배역으로만 넘겨 둠(12/22) */if(curView()!=='deck'||document.body.classList.contains('rt-on')){const q=curRole();if(q&&q.id===r.id)nextRole();return}const me=(r.cands.find(c=>c.id===cid)||{}).name||'';showPeek(r,me,pk,a.length,t)}
 /* 12/19 David(시안 캔버스 3번 "고른 뒤 결과 슬라이드업", 디자인 기준 live_ds.css): 내 픽 사진 + 도넛(나와 같은 선택), 후보 막대(내 픽 크림, 나머지 회색),
    옆으로(같은 배우 다른 역)와 깊이(이 판 이야기) 두 보조 버튼, 주 버튼 "다음 배역" 하나. 게스트 체험 표는 서버 집계에 없으므로 화면에서만 한 표 더함
    다른 코드가 쓰는 자리는 그대로: #dkPeek, .peek, data-act peek-x, peek-share, peek-save */

@@ -76,6 +76,8 @@ function vsUndoArgs(d){const dev=typeof CFD!=='undefined'?CFD:null;
  if(d.kind)return {kind:d.kind,pk:d.pk,dev:SID||null};return null}
 /* 12/22: 되돌리기는 위 칸(배역 투표)을 가리지 않게 연속 기록 줄 왼쪽에 놓고, 연속 기록 알약은 그만큼 오른쪽으로 비켜 줌(--vuS). VS 한판이 아닌 화면에서는 감춤 */
 function vsUndoAt(){const el=document.getElementById('vsUndo'),rt=document.documentElement;if(!el)return;const on=typeof curView!=='function'||curView()==='vs',k=on&&document.querySelector('#duel .vstk'),v=k&&k.closest('.vsf');el.hidden=!on;
+ /* 짧은 휴대폰은 연속 기록 줄이 없으므로 사진(포스터) 칸의 오른쪽 위에. 위 탭을 가렸음(12/22) */
+ if(on&&(!k||!k.getClientRects().length)){const b=document.querySelector('#duel .vsf'),p=b&&b.querySelector('.fight,.xk-pair,.xk-po');if(p&&p.getClientRects().length){const B=b.getBoundingClientRect();el.style.left=Math.round(B.right-el.offsetWidth-8)+'px';el.style.top=Math.round(p.getBoundingClientRect().top+8)+'px';rt.style.removeProperty('--vuS');rt.style.removeProperty('--vuO');return}}
  if(!on||!k||!v||!k.getClientRects().length){el.style.top=el.style.left='';rt.style.removeProperty('--vuS'),document.documentElement.style.removeProperty('--vuO');return}
  const V=v.getBoundingClientRect(),K=k.getBoundingClientRect(),L=V.left+(V.width-K.width)/2,l=V.left+8,s=Math.max(0,l+el.offsetWidth+8-L),br=v.querySelector('.vsf-bar'),mx=br?br.getBoundingClientRect().top-el.offsetHeight-4:1e4;/* 짧은 화면에서도 아래 버튼을 가리지 않게 */
  el.style.left=Math.round(l)+'px';el.style.top=Math.round(Math.min(mx,K.top+K.height/2-el.offsetHeight/2))+'px';rt.style.setProperty('--vuS',Math.round(s)+'px');rt.style.setProperty('--vuO',L+K.width+s>V.right+4?'0':'1')/* 좁은 화면에서 둘이 못 들어가면 연속 기록을 잠깐 감춤 */}

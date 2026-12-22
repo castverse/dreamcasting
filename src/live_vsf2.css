@@ -13,3 +13,5 @@
 #duel .vstk-m{display:flex;align-items:center;gap:8px}
 #duel .vstk-t{font-size:11px;color:var(--ds-mute)}#duel .vstk-t b{color:var(--ds-info)}
 #duel .vstk-p{margin:0}
+/* 12/22: 배역 이름이 길면 이름만 줄이고 물음은 한 줄로 */
+#duel .vsf-hd .vh-r{max-width:100%;min-width:0}#duel .vsf-hd .vh-r em{white-space:nowrap;flex:none}

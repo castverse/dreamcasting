@@ -23,7 +23,7 @@ function abkPaint(){const I=abkGet(),show=!!(I&&Date.now()-I.at<ABK_TTL&&!abkHer
   document.body.appendChild(d);ABK.el=d;ABK.i=0;clearInterval(ABK.tm);
   if(L.length>1&&!(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))ABK.tm=setInterval(()=>{if(document.hidden||!ABK.el)return;const im=ABK.el.querySelectorAll('.abk-cir img');if(!im.length)return;ABK.i=(ABK.i+1)%im.length;im.forEach((x,j)=>x.classList.toggle('on',j===ABK.i))},3200);
   try{track&&track('isl_show',{m:{pid:I.pid,h:h.slice(0,12)}})}catch(e){}}
- ABK.el.classList.toggle('mini',mini);const tb=document.getElementById('tnBar'),r=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null;ABK.el.style.top=r&&r.bottom>0&&r.top<60?Math.round(r.bottom+6)+'px':''}
+ ABK.el.classList.toggle('mini',mini);const tb=document.getElementById('tnBar'),r=tb&&tb.getClientRects().length?tb.getBoundingClientRect():null;ABK.el.style.top=r&&r.bottom>0&&r.top<50?Math.round(r.bottom+6)+'px':''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="abk-go"],[data-act="abk-x"]');if(!b)return;e.preventDefault();e.stopPropagation();const I=abkGet();if(!I)return;
  if(b.dataset.act==='abk-x'){try{track&&track('isl_x',{m:{pid:I.pid}})}catch(x){}abkOff();return}
  try{track&&track('isl_back',{m:{pid:I.pid,h:(location.hash||'').slice(0,12)}})}catch(x){}

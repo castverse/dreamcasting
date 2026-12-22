@@ -48,7 +48,10 @@ async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return fa
 async function fstSearch(q){FST.q=q;if(!q){FST.res=null;fstPaint();return}
  const [a,w,r]=await Promise.all([rpc('people_search',{q}).catch(()=>[]),rpc('pick3_work_search',{q}).catch(()=>[]),rpc('pick3_role_search',{q}).catch(()=>[])]);
  const A=(a||[]).slice(0,8).map(x=>({pid:x.id,name:x.name,_k:'actor'}));try{await loadNames(A.map(x=>x.name))}catch(e){}
- FST.res=[...A.filter(x=>IMG['p:'+x.name]).slice(0,4),...(w||[]).slice(0,3).map(x=>({...x,_k:'work'})),...(r||[]).slice(0,3).map(x=>({...x,_k:'role'}))];
+ /* 12/22: 검색 결과 배역도 첫 화면처럼 원작 배우 사진으로(판 포스터면 세 배역이 같은 얼굴) */
+ const R0=(r||[]).filter(x=>x.rid&&x.tid).slice(0,3),R1=R0.length?await fstOrig(R0):[],R=R0.map(x=>R1.find(y=>y.rid===x.rid)||x);
+ if(FST.q!==q||!FST.sOpen||FST.busy||!document.getElementById('fstov'))return;/* 그사이 다시 찾았거나 닫았으면 늦은 결과를 그리지 않음 */
+ FST.res=[...A.filter(x=>IMG['p:'+x.name]).slice(0,4),...(w||[]).slice(0,3).map(x=>({...x,_k:'work'})),...R.map(x=>({...x,_k:'role'}))];
  track('fst_search',{m:{n:FST.res.length}});fstPaint()}
 /* 덱 만들기: first_deck 줄마다 그 판을 받아 배역 하나와 후보 4명만 남김 */
 async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);FST.d0=done.length;
@@ -156,7 +159,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
 /* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
 new MutationObserver(()=>{if(!FST.on)return;const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
  const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'리포트 보기 ›';b.classList.add('fst-next');
- if(!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent=left?`리포트까지 ${left}판 남았어요`:'캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}}).observe(document.documentElement,{childList:true,subtree:true});
+ if(!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent=left?`리포트까지 ${left}표 남았어요`:'캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}}).observe(document.documentElement,{childList:true,subtree:true});
 /* 2) 쉬어 가기: 3표 뒤 VS 한판, 5표 뒤 촉 하나(건너뛸 수 있고 표 수에는 안 셈). VS는 아직 덜 본 축을 가르는 대결(first_vs) */
 FST.br={};FST.axUsed=[];
 function fstBreak(){if(!FST.on||document.getElementById('fstBr'))return;const n=fstVotes();

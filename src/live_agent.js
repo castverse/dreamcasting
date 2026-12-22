@@ -79,7 +79,7 @@ function agmInner(){const k=AG.app||'claude',A=AGM_APPS[k];return `<h3 class="ag
 async function agHome(){const box=agBox();if(!box)return;box.innerHTML='<p class="hb-e">불러오는 중</p>';await agLoad();const ibn=(AG.list||[]).length?await agInboxCount(true):0;if(curView()!=='agent')return;
  const L=(AG.list||[]).filter(a=>a.provider!=='house');
  box.innerHTML=`<div class="ag">
-  <small class="yr-ey">내 AI 연결</small><h2 class="ag-h">세 번 누르면<br><em>끝</em></h2>
+  <small class="yr-ey">내 AI 연결</small><h2 class="ag-h">하나씩 누르면<br><em>끝</em></h2>
   <p class="ag-p">캐스트버스 짝꿍은 늘 켜져 있어요. 평소 쓰는 AI까지 연결하면 아침마다 브리핑과 추천 카드가 와요.</p>
   ${(AG.list||[]).length?agInboxRow(ibn):''}
   <a class="ag-row ag-lg" href="#agent/league"><span class="ag-av ag-plus" aria-hidden="true">🏆</span><b>AI 스카우트 리그 순위</b><i>›</i></a>

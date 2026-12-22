@@ -1,0 +1,29 @@
+/* @load 20261222-1510 배역 투표 "주연과 조연". src/live_lead.js */
+.hc-arc.lead{margin:10px 0 0;overflow:hidden;background:var(--ds-bg);perspective:none}
+.hc-arc.lead .card{margin:0;border-radius:0;background:var(--ds-s2);box-shadow:none;animation:none;filter:none;transform:none;contain:strict;transition:left .5s cubic-bezier(.3,.7,.2,1),top .5s cubic-bezier(.3,.7,.2,1),width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1),filter .5s ease}
+.hc-arc.lead .card:not(.on){filter:brightness(.82)}
+.hc-arc.lead .card.on{box-shadow:none}
+.hc-arc.lead .card.ld-off{display:none}
+.hc-arc.lead .card::after{background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.82))}
+.hc-arc.lead .card:not(.on)::after{background:linear-gradient(180deg,transparent 62%,rgba(0,0,0,.75))}
+/* 조연: 이름만. 번호와 최근작은 주연에서 */
+.hc-arc.lead .card .no{display:none}
+.hc-arc.lead .card:not(.on) .nm{left:8px;right:6px;bottom:7px}
+.hc-arc.lead .card:not(.on) .nm b{font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-arc.lead .card:not(.on) .nm small{display:none}
+.hc-arc.lead .card.on .nm b{font-size:24px}
+.hc-arc.lead .card.keep:not(.on){box-shadow:none}
+.hc-arc.lead .card.keep:not(.on) .kp{top:6px;left:6px;transform:none;font-size:9px;letter-spacing:.06em;padding:2px 5px}
+.hc-arc.lead .card.on .ask{bottom:78px}
+.hc-arc.lead .ld-more{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;padding:0;background:var(--ds-s3);color:var(--ds-ink);font:400 12px var(--ds-f-body);cursor:pointer}
+.hc-arc.lead .ld-more b{font:400 24px/1 var(--ds-f-num);color:var(--ds-info)}
+.hc-arc.lead.ld-in .card:not(.on){animation:ldIn .35s ease-out}
+@keyframes ldIn{from{opacity:0;scale:1.06}to{opacity:1;scale:1}}
+/* 확정: 주연에만 조명 */
+.hc-arc.lead.picked{overflow:hidden}
+.hc-arc.lead.picked .card:not(.on):not(.fly){opacity:1;filter:brightness(.16) grayscale(1)}
+.hc-arc.lead.picked .card.on::after{background:radial-gradient(ellipse 72% 62% at 50% 40%,transparent 52%,rgba(0,0,0,.72)),linear-gradient(180deg,transparent 58%,rgba(0,0,0,.82));animation:ldSpot .55s ease-out}
+@keyframes ldSpot{from{opacity:0}to{opacity:1}}
+.hc-arc.lead .cast{top:14px;left:14px;transform:rotate(-5deg);animation-name:ldCast}
+@keyframes ldCast{0%{transform:scale(2.2) rotate(-14deg);opacity:0}100%{transform:rotate(-5deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.hc-arc.lead .card{transition:none}.hc-arc.lead.ld-in .card:not(.on),.hc-arc.lead.picked .card.on::after,.hc-arc.lead .cast{animation:none}}

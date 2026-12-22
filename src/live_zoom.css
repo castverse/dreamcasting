@@ -1,0 +1,4 @@
+/* @load 20261222-1520 사진이 커지며 이어지는 전환. src/live_zoom.js */
+.zm{position:fixed;z-index:9000;pointer-events:none;background:var(--ds-s2) center 20%/cover no-repeat;overflow:hidden;contain:strict}
+.zm.go{transition:left .5s cubic-bezier(.3,.7,.2,1),top .5s cubic-bezier(.3,.7,.2,1),width .5s cubic-bezier(.3,.7,.2,1),height .5s cubic-bezier(.3,.7,.2,1),border-radius .5s ease,opacity .24s ease}
+.zm.off{opacity:0;transition:opacity .24s ease}

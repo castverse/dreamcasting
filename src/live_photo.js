@@ -45,9 +45,11 @@ function pfGrade(el,p){if(!PF_GRADE)return;const st=PF.st[p],f=PF.f[p];if(!st||!
  el.style.backgroundSize=`100% 100%,${bs}`;el.style.backgroundPosition=`0 0,${bp}`;el.style.backgroundRepeat='no-repeat';el.dataset.pbs=el.style.backgroundSize}
 /* 동그란 사람 사진 칸 → 3:4 세로 칸 */
 /* 12/10: 판 원형 링(캐스팅 맨 위 .tdrow .ring)처럼 원형이 디자인인 자리는 3:4로 바꾸지 않음(얼굴 정보가 채워지면서 링 밖으로 튀어나왔음) */
+/* 이름으로 받은 배우 사진(IMG, 검수 사진 AMF)의 경로인지 */
+let PF_PS=null,PF_PN='';function pfPerson(p){const n=Object.keys(IMG).length+'|'+(typeof AMF!=='undefined'?Object.keys(AMF).length:0);if(n!==PF_PN){PF_PN=n;PF_PS=new Set();for(const k in IMG)if(k.startsWith('p:')){const q=pfPath(IMG[k]);if(q)PF_PS.add(q)}if(typeof AMF!=='undefined')for(const k in AMF){const q=AMF[k]&&(AMF[k].p?String(AMF[k].p).replace(/^\//,''):pfPath(AMF[k].u));if(q)PF_PS.add(q)}}return PF_PS.has(p)}
 function pfUncircle(box){if(box.dataset.pfc||box.closest('.ring,.tdrow,[data-round]'))return;const cs=getComputedStyle(box),W=box.offsetWidth,H=box.offsetHeight;if(!W||W>140||Math.abs(W-H)>2)return;
  const rad=parseFloat(cs.borderTopLeftRadius)||0;if(!(rad>=W/2-1||/50%/.test(cs.borderTopLeftRadius)))return;
- box.dataset.pfc='1';box.style.height=Math.round(W*4/3)+'px';box.style.minHeight=box.style.height;box.style.borderRadius=(W<=40?8:W<=72?10:14)+'px';box.style.flexShrink='0';
+ box.dataset.pfc='1';/* 이미 동그라미로 보인 칸은 크기를 바꾸지 않고 모서리만(12/22) */if(box.dataset.pflate){delete box.dataset.pflate;box.style.borderRadius=(W<=40?8:W<=72?10:14)+'px';box.querySelectorAll('img').forEach(i=>{i.style.borderRadius='inherit'});return}box.style.height=Math.round(W*4/3)+'px';box.style.minHeight=box.style.height;box.style.borderRadius=(W<=40?8:W<=72?10:14)+'px';box.style.flexShrink='0';
  box.querySelectorAll('img').forEach(i=>{i.style.borderRadius='inherit';i.style.height='100%'})}
 /* 얼굴 맞춤 배치. f=[w,h,fx,fy,fw,fh,ex,ey,n] */
 function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<8)return false;
@@ -108,7 +110,7 @@ function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(
  if(el.tagName==='IMG'&&!el.dataset.pbx)el.dataset.pbx=getComputedStyle(el).objectFit!=='cover'&&el.parentElement?'p':'s';
  const box=el.dataset.pbx==='p'?el.parentElement:el;
  const key=p+'|'+box.clientWidth+'x'+box.clientHeight;if(!force&&el.dataset.pk===key&&(el.tagName==='IMG'||el.style.backgroundSize===el.dataset.pbs)&&!(/,/.test(el.style.backgroundSize)&&!/radial-gradient/.test(el.style.backgroundImage)))return;
- if(!(p in PF.f)){pfAsk(p);return}
+ if(!(p in PF.f)){/* 12/22 화면 밀림: 배우 사진인 줄 이미 아는 동그란 칸은 처음 그릴 때 바로 3:4로(얼굴 위치를 받은 뒤 칸이 커지며 아래가 밀렸음) */const cb=el.tagName==='IMG'?el.parentElement:el;if(cb&&cb.offsetWidth<=140){if(pfPerson(p))pfUncircle(cb);else if(!cb.dataset.pfc)cb.dataset.pflate='1'}pfAsk(p);return}
  const f=PF.f[p];el.dataset.pf=p;
  if(f&&f[8]>0&&f[5]>0){if(el.tagName==='IMG'){const par=el.parentElement;if(par&&par.offsetWidth<=140)pfUncircle(par)}else pfUncircle(el);
   if(!pfFit(el,box,f,u))return;pfTint(el,u,p);pfGrade(el,p)}

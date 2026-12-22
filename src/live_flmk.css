@@ -1,0 +1,42 @@
+/* @load 20261222-2340 영입 시장: 권역과 탭을 바꿔도 제자리 */
+/* 12/22 David: 창 높이를 고정하고 목록 칸만 스크롤. 배우가 한 명이거나 없어도 제목, 탭, 권역 칩이 움직이지 않음 */
+#flSheet .s1sh-in{display:flex;flex-direction:column;height:86vh;height:86dvh;max-height:none;overflow:hidden;padding-bottom:0;box-sizing:border-box}
+#flSheet .s1sh-in>*{flex:none}
+#flSheet .fl-top{position:static;min-height:46px;box-sizing:border-box;align-items:center}
+#flSheet .fl-vt{min-height:42px}
+#flSheet .fl-ch{min-height:34px}
+#flSheet .s1sh-in>.fl-mk{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-top:6px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#flSheet .fl-mk::-webkit-scrollbar{display:none}
+/* 줄: 사진, 글, 7일 점수, 비용, 버튼이 모든 배우에서 같은 자리 */
+#flSheet .fl-mk li:not(.me-e){display:grid;grid-template-columns:minmax(0,1fr) 40px 44px 58px;gap:8px;height:104px;padding:0;box-sizing:border-box;align-items:center}
+#flSheet .fl-mk .nm>span:last-child{flex:1;min-width:0}
+#flSheet .fl-mk .nm b,#flSheet .fl-mk .nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flSheet .fl-mk .nm b{line-height:23px}
+@media (max-width:389px){#flSheet .fl-mk .nm b.flnm-l{font-size:13px}}
+#flSheet .fl-mk .nm small{line-height:16px}
+#flSheet .fl-mk .nm .why{color:var(--ds-info)}
+#flSheet .fl-num{position:relative;min-width:0;align-items:center}
+#flSheet .fl-num b{line-height:20px;white-space:nowrap}
+#flSheet .fl-num>small{line-height:16px;height:16px}
+#flSheet .fl-num.c b{position:relative}
+#flSheet .fl-num.c b i{margin:0}
+#flSheet .fl-tr{position:absolute;left:100%;top:0}
+#flSheet .fl-gem{display:block;line-height:16px;padding:0 6px}
+#flSheet .fl-num .fl-nx{position:absolute;top:100%;right:0}
+#flSheet .fl-mk .b{width:58px;padding-left:0;padding-right:0;justify-content:center;text-align:center;white-space:nowrap;font-size:12px}
+/* 12/22 David: 내 팀 점수는 별 한가운데(별 선이 만드는 오각형의 중심, 세로 52%).
+   흐름 그래프가 붙은 묶음은 주목 좌석이 커지면 맨 위 배우 이름과 겹쳤으므로 줄이고, 낮은 화면에서는 범례, 그래프 순으로 뺌 */
+.fl-star5 .fl-mid{top:52%}
+.fl-star5 .fl-mid2{top:53.5%;transform:translate(-50%,-50%);width:38%;gap:0}
+.fl-star5 .fl-mid2>b{font-size:28px}
+.fl-star5 .fl-mid2>small{margin-top:1px;line-height:14px}
+.fl-star5 .fl-mid2 svg{height:28px;margin-top:4px}
+.fl-star5 .fl-mid2 .fl-mid-d{margin-top:3px;line-height:14px}
+.fl-star5 .fl-mid2 .fl-mid-d b{font-size:12px;line-height:14px}
+@media (max-height:830px){.fl-star5 .fl-mid2 .fl-mid-l{display:none}.fl-star5 .fl-mid2>b{font-size:24px}.fl-star5 .fl-mid2{top:54.5%}.fl-star5 .fl-mid2 svg{height:20px;margin-top:3px}}
+@media (max-height:790px){.fl-star5 .fl-mid2 svg{display:none}.fl-star5 .fl-mid2{top:57%}.fl-star5 .fl-mid2>b{font-size:20px}.fl-star5 .fl-mid2>small,.fl-star5 .fl-mid2 .fl-mid-d{margin-top:0;font-size:10.5px;line-height:13px}}
+/* 캐스팅 첫 화면의 리그 카드는 별이 더 작으므로 숫자와 평균 차이만 */
+.c4-lg .fl-star5 .fl-mid2{top:57%}
+.c4-lg .fl-star5 .fl-mid2 svg,.c4-lg .fl-star5 .fl-mid2 .fl-mid-l{display:none}
+.c4-lg .fl-star5 .fl-mid2>b{font-size:20px}
+@media (max-height:700px){.c4-lg .fl-star5 .fl-seat small{display:none}}

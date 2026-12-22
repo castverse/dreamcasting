@@ -131,7 +131,7 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  const left=100-((FLG&&+FLG.used)||0),n=(FLG&&(FLG.picks||[]).length)||0,full=n>=5,st=flStars();
  const top=el.querySelector('.fl-top');if(top)top.innerHTML=`<span>남은 예산 <b class="num">${left}</b></span><span>빈자리 <b class="num">${5-n}</b>/5</span>`+(flLocked()?`<small class="fl-lock">이번 주 영입을 썼어요. ${flLast()?'새 라운드는 다음 주 월요일에 시작해요':'다음 주 월요일에 다시 영입할 수 있어요'}</small>`:'');
  /* 보기 탭과 칩 */
- const regs=[...new Set(FLGM.map(x=>x.reg).filter(Boolean))].filter(r=>FL_REG[r]);
+ const regs=Object.keys(FL_REG);
  const vt=el.querySelector('.fl-vt');if(vt)vt.innerHTML=[['hot','지금 뜨는'],['pop','많이 영입'],['gem','원석']].map(([k,l])=>`<button class="${FLM.v===k?'on':''}" data-act="flv" data-v="${k}">${l}</button>`).join('');
  const ch=el.querySelector('.fl-ch');if(ch)ch.innerHTML=`${regs.map(r=>`<button class="${FLM.reg===r?'on':''}" data-act="flc" data-k="reg" data-r="${r}">${FL_REG[r]}</button>`).join('')}`;
  let L=FLGM.filter(x=>!FLM.reg||x.reg===FLM.reg);
@@ -143,12 +143,13 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  const HM=Math.max(1,...L.flatMap(x=>(x.hist||[]).map(y=>+y.pts||0)));
  /* 12/10 David: 2주차부터 이번 주 영입을 이미 썼으면 영입 버튼을 처음부터 막고 이유를 보여 줌(전엔 눌러도 오류 안내가 시트 뒤에 가려져 아무 반응이 없어 보였음) */
  const wkLock=flLocked();
- const row=x=>{const nm=dnS(x.name),no=x.mine||full||x.cost>left||wkLock,meta=[FL_REG[x.reg],+x.races?`물망 ${+x.races}`:'',`영입률 ${+x.sel||0}%`,+x.adds?`이번 주 영입 ${+x.adds}`:''].filter(Boolean).join(', ');
-  return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b>${esc(nm)}</b>${x.why?`<small class="fl-why">${esc(x.why)}</small>`:''}<small class="fl-meta">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
+ /* 12/22 David: 모든 줄을 같은 세 줄(이름 / 읽는 이름과 권역 / 물망, 영입률 또는 찾은 이유)과 막대로. 높이와 숫자 자리가 배우마다 달라지지 않게 */
+ const row=x=>{const dm=/^([^가-힣]+?)\s*\(([가-힣][가-힣 .·]*)\)$/.exec(dispName(x.name)),nm=dm?dm[1]:dnS(x.name),no=x.mine||full||x.cost>left||wkLock,sub=[dm&&dm[2],FL_REG[x.reg]].filter(Boolean).join(', '),meta=x.why||[FLM.v==='pop'?`이번 주 영입 ${+x.adds||0}`:`물망 ${+x.races||0}`,`영입률 ${+x.sel||0}%`].join(', ');
+  return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b${/^[\x00-\u024f]+$/.test(nm)&&nm.length>12?' class="flnm-l"':''}>${esc(nm)}</b><small class="fl-sub">${esc(sub)||'&nbsp;'}</small><small class="fl-meta${x.why?' why':''}">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
    <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i>${flMv(x)}</b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'영입 비용'}</small>${+x.nxt?`<small class="fl-nx">다음 주 ${+x.nxt>0?'+1':'-1'} 예상</small>`:''}</span>
    <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?(flLast()?'영입 끝':'다음 주에'):x.cost>left?'예산 초과':'영입'}</button></li>`};
  let h=L.slice(0,60).map(row).join('');
- list.innerHTML=h||`<li class="me-e">조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>`}
+ list.scrollTop=0;list.innerHTML=h||`<li class="me-e">조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>`}
 function flSheet(){if(needLogin())return;let el=$('#flSheet');if(!el){el=document.createElement('div');el.id='flSheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','영입 시장');document.body.appendChild(el)}
  el.innerHTML=`<div class="s1sh-in"><header><h3>영입 시장</h3><button data-act="flx" aria-label="닫기">닫기</button></header>
  <div class="fl-top"></div>

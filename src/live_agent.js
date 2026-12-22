@@ -208,8 +208,10 @@ async function agMeLoad(box){const L=await agLoad();let h;
 function agSet(aid){const a=(AG.list||[]).find(x=>+x.id===aid);if(!a)return;if(a.provider==='house'&&typeof budSet==='function'){budSet(a);return}
  dSheet(`${a.name} 설정`,`<div class="me-set ag-set"><label for="agRen">이름</label><input id="agRen" type="text" maxlength="20" value="${esc(a.name)}"><div class="ag-avs">${Object.keys(AG_AV).map(k=>`<button class="${a.avatar===k?'on':''}" data-act="agav2" data-k="${k}">${agAv(k,44)}</button>`).join('')}</div><button class="b buy" data-act="agsave" data-id="${aid}">저장</button><button class="b" data-act="agrevoke" data-id="${aid}">연결 끊기</button><small>연결을 끊으면 AI가 더는 읽거나 남길 수 없어요. 지난 기록과 캐스트버스 계정은 남아요. 계정까지 지우려면 나 탭 맨 아래 계정 삭제</small></div>`)}
 
-/* ---- 가입 직후 한 번: AI 짝꿍도 연결할까요 ---- */
-setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=localStorage.getItem('dc_agask')}catch(e){return}if(k)return;
+/* ---- 가입 직후 한 번: AI 짝꿍도 연결할까요 ----
+   12/22 David: 지금은 AI 짝꿍을 쓰지 않아 끔(리그 모시기를 누르면 게스트 계정이 생기면서 이 시트가 떴음). 되돌리기 AGASK_ON=true */
+const AGASK_ON=false;
+if(AGASK_ON)setInterval(()=>{if(!USER||!PROF||curView()==='agent')return;let k=null;try{k=localStorage.getItem('dc_agask')}catch(e){return}if(k)return;
  if(document.querySelector('.modal.on,#onb.on,#dSheet:not([hidden])'))return;
  try{localStorage.setItem('dc_agask','1')}catch(e){}
  const fresh=PROF.created_at&&Date.now()-new Date(PROF.created_at)<3*864e5;if(!fresh)return;

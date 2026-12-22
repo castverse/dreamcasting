@@ -115,7 +115,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
  /* 12/22 시안 19: 장 이름 a 표지, b 끌리는 결, r 결정 리플레이(live_rep5.js, 기록이 모자라면 없음), m 캐스팅 스타일, z 명함 */
  const RP=DNA.mode==='votes'&&typeof r5Replay==='function'?r5Replay():'',PG=RP?['a','b','r','m','z']:['a','b','m','z'],NX={b:'가장 강하게 끌린 결 보기',r:'고른 순간 다시 보기',m:'내 캐스팅 스타일 보기',z:'감독 명함 받기'},KC={a:'k0',b:'k1',r:'kr',m:'k2',z:'k3'};
  const bars=k=>`<div class="dns-bar">${PG.map((_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
- const nav=k=>k===PG.length-1?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>${DNA.mode==='votes'?'<button class="dns-pv dns-sk" data-act="fst-anchor">건너뛰기 ›</button>':''}</div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${NX[PG[k+1]]} ›</button></div>`;
+ const nav=k=>k===PG.length-1?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>${DNA.mode==='votes'?'<button class="dns-pv dns-sk" data-act="fst-anchor">건너뛰기 ›</button>':''}</div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':''}<button class="dns-nx" data-act="dna-sn" data-d="1">${NX[PG[k+1]]} ›</button></div>`;
  const card=(p,inner)=>{const k=PG.indexOf(p);return `<section class="dns-c ${KC[p]}${k===0?' on':''}" data-c="${k}" data-p="${p}">${bars(k)}<small class="dns-k">${k+1} / ${PG.length}</small>${inner}${nav(k)}</section>`};
  const c1=`<p class="dns-lead">${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거`:''}로<br>읽어 낸 당신이<br>끌리는 배역의 결은</p>
   <div class="dns-ltr">${[0,1,2,3].map(i=>`<span class="${Math.abs(R.v[i])>=.34?'hi':''}" style="--d:${.25+i*.18}s">${ltr(i)}</span>`).join('')}</div>
@@ -495,7 +495,7 @@ body.dna-play #iaSeg{visibility:hidden}
 #dna .dns-card h2{margin:6px 0 0;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:32px;line-height:1.12}#dna .dns-card p{margin:0;font-size:14px;line-height:1.5}#dna .dns-card small{font-size:11px;color:#555}
 #dna .dns-c .dn-fit{margin-top:12px}
 #dna .dns-nav{margin-top:auto;padding-top:18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-#dna .dns-nx{flex:1;max-width:260px;margin-left:auto;height:50px;border-radius:14px;border:0;background:var(--cta,#FF7A1A);color:#0A0A0B;font:700 15px inherit;cursor:pointer;animation:dnsNudge 2.4s 1.5s ease-in-out infinite}
+#dna .dns-nx{flex:1;height:50px;border-radius:14px;border:0;background:var(--cta,#FF7A1A);color:#0A0A0B;font:700 15px inherit;cursor:pointer;animation:dnsNudge 2.4s 1.5s ease-in-out infinite}
 #dna .dns-pv{height:50px;padding:0 14px;border-radius:14px;border:1px solid rgba(244,241,232,.22);background:none;color:#F4F1E8;font:600 14px inherit;cursor:pointer}
 @keyframes dnsNudge{0%,80%,100%{transform:none}88%{transform:translateX(4px)}94%{transform:translateX(-2px)}}
 #dna .dns-rep{margin-top:20px;display:flex;gap:14px;align-items:center;background:#141414;border-radius:18px;padding:12px}

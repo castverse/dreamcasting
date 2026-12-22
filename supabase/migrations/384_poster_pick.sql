@@ -2,6 +2,7 @@
 -- 고르는 일은 tools/poster_pick.py(얼굴 수만 셈), 여기는 고른 값을 보관하고 작품 표마다 같은 포스터가 되게 맞춤.
 -- 끄기: update app_config set v='{"on":false}' where k='poster_pick'  (새로 들어오는 값에 더 적용하지 않음)
 -- 지난 포스터로 되돌리기: down/384_poster_pick.down.sql
+set lock_timeout = '3s';
 create table if not exists poster_pick(
   key text primary key,                 -- 'tv:123', 'movie:123'
   path text,                            -- 고른 포스터(/abc.jpg). null이면 지금 포스터 그대로
@@ -11,6 +12,10 @@ create table if not exists poster_pick(
   at timestamptz not null default now());
 alter table poster_pick enable row level security;
 revoke all on poster_pick from public, anon, authenticated;
+-- 바꾸기 전 줄마다의 포스터(표마다 처음 값이 다를 수 있음). 되돌리기용
+create table if not exists poster_pick_old(t text, id text, old text, primary key(t, id));
+alter table poster_pick_old enable row level security;
+revoke all on poster_pick_old from public, anon, authenticated;
 insert into app_config(k, v) values ('poster_pick', '{"on":false}') on conflict (k) do nothing;
 
 -- 여러 작품의 고른 포스터 {key: path}. 바뀐 것만
@@ -71,6 +76,14 @@ declare m jsonb := poster_paths(ks); a text[]; c int; n int := 0;
 begin
   select array_agg(k) into a from jsonb_object_keys(m) k;
   if a is null then return 0; end if;
+  insert into poster_pick_old(t, id, old)
+    select 'topics', t.id::text, t.work->>'poster' from topics t where topic_tmdb_key(t.work) = any(a)
+    union all select 'ip_work', w.key, w.poster from ip_work w where w.key = any(a)
+    union all select 'now_titles', w.key, max(w.poster) from now_titles w where w.key = any(a) group by w.key
+    union all select 'ott_top10', w.tkey, max(w.poster) from ott_top10 w where w.tkey = any(a) group by w.tkey
+    union all select 'film_type', w.wkey, max(w.poster) from film_type w where w.wkey = any(a) group by w.wkey
+    union all select 'tmdb_cache', substr(w.k, 3), w.url from tmdb_cache w where w.k in (select 'k:' || x from unnest(a) x)
+    on conflict do nothing;
   update topics t set work = t.work where topic_tmdb_key(t.work) = any(a)
     and _poster_swap(t.work->>'poster', m->>topic_tmdb_key(t.work), 'x') is distinct from t.work->>'poster';
   get diagnostics c = row_count; n := n + c;
@@ -88,7 +101,7 @@ revoke all on function public._poster_apply(text[]) from public, anon, authentic
 create or replace function public.poster_todo(lim int, tok text) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  if tok is null or tok <> (select v from ops_secret where k = 'face_tok') then raise exception 'no'; end if;
+  if tok is null or tok is distinct from (select v from ops_secret where k = 'face_tok') then raise exception 'no'; end if;
   return (with w as (
       select topic_tmdb_key(t.work) key, t.work->>'poster' cur, 0 o, 0 pop from topics t
       union all select n.key, n.poster, 1, coalesce(n.pop, 0) from now_titles n
@@ -113,7 +126,9 @@ create or replace function public.poster_pick_put(rows jsonb, tok text) returns 
 language plpgsql security definer set search_path to 'public' as $$
 declare ks text[];
 begin
-  if tok is null or tok <> (select v from ops_secret where k = 'face_tok') then raise exception 'no'; end if;
+  if tok is null or tok is distinct from (select v from ops_secret where k = 'face_tok') then raise exception 'no'; end if;
+  -- 꺼져 있을 때 받으면 고른 값과 화면의 값이 어긋나므로 받지 않음
+  if not coalesce((select (v->>'on')::boolean from app_config where k = 'poster_pick'), false) then raise exception 'poster_pick off'; end if;
   if jsonb_typeof(rows) <> 'array' or jsonb_array_length(rows) > 500 then raise exception 'rows'; end if;
   insert into poster_pick(key, path, n, cur)
   select distinct on (r->>'key') r->>'key', r->>'path', least(coalesce((r->>'n')::int, 0), 99), r->>'cur' from jsonb_array_elements(rows) r

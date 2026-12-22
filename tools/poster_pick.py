@@ -40,6 +40,7 @@ def better(b, c):
     eb, ec = min(5., b['e']), min(5., c['e'])
     if eb < 1.7: return False
     if (b['g'] != c['g']).mean() < .16: return b['l'] == 'ko' and c['l'] != 'ko'
+    if b['n'] <= c['n'] and not (b['l'] == 'ko' and c['l'] not in ('ko', '')): return False
     return eb >= ec + .7 or (ec < 1.7 and eb > ec + .3) or (eb >= ec - .3 and b['l'] == 'ko' and c['l'] not in ('ko', ''))
 
 def rate(x, i, lang):
@@ -55,9 +56,11 @@ def one(a):
         L = [x for _, x in sorted(L)]
         c0 = next((x for x in L if x['p'] == cur), None)
         if cur != '/' and not c0: c0 = {'p': cur, 'l': '', 'v': 0}; L.append(c0)
+        bad = 0
         for x in L:
             try: x['e'], x['n'], x['g'] = count(x['p'], model)
-            except Exception: x['e'], x['n'], x['g'] = 0, 0, None
+            except Exception: x['e'], x['n'], x['g'], bad = 0, 0, None, bad + 1
+        if bad * 3 > len(L): return {'key': key, 'err': '사진 받기 실패 %d/%d' % (bad, len(L))}
         if not L: return {'key': key, 'path': None, 'n': 0, 'cur': None}
         b = max(enumerate(L), key=lambda z: rate(z[1], z[0], lang))[1]
         ok = b['e'] >= 1.7 and (not c0 or c0['g'] is None or better(b, c0))
@@ -74,7 +77,7 @@ def main():
     model, out = sys.argv[3], sys.argv[4]
     if m == 'keys': todo = [json.loads(x) for x in open(sys.argv[5])]
     else: todo = post('/rest/v1/rpc/poster_todo', {'lim': int(sys.argv[5]), 'tok': sys.argv[6]}, an)
-    done = {json.loads(x)['key'] for x in open(out)} if os.path.exists(out) else set()
+    done = {x['key'] for x in map(json.loads, open(out)) if not x.get('err')} if os.path.exists(out) else set()
     todo = [t for t in todo if t['key'] not in done]; k = 0
     with open(out, 'a') as f, cf.ProcessPoolExecutor((os.cpu_count() or 2) * 6) as ex:
         for r in ex.map(one, [(t, an, model) for t in todo]):

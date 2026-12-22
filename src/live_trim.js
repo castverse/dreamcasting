@@ -67,26 +67,47 @@ const VSFIT={k:'',v:null};
   else if(fi){fi.style.setProperty('height',Math.min(720,Math.round(fi.getBoundingClientRect().height+grow))+'px','important')}}
  VSFIT.k=key;VSFIT.v={chh:fg&&fg.style.getPropertyValue('--chh'),xkh:xp&&xp.style.getPropertyValue('--xkh'),xo:xo&&xo.style.height,f:fi&&fi.style.height};
  if(!VSFIT.re&&((grow>6&&(fi||xp))||(fi&&Math.abs(Math.round(fi.getBoundingClientRect().height)-h0)>1))){VSFIT.re=1;try{renderDuel()}finally{VSFIT.re=0}}}catch(e){}return r}})();
-/* 12/12 David: VS 한판 한 번 탭으로 확정, 확정하면 오른쪽 위 구석에 "되돌리기"를 6초 띄움(다음 판으로 넘어가도 남음, 화면을 가리지 않음). 되돌리기로만 다른 쪽으로 바꿀 수 있음: 방금 표를 지우고(vs_undo 297) 같은 대결을 고르기 전으로 */
+/* 12/12 David: VS 한판 한 번 탭으로 확정, 확정하면 연속 기록 줄 왼쪽에(12/22) "되돌리기"를 6초 띄움(다음 판으로 넘어가도 남음, 화면을 가리지 않음). 되돌리기로만 다른 쪽으로 바꿀 수 있음: 방금 표를 지우고(vs_undo 297) 같은 대결을 고르기 전으로 */
 const VSU={d:null,t:0,tm:null};
 function vsUndoArgs(d){const dev=typeof CFD!=='undefined'?CFD:null;
- if(d.vsf)return {kind:'role',pk:d.pk,rid:d.rid,x:d.a&&d.a.candidate_id,y:d.b&&d.b.candidate_id};
+ if(d.vsf)return {kind:'role',pk:d.pk,rid:d.rid,x:d.a&&d.a.candidate_id,y:d.b&&d.b.candidate_id,dev:SID||null};/* 게스트 표는 방문 번호로 남으므로 되돌릴 때도 보냄 */
  if(d.kind==='cf'&&d.cf)return {kind:'cf',cat:d.cf.cat,x:d.cf.a.id,y:d.cf.b.id,dev};
  if(d.kind==='ad')return {kind:'ad',tg:d.tg,dev};
- if(d.kind)return {kind:d.kind,pk:d.pk};return null}
-function vsUndoHide(){clearInterval(VSU.tm);VSU.d=null;const el=document.getElementById('vsUndo');if(el)el.remove()}
+ if(d.kind)return {kind:d.kind,pk:d.pk,dev:SID||null};return null}
+/* 12/22: 되돌리기는 위 칸(배역 투표)을 가리지 않게 연속 기록 줄 왼쪽에 놓고, 연속 기록 알약은 그만큼 오른쪽으로 비켜 줌(--vuS). VS 한판이 아닌 화면에서는 감춤 */
+function vsUndoAt(){const el=document.getElementById('vsUndo'),rt=document.documentElement;if(!el)return;const on=typeof curView!=='function'||curView()==='vs',k=on&&document.querySelector('#duel .vstk'),v=k&&k.closest('.vsf');el.hidden=!on;
+ if(!on||!k||!v||!k.getClientRects().length){el.style.top=el.style.left='';rt.style.removeProperty('--vuS'),document.documentElement.style.removeProperty('--vuO');return}
+ const V=v.getBoundingClientRect(),K=k.getBoundingClientRect(),L=V.left+(V.width-K.width)/2,l=V.left+8,s=Math.max(0,l+el.offsetWidth+8-L),br=v.querySelector('.vsf-bar'),mx=br?br.getBoundingClientRect().top-el.offsetHeight-4:1e4;/* 짧은 화면에서도 아래 버튼을 가리지 않게 */
+ el.style.left=Math.round(l)+'px';el.style.top=Math.round(Math.min(mx,K.top+K.height/2-el.offsetHeight/2))+'px';rt.style.setProperty('--vuS',Math.round(s)+'px');rt.style.setProperty('--vuO',L+K.width+s>V.right+4?'0':'1')/* 좁은 화면에서 둘이 못 들어가면 연속 기록을 잠깐 감춤 */}
+function vsUndoHide(){clearInterval(VSU.tm);VSU.d=null;document.documentElement.style.removeProperty('--vuS'),document.documentElement.style.removeProperty('--vuO');const el=document.getElementById('vsUndo');if(el)el.remove()}
 function vsUndoShow(d){if(!vsUndoArgs(d))return;VSU.d=d;VSU.t=Date.now();clearInterval(VSU.tm);let el=document.getElementById('vsUndo');
  if(!el){el=document.createElement('button');el.id='vsUndo';el.type='button';el.setAttribute('aria-label','방금 고른 표 되돌리기');document.body.appendChild(el)}
- const paint=()=>{const s=6-Math.floor((Date.now()-VSU.t)/1000);if(s<=0){vsUndoHide();return}if(!el.firstChild)el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>되돌리기<i></i>`};el.innerHTML='';paint();VSU.tm=setInterval(paint,250)}
-document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo');if(!el)return;e.preventDefault();e.stopPropagation();const d=VSU.d;if(!d)return vsUndoHide();const a=vsUndoArgs(d);vsUndoHide();
+ const paint=()=>{const s=6-Math.floor((Date.now()-VSU.t)/1000);if(s<=0){vsUndoHide();return}if(!el.firstChild)el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>되돌리기</span><i></i>`;
+  /* 12/22: 다음 대결로 넘어간 뒤에는 지금 대결이 아니라 앞에서 고른 표를 되돌린다는 것을 글자로 */const w=DUEL===VSU.d?'되돌리기':'이전 표 되돌리기',sp=el.querySelector('span');if(sp.textContent!==w)sp.textContent=w;vsUndoAt()};el.innerHTML='';paint();VSU.tm=setInterval(paint,250)}
+document.addEventListener('click',async e=>{const el=e.target.closest('#vsUndo');if(!el)return;e.preventDefault();e.stopPropagation();const d=VSU.d;if(!d)return vsUndoHide();if(DUEL&&DUEL!==d&&DUEL.busy)return;/* 다음 표가 저장되는 중이면 섞이지 않게 */const a=vsUndoArgs(d);vsUndoHide();clearTimeout(d._t);clearTimeout(d.auto);
  try{await rpc('vs_undo',a)}catch(x){typeof toast==='function'&&toast('되돌리지 못했어요. 잠시 후 다시 눌러 주세요');return}
+ for(let i=0;i<60&&duelLoading;i++)await new Promise(z=>setTimeout(z,100));/* 다음 대결을 받는 중이면 끝난 뒤에 되돌림. 먼저 되돌리면 늦게 온 다음 대결이 덮었음 */
  clearTimeout(d._t);d._t=null;d._at=null;clearTimeout(d.auto);d.auto=null;d.at=null;d.stay=false;/* 12/13: 배역 대결의 자동 다음 판 타이머(d.auto)도 지움. 남아 있으면 되돌린 뒤 다시 고르는 중에 다음 판으로 넘어갔음 */d.res=null;d.hi=null;d.hi2=null;d.busy=false;d._undoSeen=false;
  try{if(typeof STREAK!=='undefined'&&STREAK>0)STREAK--}catch(x){}
  try{if(d.pk&&typeof VS_SKIP!=='undefined'){const i=VS_SKIP.lastIndexOf(d.pk);if(i>=0)VS_SKIP.splice(i,1);typeof vsSaveSkip==='function'&&vsSaveSkip()}}catch(x){}
  try{if(d.kind==='ad'&&typeof VSAD_DONE!=='undefined'){const i=VSAD_DONE.lastIndexOf(d.tg);if(i>=0)VSAD_DONE.splice(i,1);localStorage.setItem('vsAdDone',JSON.stringify(VSAD_DONE))}}catch(x){}
- DUEL=d;if(typeof curView==='function'&&curView()!=='vs'&&typeof hashGo==='function')hashGo('vs');renderDuel();track&&track('vs_undo',{m:{k:a.kind}})},true);
-(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.res&&!d.res.bad&&!d._undoSeen){d._undoSeen=true;vsUndoShow(d);const f=document.querySelector('#duel .fight,#duel .xk-pair,#duel .xk-ops');if(f)f.classList.add('vjw')}}catch(e){}return r}})();
-(function(){const st=document.createElement('style');st.textContent=`#vsUndo{position:fixed;z-index:70;top:calc(env(safe-area-inset-top) + 12px);left:calc((100vw - min(var(--appw,480px),100vw))/2 + 10px);display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;border:1px solid #3a3a46;background:rgba(20,20,26,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#eee;font:800 12px/1 inherit;cursor:pointer;animation:vuIn .25s ease-out both}#vsUndo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vsUndo{overflow:hidden}#vsUndo i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--cta,#FF7A1A);transform-origin:left;animation:vuBar 6s linear both}@keyframes vuBar{to{transform:scaleX(0)}}@keyframes vuIn{from{opacity:0;transform:translateY(-6px)}}
+ vsPreKeep(d);DUEL=d;if(typeof curView==='function'&&curView()!=='vs'&&typeof hashGo==='function')hashGo('vs');renderDuel();track&&track('vs_undo',{m:{k:a.kind}})},true);
+/* 12/22 David: 고르면 1.5초 만에 다음 대결로. 다음 대결은 결과를 보여 주는 동안 미리 받아 두고(VSPRE), 넘어갈 때 바로 냄. 되돌리면 보고 있던 다음 대결은 버리지 않고 이전 대결 다음에 다시 냄 */
+let VSPRE=null,VSLAST=null;
+const vsKey=d=>d?(d.pk||(d.cf?[d.cf.cat,d.cf.a.id,d.cf.b.id].join(':'):'')||d.tg||''):'';
+const VS_NEW0=newDuel;
+function vsPreLoad(d){if(window.__vsfx||(typeof DNP!=='undefined'&&DNP.phase)||VSF_FROMT||VSF_PREF||duelLoading||DUEL!==d||curView()!=='vs'||(VSPRE&&VSPRE.d===d))return;
+ const q=VSPRE={d,at:Date.now(),used:false,back:false};
+ q.p=VS_NEW0(false).then(()=>{const n=DUEL;if(n===d)return null;DUEL=q.used&&!q.back?null:d;return n&&vsKey(n)!==vsKey(d)?n:null}).catch(()=>null)}
+function vsPreKeep(d){const n=DUEL;if(n&&n!==d&&!n.res){n.hi=n.hi2=null;VSPRE={d,at:Date.now(),p:Promise.resolve(n)}}else if(VSPRE&&VSPRE.d===d)VSPRE.back=true}
+newDuel=async function(first){if(VSPRE&&VSPRE.d!==VSLAST)VSPRE=null;/* 방금 보던 대결 다음에만 씀 */const q=VSPRE;
+ if(q&&!DUEL&&curView()==='vs'&&!VSF_PREF&&Date.now()-q.at<60000){q.used=true;q.back=false;const n=await q.p;
+  if(q.back||DUEL){q.p=Promise.resolve(n);return}/* 받는 사이 되돌리기를 눌렀으면 그 대결을 지킴 */
+  VSPRE=null;if(n){n.t0=performance.now();DUEL=n;return}}
+ else if(q&&duelLoading)await q.p;
+ return VS_NEW0.apply(this,arguments)};
+(function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const d=DUEL;if(d)VSLAST=d;if(d&&d.res&&!d.res.bad&&!d._undoSeen){d._undoSeen=true;vsUndoShow(d);setTimeout(()=>{try{vsPreLoad(d)}catch(e){}},500);/* 방금 표가 서버에 남은 뒤에 받아야 같은 대결이 안 나옴 */const f=document.querySelector('#duel .fight,#duel .xk-pair,#duel .xk-ops');if(f)f.classList.add('vjw')}if(VSU.d){vsUndoAt();requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(vsUndoAt)))}}catch(e){}return r}})();
+(function(){const st=document.createElement('style');st.textContent=`#vsUndo{position:fixed;z-index:70;top:calc(env(safe-area-inset-top) + 12px);left:calc((100vw - min(var(--appw,480px),100vw))/2 + 10px);display:flex;align-items:center;gap:4px;height:36px;padding:0 10px;white-space:nowrap;border-radius:999px;border:1px solid #3a3a46;background:rgba(20,20,26,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#eee;font-family:inherit;font-weight:800;font-size:12px;line-height:1;cursor:pointer;animation:vuIn .25s ease-out both}#vsUndo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#vsUndo{overflow:hidden}#vsUndo[hidden]{display:none}#duel .vstk{transform:translateX(var(--vuS,0px));opacity:var(--vuO,1);transition:transform .25s ease-out,opacity .2s}#vsUndo i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--cta,#FF7A1A);transform-origin:left;animation:vuBar 6s linear both}@keyframes vuBar{to{transform:scaleX(0)}}@keyframes vuIn{from{opacity:0;transform:translateY(-6px)}}
 /* 12/12 David: 등장은 양쪽 사진이 바깥에서 안쪽으로 1초 동안 미끄러져 들어와 사선에서 만나고 흑백으로 */
 @keyframes vfInL{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%);filter:none}100%{clip-path:polygon(0 0,57% 0,41% 100%,0 100%);filter:grayscale(1) contrast(1.05) brightness(.9)}}
 @keyframes vfInR{0%{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%);filter:none}100%{clip-path:polygon(59% 0,100% 0,100% 100%,43% 100%);filter:grayscale(1) contrast(1.05) brightness(.9)}}

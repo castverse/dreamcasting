@@ -86,7 +86,7 @@ if(OP_ON&&typeof fstAnchor==='function'){fstAnchor=function(){opUnlock('anchor')
  if(T.length<4)T.push(`<button class="op-t op-ic2" data-act="op-go" data-v="league"><span class="op-ph lg"><i>★</i></span><span class="op-tb"><small>리그</small><b>배우 5명으로 내 팀</b></span></button>`);
  const saved=(typeof BUD_SAVED!=='undefined'&&BUD_SAVED===true)||(typeof USER!=='undefined'&&USER&&!USER.is_anonymous);
  ov.innerHTML=`<div class="fs-in op-open"><div class="op-top"><span class="ds-chip on op-chip">모두 열림</span><small>아카이브, 이야기, VS, 촉, 리그</small></div>
-  <h1 class="op-h">리포트 완성!<br>이제 모든 화면이 열렸어요</h1><p class="op-s">리포트로 고른 다음 한 걸음이에요. 어디로 가도 괜찮아요</p>
+  <h1 class="op-h">리포트 완성!<br>이제 모든 메뉴가 열렸어요</h1><p class="op-s">리포트로 고른 다음 한 걸음이에요. 어디로 가도 괜찮아요</p>
   <div class="op-g">${T.slice(0,4).join('')}</div>
   ${saved?'':`<div class="op-save" id="opSave"><b>기록 저장해 둘까요?</b><p>지금은 이 기기에만 있어요. 저장 코드, 구글, 카카오${AIMENU_ON?', 내 AI':''} 중 편한 걸로</p><div><button class="ds-btn sec sm" data-act="op-save">저장 방법 보기</button><button class="ds-link" data-act="op-later">나중에</button></div></div>`}
   <div class="op-row"><button class="ds-btn round sec" data-act="op-go" data-v="explore" aria-label="아카이브로"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/></svg></button><button class="ds-btn wide" data-act="fst-go" data-k="d">캐스팅 계속하기</button></div></div>`;

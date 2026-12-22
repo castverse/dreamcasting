@@ -18,16 +18,21 @@ function fstBar(n){const v=Math.min(n,FST_N);return `<div class="fst-bar" role="
 async function fstRec(kind){if(FST.rec[kind]&&FST.rec[kind].length)return FST.rec[kind];let L=[];
  for(let i=0;i<3;i++){L=await fstRec1(kind);if(L.length)break;if(i<2)await new Promise(r=>setTimeout(r,i?1800:700))}
  FST.rec[kind]=L;return L}
+/* 배역 카드 사진은 그 배역의 원작 배우(12/21: 판 포스터를 쓰면 김신 역에 김고은이 나왔음). 사진이 없으면 포스터 */
+async function fstOrig(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(u){x.img=u;x.on=o}})}catch(e){}return L}
 async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
- if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=L.filter(x=>x.rid&&x.tid);
- return L.slice(0,2)}
+ if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(L.filter(x=>x.rid&&x.tid));
+ return kind==='role'?L:L.slice(0,2)}
+/* 화면에 놓을 두 장: 배역은 위 작품 칸과 같은 판, 위 배우 칸과 같은 사람이 겹치지 않게(12/21). 겹치지 않는 것이 모자라면 그대로 채움 */
+function fstShow(k){const L=FST.rec[k];if(k!=='role'||!L)return L;const W=FST.rec.work,A=FST.rec.actor;if(!W||!A)return null;
+ const t=new Set(W.map(x=>x.tid)),n=new Set(A.map(x=>x.name)),ok=x=>!t.has(x.tid)&&!n.has(x.on);return [...L.filter(ok),...L.filter(x=>!ok(x))].slice(0,2)}
 function fstCard(kind,x){let img='',nm='',sub='',d='';
  if(kind==='actor'){img=x.img||IMG['p:'+x.name]||'';nm=typeof dnS==='function'?dnS(x.name):x.name;sub=x.chip||'';d=`data-act="fst-pick" data-k="a" data-key="${+x.pid}" data-n="${esc(x.name)}"`}
  else if(kind==='work'){img=x.img||'';nm=x.title;sub=x.chip||'';d=`data-act="fst-pick" data-k="w" data-key="${esc(x.tid||'')}" data-n="${esc(x.title)}"`}
  else{img=x.img||'';nm=(typeof chS==='function'?chS(x.ch):x.ch)+' 역';sub='《'+x.title+'》';d=`data-act="fst-pick" data-k="r" data-key="${esc(x.rt||'')}" data-rid="${+x.rid}" data-tid="${esc(x.tid||'')}" data-n="${esc(nm)}"`}
  return `<button class="fst-c" ${d} aria-label="${esc(nm)}로 시작"><span class="fst-ph"${fstBg(img)}></span><span class="fst-bd"><b>${esc(nm)}</b>${sub?`<small class="${esc(x.cc||'')}">${esc(sub)}</small>`:''}</span></button>`}
-function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=FST.rec[k];if(L&&!L.length)return '';return `<div class="fst-row"><span class="fst-lb">${lab}</span><div class="fst-g">${L?L.map(x=>fstCard(k,x)).join(''):'<span class="fst-wait"></span><span class="fst-wait"></span>'}</div></div>`};
+function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L&&!L.length)return '';return `<div class="fst-row"><span class="fst-lb">${lab}</span><div class="fst-g">${L?L.map(x=>fstCard(k,x)).join(''):'<span class="fst-wait"></span><span class="fst-wait"></span>'}</div></div>`};
  ov.innerHTML=`<div class="fs-in fst-in">${fstBar(fstVotes())}
  <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1><button class="fst-sb" data-act="fst-search" aria-label="배우, 작품, 배역 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
  ${FST.q!==null&&FST.sOpen?`<form class="fst-q" role="search"><input type="search" name="q" placeholder="배우, 작품, 배역 찾기" enterkeyhint="search" autocomplete="off" value="${esc(FST.q||'')}" aria-label="배우, 작품, 배역 찾기"></form>`:''}
@@ -110,7 +115,8 @@ function fstBest(){const R=typeof DNA!=='undefined'&&DNA.res,d=typeof DNA!=='und
   const c=(r.cands||[]).find(x=>x.name===n);if(!c||!c.ft)return;let s=0;for(let k=0;k<4;k++)s+=Math.pow((+c.ft[k]||0)-(+R.v[k]||0),2);s-=cnt[n]*0.3;if(s<bd){bd=s;best=n}});
  if(!best){best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||''}
  const hit=(d.roles||[]).filter((r,i)=>{const c=(r.cands||[]).find(x=>x.name===DNA.pick['r'+i]),me=(r.cands||[]).find(x=>x.name===best);if(!c||!c.ft||!me||!me.ft)return DNA.pick['r'+i]===best;let s=0;for(let k=0;k<4;k++)s+=Math.sign(+c.ft[k]||0)===Math.sign(+me.ft[k]||0)?1:0;return s>=3}).length;
- const w=Object.values(tc).sort((a,b)=>b.n-a.n)[0]||null;return {actor:best,hit,n:(d.roles||[]).length,work:w,code:R.code}}
+ /* 모두 한 번씩이면 이 기기에서 가장 먼저 고른 판(votes_dna는 고른 순서를 지키지 않음, 12/21) */let w=Object.values(tc).sort((a,b)=>b.n-a.n)[0]||null;
+ if(w&&w.n<2){const V=typeof dn9Log==='function'?dn9Log():[];for(const v of V){const r=(d.roles||[]).find(x=>+x.rid===+v.r);if(r&&tc[r.tid]){w=tc[r.tid];break}}}return {actor:best,hit,n:(d.roles||[]).length,work:w,code:R.code}}
 function fstAnchor(){const ov=fstEl();const B=fstBest();const rep=(typeof RTREP!=='undefined'&&RTREP[B.code])||[];const nm=B.actor?(typeof dnS==='function'?dnS(B.actor):B.actor):'';
  const wImg=B.work?(FST.post[B.work.tid]||((TOPICS||[]).find(t=>t.id===B.work.tid)||{}).poster||''):'';
  ov.innerHTML=`<div class="fs-in fst-in fst-anc"><small class="fst-k">리포트를 다 봤어요</small><h1>이제 어디로 갈까요?</h1><p class="fs-sub">한 곳을 정해 두면 다음에도 거기서 시작해요</p>

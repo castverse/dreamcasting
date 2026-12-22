@@ -113,7 +113,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
  let vsLow=0,vsN=0,near=0,nearN=0;(d.vs||[]).forEach((r,i)=>{const n=DNA.pick['v'+i];if(!n)return;const c=r.cands.find(x=>x.name===n),o=r.cands.find(x=>x.name!==n);if(c&&o){vsN++;if((+c.pop||0)<(+o.pop||0))vsLow++}});
  [...(d.roles||[]).map((r,i)=>[r,DNA.pick['r'+i]]),...(d.vs||[]).map((r,i)=>[r,DNA.pick['v'+i]])].forEach(([r,n])=>{if(!n)return;const c=r.cands.find(x=>x.name===n);if(c&&c.gap){nearN++;if(c.gap==='가까움')near++}});
  const bars=k=>`<div class="dns-bar">${[0,1,2,3].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>`;
- const nav=k=>k===3?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button></div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${['가장 강하게 끌린 결 보기','내 캐스팅 감독 스타일 보기','감독 명함 받기'][k]} ›</button></div>`;
+ const nav=k=>k===3?`<div class="dns-nav"><button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>${DNA.mode==='votes'?'<button class="dns-pv dns-sk" data-act="fst-anchor">건너뛰기 ›</button>':''}</div>`:`<div class="dns-nav">${k?'<button class="dns-pv" data-act="dna-sn" data-d="-1">‹ 이전 장</button>':'<span></span>'}<button class="dns-nx" data-act="dna-sn" data-d="1">${['가장 강하게 끌린 결 보기','내 캐스팅 감독 스타일 보기','감독 명함 받기'][k]} ›</button></div>`;
  const card=(k,inner)=>`<section class="dns-c k${k}${k===0?' on':''}" data-c="${k}">${bars(k)}<small class="dns-k">${k+1} / 4</small>${inner}${nav(k)}</section>`;
  const c1=`<p class="dns-lead">${nPick}번의 선택${nEv>=nPick?`, ${nEv}개의 근거`:''}로<br>읽어 낸 당신이<br>끌리는 배역의 결은</p>
   <div class="dns-ltr">${[0,1,2,3].map(i=>`<span class="${Math.abs(R.v[i])>=.34?'hi':''}" style="--d:${.25+i*.18}s">${ltr(i)}</span>`).join('')}</div>
@@ -123,9 +123,9 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
   <p class="dns-say">${evb.length?`${evb.length}번 중 ${same}번,<br>${esc(side(bi))} 결의 선택이었어요`:'가장 또렷하게 드러난 결이에요'}</p>
   <div class="dns-ax">${[0,1,2,3].map(i=>`<div class="${i===bi?'top':''}"><span>${esc(side(i))}</span><i style="--w:${sc(R.v[i])}%"></i><b class="num" data-cu="${sc(R.v[i])}">0</b></div>`).join('')}</div>
   ${(()=>{const E=[];evb.filter(x=>(x.v>=0)===(R.v[bi]>=0)&&x.nm).forEach(x=>{if(!E.some(y=>y.nm===x.nm))E.push(x)});const T=E.slice(0,3);return T.length?`<div class="dns-ev"><small>이 결을 보여 준 내 선택</small><div>${T.map(x=>`<span><i class="ph" style="background-image:url('${esc(dnaPh(x.nm))}')"></i><b>${esc(dnS(x.nm))}</b><em>${esc(x.label===x.nm?'드림팀으로 모심':x.label.slice(0,x.label.lastIndexOf('의 '))+'으로 고름')}</em></span>`).join('')}</div></div>`:''})()}<p class="dns-wit">${esc(dnaWit(ltr(bi),sc(R.v[bi])))}</p>`;
- const c3=`<p class="dns-lead s">캐스팅 감독으로서 당신은</p><h2 class="dns-h2">${esc(QT)}</h2><p class="dns-why">지도 위치는 원작 이미지와의 거리(${R.on}번)와 후보 인지도 비교(${R.sn}번)로, ${sty<0?'고르는 속도는 보통이라 기본 이름을 붙였어요':'제목의 앞부분은 고르는 방식(시간, 넘겨 본 후보, 바꾼 마음)으로 정했어요'}</p>
+ const c3=`<p class="dns-lead s">캐스팅 감독으로서 당신은</p><h2 class="dns-h2">${esc(QT)}</h2><p class="dns-why">고른 배우가 원작 이미지와 얼마나 가까운지, 얼마나 알려졌는지로 그린 지도예요</p>
   <div class="dns-map" role="img" aria-label="캐스팅 성향 지도, ${esc(Q[1])}"><i class="vx"></i><i class="hx"></i>
-   <small class="t">검증된 스타</small><small class="b">숨은 원석</small><small class="l">원작 그대로</small><small class="r">새 해석</small>
+   <small class="t">검증된 스타</small><small class="bt">숨은 원석</small><small class="l">원작 그대로</small><small class="r">새 해석</small>
    ${Object.entries(DNA_QD).map(([k,q])=>`<em class="q ${k}${k===qd?' me':''}">${esc(q[1])}</em>`).join('')}
    <span class="dot" style="left:${X}%;top:${Y}%"></span></div>
   <p class="dns-leg"><span><i class="me"></i>나</span><span><i class="av"></i>전체 평균</span><span><i class="cl"></i>다른 사람들이 모인 곳</span><em id="dnDistN"></em></p>
@@ -136,7 +136,7 @@ function dnaStory(R,code,nm,rep,AX,bi){const d=DNA.d,sc=v=>Math.round(50+50*Math
    const A=L.filter(x=>x.age).map(x=>x.age);if(A.length>=3)T.push(`<div><b class="num" data-cu="${Math.round(A.reduce((a,b)=>a+b,0)/A.length)}" data-u="세">0세</b><p>드림팀 평균 나이</p></div>`);
    if(XP.n){if(XP.med)T.push(`<div><b class="num" data-cu="${Math.round(XP.med/100)/10}" data-u="초" data-f="1">0초</b><p>한 선택에 걸린 시간(가운데 값)</p></div>`);if(XP.seen!=null)P(XP.seen*100,100,'배역 카드에서 넘겨 본 후보 비율');
     const dec=XP.n,ch=Object.values(DNA.bh||{}).filter(b=>b.flip>0).length+L.filter(x=>x.swaps>0).length;P(ch,dec,'확정 전에 마음을 바꾼 선택')}
-   return T.join('')})()}</div>`;
+   return T.slice(0,3).join('')})()}</div>`;/* 한 줄 세 칸까지만(12/21: 넘치면 지도와 버튼이 화면 끝에 붙었음) */
  const CARD={code,nm:nm||code,dir:Q[1],spec:Q[2],how:sty===0?'끝까지 살펴보고 고름':sty===1?'첫눈에 고름':'보통 속도로 고름',ax:[0,1,2,3].map(i=>[ltr(i),side(i),sc(R.v[i])]),at:Date.now()};
  try{const o=JSON.parse(localStorage.getItem('dc_dna')||'{}');o.card=CARD;localStorage.setItem('dc_dna',JSON.stringify(o))}catch(e){}
  const c4=`${dnaCardHTML(CARD,{ctx:'dna'})}
@@ -436,7 +436,7 @@ body.dna-play #iaSeg{visibility:hidden}
 .me-dna{margin:14px 0}.me-dna .dnc-pic{border-radius:3px!important;height:auto!important;padding:0!important}.me-dna .dnc-up span{background:none!important;padding:0!important;border:0!important;font-size:13px!important}.me-dna .dnc-ct p,.me-dna .dnc-code span,.me-dna .dnc-dl dd{background:none!important;padding:0!important;border-radius:0!important}.me-dna h3{margin:0;font-size:14px;color:rgba(244,241,232,.75)}
 #dna .dns-leg i{flex:none;width:10px!important;height:10px!important;padding:0!important;margin:0!important;box-sizing:border-box}
 /* 12/13 David: 3장은 스크롤 없이 한 화면. 지도가 남는 높이를 차지하고 숫자 칸은 3열로 작게 */
-#dna .dns-c.k2{height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+#dna .dns-c.k2{height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 26px)}
 #dna .dns-c.k2 .dns-h2{margin-top:4px;font-size:22px;line-height:1.2}
 #dna .dns-c.k2 .dns-lead.s{margin:6px 0 2px;font-size:12.5px}
 #dna .dns-c.k2 .dns-why{margin:4px 0 0;font-size:11px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -447,7 +447,8 @@ body.dna-play #iaSeg{visibility:hidden}
 #dna .dns-c.k2 .dns-two b{font-size:21px;line-height:1.05}
 #dna .dns-c.k2 .dns-two p{font-size:10px;line-height:1.3;margin-top:3px}
 #dna .dns-c.k2 .dns-nav{padding-top:10px;flex:none}
-#dna .dns-c.k2 .dns-map small{font-size:10px}#dna .dns-c.k2 .dns-map em.q{font-size:10.5px}
+#dna .dns-c.k2 .dns-map small{font-size:10px}
+#dna .dn-fit.done~.dns-nav .dns-sk{display:none}#dna .dns-c.k2 .dns-map em.q{font-size:10.5px}
 #dna .dns-poles{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 #dna .dns-pole{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 #dna .dns-pole span{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;font-size:13px;color:rgba(244,241,232,.38);border:1px dashed rgba(244,241,232,.14)}
@@ -473,7 +474,7 @@ body.dna-play #iaSeg{visibility:hidden}
 #dna .dns-map{position:relative;margin-top:22px;aspect-ratio:1/1;max-height:42vh;border-radius:22px;background:#141414;overflow:hidden}
 #dna .dns-map .vx{position:absolute;left:50%;top:16px;bottom:16px;width:1px;background:rgba(244,241,232,.16)}#dna .dns-map .hx{position:absolute;top:50%;left:16px;right:16px;height:1px;background:rgba(244,241,232,.16)}
 #dna .dns-map small{position:absolute;font-size:11px;color:rgba(244,241,232,.6);background:#141414;padding:0 6px}
-#dna .dns-map small.t{top:8px;left:50%;transform:translateX(-50%)}#dna .dns-map small.b{bottom:8px;left:50%;transform:translateX(-50%)}
+#dna .dns-map small.t{top:8px;left:50%;transform:translateX(-50%)}#dna .dns-map small.bt{bottom:8px;left:50%;transform:translateX(-50%)}
 #dna .dns-map small.l{left:4px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:4px 0}#dna .dns-map small.r{right:4px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;padding:4px 0}
 #dna .dns-map .q{position:absolute;font-style:normal;font-size:12px;color:rgba(244,241,232,.4)}#dna .dns-map .q.me{color:#F4F1E8;font-weight:700}
 #dna .dns-map .OS{left:30px;top:30px}#dna .dns-map .NS{right:30px;top:30px}#dna .dns-map .OG{left:30px;bottom:30px}#dna .dns-map .NG{right:30px;bottom:30px}

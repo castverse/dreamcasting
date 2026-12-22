@@ -1,4 +1,8 @@
 /* 12/20 첫 리포트까지 한 길(시안 18), live_onepath.js. 기준 값(--ds-*)만 */
+/* 리포트 전 결과 시트에는 갈 수 있는 버튼만(12/21 David): 다른 배역, 이 판 이야기, 공유는 리포트 뒤에 */
+body.op-lock #dkPeek .pk2-side,body.op-lock #dkPeek [data-act="peek-share"],body.op-lock #dkPeek [data-act="peek-save"]{display:none!important}
+/* 첫 세션의 진행 막대는 리포트까지 6표 하나만(12/21) */
+body.fst-play #fsDots{display:none!important}
 body.op-lock #tdRow,body.op-lock .hc-rail,body.op-lock #cvBack{display:none!important}
 #opToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:9800;width:min(358px,calc(100vw - 32px));transform:translate(-50%,-12px);opacity:0;pointer-events:none;
  display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:var(--ds-r-m);background:var(--ds-info);color:#111;box-shadow:0 12px 30px rgba(0,0,0,.6);transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}

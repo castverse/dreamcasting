@@ -105,7 +105,7 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
   <p class="ds-sub pk2-tot">지금까지 ${fmt(tot)}표${few?', 5표가 모이면 퍼센트로 보여요':''}</p>
   <div class="pk2-side"><button class="ds-btn sec sm" data-act="pk2-actor" data-n="${esc(me)}">${esc(dnS?dnS(me):me)} 다른 배역</button><button class="ds-btn sec sm" data-act="pk2-talk" data-t="${esc(tid||'')}">이 판 이야기</button></div>
   <button class="ds-btn wide" data-act="peek-x">다음 배역 ›</button>
-  ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">지금까지 내 캐스팅 공유 (${gs.rows.length}배역)</button>`:''}</div>`;
+  ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">이 판 내 캐스팅 공유${gs.rows.length>1?` (${gs.rows.length}배역)`:''}</button>`:''}</div>`;
  el.addEventListener('click',e=>{if(e.target===el){el.remove();nextRole()}});
  document.body.appendChild(el);track('peek_view',{r:r.id,m:{n,few}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="pk2-actor"],[data-act="pk2-talk"]');if(!b)return;e.preventDefault();const el=$('#dkPeek');if(el)el.remove();

@@ -11,7 +11,7 @@ function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[],mem=!!PAGE
    <span><b class="num">${F.streak||0}일</b><small>${mem?'내가 함께한 날':'내 연속 응원'}</small></span>
   </div>
  </div>
- ${mem?'':fans.length?`<div class="fz-fans"><small>이번 달 ${esc(name)} 응원 왕</small>${fans.map((f,i)=>`<a href="#u/${encodeURIComponent(f.nick)}"><span class="fz-rk">${i+1}</span>${esc(f.nick)}<em>${f.n}일</em></a>`).join('')}</div>`:`<p class="dl" style="margin:8px 0 0">아직 이번 달 응원 기록이 없어요. 첫 응원 왕이 되어 보세요.</p>`}
+ ${mem?'':fans.length?`<div class="fz-fans"><small>이번 달 ${esc(name)} 응원 왕</small>${fans.map((f,i)=>`<a${f.priv?'':` href="#u/${encodeURIComponent(f.nick)}"`}><span class="fz-rk">${i+1}</span>${esc(f.nick)}<em>${f.n}일</em></a>`).join('')}</div>`:`<p class="dl" style="margin:8px 0 0">아직 이번 달 응원 기록이 없어요. 첫 응원 왕이 되어 보세요.</p>`}
  </section>`}
 /* ===== 12/1 "OO 님, 이 배역 어때요?": 투표 중(이미 후보) / 맞춤 추천(배우의 결과 겹치는 배역) =====
    설계: 프로젝트 문서 dreamcasting/actor-to-role-board-design.md (2단계에서 팬 추천 탭 추가) */

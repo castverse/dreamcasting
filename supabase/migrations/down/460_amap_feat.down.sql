@@ -1,4 +1,4 @@
--- 458 되돌리기: 455의 계산으로. 돌린 뒤 select amap_build() 한 번
+-- 460 되돌리기: 455의 계산으로. 돌린 뒤 select amap_build() 한 번
 create or replace function public.amap_build() returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
 declare v_ids bigint[]; v_n int; v_e int;
@@ -53,3 +53,5 @@ begin
   delete from actor_map where center not in (select person_id from amap_node);
   return jsonb_build_object('n', v_n, 'e', v_e);
 end $$;
+select cron.unschedule('dc-feats') where exists (select 1 from cron.job where jobname = 'dc-feats');
+drop function if exists public.feats_kick(int);

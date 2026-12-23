@@ -17,16 +17,16 @@ type Todo = { id: number; m: string; t: number };
 
 async function tmdb(n: number) {
   const todo = await rpc("feat_todo", { p_do: "tmdb", p_n: Math.min(n, 2500) }) as Todo[], t = T0();
-  let i = 0, bad = 0, put = 0, buf: unknown[] = [];
+  let i = 0, bad = 0, put = 0, buf: unknown[] = []; const again: Todo[] = [];
   const flush = async () => { const b = buf; buf = []; if (b.length) put += await rpc("feat_tmdb_put", { p: b }); };
   const work = async () => {
-    while (i < todo.length && T0() - t < 100000 && bad < 60) {
-      const x = todo[i++], u = new URL(`https://api.themoviedb.org/3/${x.m}/${x.t}`), h: Record<string, string> = { accept: "application/json" };
+    while ((again.length || i < todo.length) && T0() - t < 100000 && bad < 60) {
+      const x = again.pop() || todo[i++], u = new URL(`https://api.themoviedb.org/3/${x.m}/${x.t}`), h: Record<string, string> = { accept: "application/json" };
       u.searchParams.set("language", "en-US");
       if (TM.length > 60) h.Authorization = "Bearer " + TM; else u.searchParams.set("api_key", TM);
       try {
         const r = await fetch(u, { headers: h, signal: AbortSignal.timeout(10000) });
-        if (r.status === 429) { bad++; i--; await new Promise((s) => setTimeout(s, 1500)); continue; }
+        if (r.status === 429) { bad++; again.push(x); await r.body?.cancel(); await new Promise((s) => setTimeout(s, 1500)); continue; }
         if (r.status === 404) { await r.body?.cancel(); buf.push({ id: x.id }); continue; } // 없어진 작품은 본 것으로만 적음
         if (!r.ok) { await r.body?.cancel(); bad++; continue; }
         const d = await r.json();
@@ -86,6 +86,7 @@ async function box(weeks: number) {
         const r = await fetch("https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchWeeklyBoxOfficeList.json?" + new URLSearchParams({ key: KB, targetDt: d.replace(/-/g, ""), weekGb: "0", itemPerPage: "10" }), { signal: AbortSignal.timeout(15000) });
         const l = (await r.json())?.boxOfficeResult?.weeklyBoxOfficeList as Record<string, string>[] | undefined;
         if (!l) { bad++; continue; }
+        if (!l.length) continue; // 빈 주는 받은 것으로 적지 않고 다음에 다시
         await rpc("feat_box_put", { p_day: d, p: l.map((x) => ({ c: x.movieCd, n: x.movieNm, o: /^\d{4}-\d\d-\d\d$/.test(x.openDt || "") ? x.openDt : null, a: +x.audiAcc || 0 })) }); ok++;
       } catch { bad++; }
     }

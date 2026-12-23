@@ -1,4 +1,4 @@
--- 배우 지도 계산에 쓸 작품 성과(12/23 David "흥행 성과나 수상 실적도 반영해줄 수 있나?"). 모으기만 함, 지도 계산은 458
+-- 배우 지도 계산에 쓸 작품 성과(12/23 David "흥행 성과나 수상 실적도 반영해줄 수 있나?"). 모으기만 함, 지도 계산은 460
 -- 공개 데이터만: TMDB 평점, 평가 수, 극장 매출 / 영화진흥위원회 누적 관객 / 넷플릭스 공식 톱10(nf_top10) / Wikidata 수상. 화면과 공개 키로는 읽을 수 없음
 create table if not exists public.work_feat(work_id bigint primary key references public.work(id) on delete cascade, en text, votes int, rating real, revenue bigint, tm_at timestamptz, aw_at timestamptz);
 create table if not exists public.work_award(work_id bigint not null references public.work(id) on delete cascade, qid text not null, year int not null default 0, person_id bigint not null default 0, label text, primary key(work_id, qid, year, person_id));
@@ -33,10 +33,13 @@ create or replace function public.feat_tmdb_put(p jsonb) returns int language sq
 create or replace function public.feat_award_put(p_seen bigint[], p_person boolean, p jsonb) returns int language plpgsql security definer set search_path to 'public' as $$
 declare n int;
 begin
+  -- 두 경우를 나눠 적음(한 조인에 case로 묶으면 인덱스를 못 써 work 전체를 줄마다 읽음)
   insert into work_award(work_id, qid, year, person_id, label)
-    select distinct on (w.id, x->>'q', coalesce((x->>'y')::int, 0), coalesce((x->>'p')::bigint, 0)) w.id, x->>'q', coalesce((x->>'y')::int, 0), coalesce((x->>'p')::bigint, 0), x->>'l'
-    from jsonb_array_elements(p) x join work w on case when p_person then w.media = x->>'m' and w.tmdb_id = (x->>'t')::int else w.id = (x->>'w')::bigint end
-    where x->>'q' ~ '^Q\d+$' on conflict (work_id, qid, year, person_id) do update set label = coalesce(excluded.label, work_award.label);
+    select distinct on (1, 2, 3, 4) * from (
+      select w.id, x->>'q', coalesce((x->>'y')::int, 0), (x->>'p')::bigint, x->>'l' from jsonb_array_elements(p) x join work w on w.media = x->>'m' and w.tmdb_id = (x->>'t')::int where p_person and (x->>'p') is not null and x->>'q' ~ '^Q\d+$'
+      union all
+      select w.id, x->>'q', coalesce((x->>'y')::int, 0), 0::bigint, x->>'l' from jsonb_array_elements(p) x join work w on w.id = (x->>'w')::bigint where not p_person and x->>'q' ~ '^Q\d+$') z
+    on conflict (work_id, qid, year, person_id) do update set label = coalesce(excluded.label, work_award.label);
   get diagnostics n = row_count;
   if p_person then update feat_person set aw_at = now() where person_id = any(p_seen); else update work_feat set aw_at = now() where work_id = any(p_seen); end if;
   return n;

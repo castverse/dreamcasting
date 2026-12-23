@@ -1,5 +1,5 @@
 -- 배우 지도 가까움에 흥행과 수상을 더함(12/23 David). 함께한 작품 40, 주연 짝 20, 작품 성과 40(관객 평가 15, 흥행 15, 수상 10)
--- 예전(455): 함께한 작품 45, 주연 짝 25, 관객 평가 30. 원천은 457의 work_feat, work_award, kobis_peak와 kobis_box, nf_top10, award_news
+-- 예전(455): 함께한 작품 45, 주연 짝 25, 관객 평가 30. 원천은 459의 work_feat, work_award, kobis_peak와 kobis_box, nf_top10, award_news
 -- 수상은 "두 배우가 함께한 그 작품"이 받은 상만. 다른 작품으로 받은 상이 두 배우를 가깝게 하지는 않음
 create or replace function public.amap_build() returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
@@ -26,25 +26,25 @@ begin
         from people p cross join lateral jsonb_array_elements(p.profile->'works') x
         where p.id in (select id from _ac) and jsonb_typeof(p.profile->'works') = 'array' and x->>'id' ~ '^\d+$' and coalesce(x->>'votes', '') ~ '^\d+$' and coalesce(x->>'rating', '') ~ '^[\d.]+$' group by 1, 2),
     p as (select w.id, max(v.v) v, max(v.r) r from v join work w on w.tmdb_id = v.tid and w.media = case when v.ty = '영화' then 'movie' else 'tv' end group by 1)
-    select w.id, w.media, w.year, coalesce(w.orig_lang, 'ko') = 'ko' ko, w.title, f.en, f.revenue, coalesce(f.votes, p.v, 0)::numeric v, coalesce(f.rating, p.r, 0)::numeric r
+    select w.id, w.media, w.year, coalesce(w.orig_lang, 'ko') = 'ko' ko, coalesce(w.orig_lang, 'ko') ol, w.title, f.en, f.revenue, coalesce(f.votes, p.v, 0)::numeric v, coalesce(f.rating, p.r, 0)::numeric r
     from (select distinct work_id from _w) z join work w on w.id = z.work_id left join work_feat f on f.work_id = w.id left join p on p.id = w.id;
   create index on _k(id); analyze _k;
   -- 흥행: 한국 영화는 누적 관객(영화진흥위원회), 외국 영화는 극장 매출(TMDB), 같은 10년 안에서 줄 세움. 넷플릭스 톱10에 오른 작품은 머문 기간과 순위(2021-07부터). 기록이 없으면 비워 둠(아래에서 관객 평가가 대신함)
   create temp table _h on commit drop as
     with kb as (select movie_cd, max(nm) nm, min(open_dt) od, max(a) a from (select movie_cd, nm, open_dt, audi a from kobis_peak union all select b.movie_cd, b.nm, m.open_dt, b.audi_acc from kobis_box b left join kobis_movie m on m.movie_cd = b.movie_cd) q group by 1),
-    ko as (select distinct on (kb.movie_cd) k.id, kb.a from kb join _k k on k.media = 'movie' and k.ko and cs_norm(k.title) = cs_norm(kb.nm) and abs(k.year - extract(year from kb.od)) <= 1 where kb.a > 0 order by kb.movie_cd, k.v desc, k.id),
+    ko as (select distinct on (kb.movie_cd) k.id, kb.a from kb join _k k on k.media = 'movie' and k.ko and k.year >= 2004 and cs_norm(k.title) = cs_norm(kb.nm) and abs(k.year - extract(year from kb.od)) <= 1 where kb.a > 0 order by kb.movie_cd, k.v desc, k.id),
     bx as (select id, max(a)::numeric a, true aud from ko group by 1 union all select id, revenue, false from _k where media = 'movie' and not ko and revenue >= 100000),
     b2 as (select bx.id, .25 + .75 * percent_rank() over (partition by aud, coalesce(k.year, 0) / 10 order by a) h from bx join _k k on k.id = bx.id),
-    nf as (select lower(regexp_replace(title, '[^[:alnum:]]', '', 'g')) t, case when category ilike 'Films%' then 'movie' else 'tv' end m, sum(11 - rank) p, extract(year from min(week)) y from nf_top10 where scope in ('KR', 'global') group by 1, 2),
-    n1 as (select distinct on (nf.t, nf.m) k.id, k.media, nf.p from nf join _k k on k.media = nf.m and lower(regexp_replace(k.en, '[^[:alnum:]]', '', 'g')) = nf.t and k.year <= nf.y where nf.t <> '' order by nf.t, nf.m, k.v desc, k.id),
+    nf as (select lower(regexp_replace(title, '[^[:alnum:]]', '', 'g')) t, case when category ilike 'Films%' then 'movie' else 'tv' end m, sum(11 - rank) p, extract(year from min(week)) y, bool_or(category ~ '\(English') e, bool_or(category ~ 'Non-English') x from nf_top10 where scope in ('KR', 'global') group by 1, 2),
+    n1 as (select distinct on (nf.t, nf.m) k.id, k.media, nf.p from nf join _k k on k.media = nf.m and lower(regexp_replace(k.en, '[^[:alnum:]]', '', 'g')) = nf.t and k.year between case when nf.m = 'movie' then nf.y - 3 else 1950 end and nf.y and (not nf.e or nf.x or k.ol = 'en') and (not nf.x or nf.e or k.ol <> 'en') where nf.t <> '' order by nf.t, nf.m, k.year >= nf.y - 3 desc, k.v desc, k.id),
     n2 as (select id, .4 + .6 * percent_rank() over (partition by media order by max(p)) h from n1 group by id, media)
     select id, max(h) h from (select * from b2 union all select * from n2) q group by 1;
   -- 수상: 작품이 받은 상과 배우가 그 작품으로 받은 상. 같은 상은 한 번만. 큰 시상식과 작품, 연기 상을 더 크게. 후보 지명은 세지 않음
   create temp table _g on commit drop as
     with a as (select work_id id, qid, max(label) l from work_award group by 1, 2
-        union all select k.id, 'n' || n.id, n.award from award_news n join people p on p.name = n.name join _w on _w.person_id = p.id join _k k on k.id = _w.work_id and cs_norm(k.title) = cs_norm(n.work) and abs(k.year - n.year) <= 1 where n.ok and n.work <> ''),
-    s as (select id, sum(case when l ~* '아카데미|academy award|골든 ?글로브|golden globe|에미상|emmy|bafta|칸 |cannes|황금종려|palme|베를린|황금곰|은곰|golden bear|silver bear|베네치아|베니스|황금사자|golden lion|volpi|볼피|청룡|blue dragon|백상|baeksang|대종상|grand bell|부일|buil|배우 ?조합|screen actors guild|금마|golden horse|금상장|hong kong film award|세자르|césar|연기대상|drama awards' then 1 else .35 end
-        * case when l ~* '작품상|대상|best (picture|film|drama|comedy)|outstanding .*series|주연|조연|연기|배우|남우|여우|act(or|ress)|performance|cast|palme|황금|golden (lion|bear)|grand p' then 1 else .5 end) p from a group by 1)
+        union all select k.id, 'n' || n.id, n.award from award_news n join people p on p.name = n.name join _w on _w.person_id = p.id join _k k on k.id = _w.work_id and cs_norm(k.title) = cs_norm(n.work) and abs(k.year - n.year) <= 1 where n.ok and n.work <> '' and not exists (select 1 from work_award z where z.work_id = k.id and cs_norm(z.label) = cs_norm(n.award))),
+    s as (select id, sum(case when l ~* '아카데미|academy award|골든 ?글로브|golden globe|에미상|emmy|bafta|(^|[^가-힣])칸 |cannes|황금종려|palme|베를린|황금곰|은곰|golden bear|silver bear|베네치아|베니스|황금사자|golden lion|volpi|볼피|청룡|blue dragon|백상|baeksang|대종상|grand bell|부일|buil|배우 ?조합|screen actors guild|금마|golden horse|금상장|hong kong film award|세자르|césar|연기대상|drama awards' then 1 else .35 end
+        * case when regexp_replace(l, '백상예술대상|영화대상', '', 'g') ~* '작품상|대상|best (picture|film|drama|comedy)|outstanding .*series|주연|조연|연기|배우|남우|여우|act(or|ress)|performance|\mcast\M|palme|황금|golden (lion|bear)|grand p' then 1 else .5 end) p from a group by 1)
     select s.id, .5 + .5 * percent_rank() over (partition by k.ko order by s.p) g from s join _k k on k.id = s.id;
   analyze _h; analyze _g;
   create temp table _pf on commit drop as
@@ -57,6 +57,8 @@ begin
   -- 원천이 비거나 크게 줄면 지난 지도를 그대로 둠
   select count(*) into v_n from _ac;
   if v_n < 1000 or v_n < .7 * (select count(*) from amap_node) then raise exception 'amap_build: 배우 수가 너무 적음 %', v_n; end if;
+  -- 흥행과 수상을 덜 모았으면 지난 지도를 그대로 둠(반만 모은 채 계산하면 선이 치우침)
+  if (select count(tm_at) < .9 * count(*) or count(aw_at) < .8 * count(*) or count(*) < 10000 from work_feat) or (select count(*) from kobis_peak) < 2000 then raise exception 'amap_build: 작품 성과 자료가 덜 모임'; end if;
   create temp table _t on commit drop as
     select a, b, (.40 * t / (t + 1) + .20 * c / (c + .8) + .40 * p / (p + .7))::real s, w, mj from (
       select x.person_id a, y.person_id b,
@@ -81,3 +83,15 @@ begin
   delete from actor_map where center not in (select person_id from amap_node);
   return jsonb_build_object('n', v_n, 'e', v_e);
 end $$;
+
+-- 자료 새로 받기: 화요일 지도 계산(10:52 UTC) 전 두 시간, 6분마다 한 조각. 할 일이 없으면 바깥을 부르지 않음
+create or replace function public.feats_kick(p_i int) returns bigint language plpgsql security definer set search_path to 'public' as $$
+declare v text := (array['tmdb', 'award', 'person', 'box'])[p_i % 4 + 1];
+begin
+  if p_i = 0 then perform feat_seed(); end if;
+  if v = 'box' then if jsonb_array_length(feat_box_next(1)) = 0 then return null; end if;
+  elsif jsonb_array_length(feat_todo(v, 1)) = 0 then return null; end if;
+  return _cron_call('feats', jsonb_build_object('do', v));
+end $$;
+revoke all on function public.feats_kick(int) from public, anon, authenticated;
+select cron.schedule('dc-feats', '*/6 8-9 * * 2', $$select public.feats_kick((extract(hour from now() at time zone 'UTC')::int - 8) * 10 + extract(minute from now())::int / 6)$$);

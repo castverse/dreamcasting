@@ -62,3 +62,5 @@ html.tk2on #tnBar{display:none!important}
 .tk2-el em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--ds-cta)}
 .tk2-c.tk2-s[data-k=e]{display:flex;flex-direction:column;justify-content:center}
 .tk2-s[data-k=e]>.ds-btn{align-self:flex-start}
+/* 12/23: 그림을 끝내 못 찾은 카드는 빈 칸 대신 큰 아이콘 */
+.tk2-nob svg{position:absolute;left:50%;top:34%;width:84px;height:84px;transform:translate(-50%,-50%);color:var(--ds-mute2);opacity:.5}

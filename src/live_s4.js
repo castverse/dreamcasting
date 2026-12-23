@@ -46,11 +46,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='lk-rep'){if(needLogin())return;const why=prompt('신고 이유를 적어 주세요 (예: 실제 캐스팅처럼 속임, 성적 표현, 모욕)');if(why==null)return;try{await rpc('link_report',{lid:l.id,why});toast('신고를 접수했어요')}catch(x){toast(errMsg?errMsg(x):x.message)}return}
  if(a==='lk-del'){if(!confirmSoft(b,'이 링크를 내릴까요?','한 번 더 누르면 내려요'))return;try{await rpc('link_remove',{lid:l.id});toast('링크를 내렸어요');await lkLoad(LK.tid)}catch(x){toast(errMsg?errMsg(x):x.message)}}});
 
-/* 팬 콘텐츠 칸: 칸 이름 옆 개수, 배역 칸 위 안내 줄 */
+/* 팬 콘텐츠 칸: 배역 투표 칸 위 안내 줄 */
 let FC_T=null;
-async function fcPaint(){const t=typeof SEL!=='undefined'?SEL:null;if(!t||curView()!=='topic')return;if(FC_T===t&&$('#tt_fan')&&$('#tt_fan').dataset.done)return;FC_T=t;
- let c;try{c=await rpc('fan_counts',{tid:t})}catch(e){return}if(SEL!==t)return;const n=(+c.art||0)+(+c.links||0),tt=$('#tt_fan');if(tt){tt.textContent=n?n:'';tt.dataset.done=1}
+async function fcPaint(){const t=typeof SEL!=='undefined'?SEL:null;if(!t||curView()!=='topic')return;if(FC_T===t)return;FC_T=t;
+ let c;try{c=await rpc('fan_counts',{tid:t})}catch(e){return}if(SEL!==t)return;const n=(+c.art||0)+(+c.links||0);
  const vp=document.querySelector('.tpane[data-k="vote"]');if(!vp)return;const o=$('#fcStrip');if(o)o.remove();if(!n)return;
  vp.insertAdjacentHTML('afterbegin',`<button class="fc-strip" id="fcStrip" data-act="ttab" data-k="fan">${+c.links?`<b>SNS에서 본 가상 캐스팅 ${+c.links}개</b>`:''}${+c.art?`<b>팬 포스터 ${+c.art}장</b>`:''}<span>보러 가기</span></button>`)}
-addEventListener('hashchange',()=>{FC_T=null;const tt=$('#tt_fan');if(tt)delete tt.dataset.done;setTimeout(fcPaint,1200)});
+addEventListener('hashchange',()=>{FC_T=null;setTimeout(fcPaint,1200)});
 setInterval(fcPaint,2500);

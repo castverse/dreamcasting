@@ -87,7 +87,7 @@ renderRank=function(){const b=$('#rank');if(!b)return;if(!EYE){b.innerHTML='<p c
  const L=EYE.board||[];
  b.innerHTML=(L.length?`<div class="c2rk">${L.map(r=>`<a class="c2rr${!r.priv&&PROF&&r.nickname===PROF.nickname?' me':''}"${r.priv?'':` href="#u/${encodeURIComponent(r.nickname)}"`}><span class="n">${r.rank}</span><span class="av ini">${esc(String(r.nickname).slice(0,1))}</span><span class="nm"><b>${esc(r.nickname)}</b><small>촉 ${fmt(r.n)}개 중 ${fmt(r.hits)}개 적중</small></span><span class="v">${r.rate}<small>%</small></span></a>`).join('')}</div>`:'<p class="empty3">촉 예측이 정산되면 적중률 순위가 생겨요.</p>')
   +`<button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button>`};
-const PTS_INFO=[['포인트','촉에 거는 화폐','투표, VS 연속 보너스, 토론, 받은 공감, 촉 적중으로 쌓여요. 촉 예측, 심화 분석, AI 포스터에 써요. 충전하거나 현금, 상품으로 바꿀 수 없어요.'],
+const PTS_INFO=[['포인트','촉에 거는 화폐','투표, VS 연속 보너스, 이야기, 받은 공감, 촉 적중으로 쌓여요. 촉 예측, 심화 분석, AI 포스터에 써요. 충전하거나 현금, 상품으로 바꿀 수 없어요.'],
  ['명성','회원 등급을 올리는 기여 점수','캐스트버스에 기여한 만큼만 쌓이고 줄지 않아요. 촉에서 딴 포인트는 명성에 들어가지 않아요. 등급이 오르면 두 표, 판 제안, 후보 한도 같은 권한이 열려요.'],
  ['안목','촉을 맞히는 실력','정산된 촉 예측 중 맞힌 비율로 안목 랭킹을 매겨요. 예측이 적을 때 한두 번의 적중으로 1위가 되지 않게 보정해요. 포인트를 많이 모아도 안목 순위는 살 수 없어요.']];
 function s1Pts(){let el=$('#s1Sheet');if(!el){el=document.createElement('div');el.id='s1Sheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','포인트, 명성, 안목');document.body.appendChild(el)}

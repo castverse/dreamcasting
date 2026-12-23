@@ -64,7 +64,7 @@
     <ul>
       <li>구경은 누구나, 투표와 글쓰기는 구글 계정으로 로그인한 뒤 닉네임을 정하면 할 수 있어요.</li>
       <li>배역마다 한 표, 고르고 나면 바꿀 수 없어요. 원하는 배우가 없으면 직접 올려 첫 표를 주세요.</li>
-      <li>작품마다 투표 마감일이 있어요. 마감되면 투표, 후보 등록, VS 한판이 닫히고 결과가 확정돼요. 토론과 캐스팅 시트는 마감 후에도 계속할 수 있어요.</li>
+      <li>작품마다 투표 마감일이 있어요. 마감되면 투표, 후보 등록, VS 한판이 닫히고 결과가 확정돼요. 이야기와 캐스팅 시트는 마감 후에도 계속할 수 있어요.</li>
       <li>마음에 드는 후보가 없으면 캐스팅 시트를 만들어 보세요. 배역마다 후보를 고르거나 원하는 배우 이름을 직접 적을 수 있어요. 시트는 투표와 별개라 언제든 고칠 수 있어요.</li>
       <li>배우 이름을 누르면 배우 페이지로 가요. 팬이 되면 그 배우가 새 작품 후보에 오르거나 캐스팅될 때 알림을 받아요. 투표는 배역마다 한 사람 한 표예요.</li>
       <li>방영했거나 개봉한 작품은 배우 페이지 필모에서 배역별 연기 점수(0~100)를 줄 수 있어요. 점수와 화제성을 모아 해마다 배우 메타 지수를 매겨요.</li>
@@ -72,7 +72,7 @@
       <li>IP 실사화 관에서는 웹툰, 소설, 만화, 게임 원작을 드라마나 영화로, 크로스 미디어 관에서는 드라마와 영화를 게임, 애니메이션, 웹툰으로 만드는 상상을 해요. 장르, 개발사, 플랫폼 같은 선택지도 배역처럼 투표하고 시트로 짤 수 있어요.</li>
       <li>VS 한판은 둘 중 하나를 고르는 빠른 대결이에요. 배역 후보 대결, 케미 대결, 원작 대 새 얼굴이 섞여 나와요. 공식 표와는 별개로 VS 레이팅에만 쌓이고, 같은 대결은 한 번만 반영돼요.</li>
       <li>소설 실사화 관은 가상 캐스팅, 실사화 발표, 캐스팅 확정, 공개 중 순서로 단계가 바뀌어요. 확정된 배역에는 싱크로율 투표(1~10점, 한 번만)가 열려요.</li>
-      <li>포인트는 투표, 토론, 시트 게시, 받은 공감으로 쌓이고 충전이나 현금 교환은 없어요. 실제 캐스팅이 발표되면 그 배우를 처음 제안한 사람에게 500P, 투표한 사람에게 200P를 주고, 민심이 낮았던 의외의 캐스팅일수록 최대 3배까지 보너스가 붙어요.</li>
+      <li>포인트는 투표, 이야기, 시트 게시, 받은 공감으로 쌓이고 충전이나 현금 교환은 없어요. 실제 캐스팅이 발표되면 그 배우를 처음 제안한 사람에게 500P, 투표한 사람에게 200P를 주고, 민심이 낮았던 의외의 캐스팅일수록 최대 3배까지 보너스가 붙어요.</li>
     </ul>
   </details>
   <p class="foot">후보는 팬들이 올린 가상 캐스팅이에요. <span class="tmdb-logo"><img src="assets/tmdb.svg" alt="TMDB" width="92" height="12"></span> 배우 사진과 작품 정보: TMDB. 일부 배우 사진: 위키미디어 공용(CC 라이선스, 작성자와 라이선스는 배우 페이지 사진 아래). 일부 배역 사진: TVmaze(CC BY-SA, 출처는 배역 페이지). This product uses the TMDB API but is not endorsed or certified by TMDB. 게임 표지와 정보: IGDB. 시청처 정보: JustWatch. 뉴스 헤드라인: Google 뉴스, 각 기사 저작권은 해당 언론사에 있어요. 소속 정보: Wikidata. 화제 순위: 넷플릭스 공식 Top 10, Trakt, TVmaze(CC BY-SA 4.0).<span id="legalLinks"> <a href="terms.html">이용약관</a> | <a href="privacy.html"><b>개인정보처리방침</b></a> | <a href="#" data-act="rulesOpen">커뮤니티 규칙</a> | <a href="#" data-act="bugOpen">오류 신고</a><span id="cvRst" hidden> | <a href="#" data-act="cvreset">이 기기 기록 지우기</a></span></span></p>
@@ -119,7 +119,7 @@ const SNAME=Object.fromEntries(STAGES);
 const CATS=[{id:'wn',name:'소설 실사화',sub:'한국 소설과 웹소설 원작을 실사로. 외국 소설은 곧 열려요',col:'#FF7A1A'},{id:'k2',name:'리메이크 2.0',sub:'옛 작품을 원작과 같은 나라 배우로 지금 다시',col:'#FF4F7B'},{id:'us2k',name:'한국판',sub:'한국 밖 작품을 한국 작품에 나온 배우로(국적 무관)',col:'#E6C77A'},{id:'k2us',name:'미국판',sub:'미국 밖 작품을 미국 작품에 나온 배우로(국적 무관)',col:'#F2F2F0'},{id:'k2cn',name:'중국판',sub:'중국 밖 작품을 중국 작품에 나온 배우로(국적 무관)',col:'#A8A8A8'},{id:'k2jp',name:'일본판',sub:'일본 밖 작품을 일본 작품에 나온 배우로(국적 무관)',col:'#8C8C8C'},{id:'ip2live',name:'IP 실사화',sub:'웹툰, 소설, 만화, 게임을 드라마나 영화로',col:'#6F6F6F'},{id:'live2x',name:'크로스 미디어',sub:'드라마와 영화를 게임, 애니로',col:'#4A4A4A'},{id:'bio',name:'실화 캐스팅',sub:'실존 인물을 누가 연기할까',col:'#C9C9C9'}];
 const isOpt=r=>r&&r.kind==='option';
 const GRADES=[[0,'관객'],[300,'캐스팅 덕후'],[1000,'캐스팅 평론가'],[3000,'캐스팅 디렉터'],[8000,'전설의 안목']];
-const PERKS=['투표, VS 한판, 토론, 캐스팅 시트, 후보 추가 하루 10명','새 작품 판 제안, 댓글 등급 배지, 후보 추가 하루 15명','내 한 표가 두 표로 집계돼요, 후보 추가 하루 20명','배역마다 디렉터스 픽, 포스터에 캐스팅 디렉터 크레딧, 후보 추가 하루 30명','적중한 배역에 명예 캐스팅 디렉터 크레딧, 후보 추가 하루 50명'];
+const PERKS=['투표, VS 한판, 이야기, 캐스팅 시트, 후보 추가 하루 10명','새 작품 판 제안, 댓글 등급 배지, 후보 추가 하루 15명','내 한 표가 두 표로 집계돼요, 후보 추가 하루 20명','배역마다 디렉터스 픽, 포스터에 캐스팅 디렉터 크레딧, 후보 추가 하루 30명','적중한 배역에 명예 캐스팅 디렉터 크레딧, 후보 추가 하루 50명'];
 const fm=p=>p?(p.fame!=null?p.fame:(p.points||0)):0;
 const gBadge=f=>{const g=grade(f);return g?`<span class="gbd g${g}">${GRADES[g][1]}</span>`:''};
 const grade=p=>{let g=0;GRADES.forEach((x,i)=>{if((p||0)>=x[0])g=i});return g};
@@ -304,8 +304,8 @@ function drawChart(){const svg=$('#chart'),W=svg.clientWidth,H=svg.clientHeight;
 function talkHTML(r){const cms=D.comments.filter(c=>c.role_id===r.id&&!c.parent_id),best=cms.length?cms.reduce((a,c)=>c.likes>a.likes?c:a):null,show=best&&best.likes>=3?[best,...cms.filter(c=>c!==best).slice(0,7)]:cms.slice(0,8),cn=id=>(D.cands[r.id]||[]).find(c=>c.candidate_id===id);
  const li=c=>`<li class="${c===best&&best.likes>=3?'best':''}">${c===best&&best.likes>=3?'<span class="bl">베스트</span>':''}<small>${esc(c.nickname)}${gBadge(c.fame)}, ${new Date(c.created_at).toLocaleDateString('ko-KR')}</small>${c.pick&&cn(c.pick)?`<span class="pick">${esc(cn(c.pick).name)} 지지</span>`:''}${esc(c.body)}<button class="lk${D.cliked.has(c.id)?' on':''}" data-act="likec" data-id="${c.id}" ${c.mine?'disabled':''}>♥ ${c.likes}</button></li>`;
  const cs=D.cands[r.id]||[];
- return `<details class="talk"><summary>토론 ${cms.length}개${best&&best.likes>=3?`, 베스트 공감 ${best.likes}`:''}</summary><ul class="cm">${show.map(li).join('')||'<li class="empty3">첫 의견을 남겨 주세요</li>'}</ul>
- <div class="talkf"><select id="tp${r.id}" aria-label="지지 후보">${isSync(r)?'<option value="">감상</option>':'<option value="">자유 의견</option>'+cs.map(c=>`<option value="${c.candidate_id}">${esc(c.name)} 지지</option>`).join('')}</select><input type="text" id="tx${r.id}" placeholder="의견을 남겨 주세요" maxlength="280" aria-label="토론 의견"><button class="b sm" data-act="talk" data-rid="${r.id}">등록</button></div><a class="tall" href="#" data-act="ttab" data-k="talk" data-f="r${r.id}">이 배역 토론 모두 보기, 다른 배역과 팀 이야기는 토론 탭에서</a></details>`}
+ return `<details class="talk"><summary>이야기 ${cms.length}개${best&&best.likes>=3?`, 베스트 공감 ${best.likes}`:''}</summary><ul class="cm">${show.map(li).join('')||'<li class="empty3">첫 의견을 남겨 주세요</li>'}</ul>
+ <div class="talkf"><select id="tp${r.id}" aria-label="지지 후보">${isSync(r)?'<option value="">감상</option>':'<option value="">자유 의견</option>'+cs.map(c=>`<option value="${c.candidate_id}">${esc(c.name)} 지지</option>`).join('')}</select><input type="text" id="tx${r.id}" placeholder="의견을 남겨 주세요" maxlength="280" aria-label="이야기"><button class="b sm" data-act="talk" data-rid="${r.id}">등록</button></div><a class="tall" href="#" data-act="ttab" data-k="talk" data-f="r${r.id}">이 배역 이야기 모두 보기</a></details>`}
 function roleHTML(r,i){const t=topic(),open=isOpen(t),g=PROF?grade(fm(PROF)):0;
  const head=`<div class="top"><h3 class="cn">${isSync(r)?avatar(r.actor):''}<span>${esc(r.ch)}${isSync(r)?` <span style="font-family:'Noto Sans KR';font-size:17px;font-weight:700">${esc(r.actor)}</span>`:''}</span></h3><span class="sub">${r.age_hint?`배역 나이 ${esc(r.age_hint)} `:''}${r.orig?`원작 ${actorLink(r.orig,undefined,r.orig_pid)}${ageTxt(r.orig)?` (지금 ${ageTxt(r.orig)})`:''} `:''}${t.cat==='wn'?`<span class="st ${r.stage}">${SNAME[r.stage]}</span>`:''}</span></div>${r.descr?`<p class="sub">${esc(r.descr)}</p>`:''}`;
  if(isSync(r)){const s=D.sync[r.id]||{avg:0,n:0},mine=D.mySync[r.id];
@@ -394,7 +394,7 @@ document.addEventListener('click',async e=>{
  if(a==='vote'){if(needLogin())return;const r=D.roles.find(x=>x.id===rid),c=(D.cands[rid]||[]).find(x=>x.candidate_id===cid);const ok=await act('cast_vote_src',{rid,cid,src:'board'},'');if(ok!==undefined||D.myVote[rid])showUndo(rid,`${r.ch} 역에 ${c.name} 한 표`);return}
  if(a==='svote'){if(needLogin())return;await act('sync_vote',{rid,sc:+$('#vt'+rid).value},'싱크로율 투표 완료');return}
  if(a==='add'){if(needLogin())return;const inp=$('#ad'+rid),n=inp.value.trim();if(!n)return toast('배우 이름을 입력하세요');const pid=await psgResolve(inp);if(!pid)return;await act('add_candidate',{rid,nm:inp.value.trim(),pid},`${inp.value.trim()} 후보 등록 완료`);return}
- if(a==='talk'){if(needLogin())return;const tx=$('#tx'+rid).value.trim();if(!tx)return toast('의견을 입력하세요');const pv=$('#tp'+rid).value;await act('post_talk',{tid:SEL,ck:null,rid,cid:pv?+pv:null,parent:null,txt:tx},'토론 탭에도 올라갔어요');return}
+ if(a==='talk'){if(needLogin())return;const tx=$('#tx'+rid).value.trim();if(!tx)return toast('의견을 입력하세요');const pv=$('#tp'+rid).value;await act('post_talk',{tid:SEL,ck:null,rid,cid:pv?+pv:null,parent:null,txt:tx},'이야기 칸에도 올라갔어요');return}
  if(a==='likec'){if(needLogin())return;await act('vote_thread',{cid:+b.dataset.id,val:1},D&&D.cliked.has(+b.dataset.id)?'공감을 취소했어요':'공감했어요');return}
  if(a==='likes'){if(needLogin())return;await act('like_sheet_team',{sid:+b.dataset.sid},'이 팀에 공감했어요');try{loadTalk(SEL)}catch(e){}return}
  if(a==='sheet'){if(needLogin())return;const p={};for(const r of D.roles.filter(x=>!isSync(x))){const v=$('#sp'+r.id).value;if(!v)return toast(`${r.ch} 역을 골라 주세요`);if(v==='__n'){const n=$('#sn'+r.id).value.trim();if(!n)return toast(`${r.ch} 역 배우 이름을 적어 주세요`);p[r.id]={n}}else p[r.id]={c:+v};const ev=(($('#sy'+r.id)||{value:''}).value||'').split('|');if(+ev[0]){p[r.id].y=+ev[0];if(ev[1])p[r.id].wi=+ev[1];if(ev[2])p[r.id].w=ev[2]}}await act('post_sheet',{tid:SEL,p,why:($('#sReason')||{value:''}).value.trim()},'캐스팅 시트를 게시했어요');return}

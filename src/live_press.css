@@ -1,0 +1,90 @@
+/* @load 20261223-0730 누를 수 있는 것과 없는 것의 모양(12/23 David, 시안 44번 A안). 규칙 docs/rules/2026-12-23-press.md, 끄기 ?press=0(src/live_press.js)
+   솟음 = 누를 수 있음, 눌림 = 골라 둔 것과 글을 넣는 곳, 상자 없음 = 읽는 것, 꽉 찬 주황 = 화면의 주 버튼.
+   새 화면은 .ds-btn, .ds-chip, .ds-seg를 쓰면 저절로 맞음. 옛 버튼 이름만 여기에 적음 */
+/* 1. 누를 수 있는 것 */
+html:not(.nopress):not(.nosk):not(#_#_) :is(.b:not(.buy):not(.mine),.chip:is(a,button),.ds-btn.sec,.ds-btn.round,.ds-chip,.hb:not(.main),#duel .xhd,#duel .c3-my,#duel .c3-r,#duel .c3-nx,.ld2-m,
+ .hc .hc-og,.td.c4-all,#cvBack,.fnd-b,.fb-l,.fb-m,.fb-mag,.ap2-back2,.ap2-fan,.ap2-fan2,.ap2-fold,.ap2-rtl,.rh-dna button,.tlove .tl,.tlike,.pp-lk,.pp-rp,
+ .pp-tabs button,.tf-chips button,.tf-sort button,.rh-tabs button,.ft-tps button,.ft-bar button,.dk-bar2 button,.dk-grp button,.fa-sort button,
+ .fsh-tg button,.ftabs button,.sl-roles button,.rchips button,.rc-row button,.rc-tg button,.rt-fr button,.ck-seg button,.ck-chips button,.ck-stk button,
+ .pm-stake button,.vstabs button,.c2chips button,.nw-chips button,.ia-why button,.d4-ws .ds-btn,.arc-dial button,.rm-tg button,.ac-jump button,
+ .am-tabs button,.ts-lang button,.am-t button,.adc-chip,button.adc-ch,.adc-day:not(.dim),.agm-tab,.agm-chip,.agw-app,.fl-vt button,.fl-ch button,
+ .me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,.nw-b:not(.nw-b1):not(.nw-none),.sv-way,.sv-b2,.sv-lk,.sv-mine button:not(.sv-go),.fst-any,.fst-a,
+ .fs-browse,.fs-way,.m3-fw,.m3-rst,.m3-isl,.c2more,.c2allb,.c2add,.s1q,.lk-x,.hb-more,.tk-more,.wk-chip,.hot-ab,.gt-lnk,.ga-lk,.dn-back,.dns-pv,.dn-way,
+ .cf-more,.cfv-to,.isv-all,.nt-all,.rt-all,.ap2-row,.bmp-w,.mck-n button,.hc-rail,.ap2-tk:has(button),.rt-t,.ap2-tile,.m3-t:not(.m3-has),.sall-r,.tk2-w,
+ .dindex button,#tpIsl,#tpMore :is(a,button),.hc-rel .rl,.mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,.wkp-bt .ds-btn,.rtw-bt .ds-btn,
+ .dn-card,.ts-chip:is(button),.qz-opt,.ag-way,.ag-opt,.ug-pt,.cf-o,.cf-padd,.lg-t,.tv-l,.dsh-p>header button,.sv-x,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,
+ .ap2-tabs button,.wseg a,.vsseg a){background:var(--ds-key)!important;box-shadow:var(--ds-key-up)!important;border-color:transparent!important;text-decoration:none!important}
+html:not(.nopress):not(.nosk):not(#_#_) :is(#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.pp-tabs button,.tf-chips button,.rh-tabs button,.fl-vt button,.fl-ch button,.nw-chips button,.c2chips button,.ap2-fan2,.sv-lk,.sv-b2,.gt-lnk){color:var(--ds-ink)!important}
+/* 2. 골라 둔 것: 눌려 들어가고 글자만 주황 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.ds-btn.sec,.ds-btn.round,.ds-chip,.chip:is(a,button),.b:not(.buy),.ap2-fan,.ap2-fan2,.tlove .tl,.tlike,.pp-lk,.pp-tabs button,.tf-chips button,
+ .tf-sort button,.rh-tabs button,.ft-tps button,.ft-bar button,.dk-bar2 button,.dk-grp button,.fa-sort button,.fsh-tg button,.ftabs button,
+ .sl-roles button,.rchips button,.rc-row button,.rc-tg button,.rt-fr button,.ck-seg button,.ck-chips button,.ck-stk button,.pm-stake button,
+ .vstabs button,.c2chips button,.nw-chips button,.ia-why button,.arc-dial button,.rm-tg button,.am-tabs button,.ts-lang button,.am-t button,.adc-chip,
+ button.adc-ch,.adc-day,.agm-tab,.agw-app,.fl-vt button,.fl-ch button,.me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,
+ .ts-chip:is(button),.cf-o,.qz-opt,.ag-opt,.fnd-b,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.wseg a,
+ .vsseg a):is(.on,.sel,.cur,[aria-pressed=true],[aria-selected=true],[aria-checked=true]){background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn)!important;border-color:transparent!important;color:var(--ds-cta)!important;transform:none!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.tlove .tl.on,.tlike.on,.pp-lk.on){color:var(--ds-up)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .tlove .tl.life.on{color:var(--ds-tier)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.rh-tabs,.ttabs,.pp-tabs,.ap2-tabs) button.on *{color:inherit!important}
+/* 3. 칸 전환 줄: 바탕 홈 없이 칸마다 버튼 하나 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :where(#iaSeg,.c4-seg,.ds-seg,.tk2-seg,.m3-seg,.ttabs,.ap2-tabs,.wseg,.vsseg){background:none!important;box-shadow:none!important;border:0!important;padding:3px 0!important;gap:7px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :where(#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.wseg a,.vsseg a){border:0!important;border-radius:13px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-tabs{padding:6px 16px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-tabs button{flex:1 1 0;min-width:0;height:40px;min-height:40px;padding:0 2px!important;margin:0!important;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-tabs button::after,html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-tabs button::before{display:none!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel :is(.c3-seg,.c3-tabs){background:none!important;box-shadow:none!important;border:0!important;padding:3px 0!important;gap:7px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel :is(.c3-seg,.c3-tabs) button{border-radius:13px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel .c3-seg button:not([aria-pressed=true]){color:var(--ds-ink)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-fx .ap2-tabs{background:var(--sf)!important}
+/* 캐스팅 첫 화면 칸의 남은 시간은 꽉 찬 주황 대신 아래 가는 줄로 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .c4-seg button.on i{inset:auto 14px 5px;height:2px;border-radius:1px}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-fan:not(.on),html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2-fan2:not(.on){color:var(--ds-ink)!important}
+/* 4. 읽는 것: 상자 없음 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(#svCard,.vc-gate,.fl2-board,.pp-f,.tf-form,.vstk,#m3FavE){background:none!important;box-shadow:none!important;border-color:transparent!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #svCard .sv-n>*,html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #svCard .sv-c>*{background:none!important;box-shadow:none!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(#hcGo.ld2-w,.vsf-bar .main:disabled,.hb.main:disabled){background:none!important;box-shadow:none!important;border-color:transparent!important;color:var(--ds-mute)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.sv-st>*,.fl-pts>*,.cr-stat>*,.fst-lb,.arc-tg em,.race,.role.sel,.rt-tk:not(:has(button)),.ap2-tk:not(:has(button)),.xk .xk-brief,.ap2-lock,.pg.user .c2me :is(.st,.pts),.pg.user .c2me .gr,.pg .me-cal,.tv-c,.role.sel .top .st,.cfx,
+ .pg.user :is(.s3fol,.m2-ai,.m2-rec,.me-c,.me-taste)){background:none!important;box-shadow:none!important;border-color:transparent!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.fl-seat.empty em,.fl-seat.empty .ph i){color:var(--ds-ink)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .fst-bd small:is(.news,.buzz){color:var(--ds-info)}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .pg.user .c2me .gr{color:var(--ds-tier)!important;padding:0!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .role.sel .top .st{border:0!important;outline:0!important;box-shadow:none!important;color:var(--ds-info)!important;padding:0!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .tv-c{border-radius:0!important;border-left:1px solid var(--ds-line)!important;padding:4px 14px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .role.sel{outline:0!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel .c3-r{margin-right:0}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .xk .xk-brief{color:var(--ds-info)!important;padding-top:0;padding-bottom:0}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .rt-tk:not(:has(button)){padding-left:2px!important;padding-right:2px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .arc-tg em{padding-left:0!important;padding-right:10px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .hc-hd :is(h1,h2) em{color:var(--ds-info)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .hc-hd .clk{color:var(--ds-up)!important}
+/* 5. 글을 넣는 곳 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=submit],[type=button]),textarea,select):not(#gate *){background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn)!important;border-color:transparent!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(#ppT,#ppK,#ppN,#tfNew,#tfTag){padding-left:12px!important}
+/* 6. 글자만이던 버튼에 크기 주기 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.ld2-m,#duel .c3-nx){height:36px!important;min-height:36px!important;padding:0 13px!important;border-radius:var(--ds-r-p)!important;align-self:center}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel .c3-r{width:36px;height:36px;min-height:0;border-radius:50%!important;display:grid;place-items:center;padding:0}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) #duel .c3-r>*{border:0!important;background:none!important;box-shadow:none!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .hc .hc-og{min-height:36px}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.sv-lk,.fs-browse,.gt-lnk,.ga-lk){border-radius:14px!important;min-height:46px;display:flex;align-items:center;justify-content:center}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .wk-chip{color:var(--ds-ink)!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .tv-l{color:var(--ds-ink)!important;padding:8px 13px}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .sv-lk{margin-top:10px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .m3-fw{border-radius:var(--ds-r-p)!important;padding:0 16px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .pp-rp{border-radius:var(--ds-r-p)!important;height:32px;min-height:0;padding:0 11px!important}
+html:not(.nopress):not(.nosk):not(#_#_) .tf-sort{display:flex;align-items:center;gap:8px}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .tf-sort button{border-radius:var(--ds-r-p)!important;padding:7px 12px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .arc-dial button{border-radius:14px!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(button.lk,button.ds-link,.hca-more,.morec,.mt-more,.ck-more,.ck-lm,.nw-rep,.gt-back,.lg-back,button.fl-rep,.gs-x,.pp-retry,.ws-next,.yr-pv,.acd-l):not(p *){background:var(--ds-key)!important;box-shadow:var(--ds-key-up)!important;border:0!important;border-radius:var(--ds-r-p)!important;padding:7px 13px!important;text-decoration:none!important}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) button.lk.on:not(p *){background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn)!important}
+/* 7. 누르는 동안 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.b:not(.buy):not(.mine),.chip:is(a,button),.ds-btn.sec,.ds-btn.round,.ds-chip,.hb:not(.main),#duel .xhd,#duel .c3-my,#duel .c3-r,#duel .c3-nx,.ld2-m,
+ .hc .hc-og,.td.c4-all,#cvBack,.fnd-b,.fb-l,.fb-m,.fb-mag,.ap2-back2,.ap2-fan,.ap2-fan2,.ap2-fold,.ap2-rtl,.rh-dna button,.tlove .tl,.tlike,.pp-lk,.pp-rp,
+ .pp-tabs button,.tf-chips button,.tf-sort button,.rh-tabs button,.ft-tps button,.ft-bar button,.dk-bar2 button,.dk-grp button,.fa-sort button,
+ .fsh-tg button,.ftabs button,.sl-roles button,.rchips button,.rc-row button,.rc-tg button,.rt-fr button,.ck-seg button,.ck-chips button,.ck-stk button,
+ .pm-stake button,.vstabs button,.c2chips button,.nw-chips button,.ia-why button,.d4-ws .ds-btn,.arc-dial button,.rm-tg button,.ac-jump button,
+ .am-tabs button,.ts-lang button,.am-t button,.adc-chip,button.adc-ch,.adc-day:not(.dim),.agm-tab,.agm-chip,.agw-app,.fl-vt button,.fl-ch button,
+ .me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,.nw-b:not(.nw-b1):not(.nw-none),.sv-way,.sv-b2,.sv-lk,.sv-mine button:not(.sv-go),.fst-any,.fst-a,
+ .fs-browse,.fs-way,.m3-fw,.m3-rst,.m3-isl,.c2more,.c2allb,.c2add,.s1q,.lk-x,.hb-more,.tk-more,.wk-chip,.hot-ab,.gt-lnk,.ga-lk,.dn-back,.dns-pv,.dn-way,
+ .cf-more,.cfv-to,.isv-all,.nt-all,.rt-all,.ap2-row,.ap2-tk:has(button),.m3-t:not(.m3-has),.sall-r,.tk2-w,#tpIsl,#tpMore :is(a,button),.hc-rel .rl,
+ .mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,.wkp-bt .ds-btn,.rtw-bt .ds-btn,.dn-card,.ts-chip:is(button),.qz-opt,.ag-way,.ag-opt,
+ .ug-pt,.cf-o,.cf-padd,.lg-t,.tv-l,.dsh-p>header button,.sv-x,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.wseg a,.vsseg a):active{box-shadow:var(--ds-key-dn)!important}

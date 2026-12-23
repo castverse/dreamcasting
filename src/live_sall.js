@@ -1,10 +1,11 @@
 /* @load 20261223-0010 탭바 돋보기는 사이트 전체 검색(12/22 David) */
 /* 배우, 작품, 배역(arc_find)에 열린 투표, 촉과 VS, 이야기와 소식, 회원(find_more), 메뉴(SALL_M)를 더함.
-   결과 묶음의 순서만 돋보기를 누른 탭을 따름. 위 칩 줄의 순서와 자리는 늘 같음. 되돌리기 SALL_ON=false */
+   결과 묶음의 순서만 돋보기를 누른 탭을 따름(작품 제목으로 찾으면 SALL_TW). 위 칩 줄의 순서와 자리는 늘 같음. 되돌리기 SALL_ON=false */
 const SALL_ON=true;
 const SALL={ctx:(()=>{try{return sessionStorage.getItem('dc_sall')||'exp'}catch(e){return 'exp'}})(),f:'all',err:false,late:false};
 const SALL_CH=[['all','전체'],['people','배우'],['works','작품'],['roles','배역'],['vote','투표'],['play','촉과 VS'],['talk','이야기'],['news','소식'],['user','회원'],['menu','메뉴']];
 const SALL_ORD={cast:['vote','play','people','roles','works','talk','news','user','menu'],exp:['people','works','roles','vote','play','talk','news','user','menu'],talk:['talk','news','people','works','roles','vote','play','user','menu'],me:['menu','user','people','works','roles','vote','play','talk','news']};
+const SALL_TW=['works','news','vote','play','roles','people'];/* 작품 제목으로 찾았을 때(12/22 David, 계속 새로 생기는 소식을 위로), 어느 탭이든 같음 */
 const SALL_CTX={cast:'캐스팅에서 찾으면 열린 투표와 촉부터 보여 드려요',exp:'아카이브에서 찾으면 배우, 작품, 배역부터 보여 드려요',talk:'이야기에서 찾으면 팬 이야기와 소식부터 보여 드려요',me:'나 탭에서 찾으면 메뉴와 회원부터 보여 드려요'};
 const SALL_IX=['cast','exp','talk','me'];
 const sallN=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[\s,.'"《》()\-:!?]/g,'');
@@ -55,9 +56,12 @@ function sallHint(){const L=SALL_M.map((m,i)=>({i,g:m[3]})).filter(x=>x.g===SALL
  return `<p class="arc-sp">배우, 작품, 배역, 열린 투표, 팬 이야기, 회원, 메뉴를 한 번에 찾아요. ${SALL_CTX[SALL.ctx]||''}</p><section class="sall-s"><header><h2>바로 가기</h2></header><div class="sall-l">${L.map(SALL_R.menu).join('')}</div></section>`}
 function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d)return;const q=ARC.q,n=sallN(q),f=SALL.f;
  let O=(SALL_ORD[SALL.ctx]||SALL_ORD.exp).slice();
+ const own=d.people.filter(x=>!x.cast).map(x=>[sallN(x.n),sallN(dispName(x.n))]);/* 출연진이 아니라 이름으로 찾은 배우 */
+ const T=[...d.works,...d.vote].map(x=>String(x.t||'')),tt=T.map(sallN),tw=n&&!own.some(a=>a.includes(n))&&(tt.includes(n)||(n.length>1&&(T.some(t=>t.split(/\s+/).some(w=>sallN(w)===n))||(tt.some(t=>t.includes(n))&&!own.some(a=>a.some(t=>t.includes(n)))))));/* 작품 제목으로 찾음 */
  const sim=d.people.length&&!d.people.some(x=>x.cast||sallN(x.n+dispName(x.n)).includes(n));/* 이름이 비슷하기만 한 배우 */
  if(d.people.length&&d.people.every(x=>x.cast)&&O.indexOf('people')<O.indexOf('works'))O=O.filter(k=>k!=='people'),O.splice(O.indexOf('works')+1,0,'people');/* 작품 이름으로 찾으면 작품 다음에 출연진 */
  const far=d.works.length&&!d.works.some(x=>{const t=sallN(x.t);return t.includes(n)||(t.length>1&&n.includes(t))});/* 제목이 비슷하기만 한 작품 */
+ if(tw)O=[...SALL_TW,...O.filter(k=>!SALL_TW.includes(k))];
  if(sim)O=O.filter(k=>k!=='people').concat('people');
  if(SALL.late||far)O=O.filter(k=>k!=='works').concat('works');
  if(d.menu.some(x=>x.ex))O=['menu',...O.filter(k=>k!=='menu')];

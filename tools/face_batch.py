@@ -48,7 +48,7 @@ def wget(u):  # 위키미디어는 한 번에 하나씩, 같은 사진은 한 �
         if u not in WB:
             if WB.get('stop'): raise RuntimeError('위키미디어 요청 한도, 다음 실행에 다시')
             time.sleep(max(0, WT[0] + 2 - time.time())); WT[0] = time.time()
-            try: WB[u] = get(u, {'User-Agent': 'face-batch/1.0'})
+            try: WB[u] = get(u, {'User-Agent': 'CastverseFaceBatch/1.0 (https://castverse.app/; hello@castverse.app)'})
             except urllib.error.HTTPError as e:
                 if e.code == 429: WB['stop'] = True
                 raise

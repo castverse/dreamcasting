@@ -1,0 +1,4 @@
+/* @load 20261223-0030 운영자 입구 (live_ops.js) */
+.ops-b{position:absolute;top:46px;right:0;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;box-sizing:border-box;border-radius:var(--ds-r-p);background:var(--ds-s3);color:var(--ds-ink);font:700 13px/1 var(--ds-f-body);text-decoration:none;white-space:nowrap}
+.ops-b i{min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:var(--ds-r-p);background:var(--ds-up);color:#fff;font:700 11px/18px var(--ds-f-body);text-align:center}
+.me-set a.ops-l{text-decoration:none;box-sizing:border-box}

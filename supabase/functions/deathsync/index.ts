@@ -19,10 +19,11 @@ async function sparql(q: string) {
 }
 // 12/23 David: 후보 풀 밖의 배우(김주혁, 송재림처럼 풀에서 이미 빠진 고인)도 대조함.
 // 고인 페이지로 바뀌는 일이라 두 출처(위키데이터와 TMDB)의 날짜가 같을 때만 people.died에 적고, 다르거나 한쪽에만 있으면 died_check에 확인 대기로 둠
-const TT = Deno.env.get("TMDB_TOKEN") || "";
+const TT = (Deno.env.get("TMDB_TOKEN") || "").trim(), V4 = TT.length > 60; // 짧은 v3 키면 주소에, 긴 v4 토큰이면 헤더에
 async function tmdbDeath(id: number): Promise<string | null | undefined> { // undefined: 못 물어봄, null: TMDB에는 별세일이 없음
   for (let i = 0; i < 3; i++) {
-    const r = await fetch(`https://api.themoviedb.org/3/person/${id}`, { headers: { Authorization: `Bearer ${TT}`, Accept: "application/json" } }).catch(() => null);
+    const r = await fetch(`https://api.themoviedb.org/3/person/${id}${V4 ? "" : `?api_key=${TT}`}`, { headers: { Accept: "application/json", ...(V4 ? { Authorization: `Bearer ${TT}` } : {}) } }).catch(() => null);
+    if (r?.status === 401) return undefined;
     if (r?.ok) return (await r.json()).deathday || null;
     if (r?.status === 404) return null;
     await new Promise((s) => setTimeout(s, 700 * (i + 1)));

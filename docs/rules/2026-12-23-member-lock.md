@@ -9,7 +9,7 @@
 - 비슷한 회원(my_insights twin, my_eyes similar)에서도 비공개 회원은 뺌(415).
 - 비공개 회원은 팔로우할 수 없고, 닉네임으로 부르는 함수(user_follow_stats, fl_honors, av_room)는 남에게 빈 값을 줌(417). 전에 따르던 줄은 지우지 않고 따르는 목록에서만 숨김. 친구 리그는 스스로 들어간 사람끼리라 그대로 보임. 닉네임을 받아 남의 기록을 주는 함수를 새로 만들면 `(not private or id = auth.uid())`를 넣을 것.
 - 촉별 최근 참여, 촉 순위, 시즌 순위(pm_recent, pm_rank, eye_board, season_board)는 비공개 회원의 줄과 순위를 남기고 이름만 "비공개 회원"으로, priv true를 함께 줌(418). 화면은 priv면 프로필 링크와 팔로우 버튼을 붙이지 않음. 본인에게는 자기 이름. 보는 사람마다 답이 달라서 eye_board는 기기 캐시(SWR_FN)에 넣지 않음. 판타지 리그 순위와 내 조, 조 대화(fl_board, fl_pod_me), 응원 왕(actor_fan)도 같음(419). 새 순위나 명단을 만들 때도 이 방식으로.
-- 비공개(profiles.private)의 기본값은 회원은 공개, 자동으로 만들어지는 게스트 계정(save_member_start)과 AI 연결 게스트(agent_member_start)는 비공개. 바꾸는 화면은 아직 없고, 게스트가 구글이나 카카오를 붙여도 비공개가 그대로 남음. 닫아 둔 손님 시작(anon_profile)만 공개로 만들어지므로, 다시 열 때 비공개로 맞출 것.
+- 비공개(profiles.private)의 기본값은 회원은 공개, 자동으로 만들어지는 게스트 계정(save_member_start)과 AI 연결 게스트(agent_member_start)는 비공개. 게스트가 구글이나 카카오를 이으면 한 번 묻고(David 12/23, src/live_vis.js, profile_vis_set 420, profiles.vis_at), 닫으면 비공개로 둠. 나 탭 설정의 "내 프로필 공개"로 언제든 바꿈. 닫아 둔 손님 시작(anon_profile)만 공개로 만들어지므로, 다시 열 때 비공개로 맞출 것.
 - 새 표에 회원 번호(user_id)가 있으면 `using (true)` 정책을 만들지 말 것. 새 화면에서 남의 정보가 필요하면 필요한 칸만 돌려주는 RPC로.
 - 남은 것: topics.created_by, candidates.proposed_by는 아직 회원 번호가 보임(이름과는 이어지지 않음).
 - 되돌리기: supabase/migrations/down/413_member_lock.down.sql. 데이터는 바꾸지 않았음.

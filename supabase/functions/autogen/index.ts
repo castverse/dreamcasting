@@ -110,13 +110,18 @@ Deno.serve(async (req) => {
         const cast = await get(`ip_cast?select=name,character,ord,gender&key=eq.${encodeURIComponent(key)}&order=ord.asc&limit=20`) as C[];
         const roles: { ch: string; orig: string; slot: string; gender: number }[] = [];
         const want = [["male_lead", 2], ["female_lead", 1], ["male_sub", 2], ["female_sub", 1]] as const;
+        // 한국 작품은 로마자 배역명을 한글로 바꿀 수 있는 이름 있는 배역만 씀. 일본 작품은 로마자를 외래어 표기법 한글로(jr)
+        const nm = (x: C) => { const ch = x.character.split("/")[0].replace(/\s*\(.*?\)\s*/g, "").trim(); if (jp) { if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); return jr(ch); } if (!kr) return ch.slice(0, 40); if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); const ws = ch.split(/\s+/); return rr(ch) || rr(ws.slice(-3).join(" ")) || rr(ws.slice(-2).join(" ")); };
         const used = new Set<string>();
         for (const [slot, g] of want) {
-          // 한국 작품은 로마자 배역명을 한글로 바꿀 수 있는 이름 있는 배역만 씀. 일본 작품은 로마자를 외래어 표기법 한글로(jr)
-          const nm = (x: C) => { const ch = x.character.split("/")[0].replace(/\s*\(.*?\)\s*/g, "").trim(); if (jp) { if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); return jr(ch); } if (!kr) return ch.slice(0, 40); if (/[\uac00-\ud7a3]/.test(ch)) return ch.slice(0, 20); const ws = ch.split(/\s+/); return rr(ch) || rr(ws.slice(-3).join(" ")) || rr(ws.slice(-2).join(" ")); };
           const c = cast.find((x) => x.gender === g && x.character && !NO_CH.test(x.character) && !used.has(x.name) && x.ord <= (slot.endsWith("lead") ? 4 : 12) && nm(x) && !roles.some((r) => r.ch === nm(x)));
           if (c) { used.add(c.name); roles.push({ ch: nm(c)!, orig: c.name, slot, gender: g }); }
         }
+        // 12/23: 출연 순서 앞 세 명은 빠뜨리지 않음. 이름을 못 읽으면 조용히 건너뛰지 않고 판을 만들지 않음(시크릿 가든 길라임, 드림하이 송삼동이 빠진 채 열렸음)
+        const top = cast.filter((x) => x.ord <= 2 && (x.gender === 1 || x.gender === 2) && x.character && !NO_CH.test(x.character) && !used.has(x.name));
+        const lost = top.find((x) => !nm(x));
+        if (lost) { skip.push(`${w.title}: 주연 이름을 못 읽음(${lost.character})`); continue; }
+        for (const x of top) { const ch = nm(x)!; if (roles.some((r) => r.ch === ch)) continue; used.add(x.name); roles.push({ ch, orig: x.name, slot: x.gender === 2 ? "male_sub" : "female_sub", gender: x.gender }); }
         if (roles.filter((r) => r.slot.endsWith("lead")).length < 1 || roles.length < 2) { skip.push(w.title + ": 배역"); continue; }
         const [m, id] = key.split(":");
         const medium = m === "tv" ? "드라마" : "영화";

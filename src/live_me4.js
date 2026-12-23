@@ -26,11 +26,42 @@ function m4LgHTML(){const f=M4.lg,P=(f&&f.picks)||[];
  if(!P.length)return `<header><h3>내 리그 팀</h3></header><p class="me-e">배우 5명을 모아 4주 동안 함께 키워요</p><button class="b mck-go" data-act="m4lg">내 팀 꾸리기</button>`;
  return `<header><h3>내 리그 팀</h3><small>${f.rank?`${fmt(+f.teams||0)}팀 중 ${+f.rank}위`:'순위 집계 전'}, ${fmt(+f.total||0)}점</small></header><div class="m4-tm">${P.slice(0,5).map(x=>`<span><i class="m4-f"${fsPh(x.name)}></i><small>${esc(dnS(x.name))}</small></span>`).join('')}${'<span><i class="m4-f m4-no"></i><small>빈자리</small></span>'.repeat(Math.max(0,5-P.length))}</div><button class="b mck-go" data-act="m4lg">리그로 가기</button>`}
 /* ---------- 첫 화면 칸 ---------- */
-function m4AdTile(pg){if(m3Guest(pg)||!AD.me)return '<span class="m3-big m3-e">첫 광고 걸기</span>';
- const L=adRows().filter(r=>r.g===0),r=L.find(x=>x.live)||L[0];if(!r)return '<span class="m3-big m3-e">첫 광고 걸기</span>';
- return `<span class="m4-mini" style="background:${AD_BG[(r.c&&r.c.bg)||0]}">${esc((r.c&&r.c.txt)||'내 팬 광고')}</span><span class="m4-tl">${L.length>1?`${r.s} 외 ${L.length-1}개`:r.s}</span>`}
-function m4GameTile(pg){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk')),P=(M4.lg&&M4.lg.picks)||[];
- return `${P.length?`<span class="m3-ph m4-ph">${P.slice(0,5).map(x=>`<i${fsPh(x.name)}></i>`).join('')}</span>`:''}${r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m3-big m3-e">촉 걸어 보기</span>'}`}
+function m4AdTile(pg){const r=m4MyAd(pg);if(!r)return '<span class="m4-tl">첫 광고 걸기</span>';const n=adRows().filter(x=>x.g===0).length;return `<span class="m4-tl">${n>1?`${r.s} 외 ${n-1}개`:r.s}</span>`}
+function m4GameTile(pg){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk'));return r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m4-tl">촉 걸어 보기</span>'}
+/* ---------- 칸 사진(12/23 David, 시안 46번 A안): 네 칸 모두 사진. 광고판은 밤거리 전광판, 촉과 리그는 두 배우를 사선으로 ----------
+   전광판에는 배우 사진(TMDB 인물 사진)을 쓰지 않음. 내 광고, 없으면 작품의 공식 장면이나 포스터만
+   사진을 못 구하면 빈 문자열을 돌려주고 live_me3.js가 예전 아이콘 칸을 그림 */
+function m4MyAd(pg){if(m3Guest(pg)||!AD.me)return null;const L=adRows().filter(r=>r.g===0);return L.find(x=>x.live)||L[0]||null}
+const M4B={};/* 작품 장면 주소: 받는 중 null, 없으면 '' */
+function m4Back(t){const w=t.work||{};if(w.backdrop)return w.backdrop;const m=/themoviedb\.org\/(tv|movie)\/(\d+)/.exec(w.tmdb||'');if(!m)return '';
+ if(!(t.id in M4B)){M4B[t.id]=null;wdetail(m[1],+m[2]).then(d=>{M4B[t.id]=(d&&d.backdrop)||''}).catch(()=>{M4B[t.id]=''}).then(()=>m3Tick())}return M4B[t.id]}
+/* 전광판에 걸 작품: 최애 작품, 최애 배우의 출연작, 요즘 화제작 순. 내 캐스팅 칸과 같은 작품은 피함 */
+function m4AdWork(pg){const T=TOPICS.filter(t=>t.work&&hubPoster(t));if(!T.length)return null;
+ const id=u=>String(u||'').split('/').pop(),cast=id(m3Bg('cast',pg)),F=favAll(),W=F.filter(x=>x.k==='w').map(x=>x.ref),A=new Set(F.filter(x=>x.k==='a').map(x=>x.label));
+ const own=t=>(t.work.cast||[]).some(c=>A.has(c.name)),hot=[...T].sort((a,b)=>c2Heat(b)-c2Heat(a));
+ return [...T.filter(t=>W.includes(String(t.id))),...(A.size?hot.filter(own):[]),...hot].find(t=>id(hubPoster(t))!==cast)||null}
+const m4Url=u=>`style="background-image:url('${String(u).replace(/'/g,'%27')}')"`;
+const M4_CITY='<svg class="m4-city" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="m4sky" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#57432c"/><stop offset=".5" stop-color="#2a2320"/><stop offset="1" stop-color="#121214"/></radialGradient></defs><path fill="url(#m4sky)" d="M0 0h100v100H0z"/><path fill="#0e0e10" d="M0 100V70h9v-8h11v11h9v-7h13v10h10V64h9v12h11v-8h13v8h7v-9h8v33z"/><path fill="#e6b968" opacity=".5" d="M11 66h1.4v2H11zM16 71h1.4v2H16zM32 71h1.4v2H32zM55 69h1.4v2H55zM76 73h1.4v2H76zM94 71h1.4v2H94z"/><path fill="#4a453d" d="M29 64h4v36h-4zM67 64h4v36h-4z"/><path fill="#ffe9bd" d="M23 21h7v2.6h-7zM46.5 21h7v2.6h-7zM70 21h7v2.6h-7z"/></svg>';
+function m4Board(pg){const r=m4MyAd(pg);let h='',bg='';
+ if(r){const c=r.c?adCrShow(r.c):{},im=c.img&&c.img_kind==='poster'?c.img:c.img&&c.img_kind==='fanart'?SB_URL+'/storage/v1/object/public/fanart/'+String(c.img).split('/').map(encodeURIComponent).join('/'):'';
+  bg=` style="background:${AD_BG[c.bg||0]}"`;h=`<b>${esc(c.txt||'내 팬 광고')}</b>${im?`<i class="nc-keep" ${m4Url(im)}></i>`:''}`}
+ else{const t=m4AdWork(pg);if(!t)return '';const u=m4Back(t);
+  h=u?`<i class="nc-keep m4-full" ${m4Url(ckSz(u,'w780'))}></i>`:`<b>이 자리에<br>내 광고</b><i class="nc-keep" ${m4Url(ckSz(hubPoster(t),'w342'))}></i>`}
+ return `${M4_CITY}<span class="m4-bd"${bg}>${h}</span>`}
+/* 촉과 리그의 두 사람: 결과를 기다리는 내 촉(내가 고른 쪽만 컬러), 내 리그 팀 두 명, 열린 배우 촉, 리그에서 모실 수 있는 배우 순. 열린 촉은 다른 화면이 이미 받은 것만 씀 */
+function m4Duo(pg){const has=(a,b)=>a&&b&&a!==b&&ckPhoto(a)&&ckPhoto(b),two=L=>{const P=L.map(x=>x.name).filter(n=>ckPhoto(n));return has(P[0],P[1])?[P[0],P[1],'']:null};
+ if(!m3Guest(pg)){const m=((PM.mine&&PM.mine.bets)||[]).find(x=>!x.result&&CK_DUEL.includes(x.kind)&&has(x.na,x.nb));if(m)return [m.na,m.nb,m.side==='a'?'b':'a'];
+  const P=two((M4.lg&&M4.lg.picks)||[]);if(P)return P}
+ const L=(PM.list&&PM.list.length?PM.list:C4.pm||[]).find(x=>ckType(x)==='duel'&&new Date(x.closes_at)>Date.now()&&has(x.a.name,x.b.name));if(L)return [L.a.name,L.b.name,''];
+ const fv=favAll().map(x=>x.label);return two((FS.sug||[]).filter(x=>!fv.includes(x.name)))}
+async function m4DuoLoad(){if(M4.ph||document.hidden)return;M4.ph=1;
+ try{const B=((PM.mine&&PM.mine.bets)||[]).filter(x=>!x.result&&CK_DUEL.includes(x.kind)).slice(0,4).flatMap(x=>[x.na,x.nb]);
+  await Promise.all([fsSug(),B.length?loadNames(B):0]);m3Tick()}catch(e){}}
+/* 아직 최애가 없으면 조명만 켜진 빈 액자. 다른 배우를 내 최애처럼 보이지 않게 함 */
+const m4FavE=()=>'<span class="m4-sil"><em>+</em></span>';
+function m4Pair(pg){m4DuoLoad();const d=m4Duo(pg);if(!d)return '';const s=(n,k)=>`<span class="m4-d ${k}${d[2]===k?' off':''}"><i class="nc-keep" ${m4Url(ckPhoto(n,'w342'))}></i></span>`;
+ return s(d[0],'a')+s(d[1],'b')+'<svg class="m4-cut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0L40 100"/></svg>'}
+function m4Scene(k,pg){try{return k==='ad'?m4Board(pg):k==='game'?m4Pair(pg):k==='fav'&&!m3FavN()?m4FavE():''}catch(e){return ''}}
 /* 칸 아래 한 줄 */
 function m4Sub(k,pg,s){if(m3Guest(pg))return s;if(k==='game'&&M4.lg&&M4.lg.rank&&(M4.lg.picks||[]).length)return `리그 ${fmt(+M4.lg.teams||0)}팀 중 ${+M4.lg.rank}위`;
  if(k==='fav'){const n=((M4.fd&&M4.fd.days)||[]).filter(d=>d.kind==='birthday').length;if(n)return `다가오는 생일 ${n}개`}

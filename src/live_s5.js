@@ -17,7 +17,7 @@ function flWcLeft(){return !!(FLP&&FLP.on&&!(FLP.cards&&FLP.cards.wildcard))}
 function flRuleTx(){const f=FLG,n=(f.picks||[]).length;
  if(flLocked()&&flLast())return n<5?flWcLeft()?`이번 주 영입을 썼어요. 전원 교체 카드를 쓰면 빈자리 ${5-n}곳을 바로 채울 수 있어요`:`빈자리 ${5-n}곳은 이번 라운드에 채울 수 없어요. 새 라운드는 다음 주 월요일에 시작해요`:'이번 주 교체를 썼어요. 새 라운드는 다음 주 월요일에 시작해요';
  if(flLocked())return n<5?`빈자리 ${5-n}곳, 다음 주 월요일부터 채울 수 있어요`:'이번 주 교체를 썼어요. 다음 주 월요일에 다시 생겨요';
- if(n<5)return f.week>=2&&!f.free&&!flWild()?`빈자리 ${5-n}곳, 이번 주에는 한 명 모실 수 있어요`:`빈자리 ${5-n}곳, 자리를 누르면 바로 모셔요`;
+ if(n<5)return f.week>=2&&!f.free&&!flWild()?`빈자리 ${5-n}곳, 이번 주에는 한 명 모실 수 있어요`:`빈자리 ${5-n}곳`;
  return f.week<=1?'1주차에는 자유롭게 영입하고 자리를 바꿀 수 있어요':flWild()?'이번 주는 전원 교체 카드로 영입 제한이 없어요':'이번 주에 한 명을 바꿀 수 있어요'}
 function flDropTx(){return !FLG||FLG.week<=1||FLG.free||flWild()?'빈자리는 바로 다시 채울 수 있어요':flLocked()&&flLast()&&flWcLeft()?'이번 주 영입을 이미 써서 전원 교체 카드를 써야 다시 채울 수 있어요':flLocked()&&flLast()?'마지막 주라 이번 라운드에는 다시 채울 수 없고, 5명이 안 되면 순위와 보상에서 빠져요':flLocked()?'이번 주 영입을 이미 써서 빈자리는 다음 주 월요일부터 채울 수 있어요':'빈자리는 이번 주에 한 명만 새로 모실 수 있어요'}
 function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3></header><p class="me-e">불러오는 중</p></section>`;
@@ -258,9 +258,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act="flnew
 /* 규칙과 점수표 */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flrules"]');if(!b)return;e.preventDefault();
  dSheet('리그 규칙과 점수표',`<div class="fl-rules-sh">
- <h4>점수, 모신 뒤에 생긴 것만</h4><div class="fl-pts">${[[2,'캐스팅 표'],[1,'1:1 대결 승리'],[5,'새 팬'],[5,'출연 검토 보도'],[20,'출연 확정 보도']].map(([n,t])=>`<span><b class="num">${n}</b>${t}</span>`).join('')}</div><p class="sm">1:1 대결은 한 사람이 같은 대결에 한 번만 세요</p>
+ <h4>점수, 모신 뒤에 생긴 것만</h4><div class="fl-pts">${[[2,'캐스팅 표'],[1,'1:1 대결 승리'],[5,'새 팬'],[5,'출연 검토 보도'],[20,'출연 확정 보도']].map(([n,t])=>`<span><b class="num">${n}</b>${t}</span>`).join('')}</div>
  <h4>카드와 가산</h4><ul class="fl-cd">${[['주목 카드','매주 한 번, 내 팀 배우 한 명','그 주 2배'],['신인 발굴','라운드에 한 번, 원석(비용 8) 배우','그 주 2배'],['전원 교체','라운드에 한 번, 팀을 완성한 뒤','그 주 영입 무제한'],['장기 보유','같은 배우를 14일 넘게','그 뒤 +20%']].map(([a,t,v])=>`<li><b>${a}</b><span>${t}</span><em>${v}</em></li>`).join('')}</ul>
- <h4>영입 비용</h4><p>경력과 알려진 정도로 30, 24, 18, 12, 8. 매주 월요일, 지난주에 모신 팀이 많으면 +1, 비운 팀이 많으면 -1(라운드 시작 값에서 최대 3). 이미 모신 배우는 모실 때 비용 그대로예요</p>
- <h4>팀</h4><p>예산 100으로 5명, 라운드는 4주. 첫 팀을 완성할 때까지는 언제든 자유롭게, 완성한 뒤에는 한 주에 한 명만 바꿀 수 있어요(1주차는 제한 없음). 게임 점수라 포인트를 걸거나 예산을 살 수 없어요</p>
- <h4>소식 반영</h4><p>출연 보도는 여러 언론을 확인해 반영하고, 오보면 점수를 되돌려요. 운영 기준에 따라 카드와 가산이 쉬는 기간이 있을 수 있어요</p>
+ <h4>영입 비용</h4><p>30, 24, 18, 12, 8. 월요일마다 모신 팀 수에 따라 1씩 움직여요. 이미 모신 배우는 그대로예요</p>
+ <h4>팀</h4><p>예산 100으로 5명, 4주. 팀을 완성하면 한 주에 한 명만 바꿔요(1주차 제외). 예산은 살 수 없어요</p>
+ <h4>소식 반영</h4><p>오보면 점수를 되돌려요. 카드와 가산은 쉬는 기간이 있을 수 있어요</p>
  </div>`)});

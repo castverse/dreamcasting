@@ -53,7 +53,7 @@ async function fillEras(r,it){if(!it)return;const sp=$('#sp'+r.id),o=sp.options[
  const ws=await eraWorks(nm);if(!it.isConnected)return;const h=it.querySelector('.sl-h');
  h.insertAdjacentHTML('beforeend',ws.slice(0,40).map(w=>`<div class="sl-sl ps" data-v="${esc(eraVal(w))}" data-tk="${esc(w.tk||'')}"><span class="sl-img"${w.tk&&WKP[w.tk]?` style="background-image:url('${esc(slBig(WKP[w.tk]))}')"`:''}>${w.tk&&WKP[w.tk]?'':`<i>${w.y}</i>`}</span><span class="sl-cap"><b>${esc(w.t)} (${w.y})</b><small>${w.ch?esc(w.ch)+' 역, ':''}이 작품 속 모습</small></span></div>`).join(''));
  const n=h.children.length,cnt=it.querySelector('.sl-cnt');const sy=$('#sy'+r.id);
- const upd=()=>{const j=Math.round(h.scrollLeft/h.clientWidth);cnt.innerHTML=n>1?`<b>‹</b> ${j===0?'지금':`작품 ${j} / ${n-1}`} <b>›</b>`:'';return j};upd();
+ const upd=()=>{const j=Math.round(h.scrollLeft/(h.clientWidth||1))/* 접힌 동안은 폭이 0이라 NaN이 나왔음 */;cnt.innerHTML=n>1?`<b>‹</b> ${j===0?'지금':`작품 ${j} / ${n-1}`} <b>›</b>`:'';return j};upd();
  const cur=sy&&sy.value?[...h.children].findIndex(x=>x.dataset.v===sy.value):-1;if(cur>0)h.scrollLeft=cur*h.clientWidth;upd();
  let t=null;h.onscroll=()=>{const j=upd();clearTimeout(t);t=setTimeout(()=>applyEra(r,it,j),220)}}
 function applyEra(r,it,j){const sp=$('#sp'+r.id),sy=$('#sy'+r.id),k=+it.dataset.i;if(!sy)return;if(sp.selectedIndex!==k){sp.selectedIndex=k;sp._slot=true;sp.dispatchEvent(new Event('change',{bubbles:true}))}

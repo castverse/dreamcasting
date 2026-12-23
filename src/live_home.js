@@ -5,6 +5,8 @@
 var HC={sel:0,confirm:false,voted:false,key:'',ri:0,timer:null},HCQ={};
 /* 12/14 David: 후보 순서 돌리기. 저관여 유저가 첫 후보를 그냥 고르는 위치 편향을 줄이려고, 사람(방문 번호 또는 계정)과 배역, 날짜마다 다른 순서로 섞음.
    같은 날 같은 사람에게는 늘 같은 순서(화면 안에서 자리가 바뀌지 않음). 원작 유지 카드(keep)는 맨 뒤. 고른 자리(pos)는 vote_done 이벤트에 남김 */
+/* 배역 소개 한 줄(roles.descr). 이름표뿐인 짧은 값은 쓰지 않음 */
+function hcDescr(r){const d=String(r&&r.descr||'').trim().replace(/\.$/,'');return d.length>=6?`<p class="hc-ds">${esc(d)}</p>`:''}
 function hcSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function hcShuf(a,seed){const o=a.slice();let x=seed||1;for(let i=o.length-1;i>0;i--){x=Math.imul(x^(x>>>15),2246822507)>>>0;x=(x^(x>>>13))>>>0;const j=x%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o}
 function hcCands(r){const a=r.cands||[],k=a.filter(c=>c.keep),b=a.filter(c=>!c.keep).slice(0,10-k.length);let who='';try{who=(typeof USER!=='undefined'&&USER&&USER.id)||localStorage.getItem('dcSid')||''}catch(e){}
@@ -34,7 +36,7 @@ function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 �
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dnS(c.name),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
-<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${againTxt(t)}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1></div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
+<div class="hc-hd"><div><a class="hc-ti" href="#${esc(t.id)}" aria-label="${esc(t.title)} 작품과 후보 전체 보기">${esc(t.title)}${ver?' '+esc(ver):''}${againTxt(t)}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></a><h1>${esc(chS(r.ch))} 역은 <em>누구?</em></h1>${hcDescr(r)}</div><div class="clk">${hcClose(t)}<small>배역 ${Math.min(DR+1,t.roles.length)}/${t.roles.length}</small><span class="steps">${t.roles.map((x,i)=>`<i class="${i<DR?'ok':i===DR?'on':''}"></i>`).join('')}</span></div></div>
 <div class="hc-arc${HC.voted?' picked':''}" id="hcArc">${cards}${HC.voted?'<div class="cast">CAST!</div>':''}</div>
 <p class="hc-hint" id="hcHint">${hcHint(r,cs)}</p>
 <div class="hc-bar v2"><button class="hb rd" data-act="hc-add" data-rid="${r.id}" aria-label="후보 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="hb main" data-act="hc-go" id="hcGo">캐스팅</button>${DR<t.roles.length-1?`<button class="hb rd" data-act="dk-skip" aria-label="이 배역 건너뛰기">`:`<button class="hb rd" data-act="dk-nexttopic" aria-label="${DECK[DI+1]?'다음 작품으로':'작품 넘기기'}">`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
@@ -168,7 +170,7 @@ function openHcAdd(rid){const t=curTopic(),r=curRole();if(!t||!r)return;const ol
  const el=document.createElement('div');el.id='hcAddSheet';el.className='wsheet';const ch=esc(chS(r.ch));
  el.innerHTML=`<div class="ws-in hca" role="dialog" aria-label="${ch} 역 후보 추가"><div class="ws-h"><b>${ch} 역, 내가 미는 배우</b><button class="x" data-act="hca-x" aria-label="닫기">✕</button></div>
  <p class="hca-sub">《${esc(t.title)}》</p>
- <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="누르면 배우를 찾을 수 있어요" aria-autocomplete="list"></span></label>
+ <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="배우 이름" aria-autocomplete="list"></span></label>
  <label class="hca-l">한 줄 이유 (선택)<input id="dlPitch" maxlength="80" placeholder="예: 눈빛이 원작 그대로"></label>
  <button class="hca-go" data-act="hca-go" data-rid="${rid}">후보로 올리고 한 표</button>
  <a class="hca-more" href="#${esc(t.id)}" data-act="hca-x">작품 페이지에서 전체 후보 보기</a></div>`;

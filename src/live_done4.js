@@ -24,11 +24,11 @@ function d4Rank(s){if(s.g)return {cs:s.cs||[],tot:s.tot,m:s.m,few:s.tot<(typeof 
 /* 다른 사람 표가 있는 배역만 1위와 견줌 */
 function d4Sum(t,S){const o=S.filter(s=>s.tot>=2),n=o.filter(s=>s.rank===1).length;return {k:S.length,n:t.roles.length,o:o.length,same:n,unk:S.some(s=>s.unk)}}
 function d4Line(t,S){const x=d4Sum(t,S);if(!x.k)return '아직 고른 배역이 없어요. 한 배역만 골라도 비교가 열려요';const a=x.k===x.n?'내 캐스팅 완성. ':`${x.n}역 중 ${x.k}역을 골랐어요. `;
- if(x.unk)return a+'배우 사진을 누르면 배우 페이지로 가요';if(!x.o)return a+'지금은 내가 첫 표예요';if(x.o===1)return a+(x.same?'모두의 1위와 같은 선택이에요':'모두의 1위와는 다른 선택이에요');
+ if(x.unk)return a.trim();if(!x.o)return a+'지금은 내가 첫 표예요';if(x.o===1)return a+(x.same?'모두의 1위와 같은 선택이에요':'모두의 1위와는 다른 선택이에요');
  return a+(x.same===x.o?`<b>${x.o}역 모두</b> 모두의 1위와 같아요`:x.same?`<b>${x.o}역 중 ${x.same}역</b>이 모두의 1위와 같아요`:'모두와 다른, 나만의 캐스팅이에요')}
 function d4Sub(t,S,k){const x=d4Sum(t,S);if(k==='me')return !x.k?'아직 비어 있어요':x.k===x.n?`${x.k}역 모두 골랐어요`:`${x.n}역 중 ${x.k}역 골랐어요`;
  if(k==='all')return !x.k?'고르면 열려요':x.unk?'배역별 순위 보기':!x.o?'내가 첫 표예요':x.same?`1위와 같은 배역 ${x.same}개`:'1위와 다른 선택';
- if(k==='talk'){const a=D4.tk[t.id],b=(D4.nw[t.id]||[]).length;return !a||a.err?'왜 이 배우일까':a.n?`한마디 ${fmt(a.n)}개${b?`, 소식 ${b}개`:''}`:b?`소식 ${b}개`:'첫 한마디를 기다려요'}
+ if(k==='talk'){const a=D4.tk[t.id],b=(D4.nw[t.id]||[]).length;return !a||a.err?'왜 이 배우일까':a.n?`한마디 ${fmt(a.n)}개${b?`, 소식 ${b}개`:''}`:b?`소식 ${b}개`:'아직 한마디 없음'}
  const m=D4.nx[d4Key(t,S)];return m&&m.actor?`${dnS(m.actor.name)}의 다른 배역`:m&&m.role?'닮은 배역 더':'이어서 고를 판'}
 function d4Tile(t,r,S,i){const s=S.find(x=>x.r===r);if(!s)return `<button type="button" class="d4-t no" data-act="d4-pick" data-i="${i}" aria-label="${esc(chS(r.ch))} 역 고르기"><b>고르기</b><small>${esc(chS(r.ch))} 역</small></button>`;
  const u=hcImg(s.mine.name);return `<a class="d4-t" href="${esc(d4Act(s))}" data-d4a="1" aria-label="${esc(dnS(s.mine.name))} 배우 페이지"><span class="d4-bg"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(dnS(s.mine.name)[0])}</span><i class="d4-sh" aria-hidden="true"></i><span class="d4-nm"><b>${esc(dnS(s.mine.name))}</b><small>${esc(chS(r.ch))} 역</small></span></a>`}
@@ -63,10 +63,10 @@ function d4Talk(t){const a=D4.tk[t.id],N=D4.nw[t.id]||[],P=a&&a.q||[],x=N[0],av=
  ${!a?'<div class="d4-ld"></div>':P.length?`<div class="d4-pl">${P.slice(0,x?2:4).map(post).join('')}</div>`:`<div class="d4-em sm"><p>${a.err?'한마디를 지금은 불러오지 못했어요':'아직 한마디가 없어요. 왜 이 배우인지 먼저 남겨 볼까요?'}</p></div>`}
  ${x?`<div class="d4-sec"><h2>이 작품 소식</h2><span>${N.length>1?`${N.length}개`:''}</span></div><button type="button" class="d4-nw" data-act="d4-news" data-id="${x.id}">${x.thumb||av.length?`<span class="d4-np">${x.thumb?`<i style="background-image:url('${esc(d4U(x.thumb))}')"></i>`:av.map(y=>`<i class="d4-bg" style="background-image:url('${esc(d4U(y[1]))}')"></i>`).join('')}</span>`:''}<span class="d4-nt"><b>${esc(x.title)}</b><small>${esc(x.source||'')}${x.pub&&typeof tk2Ago==='function'?`, ${tk2Ago(x.pub)}`:''}</small></span></button>`:''}</div>
  ${d4Btns(`<a class="ds-btn" href="#${esc(t.id)}/talk" data-d4w="1">한마디 남기기</a>`)}`}
-function d4Nx(t,S){const x=D4.nx[d4Key(t,S)],C=[];const card=(k,a,b,c,href,img,face)=>`<a class="d4-n" ${href} data-d4n="${k}"><span class="${face?'d4-bg':'d4-np2'}"${img?` style="background-image:url('${esc(d4U(img))}')"`:''}></span><span class="d4-nt"><small>${a}</small><b>${b}</b><span>${c}</span></span><i aria-hidden="true">›</i></a>`;
+function d4Nx(t,S){const x=D4.nx[d4Key(t,S)],C=[];const card=(k,a,b,c,href,img,face)=>`<a class="d4-n" ${href} data-d4n="${k}"><span class="${face?'d4-bg':'d4-np2'}"${img?` style="background-image:url('${esc(d4U(img))}')"`:''}></span><span class="d4-nt"><small>${a}</small><b>${b}</b>${c?`<span>${c}</span>`:''}</span><i aria-hidden="true">›</i></a>`;
  if(x&&x.actor){const a=x.actor,u=hcImg(a.name);C.push(card('actor','이 배우의 다른 배역',esc(dnS(a.name)),`${esc(iaTitle(a.tid))} ${esc(chS(a.ch||''))} 역`,iaHref(a.tid),u||iaPo(a.tid),!!u))}
  if(x&&x.role){const r=x.role,l=chS(r.like||'');C.push(card('role',l?`${esc(jj(l,'과','와'))} 닮은 배역`:'닮은 배역',`${esc(chS(r.ch||''))} 역`,esc(iaTitle(r.tid)),iaHref(r.tid),iaPo(r.tid)))}
- if(x&&x.work){const w=x.work;C.push(card('work',w.gen?`비슷한 작품, ${esc(w.gen)}`:'비슷한 작품',esc(iaTitle(w.tid)||chS(w.ch||'')),'이 판에서 이어서 골라요',iaHref(w.tid),iaPo(w.tid)))}
+ if(x&&x.work){const w=x.work;C.push(card('work',w.gen?`비슷한 작품, ${esc(w.gen)}`:'비슷한 작품',esc(iaTitle(w.tid)||chS(w.ch||'')),'',iaHref(w.tid),iaPo(w.tid)))}
  return `<div class="d4-ns">${x===undefined?'<div class="d4-ld"></div><div class="d4-ld"></div><div class="d4-ld"></div>':C.join('')||`<div class="d4-em sm"><p>${x===false?'이어지는 판을 지금은 불러오지 못했어요':'이어지는 판을 모두 봤어요. 새 판으로 넘어가 볼까요?'}</p></div>`}<div class="adslot d4-ad" hidden></div></div>${d4Btns(d4Next)}`}
 function d4Pane(t,S){const po=d4Po(t),k=D4.pane;return `<button type="button" class="d4-isl" data-act="d4-pane" data-k="" aria-label="${esc(t.title)} 결과 첫 화면으로"><i data-round="1"${po?` style="background-image:url('${esc(d4U(po))}')"`:''}></i><b>${esc(t.title)}</b><small>첫 화면으로</small></button>
  <nav class="ds-seg d4-seg" aria-label="결과 칸">${D4_P.map(([p,n])=>`<button type="button" data-act="d4-pane" data-k="${p}"${p===k?' class="on" aria-current="page"':''}>${n}</button>`).join('')}</nav>

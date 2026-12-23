@@ -56,7 +56,6 @@ function abkVoteHTML(){const d=IV.d,g=!(typeof USER!=='undefined'&&USER);
  return `<div class="isv"><p class="isv-q">이 배역, 누가 어울려요?</p><div class="isv-g">${d.cands.slice(0,9).map(c=>{const u=hcImg(c.name),me=typeof PAGE!=='undefined'&&PAGE&&+c.pid===+PAGE.pid;
   return `<button class="isv-c${+IV.pick===+c.id?' on':''}" data-act="isv-pick" data-c="${+c.id}"><span class="isv-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b>${me?'<em>지금 보는 배우</em>':''}</button>`}).join('')}</div>
   <button class="b buy big isv-ok" data-act="isv-ok"${IV.pick?'':' disabled'}>${IV.pick?esc(jj(dnS((d.cands.find(c=>+c.id===+IV.pick)||{}).name||''),'으로','로'))+' 한 표':'후보를 골라 주세요'}</button>
-  <p class="isv-n">${g?'로그인 없이 한 표, 고르면 모두의 선택이 열려요':'고르면 내 표로 들어가요. 바꾸려면 판에서 다시 고르면 돼요'}</p>
   <button class="isv-all" data-act="isv-all">판 전체 보러 가기 ›</button></div>`}
 async function abkVoteOk(){const d=IV.d,cid=+IV.pick;if(!d||!cid||IV.done)return;IV.done=true;const me=d.cands.find(c=>+c.id===cid);
  try{if(typeof USER!=='undefined'&&USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'actor'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(e){IV.done=false;toast(typeof errMsg==='function'?errMsg(e):'표를 넣지 못했어요');return}

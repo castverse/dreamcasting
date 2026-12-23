@@ -57,7 +57,7 @@ function fstSearch(){fbOpen({k:'first',t:'누구부터 캐스팅해 볼까요?',
  for(const x of (d&&d.roles)||[]){if(R.length>=6)break;if(x.rt&&!R.some(y=>chS(y.ch)===chS(x.ch)&&y.title===x.t))R.push({rt:x.rt,ch:x.ch,title:x.t,img:x.img||'',op:1,near:1})}
  track('fst_search',{m:{n:P.length+W.length+R.length,near:N.length}});
  const sec=(t,h)=>h?`<section class="fb-s"><h3>${t}</h3>${h}</section>`:'',at=(k,key,n,x)=>`data-act="fst-pick" data-k="${k}" data-key="${esc(key||'')}" data-n="${esc(n)}" ${x||''}`;
- return sec('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n))))+sec('배역',fbGrid(R,x=>{const n=x.near?`${x.title} ${chS(x.ch)}`:chS(x.ch)+' 역';return fbCard({n,img:x.img,sub:x.near?'같은 결로 시작':`《${x.title}》`},at('r',x.rt,n,x.rid?`data-rid="${+x.rid}" data-tid="${esc(x.tid)}"`:''),x.op?2:1)}))+sec('작품',fbGrid(W,x=>fbCard({n:x.title,img:arcPo(x.img),sub:x.chip},at('w',x.tid,x.title),1)))+sec('지금은 투표가 없는 작품',N.length?'<p class="fb-e">누르면 비슷한 작품의 투표부터 시작해요</p>'+fbGrid(N,x=>fbCard({n:x.title,img:arcPo(x.img),sub:'비슷한 판으로 시작'},at('n',x.key,x.title),1)):'')}})}
+ return sec('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n))))+sec('배역',fbGrid(R,x=>{const n=x.near?`${x.title} ${chS(x.ch)}`:chS(x.ch)+' 역';return fbCard({n,img:x.img,sub:x.near?'같은 결로 시작':`《${x.title}》`},at('r',x.rt,n,x.rid?`data-rid="${+x.rid}" data-tid="${esc(x.tid)}"`:''),x.op?2:1)}))+sec('작품',fbGrid(W,x=>fbCard({n:x.title,img:arcPo(x.img),sub:x.chip},at('w',x.tid,x.title),1)))+sec('지금은 투표가 없는 작품',N.length?''+fbGrid(N,x=>fbCard({n:x.title,img:arcPo(x.img),sub:'비슷한 판으로 시작'},at('n',x.key,x.title),1)):'')}})}
 const fstLive=t=>!t.closed_at&&(!t.opens_at||Date.parse(t.opens_at)<=Date.now())&&(!t.closes_at||Date.parse(t.closes_at)>Date.now());
 async function fstTmdb(q){try{const r=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}),L=await r.json();return (Array.isArray(L)?L:[]).filter(x=>x.poster&&x.id).slice(0,6).map(x=>({key:(x.m==='movie'?'movie':'tv')+':'+x.id,title:x.title,img:x.poster}))}catch(e){return []}}
 /* 투표가 없는 작품: 장르가 가장 가까운 열린 판(work_near), 없으면 화제 판. 고른 작품은 내 최애에 넣지 않음(최애 작품은 열린 판만) */
@@ -168,7 +168,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
 /* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
 new MutationObserver(()=>{if(!FST.on)return;const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
  const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'리포트 보기 ›';b.classList.add('fst-next');
- if(!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent=left?`리포트까지 ${left}표 남았어요`:'캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}}).observe(document.documentElement,{childList:true,subtree:true});
+ if(!left&&!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent='캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}}).observe(document.documentElement,{childList:true,subtree:true});
 /* 2) 쉬어 가기: 3표 뒤 VS 한판, 5표 뒤 촉 하나(건너뛸 수 있고 표 수에는 안 셈). VS는 아직 덜 본 축을 가르는 대결(first_vs) */
 FST.br={};FST.axUsed=[];
 function fstBreak(){if(!FST.on||document.getElementById('fstBr'))return;const n=fstVotes();

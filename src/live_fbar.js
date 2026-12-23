@@ -58,7 +58,7 @@ addEventListener('hashchange',()=>{if(document.getElementById('fbSh'))fbClose()}
 /* ---------- 배우를 적던 칸(후보 올리기 등): 누르면 고르기 창이 열리고, 고른 배우가 칸에 들어감 ---------- */
 document.addEventListener('focusin',e=>{const inp=e.target;if(!inp.matches||!(inp.matches('[data-psg]')||/^ad\d+$/.test(inp.id)))return;inp.blur();
  if(inp.id==='aheQ'&&inp.value){inp.value='';delete inp.dataset.pid;inp.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(PSG.t)}/* 목록을 거르는 칸은 다시 누르면 전체로 */
- fbOpen({k:'cand',t:'배우 고르기',ph:'배우, 배역, 작품 이름',hint:'<p class="fb-e">배우 이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요</p>',
+ fbOpen({k:'cand',t:'배우 고르기',ph:'배우, 배역, 작품 이름',
   run:async q=>fbGrid(await fbFind(q,'a'),x=>fbCard(x,`data-pid="${x.id}" data-n="${esc(x.n)}"`)),
   pick:c=>{const i=inp.isConnected?inp:document.getElementById(inp.id);if(!i)return;i.value=c.dataset.n;i.dataset.pid=c.dataset.pid;i.dataset.pnm=c.dataset.n;clearTimeout(PSG.t);PSG.seq++;const b=i.parentElement.querySelector('.psg');if(b)b.hidden=true;if(i.id==='aheQ'){i.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(PSG.t)}
    /* 다음 할 일로 초점: 한 줄 이유 옆 올리기 버튼 */const nx=i.id==='dlNew'?document.querySelector('#hcAddSheet .hca-go'):document.querySelector(`[data-act="add"][data-rid="${i.id.slice(2)}"]`);if(nx)nx.focus({preventScroll:true})}})});

@@ -60,12 +60,12 @@ setInterval(async()=>{if(!GA_ON||document.hidden)return;const s=document.getElem
 /* ---- 로그인 한 곳: 계정 시트 ---- */
 function gaAccount(from){const old=document.getElementById('gaSheet');if(old)old.remove();
  const w=document.createElement('div');w.id='gaSheet';w.className='ga-sh';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','기록 저장과 로그인');
- const it=(a,t,s,c)=>`<button class="ga-w${c?' '+c:''}" data-act="${a}"><b>${t}</b><small>${s}</small></button>`;
+ const it=(a,t,s,c)=>`<button class="ga-w${c?' '+c:''}" data-act="${a}"><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
  w.innerHTML=`<div class="ga-bg" data-act="ga-x"></div><div class="ga-in"><span class="ga-hd" aria-hidden="true"></span>
   <h2>기록 저장과 로그인</h2><p class="ga-s">지금까지 고른 표, 촉, 리그 팀이 그대로 옮겨져요</p>
-  ${it('ga-code','저장 코드 받기','로그인 없이 코드 하나로 어디서든 이어 해요','main')}
-  ${it('ga-google','구글로 이어 두기','구글 계정으로 이 기록을 지켜요')}
-  ${typeof KKO!=='undefined'&&KKO.on?it('ga-kakao','카카오로 이어 두기','카카오 계정으로 이 기록을 지켜요','kko'):''}
+  ${it('ga-code','저장 코드 받기','로그인 없이, 다른 기기에서도 이어 해요','main')}
+  ${it('ga-google','구글로 이어 두기','')}
+  ${typeof KKO!=='undefined'&&KKO.on?it('ga-kakao','카카오로 이어 두기','','kko'):''}
   ${AIMENU_ON?it('ga-ai','내 AI로 이어 두기','이메일 없이 내 AI 앱이 열쇠가 돼요','ai'):''}
   <p class="ga-or">이미 기록이 있나요?</p>
   ${it('ga-restore','저장 코드로 이어 하기','다른 기기에서 받은 코드를 넣어요')}

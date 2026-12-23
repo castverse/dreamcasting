@@ -43,7 +43,7 @@ function c3Upd(root,m){const s=C3.sel,t=c3Type(m),T=s==='a'?86:s==='b'?30:58+C3.
  root.querySelector('.c3-sl').style.clipPath=`polygon(${T-G}% 0,${T+G}% 0,${T-D+G}% 100%,${T-D-G}% 100%)`;
  root.querySelector('.c3-cd').textContent=c3Left(m.closes_at);root.querySelector('.c3-my b').textContent=c3Wait()||'';
  root.querySelector('.c3-pt').innerHTML=pts!=null?`${fmt(pts)}<small>P</small>`:'';
- const poor=pts!=null&&pts<10&&!left&&!s;root.querySelector('.c3-q p').textContent=poor?'포인트가 모이면 바로 예측할 수 있어요':`이길 것 같은 쪽을 한 번 누르면 끝. ${+m.n?`지금까지 ${fmt(+m.n)}명 예측`:'첫 예측을 기다려요'}`;
+ const poor=pts!=null&&pts<10&&!left&&!s;root.querySelector('.c3-q p').textContent=poor?'포인트가 모이면 바로 예측할 수 있어요':+m.n?`지금까지 ${fmt(+m.n)}명 예측`:'';
  const undo=C3.undo?`<button class="c3-un" data-act="c3undo" aria-label="${s?'':'이전 촉 '}되돌리기">되돌리기<i style="animation-delay:${Math.min(0,C3.undo.t0-Date.now())}ms"></i></button>`:'';
  const lead=poor?`<span class="c3-no">배역 한 표에 5P</span>`:pts!=null&&(C3.fr&&s||!s&&left)?`<span class="c3-no">오늘 무료 촉 <b class="num">${left}</b>번</span>`:`<div class="c3-seg" role="group" aria-label="한 번에 걸 포인트">${[10,30,50].map(v=>`<button data-act="c3stake" data-v="${v}" aria-pressed="${sk===v}"${pts!=null&&!s&&pts<v?' disabled':''}>${v}P</button>`).join('')}</div>`;
  const h=lead+undo+(poor?'<button class="ds-btn c3-go" data-act="c3vote">투표하러 가기</button>':'')+`<button class="c3-nx" data-act="c3next">${s?'다음':'건너뛰기'}${C3I.next}</button>`;
@@ -100,7 +100,7 @@ function c3MineHTML(){const M=PM.mine,none=typeof gaNoAcct==='function'&&gaNoAcc
  const lv=b=>`<li>${pic(b)}<div><small>${qs(b)}</small><b>${nm(b)}</b><small>${stk(b)}, ${new Date(b.closes_at)>Date.now()?c3Left(b.closes_at):pmEnd(b.resolve_at)+' 결과'}</small></div><span class="c3-v"><small>맞히면</small><b class="num">${Math.round(+b.stake*Math.min(5,Math.max(1.2,100/Math.max(1,+b.pa_now||50))))}P</b></span></li>`;
  const ps=b=>{b.pick=b.pick||(b.side==='a'?b.na:b.nb);const w=b.result==='win',r=b.result==='void'||b.result==='refund';return `<li><button data-act="ckpast" data-id="${+b.id}">${pic(b)}<div><small>${qs(b)}</small><b>${nm(b)}</b><small>${w?'맞혔어요':r?ckVoidWhy(b):'빗나갔어요'}, ${stk(b)}</small></div><b class="num c3-v${w?' up':''}">${w?'+'+(+b.payout||0):r||b.free?'0':'-'+(+b.stake)}P</b></button></li>`};
  const R=CK.rank,me=R&&R.me;
- const body=tab==='rank'?(!R?'<p class="c3-e">불러오는 중</p>':`${R.top&&R.top.length?`<ol class="c3-rk">${R.top.map(r=>`<li class="${me&&me.rk!=null&&+me.rk===+r.rk&&PROF&&r.nick===PROF.nickname?'me':''}"><b class="num">${+r.rk}</b><span>${esc(r.nick||'익명')}</span><small>${+r.done}개 중 ${+r.hit}개</small></li>`).join('')}</ol>`:'<p class="c3-e">이번 주 결과가 쌓이면 순위가 나와요</p>'}
+ const body=tab==='rank'?(!R?'<p class="c3-e">불러오는 중</p>':`${R.top&&R.top.length?`<ol class="c3-rk">${R.top.map(r=>`<li class="${me&&me.rk!=null&&+me.rk===+r.rk&&PROF&&r.nick===PROF.nickname?'me':''}"><b class="num">${+r.rk}</b><span>${esc(r.nick||'익명')}</span><small>${+r.done}개 중 ${+r.hit}개</small></li>`).join('')}</ol>`:'<p class="c3-e">아직 이번 주 순위가 없어요</p>'}
    <p class="c3-f">${me&&me.saved===false?'<button class="ga-lk" data-act="ga-acct" data-k="rank">기록을 저장하면 순위에 올라가요</button>':me&&me.rk!=null?`나는 ${+me.rk}위, ${+me.done}개 중 ${+me.hit}개`:'지난 7일 동안 결과가 두 개 나오면 순위에 올라요'}</p>`)
   :none?'<p class="c3-e">아직 건 촉이 없어요</p>':!M||C3.mb?'<p class="c3-e">불러오는 중</p>':tab==='past'?(past.length?`<ul>${past.map(ps).join('')}</ul>`:'<p class="c3-e">결과가 나온 촉이 아직 없어요</p>'):live.length?`<ul>${live.map(lv).join('')}</ul>`:'<p class="c3-e">진행 중인 촉이 없어요</p>';
  const tb=(k,l)=>`<button role="tab" aria-selected="${tab===k}" data-act="c3tab" data-k="${k}">${l}</button>`;
@@ -132,7 +132,7 @@ if(CK3_ON){
   else if(a==='c3list'){CK.v='list';CK.pinList=1;C3.mn=(C3.mn||0)+1;C3.id=0;ckPaint(box);scrollTo(0,0)}
   else if(a==='c3vote')hashGo('#cast');
   else if(a==='c3rule'){const m=c3Cur();if(!m)return;const K=PMK[m.kind]||PMK.role;clearTimeout(C3.t.next);if(C3.sel)C3.t.next=setTimeout(()=>c3Next(box),4000);
-   dSheet('결과가 정해지는 기준',`<ul class="c3-ru"><li>${esc(c3Rule(m.res||K.res))}${m.kind==='role'?' 내 표는 빼고 세요.':''}</li><li>맞히면 화면에 적힌 포인트를 받고, 틀리면 건 포인트를 잃어요. 무료 촉은 틀려도 잃지 않아요</li><li>받는 포인트는 다른 사람이 더 걸면 바뀌고, 비기거나 표가 모자라면 돌려받아요</li></ul>`);track&&track('ck3_rule',{})}},true);
+   dSheet('결과가 정해지는 기준',`<ul class="c3-ru"><li>${m.kind==='hx'?'최근 7일 뉴스 45%, TMDB 인기 40%, 위키백과 조회 15%로 정해요':esc(c3Rule(m.res||K.res))}${m.kind==='role'?' 내 표는 빼고 세요.':''}</li><li>맞히면 적힌 포인트를 받고, 틀리면 건 포인트를 잃어요. 무료 촉은 잃지 않아요</li><li>다른 사람이 더 걸면 받는 포인트가 바뀌어요. 비기거나 표가 모자라면 돌려받아요</li></ul>`);track&&track('ck3_rule',{})}},true);
  /* 고르기 전에는 사선이 좌우로 움직이며 한 배우씩 크게(VS 한판과 같은 문법) */
  setInterval(()=>{if(document.hidden||VSMODE!=='pm'||CK.v!=='list')return;const root=c3Root(),m=root&&c3Cur();if(!m||+m.id!==C3.id||!root.getClientRects().length)return;
   if(new Date(m.closes_at)<=Date.now()&&!C3.sel){C3.id=0;ckPaint(document.getElementById('duel'));return}

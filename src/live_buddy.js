@@ -78,7 +78,7 @@ setTimeout(async function budAfterLink(){
 let BUD_SAVED=null;
 setInterval(()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me');if(!card)return;const k=card.querySelector('.bud-keep');
  if(BUD_SAVED!==false){if(k)k.remove();return}if(k)return;
- card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">기록이 아직 이 기기에만 있어요. 저장 방법 보기 ›</button>')},900);
+ card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">기록 저장하기 ›</button>')},900);
 /* 로그인 창: 손님으로 바로 시작하는 길 */
 new MutationObserver(()=>{const m=document.getElementById('loginModal');if(!m||!m.classList.contains('on')||m.querySelector('.bud-guest')||USER)return;
  anonOpen().then(ok=>{if(!ok||m.querySelector('.bud-guest'))return;const g=m.querySelector('[data-act="google"]');if(!g)return;

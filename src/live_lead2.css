@@ -32,3 +32,6 @@ html .hc .hc-bar.v2 #hcGo.ld2-w:disabled{opacity:1;background:var(--ds-s3)!impor
 @media (prefers-reduced-motion:reduce){.hc-arc.ld2 .ld2-l,.hc-arc.ld2 .card,.hc-arc.ld2 .card[data-hc]::after{transition:none}.hc-arc.ld2.picked .ld2-l::after{animation:none}}
 /* 고르기 전 안내 한 줄: 누르는 링크가 아니므로 밑줄 없이 */
 .hc-fan.ld2-h{color:var(--ds-mute);text-decoration:none;font-weight:500;pointer-events:none}
+/* 배역 소개 한 줄(12/23 David, docs/rules/2026-12-23-copy-trim.md) */
+.hc-hd .hc-ds{margin:4px 0 0;font:400 13px/1.4 var(--ds-f-body);color:var(--ds-mute);word-break:keep-all;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (max-height:620px){.hc-hd .hc-ds{display:none}}

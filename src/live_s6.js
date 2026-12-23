@@ -31,10 +31,10 @@ function propRow(p){return `<li class="pp${p.status==='accepted'?' acc':''}"><bu
  f(h)}})();
 (function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if((curView()==='props'||curView()==='report')&&a[0])a[0][3]=true;return a}})();
 function ppRender(){const box=$('#ppView');if(!box||curView()!=='props')return;const L=PROPS;
- box.innerHTML=`<div class="ac-hd"><h2>작품 제안판</h2><p>캐스트버스에서 가상 캐스팅을 해 보고 싶은 작품을 제안해 주세요. 공감이 많이 모인 제안부터 판으로 열어요</p></div>
+ box.innerHTML=`<div class="ac-hd"><h2>작품 제안판</h2><p>공감이 많이 모인 작품부터 투표를 열어요</p></div>
  <form class="pp-f" id="ppForm"><input id="ppT" maxlength="40" placeholder="작품 이름 (예: 원작 웹소설, 리메이크하고 싶은 영화)" aria-label="작품 이름" required>
  <div class="pp-r"><select id="ppK" aria-label="종류">${Object.entries(PROP_K).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><input id="ppN" maxlength="140" placeholder="한마디 (선택)" aria-label="한마디"></div>
- <button class="b buy" type="submit">제안하기</button><p class="fl-note">하루 3개까지 제안할 수 있어요. 이미 있는 제안이면 공감 1개로 합쳐져요. 신고가 3건 쌓이면 숨겨져요</p></form>
+ <button class="b buy" type="submit">제안하기</button><p class="fl-note">하루 3개까지. 신고 3건이면 숨겨져요</p></form>
  <div class="pp-tabs" role="tablist">${[['hot','공감 많은 순'],['new','새 제안']].map(([k,v])=>`<button role="tab" aria-selected="${PROPS_SRT===k}" class="${PROPS_SRT===k?'on':''}" data-act="ppsrt" data-k="${k}">${v}</button>`).join('')}</div>
  ${L?(L.length?`<ul class="pp-ls">${L.map(propRow).join('')}</ul>`:'<p class="hb-e">아직 제안이 없어요. 첫 제안을 남겨 주세요</p>'):(PROPS_ERR?'<p class="hb-e">제안 목록을 불러오지 못했어요. <button class="pp-retry" data-act="ppretry">다시 불러오기</button></p>':'<p class="hb-e">불러오는 중</p>')}`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='ppForm')return;e.preventDefault();if(needLogin())return;const t=$('#ppT').value.trim();if(!t)return;const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;

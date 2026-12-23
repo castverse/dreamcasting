@@ -3,6 +3,8 @@
 -- 보기에서 user_id(v_leaders는 id)는 본인 줄에만 채우고 남의 줄은 비움. 화면은 "내 것인지" 비교에만 써서 그대로 동작.
 -- 되돌리기: down/413_member_lock.down.sql. 데이터는 바꾸지 않음.
 
+set local lock_timeout = '3s';
+
 -- 1. 보기: 본인만 읽는 표 위에서도 남의 글과 이름이 보이게 만든 사람 권한으로 읽음(가리는 조건은 보기 안에)
 create or replace view public.v_sheets with (security_invoker = false, security_barrier = true) as
  select s.id, s.topic_id, s.picks, s.likes, s.updated_at, p.nickname,
@@ -50,3 +52,6 @@ begin
     execute format('alter policy %I on public.%I rename to %I', x.pol, x.t, 'own read');
   end loop;
 end $$;
+
+-- 3. 보기로는 읽기만. 지금은 조인과 limit 때문에 쓸 수 없지만, 정의가 바뀌어도 만든 사람 권한으로 쓰이지 않게
+revoke insert, update, delete, truncate on public.v_sheets, public.v_comments, public.v_dpicks, public.v_chem_notes, public.v_leaders, public.v_thread, public.v_fan_posts from anon, authenticated;

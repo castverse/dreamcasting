@@ -3,12 +3,14 @@
    옛 변수(--bg, --mute, --ink 등)는 파일마다 값이 달라 그대로 두고, 화면을 개편할 때 이 변수로 옮김(2단계), 다 옮기면 옛 정의를 지움(3단계)
    색 역할(12/3): 라임은 누를 수 있는 것만, 크림은 큰 숫자와 제목 강조, 핑크는 변화, 골드는 등급과 수상, 보라는 AI가 한 것 배지만 */
 :root{
- --ds-bg:#0d0d0f;--ds-s1:#141416;--ds-s2:#17171a;--ds-s3:#232327;--ds-line:#2c2c33;--ds-line2:#46464c;
+ --ds-bg:#1B1B1B;--ds-s1:#171717;--ds-s2:#1F1F1F;--ds-s3:#262626;--ds-line:rgba(255,255,255,.06);--ds-line2:#3D3D3D;/* 12/23 David: 나 탭 재질을 기준값으로(시안 39 A안) */
  --ds-ink:#ECE7DC;--ds-mute:#9a9a9a;--ds-mute2:#8d8d93;
  --ds-cta:#FF7A1A;--ds-cta-edge:#B4500F;--ds-cta-soft:#24150A;--ds-info:#F4EBD0;--ds-up:#FF4F7B;--ds-tier:#E6C77A;--ds-ai:#B9A8FF;
- --ds-r-s:10px;--ds-r-m:14px;--ds-r-l:20px;--ds-r-p:999px;
+ --ds-r-s:10px;--ds-r-m:16px;--ds-r-l:22px;--ds-r-p:999px;
  --ds-f-disp:'Black Han Sans','Noto Sans KR',sans-serif;--ds-f-body:'Noto Sans KR',system-ui,sans-serif;--ds-f-num:Anton,'Noto Sans KR',sans-serif;
- --ds-raise:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--ds-well:inset 0 2px 6px rgba(0,0,0,.6)}
+ --ds-raise:var(--sf-up-s);--ds-well:var(--sf-dn)}
+/* 12/23 전 값: 끄기 ?skin=0 */
+html.nosk{--ds-bg:#0d0d0f;--ds-s1:#141416;--ds-s2:#17171a;--ds-s3:#232327;--ds-line:#2c2c33;--ds-line2:#46464c;--ds-r-m:14px;--ds-r-l:20px;--ds-raise:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);--ds-well:inset 0 2px 6px rgba(0,0,0,.6)}
 /* 글자 */
 .ds-h1{margin:0;font-family:var(--ds-f-disp);font-weight:400;font-size:26px;line-height:32px;color:var(--ds-info);letter-spacing:0}
 .ds-h2{margin:0;font-family:var(--ds-f-body);font-weight:700;font-size:15px;line-height:1.4;color:var(--ds-ink);letter-spacing:0}

@@ -8,7 +8,7 @@ const TK2_ON=true;
 const TK2_GRP=true;
 /* 12/22 David: 내가 고른 배역과 배우의 이야기 먼저, 이유만 고른 글은 맨 뒤(docs/rules/2026-12-22-talk-order.md). 되돌리기 TK2_MINE=false */
 const TK2_MINE=true;
-const TK2={me:[],mt:[],mtOk:false,sig:null,meAt:0,rdy:false,ids:[],raw:null,f:(()=>{try{const f=sessionStorage.getItem('dc_tk2f');return ['all','fav','fan'].includes(f)?f:'all'}catch(e){return 'all'}})(),key:'',i:0,fav:null,favAt:0};
+const TK2={bad:new Set(),seen:new Set(),me:[],mt:[],mtOk:false,sig:null,meAt:0,rdy:false,ids:[],raw:null,f:(()=>{try{const f=sessionStorage.getItem('dc_tk2f');return ['all','fav','fan'].includes(f)?f:'all'}catch(e){return 'all'}})(),key:'',i:0,fav:null,favAt:0};
 const TK2_IC={talk:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',news:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',pan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="11" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/></svg>'};
 const TK2_F=[['all','전체'],['fav','내 최애'],['fan','팬 이야기']];
 if(TK2_ON){try{const i=IA_TALK.indexOf('props');if(i>=0)IA_TALK.splice(i,1);if(!IA_EXP.includes('props'))IA_EXP.push('props')}catch(e){}}
@@ -40,7 +40,9 @@ function tk2Why(x){if(!x.cand)return '';const w=IA_WHY.find(([,l])=>String(x.bod
 /* 12/22 David: 왼쪽 위 태그는 모든 카드에서 글 종류 하나만. 작품, 배역, 배우는 제목 위 한 줄에 늘 이 순서로 */
 const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐스팅 소식',press:'제작 소식',shoot:'제작 소식',release:'공개 소식',award:'수상 소식',variety:'예능 소식',incident:'사건 사고'};
 function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
-function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...((y.lc&&y.lc.works)||[])]).filter(Boolean))]:[c.x.title]}
+function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title]}
+/* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
+function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}
 function tk2Line(c){const x=c.x,w=tk2Works(c).slice(0,1).map(t=>`《${t}》${c.k!=='n'&&nwVer({id:x.tid})?' '+nwVer({id:x.tid}):''}`)[0]||'',r=c.k!=='n'&&x.ch?chS(x.ch)+' 역':'';
  const N=c.k==='n'?tk2Names(c):[c.k==='m'?x.nm:x.cand].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
 const tk2Head=c=>{const l=tk2Line(c);return l?`<small class="tk2-ln">${esc(l)}</small>`:''};
@@ -84,15 +86,17 @@ function tk2SGo(b){const k=b.dataset.tk2s,ref=b.dataset.ref,l=b.dataset.l;if(!re
 function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal().filter(x=>!(x.k===k&&String(x.ref)===ref)));if(ANC.fav)ANC.fav=ANC.fav.filter(x=>!(x.k===k&&String(x.ref)===ref));
  if(typeof USER!=='undefined'&&USER)rpc('fav_set',{p_kind:k,p_ref:ref,p_on:false}).catch(()=>{});TK2.favAt=0;TK2_LD=0;tk2SPut();toast('내 최애에서 뺐어요')}
 async function tk2Data(){
- const mine=tk2Mine();
- if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
- TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */
- if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}
+ /* 12/23: 이야기, 소식, 내 표, 내 최애를 한꺼번에 받음(예전에는 차례로) */
+ const mine=tk2Mine(),fav=tk2Fav();
+ await Promise.all([(async()=>{if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
+ TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */})(),(async()=>{
+ if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}})()]);
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */
  try{const L=tk2NewsAll().filter(x=>!x.thumb),nm=[];for(let k=0;k<(TK2_GRP?4:1);k++)L.forEach(x=>{const n=(x.names||[])[k];if(n&&!(('p:'+n) in IMG)&&!nm.includes(n))nm.push(n)});if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}
  await mine;/* 고른 배우 사진: 이야기 카드와 내 배역 카드 */
  try{const nm=[...new Set([...TK2.me.map(v=>v.nm),...TK2.mt.map(x=>x.cand),...(IATK.d||[]).map(x=>x.cand)].filter(n=>n&&!(('p:'+n) in IMG)))];if(nm.length)await loadNames(nm)}catch(e){}
- if(Date.now()-TK2.favAt>120e3){TK2.favAt=Date.now();const L=typeof favAll==='function'?favAll():[];let a=L.filter(x=>x.k==='a').map(x=>x.label),w=L.filter(x=>x.k!=='a').map(x=>x.label);
+ await fav}
+async function tk2Fav(){if(Date.now()-TK2.favAt>120e3){TK2.favAt=Date.now();const L=typeof favAll==='function'?favAll():[];let a=L.filter(x=>x.k==='a').map(x=>x.label),w=L.filter(x=>x.k!=='a').map(x=>x.label);
   if(typeof USER!=='undefined'&&USER){try{TK2.fan=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name);a=a.concat(TK2.fan)}catch(e){}}
   TK2.fav={a:[...new Set(a.filter(Boolean))],w:[...new Set(w.filter(Boolean))]}}}
 /* 묶는 기준: 같은 작품(topics의 wk, 없으면 lc.works의 정확히 같은 제목)이고 kind가 같고 pub이 서로 3일 안. 작품을 모르는 기사, 제목만 비슷한 기사는 묶지 않음 */
@@ -119,7 +123,7 @@ function tk2List(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=tk2Group(tk2NewsAl
 function tk2EHTML(i){const nick=typeof PROF!=='undefined'&&PROF&&PROF.nickname,L=[];for(const v of TK2.me){if(L.length>=3)break;if(!TK2.mt.some(x=>+x.rid===v.r&&(x.own||(nick&&x.nick===nick))))L.push(v)}
  return `<article class="tk2-c tk2-s" data-i="${i}" data-k="e"><h2>${i?'다음 이야기를 남겨 볼까요?':'첫 이야기를 남겨 볼까요?'}</h2>
  ${L.length?`<div class="tk2-el">${L.map(v=>{const p=c2Ph(v.nm);return `<button type="button" data-act="tk2ew" data-rid="${+v.r}" data-go="#${esc(v.tid)}/talk"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':esc(v.nm[0]||'')}</span><span><b>${esc(dnS(v.nm))}</b><small>《${esc(v.title)}》 ${esc([nwVer({id:v.tid}),chS(v.ch)+' 역'].filter(Boolean).join(' '))}</small></span><em>이유 남기기 ›</em></button>`}).join('')}</div>`:'<a class="ds-btn" href="#cast">배역 고르러 가기</a>'}</article>`}
-function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHTML(i);const {k,x}=c,G=c.g||[x],bg=c.ph?`<i class="tk2-bg" style="background-image:url('${esc(c.ph)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>';
+function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHTML(i);const {k,x}=c,G=c.g||[x],bg=c.ph?`<i class="tk2-bg${c.po?' tk2-po':''}" style="background-image:url('${esc(c.ph)}')"></i>`:`<i class="tk2-bg tk2-nob">${TK2_IC[k==='n'?'news':'talk']}</i>`;
  const top=`${bg}<span class="tk2-ch">${esc(tk2Kind(c))}</span>`,my=c.w?`<i class="tk2-my">${esc(c.w)}</i>`:'',pan=k==='n'?'':`<a href="#${esc(x.tid)}" aria-label="《${esc(x.title)}》 판으로"><span>${TK2_IC.pan}</span>판 보기</a>`;
  if(k==='m')return `<article class="tk2-c" data-act="tk2card" data-i="${i}" data-k="m" data-rid="${+x.r}" data-go="#${esc(x.tid)}/talk">${top}
   <div class="tk2-tx">${tk2Head(c)}<b>내가 ${esc(jj(dnS(x.nm),'을','를'))} 골랐어요</b><i>이 배역에는 아직 이야기가 없어요. 왜 골랐는지 첫 한 줄을 남겨 보세요</i></div>
@@ -136,9 +140,18 @@ function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHT
 /* 기사 사진이 없을 때 배우 사진은 내가 고른 배우나 내 최애부터(사건 사고는 기사 순서 그대로) */
 function tk2MyFirst(c){const L=tk2Names(c);if(!TK2_MINE||c.x.kind==='incident')return L;const my=n=>TK2.me.some(v=>v.nm===n)||((TK2.fav||{}).a||[]).includes(n);return [...L.filter(my),...L.filter(n=>!my(n))]}
 function tk2Po(x){return x.poster?String(x.poster).replace(/\/w(92|154|185|342)\//,'/w500/'):''}
-function tk2Photos(L){let prev='';for(const c of L){if(c.k==='s'||c.k==='e')continue;if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&c.x.cand,u=n?c2Ph(n):'';c.ph=u&&u!==prev?u:tk2Po(c.x);prev=c.ph;continue}
-  const G=c.g||[c.x],cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))].filter(Boolean))];
-  c.ph=TK2_GRP?(cand.find(p=>p!==prev)||''):(c.x.thumb||((c.x.names||[]).map(n=>c2Ph(n)).find(Boolean)||''));prev=c.ph}
+/* 12/23 David(《듄: 파트 3》 소식의 그림이 비어 있음): 기사 사진도 배우 사진도 없으면 그 작품 포스터. 열린 판, 제목에 이름이 든 판, 제목이 정확히 같은 TMDB 작품(c3Po, 이 기기에 7일) 순. 찾는 중이면 다음 그리기 때 채워짐 */
+function tk2WkPo(c){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),T=(TOPICS||[]).filter(t=>hubPoster(t)),G=c.g||[c.x],ttl=G.map(y=>n(y.title)).join('|');
+ const ids=new Set(G.flatMap(y=>[y.tid,...(y.topics||[]).map(t=>t&&t.id)])),o=T.find(t=>ids.has(t.id))||T.filter(t=>n(t.title).length>=4&&ttl.includes(n(t.title))).sort((a,b)=>n(b.title).length-n(a.title).length)[0];
+ if(o)return tk2Po({poster:hubPoster(o)});
+ const W=tk2Works(c);G.forEach(y=>{for(const m of String(y.title||'').matchAll(/['\u2018〈《]([^'\u2018\u2019〈〉《》]{2,20})['\u2019〉》]/g))W.push(m[1])});
+ for(const w of [...new Set(W)].slice(0,3)){const u=typeof c3Po==='function'?c3Po(w):'';if(u===null)return '';if(u&&!u.startsWith('data:')&&!TK2.bad.has(u))return u}return ''}
+/* 열리지 않는 사진(지워졌거나 막힌 기사 사진)은 기억해 두고 다음 후보로 */
+function tk2Probe(L){for(const {ph:u} of L)if(u&&!TK2.seen.has(u)){TK2.seen.add(u);const im=new Image();im.onerror=()=>{TK2.bad.add(u)};im.src=u}}
+function tk2Photos(L){let prev='';const ok=u=>u&&!TK2.bad.has(u);for(const c of L){if(c.k==='s'||c.k==='e')continue;let cand,wp='';
+  if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&c.x.cand;cand=[n?c2Ph(n):'',tk2Po(c.x)].filter(ok);if(!cand.length)cand=[wp=tk2WkPo(c)].filter(ok)}
+  else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok))}
+  /* 바로 앞 장과 같은 사진은 피하되, 그것뿐이면 비워 두지 않고 씀 */c.ph=cand.find(p=>p!==prev)||cand[0]||'';/* 포스터는 얼굴을 당겨 자르지 않고 전체(live_photo.js PF_SKIP .tk2-po) */c.po=!!c.ph&&(c.ph===tk2Po(c.x)||c.ph===wp);prev=c.ph}
  return L}
 function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let w=document.getElementById('tk2');
  if(!w){hub.insertAdjacentHTML('afterbegin',`<section id="tk2" class="tk2"><nav class="tk2-seg ds-well" role="tablist"></nav><div class="tk2-pg" tabindex="0"></div><div class="tk2-cnt"></div><button class="tk2-w" data-act="tk2w">이야기 남기기</button></section>`);w=document.getElementById('tk2');
@@ -148,12 +161,12 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
  const L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
  if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if(TK2.i>0&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
   pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):TK2.err?'<div class="tk2-e"><b>이야기를 불러오지 못했어요</b><button type="button" class="ds-btn" data-act="tk2re">다시 불러오기</button></div>':`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
-  if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length}
+  if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length;tk2Probe(L)}
  tk2Idx();tk2Fit()}
 /* 판 이야기로. 내 캐스팅 카드면 판이 다 열린 뒤 글 주제를 그 배역으로 맞춤 */
 function tk2Go(c){const h=c.dataset.go.replace(/^#/,''),rid=+c.dataset.rid||0,tid=h.replace(/\/talk$/,'');hashGo(h);if(!rid)return;const t0=Date.now();
  (function w(){if(SEL===tid&&D&&TTAB==='talk'&&document.querySelector(`#tfTag option[value="r${rid}"]`)){setTTab('talk','r'+rid);return}if(Date.now()-t0<12e3&&location.hash.includes(tid))setTimeout(w,250)})()}
-function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const h=pg.clientHeight||1;TK2.i=Math.round(pg.scrollTop/h);
+function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');if(!pg.clientHeight)return;/* 다른 화면으로 가려진 동안에는 읽던 자리를 지움 없이 둠 */const h=pg.clientHeight;TK2.i=Math.round(pg.scrollTop/h);
  const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
  const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');/* 빈 화면은 가운데 버튼 하나만, 찾기 칸은 버튼 없음 */const hd=!c||c.dataset.k==='s'||c.dataset.k==='e';if(b.hidden!==hd){b.hidden=hd;setTimeout(tk2Fit,0)}if(hd)return;let l=!c?'캐스팅하러 가기':c.dataset.k==='m'?'고른 이유 남기기':'이 판에 이야기 남기기';if(c&&c.dataset.k==='n'){const g=tk2NewsGo(c.dataset.id);l=g?g.l:'소식 자세히 보기'}if(b.textContent!==l)b.textContent=l}
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
@@ -169,9 +182,14 @@ function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(
 let TK2_LD=0;
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tk2re"]')){e.preventDefault();TK2.rdy=false;TK2.err=0;IATK.at=0;TK2_LD=0;tk2Paint()}});
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on){TK2.was=false;return}
- /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
+ /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;const pg=document.querySelector('#tk2 .tk2-pg');if(pg&&TK2.i)pg.scrollTop=TK2.i*pg.clientHeight;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
  if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);tk2Data().catch(()=>{}).then(()=>{TK2.rdy=true;if(tk2On())tk2Paint()})}
- tk2Paint()}
+ tk2Paint();tk2Open()}
+/* 배우 페이지나 리그에서 누른 소식(NW.open)은 이 화면이 뜬 뒤 바로 시트로 */
+function tk2Open(){const id=NW.open;if(!id)return;const x=[NW.d,NW.ac,NW.acf,TK2.raw].flatMap(l=>l||[]).find(y=>String(y.id)===String(id));if(!x&&!TK2.rdy)return;NW.open=null;if(x)setTimeout(()=>{if(tk2On())nwSheet(x)},60)}
+/* 12/23 David(탭을 누르면 옛 화면이 잠깐 보임): 예전 이야기 화면은 그리지도, 그 데이터를 받지도 않음. 탭을 누른 그 순간 새 피드를 그리고, 떠날 때도 바로 표시를 지움(docs/rules/2026-12-23-talk-no-old.md) */
+if(TK2_ON){hubRender=function(){if(tk2On())tk2Tick()};talkMount=async function(){if(tk2On())tk2Tick()};newsMount=async function(){};
+ const f=applyView;applyView=function(){const r=f.apply(this,arguments);document.documentElement.classList.toggle('tk2on',tk2On());return r}}
 if(TK2_ON){setInterval(tk2Tick,700);addEventListener('resize',()=>tk2On()&&tk2Fit())}
 addEventListener('click',e=>{if(!TK2_ON)return;
  const sg=e.target.closest('#tk2 [data-tk2s]');if(sg){e.preventDefault();e.stopPropagation();tk2SGo(sg);return}

@@ -8,7 +8,7 @@ const ARC_SEG=[['explore','작품'],['actors','배우'],['types','배역'],['myd
 const ARC_SORT=[['name','이름순'],['recent','최근 작품순'],['taste','내 취향순']];
 const ARC_INI=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','A-Z'];
 const ARC_GEN=['드라마','로맨스','코미디','액션','스릴러','SF, 판타지','공포','가족','역사','음악','애니메이션'];
-const arcPo=p=>!p?'':/^https?:/.test(p)?ckSz(p,'w342'):'https://image.tmdb.org/t/p/w342'+p;
+const arcPo=p=>!p?'':/^data:/.test(p)?p:/^https?:/.test(p)?ckSz(p,'w342'):'https://image.tmdb.org/t/p/w342'+p;
 const arcFace=(n,p)=>{const u=n&&typeof hcImg==='function'?hcImg(n):'';return u||(p?'https://image.tmdb.org/t/p/w500'+p:'')};
 const arcBg=u=>u?` style="background-image:url('${esc(String(u).replace(/'/g,'%27'))}')"`:'';
 const arcIc=(p,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;

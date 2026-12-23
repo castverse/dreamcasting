@@ -32,7 +32,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="me-e">${esc(rule)}. 점수는 영입한 뒤에 그 배우가 받은 전체 표(2점), 1:1 대결 승리(1점, 한 사람이 같은 대결에 한 번만), 새 팬(5점)${FLP&&FLP.on?', 캐스팅 확정 보도(20점), 출연 검토 보도(5점)':''}이에요. 포인트를 걸거나 예산을 살 수 없어요. 가운데 그래프는 가산점을 뺀 기본 점수의 흐름을 전체 팀 평균과 견줘요</p>
  ${flPodHTML()}
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
- ${(FLGB||[]).length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
+ ${(FLGB||[]).length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
  <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P(5명 채운 팀이 3팀 이상인 조)':''}. 포인트는 캐스트버스 안에서만 쓰는 점수예요</p>
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
 /* 12/11 David A안: 내 팀을 별 다섯 꼭짓점 좌석으로. 주목 배우는 맨 위 금색 자리, 가운데는 내 점수, 빈자리는 점선 금색 "모시기".
@@ -89,7 +89,7 @@ function flPodHTML(){const p=FLP;if(!p||!p.on)return '';const c=p.cards||{},ex=p
  return `<h4 class="s3h4">라운드 카드</h4><ul class="fl-cards">${card('rookie','신인 발굴','쓴 때부터 이번 주 끝까지 원석 배우 점수 2배')}${card('wildcard','전원 교체','팀을 완성한 뒤, 쓴 주에 영입 횟수 제한 없음')}</ul>
  ${+ex.total?`<p class="fl-note">새 규칙 점수 ${fmt(+ex.total)}점(주목 배우 ${fmt(+ex.spot||0)}, 신인 발굴 ${fmt(+ex.rookie||0)}, 캐스팅 소식 ${fmt(+ex.news||0)})이 내 점수에 들어 있어요</p>`:''}
  <h4 class="s3h4">내 조</h4>${!p.pod?`<p class="me-e">배우를 한 명 이상 영입하면 최대 10팀이 모인 조에 들어가요</p>`:`
- <ol class="fl-board fl-pod">${ms.map((x,i)=>`<li class="${x.me?'me':''}"><b class="num">${i+1}</b><span class="fl-pn"><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a>${(x.adds||[]).length?`<small>이번 주 영입 ${x.adds.map(n=>esc(dnS(n))).join(', ')}</small>`:''}</span><small>${fmt(+x.pts||0)}점${x.full?'':', 5명 채우는 중'}</small></li>`).join('')}</ol>
+ <ol class="fl-board fl-pod">${ms.map((x,i)=>`<li class="${x.me?'me':''}"><b class="num">${i+1}</b><span class="fl-pn"><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a>${(x.adds||[]).length?`<small>이번 주 영입 ${x.adds.map(n=>esc(dnS(n))).join(', ')}</small>`:''}</span><small>${fmt(+x.pts||0)}점${x.full?'':', 5명 채우는 중'}</small></li>`).join('')}</ol>
  <div class="fl-chat"><ul>${mg.length?mg.map(m=>`<li class="${m.me?'me':''}"><b>${esc(m.nickname)}</b> <span>${esc(m.body)}</span>${m.me?'':`<button class="fl-rep" data-act="flrep" data-id="${+m.id}" aria-label="이 글 신고">신고</button>`}</li>`).join(''):'<li class="me-e">조원에게 한 줄 인사를 남겨 보세요</li>'}</ul>
  <form class="fl-say" data-act="flsay"><input maxlength="120" placeholder="조원에게 한 줄(120자까지)" aria-label="조원에게 한 줄"><button class="b sm">보내기</button></form>
  <p class="fl-note">배우를 깎아내리거나 사생활을 이야기하는 글은 올리지 말아 주세요. 신고 3건이면 숨겨져요</p></div>`}`}

@@ -6,7 +6,7 @@ html.me3on .pg.m3pg nav.me-sw,html.me3on .pg.m3pg [data-m3="none"],html.me3on .p
 html.me3home{overflow:hidden}
 html.me3home body{overflow:hidden}
 html.me3home .pg.m3pg{overflow:hidden;gap:10px}
-html.me3home .pg.m3pg>:not(.c2me):not(#svCard):not(#meNew):not(#m3Grid){display:none!important}
+html.me3home .pg.m3pg>:not(.c2me):not(#svCard):not(#ntLine):not(#meNew):not(#m3Grid){display:none!important}
 html.me3home .pg.m3pg>#svCard{order:1;flex:none}
 html.me3home .pg.m3pg>.c2me{order:1;flex:none;margin:0}
 html.me3home .pg.m3pg>#meNew{order:2;flex:none;margin:0;padding:0;min-height:0}

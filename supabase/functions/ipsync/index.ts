@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 해외 인기작 기초 데이터(TMDB): 할리우드 영화, 미국 드라마, 넷플릭스와 주요 OTT 오리지널을 ip_work, ip_cast에 적재
 // POST { grp: "us_film" | "us_tv" | "netflix_tv" | "netflix_film" | "ott_tv" | "buzz" | "biopic" | "kr_classic" | "us_classic" | "jp_tv" | "jp_film" } (buzz: 넷플릭스 Top 10과 스트리밍 방영작, work_buzz 기준) : 그 묶음의 목록을 받고, 아직 없는 작품의 상세와 출연진(상위 20명)을 한 번에 최대 MAX편 채움
 // 같은 묶음을 다시 부르면 이어서 채움. 공개 TMDB 정보만 저장하고, 묶음별 목록 갱신은 20시간에 한 번
@@ -42,6 +43,7 @@ async function upsert(tb: string, conflict: string, rows: unknown[]) {
 const get = async (path: string) => await (await fetch(`${SB}/rest/v1/${path}`, { headers: H })).json();
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { grp?: string };
   const g = String(b.grp || ""), spec = P[g];
   if (!spec) return j({ error: "grp", ok: Object.keys(P) }, 400);

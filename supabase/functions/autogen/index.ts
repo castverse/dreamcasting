@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 판 자동 생성(초안): 화제작과 해외 인기작에서 캐스팅 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // POST { n: 5 } : 최대 n개 초안 생성. 한국 작품은 할리우드판(k2us), 미국과 영국 작품은 한국판(us2k)
 // 배역: 원작 출연 순서대로 남녀 주연, 조연 최대 4개(이름 있는 배역만). 후보는 recommend 함수가 채움
@@ -69,6 +70,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean; jp?: boolean; titles?: string[]; src?: string };
   const n = Math.min(10, Math.max(1, Number(b.n) || 5));
   try {

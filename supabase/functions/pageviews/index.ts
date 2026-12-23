@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 위키백과 조회수 수집 (Wikimedia Pageviews API, 키 없음)
 // POST { targets: true }  : pv_target_qids()의 인물에 대해 Wikidata에서 한국어, 영어 위키백과 문서 제목을 찾아 wiki_target에 저장(주 1회)
 // POST { days: 7 }         : wiki_target 전체의 최근 일별 조회수를 pageviews에 저장(매일)
@@ -14,6 +15,7 @@ async function upsert(t: string, conflict: string, rows: unknown[]) {
 }
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { targets?: boolean; days?: number };
   if (b.targets) {
     const last = await (await fetch(`${SB}/rest/v1/wiki_target?select=updated_at&order=updated_at.desc&limit=1`, { headers: H })).json();

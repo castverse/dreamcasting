@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 후보 풀 사망일 동기화: 위키데이터에서 사망일(P570)을 찾아 cast_pool.died, people.died 에 기록
 // 찾는 방법 두 가지: 위키데이터 ID(qid)가 있으면 그대로, 없으면 TMDB 인물 ID(P4985)로 연결
 // 사망 원인은 받지도 저장하지도 않음. 작고한 배우는 후보에서 제외하는 용도로만 씀
@@ -17,6 +18,7 @@ async function sparql(q: string) {
   return null;
 }
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { tmdb_from?: number };
   let retry = 0;
   const auto = typeof b.tmdb_from !== "number";

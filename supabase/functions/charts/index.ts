@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 화제작 신호 수집
 // POST { netflix: true } : 넷플릭스 공식 주간 Top 10 TSV(전세계 전체 기간, 국가별은 한국, 미국, 일본)를 nf_top10에 저장하고 제목을 TMDB 작품으로 연결(nf_title). 새 주차가 없으면 바로 끝남
 // POST { tvmaze: true, days: 3 } : TVmaze 스트리밍 방영 일정(CC BY-SA 4.0)을 날짜별로 tvm_web에 저장하고 작품을 IMDb/TVDB 번호로 TMDB에 연결
@@ -31,6 +32,7 @@ async function tsv(name: string, keep?: (l: string) => boolean) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { netflix?: boolean; tvmaze?: boolean; trakt?: boolean; days?: number };
   const out: Record<string, unknown> = {};
   try {

@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 게임, 애니 실사화 판 초안과 뉴스 감지
 // POST { gender: true } : AniList에서 anime_char 성별과 인기(즐겨찾기 수)를 채움(키 없음, 분당 30회). 배역은 주연(MAIN) 중 인기 순
 // POST { news: true }   : Google 뉴스 RSS(비상업 이용)에서 실사화, 캐스팅 기사 제목을 모아 DB의 게임, 애니 제목과 배우 이름을 찾아 news_hint에 저장
@@ -60,6 +61,7 @@ async function wdChars(name: string) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { gender?: boolean; news?: boolean; make?: number; dry?: boolean; trend?: number; q?: string; ko?: string };
   const out: Record<string, unknown> = {};
   try {

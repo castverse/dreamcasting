@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // KOBIS 오픈API 수집 (비밀값 KOBIS_KEY, 하루 3000회 한도)
 // POST { ping: true } : 키 확인(어제 박스오피스 1회 호출)
 // POST {}             : 어제 박스오피스 저장, 한국 영화 목록을 연도별로 이어서 수집, 상세(출연진과 배역명)가 없는 장편을 최신 개봉순으로 채움
@@ -27,6 +28,7 @@ const d8 = (s?: string) => s && s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 
 const names = (a?: { peopleNm?: string; nationNm?: string; genreNm?: string }[], f = "peopleNm") => (a || []).map((x) => (x as Record<string, string>)[f]).filter(Boolean).join(", ") || null;
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   if (!KEY) return j({ error: "KOBIS_KEY 없음" }, 500);
   const b = await req.json().catch(() => ({})) as { ping?: boolean };
   const yd = new Date(Date.now() + 9 * 36e5 - 864e5).toISOString().slice(0, 10);

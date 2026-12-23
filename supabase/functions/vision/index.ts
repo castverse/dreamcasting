@@ -10,9 +10,9 @@ const __svc = (u: string): { s: string; ai?: boolean; n?: number } | null => /ge
   : /googleapis\.com\/youtube\/v3\/search/.test(u) ? { s: "youtube", n: 100 } : /googleapis\.com\/youtube\//.test(u) ? { s: "youtube", n: 1 } : /api\.(x|twitter)\.com/.test(u) ? { s: "x", n: 1 } : /fal\.run|queue\.fal\.run/.test(u) ? { s: "fal", n: 1 } : null;
 const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of(`${__SBU}/rest/v1/rpc/api_use`, { method: "POST", headers: { apikey: __SRK, Authorization: `Bearer ${__SRK}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_svc: s, p_fn: __FN, p_calls: 1, p_in: i, p_out: o, p_err: ok ? 0 : 1 }) }).catch(() => {}); try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* */ } return p; };
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const m = __svc(url); if (m) { if (m.ai && r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(m.s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(m.s, true, 0, 0)); else __rec(m.s, r.ok, m.n || 1, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
+import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
+import { denied, opsOk, userId } from "../_shared/ops_guard.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim(); // 구글이 옛 모델을 새 사용자에게 막으면 비밀값 GEMINI_MODEL로 바꿀 수 있음
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -55,31 +55,14 @@ async function img(url: string) {
   return { mt, data: b64(buf) };
 }
 function parse(t: string) { const m = t.match(/\{[\s\S]*\}/); if (!m) throw new Error("no json: " + t.slice(0, 120)); return JSON.parse(m[0]); }
-async function ask(prompt: string, url: string) {
-  const im = await img(url);
-  if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: im.mt, data: im.data } }, { text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return { ...parse(o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || ""), by: "gemini" };
-  }
-  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: im.mt, data: im.data } }, { type: "text", text: prompt }] }] }) });
-  const o = await r.json(); if (!r.ok) throw new Error("anthropic " + JSON.stringify(o).slice(0, 200));
-  return { ...parse(o.content?.map((c: { text?: string }) => c.text || "").join("") || ""), by: "anthropic" };
+// 12/23: 공통 ai.ts. Gemini가 실패하면(잔액, 한도, 장애) Claude로 넘어감
+let AI_END = 0;
+async function judge(prompt: string, image?: { mt: string; data: string }) {
+  const r = await callAi(prompt, { feature: "vision", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, timeoutMs: 45000, deadline: AI_END || undefined, image });
+  return { ...parse(r.text), by: r.svc === "claude" ? "anthropic" : "gemini" };
 }
-async function askText(prompt: string) {
-  if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return { ...parse(o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || ""), by: "gemini" };
-  }
-  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: prompt }] }) });
-  const o = await r.json(); if (!r.ok) throw new Error("anthropic " + JSON.stringify(o).slice(0, 200));
-  return { ...parse(o.content?.map((c: { text?: string }) => c.text || "").join("") || ""), by: "anthropic" };
-}
+const ask = async (prompt: string, url: string) => await judge(prompt, await img(url));
+const askText = (prompt: string) => judge(prompt);
 type AV = { sell?: boolean; insult?: number; sexual?: number; privacy?: boolean; fake?: boolean; photoreal_face?: boolean; ai_composite?: boolean; note?: string };
 // 팬 광고 판정: 확실히 문제면 반려, 애매하면 관리자에게 표시, 통과해도 관리자 승인은 거침
 function adVerdict(v: AV): { v: "ok" | "block" | "review"; why: string[] } {
@@ -105,8 +88,14 @@ function verdict(v: V, ai: boolean): { v: "ok" | "block" | "review"; why: string
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    if (!GEM && !ANT) return j({ skip: "no key" });
+    if (!GEM_KEY && !ANT_KEY) return j({ skip: "no key" });
     const b = await req.json().catch(() => ({})) as { ext?: boolean; ads?: boolean; url?: string; n?: number };
+    // 운영 호출(예약 작업, 관리자)은 모두, 로그인한 사람(손님 계정 포함)은 방금 올린 것을 검수하는 두 가지만 조금씩
+    if (!await opsOk(req)) {
+      if (b.url || b.ext || !await userId(req)) return denied();
+      b.n = 3;
+    }
+    AI_END = Date.now() + 140000;
     if (b.url) { const r = await ask(P_FAN("시험", [], ""), b.url); return j({ res: r, verdict: verdict(r, false) }); }
     const out: unknown[] = [];
     if (b.ads) {

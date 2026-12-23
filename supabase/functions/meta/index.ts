@@ -1,5 +1,5 @@
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
-import { callGemini, GEM_KEY } from "./ai.ts";
+import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
 // 메타 정보 Edge Function (TMDB + Wikidata)
 // 요청 (POST, 하나만):
 //   { person: 12 }                 people.id 배우 페이지용 프로필. 필모(TMDB)와 수상(Wikidata P166)을 people.profile에 7일 캐시
@@ -167,15 +167,15 @@ async function koChars(ws: KW[], read = false) {
 JSON 배열로만: [{"i":번호,"k":"한글 이름"}]
 ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
     try {
-      // 12/11 #45: 공통 ai.ts(생각 low, 기능별 모델 GEMINI_MODEL_META, 없으면 GEMINI_MODEL_LITE, GEMINI_MODEL). 예비 경로 없음(실패하면 다음에 다시)
-      const t = (await callGemini(prompt, { feature: "meta", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000 })) || "[]";
+      // 12/11 #45: 공통 ai.ts(생각 low, 기능별 모델 GEMINI_MODEL_META, 없으면 GEMINI_MODEL_LITE, GEMINI_MODEL). 12/23: Gemini가 실패하면 Claude로, 둘 다 실패하면 다음에 다시
+      const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
       for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣0-9\s()/,.]{0,30}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   };
-  if (miss.length && GEM_KEY) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
+  if (miss.length && (GEM_KEY || ANT_KEY)) { const parts: KW[][] = []; for (let i = 0; i < miss.length; i += 15) parts.push(miss.slice(i, i + 15)); await Promise.all(parts.map(one)); }
   // 12/16: AI 실패로 결과가 아예 없는 이름 수(빈 결과는 AI가 모른다고 답한 것이라 세지 않음). 이름을 바꾸기 전에 셈(바꾼 뒤엔 열쇠가 달라짐)
   const failed = need.filter((w) => hit[key(w)] === undefined).length;
   for (const w of need) { const v = hit[key(w)]; if (v) { if (read) w.chk = v; else { w.che = w.ch; w.ch = v; } } }

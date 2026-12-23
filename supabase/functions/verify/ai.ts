@@ -17,6 +17,7 @@ export type AiOpt = {
   temperature?: number; // Gemini에만 보냄
   fallback?: boolean; // 예비 경로 사용(기본 true)
   extraModelEnv?: string[]; // GEMINI_MODEL_<기능> 다음, GEMINI_MODEL 전에 볼 환경 변수(meta의 GEMINI_MODEL_LITE 등)
+  image?: { mt: string; data: string }; // 그림 한 장(base64). 글 앞에 붙여 보냄(vision)
   deadline?: number; // 이 시각(ms)까지 끝내야 함. 없으면 callAi 시작 + 140초(함수 제한 150초). 예비 호출과 Claude 자리 기다리기가 이 안에서만
 };
 export class AiError extends Error {
@@ -67,7 +68,7 @@ export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
   // 키는 주소가 아니라 헤더로(연결 실패 오류 메시지에 주소가 그대로 들어가도 키가 남지 않게)
   const call = (thinking: boolean) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": GEM_KEY }, signal: AbortSignal.timeout(Math.max(1000, Math.min(opt.timeoutMs || 60000, opt.deadline ? opt.deadline - Date.now() - 5000 : 1e9))),
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: gc(thinking) }),
+    body: JSON.stringify({ contents: [{ parts: [...(opt.image ? [{ inline_data: { mime_type: opt.image.mt, data: opt.image.data } }] : []), { text: prompt }] }], generationConfig: gc(thinking) }),
   });
   let r = await call(true); let o: any = await r.json().catch(() => ({}));
   if (!r.ok && r.status === 400 && /thinking/i.test(JSON.stringify(o))) { r = await call(false); o = await r.json().catch(() => ({})); }
@@ -80,6 +81,7 @@ export async function callGemini(prompt: string, opt: AiOpt): Promise<string> {
 export async function callClaude(prompt: string, opt: AiOpt): Promise<string> {
   if (!ANT_KEY) throw new AiError("claude", 0, "no ANTHROPIC_API_KEY");
   const waitUntil = opt.deadline ? opt.deadline - 20000 : Date.now() + 30000;
+  const text = opt.json !== false ? prompt + "\n\nJSON만 출력하세요." : prompt;
   return await slot(async () => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       // 호출 시간 제한은 자리를 얻은 뒤 마감까지 남은 시간 안으로
@@ -88,7 +90,7 @@ export async function callClaude(prompt: string, opt: AiOpt): Promise<string> {
       body: JSON.stringify({
         model: claudeModel(opt.feature), max_tokens: Math.max(opt.maxTokens || 4000, 4000),
         thinking: { type: "disabled" }, output_config: { effort: "low" },
-        messages: [{ role: "user", content: opt.json !== false ? prompt + "\n\nJSON만 출력하세요." : prompt }],
+        messages: [{ role: "user", content: opt.image ? [{ type: "image", source: { type: "base64", media_type: opt.image.mt, data: opt.image.data } }, { type: "text", text }] : text }],
       }),
     });
     const o: any = await r.json().catch(() => ({}));

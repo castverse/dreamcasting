@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // IGDB 수집 (비밀값 TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, 초당 4회 한도)
 // POST { ping: true }  : 토큰 발급과 1회 조회 확인
 // POST { link: true }  : ip_work의 game_live 작품마다 원작 게임을 찾아 game, game_link에 저장(이미 연결된 작품은 건너뜀)
@@ -31,6 +32,7 @@ const gameRow = (g: Record<string, any>) => ({ id: g.id, name: g.name, slug: g.s
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   if (!CID || !CS) return j({ error: "TWITCH 비밀값 없음" }, 500);
   const b = await req.json().catch(() => ({})) as { ping?: boolean; link?: boolean; chars?: boolean; top?: number; covers?: boolean };
   try {

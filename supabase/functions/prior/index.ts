@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 12/6: 이미 실사화된 적 있는 IP(게임, 만화, 애니 원작 판)는 그 배역을 실사로 연기한 배우를 후보에 꼭 넣음
 // 예: 게임 스파이더맨 판의 Spider-Man 역에 토비 맥과이어, 앤드루 가필드, 톰 홀랜드. 울버린 역에 휴 잭맨
 // POST { tid, alias? } : 한 판. alias는 한글 배역명의 영어 이름(예: {"몽키 D. 루피": "Monkey D. Luffy"}). POST { all: true } : aug(게임), aua(만화, 애니) 판 전부
@@ -166,6 +167,7 @@ function isService(req: Request) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { tid?: string; all?: boolean; alias?: Record<string, string>; live?: boolean; titles?: string[]; dry?: boolean; after?: string; limit?: number };
   try {
     if (b.live) {

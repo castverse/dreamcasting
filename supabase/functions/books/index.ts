@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 화제 소설 감지 Edge Function (도서관 정보나루 Open API, 비밀값 DATA4LIB_KEY)
 // 1) 인기대출도서(loanItemSrch, 문학 kdc 8, 최근 30일)와 대출 급상승(hotTrend, 어제)에서 소설(분류 8x3)만 골라
 // 2) 상위 후보의 제목으로 Google 뉴스 RSS를 찾아 영상화 관련 기사 수와 신호(판권, 드라마화 등)를 붙여
@@ -42,6 +43,7 @@ async function news(q: string) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     if (!KEY) return j({ error: "DATA4LIB_KEY 없음" }, 400);
     let b: { probe?: boolean; news?: number } = {};

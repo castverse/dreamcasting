@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 정본 데이터 적재 Edge Function
 // action=credits : TMDB 출연 기록을 work, credit에 적재(원본은 raw_fetch). 아직 안 한 인물부터, 30일 지난 인물 재적재
 // action=remakes : 위키데이터 "기반 작품(P144)" 관계로 한국, 미국, 중국, 대만, 홍콩 사이 리메이크 쌍을 찾아 adaptation, 배역 연결, 캐스팅 결과, 평점 적재
@@ -225,6 +226,7 @@ async function signals(daily: boolean, limit: number, offset = 0, news = true) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({}));
   const job = `ingest:${b.action || "credits"}`;
   const jr = await (await rest("job_run", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ job }) })).json();

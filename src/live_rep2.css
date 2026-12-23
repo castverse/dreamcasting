@@ -1,0 +1,40 @@
+/* @load 20261223-1930 내 캐스팅 리포트 A안 "얼굴 무대"(src/live_rep2.js). 360x640에서도 스크롤 없이 한 화면 */
+.dsh-p:has(.rp2){height:95dvh;max-height:95dvh}
+.dsh-p:has(.rp2) header{flex:none;padding:6px 16px 4px}
+.dsh-p:has(.rp2) .dsh-b{flex:1;min-height:0;overflow:hidden;padding:0 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.rp2{height:100%;display:flex;flex-direction:column;color:var(--ds-ink);font-family:var(--ds-f-body);word-break:keep-all;user-select:none;-webkit-user-select:none}
+.r2-w{margin:auto 0 16px;text-align:center;font-size:16px}.r2-w+.ds-btn{align-self:center;margin-bottom:auto}.r2-w:last-child{margin-bottom:auto}
+.r2-h{flex:none;display:flex;align-items:center;height:76px;margin:0;font:400 25px/1.22 var(--ds-f-disp);text-wrap:balance}
+.r2-sw{flex:none;margin-bottom:12px}.r2-sw[hidden]{display:none}
+.r2-st{position:relative;flex:1;min-height:0;touch-action:none;overflow:clip;overflow-clip-margin:8px}
+.r2-f{position:absolute;left:0;top:0;width:60px;height:80px;transform-origin:0 0;overflow:hidden;background:var(--ds-s3) 50% 20%/cover no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .75s cubic-bezier(.3,1.15,.4,1),opacity .4s}
+.r2-f em{position:absolute;inset:0;display:grid;place-items:center;padding:4px;font:700 11px/1.25 var(--ds-f-body);text-align:center;color:var(--ds-mute)}
+.r2-f.hot{transition:transform .16s;box-shadow:0 0 0 1.5px var(--ds-info),0 8px 20px #000}
+.r2-lb{position:absolute;white-space:nowrap;font-size:13px;font-weight:700;line-height:18px;pointer-events:none}
+.r2-lb i{margin-left:5px;font:400 17px/18px var(--ds-f-num);color:var(--ds-info)}
+.r2-lb.v{left:0;font-size:12.5px;letter-spacing:-.03em}.r2-lb.v i{display:block;margin:0}
+.r2-og{position:absolute;inset:0;z-index:5;pointer-events:none;transition:opacity .4s}
+.r2-og .r2-f{filter:grayscale(1) brightness(.85);transition:none}
+.r2-hd{position:absolute;top:-4px;bottom:-4px;z-index:12;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+.r2-hd::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:4px;border-radius:4px;background:var(--ds-ink);box-shadow:0 0 10px #000}
+.r2-hd::after{content:"‹ ›";position:absolute;left:0;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:var(--ds-key);box-shadow:var(--ds-key-up);display:grid;place-items:center;font:900 17px/1 var(--ds-f-body)}
+.r2-cp{flex:none;display:flex;align-items:center;gap:13px;height:84px;margin-top:10px;font-size:14px;line-height:1.45}
+.r2-n{flex:none;font:400 46px/1 var(--ds-f-num);color:var(--ds-info)}.r2-n small{margin-left:2px;font:900 20px/1 var(--ds-f-body)}
+.r2-go{flex:1;min-width:0;display:flex;align-items:center;gap:13px;color:var(--ds-ink);text-decoration:none}
+.r2-im{flex:none;width:57px;height:76px;border-radius:9px;overflow:hidden;background:var(--ds-s3) 50% 20%/cover no-repeat}
+.r2-im em{font-size:0}
+.r2-go span{flex:1;min-width:0}.r2-go b{display:block;font-size:17px;line-height:1.3}
+.r2-go small{display:block;font-size:13px;line-height:1.35;color:var(--ds-mute)}
+.r2-go b,.r2-go small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r2-go u{flex:none;font-size:24px;text-decoration:none;color:var(--ds-mute)}
+.r2-ln{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.r2-ln button{height:48px;padding:0;border:0;border-radius:14px;background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-ink);font:700 14px var(--ds-f-body);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.r2-ln button.on{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
+@media (max-height:700px){.r2-h{height:62px;font-size:22px}.r2-cp{height:78px;margin-top:6px}}
+@media (prefers-reduced-motion:reduce){.r2-f,.r2-og{transition:none}}
+/* 내 최애 칸의 최애 소식 */
+#r2News h3{margin:0 0 4px;font:700 19px/1.3 var(--ds-f-body)}
+.r2-nl{list-style:none;margin:0;padding:0}
+.r2-nl :is(a,button){display:flex;align-items:center;width:100%;min-height:52px;padding:6px 0;border:0;background:none;color:var(--ds-ink);font-family:var(--ds-f-body);text-align:left;text-decoration:none;cursor:pointer}
+.r2-nl span{min-width:0}.r2-nl :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r2-nl b{font-size:14px}.r2-nl small{margin-top:2px;font-size:12px;color:var(--ds-mute)}

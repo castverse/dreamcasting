@@ -136,7 +136,7 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  let T=null;try{T=await rpc('my_taste',{lim:3})}catch(e){}
  if(!T||!(+T.votes)){box.innerHTML=`<div class="mt-hd"><small>내 캐스팅 성향</small><b>아직 읽을 표가 없어요</b></div><p class="mt-p">배역 투표를 3번만 해도 내가 어떤 캐스팅을 좋아하는지 여기서 풀어 드려요.</p><a class="mt-go" href="#cast">배역 투표하러 가기</a>`;return}
  const n=+T.votes,fav=T.fav||[],gen=(T.genres||[]).map(x=>x.g).filter(g=>!/&/.test(g)),cats=T.cats||[];
- const subP=Math.round(+T.sub/Math.max(1,+T.lead+ +T.sub)*100),top1P=Math.round(+T.top1/n*100),explore=Math.round(+T.actors/n*100);
+ const subP=Math.round(+T.sub/Math.max(1,+T.lead+ +T.sub)*100),top1P=Math.round(+T.top1/n*100),explore=Math.round(+T.actors/(+T.rp||n)*100)/* rp: 다시 열린 투표에서 같은 배역에 같은 배우를 또 고른 것은 한 번(452) */;
  const origP=+T.orig_n?Math.round(+T.orig_same/+T.orig_n*100):null;
  /* 성향 이름: 민심 일치와 탐험 정도 두 축 */
  const type=top1P>=60?(explore>=80?['민심 사냥꾼','모두가 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','전체 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);

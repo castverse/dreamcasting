@@ -9,6 +9,10 @@ const TK2_GRP=true;
 /* 12/22 David: 내가 고른 배역과 배우의 이야기 먼저, 이유만 고른 글은 맨 뒤(docs/rules/2026-12-22-talk-order.md). 되돌리기 TK2_MINE=false */
 const TK2_MINE=true;
 const TK2={bad:new Set(),seen:new Set(),me:[],mt:[],mtOk:false,sig:null,meAt:0,rdy:false,ids:[],raw:null,f:(()=>{try{const f=sessionStorage.getItem('dc_tk2f');return ['all','fav','fan'].includes(f)?f:'all'}catch(e){return 'all'}})(),key:'',i:0,fav:null,favAt:0};
+/* 12/23 David: 관심 없는 카드는 옆으로 밀어 숨기면 다시 나오지 않음(docs/rules/2026-12-23-talk-swipe.md). 되돌리기 TK2_SW=false
+   열쇠: t:글번호, n:기사번호(묶음은 속한 기사 모두), m:배역번호. 기기(dc_tk2hide)에 두고 로그인했으면 계정에도(talk_hide 456) */
+const TK2_SW=true;
+const TKH={s:new Set((()=>{try{const a=JSON.parse(localStorage.getItem('dc_tk2hide')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})()),h0:new Set(),uid:'',last:null,tm:0,g:null,at:0};TKH.h0=new Set(TKH.s);
 const TK2_IC={talk:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',news:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',pan:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="11" height="14" rx="2"/><path d="M9 3h9a2 2 0 0 1 2 2v11"/></svg>'};
 const TK2_F=[['all','전체'],['fav','내 최애'],['fan','팬 이야기']];
 if(TK2_ON){try{const i=IA_TALK.indexOf('props');if(i>=0)IA_TALK.splice(i,1);if(!IA_EXP.includes('props'))IA_EXP.push('props')}catch(e){}}
@@ -53,8 +57,42 @@ function tk2Space(L){const K=new Map(L.map(c=>[c,tk2Keys(c)])),hit=(a,b)=>!!a&&!
  for(const c of R.reverse()){let at=-1;for(const g of [2,1]){for(let i=out.length;i>0&&at<0;i--){let ok=true;for(let d=1;d<=g;d++)if(hit(c,out[i-d])||hit(c,out[i+d-1]))ok=false;if(ok)at=i}if(at>=0)break}if(at<0)out.push(c);else out.splice(at,0,c)}
  return out}
 /* 전체 순서: ① 내가 고른 배역, 배우, 작품의 이야기(최대 3) ② 내가 고른 배우나 작품의 소식(최대 2, 사건 사고 제외) ③ 아직 이야기가 없는 내 배역 한 장(한 시간 안에 골랐으면 ②보다 앞) ④ 직접 쓴 글 둘에 소식 하나 ⑤ 이유만 고른 글 */
+function tk2Ks(c){return c.k==='n'?(c.g||[c.x]).map(y=>'n:'+y.id):c.k==='t'?['t:'+c.x.id]:c.k==='m'?['m:'+c.x.r]:[]}
+/* 숨긴 카드인지. 묶음은 숨긴 기사가 하나라도 있으면(같은 일의 후속 기사), 작품을 모르는 기사는 숨긴 기사와 제목이 비슷해도(nwUniq와 같은 기준) */
+function tk2Hid(c,S){if(!TK2_SW||!S.size)return false;if(tk2Ks(c).some(k=>S.has(k)))return true;if(c.k!=='n'||tk2WkKey(c.x))return false;
+ const H=(TK2.raw||NW.d||[]).filter(y=>S.has('n:'+y.id));return H.length>0&&H.some(y=>nwUniq([{title:y.title},{title:c.x.title}]).length<2)}
+function tk2HideSave(){try{localStorage.setItem('dc_tk2hide',JSON.stringify([...TKH.s].slice(-1000)))}catch(e){}}
+/* 로그인하면 한 번: 계정에 숨긴 것을 받아 합치고, 이 기기에서만 숨긴 것은 계정에 올림 */
+function tk2HideLoad(){const u=typeof USER!=='undefined'&&USER?USER.id:'';if(!TK2_SW||!u||TKH.uid===u)return;TKH.uid=u;
+ rpc('my_talk_hide',{}).then(a=>{const A=new Set(a||[]),up=[...TKH.s].filter(k=>!A.has(k));A.forEach(k=>{TKH.s.add(k);TKH.h0.add(k)});tk2HideSave();for(let i=0;i<up.length;i+=100)rpc('talk_hide_set',{p_ks:up.slice(i,i+100),p_on:true}).catch(()=>{});if(tk2On())tk2Paint()}).catch(()=>{})}
+function tk2HideSet(ks,on){ks.forEach(k=>{if(on)TKH.s.add(k);else{TKH.s.delete(k);TKH.h0.delete(k)}});tk2HideSave();if(typeof USER!=='undefined'&&USER)for(let i=0;i<ks.length;i+=100)rpc('talk_hide_set',{p_ks:ks.slice(i,i+100),p_on:on}).catch(()=>{})}
+function tk2Un(on){const w=document.getElementById('tk2');if(!w)return;let b=w.querySelector('.tk2-un');clearTimeout(TKH.tm);
+ if(!on){if(b)b.remove();TKH.last=null;return}
+ if(!b){w.insertAdjacentHTML('beforeend','<button type="button" class="tk2-un" data-act="tk2un"><span role="status">숨겼어요</span><b>되돌리기</b></button>');b=w.querySelector('.tk2-un')}
+ b.style.top=w.querySelector('.tk2-pg').offsetTop+10+'px';TKH.tm=setTimeout(()=>tk2Un(false),6000)}
+function tk2Drop(id){const c=(TK2.L||[]).find(c=>c.k+c.x.id===id);if(!c){tk2Paint();return}const ks=tk2Ks(c);tk2HideSet(ks,true);TKH.last={ks,id};tk2Paint();
+ const n=document.querySelector(`#tk2 .tk2-c[data-i="${TK2.i}"]`);if(n)n.classList.add('tk2-in');tk2Un(true);try{track('tk2_hide',{m:{k:c.k,id:c.x.id,f:TK2.f}})}catch(e){}}
+/* 옆으로 밀기: 위아래 넘기기는 브라우저가(touch-action pan-y), 옆 움직임만 받음. 너비의 3분의 1을 넘기거나 빠르게 튕기면 숨김 */
+if(TK2_ON&&TK2_SW){
+ const lab=(g,dx)=>{const w=document.getElementById('tk2'),pg=w.querySelector('.tk2-pg');let l=w.querySelector('.tk2-hd');if(!l){w.insertAdjacentHTML('beforeend','<div class="tk2-hd" aria-hidden="true"></div>');l=w.querySelector('.tk2-hd')}
+  const ok=Math.abs(dx)>g.w*.33;l.style.top=pg.offsetTop+'px';l.style.height=pg.clientHeight+'px';l.className='tk2-hd'+(dx<0?' r':'')+(ok?' on':'');const t=ok?'놓으면 숨겨요':'관심 없어요';if(l.textContent!==t)l.textContent=t};
+ const bye=()=>{const l=document.querySelector('#tk2 .tk2-hd');if(l)l.remove()};
+ const end=(e,cancel)=>{const g=TKH.g;if(!g||e.pointerId!==g.id||g.out)return;if(!g.on){TKH.g=null;return}TKH.at=Date.now();
+  const dx=e.type==='pointerup'?e.clientX-g.x:g.dx,v=Date.now()-g.t<90?g.v:0,go=!cancel&&(Math.abs(dx)>g.w*.33||(Math.abs(dx)>40&&Math.abs(v)>.5&&v*dx>0)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  g.out=1;g.c.style.transition=still?'none':'transform .22s ease-out';g.c.style.transform=go?`translateX(${dx<0?-110:110}%)`:'';
+  setTimeout(()=>{TKH.g=null;bye();g.c.style.transition='';g.c.classList.remove('tk2-dg');if(go)tk2Drop(g.key)},still?0:230)};
+ addEventListener('pointerdown',e=>{if(TKH.g||e.isPrimary===false||e.button>0)return;const c=e.target.closest&&e.target.closest('#tk2 .tk2-c:not(.tk2-s)');if(!c||(e.pointerType==='touch'&&e.clientX<20))return;
+  TKH.g={id:e.pointerId,c,key:TK2.ids[+c.dataset.i],x:e.clientX,y:e.clientY,lx:e.clientX,t:Date.now(),w:c.clientWidth,dx:0,v:0}});
+ addEventListener('pointermove',e=>{const g=TKH.g;if(!g||g.out||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){TKH.g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2)return;g.on=1;g.c.classList.add('tk2-dg');tk2Un(false);try{g.c.setPointerCapture(e.pointerId)}catch(x){}}
+  const n=Date.now(),d=n-g.t;if(d>0){g.v=(e.clientX-g.lx)/d;g.lx=e.clientX;g.t=n}g.dx=dx;g.c.style.transform=`translateX(${dx}px) rotate(${(dx/g.w*4).toFixed(2)}deg)`;lab(g,dx)});
+ addEventListener('pointerup',e=>end(e,false));addEventListener('pointercancel',e=>end(e,true));
+ addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#tk2 .tk2-c'))e.preventDefault()});
+ /* 밀고 나서 손을 뗄 때 카드가 눌린 것으로 받지 않음 */
+ addEventListener('click',e=>{if(!e.target.closest)return;if(Date.now()-TKH.at<350&&e.target.closest('#tk2')){e.preventDefault();e.stopImmediatePropagation();return}
+  if(e.target.closest('#tk2 [data-act="tk2un"]')){e.preventDefault();e.stopImmediatePropagation();const l=TKH.last;if(l){tk2HideSet(l.ks,false);TK2.go=l.id;try{track('tk2_unhide',{m:{id:l.id}})}catch(x){}}tk2Un(false);tk2Paint()}},true)}
 function tk2All(T,N){const me=TK2.me,nick=typeof PROF!=='undefined'&&PROF&&PROF.nickname;
- const ids=new Set(T.map(c=>c.x.id));T=T.concat(TK2.mt.filter(x=>!ids.has(x.id)).map(x=>({k:'t',x})));const mt=new Map(TK2.mt.map(x=>[x.id,x]));
+ const ids=new Set(T.map(c=>c.x.id));T=T.concat(TK2.mt.filter(x=>!ids.has(x.id)).map(x=>({k:'t',x})));const mt=new Map(TK2.mt.map(x=>[x.id,x])),T0=T;/* 숨긴 글도 '아직 이야기가 없어요' 판단에는 셈 */T=T.filter(c=>!tk2Hid(c,TKH.h0));
  const onRole=(x,v)=>{const z=mt.get(x.id)||x;return z.rid?+z.rid===v.r:x.tid===v.tid&&!!x.ch&&x.ch===v.ch};
  const own=x=>(mt.get(x.id)||x).own||(nick&&x.nick===nick);
  const S=c=>{const x=c.x,why=!!tk2Why(x);if(own(x))return 0;const a=me.find(v=>x.cand&&v.nm===x.cand);
@@ -62,7 +100,7 @@ function tk2All(T,N){const me=TK2.me,nick=typeof PROF!=='undefined'&&PROF&&PROF.
  const lt=T.map(c=>({c,s:S(c)})).filter(o=>o.s).sort((a,b)=>b.s-a.s||(a.c.x.at<b.c.x.at?1:-1)).slice(0,3).map(o=>o.c);
  const ln=N.filter(c=>{if(c.x.kind==='incident')return false;const n=tk2Names(c),a=me.find(v=>n.includes(v.nm));if(a){c.w='내가 고른 배우';return true}
   if((c.g||[c.x]).some(y=>(y.topics||[]).some(t=>t&&me.some(v=>v.tid===t.id)))){c.w='내가 캐스팅한 작품';return true}return false}).slice(0,2);
- const inv=TK2.mtOk?me.find(v=>!T.some(c=>onRole(c.x,v)||(c.x.tid===v.tid&&own(c.x)))):null,li=inv?[{k:'m',x:{...inv,id:'r'+inv.r}}]:[];
+ const inv=TK2.mtOk?me.find(v=>!(TK2_SW&&TKH.h0.has('m:'+v.r))&&!T0.some(c=>onRole(c.x,v)||(c.x.tid===v.tid&&own(c.x)))):null,li=inv?[{k:'m',x:{...inv,id:'r'+inv.r}}]:[];
  const lead=inv&&Date.now()-inv.at<36e5?[...lt,...li,...ln]:[...lt,...ln,...li],used=new Set(lead);
  const rt=T.filter(c=>!used.has(c)),A=rt.filter(c=>!tk2Why(c.x)),B=rt.filter(c=>tk2Why(c.x)),M=N.filter(c=>!used.has(c));rt.concat(M).forEach(c=>{c.w=''});
  const out=lead;let ti=0,ni=0;while(ti<A.length||ni<M.length){for(let j=0;j<2&&ti<A.length;j++)out.push(A[ti++]);if(ni<M.length)out.push(M[ni++])}return tk2Space(out.concat(B))}
@@ -111,17 +149,19 @@ function tk2Group(L){const tm=x=>{const v=Date.parse(x.pub||'');return isNaN(v)?
   const n={k:'n',x,g:[x]};G.push(n);if(key)open[key]=n}
  return G}
 function tk2Names(c){return [...new Set((c.g||[c.x]).flatMap(y=>y.names||[]))]}
-function tk2List(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=tk2Group(tk2NewsAll());const F=TK2.fav||{a:[],w:[]};
+/* 보는 동안 숨긴 카드는 정해진 순서에서 빼기만 하고(다른 카드가 뒤섞이지 않게), 다음에 들어올 때부터 빼고 순서를 정함 */
+function tk2List(){return tk2List0().filter(c=>!tk2Hid(c,TKH.s))}
+function tk2List0(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=tk2Group(tk2NewsAll()).filter(c=>!tk2Hid(c,TKH.h0));const F=TK2.fav||{a:[],w:[]};
  const hasA=s=>F.a.some(n=>n&&String(s||'').includes(n)),hasW=s=>F.w.some(n=>n&&String(s||'').includes(n));
  /* 팬 이야기(12/22 David: 소식 칸 대신): 사람들이 남긴 글만. 내가 고른 배역과 배우, 직접 쓴 글, 이유만 고른 글 순. 끝에는 내 글을 남기는 카드 */
  if(TK2.f==='fan'){const g=c=>c.w?0:tk2Why(c.x)?2:1;return [...tk2Space(tk2All(T,[]).filter(c=>c.k==='t').sort((a,b)=>g(a)-g(b))),{k:'e',x:{id:'end'}}]}
- if(TK2.f==='fav'){const seen=new Set();const ft=T.filter(({x})=>hasA(x.cand)||hasA(x.body)||hasW(x.title)).filter(({x})=>{if(seen.has(x.tid))return false;seen.add(x.tid);return true});
+ if(TK2.f==='fav'){const seen=new Set();const ft=T.filter(c=>!tk2Hid(c,TKH.h0)).filter(({x})=>hasA(x.cand)||hasA(x.body)||hasW(x.title)).filter(({x})=>{if(seen.has(x.tid))return false;seen.add(x.tid);return true});
   const fn=N.filter(c=>tk2Names(c).some(n=>F.a.includes(n))||(c.g||[c.x]).some(y=>hasW(y.title)));const out=[];let a=0,b=0;while(a<fn.length||b<ft.length){if(a<fn.length)out.push(fn[a++]);if(b<ft.length)out.push(ft[b++])}const sp=tk2Space(out);if(TK2_FIND&&sp.length)sp.push({k:'s',x:{id:'find'}});return sp}
  if(TK2_MINE)return tk2All(T,N);
  const out=[];let ti=0,ni=0;while(ti<T.length||ni<N.length){for(let j=0;j<2&&ti<T.length;j++)out.push(T[ti++]);if(ni<N.length)out.push(N[ni++])}return out}
 /* 팬 이야기 끝(비었으면 첫 장): 최근에 고른 배역 가운데 아직 내 글이 없는 배역 세 개. 고른 배역이 없으면 캐스팅으로 */
 function tk2EHTML(i){const nick=typeof PROF!=='undefined'&&PROF&&PROF.nickname,L=[];for(const v of TK2.me){if(L.length>=3)break;if(!TK2.mt.some(x=>+x.rid===v.r&&(x.own||(nick&&x.nick===nick))))L.push(v)}
- return `<article class="tk2-c tk2-s" data-i="${i}" data-k="e"><h2>${i?'다음 이야기를 남겨 볼까요?':'첫 이야기를 남겨 볼까요?'}</h2>
+ return `<article class="tk2-c tk2-s" data-i="${i}" data-k="e"><h2>${i||TKH.s.size?'다음 이야기를 남겨 볼까요?':'첫 이야기를 남겨 볼까요?'}</h2>
  ${L.length?`<div class="tk2-el">${L.map(v=>{const p=c2Ph(v.nm);return `<button type="button" data-act="tk2ew" data-rid="${+v.r}" data-go="#${esc(v.tid)}/talk"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':esc(v.nm[0]||'')}</span><span><b>${esc(dnS(v.nm))}</b><small>《${esc(v.title)}》 ${esc([nwVer({id:v.tid}),chS(v.ch)+' 역'].filter(Boolean).join(' '))}</small></span><em>이유 남기기 ›</em></button>`}).join('')}</div>`:'<a class="ds-btn" href="#cast">배역 고르러 가기</a>'}</article>`}
 function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHTML(i);const {k,x}=c,G=c.g||[x],bg=c.ph?`<i class="tk2-bg${c.po?' tk2-po':''}" style="background-image:url('${esc(c.ph)}')"></i>`:`<i class="tk2-bg tk2-nob">${TK2_IC[k==='n'?'news':'talk']}</i>`;
  const top=`${bg}<span class="tk2-ch">${esc(tk2Kind(c))}</span>`,my=c.w?`<i class="tk2-my">${esc(c.w)}</i>`:'',pan=k==='n'?'':`<a href="#${esc(x.tid)}" aria-label="《${esc(x.title)}》 판으로"><span>${TK2_IC.pan}</span>판 보기</a>`;
@@ -153,21 +193,21 @@ function tk2Photos(L){let prev='';const ok=u=>u&&!TK2.bad.has(u);for(const c of 
   else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok))}
   /* 바로 앞 장과 같은 사진은 피하되, 그것뿐이면 비워 두지 않고 씀 */c.ph=cand.find(p=>p!==prev)||cand[0]||'';/* 포스터는 얼굴을 당겨 자르지 않고 전체(live_photo.js PF_SKIP .tk2-po) */c.po=!!c.ph&&(c.ph===tk2Po(c.x)||c.ph===wp);prev=c.ph}
  return L}
-function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let w=document.getElementById('tk2');
+function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;/* 카드를 미는 동안에는 다시 그리지 않음 */if(TKH.g&&TKH.g.on){if(TKH.g.c.isConnected)return;TKH.g=null}let w=document.getElementById('tk2');
  if(!w){hub.insertAdjacentHTML('afterbegin',`<section id="tk2" class="tk2"><nav class="tk2-seg ds-well" role="tablist"></nav><div class="tk2-pg" tabindex="0"></div><div class="tk2-cnt"></div><button class="tk2-w" data-act="tk2w">이야기 남기기</button></section>`);w=document.getElementById('tk2');
   w.querySelector('.tk2-pg').addEventListener('scroll',tk2Idx,{passive:true});TK2.key=''}
  const seg=TK2_F.map(([k,l])=>`<button role="tab" data-act="tk2f" data-k="${k}" class="${k===TK2.f?'on':''}" aria-selected="${k===TK2.f}">${l}</button>`).join('');const s=w.querySelector('.tk2-seg');if(s.innerHTML!==seg)s.innerHTML=seg;
  const pgx=w.querySelector('.tk2-pg');if(pgx&&!pgx.firstElementChild)TK2.key='';/* 허브가 다시 그려져 새 칸이 비었으면 다시 채움 */
- const L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
- if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if(TK2.i>0&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
-  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):TK2.err?'<div class="tk2-e"><b>이야기를 불러오지 못했어요</b><button type="button" class="ds-btn" data-act="tk2re">다시 불러오기</button></div>':`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
+ const L=TK2.L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
+ if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.go||TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if((TK2.i>0||TK2.go)&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.go=null;TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
+  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):TK2.err?'<div class="tk2-e"><b>이야기를 불러오지 못했어요</b><button type="button" class="ds-btn" data-act="tk2re">다시 불러오기</button></div>':TKH.s.size&&((IATK.d||[]).length||(NW.d||[]).length)?'<div class="tk2-e"><b>지금 올라온 이야기는 다 봤어요</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>':`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
   if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length;tk2Probe(L)}
  tk2Idx();tk2Fit()}
 /* 판 이야기로. 내 캐스팅 카드면 판이 다 열린 뒤 글 주제를 그 배역으로 맞춤 */
 function tk2Go(c){const h=c.dataset.go.replace(/^#/,''),rid=+c.dataset.rid||0,tid=h.replace(/\/talk$/,'');hashGo(h);if(!rid)return;const t0=Date.now();
  (function w(){if(SEL===tid&&D&&TTAB==='talk'&&document.querySelector(`#tfTag option[value="r${rid}"]`)){setTTab('talk','r'+rid);return}if(Date.now()-t0<12e3&&location.hash.includes(tid))setTimeout(w,250)})()}
 function tk2Idx(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');if(!pg.clientHeight)return;/* 다른 화면으로 가려진 동안에는 읽던 자리를 지움 없이 둠 */const h=pg.clientHeight;TK2.i=Math.round(pg.scrollTop/h);
- const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장':''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
+ const t=TK2.n?`${Math.min(TK2.i+1,TK2.n)} / ${TK2.n}${TK2.i===0&&TK2.n>1?', 위로 밀면 다음 장'+(TK2_SW?', 옆으로 밀면 숨기기':''):''}`:'';const n=w.querySelector('.tk2-cnt');if(n.textContent!==t)n.textContent=t;
  const c=pg.querySelector(`.tk2-c[data-i="${TK2.i}"]`);const b=w.querySelector('.tk2-w');/* 빈 화면은 가운데 버튼 하나만, 찾기 칸은 버튼 없음 */const hd=!c||c.dataset.k==='s'||c.dataset.k==='e';if(b.hidden!==hd){b.hidden=hd;setTimeout(tk2Fit,0)}if(hd)return;let l=!c?'캐스팅하러 가기':c.dataset.k==='m'?'고른 이유 남기기':'이 판에 이야기 남기기';if(c&&c.dataset.k==='n'){const g=tk2NewsGo(c.dataset.id);l=g?g.l:'소식 자세히 보기'}if(b.textContent!==l)b.textContent=l}
 function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w.querySelector('.tk2-pg');const tb=document.getElementById('tabbar');
  const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+26:108;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+(w.querySelector('.tk2-w').hidden?8:16);
@@ -182,7 +222,7 @@ function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(
 let TK2_LD=0;
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tk2re"]')){e.preventDefault();TK2.rdy=false;TK2.err=0;IATK.at=0;TK2_LD=0;tk2Paint()}});
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on){TK2.was=false;return}
- /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;const pg=document.querySelector('#tk2 .tk2-pg');if(pg&&TK2.i)pg.scrollTop=TK2.i*pg.clientHeight;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
+ /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */tk2HideLoad();if(!TK2.was){TK2.was=true;TKH.h0=new Set(TKH.s);tk2Un(false);const pg=document.querySelector('#tk2 .tk2-pg');if(pg&&TK2.i)pg.scrollTop=TK2.i*pg.clientHeight;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
  if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);const wid=TK2.wid;tk2Data().catch(()=>{}).then(()=>{if(wid&&wid===TK2.wid)TK2.wd=1;TK2.rdy=true;if(tk2On())tk2Paint()})}
  tk2Paint();tk2Open()}
 /* 배우 페이지나 리그에서 누른 소식(NW.open)은 이 화면이 뜬 뒤 바로 시트로 */
@@ -197,7 +237,7 @@ addEventListener('click',e=>{if(!TK2_ON)return;
  if(e.target.closest('#tk2 [data-act="tk2find"]')){e.preventDefault();e.stopPropagation();tk2SFind();return}
  const ew=e.target.closest('#tk2 [data-act="tk2ew"]');if(ew){e.preventDefault();e.stopPropagation();try{track('tk2_write',{m:{k:'end'}})}catch(x){}tk2Go(ew);return}
  if(e.target.closest('#tk2 .tk2-s'))return;
- const f=e.target.closest('[data-act="tk2f"]');if(f){e.preventDefault();TK2.f=f.dataset.k;try{sessionStorage.setItem('dc_tk2f',TK2.f)}catch(x){}tk2Paint();try{track('tk2_f',{m:{k:TK2.f}})}catch(x){}return}
+ const f=e.target.closest('[data-act="tk2f"]');if(f){e.preventDefault();TK2.f=f.dataset.k;TKH.h0=new Set(TKH.s);tk2Un(false);try{sessionStorage.setItem('dc_tk2f',TK2.f)}catch(x){}tk2Paint();try{track('tk2_f',{m:{k:TK2.f}})}catch(x){}return}
  const wb=e.target.closest('[data-act="tk2w"]');if(wb){e.preventDefault();const c=document.querySelector(`#tk2 .tk2-c[data-i="${TK2.i}"]`);try{track('tk2_write',{m:{k:c?c.dataset.k:'none'}})}catch(x){}
   if(!c){hashGo('cast');return}if(c.dataset.k==='n'){const g=tk2NewsGo(c.dataset.id);if(g){hashGo(g.h)}else tk2News(c.dataset.id);return}tk2Go(c);return}
  const nb=e.target.closest('#tk2 [data-act="tk2nw"]');if(nb){e.preventDefault();tk2News(nb.dataset.id);return}

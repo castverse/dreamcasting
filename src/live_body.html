@@ -104,7 +104,11 @@ window.cvReset=function(){if(!confirm('이 기기의 캐스트버스 기록을 �
 <script>
 {
 const SB_URL='https://dnzcvbidppzaogtmwamc.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE';
-const sb=window.supabase.createClient(SB_URL,ANON);
+/* 12/23 자격시험(live_exam.js)으로 들어온 사람은 시험을 닫을 때까지 뒤 화면용 자료를 받지 않음. 기록과 입구 확인만 바로 보냄. 시험이 열리지 않으면 live_exam이 바로 풀고, 그마저 못 하면 8초 뒤 풀림 */
+let exHold=null,exFree=()=>{};
+try{if(/[?&]exam=1/.test(location.search)||location.hash==='#exam'||sessionStorage.getItem('dc_exm')){exHold=new Promise(o=>{exFree=()=>{exHold=null;o()}});setTimeout(()=>{if(!document.getElementById('exmOv'))exFree()},8000)}}catch(e){}
+const EX_PASS=/\/rest\/v1\/rpc\/(log_|invite_|waitlist_|ux_)/;
+const sb=window.supabase.createClient(SB_URL,ANON,{global:{fetch:(u,o)=>exHold&&/\/rest\/v1\//.test(String(u&&u.url||u))&&!EX_PASS.test(String(u&&u.url||u))?exHold.then(()=>fetch(u,o)):fetch(u,o)}});
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n||0).toLocaleString('ko-KR');
 const esc=s=>String(s??'').replace(/\s*[·・]{2,}\s*/g,'... ').replace(/\s*[—–]\s*/g,', ').replace(/\s*[·・]\s*/g,', ').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -147,7 +147,9 @@ export function decide(c: Case, S: Src[]): { verdict: "yes" | "no" | "wait"; why
   }
   if (Y.length) {
     const p = proof(Y); if (!p) return { ...base, verdict: "wait", why: `확정 보도가 아직 ${new Set(Y.map((s) => s.outlet)).size}곳뿐`, at: null, n: Y.length };
-    if (M.length && Math.min(...M.map(t)) > lastY) return { ...base, verdict: "wait", why: "확정 보도 뒤에 아직 검토 중이라는 기사가 있음", at: null, n: Y.length };
+    // 이 배우(또는 질문)를 두고 아직 검토 단계라고 적은 나중 기사만 뒤집는 근거로 봄
+    const L = M.filter((s) => WEAK.test(s.quote + " " + s.title) && (c.kind === "ev" || norm(s.quote + " " + s.title).includes(norm(c.name!))));
+    if (L.length && Math.max(...L.map(t)) > lastY) return { ...base, verdict: "wait", why: "확정 보도 뒤에 아직 검토 중이라는 기사가 있음", at: null, n: Y.length };
     if (c.kind === "cast") {
       const rs = Y.map((s) => s.role_id).filter((r): r is number => r != null && r > 0), u = [...new Set(rs)];
       if (u.length > 1) return { ...base, verdict: "wait", why: "기사마다 배역이 다름", at: null, n: Y.length };

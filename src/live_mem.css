@@ -2,7 +2,9 @@
 body.memon{--hi:var(--ds-mem);--hi2:var(--ds-mem);--cta:var(--ds-mem);--up:var(--ds-mem);--lime:var(--ds-mem);--ds-cta:var(--ds-mem);--ds-up:var(--ds-mem);--ds-cta-edge:var(--ds-mem-edge);--ds-cta-soft:var(--ds-mem-soft)}
 html .ap2.mem .ap2-tt svg{color:var(--ds-mem)!important}
 /* 첫 화면 */
-html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 484px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--pw:min(100% - 28px,var(--ph)*1.12)}/* 낮은 화면에서 얼굴이 잘리지 않게 사진 폭도 같이 줄임 */
+/* 원어 이름 아래 한글 이름이 한 줄 더 있으면 사진을 그만큼 줄임 */
+.ap2.mem:has(.ap2-hero .ap2-sub2){--xt:28px}
+html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 484px - var(--xt,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--pw:min(100% - 28px,var(--ph)*1.12)}/* 낮은 화면에서 얼굴이 잘리지 않게 사진 폭도 같이 줄임 */
 html:not(.nosk) .ap2.mem .ap2-hero>.ap2-st.big,html:not(.nosk) .ap2.mem .ap2-bg>.ap2-st.big{left:calc(50% - var(--pw)/2)!important;right:auto!important;width:var(--pw);box-shadow:0 0 0 1px var(--ds-mem)}
 .ap2.mem .ap2-st img{transition:none;transform:none;filter:none}
 html:not(.nosk) .ap2.mem .ap2-hero .ap2-low{gap:10px}
@@ -19,7 +21,7 @@ html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2.mem :is(.ap2-fan,.ap2-fan
 .ap2.mem .ap2-low .ap2-fan{width:100%;justify-content:center;height:46px;border-radius:var(--ds-r-p)!important}
 .ap2.mem .ap2-sh b,.ap2.mem .ap2-it b{font-family:var(--ds-f-doc);font-weight:700}
 .ap2.mem .ap2-cir{animation:none;border-radius:50%;box-shadow:0 0 0 2px var(--ds-s1),0 0 0 3px var(--ds-mem)}
-@media (max-height:720px){html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 436px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}.ap2.mem .ap2-nm h1{font-size:25px}.ap2.mem .mem-rl{display:none}.ap2.mem .ap2-hero .ap2-tile{height:54px;padding:7px 16px}.ap2.mem .ap2-low .ap2-fan{height:44px}html:not(.nosk) .ap2.mem .ap2-hero .ap2-low{gap:8px}}
+@media (max-height:720px){html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 436px - var(--xt,0px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}.ap2.mem .ap2-nm h1{font-size:25px}.ap2.mem .mem-rl{display:none}.ap2.mem .ap2-hero .ap2-tile{height:54px;padding:7px 16px}.ap2.mem .ap2-low .ap2-fan{height:44px}html:not(.nosk) .ap2.mem .ap2-hero .ap2-low{gap:8px}}
 body.memon .tabbar .tb-ind{filter:grayscale(1) brightness(1.4)}
 body.memon .co-n{background:var(--ds-mem)}
 /* 네 칸 */

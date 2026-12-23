@@ -30,22 +30,26 @@ async function wcOpen(){const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;
  sp.addEventListener('touchstart',()=>{WC.tc=1;wcStop()},{passive:true});['touchend','touchcancel'].forEach(t=>sp.addEventListener(t,()=>{WC.tc=0;clearTimeout(WC.st);WC.st=setTimeout(wcRest,170)},{passive:true}));WC.tc=0;
  wcDrag(wcQ('.wc-st'));arcCenter(false);wcDraw(true)}
 const wcCur=()=>{const sp=wcQ('.wc-sp');return sp?sp.scrollLeft/WC_S:0};
+/* 포스터가 아직 없는 공개 예정작: 제목과 주연을 적은 글자 표지 */
+const wcNp=(x,big)=>x.p?'':`<span class="wc-np${x.t.length>9?' lg':''}">${big&&x.s?'<small>포스터 공개 전</small>':''}<b>${esc(x.t)}</b>${big&&x.l?`<i>${esc(x.l)}</i>`:''}</span>`;
+/* 아직 공개 전인 작품은 공개일을 편수 앞에(12/23 David: 2027년 공개 예정작). 규칙은 docs/rules/2026-12-23-upcoming-works.md */
+const wcSub=(s,x,n)=>`${x&&x.s?`<em>${esc(x.s)}</em>`:''}${s.y}년 ${fmt(n)} / ${fmt(s.n)}`;
 function wcMark(x){const m=ARC.wmap&&ARC.wmap.get(x.k);return !m?'':m.s?`★ ${(m.s/20).toFixed(1)}`:m.c?'캐스팅함':''}
 /* 자리 f에 맞춰 큰 표지 다섯 장과 보이는 작은 표지만 그림 */
 function wcDraw(force){const st=wcQ('.wc-st'),sp=wcQ('.wc-sp'),c=WC.c;if(!st||!sp||!c||ARC.v!=='works')return;const f=wcCur(),max=c.T-1,i=Math.max(0,Math.min(max,Math.round(f))),slow=Math.abs(f-WC.lf)<2.5,have=new Map();WC.lf=f;
  const R=Math.ceil(sp.clientWidth/WC_S/2)+4,box=sp.firstElementChild;
  WC.th.forEach((t,j)=>{if(Math.abs(j-i)>R){t.remove();WC.th.delete(j)}});
  for(let j=Math.max(0,i-R);j<=Math.min(max,i+R);j++){let t=WC.th.get(j);const s=wcSeg(c,j),x=s.it[j-s.b];if(!t){t=document.createElement('button');t.type='button';t.className='wc-t'+(j===s.b?' fy':'');t.dataset.act='wc-to';t.dataset.i=j;t.tabIndex=-1;t.style.setProperty('--i',j);if(j===s.b)t.innerHTML=`<i>${s.y}</i>`;box.appendChild(t);WC.th.set(j,t)}
-  if(x&&!t._d){t._d=1;t.style.backgroundImage=wcBg(wcImg(x.p,'w342'));t.setAttribute('aria-label',`${x.t}, ${s.y}년`)}t.classList.toggle('on',j===i)}
+  if(x&&!t._d){t._d=1;t.style.backgroundImage=wcBg(wcImg(x.p,'w342'));if(!x.p)t.insertAdjacentHTML('afterbegin',wcNp(x));t.setAttribute('aria-label',`${x.t}, ${s.y}년${x.s?`, ${x.s}`:''}`)}t.classList.toggle('on',j===i)}
  if(slow)wcLoad(c,i);
  [...st.children].forEach(e=>{const j=+e.dataset.i;if(Math.abs(j-i)>2)e.remove();else have.set(j,e)});
  for(let j=Math.max(0,i-2);j<=Math.min(max,i+2);j++){let e=have.get(j);if(!e){e=document.createElement('button');e.type='button';e.className='arc-c w wc-c';e.dataset.i=j;st.appendChild(e)}
-  const x=wcItem(c,j),d=j-f,on=j===i;if(x&&!e._d){e._d=1;e.style.backgroundImage=wcBg(wcImg(x.p,'w342'))}
-  if(x){const m=wcMark(x),o=e.firstElementChild;if(m?!o||o.textContent!==m:o)e.innerHTML=m?`<em class="arc-mk">${m}</em>`:''}
+  const x=wcItem(c,j),d=j-f,on=j===i;if(x&&!e._d){e._d=1;e.style.backgroundImage=wcBg(wcImg(x.p,'w342'));if(!x.p)e.innerHTML=wcNp(x,1)}
+  if(x){const m=wcMark(x),o=e.querySelector('.arc-mk');if(m?!o||o.textContent!==m:o){if(o)o.remove();if(m)e.insertAdjacentHTML('beforeend',`<em class="arc-mk">${m}</em>`)}}
   e.style.setProperty('--d',d.toFixed(3));e.style.setProperty('--a',Math.min(1,Math.abs(d)).toFixed(3));e.style.zIndex=9-Math.round(Math.abs(d)*3);
   e.dataset.act=!on?'wc-to':x?'arc-w':'';e.tabIndex=on?0:-1;e.setAttribute('aria-hidden',on?'false':'true');
-  if(x){const q=String(x.k).split(':');e.dataset.m=q[0]==='movie'?'movie':'tv';e.dataset.id=+q[1];e.setAttribute('aria-label',`${x.t}${x.y?', '+x.y+'년':''} 작품 페이지 보기`)}}
- if(i!==WC.i||force){const s=wcSeg(c,i),x=s.it[i-s.b],p=wcQ('.wc-cp'),h=`<b${x&&x.t.length>13?' class="wc-lg"':''}>${x?esc(x.t):'&nbsp;'}</b><span>${s.y}년 ${fmt(i-s.b+1)} / ${fmt(s.n)}</span>`;if(p.innerHTML!==h)p.innerHTML=h;WC.i=i;ARC.pos['w'+s.y+c.g]=i-s.b;wcYear(s)}
+  if(x){const q=String(x.k).split(':');e.dataset.m=q[0]==='movie'?'movie':'tv';e.dataset.id=+q[1];e.setAttribute('aria-label',`${x.t}${x.y?', '+x.y+'년':''}${x.s?', '+x.s:''} 작품 페이지 보기`)}}
+ if(i!==WC.i||force){const s=wcSeg(c,i),x=s.it[i-s.b],p=wcQ('.wc-cp'),h=`<b${x&&x.t.length>13?' class="wc-lg"':''}>${x?esc(x.t):'&nbsp;'}</b><span>${wcSub(s,x,i-s.b+1)}</span>`;if(p.innerHTML!==h)p.innerHTML=h;WC.i=i;ARC.pos['w'+s.y+c.g]=i-s.b;wcYear(s)}
  clearTimeout(WC.st);WC.st=setTimeout(wcRest,140)}
 function wcLoad(c,i){for(let d=0;d<=12;d++)[i+d,i-d].forEach(j=>{const p=wcNeed(c,j);if(p)p.catch(()=>{})})}
 /* 위 제목과 아래 연도 줄이 지금 작품의 해를 따라감 */
@@ -54,7 +58,7 @@ function wcYear(s){const n=document.getElementById('arcN'),t=fmt(s.n)+'편';if(n
  const w=Date.now();arcCenter(w-(WC.ya||0)>400);WC.ya=w}
 /* 멈춘 뒤: 가운데로 맞추고, 고화질 표지와 뒤에 번지는 색을 받음 */
 function wcRest(){const st=wcQ('.wc-st'),c=WC.c;if(!st||!c||WC.tc||WC.af||WC.dg)return;const f=wcCur();wcLoad(c,WC.i);if(Math.abs(f-WC.i)>.02){wcTo(WC.i);return}arcSave();const x=wcItem(c,WC.i);if(!x)return;
- [WC.i,WC.i+1,WC.i-1].forEach(j=>{const e=st.querySelector(`.wc-c[data-i="${j}"]`),y=j>=0&&j<c.T&&wcItem(c,j);if(!e||!y||e._h)return;e._h=1;const u=wcImg(y.p,'w780'),im=new Image();im.onload=()=>{e.style.backgroundImage=wcBg(u,wcImg(y.p,'w342'))};im.src=u});
+ [WC.i,WC.i+1,WC.i-1].forEach(j=>{const e=st.querySelector(`.wc-c[data-i="${j}"]`),y=j>=0&&j<c.T&&wcItem(c,j);if(!e||!y||!y.p||e._h)return;e._h=1;const u=wcImg(y.p,'w780'),im=new Image();im.onload=()=>{e.style.backgroundImage=wcBg(u,wcImg(y.p,'w342'))};im.src=u});
  const b=st.parentNode,u=wcImg(x.p,'w342'),A=[...b.querySelectorAll('.wc-am')],l=A[A.length-1];if(l&&l._u===u)return;const n=document.createElement('i');n.className='wc-am';n.setAttribute('aria-hidden','true');n._u=u;n.style.backgroundImage=wcBg(u);if(l)l.after(n);else b.prepend(n);setTimeout(()=>A.forEach(e=>e.remove()),560)}
 function wcStop(){if(WC.af){cancelAnimationFrame(WC.af);WC.af=0}}
 function wcTo(i){const sp=wcQ('.wc-sp'),c=WC.c;if(!sp||!c)return;wcStop();i=Math.max(0,Math.min(c.T-1,i));const a=sp.scrollLeft,z=i*WC_S,far=Math.abs(z-a);if(wcRm()||far<1||far>WC_S*20){sp.scrollLeft=z;wcDraw(true);return}
@@ -67,7 +71,7 @@ function wcDrag(st){let g=null;WC.dg=0;
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=Date.now();if(Math.abs(d)<8||n-(WC.wh||0)<260)return;WC.wh=n;wcTo(WC.i+(d>0?1:-1))},{passive:false})}
 if(WC_ON&&ARC_ON){
- const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y[Y.length-1];
+ const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];
   e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+wcShell(WC_SK)+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기');arcCenter(false);wcOpen()};
  const ap=arcPaint;arcPaint=async function(){if(ARC.v!=='works'||ARC.meta)return ap.apply(this,arguments);const e=arcEl(),s=++ARC.seq;e.innerHTML=arcSearch()+arcSegHTML('explore')+'<header class="arc-hd"><h1>도감을 펼치는 중</h1></header>'+wcShell(WC_SK);let M=null;try{M=await arcMeta()}catch(x){}if(s!==ARC.seq)return;if(!M){e.querySelector('.wcv').innerHTML=arcFail();return}arcList(e)};
  /* 연도를 고르면 화면을 다시 그리지 않고 같은 줄에서 그 해의 첫 작품으로 */

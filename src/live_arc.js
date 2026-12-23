@@ -57,7 +57,7 @@ async function arcPaint(){const e=arcEl(),s=++ARC.seq,v=ARC.v;
  arcList(e)}
 const arcFail=()=>'<p class="arc-e">자료를 불러오지 못했어요<button type="button" class="ds-btn sec sm" data-act="arc-re">다시 불러오기</button></p>';
 function arcList(e){const M=ARC.meta,v=ARC.v;let h='';
- if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y[Y.length-1];h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
+ if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
  else if(v==='people'){const I=ARC_INI.filter(i=>M.inis[i]);if(ARC.sort!=='name')I.unshift('all');if(!I.includes(ARC.ini))ARC.ini=I[0];h=arcSearch()+arcSegHTML('actors')+arcHead(ARC.ini==='all'?'모든 배우':`${ARC.ini}${/[A-LO-Zㄹ]/.test(ARC.ini)?'로':'으로'} 시작하는 배우`,'',['arc-sort',ARC_SORT.find(x=>x[0]===ARC.sort)[1]],1)+`<p class="arc-tl" id="arcNote" hidden>좋아하는 배우를 최애로 담거나 배역을 캐스팅하면, 이 순서가 내 취향에 맞춰져요.</p><div class="arc-g">${arcSkel(9,'a')}</div>`+arcDial(I.map(i=>[i,i==='all'?'전체':i]),ARC.ini,'이름 첫 글자 고르기')}
  else{const T=Object.keys(RT16).filter(c=>M.types[c]);if(!T.includes(ARC.type))ARC.type=T[0];h=arcSearch()+arcSegHTML('types')+arcHead(RT16[ARC.type],'',['arc-map','지도로 보기'],1)+`<p class="arc-tl">${esc(arcTypeLine(ARC.type))}</p><div class="arc-g two">${arcSkel(4,'r')}</div>`+arcDial(T.map(c=>[c,RT16[c]]),ARC.type,'배역 유형 고르기')}
  e.innerHTML=h;arcCenter(false);arcFill()}

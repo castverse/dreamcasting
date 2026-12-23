@@ -11,7 +11,7 @@ html:not(.nopress):not(.nosk):not(#_#_) :is(.b:not(.buy):not(.mine),.chip:is(a,b
  .me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,.nw-b:not(.nw-b1):not(.nw-none),.sv-way,.sv-b2,.sv-lk,.sv-mine button:not(.sv-go),.fst-any,.fst-a,
  .fs-browse,.fs-way,.m3-fw,.m3-rst,.m3-isl,.c2more,.c2allb,.c2add,.s1q,.lk-x,.hb-more,.tk-more,.wk-chip,.hot-ab,.gt-lnk,.ga-lk,.dn-back,.dns-pv,.dn-way,
  .cf-more,.cfv-to,.isv-all,.nt-all,.rt-all,.ap2-row,.bmp-w,.mck-n button,.hc-rail,.ap2-tk:has(button),.rt-t,.ap2-tile,.m3-t:not(.m3-has),.sall-r,.tk2-w,
- .dindex button,#tpIsl,#tpMore :is(a,button),.hc-rel .rl,.mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,.wkp-bt .ds-btn,.rtw-bt .ds-btn,
+ .dindex button,#tpIsl,#tpMore :is(a,button),.hc-rel .rl,.mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,
  .dn-card,.ts-chip:is(button),.qz-opt,.ag-way,.ag-opt,.ug-pt,.cf-o,.cf-padd,.lg-t,.tv-l,.dsh-p>header button,.sv-x,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,
  .ap2-tabs button,.wseg a,.vsseg a){background:var(--ds-key)!important;box-shadow:var(--ds-key-up)!important;border-color:transparent!important;text-decoration:none!important}
 html:not(.nopress):not(.nosk):not(#_#_) :is(#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.pp-tabs button,.tf-chips button,.rh-tabs button,.fl-vt button,.fl-ch button,.nw-chips button,.c2chips button,.ap2-fan2,.sv-lk,.sv-b2,.gt-lnk){color:var(--ds-ink)!important}
@@ -22,7 +22,7 @@ html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.ds-btn.sec,.ds-btn.round,
  .vstabs button,.c2chips button,.nw-chips button,.ia-why button,.arc-dial button,.rm-tg button,.am-tabs button,.ts-lang button,.am-t button,.adc-chip,
  button.adc-ch,.adc-day,.agm-tab,.agw-app,.fl-vt button,.fl-ch button,.me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,
  .ts-chip:is(button),.cf-o,.qz-opt,.ag-opt,.fnd-b,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.wseg a,
- .vsseg a):is(.on,.sel,.cur,[aria-pressed=true],[aria-selected=true],[aria-checked=true]){background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn)!important;border-color:transparent!important;color:var(--ds-cta)!important;transform:none!important}
+ .vsseg a,.wkp-bt .ds-btn,.rtw-bt .ds-btn):is(.on,.sel,.cur,[aria-pressed=true],[aria-selected=true],[aria-checked=true]){background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn)!important;border-color:transparent!important;color:var(--ds-cta)!important;transform:none!important}
 html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.tlove .tl.on,.tlike.on,.pp-lk.on){color:var(--ds-up)!important}
 html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .tlove .tl.life.on{color:var(--ds-tier)!important}
 html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.rh-tabs,.ttabs,.pp-tabs,.ap2-tabs) button.on *{color:inherit!important}
@@ -86,5 +86,5 @@ html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) :is(.b:not(.buy):not(.mine),.c
  .me-sw button,.m2-bar button,#duel .c3-seg button,#duel .c3-tabs button,.nw-b:not(.nw-b1):not(.nw-none),.sv-way,.sv-b2,.sv-lk,.sv-mine button:not(.sv-go),.fst-any,.fst-a,
  .fs-browse,.fs-way,.m3-fw,.m3-rst,.m3-isl,.c2more,.c2allb,.c2add,.s1q,.lk-x,.hb-more,.tk-more,.wk-chip,.hot-ab,.gt-lnk,.ga-lk,.dn-back,.dns-pv,.dn-way,
  .cf-more,.cfv-to,.isv-all,.nt-all,.rt-all,.ap2-row,.ap2-tk:has(button),.m3-t:not(.m3-has),.sall-r,.tk2-w,#tpIsl,#tpMore :is(a,button),.hc-rel .rl,
- .mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,.wkp-bt .ds-btn,.rtw-bt .ds-btn,.dn-card,.ts-chip:is(button),.qz-opt,.ag-way,.ag-opt,
+ .mck-go,#vsUndo,.pk2-lk,.cfd-skip,.fl-seat.empty .ph,.dn-card,.ts-chip:is(button),.qz-opt,.ag-way,.ag-opt,
  .ug-pt,.cf-o,.cf-padd,.lg-t,.tv-l,.dsh-p>header button,.sv-x,#iaSeg a,.c4-seg button,.ds-seg>*,.tk2-seg button,.m3-seg button,.ttabs button,.ap2-tabs button,.wseg a,.vsseg a):active{box-shadow:var(--ds-key-dn)!important}

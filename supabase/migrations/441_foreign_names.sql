@@ -36,7 +36,7 @@ update people set region = 'kr' where tmdb_id = 2054524 and region is null and m
 -- 4) 배우 사전에 없고 번역 이름으로도 찾히지 않는 원작 출연진과 후보: 원어 이름을 고정해 둠
 insert into tmdb_cache(k, url, updated_at) select 'orig:' || v.n, jsonb_build_object('o', v.o, 'p', null, 'id', v.id)::text, '2099-01-01' from (values
   ('앨버트 피니','Albert Finney',null::bigint),('조시 플리터','Josh Flitter',null),('서맨사 콜리','Samantha Colley',null),('고니시 료세이','小西遼生',null),('고바야시 아야코','小林綾子',null),('사토 야스에','佐藤康恵',null),('이즈미 핀코','泉ピン子',null),('다니엘라 피네다','Daniella Pineda',null),('쿠보타 마사타카','窪田正孝',1087773),
-  ('증려','曾黎',2308991),('장묘이','张淼怡',3372607),('장약남','章若楠',2174697),('진곤','陈坤',109809),('진흠해','陈鑫海',3989428),('천두링','陈都灵',1476992),('정업성','郑业成',1683307),('조미','赵薇',77304)) v(n, o, id)
+  ('증려','曾黎',2308991),('장묘이','张淼怡',3372607),('장약남','章若楠',2174697),('진곤','陈坤',109809),('진흠해','陈鑫海',3989428),('천두링','陈都灵',1476992),('정업성','郑业成',1683307),('조미','赵薇',77304),('이토 시로','伊東四朗',null)) v(n, o, id)
  on conflict (k) do update set url = excluded.url, updated_at = excluded.updated_at;
 -- 한글 검색의 첫 사람으로 잘못 찾은 기록도 비움(TMDB 번호 없이 영문 이름만 있는 사람)
 delete from tmdb_cache t using people p where t.k = 'orig:' || p.name and p.merged_into is null and p.tmdb_id is null and p.name_en is not null and p.region is distinct from 'kr' and t.updated_at < '2090-01-01';

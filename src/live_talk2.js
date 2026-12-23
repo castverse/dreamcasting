@@ -62,10 +62,17 @@ function tk2Ks(c){return c.k==='n'?(c.g||[c.x]).map(y=>'n:'+y.id):c.k==='t'?['t:
 function tk2Hid(c,S){if(!TK2_SW||!S.size)return false;if(tk2Ks(c).some(k=>S.has(k)))return true;if(c.k!=='n'||tk2WkKey(c.x))return false;
  const H=(TK2.raw||NW.d||[]).filter(y=>S.has('n:'+y.id));return H.length>0&&H.some(y=>nwUniq([{title:y.title},{title:c.x.title}]).length<2)}
 function tk2HideSave(){try{localStorage.setItem('dc_tk2hide',JSON.stringify([...TKH.s].slice(-1000)))}catch(e){}}
-/* 로그인하면 한 번: 계정에 숨긴 것을 받아 합치고, 이 기기에서만 숨긴 것은 계정에 올림 */
-function tk2HideLoad(){const u=typeof USER!=='undefined'&&USER?USER.id:'';if(!TK2_SW||!u||TKH.uid===u)return;TKH.uid=u;
- rpc('my_talk_hide',{}).then(a=>{const A=new Set(a||[]),up=[...TKH.s].filter(k=>!A.has(k));A.forEach(k=>{TKH.s.add(k);TKH.h0.add(k)});tk2HideSave();for(let i=0;i<up.length;i+=100)rpc('talk_hide_set',{p_ks:up.slice(i,i+100),p_on:true}).catch(()=>{});if(tk2On())tk2Paint()}).catch(()=>{})}
-function tk2HideSet(ks,on){ks.forEach(k=>{if(on)TKH.s.add(k);else{TKH.s.delete(k);TKH.h0.delete(k)}});tk2HideSave();if(typeof USER!=='undefined'&&USER)for(let i=0;i<ks.length;i+=100)rpc('talk_hide_set',{p_ks:ks.slice(i,i+100),p_on:on}).catch(()=>{})}
+/* 로그인하면 한 번: 계정에 숨긴 것을 받아 합치고, 게스트로(또는 같은 계정으로) 이 기기에서 숨긴 것은 계정에 올림. 다른 계정이 숨긴 것은 비움(dc_tk2hu 주인)
+   서버에서 되돌리지 못한 것은 dc_tk2hd에 남겨 두었다가 합치기 전에 다시 지움 */
+const tk2Hd=(L)=>{try{if(L)localStorage.setItem('dc_tk2hd',JSON.stringify(L.slice(-200)));return JSON.parse(localStorage.getItem('dc_tk2hd')||'[]')}catch(e){return L||[]}};
+function tk2HideOff(ks){tk2Hd([...new Set([...tk2Hd(),...ks])]);const L=ks.slice(0,100);return rpc('talk_hide_set',{p_ks:L,p_on:false}).then(()=>{tk2Hd(tk2Hd().filter(k=>!L.includes(k)))})}
+async function tk2HideLoad(){const u=typeof USER!=='undefined'&&USER?USER.id:'';if(!TK2_SW)return;if(!u){TKH.uid='';return}if(TKH.uid===u||Date.now()<(TKH.rt||0))return;TKH.uid=u;
+ try{let o='';try{o=localStorage.getItem('dc_tk2hu')||''}catch(e){}if(o&&o!==u){TKH.s=new Set();TKH.h0=new Set();tk2Hd([]);tk2HideSave()}try{localStorage.setItem('dc_tk2hu',u)}catch(e){}
+  const d=tk2Hd();if(d.length)await tk2HideOff(d);const A=new Set(await rpc('my_talk_hide',{})||[]);if(TKH.uid!==u)return;tk2Hd().forEach(k=>A.delete(k));
+  const up=[...TKH.s].filter(k=>!A.has(k)).slice(-300);A.forEach(k=>{TKH.s.add(k);TKH.h0.add(k)});tk2HideSave();for(let i=0;i<up.length;i+=100)rpc('talk_hide_set',{p_ks:up.slice(i,i+100),p_on:true}).catch(()=>{});if(tk2On())tk2Paint()
+ }catch(e){if(TKH.uid===u)TKH.uid='';TKH.rt=Date.now()+30e3}}
+function tk2HideSet(ks,on){ks.forEach(k=>{if(on)TKH.s.add(k);else{TKH.s.delete(k);TKH.h0.delete(k)}});tk2HideSave();if(typeof USER==='undefined'||!USER)return;
+ if(!on){tk2HideOff(ks).catch(()=>{});return}tk2Hd(tk2Hd().filter(k=>!ks.includes(k)));for(let i=0;i<ks.length;i+=100)rpc('talk_hide_set',{p_ks:ks.slice(i,i+100),p_on:true}).catch(()=>{})}
 function tk2Un(on){const w=document.getElementById('tk2');if(!w)return;let b=w.querySelector('.tk2-un');clearTimeout(TKH.tm);
  if(!on){if(b)b.remove();TKH.last=null;return}
  if(!b){w.insertAdjacentHTML('beforeend','<button type="button" class="tk2-un" data-act="tk2un"><span role="status">숨겼어요</span><b>되돌리기</b></button>');b=w.querySelector('.tk2-un')}
@@ -81,10 +88,10 @@ if(TK2_ON&&TK2_SW){
   const dx=e.type==='pointerup'?e.clientX-g.x:g.dx,v=Date.now()-g.t<90?g.v:0,go=!cancel&&(Math.abs(dx)>g.w*.33||(Math.abs(dx)>40&&Math.abs(v)>.5&&v*dx>0)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   g.out=1;g.c.style.transition=still?'none':'transform .22s ease-out';g.c.style.transform=go?`translateX(${dx<0?-110:110}%)`:'';
   setTimeout(()=>{TKH.g=null;bye();g.c.style.transition='';g.c.classList.remove('tk2-dg');if(go)tk2Drop(g.key)},still?0:230)};
- addEventListener('pointerdown',e=>{if(TKH.g||e.isPrimary===false||e.button>0)return;const c=e.target.closest&&e.target.closest('#tk2 .tk2-c:not(.tk2-s)');if(!c||(e.pointerType==='touch'&&e.clientX<20))return;
+ addEventListener('pointerdown',e=>{if(TKH.g||e.isPrimary===false||e.button>0||e.ctrlKey)return;const c=e.target.closest&&e.target.closest('#tk2 .tk2-c:not(.tk2-s)');if(!c||(e.pointerType==='touch'&&e.clientX<20))return;
   TKH.g={id:e.pointerId,c,key:TK2.ids[+c.dataset.i],x:e.clientX,y:e.clientY,lx:e.clientX,t:Date.now(),w:c.clientWidth,dx:0,v:0}});
- addEventListener('pointermove',e=>{const g=TKH.g;if(!g||g.out||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){TKH.g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2)return;g.on=1;g.c.classList.add('tk2-dg');tk2Un(false);try{g.c.setPointerCapture(e.pointerId)}catch(x){}}
+ addEventListener('pointermove',e=>{const g=TKH.g;if(!g||g.out||e.pointerId!==g.id)return;if(e.pointerType==='mouse'&&!e.buttons){end(e,true);return}const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){TKH.g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2)return;g.on=1;g.c.classList.add('tk2-dg');try{g.c.setPointerCapture(e.pointerId)}catch(x){}}
   const n=Date.now(),d=n-g.t;if(d>0){g.v=(e.clientX-g.lx)/d;g.lx=e.clientX;g.t=n}g.dx=dx;g.c.style.transform=`translateX(${dx}px) rotate(${(dx/g.w*4).toFixed(2)}deg)`;lab(g,dx)});
  addEventListener('pointerup',e=>end(e,false));addEventListener('pointercancel',e=>end(e,true));
  addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#tk2 .tk2-c'))e.preventDefault()});

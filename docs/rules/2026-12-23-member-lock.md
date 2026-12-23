@@ -1,0 +1,11 @@
+# 회원 정보는 본인 줄만 직접 읽음 (12/23, 전체 진행을 맡은 채팅의 판단, Supabase 수정은 David 12/22 허용)
+
+- 공개 키로 `profiles`를 열면 모든 회원의 닉네임, 포인트, 취향, 운영자 여부가 목록으로 나오던 것을 막음(마이그레이션 413).
+- 본인 줄만 읽는 표 12개: profiles, sheets, comments, comment_likes, chem_notes, director_picks, sheet_likes, collection, fan_posts, metric_reports, fl_honor, thread_comments. 정책 이름은 모두 `own read`.
+- 남에게 보여 줄 것은 표가 아니라 보기(v_sheets, v_thread, v_fan_posts, v_comments, v_dpicks, v_chem_notes, v_leaders)와 RPC로만. 보기의 `user_id`(v_leaders는 `id`)는 본인 줄에만 값이 있고 남의 줄은 비어 있음. "내 것인지" 비교에만 쓸 것.
+- 보기는 만든 사람 권한으로 읽으므로(security_invoker = false) 가리는 조건을 보기 안에 직접 적음. v_sheets는 본인 것이거나 can_see(판)일 때만.
+- v_leaders에는 비공개 회원(profiles.private)이 나오지 않음(본인에게는 보임). 비공개 회원은 이름만 보인다는 user_page 규칙과 같게.
+- 비공개 회원의 캐스팅표는 본인에게만 보임(414). v_sheets에서 빠지고 topic_combos 닉네임 명단에서도 빠짐. 조합 인원, 순위, 득표 집계에는 그대로 셈. 직접 공유한 링크(?r=, share_land)는 그대로 열림. 되돌리기 down/414_private_sheets.down.sql
+- 새 표에 회원 번호(user_id)가 있으면 `using (true)` 정책을 만들지 말 것. 새 화면에서 남의 정보가 필요하면 필요한 칸만 돌려주는 RPC로.
+- 남은 것: topics.created_by, candidates.proposed_by는 아직 회원 번호가 보임(이름과는 이어지지 않음).
+- 되돌리기: supabase/migrations/down/413_member_lock.down.sql. 데이터는 바꾸지 않았음.

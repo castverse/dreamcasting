@@ -44,8 +44,8 @@ def wiki():
 WIKI, WB, WL = wiki(), {}, threading.Lock()
 def wget(u):  # 위키미디어는 한 번에 하나씩, 같은 사진은 한 번만. 너무 많다는 답(429)이면 그날은 더 묻지 않고 다음 날 다시
     with WL:
-        if WB.get('stop'): raise RuntimeError('위키미디어 요청 한도, 다음 실행에 다시')
         if u not in WB:
+            if WB.get('stop'): raise RuntimeError('위키미디어 요청 한도, 다음 실행에 다시')
             if WB: time.sleep(2)
             try: WB[u] = get(u, {'User-Agent': 'face-batch/1.0'})
             except urllib.error.HTTPError as e:

@@ -83,8 +83,9 @@ function gtaBuild(w,ps){const red=matchMedia('(prefers-reduced-motion: reduce)')
  <div class="gta"><div class="gta-out">${plane}</div><div class="gta-win" style="clip-path:url(#${id})"><div class="gta-in">${plane}</div></div>
  <svg class="gta-rim" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path class="gta-rs" d="${GTA_D}">${anim}</path><path class="gta-rl" d="${GTA_D}">${anim}</path></svg></div>`}
 function gateMsg(t,ok){const m=document.getElementById('gtMsg');if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}}
-/* 12/15 David: QA 기간에는 아무 코드나 넣어도 통과(서버 invite_only도 꺼서 가입 때 코드를 묻지 않음). 베타 초대제로 돌아갈 때 false로 */
-const GATE_ANY=true;
+/* 12/15 David: QA 기간에는 아무 코드나 넣어도 통과(서버 invite_only도 꺼서 가입 때 코드를 묻지 않음). 베타 초대제로 돌아갈 때 false로.
+   12/23 David: 자격시험 공개와 함께 false. 서버 app_config invite_only도 on */
+const GATE_ANY=false;
 async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById('gtIn');const c=(i&&i.value||'').trim().toUpperCase();
  if(GATE_ANY){gateMsg('QA 기간이라 아무 코드나 들어가요',true);try{sessionStorage.removeItem('dc_onb_ss')}catch(e){}try{track('gate_pass',{m:{auto:!!auto,qa:1}})}catch(e){}setTimeout(()=>gateOkCode(c,''),auto?500:350);return}
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}

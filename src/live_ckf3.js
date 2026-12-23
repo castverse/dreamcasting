@@ -1,7 +1,7 @@
 /* @load 20261223-0010 촉 A안(12/22 David, 시안 29): 사진을 한 번 누르면 예측 끝. 규칙은 docs/rules/2026-12-22-chok-one-tap.md
    - 한 화면(머리, 질문, 사진 두 장, 포인트 줄). 고르면 넓어지며 PICK!, 1.5초 뒤 다음 촉. 분홍 상세 화면은 열지 않음
    - 되돌리기 6초: 서버에는 6초 뒤에 검(C3.q). 그 전에 되돌리면 보내지 않음. 다음 촉을 고르거나 내 촉을 열거나 앱을 벗어나면 바로 보냄
-   - 배우 사진 자리는 VS 한판과 같은 vfBox(얼굴이 사선과 이름에 가리지 않게), 작품은 포스터 액자, 예/아니오는 답을 크게
+   - 배우 사진 자리는 VS 한판과 같은 vfBox(얼굴이 사선과 이름에 가리지 않게), 작품은 포스터 액자, 예/아니오는 두 결과를 장면으로(c3Scn)
    되돌리기 CK3_ON=false(그러면 live_ckf2.js의 예전 카드와 상세 화면) */
 const CK3_ON=true,CK3_AUTO=1500,CK3_UNDO=6000;
 const C3={id:0,key:'',sel:null,st:0,fr:false,sway:0,q:[],undo:null,free:null,tk:null,tab:'live',busy:false,t:{}};
@@ -29,7 +29,12 @@ function c3Po(t,kind){t=String(t||'').trim();if(!t)return '';const key=(kind==='
 function c3Who(m){return ckPerson(m.now===undefined&&m.ref?{...m,now:m.ref.now}:m)}
 function c3YnImg(m,ia){if(ia)return ckSz(ia,'w500');const p=c3Who(m);if(p)return ckPhoto(p)||'';const w=/《([^》]+)》/.exec(m.q||'');if(w)return c3Po(w[1],m.kind);const b=/『([^』]+)』/.exec(m.q||'');return b?c3Gen(b[1]):''}
 function c3Img(m,k){const t=ckType(m);return t==='duel'?ckPhoto(m[k].name):t==='work'?(m[k].img?ckSz(m[k].img,'w500'):c3Po(m[k].name,m.kind)):c3YnImg(m,m.a&&m.a.img)}
-function c3Type(m){const t=ckType(m);if(t==='duel')return c3Img(m,'a')||c3Img(m,'b')?'duel':'yn';if(t==='work')return 'work';const u=c3Img(m,'a');return u===''?'yn':c3Who(m)&&!(m.a&&m.a.img)?'duel':'work'}
+function c3Type(m){const t=ckType(m);if(t==='duel')return c3Img(m,'a')||c3Img(m,'b')?'duel':'yn';if(t==='work')return 'work';const u=c3Img(m,'a');return u===''?'yn':'scn'}
+/* 예/아니오 촉(12/23 David, 시안 47 C안): 같은 그림 두 장을 겨루게 하지 않고 두 결과를 장면으로. 위는 걸려 있는 포스터, 아래는 액자에서 떨어진 포스터.
+   배우 질문은 사람을 떨어뜨리지 않고 컬러와 흑백으로만 나눔 */
+function c3Say(m,k){const a=k==='a';return m.kind==='nfin'?(a?'Top 10에 그대로 있어요':'Top 10에서 내려와요'):m.kind==='pvb'?(a?'지난 7일보다 많이 찾아봐요':'지난 7일보다 덜 찾아봐요'):m.kind==='ev'&&/보도가 나올까\?$/.test(m.q||'')?(a?'보도가 나와요':'보도 없이 지나가요'):''}
+function c3Scn(m){const who=!!c3Who(m)&&!(m.a&&m.a.img);
+ return `<div class="c3-st c3-scn${who?' who':''}">${['a','b'].map(k=>{const y=c3Say(m,k);return `<button class="c3-s" data-act="c3pick" data-k="${k}" aria-label="${esc(c3Nm(m,k))} 쪽으로 예측"><span class="c3-f"><i class="c3-hg"${who?'':' data-vfu="1"'}></i></span><span class="c3-w"><b>${esc(c3Nm(m,k))}</b>${y?`<em>${esc(y)}</em>`:''}<small></small></span></button>`}).join('')}<span class="c3-pk" aria-hidden="true">PICK!</span></div>`}
 function c3Names(m){if(ckType(m)==='duel')return [m.a.name,m.b.name];const p=ckType(m)==='yn'&&c3Who(m);return p?[p]:[]}
 /* 같은 화면을 다시 만들어야 하는지: 모양과 그림이 있는 쪽 */
 function c3Sig(m){const t=c3Type(m);return t+(t==='duel'?(c3Img(m,'a')?1:0)+''+(c3Img(m,'b')?1:0):'')}
@@ -37,28 +42,29 @@ const C3I={next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7
 function c3Wait(){return PM.mine?(PM.mine.bets||[]).filter(b=>!b.result).length+C3.q.length:C3.q.length}
 function c3HTML(m){const t=c3Type(m);
  const side=k=>`<button class="c3-s" data-act="c3pick" data-k="${k}" data-noprs aria-label="${esc(c3Nm(m,k))} 쪽으로 예측">${t==='yn'||t==='duel'&&!c3Img(m,k)?`<b class="c3-tx">${esc(c3Nm(m,k))}</b>`:'<span class="c3-ph" data-vfu="1"></span>'}</button>`;
- return `<div class="ck3 no-xl t-${t}${ckType(m)==='yn'&&t!=='yn'?' ans':''}"><div class="c3-top"><span class="c3-k">${esc(m.kind==='role'||m.kind==='vs'?(PMK[m.kind]||PMK.role).tag:ckSub(m))}</span><span class="c3-cd"></span><button class="c3-my" data-act="c3my">내 촉 <b></b></button><span class="c3-pt num" aria-label="내 포인트"></span></div>
+ return `<div class="ck3 no-xl t-${t}"><div class="c3-top"><span class="c3-k">${esc(m.kind==='role'||m.kind==='vs'?(PMK[m.kind]||PMK.role).tag:ckSub(m))}</span><span class="c3-cd"></span><button class="c3-my" data-act="c3my">내 촉 <b></b></button><span class="c3-pt num" aria-label="내 포인트"></span></div>
  <div class="c3-q"><div><h1>${esc(c3Q(m))}</h1><p></p></div><button class="c3-r" data-act="c3rule" aria-label="결과가 정해지는 기준"><i>?</i></button></div>
- <div class="c3-st">${side('a')}${side('b')}<i class="c3-sl" aria-hidden="true"></i><i class="c3-sh" aria-hidden="true"></i><div class="c3-nm" aria-hidden="true">${['a','b'].map(k=>`<span data-k="${k}" data-act="c3pick">${t==='yn'||t==='duel'&&!c3Img(m,k)?'':`<b${c3Nm(m,k).length>11?' class="c3-lg"':''}>${esc(c3Nm(m,k))}</b>`}<small></small></span>`).join('')}</div><span class="c3-pk" aria-hidden="true">PICK!</span></div>
+ ${t==='scn'?c3Scn(m):`<div class="c3-st">${side('a')}${side('b')}<i class="c3-sl" aria-hidden="true"></i><i class="c3-sh" aria-hidden="true"></i><div class="c3-nm" aria-hidden="true">${['a','b'].map(k=>`<span data-k="${k}" data-act="c3pick">${t==='yn'||t==='duel'&&!c3Img(m,k)?'':`<b${c3Nm(m,k).length>11?' class="c3-lg"':''}>${esc(c3Nm(m,k))}</b>`}<small></small></span>`).join('')}</div><span class="c3-pk" aria-hidden="true">PICK!</span></div>`}
  <div class="c3-bar"></div><span class="c3-live" role="status"></span></div>`}
 /* 사진 자리: 배우는 vfBox, 작품은 액자. 고른 쪽은 칸 가운데로 */
 function c3Place(root,m){const st=root.querySelector('.c3-st'),W=st.clientWidth,H=st.clientHeight,t=c3Type(m);if(!W||!H||t==='yn')return;
+ if(t==='scn'){const u=c3Img(m,'a');if(u)st.querySelectorAll('.c3-hg').forEach(e=>{if(e._u!==u){e._u=u;e.style.backgroundImage=`url('${esc(u)}')`}});return}
  for(const k of ['a','b']){const el=root.querySelector(`.c3-s[data-k="${k}"] .c3-ph`),u=c3Img(m,k),A=k==='a';if(!el||!u&&t==='duel')continue;
   if(t==='duel'){const p=pfPath(u),f=p&&PF.f[p],b=vfBox(W,H,f,A?'l':'r'),x2=b.x;
    el.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background-image:url('${esc(pfSized(hiRes(u),b.w*Math.min(devicePixelRatio||1,3),f&&f[0]||0))}');--x1:${(b.x1-x2).toFixed(1)}px;--x2:${b.t2.toFixed(1)}px;--y2:${b.u2.toFixed(1)}px;--z:${b.z.toFixed(4)}`;const bt=b.y+b.h;el.parentNode.style.setProperty('--mb',bt<H-1?bt+'px':'9999px')}
   /* 작품: 높은 화면은 두 액자를 어긋나게 겹쳐 꽉 채우고(.stk), 낮은 화면은 나란히 */
-  else{const stk=root.classList.contains('stk'),w=stk?Math.min(W*.62,(H-142)/1.5):Math.min(W*.455,(H-66)/1.5),h=w*1.5,x=stk?(A?12:W-w-14):(A?.25:.75)*W-w/2,y=stk?(A?12:H-h-14):Math.max(8,(H-58-h)/2),z=Math.min((W-28)/w,(H-116)/h),dx=!A&&root.classList.contains('ans')?8:0;
-   el.style.cssText=`left:${(x-dx).toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;${u?`background-image:url('${esc(u)}');`:''}--x2:${((W-w)/2-x).toFixed(1)}px;--y2:${((H-74-h)/2+4-y).toFixed(1)}px;--z:${z.toFixed(3)}`;
+  else{const stk=root.classList.contains('stk'),w=stk?Math.min(W*.62,(H-142)/1.5):Math.min(W*.455,(H-66)/1.5),h=w*1.5,x=stk?(A?12:W-w-14):(A?.25:.75)*W-w/2,y=stk?(A?12:H-h-14):Math.max(8,(H-58-h)/2),z=Math.min((W-28)/w,(H-116)/h);
+   el.style.cssText=`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;${u?`background-image:url('${esc(u)}');`:''}--x2:${((W-w)/2-x).toFixed(1)}px;--y2:${((H-74-h)/2+4-y).toFixed(1)}px;--z:${z.toFixed(3)}`;
    if(stk){root.style.setProperty('--nw',Math.max(96,W-w-38)+'px');root.style.setProperty('--nh',Math.max(60,H-h-46)+'px')}}}}
 /* 사선과 색, 글자. T는 위쪽 끝 위치(%), 아래쪽 끝은 T-16 */
 function c3Upd(root,m){const s=C3.sel,t=c3Type(m),T=s==='a'?86:s==='b'?30:58+C3.sway*9,D=16,G=.9,st=root.querySelector('.c3-st'),pts=c3Pts(),left=c3Free(),sk=s?C3.st:c3Stake();
  root.classList.toggle('c3on',!!s);root.classList.toggle('c3b',s==='b');
- for(const k of ['a','b']){const A=k==='a',el=root.querySelector(`.c3-s[data-k="${k}"]`),nm=root.querySelector(`.c3-nm [data-k="${k}"]`),on=s===k,off=s&&!on,wide=s?on:C3.sway===0||(A?C3.sway>0:C3.sway<0);
-  el.style.clipPath=A?`polygon(0 0,${T-G}% 0,${T-D-G}% 100%,0 100%)`:`polygon(${T+G}% 0,100% 0,100% 100%,${T-D+G}% 100%)`;
+ for(const k of ['a','b']){const A=k==='a',el=root.querySelector(`.c3-s[data-k="${k}"]`),nm=root.querySelector(`.c3-nm [data-k="${k}"]`)||el.querySelector('.c3-w'),on=s===k,off=s&&!on,wide=s?on:C3.sway===0||(A?C3.sway>0:C3.sway<0);
+  if(t!=='scn')el.style.clipPath=A?`polygon(0 0,${T-G}% 0,${T-D-G}% 100%,0 100%)`:`polygon(${T+G}% 0,100% 0,100% 100%,${T-D+G}% 100%)`;
   el.classList.toggle('pk',on);el.classList.toggle('off',!!off);el.classList.toggle('dim',!s&&!wide);el.style.setProperty('--vk',!s&&C3.sway&&wide?'.34':'0');
   nm.classList.toggle('pk',on);nm.classList.toggle('off',!!off);
   const w=Math.round(sk*pmOdds(m,k,sk));nm.querySelector('small').textContent=on?(C3.fr?`무료 촉. 맞히면 ${w}P`:`${sk}P 걸었어요. 맞히면 ${w}P`):`맞히면 ${w}P`}
- root.querySelector('.c3-sl').style.clipPath=`polygon(${T-G}% 0,${T+G}% 0,${T-D+G}% 100%,${T-D-G}% 100%)`;
+ if(t!=='scn')root.querySelector('.c3-sl').style.clipPath=`polygon(${T-G}% 0,${T+G}% 0,${T-D+G}% 100%,${T-D-G}% 100%)`;
  root.querySelector('.c3-cd').textContent=c3Left(m.closes_at);root.querySelector('.c3-my b').textContent=c3Wait()||'';
  root.querySelector('.c3-pt').innerHTML=pts!=null?`${fmt(pts)}<small>P</small>`:'';
  const poor=pts!=null&&pts<10&&!left&&!s;root.querySelector('.c3-q p').textContent=poor?'포인트가 모이면 바로 예측할 수 있어요':+m.n?`지금까지 ${fmt(+m.n)}명 예측`:'';

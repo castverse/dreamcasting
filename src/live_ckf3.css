@@ -37,9 +37,20 @@
 #duel .stk .c3-sl{display:none}#duel .stk:not(.c3on) .c3-sh{background:none}#duel .stk .c3-sh{z-index:3}
 #duel .stk .c3-nm,#duel .stk .c3-pk{z-index:4}#duel .stk:not(.c3on) .c3-nm{inset:14px 16px 16px;align-items:stretch}
 #duel .stk:not(.c3on) .c3-nm span{flex:0 1 auto;width:var(--nw,120px);max-width:var(--nw,120px);min-height:var(--nh,60px);display:flex;flex-direction:column;pointer-events:auto;cursor:pointer}#duel .stk:not(.c3on) .c3-nm span[data-k="a"]{align-self:flex-end;justify-content:flex-end}#duel .stk:not(.c3on) .c3-nm span[data-k="b"]{align-self:flex-start;margin-left:auto}
-/* 예/아니오 촉(12/23): 같은 포스터 두 장, 뒤쪽 답은 기울여 떨어지는 모양. 답은 크게 */
-#duel .ans.t-work .c3-s[data-k="a"]:not(.pk) .c3-ph{transform:none}#duel .ans.t-work .c3-s[data-k="b"]:not(.pk) .c3-ph{transform:rotate(7deg) scale(.94)}
-#duel .ck3.ans .c3-nm b{font-family:var(--ds-f-disp);font-weight:400;font-size:30px;line-height:1.15;color:var(--ds-info)}#duel .ck3.ans .c3-nm .pk b{font-size:38px}
+/* 예/아니오 촉(12/23 David, 시안 47 C안): 위는 걸린 포스터, 아래는 액자에서 떨어진 포스터. 칸 하나가 버튼 하나 */
+#duel .c3-scn{display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box}
+#duel .c3-scn .c3-s{position:relative;inset:auto;flex:1 1 0;min-height:0;height:auto;display:flex;align-items:center;gap:26px;padding:0 14px 0 16px;border-radius:18px;background:var(--ds-key);box-shadow:var(--ds-key-up);text-align:left;transition:opacity .3s,background-color .2s}
+#duel .c3-scn .c3-f{position:relative;flex:none;height:calc(100% - 28px);aspect-ratio:2/3;margin-top:-4px}
+#duel .c3-scn .c3-hg{position:absolute;inset:0;background:var(--ds-s3) center/cover no-repeat;border-radius:3px;box-shadow:0 0 0 3px var(--ds-ink),3px 4px 0 3px var(--ds-mute2),0 12px 24px rgba(0,0,0,.55);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+#duel .c3-scn:not(.who) [data-k="b"] .c3-f::before{content:"";position:absolute;inset:0;border:2px dashed var(--ds-line2);border-radius:5px}
+#duel .c3-scn:not(.who) [data-k="b"] .c3-hg{transform:translate(-1%,40%) rotate(8deg);filter:grayscale(1) brightness(.6)}
+#duel .c3-scn:not(.who) [data-k="b"].pk .c3-hg{transform:translate(-5%,50%) rotate(13deg)}#duel .c3-scn:not(.who) [data-k="a"].pk .c3-hg{transform:scale(1.03)}
+#duel .c3-scn.who .c3-f{aspect-ratio:3/4}#duel .c3-scn.who .c3-hg{border-radius:14px;box-shadow:none}#duel .c3-scn.who [data-k="b"] .c3-f{filter:grayscale(1) brightness(.62)}
+#duel .c3-scn .c3-w{flex:1;min-width:0}#duel .c3-scn .c3-w b{display:block;font-family:var(--ds-f-disp);font-weight:400;font-size:34px;line-height:1.15;color:var(--ds-info);word-break:keep-all}
+#duel .c3-scn .c3-w em{display:block;margin-top:6px;font-style:normal;font-size:13px;line-height:1.4;color:var(--ds-mute);word-break:keep-all}#duel .c3-scn .c3-w small{display:block;margin-top:3px;font-size:13px;line-height:1.4;font-weight:700;color:var(--ds-ink);word-break:keep-all}
+#duel .c3-scn .c3-s.pk{background:var(--ds-key-in);box-shadow:var(--ds-key-dn)}#duel .c3-scn .c3-s.pk b{color:var(--ds-cta)}#duel .c3-scn .c3-s.off{filter:none;opacity:.36}
+#duel .c3-scn .c3-s:focus-visible{outline:2px solid var(--ds-info);outline-offset:-3px}
+#duel .c3-scn .c3-pk{left:auto;right:16px;top:20px;font-size:20px;z-index:2}#duel .c3b .c3-scn .c3-pk{left:auto;right:16px;top:calc(50% + 16px)}
 #duel .t-duel .c3-s:has(.c3-tx){background:var(--ds-s3)}#duel .t-duel .c3-tx{font-size:28px}
 #duel .t-yn .c3-s[data-k="a"]{background:var(--ds-s3)}#duel .t-yn .c3-s[data-k="b"]{background:var(--ds-s2)}#duel .t-yn .c3-s.pk{background:var(--ds-cta-soft)}
 #duel .c3-tx{position:absolute;left:25%;top:42%;max-width:46%;transform:translate(-50%,-50%);font-family:var(--ds-f-disp);font-weight:400;font-size:34px;line-height:1.15;color:var(--ds-info);word-break:keep-all;text-align:center}
@@ -49,7 +60,7 @@
 #duel .c3-nm{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none}
 #duel .c3-nm span{flex:1 1 0;min-width:0;max-width:48%}#duel .c3-nm span[data-k="b"]{text-align:right}
 #duel .c3-nm b{display:block;font-size:20px;line-height:1.25;color:#fff;word-break:keep-all;overflow-wrap:anywhere}#duel .t-work .c3-nm b{font-size:16px}
-#duel .c3-nm b.c3-lg{font-size:17px}#duel .ck3.stk:not(.ans):not(.c3on) .c3-nm b{font-size:17px}#duel .ck3.t-work:not(.ans):not(.c3on) .c3-nm b.c3-lg{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}#duel .ck3.t-work:not(.stk):not(.c3on) .c3-nm b.c3-lg{-webkit-line-clamp:2}
+#duel .c3-nm b.c3-lg{font-size:17px}#duel .ck3.stk:not(.c3on) .c3-nm b{font-size:17px}#duel .ck3.t-work:not(.c3on) .c3-nm b.c3-lg{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}#duel .ck3.t-work:not(.stk):not(.c3on) .c3-nm b.c3-lg{-webkit-line-clamp:2}
 #duel .c3-nm small{display:block;margin-top:2px;font-size:13px;line-height:20px;color:var(--ds-ink)}
 #duel .c3-nm .off{flex:0 0 0;opacity:0;height:0}#duel .c3-nm .pk{max-width:100%}#duel .c3-nm .pk b{font-size:26px}
 #duel .c3on .c3-nm{gap:0}

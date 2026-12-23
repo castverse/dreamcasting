@@ -85,7 +85,7 @@ let CF_U=null;setInterval(()=>{const u=USER&&USER.id||null;if(u!==CF_U){CF_U=u;C
  if(!d||!d.media||!d.id)return h;return h+cfLine(`w:${d.media}:${+d.id}`,'w',d.title||d.original||'')}})();
 /* 붙이는 곳 2: 배우 페이지, 덕심 배합표 아래(없으면 팬 존 아래) */
 (function(){const f=renderActor;renderActor=async function(){const r=await f.apply(this,arguments);try{const pid=PAGE&&PAGE.pid;const pg=document.querySelector('.pg.actor');if(!pid||!pg)return r;
- if(pg.querySelector('.cfx,.cf-line'))return r;const h=cfLine('p:'+pid,'p',PAGE.name||'');
+ if(PAGE.died||pg.querySelector('.cfx,.cf-line'))return r;/* 12/23: 세상을 떠난 배우는 광고 고르기에서 뺌(464) */const h=cfLine('p:'+pid,'p',PAGE.name||'');
  const at=pg.querySelector('#dks')||pg.querySelector('#fz')||pg.querySelector('#awBox')||pg.querySelector('.ahero');if(at)at.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('beforeend',h)}catch(e){console.error(e)}return r}})();
 
 /* 12/6 David 결정: 상상 CF 고르기는 캐스팅 탭이 본거지. 배우 페이지와 작품 정보에는 한 줄(지금 1위)만 두고,

@@ -25,7 +25,8 @@ document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=
 async function fdGet(){if(!USER)return null;if(UX2.fd&&Date.now()-UX2.fdAt<300e3)return UX2.fd;try{UX2.fd=await rpc('fan_days',{days:30});UX2.fdAt=Date.now()}catch(e){}return UX2.fd}
 const FDK={birthday:'생일',memorial:'기억하는 날',fan:'팬 된 지',fanyear:'팬 된 지'};
 const fdLab=d=>d.kind==='fan'?`팬 된 지 ${d.n}일`:d.kind==='fanyear'?`팬 된 지 ${d.n}년`:FDK[d.kind];
-const fdDD=d=>+d.dd===0?'오늘':`D-${+d.dd}`;
+/* 12/23: 세상을 떠난 배우의 기억하는 날은 남은 날을 세지 않고 날짜로 */
+const fdDD=d=>+d.dd===0?'오늘':d.kind==='memorial'?String(d.date||'').replace(/^\d+-0?(\d+)-0?(\d+).*/,'$1월 $2일'):`D-${+d.dd}`;
 async function bdayMount(){const box=document.getElementById('hub');if(!box||!document.body.classList.contains('ia-talk'))return;
  const fd=await fdGet();let L=(fd&&fd.days)||[];const today=L.filter(d=>+d.dd===0&&(d.kind==='birthday'||d.kind==='memorial'));
  /* 12/3: 오늘 생일은 내가 팬인 배우만. 전체 생일 목록은 보여 주지 않음 */
@@ -39,7 +40,7 @@ async function bdayMount(){const box=document.getElementById('hub');if(!box||!do
  if(hero){const u=ph(hero.name),mem=hero.kind==='memorial';h+=`<a class="bd-hero pf-card${mem?' mem':''}" href="${href(hero)}"><span class="bd-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="bd-tx"><em>${mem?'기억하는 날':'오늘 생일'}</em><b>${nm(hero.name)}</b><small>${hero.glob?'오늘 생일인 배우예요':mem?'함께 기억해요':'내 최애의 생일이에요'}</small><i>${mem?'배우 페이지 보기 ›':'축하 응원 보내기 ›'}</i></span></a>`;
   const more=glob.filter(x=>!hero.glob||x.pid!==hero.pid).slice(0,5);if(more.length)h+=`<div class="bd-more"><small>오늘 생일인 배우</small>${more.map(x=>`<a href="${href(x)}">${nm(x.name)}</a>`).join('')}</div>`}
  const up=L.filter(d=>!(+d.dd===0&&hero&&d.pid===hero.pid&&(d.kind==='birthday'||d.kind==='memorial'))).slice(0,6);
- if(up.length)h+=`<div class="bd-up"><small>다가오는 내 배우의 날</small><div class="bd-row">${up.map(d=>{const u=ph(d.name);return `<a class="bd-c" href="${href(d)}"><span class="bd-cp"${u?` style="background-image:url('${esc(u)}')"`:''}><em class="${+d.dd<=3?'soon':''}">${fdDD(d)}</em></span><b>${nm(d.name)}</b><small>${fdLab(d)}</small></a>`}).join('')}</div></div>`;
+ if(up.length)h+=`<div class="bd-up"><small>다가오는 내 배우의 날</small><div class="bd-row">${up.map(d=>{const u=ph(d.name);return `<a class="bd-c" href="${href(d)}"><span class="bd-cp"${u?` style="background-image:url('${esc(u)}')"`:''}><em class="${+d.dd<=3&&d.kind!=='memorial'?'soon':''}">${fdDD(d)}</em></span><b>${nm(d.name)}</b><small>${fdLab(d)}</small></a>`}).join('')}</div></div>`;
  /* 팬아트 벽 */
  let fa=[];try{fa=await rpc('fanart_feed',{tid:null,srt:'hot',lim:12,off:0})||[]}catch(e){}
  if(Array.isArray(fa)&&fa.length)h+=`<div class="fa-wall"><small>팬아트 벽</small><div class="faw">${fa.map(x=>{const u=x.path?faUrl(x.path):'';return u?`<button class="faw-it" data-act="fawopen" data-u="${esc(u)}" data-c="${esc(x.cap||'')}" data-ai="${x.ai?1:0}"><img src="${esc(u)}" alt="${esc(x.cap||'팬아트')}" loading="lazy">${x.ai?'<em>AI</em>':''}</button>`:''}).join('')}</div><p class="faw-n">실제 캐스팅이 아니에요. 팬이 직접 만든 그림이에요</p></div>`;

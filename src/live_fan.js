@@ -20,6 +20,9 @@ function dreamRoles(pid,name){const {list,fallback}=dreamPick();if(!list.length)
   <div class="dr-a"><button class="b sm buy" data-act="dream-add" data-rid="${r.rid}" data-nm="${esc(name)}">후보로 올리기</button><a class="b sm" href="#${esc(r.tid)}">배역 보기</a></div></article>`).join('')}</div>
  <p class="dl">후보로 올리면 내 한 표가 함께 들어가요</p>`}
 function roleHub(pid,name,open,done,raceCard,cast){const F=PAGE.fan||{},pt=F.ptags||[],nd=dreamPick().list.length,k0=open.length?'race':'fit';
+ /* 12/23 David: 세상을 떠난 배우에게는 새 배역을 권하지 않고 남은 기록만 */
+ if(PAGE.died){const L=[...open,...done];return `<section id="dream" class="rh"><div class="sh"><h2>캐스트버스에 남은 배역</h2></div>${L.length?`<div class="races">${L.map(raceCard).join('')}</div>`:cast.length?'':`<p class="empty3">캐스트버스에 남은 배역 기록이 없어요</p>`}
+  ${cast.length?`<p class="sub" style="margin-top:8px">캐스트버스에서 확정된 캐스팅: ${cast.map(c=>`<a href="#${esc(c.topic_id)}">${esc(c.title)} ${esc(c.ch)}</a>`).join(', ')}</p>`:''}</section>`}
  return `<section id="dream" class="rh"><div class="sh"><h2>${esc(name)} 님, 이 배역 어때요?</h2><span class="sub">어울리는 배역을 찾고 표를 모아요</span></div>
  ${pt.length?`<p class="rh-dna"><small>${esc(name)} 님의 결</small>${pt.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</p>`:''}
  <nav class="rh-tabs" role="tablist"><button role="tab" data-act="rhtab" data-k="race" class="${k0==='race'?'on':''}">투표 중 <b>${open.length}</b></button><button role="tab" data-act="rhtab" data-k="fit" class="${k0==='fit'?'on':''}">맞춤 추천 <b>${nd}</b></button></nav>

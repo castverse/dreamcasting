@@ -55,7 +55,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="anc-
 /* ---- 배우 앵커 칸 ---- */
 async function ancRolesFor(pid){if(ANC.roles[pid])return ANC.roles[pid];ANC.roles[pid]=rpc('fan_roles',{p_pid:+pid,p_lim:10}).catch(()=>[]);return ANC.roles[pid]}
 async function ancPeek(p){const k=p.rid+'|'+p.cid;if(k in ANC.peek)return ANC.peek[k];ANC.peek[k]=null;try{const r=await rpc('role_peek',{rid:+p.rid,cid:+p.cid});const me=(r&&r.top||[]).find(x=>x.name===p.name);ANC.peek[k]={tot:+((r&&r.total)||0),v:me?+me.v:0}}catch(e){ANC.peek[k]={tot:0,v:0}}return ANC.peek[k]}
-async function ancPaintA(force){const pg=document.querySelector('#page .pg.actor');if(!pg||!PAGE||!PAGE.pid)return;const A=ancGet(),pid=+PAGE.pid,fav=favAll(),isFav=fav.some(x=>x.k==='a'&&+x.ref===pid);
+async function ancPaintA(force){const pg=document.querySelector('#page .pg.actor');if(!pg||!PAGE||!PAGE.pid||PAGE.died)return;const A=ancGet(),pid=+PAGE.pid,fav=favAll(),isFav=fav.some(x=>x.k==='a'&&+x.ref===pid);
  const picks=ancPicks().filter(x=>+x.pid===pid);if(!(A&&A.k==='a'&&+A.ref===pid)&&!picks.length&&!isFav){const o=document.getElementById('ancA');if(o)o.remove();return}
  const nav=pg.querySelector('.ac-jump');if(!nav)return;let box=document.getElementById('ancA');if(box&&box.dataset.pid==pid&&!force&&box.previousElementSibling===nav)return;
  if(!box){box=document.createElement('section');box.id='ancA';box.className='anc'}box.dataset.pid=pid;if(box.previousElementSibling!==nav)nav.after(box);

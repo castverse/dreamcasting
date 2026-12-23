@@ -1,5 +1,6 @@
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
 import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
+import { soundsOk } from "../koname/match.ts";
 // 메타 정보 Edge Function (TMDB + Wikidata)
 // 요청 (POST, 하나만):
 //   { person: 12 }                 people.id 배우 페이지용 프로필. 필모(TMDB)와 수상(Wikidata P166)을 people.profile에 7일 캐시
@@ -171,7 +172,8 @@ ${part.map((w, i) => `${i}. 《${w.title}》 ${w.ch}`).join("\n")}`;
       const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
       const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { i: number; k: string }[];
       const rows: { k: string; url: string; updated_at: string }[] = [];
-      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣0-9\s()/,.]{0,30}$/.test(v)) ? v : ""; hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
+      for (const x of a) { const w = part[+x.i]; if (!w) continue; const v = String(x.k || "").trim(); const ok = (read ? /^[가-힣A-Z][가-힣A-Z\s().,]{0,30}$/.test(v) && /[가-힣]/.test(v) : /^[가-힣][가-힣0-9\s()/,.]{0,30}$/.test(v) && soundsOk(w.ch, v)) ? v : ""; // 12/23: 로마자와 소리가 맞지 않는 이름은 지어낸 것으로 보고 영어 그대로
+        hit[key(w)] = ok; rows.push({ k: key(w), url: ok, updated_at: new Date().toISOString() }); }
       if (rows.length) await fetch(`${SB}/rest/v1/tmdb_cache?on_conflict=k`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
     } catch (_) { /* 다음에 다시 */ }
   };

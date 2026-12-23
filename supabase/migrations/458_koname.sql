@@ -36,9 +36,10 @@ create or replace function koname_apply() returns int language plpgsql security 
 declare n int;
 begin
   create temp table _ka on commit drop as
-    select distinct on (k) k, c.val, c.key, c.ch, t.url old from ch_src c cross join lateral unnest(_ch_keys(c.key, c.ch)) k left join tmdb_cache t on t.k = k
+    select distinct on (u.kk) u.kk k, c.val, c.key, c.ch, t.url old from ch_src c cross join lateral unnest(_ch_keys(c.key, c.ch)) u(kk) left join tmdb_cache t on t.k = u.kk
     where c.applied_at is null and (coalesce(t.url, '') = '' or (c.src in ('kobis', 'wiki') and c.whole and replace(t.url, ' ', '') <> replace(c.val, ' ', '')
-      and position(replace(c.val, ' ', '') in replace(t.url, ' ', '')) = 0)) order by k, c.whole desc, c.ch;
+      and position(replace(c.val, ' ', '') in replace(t.url, ' ', '')) = 0)) order by u.kk, c.whole desc, c.ch;
+  create index on _ka(key, ch); analyze _ka;
   insert into tmdb_cache(k, url, updated_at) select k, val, now() from _ka on conflict (k) do update set url = excluded.url, updated_at = now();
   get diagnostics n = row_count;
   update ch_src c set applied_at = now(), prev = (select jsonb_object_agg(a.k, coalesce(a.old, '')) from _ka a where a.key = c.key and a.ch = c.ch) where applied_at is null;

@@ -78,7 +78,7 @@ async function adSee(id){const r=adRows().find(x=>x.id===id),c=r&&r.c,w=c&&adWhe
 addEventListener('hashchange',()=>{if(AD.pv&&AD.pv.ok){AD.pv=null;adRe()}});
 
 /* 배우 페이지: 응원하기 칸 맨 위 */
-function adMountActor(){if(adOff()||typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='a'||!PAGE.pid)return;const pn=document.querySelector('.ap2-pn[data-t="cheer"]');if(!pn)return;
+function adMountActor(){if(adOff()||typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;const pn=document.querySelector('.ap2-pn[data-t="cheer"]');if(!pn)return;
  let s=pn.querySelector(':scope>.adslot.as-a');if(!s){s=adSlotEl('as-a');pn.prepend(s)}adServe(s,'actor',PAGE.pid)}
 /* 판 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;

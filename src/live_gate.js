@@ -57,10 +57,18 @@ function gateStage2(by){const g=document.getElementById('gate');if(!g)return;con
  g.querySelector('#gtSt2 .gt-back').textContent=inv?'‹ 코드 다시 넣기':'‹ 초대 코드 화면으로';
  g.scrollTop=0;try{g.querySelector('#gtH2').focus({preventScroll:true})}catch(e){}try{track('gate_login_view',{m:{inv:inv?1:0}})}catch(e){}}
 function gateStage1(){const g=document.getElementById('gate');if(!g)return;g.querySelector('#gtSt2').hidden=true;g.querySelector('#gtSt1').hidden=false;try{sessionStorage.removeItem('dc_gate_ok');sessionStorage.removeItem('dc_gate_by')}catch(e){}gateMsg('');g.scrollTop=0}
-/* 12/16 David: QA 기간(GATE_ANY)에는 입구 왼쪽 위 로고를 한 번 누르면 이 기기를 처음 온 사람으로 비우고(localStorage, sessionStorage, 새 방문 번호)
-   새 초대 코드로 들어온 것처럼 2단계(로그인)를 엶. 서버 코드는 쓰지 않음. 베타 초대제로 돌아가면(GATE_ANY=false) 로고는 장식일 뿐 */
-document.addEventListener('click',e=>{if(!e.target.closest('#gate [data-act="gt-qnew"]'))return;e.preventDefault();if(typeof GATE_ANY==='undefined'||!GATE_ANY)return;
- try{track('gate_qa_new',{})}catch(x){}setTimeout(()=>{try{localStorage.clear()}catch(x){}try{sessionStorage.clear();sessionStorage.setItem('dc_gate_ok','qa');sessionStorage.setItem('dc_gate_by','__qa')}catch(x){}try{window.stop()}catch(x){}location.replace(location.origin+location.pathname)},120)});
+/* 12/23 David: QA 기기에서만 입구 왼쪽 위 로고를 한 번 누르면 이 기기를 처음 온 사람으로 비우고(localStorage, sessionStorage, 새 방문 번호) 2단계(로그인)를 엶.
+   QA 기기 = QA 입장용 초대 코드로 한 번 들어온 기기. 코드 값은 저장소에 두지 않고 서버(invite_gate의 qa)가 판정, 누를 때마다 다시 확인하므로 코드 기간을 끝내면 로고도 멈춤.
+   QA_KEY는 기기 기록을 지울 때(cvReset, live_body.html)도 남김. 다른 사람에게 로고는 장식 */
+const QA_KEY='qa_entry';let GQN=false;
+document.addEventListener('click',async e=>{if(!e.target.closest('#gate [data-act="gt-qnew"]'))return;e.preventDefault();if(GQN)return;
+ let c='';try{c=localStorage.getItem(QA_KEY)||''}catch(x){}if(!c)return;GQN=true;
+ try{const r=await rpc('invite_gate',{c,sid:localStorage.getItem('dcSid')||''});
+  if(!r||!r.qa){if(r)try{localStorage.removeItem(QA_KEY)}catch(x){}toast('QA 입장 코드 기간이 끝났어요');return}
+  try{track('gate_qa_new',{})}catch(x){}await new Promise(k=>setTimeout(k,120));
+  try{localStorage.clear();localStorage.setItem(QA_KEY,c);localStorage.setItem('dcInvite',c)}catch(x){}try{sessionStorage.clear();sessionStorage.setItem('dc_gate_ok',c);sessionStorage.setItem('dc_gate_by','__qa')}catch(x){}
+  try{window.stop()}catch(x){}location.replace(location.origin+location.pathname)}
+ catch(x){toast('잠시 연결이 불안정해요. 다시 눌러 주세요')}finally{GQN=false}});
 /* 코드 통과 표시는 이 탭에서만(sessionStorage). 게스트로 둘러보기를 누르거나 로그인하면 다음부터 입구 없음 */
 function gateOkCode(c,by){try{sessionStorage.setItem('dc_gate_ok',c||'qa');sessionStorage.setItem('dc_gate_by',by||'');if(c)localStorage.setItem('dcInvite',c)}catch(e){}gateStage2(by||'')}
 /* 12/13 David A안(시안 캔버스 "캐스트버스 입구 배경 애니메이션 시안" A, 같은 날 F안에서 바꿈): 로고 물결 모양 창이 물결, 별, 꽃, 둥근 사각, 원으로 천천히 바뀌고(14초), 창 안으로만 포스터가 흐름.
@@ -91,7 +99,7 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
  if(c.length<8){if(!auto)gateMsg('초대 코드 8자리를 넣어 주세요');return}
  GATE.busy=true;const b=document.getElementById('gtGo');if(b)b.disabled=true;
  try{const r=await rpc('invite_gate',{c,sid:(()=>{try{return localStorage.getItem('dcSid')||''}catch(x){return ''}})()});
-  if(r&&r.ok){gateMsg(`${r.by} 님의 초대 코드예요`,true);try{sessionStorage.removeItem('dc_onb_ss')}catch(e){}
+  if(r&&r.ok){if(r.qa){try{localStorage.setItem(QA_KEY,c)}catch(x){}r.by='__qa'}gateMsg(r.qa?'QA 기기로 확인했어요. 다음부터는 왼쪽 위 로고만 누르면 돼요':`${r.by} 님의 초대 코드예요`,true);try{sessionStorage.removeItem('dc_onb_ss')}catch(e){}
    track('gate_pass',{m:{auto:!!auto}});setTimeout(()=>gateOkCode(c,r.by||''),auto?700:450)}
   else{const w=r&&r.why;gateMsg(w==='used'?'이미 사용된 초대 링크예요. 초대한 분께 새 링크를 부탁해 주세요':w==='expired'?'기간이 지난 초대 코드예요':'쓸 수 없는 코드예요. 다시 확인해 주세요');
    if(w==='used'||w==='expired'){try{localStorage.removeItem('dcInvite')}catch(x){}}track('gate_fail',{m:{why:w||''}})}}

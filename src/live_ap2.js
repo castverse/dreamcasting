@@ -27,21 +27,26 @@ function ap2Cycle(){clearInterval(AP2.tm);if(ap2Calm())return;AP2.tm=setInterval
 function ap2Stats(pg){const o={};pg.querySelectorAll('.ahero .astats span').forEach(s=>{const k=(s.querySelector('small')||{}).textContent,v=(s.querySelector('b')||{}).textContent;if(k)o[k.trim()]=(v||'').trim()});return o}
 const ap2Fan=pg=>!!pg.querySelector('.ahero [data-act="follow"]:not(.buy)');
 function ap2Dday(bd){if(!bd)return null;const m=String(bd).match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const now=new Date(),t=new Date(now.getFullYear(),+m[2]-1,+m[3]);const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(t<d0)t.setFullYear(t.getFullYear()+1);return Math.round((t-d0)/864e5)}
+/* 12/23 David: 세상을 떠난 배우의 기억하는 날은 생일이 아니라 별세일. 남은 날을 D-4처럼 세지 않고 날짜로만 적고, 이름 아래에 생몰일 */
+const ap2Bd=()=>PAGE.died||(PAGE.prof&&PAGE.prof.birthday);
+const ap2Ymd=d=>{const m=String(d||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[1]}. ${+m[2]}. ${+m[3]}`:''};
+const ap2Md=d=>{const m=String(d||'').match(/\d{4}-(\d{2})-(\d{2})/);return m?`${+m[1]}월 ${+m[2]}일`:''};
+const ap2Life=()=>PAGE.died&&ap2Ymd(PAGE.died)?`<p class="ap2-sub2 num">${`${ap2Ymd(PAGE.prof&&PAGE.prof.birthday)} ~ ${ap2Ymd(PAGE.died)}`.trim()}</p>`:'';
 /* 팬 수가 5명 미만이면 숫자를 보이지 않음(12/23) */
 const ap2FanN=st=>+String(st['팬']||0).replace(/[^\d]/g,'')||0;
-function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[],fan=ap2Fan(pg),works=(PAGE.works||[]).length,dd=ap2Dday(PAGE.prof&&PAGE.prof.birthday);
+function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[],fan=ap2Fan(pg),works=(PAGE.works||[]).length,dd=ap2Dday(ap2Bd());
  const o0=open[0];const posts=(typeof FT!=='undefined'&&FT.posts)||[];
  let seen=0;try{seen=+localStorage.getItem('dc_ap2_seen_'+PAGE.pid)||0}catch(e){}
  const newPosts=seen?posts.filter(p=>Date.parse(p.created_at||'')>seen).length:0;
  const T={hall:[works?`출연작 ${works}편`:'연기 데뷔 전','대표작, 필모, 수상',''],
   cast:PAGE.died?['지난 캐스팅 기록','캐스트버스에 남은 배역','']:[open.length?`팬 투표 후보 ${open.length}곳`:'지금 후보인 배역 없음',o0?`《${o0.title}》 ${chS?chS(o0.ch):o0.ch} 역`:'VS, 촉, 상상 CF','' ],
-  cheer:[dd!=null?(PAGE.died?(dd===0?'오늘 기억하는 날':`기억하는 날까지 D-${dd}`):dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):PAGE.died?'오늘 함께 기억하기':'오늘의 응원 보내기',PAGE.died?'소식, 함께 기억하기, 기억하는 날':'소식, 오늘의 응원, 기념일',''],
+  cheer:[dd!=null?(PAGE.died?(dd===0?'오늘 기억하는 날':`기억하는 날 ${ap2Md(PAGE.died)}`):dd===0?'오늘 생일이에요':`생일까지 D-${dd}`):PAGE.died?'오늘 함께 기억하기':'오늘의 응원 보내기',PAGE.died?'소식, 함께 기억하기, 기억하는 날':'소식, 오늘의 응원, 기념일',''],
   lounge:[fan?(posts.length?`팬 토론 ${posts.length}개`:'첫 이야기를 남겨 주세요'):'팬 전용',fan?'연기 결, 대표작 투표, 팬 토론':(ap2FanN(st)>=LOWN?`팬 ${st['팬']}명이 이야기 중이에요`:'팬이 되면 열려요'),fan&&newPosts?String(newPosts):'']};
- return `<div class="ap2-tiles">${AP2_T.map(([k,t,ic])=>{const [a,b,n]=T[k];return `<button class="ap2-tile t-${k}" data-act="ap2-go" data-t="${k}">${n?`<em class="ap2-new" aria-label="새 글 ${n}개">${n}</em>`:''}<span class="ap2-tt">${ap2Ic(k==='lounge'&&!fan?'lock':ic)}<b>${t}</b></span><span class="ap2-tl"><span>${esc(a)}</span><small>${esc(b)}</small></span></button>`}).join('')}</div>`}
+ return `<div class="ap2-tiles">${AP2_T.map(([k,t,ic])=>{const [a,b,n]=T[k];return `<button class="ap2-tile t-${k}" data-act="ap2-go" data-t="${k}">${n?`<em class="ap2-new" aria-label="새 글 ${n}개">${n}</em>`:''}<span class="ap2-tt">${ap2Ic(k==='lounge'&&!fan?'lock':k==='cheer'&&PAGE.died?'cal':ic)}<b>${t}</b></span><span class="ap2-tl"><span>${esc(a)}</span><small>${esc(b)}</small></span></button>`}).join('')}</div>`}
 function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=(typeof ORIG!=='undefined'&&ORIG[nm])||nm;
  return `<section class="ap2-hero">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i>
  <button class="ap2-ib ap2-back" data-act="back" aria-label="뒤로">${ap2Ic('back',22)}</button>
- <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}<p class="ap2-sub2">${ap2FanN(st)>=LOWN?`팬 ${esc(st['팬'])}명이 ${PAGE.died?'함께 기억해요':'이 배우를 응원해요'}`:ap2FanN(st)>(fan?1:0)?(PAGE.died?'함께 기억하는 팬이 모이는 중이에요':'팬이 모이는 중이에요'):fan?(PAGE.died?'내가 함께 기억하는 첫 팬이에요':'내가 첫 팬이에요'):PAGE.died?'함께 기억하는 첫 팬이 되어 주세요':'첫 팬이 되어 주세요'}</p></div>
+ <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}${ap2Life()}<p class="ap2-sub2">${ap2FanN(st)>=LOWN?`팬 ${esc(st['팬'])}명이 ${PAGE.died?'함께 기억해요':'이 배우를 응원해요'}`:ap2FanN(st)>(fan?1:0)?(PAGE.died?'함께 기억하는 팬이 모이는 중이에요':'팬이 모이는 중이에요'):fan?(PAGE.died?'내가 함께 기억하는 첫 팬이에요':'내가 첫 팬이에요'):PAGE.died?'함께 기억하는 첫 팬이 되어 주세요':'첫 팬이 되어 주세요'}</p></div>
   <button class="ap2-fan${fan?' on':''}" data-act="ap2-fan">${ap2Ic('heart',18)}${fan?'팬이에요':'팬 되기'}</button></div>
  <div class="ap2-tk" aria-live="polite"><button class="ap2-tki" data-act="ap2-tk"><em class="k-tv">알고 계셨나요</em><span>${esc(dnS(nm))} 님의 오늘 소식을 모으는 중이에요</span>${ap2Ic('arr',16)}</button></div>
  ${ap2Tiles(pg)}</div></section>`}
@@ -61,8 +66,8 @@ async function ap2Ticker(){const nm=nmBase(PAGE.name),wh=nmWho(PAGE.name),pid=PA
  try{T=await rpc('person_trivia',{pid})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;
  N.slice(0,2).forEach(x=>L.push({k:'새 소식',c:'k-nw',t:x.title,a:'acnw',id:x.id}));
- const o=(PAGE.open||[])[0];if(o)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역${o.mine?`, 내 한 표는 ${mineNm(o.mine)}`:` 후보${o.rank&&o.votes>0?`, 지금 ${o.rank}위`:o.few&&o.votes>0?', 표가 모이는 중':''}`}`,a:'ap2-go',t2:'cast'});
- const dd=ap2Dday(PAGE.prof&&PAGE.prof.birthday);if(dd!=null&&dd<=30)L.push({k:'다가오는 날',c:'k-ch',t:PAGE.died?(dd===0?`오늘은 ${dnS(nm)} 님을 기억하는 날이에요`:`${dnS(nm)} 님을 기억하는 날까지 D-${dd}`):dd===0?`오늘은 ${dnS(nm)} 님 생일이에요`:`${dnS(nm)} 님 생일까지 D-${dd}`,a:'ap2-go',t2:'cheer'});
+ const o=(PAGE.open||[])[0];if(o&&!PAGE.died)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역${o.mine?`, 내 한 표는 ${mineNm(o.mine)}`:` 후보${o.rank&&o.votes>0?`, 지금 ${o.rank}위`:o.few&&o.votes>0?', 표가 모이는 중':''}`}`,a:'ap2-go',t2:'cast'});
+ const dd=ap2Dday(ap2Bd());if(dd!=null&&dd<=30)L.push({k:PAGE.died?'기억하는 날':'다가오는 날',c:'k-ch',t:PAGE.died?(dd===0?`오늘은 ${dnS(nm)} 님을 기억하는 날이에요`:`${ap2Md(PAGE.died)}, 함께 기억해요`):dd===0?`오늘은 ${dnS(nm)} 님 생일이에요`:`${dnS(nm)} 님 생일까지 D-${dd}`,a:'ap2-go',t2:'cheer'});
  if(T.length){const d=Math.floor(Date.now()/864e5);for(let j=0;j<Math.min(2,T.length);j++){const x=T[(d+j)%T.length];L.push({k:'알고 계셨나요',c:'k-tv',t:x.t,a:'ap2-go',t2:'hall'})}}
  AP2.items=L;AP2.tki=0;ap2TkPaint();clearInterval(AP2.tk);if(L.length>1&&!ap2Calm())AP2.tk=setInterval(()=>{if(document.hidden)return;if(!ap2R()){clearInterval(AP2.tk);return}AP2.tki=(AP2.tki+1)%AP2.items.length;ap2TkPaint()},4000)}
 function ap2TkPaint(){const R=ap2R();if(!R)return;const x=AP2.items[AP2.tki],box=R.querySelector('.ap2-tk');if(!box)return;const il=R.querySelector('.ap2-il');
@@ -84,12 +89,12 @@ function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T)
 function ap2Empty(R){const pn=R.querySelector('.ap2-pn[data-t="hall"]');if(!pn)return;const has=[...pn.children].some(c=>!c.matches('.ap2-empty')&&c.innerText.trim().length>20);let e=pn.querySelector('.ap2-empty');
  if(has){if(e)e.remove();return}if(e)return;pn.insertAdjacentHTML('afterbegin',`<p class="ap2-empty">${esc(dnS(PAGE.name))} 님의 출연작 기록을 아직 모으고 있어요. 소식과 캐스팅 칸을 먼저 둘러보세요.</p>`)}
 /* 12/16 David: 응원하기에 생일과 기념일 카드(팬이면 알림 스위치, 아니면 팬 되기 안내). 세상을 떠난 배우는 기억하는 날 */
-function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fan(pg),bd=PAGE.prof&&PAGE.prof.birthday,m=bd&&String(bd).match(/(\d{4})-(\d{2})-(\d{2})/);let c=pn.querySelector('.ap2-day');
+function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fan(pg),bd=ap2Bd(),m=bd&&String(bd).match(/(\d{4})-(\d{2})-(\d{2})/);let c=pn.querySelector('.ap2-day');
  if(!m){if(c)c.remove();return}const dd=ap2Dday(bd),mem=!!PAGE.died,nm=dnS(PAGE.name),sig=[dd,fan?1:0].join('|');if(c&&c.dataset.sig===sig)return;
  const on=(()=>{try{return localStorage.getItem('dc_fdnotice')!=='0'}catch(e){return true}})();
- const h=`<section class="ap2-day" data-sig="${sig}"><div class="ap2-dh">${ap2Ic('cal',22)}<div><small>${mem?'기억하는 날':'생일'}</small><b>${+m[2]}월 ${+m[3]}일</b></div><em>${dd===0?(mem?'오늘':'오늘이에요'):'D-'+dd}</em></div>
-  ${(x=>x?`<p>${x}</p>`:'')(dd===0?(mem?`오늘은 ${esc(nm)} 님을 기억하는 날이에요`:`오늘은 ${esc(nm)} 님 생일이에요. 응원 한마디 남겨 주세요`):dd<=7?`${esc(nm)} 님 ${mem?'기억하는 날':'생일'}이 일주일 안이에요`:'')}
-  ${fan?`<label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일에 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
+ const h=`<section class="ap2-day" data-sig="${sig}"><div class="ap2-dh">${ap2Ic('cal',22)}<div><small>${mem?'기억하는 날':'생일'}</small><b>${+m[2]}월 ${+m[3]}일</b></div>${dd===0||!mem?`<em>${dd===0?(mem?'오늘':'오늘이에요'):'D-'+dd}</em>`:''}</div>
+  ${(x=>x?`<p>${x}</p>`:'')(dd===0?(mem?`오늘은 ${esc(nm)} 님을 기억하는 날이에요`:`오늘은 ${esc(nm)} 님 생일이에요. 응원 한마디 남겨 주세요`):dd<=7&&!mem?`${esc(nm)} 님 생일이 일주일 안이에요`:'')}
+  ${fan?`<label class="mc-sw"><span><b>${mem?'기억하는 날 알림':'기념일 알림'}</b><small>하루 전과 당일에 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
  if(c)c.outerHTML=h;else{const nw=pn.querySelector('#acNews');nw?nw.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('afterbegin',h)}}
 /* 12/16 밤 David: 필모 작품마다 팬 평균 연기 점수와 내 점수 */
 function ap2PsHTML(w){return typeof rsWorkLines==='function'?rsWorkLines(w):''}

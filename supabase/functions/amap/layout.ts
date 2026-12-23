@@ -94,6 +94,7 @@ export function assign(cost: Float64Array[], m: number): number[] {
   return out;
 }
 
+const PW = Float64Array.from({ length: 200 }, (_, i) => Math.pow(i, .7));
 /** 칸 순서대로 배우 번호(빈칸은 -1). 0번이 가운데 */
 export function layout(g: Graph, c: number): number[] {
   const order = nearest(g, c), out = [c], X = new Int16Array(g.n), Y = new Int16Array(g.n), placed = new Uint8Array(g.n);
@@ -112,18 +113,25 @@ export function layout(g: Graph, c: number): number[] {
       // 가장 가까운 배우가 가운데 배우 바로 위에 오게 한 칸 밀어 놓음
       seq.forEach((a, i) => { ring[(i + 1) % 8] = a; });
     } else {
-      const cost = grp.map((a) => {
-        const row = new Float64Array(cells.length), T = g.adj[a].filter((x) => placed[x.j]).slice(0, 8);
+      // 가까운 다섯 바퀴는 최선의 짝짓기, 그 바깥은 이어진 힘이 센 배우부터 남은 칸 중 가장 나은 곳에(계산 시간)
+      const lim = r <= 5 ? 8 : 4, cost = grp.map((a) => {
+        const row = new Float64Array(cells.length), T: { j: number; s: number }[] = [];
+        for (const x of g.adj[a]) if (placed[x.j] && T.push(x) >= lim) break;
         let w = 0;
         for (const t of T) {
           const q = t.s * t.s;
           w += q;
-          for (let i = 0; i < cells.length; i++) row[i] += q * Math.pow(Math.max(Math.abs(cells[i][0] - X[t.j]), Math.abs(cells[i][1] - Y[t.j])), .7);
+          for (let i = 0; i < cells.length; i++) row[i] += q * PW[Math.max(Math.abs(cells[i][0] - X[t.j]), Math.abs(cells[i][1] - Y[t.j]))];
         }
         if (w) for (let i = 0; i < row.length; i++) row[i] /= w;
         return row;
       });
-      assign(cost, cells.length).forEach((j, i) => { ring[j] = grp[i]; });
+      if (r <= 5) assign(cost, cells.length).forEach((j, i) => { ring[j] = grp[i]; });
+      else grp.forEach((a, i) => {
+        let b = -1;
+        for (let j = 0; j < cells.length; j++) if (ring[j] < 0 && (b < 0 || cost[i][j] < cost[i][b])) b = j;
+        ring[b] = a;
+      });
     }
     ring.forEach((a, i) => { if (a >= 0) { X[a] = cells[i][0]; Y[a] = cells[i][1]; placed[a] = 1; } });
     out.push(...ring);

@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const g = graph(d.ids.length, d.e || []), out: { c: number; ids: number[] }[] = [], t = performance.now();
     for (const c of d.todo as number[]) {
       out.push({ c: d.ids[c], ids: layout(g, c).map((i) => i < 0 ? 0 : d.ids[i]) });
-      if (performance.now() - t > 1300) break; // 한 번에 쓸 수 있는 계산 시간 안에서 멈추고 나머지는 다음 차례에
+      if (performance.now() - t > 700) break; // 한 번에 쓸 수 있는 계산 시간 안에서 멈추고 나머지는 다음 차례에
     }
     return J({ put: await rpc("amap_put", { p: out }), ms: Math.round(performance.now() - t) });
   } catch (e) {

@@ -19,10 +19,21 @@ html.me3on .pg.m3pg .dindex :is([data-k="bell"],[data-k="set"],[data-k="badge"])
 .m4-tm .m4-f{width:100%}.m4-tm small{display:block;margin-top:5px;font-size:11px;text-align:center;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m4-no{background:var(--ds-s1);box-shadow:var(--ds-well)}
 /* 첫 화면 칸 */
-.m4-mini{display:-webkit-box;width:100%;box-sizing:border-box;margin-top:auto;padding:9px 10px;border-radius:var(--ds-r-s);font-size:12px;font-weight:700;line-height:1.35;color:#fff;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.m4-tl{font-size:13px;font-weight:700;color:var(--ds-info)}
-.m4-ph i{width:25px;height:33px;border-radius:6px}
-.m4-ph+.m3-big{margin-top:0}
+.m4-tl{margin-top:auto;font-size:15px;font-weight:900;line-height:1.5;color:var(--ds-info)}
+/* 칸 사진(시안 46번 A안). 그림은 live_me4.js m4Scene, 글자가 읽히게 덮는 어둠은 live_me3.css .m3-has::after */
+.m3-t .m4-sc{position:absolute;inset:0;z-index:0;overflow:hidden}
+.m4-sil{position:absolute;inset:0;background:radial-gradient(90% 62% at 50% 46%,rgba(255,226,170,.42),transparent 75%)}.m4-sil em{position:absolute;left:50%;top:22%;height:42%;aspect-ratio:3/4;display:grid;place-items:center;border:3px solid var(--ds-info);border-radius:8px;background:rgba(0,0,0,.35);font-size:26px;font-style:normal;color:var(--ds-info);transform:translateX(-50%)}
+.m3-t.m3-has>:is(b,small,.m3-big,.m4-tl){text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.m4-sc i{display:block;background:center 22%/cover no-repeat}
+.m4-city,.m4-cut{position:absolute;inset:0;width:100%;height:100%}
+.m4-bd{position:absolute;left:9%;right:9%;top:24%;height:41%;display:flex;overflow:hidden;box-sizing:border-box;border:3px solid var(--ds-info);border-radius:4px;background:var(--ds-s1);box-shadow:0 0 26px rgba(255,214,150,.42),0 8px 14px rgba(0,0,0,.6);transform:perspective(420px) rotateY(-11deg)}
+.m4-bd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,236,200,.3),transparent 45%)}
+.m4-bd b{flex:1;min-width:0;align-self:center;max-height:4.05em;margin:0 8px;overflow:hidden;font-size:12px;font-weight:700;line-height:1.35;color:#fff}
+.m4-bd i{flex:none;height:100%;aspect-ratio:2/3}.m4-bd i.m4-full{width:100%;aspect-ratio:auto}
+.m4-d{position:absolute;inset:0}.m4-d.a{clip-path:polygon(0 0,60% 0,40% 100%,0 100%)}.m4-d.b{clip-path:polygon(60% 0,100% 0,100% 100%,40% 100%)}
+.m4-d i{position:absolute;top:0;width:62%;aspect-ratio:2/3;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+.m4-d.a i{left:-6%}.m4-d.b i{right:-6%}.m4-d.off i{filter:grayscale(1) brightness(.6)}
+.m4-cut path{fill:none;stroke:var(--ds-info);stroke-width:1.6}
 /* 팬 캘린더 줄 */
 .mc-ls{list-style:none;margin:10px 0 0;padding:0}
 .mc-ls li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0}
@@ -30,7 +41,9 @@ html.me3on .pg.m3pg .dindex :is([data-k="bell"],[data-k="set"],[data-k="badge"])
 .mc-ls .m4-f{width:36px;border-radius:8px}
 .mc-ls a>span{min-width:0}.mc-ls b,.mc-ls small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-ls b{font-size:14px}.mc-ls small{font-size:12px;color:var(--ds-mute)}
-@media (max-height:700px){.m4-mini{padding:6px 8px;font-size:11px;-webkit-line-clamp:1}.m4-tl{font-size:12px}.m4-ph i{width:21px;height:28px}.m4-ph{padding-bottom:2px}}
+@media (max-height:700px){.m4-tl{font-size:13px;line-height:1.35}.m4-bd b{margin:0 6px;font-size:10px}}
+/* 칸이 낮은 화면에서는 전광판을 오른쪽으로 비켜 글자와 겹치지 않게 */
+@media (max-height:760px){.m4-bd{left:53%;right:6%;top:15%;height:50%}.m4-city{left:38%;width:62%}.m4-sil em{left:78%;top:15%;height:52%;font-size:18px}.m4-bd b{font-size:10px;margin:0 5px}}
 /* 팬 캘린더도 다른 카드와 같은 상자로 */
 html.me3on .pg.m3pg .me-cal{background:var(--ds-s2);box-shadow:var(--ds-raise)}
 /* 광고판 창을 열면 뒤로 칩이 창 안의 뒤로 버튼을 가리던 것 */

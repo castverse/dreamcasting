@@ -134,7 +134,9 @@ function ap2MoreHTML(){const nm=dnS(PAGE.name),L=AP2.links||{},v=L.vs;
   <button class="ap2-row" data-act="ap2-vs">${ap2Ic('cl')}<span><b>VS 한판</b><small>${v?esc(`《${v.title}》 ${chS(v.ch)} 역, ${dnS(v.a.name)} 대 ${dnS(v.b.name)}`):'지금은 이 배우 대결이 없어요. 다른 대결로'}</small></span><em>${v?'대결하기':'하러 가기'}</em></button>
   <button class="ap2-row" data-act="ap2-pm">${ap2Ic('tr')}<span><b>촉</b><small>${L.pm?`${esc(nm)} 님이 걸린 촉이 열려 있어요`:'지금은 이 배우 촉이 없어요. 열린 촉으로'}</small></span><em>${L.pm?'걸어 보기':'둘러보기'}</em></button>
   <button class="ap2-row" data-act="ap2-fl">${ap2Ic('heart')}<span><b>판타지 리그</b><small>${L.league?`영입 시장에서 ${esc(nm)} 님을 모실 수 있어요`:'이번 라운드 영입 시장에는 없어요. 리그로'}</small></span><em>${L.league?'모시기':'둘러보기'}</em></button></section>`}
-async function ap2Links(){if(!PAGE||PAGE.kind!=='a')return;const pid=PAGE.pid;try{const L=await rpc('actor_links',{p_pid:+pid});if(!PAGE||PAGE.pid!==pid)return;AP2.links=L||{};const m=ap2R()&&ap2R().querySelector('.ap2-more');if(m)m.outerHTML=ap2MoreHTML()}catch(e){}}
+/* 12/23: 첫 화면 오른쪽 위 "배우 지도"(얼굴을 가리지 않게 사진 밖). 지도에 있는 배우만(actor_links map, 452) */
+function ap2MapBt(){const h=ap2R()&&ap2R().querySelector('.ap2-hero');if(!h||h.querySelector('.ap2-map')||!AP2.links||!AP2.links.map||typeof amOn==='undefined'||!amOn||!ARC_ON)return;h.insertAdjacentHTML('beforeend',`<a class="ds-btn sec sm ap2-map" href="#amap/${+PAGE.pid}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 12 5 6M12 12l7-5M12 12l-3 7"/><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="9" cy="19" r="2"/></svg>배우 지도</a>`)}
+async function ap2Links(){if(!PAGE||PAGE.kind!=='a')return;const pid=PAGE.pid;try{const L=await rpc('actor_links',{p_pid:+pid});if(!PAGE||PAGE.pid!==pid)return;AP2.links=L||{};ap2MapBt();const m=ap2R()&&ap2R().querySelector('.ap2-more');if(m)m.outerHTML=ap2MoreHTML()}catch(e){}}
 async function ap2GoVs(){const v=AP2.links&&AP2.links.vs;AP2.links&&(AP2.links.vs=null);setTimeout(ap2Links,1500);
  if(v){try{await duelImgs([v.a.name,v.b.name])}catch(e){}
   if(typeof hcImg!=='function'||(hcImg(v.a.name)&&hcImg(v.b.name))){DUEL=Object.assign({vsf:true,hi:null,res:null,t0:performance.now()},v);try{track&&track('ap2_vs',{r:v.rid})}catch(e){}if(typeof VSF_INK!=='undefined')VSF_INK='';hashGo('#vs');setTimeout(()=>{try{renderDuel()}catch(e){}},60);return}}
@@ -146,14 +148,14 @@ function ap2Build(){const pg=document.querySelector('#page .pg.actor');
  const R0=ap2R();if(R0&&R0.dataset.pid==PAGE.pid&&pg.querySelector('.ahero')&&ap2On()){pg.classList.add('ap2pg');pg.querySelector('.ac-jump')?.remove();
   R0.querySelectorAll('.ap2-pn').forEach(pn=>[...pn.children].forEach(c=>{if(!c.matches('.ap2-more,.ap2-rally,.ap2-lock'))c.remove()}));
   const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb)fb.outerHTML=ap2FanBtn(pg,'ap2-fan');const fb2=R0.querySelector('.ap2-fan2');if(fb2)fb2.outerHTML=ap2FanBtn(pg,'ap2-fan2')
-  ap2Place(pg);return}
+  ap2Place(pg);avStrip();return}
  if(!pg.querySelector('.ahero')||!ap2On()){if(ap2R())ap2Kill();return}
  const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}if(typeof ABK!=='undefined'&&ABK.go&&+ABK.go.pid===+PAGE.pid){AP2.resume=ABK.go.tab;AP2.rsTop=ABK.go.y;ABK.go=null}
  pg.classList.add('ap2pg');document.body.classList.add('ap2on');pg.querySelector('.ac-jump')?.remove();
  if(first||!AP2.ph.length)AP2.ph=PAGE.photo?[PAGE.photo]:[];
  const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.dataset.nm=PAGE.name;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
  const ft=document.querySelector('.wrap .foot');if(ft)R.querySelector('.ap2-sheet').insertAdjacentHTML('beforeend',`<div class="ap2-foot foot">${ft.innerHTML}</div>`);
- ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
+ ap2Place(pg);avStrip();if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
  const sub=R.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
  if(AP2.resume){const t=AP2.resume,y=AP2.rsTop||0;AP2.resume=null;AP2.rsTop=0;ap2Open(t,true);if(y){let n=0;const f=()=>{const s2=ap2R()&&ap2R().querySelector('.ap2-sub');if(!s2)return;s2.scrollTop=y;ap2Scroll(s2);if(Math.abs(s2.scrollTop-y)>4&&++n<12)setTimeout(f,250)};setTimeout(f,60)}}
  try{if(first&&typeof track==='function')track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}

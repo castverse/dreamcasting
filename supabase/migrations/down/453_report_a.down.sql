@@ -1,4 +1,4 @@
--- 452 되돌리기. 화면은 src/live_rep2.js REP2_ON=false
+-- 453 되돌리기. 화면은 src/live_rep2.js REP2_ON=false
 do $mig$
 begin
   execute replace(pg_get_functiondef('public.my_cast_graph()'::regprocedure), $b$ 'g', t.work->'genres'->>0,$b$, '');

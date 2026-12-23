@@ -1,3 +1,4 @@
+-- 표 권한은 431 직전 상태로 되돌림. 431 뒤에 다른 마이그레이션이 거둔 표 권한이 있으면 이어서 다시 실행할 것
 do $$
 declare r record;
 begin
@@ -9,7 +10,11 @@ begin
   for r in select table_name, column_name, grantee, privilege_type from backup.acl_col_431 where privilege_type = 'SELECT' loop
     execute format('grant select (%I) on public.%I to %I', r.column_name, r.table_name, r.grantee);
   end loop;
-  for r in select sig, rolname from backup.acl_fn_431 loop
+  for r in select b.sig, b.rolname from backup.acl_fn_431 b join pg_proc p on p.oid = to_regprocedure(b.sig)
+    where p.proname = any(array[
+    '_ai_rebalance','_rolecard_wake','_poster_trg','ip_watch_rescore','rolecard_todo','rolecard_put','pv_target_qids','_role_sig','_ad_slot_ok','_ad_on',
+    '_name_amb','award_match','role_keepable','role_open','topic_open','orig_pid_of','sheet_ckey','text_mask','is_abusive','is_agent_member','cf_tg_ok',
+    'birthdays_today','hot_peek','actor_suggest','fl_reports','ai_seen_cutoff','_person_profile_trivia','_title_ambiguous','role_gender','_debate_bad']) loop
     if to_regprocedure(r.sig) is not null then
       execute format('grant execute on function %s to %I', r.sig, r.rolname);
     end if;

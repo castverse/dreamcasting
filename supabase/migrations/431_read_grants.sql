@@ -13,17 +13,21 @@ create table if not exists backup.acl_fn_431 as
 
 do $$
 declare r record;
-  keep text[] := array['notices','votes','sync_votes','sync_daily','topics','topic_wants','thread_votes','sheet_likes','roles','profiles','profile_private',
+  keep text[] := array['notices','votes','sync_votes','sync_daily','topic_wants','thread_votes','sheet_likes','roles','profiles','profile_private',
     'person_affil','feed','fan_follows','app_config','v_leaders','v_thread','v_sheets','v_dpicks','v_chem_notes','v_fan_posts'];
 begin
-  for r in select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r','p','v','m') and relname <> all(keep) loop
+  for r in select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r','p','v','m') loop
     execute format('revoke all on public.%I from anon, authenticated', r.relname);
+    -- 화면이 직접 읽는 표는 읽기만 다시 줌(줄 단위 정책은 그대로)
+    if r.relname = any(keep) then execute format('grant select on public.%I to anon, authenticated', r.relname); end if;
   end loop;
 end $$;
 -- 칸 단위로 준 권한은 표 권한을 거둬도 함께 사라지므로 필요한 칸만 다시 줌
 grant select (id, name, name_en, tmdb_id, region, pop, credits_at, gender, merged_into) on public.people to anon, authenticated;
 grant select (id, role_id, name, person_id, in_set) on public.candidates to anon, authenticated;
 grant select (name, disp, photo, face, credit, ok) on public.actor_meta to anon, authenticated;
+-- 화면이 받는 칸(live_body.html TCOLS)과 같게
+grant select (id, cat, title, info, fact, user_made, created_by, sort, closes_at, closed_at, created_at, tags, work, work_at, links, src_medium, dst_medium, wants, buzz, buzz_at, opens_at, season, settled_at) on public.topics to anon, authenticated;
 
 -- 설정 표는 관리자만 읽음(화면은 필요한 값을 함수로 받음)
 alter policy "public read" on public.app_config using (exists (select 1 from public.profiles where profiles.id = (select auth.uid()) and profiles.is_admin));

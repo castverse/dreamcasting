@@ -59,7 +59,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
   const kr = (w.countries || []).includes("KR"), tid = "aub" + m[0] + id;
   const ctry = kr ? "한국" : CTRY[(w.countries || []).find((c) => c in CTRY) || ""] || "해외";
   const topic = { id: tid, cat: "bio", title: w.title, info: `${w.year}년 ${ctry} ${medium}, 실화`, fact: "", user_made: false, tags: ["실화", ...(w.genres || []).slice(0, 2)], src_medium: medium, dst_medium: medium,
-    work: { tmdb_id: Number(id), kind: medium, ...(b.remake ? { region: wregion } : {}), title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
+    work: { tmdb_id: Number(id), kind: medium, title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
       poster: w.poster ? "https://image.tmdb.org/t/p/w342" + w.poster : "", tmdb: `https://www.themoviedb.org/${m}/${id}`, cast: roles.map((r) => ({ ch: r.ch, name: r.orig })) },
     work_at: "2099-01-01T00:00:00Z", opens_at: "2099-01-01T00:00:00Z", season: 1, auto: { status: "pending", key: w.key, src: "bio", at: new Date().toISOString() } };
   if (dry) return { ok: { tid, title: w.title, roles } };

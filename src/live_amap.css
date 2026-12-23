@@ -21,16 +21,17 @@
 .bmp-g.net .bmp-n{--d:calc(86px*var(--s));--k:1;opacity:0}
 .bmp-g.net .bmp-n .ph{box-shadow:0 0 0 3px var(--ds-bg);transition:box-shadow .2s}
 .bmp-g.net .bmp-n.foc .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 6px var(--ds-info)}
+.bmp-g.net .bmp-n:focus-visible{outline:0}
+.bmp-g.net .bmp-n:focus-visible:not(.foc) .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 6px var(--ds-cta)}
 .bmp-g.net .bmp-n b{top:calc(100% + 6px);transform:translateX(-50%) scale(var(--k));transform-origin:50% 0;font-size:12px}
 .bmp-g.net .bmp-n.foc b{color:var(--ds-info)}
-.bmp-cd{flex:none;display:flex;align-items:center;gap:12px;height:60px;margin:8px 16px 0;padding:0 14px;border-radius:var(--ds-r-m);background:var(--ds-s1);box-shadow:var(--ds-well);font-size:13px}
-.bmp-cd p{flex:1;min-width:0;margin:0;color:var(--ds-mute);line-height:1.4}
-.bmp-cd em{flex:none;font:400 18px var(--ds-f-disp);color:var(--ds-info)}
-.bmp-cd .ln{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;max-height:38px;overflow:hidden}
-.bmp-cd .ln b{color:var(--ds-ink);white-space:nowrap}
-.bmp-cd .ln i{min-width:0;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ds-info)}
-.bmp-cd .ln i::before,.bmp-cd .ln i::after{content:"";display:inline-block;width:8px;height:2px;margin:0 4px 0 0;vertical-align:middle;background:var(--ds-info)}
-.bmp-cd .ln i::after{margin:0 0 0 4px}
+.bmp-cd{flex:none;display:flex;align-items:center;gap:8px;height:96px;margin:8px 16px 0;padding:0 12px 0 14px;border-radius:var(--ds-r-m);background:var(--ds-s1);box-shadow:var(--ds-well);font-size:13px}
+.bmp-cd>div{flex:1;min-width:0}
+.bmp-cd strong{display:block;font:700 16px/1.3 var(--ds-f-body);color:var(--ds-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmp-cd p{margin:2px 0 0;color:var(--ds-mute);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmp-cd p b{color:var(--ds-ink)}
+.bmp-cd p.w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all;color:var(--ds-info)}
+@media (max-height:700px){.bmp-cd{height:78px}.bmp-cd p.w{-webkit-line-clamp:1}}
 .bmp-bt{flex:none;display:flex;gap:10px;padding:10px 16px 4px}
 .bmp-bt .ds-btn{flex:1;min-width:0;height:46px;padding:0 10px;white-space:nowrap}
 .bmp-bt .ds-btn:disabled{opacity:.45}

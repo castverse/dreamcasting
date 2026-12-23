@@ -19,7 +19,7 @@ function wcSeg(c,i){let a=0,z=c.S.length-1;while(a<z){const m=(a+z+1)>>1;if(c.S[
 const wcItem=(c,i)=>{const s=wcSeg(c,i);return s.it[i-s.b]};
 /* i번째 작품이 든 쪽(60편)을 받아 제자리에 넣음 */
 function wcNeed(c,i){if(i<0||i>=c.T)return null;const s=wcSeg(c,i),p=Math.floor((i-s.b)/WC_P);if(s.pg[p])return s.pg[p];return s.pg[p]=rpc('arc_works',{p_year:s.y,p_genre:c.g||null,p_lim:WC_P,p_off:p*WC_P}).then(d=>{if(!d)throw 0;(d.items||[]).forEach((x,j)=>{if(p*WC_P+j<s.n)s.it[p*WC_P+j]=x});if(WC.c===c&&WC.i>=0)wcDraw(true)}).catch(e=>{setTimeout(()=>{delete s.pg[p]},4000);throw e})}
-async function wcOpen(){const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;WC.th.clear();wcStop();clearTimeout(WC.st);const live=()=>s===ARC.seq&&ARC.v==='works'&&ARC.gen===g,B=()=>document.querySelector('#arc .wcv');
+async function wcOpen(){if(YU.on)yuDrop();const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;WC.th.clear();wcStop();clearTimeout(WC.st);const live=()=>s===ARC.seq&&ARC.v==='works'&&ARC.gen===g,B=()=>document.querySelector('#arc .wcv');
  if(!ARC.mine)arcMine().then(()=>{if(live())wcDraw(true)}).catch(()=>{});
  let c=null;try{c=await wcGet(g)}catch(e){if(live()&&B())B().innerHTML=arcFail();return}if(!live()||!B())return;
  if(!c.T){B().innerHTML='<p class="arc-e">이 장르 작품이 아직 없어요<button type="button" class="ds-btn sec sm" data-act="wc-all">장르 전체 보기</button></p>';return}

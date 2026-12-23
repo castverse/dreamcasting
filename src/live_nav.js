@@ -49,8 +49,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="team-
 /* 외국 배우는 원어 이름(한국어 표기) */
 var ORIG={};
 /* 12/11 로딩 개선: 원어 이름 표기를 기기에 남겨 두고 다음 방문에 바로 씀(이름이 늦게 바뀌며 줄이 밀리던 것 방지). 못 찾은 이름(null)은 하루만 기억 */
-(function(){try{const o=JSON.parse(localStorage.getItem('dc_c_orig')||'null');if(o&&o.d){const fresh=Date.now()-o.t<864e5;for(const k in o.d)if(o.d[k]||fresh)ORIG[k]=o.d[k]}}catch(e){}})();
-let origSaveT=0;function origSave(){clearTimeout(origSaveT);origSaveT=setTimeout(()=>{try{const d={},ks=Object.keys(ORIG).slice(-4000);ks.forEach(k=>d[k]=ORIG[k]);localStorage.setItem('dc_c_orig',JSON.stringify({t:Date.now(),d}))}catch(e){}},1500)}
+/* 12/23: 못 찾은 이름을 하루 뒤 다시 묻는 시각(nt)을 저장할 때마다 새로 찍어, 자주 오는 기기에서는 서버가 고쳐도 한글로만 남았음. nt는 다시 물을 때만 찍음 */
+let origNt=Date.now();
+(function(){try{const o=JSON.parse(localStorage.getItem('dc_c_orig')||'null');if(o&&o.d){const fresh=o.nt&&Date.now()-o.nt<864e5;if(fresh)origNt=o.nt;for(const k in o.d)if(o.d[k]||fresh)ORIG[k]=o.d[k]}}catch(e){}})();
+let origSaveT=0;function origSave(){clearTimeout(origSaveT);origSaveT=setTimeout(()=>{try{const d={},ks=Object.keys(ORIG).slice(-4000);ks.forEach(k=>d[k]=ORIG[k]);localStorage.setItem('dc_c_orig',JSON.stringify({t:Date.now(),nt:origNt,d}))}catch(e){}},1500)}
 async function loadOrig(names,ctx){const all=[...new Set((names||[]).filter(n=>n&&!(n in ORIG)))];if(!all.length)return false;let any=false;for(let i=0;i<all.length;i+=60){if(await loadOrig1(all.slice(i,i+60),ctx))any=true}return any}
 async function loadOrig1(need,ctx){need.forEach(n=>ORIG[n]=null);
  try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({names:need,ctx:ctx||[]})});if(!r.ok)return false;const d=await r.json();let ch=false;

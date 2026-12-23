@@ -6,31 +6,48 @@
 .shf-hd small,.shf-gr small{font-size:12px;font-weight:400;color:var(--ds-mute)}
 .shf-hd button,.shf-tx button,.shf-gr small.go{padding:0;border:0;background:none;font:400 13px var(--ds-f-body);color:var(--ds-cta);cursor:pointer}/* 누르는 것: 버튼 tab */
 .shf-hd button,.shf-tx button{min-height:44px}
-/* 선반 */
-.shf-row{--sh:280px;flex:1 1 0;min-height:150px;display:flex;align-items:flex-end;gap:8px;padding:0 16px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+/* 선반(12/22 David, 시안 32 B안: 천 장정, 포스터 조각, 금박). 질감은 assets/shelf의 명암 그림 한 장씩을 책 색 위에 겹침(실시간 흐림 없음) */
+.shf-row{--bh:280px;--sw:50px;--gold:linear-gradient(100deg,rgba(0,0,0,.38),rgba(255,255,255,.12) 32%,rgba(0,0,0,.2) 50%,rgba(255,255,255,.3) 68%,rgba(0,0,0,.36)),linear-gradient(var(--ds-tier),var(--ds-tier));flex:1 1 0;min-height:150px;display:flex;align-items:flex-end;gap:1px;padding:0 14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;background:url(../shelf/back.webp) center top/100% 100%;box-shadow:inset 0 14px 18px rgba(0,0,0,.6)}
 .shf-row::-webkit-scrollbar{display:none}
-.shf-b{content-visibility:auto;position:relative;flex:1 0 48px;width:48px;max-width:72px;height:calc(var(--sh) - 20px);padding:0;border:0;background:none;cursor:pointer;transition:width .45s cubic-bezier(.3,.7,.2,1),height .45s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
-.shf-b.on{flex:none;max-width:none;width:calc((var(--sh) - 12px)*2/3 + 4px);height:calc(var(--sh) - 6px)}
-.shf-in{position:absolute;inset:0;overflow:hidden;border-radius:3px;background:var(--ds-s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
-.shf-b.on .shf-in{right:4px;border:4px solid var(--ds-ink);box-sizing:border-box;box-shadow:4px 0 0 var(--ds-mute2),0 0 30px rgba(244,235,208,.26)}
-.shf-tint{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(18px) saturate(1.3) brightness(.62)}
-.shf-po{position:absolute;inset:0;display:grid;place-items:center;background:var(--ds-s3) center/cover no-repeat;opacity:0;transition:opacity .3s}
-.shf-po b{padding:12px;font:400 24px/1.2 var(--ds-f-disp);color:var(--ds-info);font-style:normal;text-align:center}
-.shf-b.on .shf-po{opacity:1}
-.shf-sp{position:absolute;left:0;top:0;bottom:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0 12px;box-sizing:border-box;box-shadow:inset 5px 0 8px rgba(255,255,255,.1),inset -6px 0 10px rgba(0,0,0,.45);transition:opacity .2s}
-.shf-b.on .shf-sp{opacity:0}
-.shf-sp b{min-height:0;flex:1;overflow:hidden;font:400 21px/1.12 var(--ds-f-disp);color:var(--ds-info);text-shadow:0 1px 4px rgba(0,0,0,.7)}
-.shf-sp b.v{display:flex;flex-direction:column;align-items:center}
-.shf-sp b i{display:block;min-height:9px;font-style:normal}
-.shf-sp b.h{writing-mode:vertical-rl;font-size:18px;line-height:22px;white-space:nowrap;text-overflow:ellipsis}
-.shf-sp em{flex:none;padding-top:6px;font-size:13px;font-style:normal;color:var(--ds-ink)}
-.shf-e{flex:1 0 48px;max-width:72px;height:calc(var(--sh) - 20px);border:1px dashed var(--ds-line2);border-radius:3px;box-sizing:border-box}
-.shf-e.big{flex:none;max-width:none;width:calc((var(--sh) - 6px)*2/3);height:calc(var(--sh) - 6px);display:grid;place-items:center;border-width:2px}
-.shf-e.big b{font:400 22px/1.3 var(--ds-f-disp);color:var(--ds-mute);text-align:center}
-.shf-row:not(.none) .shf-e{opacity:.6}
-.shf-bd{flex:none;height:12px;background:linear-gradient(180deg,var(--ds-line2),var(--ds-s2));box-shadow:0 12px 22px rgba(0,0,0,.7)}
+.shf-b{content-visibility:auto;position:relative;flex:none;width:var(--sw);height:calc(var(--bh) - var(--dh));padding:0;border:0;background:none;cursor:pointer;perspective:1500px;perspective-origin:50% 100%;transition:width .55s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
+.shf-b.on{content-visibility:visible;width:calc((var(--bh) - var(--dh))*var(--r)*.94 + var(--sw)*.342 + 13px)}
+.shf-b.on.np{width:calc((var(--bh) - var(--dh))*var(--r)*.94 + var(--sw)*.342 - 2px)}
+.shf-b::before{content:"";position:absolute;left:-4px;right:-4px;bottom:-5px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
+.shf-bx{position:absolute;left:0;top:0;width:var(--sw);height:100%;transform-style:preserve-3d;transform-origin:0 50%;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.shf-b.on .shf-bx{transform:rotateY(-70deg)}
+.shf-sp,.shf-cv{position:absolute;top:0;height:100%;overflow:hidden;box-sizing:border-box;background:var(--c);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.shf-sp{left:0;width:100%;display:flex;flex-direction:column;align-items:center;padding:22px 0 9px;border-radius:3px 3px 2px 2px/4px 4px 3px 3px}
+/* 금박 줄: 위 두 줄, 아래 두 줄 */
+.shf-sp::before{content:"";position:absolute;inset:9px 0 4px;pointer-events:none;background:linear-gradient(var(--ds-tier),var(--ds-tier)) 0 0/100% 2px no-repeat,linear-gradient(var(--ds-tier),var(--ds-tier)) 0 5px/100% 1px no-repeat,linear-gradient(var(--ds-tier),var(--ds-tier)) 0 calc(100% - 23px)/100% 1px no-repeat,linear-gradient(var(--ds-tier),var(--ds-tier)) 0 100%/100% 1px no-repeat;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.4),#000 32%,rgba(0,0,0,.7) 60%,rgba(0,0,0,.4));mask-image:linear-gradient(90deg,rgba(0,0,0,.4),#000 32%,rgba(0,0,0,.7) 60%,rgba(0,0,0,.4))}
+.shf-tx1,.shf-tx2,.shf-po::after{position:absolute;inset:0;background:url(../shelf/sp-cloth.webp) 0 0/100% 100% no-repeat}
+.shf-tx2{background-image:url(../shelf/cv-cloth.webp)}
+.shf-pl{position:relative;flex:none;width:34px;box-shadow:0 0 0 1px var(--ds-tier)}
+.shf-pl>i{position:absolute;inset:0;background-repeat:no-repeat}
+.shf-pl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(0,0,0,.35),rgba(255,255,255,.14) 30%,transparent 55%,rgba(0,0,0,.45))}
+.shf-lf{position:relative;flex:none;display:grid;place-items:center;height:46px}
+.shf-lf svg{height:38px}
+.shf-lf path,.shf-np path{fill:none;stroke:var(--ds-tier);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.shf-sp b,.shf-sp em,.shf-np b{position:relative;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400;font-style:normal}
+.shf-sp b{flex:1;min-height:0;margin:8px 0 14px;overflow:hidden;font-family:var(--ds-f-disp);font-size:clamp(12px,calc((var(--bh) - 126px)/var(--n)/1.12),20px);line-height:1.1}
+.shf-sp b.v{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.shf-sp b i{display:block;min-height:.42em;font-style:normal}
+.shf-sp b.h{writing-mode:vertical-rl;font-size:17px;line-height:24px;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.shf-sp em{flex:none;font:400 12px/14px var(--ds-f-num);min-height:14px}
+/* 표지: 책등에서 뒤로 뻗은 면. 왼쪽 16px은 천, 나머지는 포스터 전체(자르지 않음) */
+.shf-cv{left:calc(var(--sw) - 1px);width:calc((var(--bh) - var(--dh))*var(--r) + 16px);transform-origin:0 50%;transform:rotateY(90deg);border-radius:0 4px 4px 0;visibility:hidden;transition:visibility 0s .55s}
+.shf-b.on .shf-cv{visibility:visible;transition:none}
+.shf-b.np .shf-cv{width:calc((var(--bh) - var(--dh))*var(--r))}
+.shf-po{position:absolute;left:16px;right:0;top:0;bottom:0;background:var(--ds-s3) 0 0/100% 100% no-repeat;box-shadow:-1px 0 0 var(--ds-tier),-3px 0 4px rgba(0,0,0,.35)}
+.shf-po::after{content:"";background-image:url(../shelf/cv-paper.webp);background-size:112% 100%;background-position:100% 0}
+.shf-np{position:absolute;inset:12px 12px 12px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px;outline:1px solid var(--ds-tier);outline-offset:-5px;box-shadow:0 0 0 1px var(--ds-tier)}
+.shf-np svg{height:72px}.shf-np path{stroke-width:1}
+.shf-np b{font:400 23px/1.25 var(--ds-f-disp);text-align:center;overflow-wrap:anywhere}
+.shf-e{flex:none;width:var(--sw);height:calc(var(--bh) - 8px);margin-left:4px;border:1px dashed rgba(236,231,220,.28);border-radius:3px;box-sizing:border-box}
+.shf-e.big{width:calc(var(--bh)*2/3);height:var(--bh);margin-left:0;display:grid;place-items:center;border-width:2px}
+.shf-e.big b{font:400 22px/1.3 var(--ds-f-disp);color:var(--ds-ink);text-align:center}
+.shf-bd{flex:none;position:relative;height:18px;background:url(../shelf/shelf.webp) center/100% 100%;box-shadow:0 12px 20px rgba(0,0,0,.65)}
 /* 펼친 작품에서 캐스팅한 배역: 아치와 뒤 후광, 배역 이름만 */
-.shf-now{flex:none;height:204px;display:flex;align-items:center;gap:16px;margin-top:14px;padding:0 16px;box-sizing:border-box;animation:shfIn .45s cubic-bezier(.3,.7,.2,1)}
+.shf-now{flex:none;height:204px;display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 16px;box-sizing:border-box;animation:shfIn .45s cubic-bezier(.3,.7,.2,1)}
 @keyframes shfIn{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
 .shf-rs{flex:none;display:flex;gap:16px}
 .shf-r{flex:none;width:112px;color:var(--ds-info);text-align:center;text-decoration:none}
@@ -60,4 +77,4 @@
 .shf-br i{flex:1;height:6px;border-radius:2px;background:var(--ds-line)}
 .shf-br i.on{background:var(--ds-info)}
 @media (max-height:700px){.shf{padding-top:6px}.shf-hd{margin-bottom:2px}.shf-now{height:158px;margin-top:10px}.shf-r{width:84px}.shf-ar{height:105px}.shf-r b{font-size:16px}.shf-now.many .shf-ar{height:84px}.shf-now.many .shf-r{width:68px}.shf-tx>b{font-size:20px}.shf-gr{margin-top:0;height:50px}}
-@media (prefers-reduced-motion:reduce){.shf-b,.shf-po,.shf-sp{transition:none}.shf-now{animation:none}}
+@media (prefers-reduced-motion:reduce){.shf-b,.shf-bx,.shf-cv{transition:none}.shf-now{animation:none}}

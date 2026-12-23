@@ -15,7 +15,9 @@ const RT_IC={vote:'<path d="M4 7h16v12H4z"/><path d="M8 7V4h8v3M9 13l2 2 4-4"/>'
 const rtIc=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RT_IC[k]||''}</svg>`;
 function rtTiles(T){return `<div class="rt-tiles">${T.map(x=>`<button type="button" class="rt-t${x.on?' on':''}" data-act="${x.act}" data-k="${esc(x.k)}"><span class="rt-tt">${rtIc(x.ic)}<b>${esc(x.t)}</b></span><span class="rt-tl"><span>${esc(x.a||'')}</span><small>${esc(x.b||'')}</small></span></button>`).join('')}</div>`}
 function rtLocked(){const b=document.body;return b.classList.contains('op-lock')||b.classList.contains('fst-play')||!!document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')}
-function rtImg(u,w){u=String(u||'');return u.replace(/\/t\/p\/w(92|154|185|342|500)\//,'/t/p/'+(w||'w780')+'/')}
+/* 12/22 David "너무 저품질": 큰 사진은 화면이 실제로 쓰는 픽셀만큼 큰 것을 받음. 휴대폰은 w780(배율은 2까지만 셈), 확대된 PC와 태블릿은 w1280 */
+function rtBig(){const w=Math.min(innerWidth,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appw'))||393);return w*(+document.documentElement.dataset.k||1)*Math.min(2,window.devicePixelRatio||1)>900?'w1280':'w780'}
+function rtImg(u,w){u=String(u||'');return u.replace(/\/t\/p\/(?:w(?:92|154|185|342|500)|original)\//,'/t/p/'+(w||rtBig())+'/')}
 function rtTop(){return (typeof TOPICS!=='undefined'&&TOPICS||[]).filter(t=>typeof hubOpen==='function'?hubOpen(t):true)}
 function rtTopicOf(id){return (typeof TOPICS!=='undefined'&&TOPICS||[]).find(t=>t.id===id)}
 /* ---------- 캐스팅 탭, 탐색 탭 첫 화면 ---------- */

@@ -1,0 +1,40 @@
+/* @load 20261223-1830 리그 배우 팝업을 스크롤 없이 한 화면에(12/23 David). 내용은 src/live_s5.js flSeatBody, 넘치는 줄 접기는 flSeatFit. 360x640에서도 버튼까지 보여야 함 */
+.dsh-p:has(.fl-seatsh){max-height:95dvh}
+.dsh-p:has(.fl-seatsh) header{padding:6px 18px 6px}
+.dsh-p:has(.fl-seatsh) .dsh-b{overflow-x:hidden;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.fl-seatsh{font-family:var(--ds-f-body);color:var(--ds-ink);word-break:keep-all}
+.fl-ss-h{display:flex;gap:16px;align-items:stretch}
+.fl-ss-h>.ph{flex:none;display:block;width:min(48%,27dvh);aspect-ratio:3/4;border-radius:var(--ds-r-m);background:var(--ds-s3) center/cover no-repeat;position:relative;overflow:hidden}
+.fl-ss-i{flex:1;min-width:0;display:flex;flex-direction:column}
+.fl-ss-t{margin:0;display:grid;gap:clamp(2px,.7dvh,6px)}
+.fl-ss-t div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fl-ss-t dt{font-size:13px;color:var(--ds-mute);white-space:nowrap}
+.fl-ss-t dd{margin:0;font-size:15px;font-weight:700;color:var(--ds-info);text-align:right}
+.fl-hold{display:block;font-style:normal;font-size:11px;font-weight:400;color:var(--ds-tier)}
+.fl-ss-i h4{margin:clamp(6px,1.6dvh,14px) 0 4px;font-size:13px;font-weight:700}
+.fl-wk{flex:1 1 0;min-height:56px;display:flex;gap:8px}
+.fl-wk>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.fl-wk span{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.fl-wk i{display:block;width:80%;max-width:36px;min-height:3px;background:var(--ds-info);border-radius:4px 4px 0 0}
+.fl-wk b{font-size:12px;line-height:17px;color:var(--ds-info)}
+.fl-wk small{font-size:11px;line-height:16px;color:var(--ds-mute)}
+.fl-tw{margin:10px 0 0;font-size:13px;line-height:20px;text-align:center}
+.fl-tw b{color:var(--ds-info)}
+.fl-seatsh .fl-bo{width:100%;margin:8px 0 0}
+.fl-seatsh p.fl-bo{font-size:13px;line-height:20px;text-align:center;color:var(--ds-mute)}
+.fl-seatsh p.fl-bo.on{color:var(--ds-tier)}
+.fl-bon{display:block;margin-top:4px;text-align:center;font-size:12px;line-height:17px;color:var(--ds-mute)}
+.fl-rp{display:flex;gap:8px;align-items:baseline;margin-top:8px}
+.fl-rp .op{flex:none;font-size:12px;font-weight:700;color:var(--ds-info)}.fl-rp .op.buy{color:var(--ds-up)}.fl-rp .op.watch{color:var(--ds-mute)}
+.fl-rp p{margin:0;font-size:13px;line-height:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fl-ss-l{list-style:none;margin:8px 0 0;padding:0}
+.fl-ss-l li{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px}
+.fl-ss-l li[hidden]{display:none}
+.fl-ss-l em{flex:none;width:56px;font-style:normal;font-size:12px;color:var(--ds-mute)}
+.fl-ss-l em.ok{color:var(--ds-up)}.fl-ss-l em.on{color:var(--ds-info)}.fl-ss-l em.top{color:var(--ds-tier)}
+.fl-ss-l span,.fl-ss-l a{flex:1;min-width:0;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ds-ink);text-decoration:none}
+.fl-ss-l li:has(>a)::after{content:"›";flex:none;color:var(--ds-mute)}
+.fl-ss-m{margin:2px 0 0;font-size:12px;line-height:18px;color:var(--ds-mute)}
+.fl-ss-b{display:flex;gap:8px;margin-top:10px}
+.fl-ss-b .b{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.fl-ss-n{margin:8px 0 0;font-size:12px;line-height:17px;color:var(--ds-mute)}

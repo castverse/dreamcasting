@@ -7,20 +7,22 @@
    포스터처럼 얼굴 정보가 없는 사진은 칸 비율이 사진과 다를 때만 같은 사진 블러로 넓힘 */
 const PF={f:{},ask:new Set(),t:0,nat:{},tc:{},ro:null};
 const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['w1280',1280],['original',1e9]];
-const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');return m&&m[1]};
+/* 12/23 배역 사진(role_pic) 일부는 TVmaze 사진이라 'tvm_번호.jpg'로 얼굴 위치를 찾음 */
+const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/uploads\/images\/\w+\/\d+\/(\d+\.(?:jpg|png))/.exec(u||'');return v&&'tvm_'+v[1]};
 const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');
 const PF_SKIP='.zm,.arc-c.w,.arc-mp,.c4-po,.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
 function pfAsk(p){if(p in PF.f||PF.ask.has(p))return;PF.ask.add(p);pfFlush()}
 function pfFlush(){clearTimeout(PF.t);PF.t=setTimeout(async()=>{const ps=[...PF.ask].slice(0,120);ps.forEach(x=>PF.ask.delete(x));
  try{const r=await rpc('face_get',{paths:ps})||{};ps.forEach(x=>PF.f[x]=r[x]||0)}catch(e){ps.forEach(x=>PF.f[x]=0)}pfScan(document.body,true);if(PF.ask.size)pfFlush()},160)}
 /* 크기 이름 바꾸기: 지금보다 작게는 바꾸지 않음 */
-function pfSized(u,need,origW){const m=/\/t\/p\/([a-z0-9]+)\//.exec(u);if(!m)return u;const cur=PF_SZ.findIndex(x=>x[0]===m[1]);
+function pfSized(u,need,origW,land){const m=/\/t\/p\/([a-z0-9]+)\//.exec(u);if(!m)return u;const cur=PF_SZ.findIndex(x=>x[0]===m[1]);
  let i=PF_SZ.findIndex(x=>x[1]>=need);if(i<0)i=PF_SZ.length-1;if(origW&&PF_SZ[i][1]>=origW)i=PF_SZ.length-1;
- if(PF_SZ[i][0]==='w1280'&&!/backdrop/.test(u))i=PF_SZ.findIndex(x=>x[0]==='original');
+ /* 가로 장면 사진은 w1280이 있으므로 원본(3840)까지 받지 않음 */if(land&&PF_SZ[i][1]>1280&&need<2600&&origW>1280)i=PF_SZ.findIndex(x=>x[0]==='w1280');
+ if(PF_SZ[i][0]==='w1280'&&!land&&!/backdrop/.test(u))i=PF_SZ.findIndex(x=>x[0]==='original');
  return i>cur?u.replace(`/t/p/${m[1]}/`,`/t/p/${PF_SZ[i][0]}/`):u}
 function pfSetSrc(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute('srcset');el.src=u}}else el.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`}
 /* 사진 아래쪽 평균색(어둡게) */
-function pfTint(el,u,p){const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
+function pfTint(el,u,p){if(p.startsWith('tvm_'))return;/* 원본을 색 읽기로 한 번 더 받지 않음 */const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
  if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);pfStat(p,x.getImageData(0,0,8,8).data);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
   PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);pfGrade(e,p);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
@@ -69,11 +71,11 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  if(el.tagName==='IMG'&&getComputedStyle(el).objectFit!=='none')s=s0;/* img는 cover 배율 고정, 위치만 */
  /* 12/14 David: 얼굴이 사진의 절반을 넘는 클로즈업(TMDB 프로필 대부분)은 VS와 촉 칸을 덮으려다 이마부터 입까지만 보였음. 얼굴(이마~턱)이 칸 높이의 44%를 넘지 않게 줄이고, 덮지 못한 가장자리는 검정으로 부드럽게 사라지게 */
  let cap=false;if(!PF_FIT&&hasC&&f[5]>0&&el.tagName!=='IMG'&&el.closest('#duel,.ck-hero,.ck-picks')){const sc=.44*H/f[5];const s2=Math.min(s,Math.max(sc,H*.78));if(s2<s-.5){s=s2;cap=true}}
- const dw=ar*s,dh=s;
+ const dw=ar*s,dh=s,land=ar>1.2;
  if(cap){let ox=ax*W-f[6]*dw;/* 12/18 #81: 오른쪽 사진(--fx>.5)은 바깥쪽 오른쪽 끝에 붙임. 왼쪽 끝으로만 당기면 CF처럼 --cov0이 0인 오른쪽 사진이 칸 왼쪽으로 끌려가 오른쪽이 비었음 */ox=ax>.5?Math.max(c1*W-W*.04-dw,ox):Math.min(c0*W+W*.04,ox);let oy=dh<H?H-dh:Math.min(0,Math.max(H-dh,ay*H-f[7]*dh));
   const fd=Math.round(Math.min(48,dw*.18)),x0=Math.round(ox),x1=Math.round(ox+dw),y0=Math.round(oy),mk=[];
   if(x0>-1)mk.push(`linear-gradient(to right,transparent ${x0}px,#000 ${x0+fd}px)`);if(x1<W+1)mk.push(`linear-gradient(to left,transparent ${Math.round(W-x1)}px,#000 ${Math.round(W-x1)+fd}px)`);if(y0>0)mk.push(`linear-gradient(to bottom,transparent ${y0}px,#000 ${y0+fd}px)`);
-  const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
+  const need=dw*dpr;const nu=pfSized(u,need,orig,land);if(nu!==u)pfSetSrc(el,nu);
   if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;
   el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat';el.style.setProperty('--pfgap','0px');
   const m=mk.join(',');el.style.webkitMaskImage=m;el.style.maskImage=m;el.style.webkitMaskComposite=mk.length>1?'source-in':'';el.style.maskComposite=mk.length>1?'intersect':'';el.dataset.pfcap='1';return true}
@@ -82,7 +84,7 @@ function pfFit(el,box,f,u){const W=box.clientWidth,H=box.clientHeight;if(W<8||H<
  let ox=ax*W-f[6]*dw;if(cs.getPropertyValue('--free').trim()!=='1')ox=Math.min(0,Math.max(W-dw,ox));
  /* 12/6 VS: 한쪽을 골라 칸이 넓어져도 사진이 --cov0~--cov1(칸 폭 비율) 구간을 덮게 해서 사진 옆이 검게 갈라지지 않게 */
  if(hasC){ox=Math.min(ox,c0*W);ox=Math.max(ox,c1*W-dw)}
- const need=dw*dpr;const nu=pfSized(u,need,orig);if(nu!==u)pfSetSrc(el,nu);
+ const need=dw*dpr;const nu=pfSized(u,need,orig,land);if(nu!==u)pfSetSrc(el,nu);
  if(el.tagName==='IMG'){el.style.objectFit='cover';el.style.objectPosition=`${(ox/(W-dw||1)*100).toFixed(1)}% ${(oy/(H-dh||1)*100).toFixed(1)}%`}
  else{if(/radial-gradient/.test(el.style.backgroundImage))el.style.backgroundImage=`url('${pfSrc(el).replace(/'/g,'%27')}')`;el.style.backgroundSize=`${dw.toFixed(1)}px ${dh.toFixed(1)}px`;el.style.backgroundPosition=`${ox.toFixed(1)}px ${oy.toFixed(1)}px`;el.style.backgroundRepeat='no-repeat'}
  /* 원본이 칸보다 작아 흐려질 사진: 확대하지 않고 블러 확장 */
@@ -104,7 +106,7 @@ function pfPoster(el,box,u,p){const W=box.clientWidth,H=box.clientHeight;if(W<8|
   else{if(getComputedStyle(el).position==='static')el.style.position='relative';el.classList.add('pf-ext');el.style.setProperty('--nb',`url("${(nu||u).replace(/"/g,'%22')}")`)}}
  if(mis&&el.tagName==='IMG'&&el.parentElement){const pp=el.parentElement;if(getComputedStyle(pp).position==='static')pp.style.position='relative';pp.classList.add('pf-extbox');pp.style.setProperty('--nb',`url("${(nu||u).replace(/"/g,'%22')}")`)}
  return true}
-function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(u);
+function pfOne(el,force){if(el.closest(PF_SKIP)&&!el.classList.contains('tdf-i'))return;let u=pfSrc(el),p=pfPath(u);
  if(!p&&el.tagName!=='IMG'){/* 배경을 CSS 변수(--ab 등)로 넘기는 칸: 색 이음만 */const m=/--[a-z]+\s*:\s*url\(["']?([^"')]+)/.exec(el.getAttribute('style')||'');const q=m&&pfPath(m[1]);if(q&&el.dataset.pk!==q){el.dataset.pk=q;el.dataset.pf=q;pfTint(el,m[1],q)}return}
  if(!p)return;
  if(el.tagName==='IMG'&&!el.dataset.pbx)el.dataset.pbx=getComputedStyle(el).objectFit!=='cover'&&el.parentElement?'p':'s';
@@ -116,7 +118,7 @@ function pfOne(el,force){if(el.closest(PF_SKIP))return;let u=pfSrc(el),p=pfPath(
   if(!pfFit(el,box,f,u))return;pfTint(el,u,p);pfGrade(el,p)}
  else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
  el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
-function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
+function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
 PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
 let PF_T=0;new MutationObserver(()=>{if(PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
 setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);

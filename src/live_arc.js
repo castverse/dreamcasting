@@ -33,8 +33,11 @@ function arcWork(x){const m=ARC.wmap&&ARC.wmap.get(x.k),km=String(x.k||'').split
  return `<button type="button" class="arc-c w" data-act="arc-w" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.t)}${x.y?', '+x.y+'년':''}${x.c?', '+esc(x.c)+' 역':''}">${arcGlow(arcPo(x.p))}<span class="ph"${arcBg(arcPo(x.p))}>${x.p?'':`<i>${esc(x.t)}</i>`}</span>${mk}</button>`}
 function arcActor(x){const sm=(ARC.sort==='name'&&x.ko)||(x.w?(x.y?x.y+', ':'')+x.w:nmTag(x.n)?x.n.replace(/^.*\(([^()]*)\)$/,'$1'):'');const fav=arcFavs('a').some(f=>+f.ref===+x.id),mk=fav?'<em class="arc-mk fav">내 최애</em>':ARC.pset&&ARC.pset.has(+x.id)?'<em class="arc-mk">캐스팅함</em>':'';
  return `<a class="arc-c a" href="#a/${encodeURIComponent(x.n)}~${+x.id}"><span class="ph"${arcBg(arcFace(x.n,x.p))}></span><span class="cap"><b>${esc(x.en||(ARC.v==='people'?nmBase(x.n):dnS(x.n)))}</b>${sm?`<small>${esc(sm)}</small>`:''}</span>${mk}</a>`}
+/* 12/23 배역 사진은 배우 프로필이 아니라 그 작품 속 모습(서버 role_pic, docs/rules/2026-12-23-role-photo.md). x.rp가 null이면 아직 고르지 못한 배역이라 작품 포스터,
+   x.rp가 아예 없으면 서버 스위치(app_config role_pic)가 꺼진 것이라 예전처럼 배우 사진 */
+function rolePic(x,old){if(!x||x.rp===undefined)return old();if(!x.rp)return arcPo(x.po);const p=pfPath(x.rp.u);if(p&&x.rp.f)PF.f[p]=x.rp.f;return x.rp.u}
 /* 배역 카드에는 배우 이름을 쓰지 않음(12/22 David: 배역 자체에만 집중) */
-function arcRole(x){const o=(x.o||'').trim(),u=(o&&arcFace(o,x.img))||arcPo(x.po);
+function arcRole(x){const o=(x.o||'').trim(),u=rolePic(x,()=>(o&&arcFace(o,x.img))||arcPo(x.po));
  return `<a class="arc-c r" href="#role/${+x.id}"><span class="ph"${arcBg(u)}></span><span class="cap"><b>${esc(chS(x.ch||''))}</b><small>${esc(x.t||'')}</small></span></a>`}
 /* 빈 칸도 들어올 사진과 같은 비율로(작품 2:3, 배우와 배역 3:4). 12/22 화면 밀림 */
 const arcSkel=(n,k)=>Array.from({length:n},()=>`<span class="arc-c sk ${k||'w'}" aria-hidden="true"><span class="ph"></span>${k==='r'?'<span class="cap"></span>':''}</span>`).join('');
@@ -79,17 +82,18 @@ function arcSave(){try{sessionStorage.setItem('dc_arc',JSON.stringify({y:ARC.yea
 (function(){try{const o=JSON.parse(sessionStorage.getItem('dc_arc')||'null');if(o){ARC.year=+o.y||0;ARC.gen=o.g||'';ARC.ini=o.i||'ㄱ';ARC.sort=ARC_SORT.some(x=>x[0]===o.s)?o.s:'name';ARC.type=o.t||'WDMG'}}catch(e){}})();
 /* ---------- 배역 페이지 ---------- */
 const ARC_RC={};
-async function arcRoleGet(id){if(ARC_RC[id])return ARC_RC[id];const d=await rpc('arc_role',{p_rid:id});if(d){d.like.sort((a,b)=>(b.img?1:0)-(a.img?1:0));ARC_RC[id]=d}return d}
+async function arcRoleGet(id){if(ARC_RC[id])return ARC_RC[id];const d=await rpc('arc_role',{p_rid:id});if(d){const hp=x=>(x.rp===undefined?x.img:x.rp)?1:0;d.like.sort((a,b)=>hp(b)-hp(a));ARC_RC[id]=d}return d}
 async function arcRolePaint(e,s){const id=ARC.id;ARC.pk=null;if(!ARC_RC[id])e.innerHTML='<p class="arc-e ld">배역을 펼치는 중</p>';let d=null,err=false;try{d=await arcRoleGet(id)}catch(x){err=true}if(s!==ARC.seq)return;
  if(!d){e.innerHTML=err?arcFail():'<p class="arc-e">이 배역은 아직 도감에 없어요<button type="button" class="ds-btn sec sm" data-act="arc-go" data-h="types">배역 도감으로</button></p>';return}ARC.role=d;
- const o=(d.o||'').trim(),u=(o&&arcFace(o,d.img))||arcPo(d.po),nm=chS(d.ch||''),full=String(d.ch||'').trim(),T=[];
+ const o=(d.o||'').trim(),u=rolePic(d,()=>(o&&arcFace(o,d.img))||arcPo(d.po)),sm=!!(d.rp&&d.rp.cw<480),cr=d.rp&&/^https:\/\/www\.tvmaze\.com\//.test(d.rp.c||'')?`<a class="rp-cr" href="${SB_URL}/functions/v1/go?p=tvmaze&k=photo_credit&u=${encodeURIComponent(d.rp.c)}" target="_blank" rel="noopener nofollow">사진 출처 TVmaze</a>`:'',nm=chS(d.ch||''),full=String(d.ch||'').trim(),T=[];
  if(o)T.push({k:'orig',t:'원작 배우',ic:'actor',a:dnS(o),b:d.other.length?`다른 배역 ${d.other.length}개`:'배우 페이지',act:'arc-r'});
  if(d.like.length)T.push({k:'like',t:'닮은 배역',ic:'role',a:d.like.slice(0,2).map(x=>chS(x.ch)).join(', '),b:'결이 같은 배역',act:'arc-r'});
  if(d.rt)T.push({k:'type',t:'배역의 결',ic:'star',a:RT16[d.rt]||'',b:'16가지 유형 중',act:'arc-r'});
  T.push({k:'work',t:d.mates.length?'작품과 상대역':'작품',ic:'work',a:`《${d.t}》`,b:d.mates.length?d.mates.slice(0,2).map(x=>chS(x.ch)).join(', '):'작품 도감에서 보기',act:'arc-r'});
- e.innerHTML=`<div class="arc-hero"${arcBg(u)}></div><i class="arc-fade" aria-hidden="true"></i><div class="arc-rin"><div class="arc-rh"><span>《${esc(d.t)}》${d.y?' '+esc(d.y):''}${o?`, 원작 ${esc(dnS(o))}`:''}</span><h1>${esc(nm)}</h1>${full&&full!==nm?`<small>${esc(full)}</small>`:''}${d.sum?`<p>${esc(d.sum)}</p>`:''}${d.tags.length?`<div class="arc-tg">${d.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}</div>${rtTiles(T)}
+ e.innerHTML=`${sm?`<div class="arc-hero rp-smh"><span class="rp-a"${arcBg(u)}></span></div>`:`<div class="arc-hero"${arcBg(u)}></div>`}<i class="arc-fade" aria-hidden="true"></i><div class="arc-rin"><div class="arc-rh"><span>《${esc(d.t)}》${d.y?' '+esc(d.y):''}${o?`, 원작 ${esc(dnS(o))}`:''}</span><h1>${esc(nm)}</h1>${full&&full!==nm?`<small>${esc(full)}</small>`:''}${d.sum?`<p>${esc(d.sum)}</p>`:''}${d.tags.length?`<div class="arc-tg">${d.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}${cr}</div>${rtTiles(T)}
   <div class="arc-bt">${d.open?`<button type="button" class="ds-btn" data-act="arc-cast">캐스팅하기</button>`:'<button type="button" class="ds-btn" data-act="arc-prop">이 작품 판 제안하기</button>'}<button type="button" class="ds-btn sec" data-act="arc-talk">소식과 이야기</button></div></div>`;
- try{if(o&&!arcFace(o,d.img)&&typeof loadNames==='function')loadNames([o]).then(()=>{const u2=arcFace(o,null),h=document.querySelector('#arc .arc-hero');if(u2&&h&&s===ARC.seq)h.style.backgroundImage=`url('${u2.replace(/'/g,'%27')}')`}).catch(()=>{})}catch(x){}
+ /* 작은 사진의 아치는 글자 바로 위까지만 */if(sm){const h=e.querySelector('.rp-smh'),t=e.querySelector('.arc-rin'),r=h&&h.firstElementChild;if(r&&t)r.style.height=Math.max(120,Math.min(300,t.offsetTop-r.offsetTop-18))+'px'}
+ try{if(d.rp===undefined&&o&&!arcFace(o,d.img)&&typeof loadNames==='function')loadNames([o]).then(()=>{const u2=arcFace(o,null),h=document.querySelector('#arc .arc-hero');if(u2&&h&&s===ARC.seq)h.style.backgroundImage=`url('${u2.replace(/'/g,'%27')}')`}).catch(()=>{})}catch(x){}
  try{ui2Paint()}catch(x){}}
 function arcRoleSheet(k){const d=ARC.role;if(!d)return;const g=(L,f)=>`<div class="arc-sg">${L.map(f).join('')}</div>`,o=(d.o||'').trim();
  if(k==='orig')dSheet(dnS(o),`<a class="ds-btn sec wide" href="#a/${encodeURIComponent(o)}${d.op?'~'+(+d.op):''}" data-act="arc-lk">배우 페이지 보기</a>${d.other.length?`<h4 class="arc-h4">이 배우의 다른 작품</h4>${g(d.other,x=>arcWork(x).replace('</button>',`<span class="cap2"><b>${esc(arcCh(x.c)||x.t)}</b><small>${esc(x.t)}${x.y?', '+x.y:''}</small></span></button>`))}`:''}`);

@@ -11,15 +11,17 @@ if(TD_ON&&typeof rtRootHTML==='function'&&typeof arcToday==='function'){
  const keep=()=>{try{localStorage.setItem('dc_td_i',JSON.stringify({k:TDY.day,i:TDY.i}))}catch(e){}};
  const set=i=>{const n=TDY.L.length;TDY.i=((i%n)+n)%n;ARC.today=TDY.L[TDY.i];keep()};
  const put=L=>{TDY.L=L;TDY.day=kday();let i=0;try{const o=JSON.parse(localStorage.getItem('dc_td_i')||'null');if(o&&o.k===TDY.day)i=o.i+1}catch(e){}set(i);return ARC.today};
+ /* 12/23 하루치로 받아 둔 카드에 작품 속 배역 사진(rp)이 없으면 다시 받음 */
+ try{const o=JSON.parse(localStorage.getItem('dc_c_arctl')||'null');if(o&&(o.d||[]).some(x=>x.kind==='role'&&x.rp===undefined))localStorage.removeItem('dc_c_arctl')}catch(e){}
  let P=null;
  arcToday=async function(){if(TDY.L.length)return ARC.today;const k=kday();try{const o=JSON.parse(localStorage.getItem('dc_c_arctl')||'null');if(o&&o.k===k&&o.d&&o.d.length)return put(o.d)}catch(e){}
   if(!P)P=rpc('arc_today_list').then(d=>{if(!Array.isArray(d)||!d.length)return one();try{localStorage.setItem('dc_c_arctl',JSON.stringify({k,d}))}catch(e){}return put(d)},()=>one()).finally(()=>{P=null});return P};
  const bars=()=>`<div class="td-bar" role="group" aria-label="오늘의 도감 ${TDY.L.length}장">${TDY.L.map((x,i)=>`<button type="button" data-td="${i}" aria-label="${i+1}번째 장, ${esc(x.kind==='work'?x.t:x.kind==='actor'?x.n:x.ch)}"${i===TDY.i?' class="on" aria-current="true"':''}><i${i<TDY.i?' style="transform:scaleX(1)"':''}></i></button>`).join('')}</div>`;
  /* 액자: 원본 크기를 재서 고른 사진(d.img, d.p)을 그대로 씀. 작품 이름은 포스터에 늘 적혀 있으므로 따로 쓰지 않음(12/22 David). 포스터에 제목이 아예 없는 것(TD_NT)만 이름을 씀 */
- const pic=d=>{const p=d.kind==='role'?d.img:d.p;return p&&p[0]==='/'?rtImg('https://image.tmdb.org/t/p/w500'+p):data().bg};
+ const pic=d=>{if(d.kind==='role'&&d.rp)return rolePic(d).replace('/t/p/w780/','/t/p/w1280/');const p=d.kind==='role'?d.img:d.p;return p&&p[0]==='/'?rtImg('https://image.tmdb.org/t/p/w500'+p):data().bg};
  const TD_NT=['/zVlPICh3R00zQ3QLshXlDWffGwg.jpg']; /* 오징어 게임 */
  const frame=(D,d)=>{const w=d.kind==='work',nt=w&&TD_NT.includes(d.p),tx=`<small>${esc(D.small)}</small>${w&&!nt?'':`<h2>${esc(D.name)}</h2>`}${D.sub?`<p>${esc(D.sub)}</p>`:''}${!d.sum&&D.tags&&D.tags.length?`<div class="arc-tg">${D.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}`,al=w?`《${D.name}》 포스터`:d.kind==='actor'?`${D.name} 프로필 사진`:`${D.name} 배역 사진`;
-  return `<div class="rt-hd tdf td-${d.kind[0]==='w'?'w':d.kind[0]==='a'?'a':'r'}${nt?' nm':''}" data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"><div class="tdf-b"><span class="tdf-p"><img src="${esc(pic(d))}" alt="${esc(al)}" draggable="false"></span>${w?'':`<div class="tdf-t">${tx}</div>`}</div>${w?`<div class="tdf-t">${tx}</div>`:''}</div>`};
+  return `<div class="rt-hd tdf td-${d.kind[0]==='w'?'w':d.kind[0]==='a'?'a':'r'}${nt?' nm':''}" data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"><div class="tdf-b"><span class="tdf-p">${d.kind==='role'&&d.rp?`<i class="tdf-i" role="img" aria-label="${esc(al)}" style="background-image:url('${esc(pic(d))}')"></i>`:`<img src="${esc(pic(d))}" alt="${esc(al)}" draggable="false">`}</span>${w?'':`<div class="tdf-t">${tx}</div>`}</div>${w?`<div class="tdf-t">${tx}</div>`:''}</div>`};
  rtRootHTML=function(D,k){let h=html.apply(this,arguments);if(k!=='exp')return h;const d=ARC.today;
   if(TD_FRM&&d&&d.kind&&D.bg){const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('.rt-bg,.rt-fade').forEach(x=>x.remove());t.querySelector('.rt-hd').outerHTML=frame(D,d);h=t.innerHTML}
   if(TDY.L.length>1)h=h.replace('<div class="rt-tk"',()=>bars()+'<div class="rt-tk"');return h};

@@ -42,7 +42,7 @@ function sdStep(ov,k){let [kind,title,ph,lab,n]=SD_K[k];const solo=!!SD.solo;if(
  if(!L)L=SD.rec[kind];
  const more=full&&full.length>5,mw={actor:'배우',role:'배역',work:'작품'}[kind];
  ov.innerHTML=`<div class="fs-in sd-st">${sdTopB(k,solo?0:n)}
- ${solo?'':`<p class="sd-n">${n} / 3</p>`}<h1>${title}</h1>${solo?'<p class="fs-sub">고르면 이 배역과 닮은 배역들로 바로 시작해요</p>':''}
+ ${solo?'':`<p class="sd-n">${n} / 3</p>`}<h1>${title}</h1>
  <p class="sd-lab"><b>${lab}</b></p>
  ${L?`<div class="sd-g">${L.slice(0,5).map((x,i)=>sdCard(k,x,i===0)).join('')}</div>`:'<p class="fs-wait">불러오는 중이에요</p>'}
  <div class="sd-acts">${more?`<button class="sd-ab" data-act="sd-more" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>다른 ${mw} 보기</button>`:''}<button class="sd-ab" data-act="sd-skip" data-k="${k}">넘길게요</button>${fbMag('sd-find',ph,`data-k="${k}"`)}</div></div>`;
@@ -86,7 +86,7 @@ async function sdStart(){const rows=SD.rows||[];sdSave();
  try{if(SD.pid&&typeof ancSet==='function')ancSet('a',SD.pid,SD.name);else if(SD.tid&&typeof ancSet==='function')ancSet('w',SD.tid,SD.title)}catch(e){}
  SD.on=false;fsClose();document.body.classList.add('fs-play');fsHud();fsToDeck();setTimeout(()=>{try{if(DECKV)renderDeck()}catch(e){}},60)}
 /* 찾기: 공통 부품(live_fbar.js). 배역은 배역 이름, 작품뿐 아니라 배우 이름으로도 */
-function sdSearch(k){const kind=SD_K[k][0];fbOpen({k:'sd_'+kind,t:SD_K[k][1].replace('하나','찾기'),ph:SD_K[k][2],hint:`<p class="fb-e">${kind==='actor'?'이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요':'배우 이름으로도 찾을 수 있어요. 지금 투표가 열린 작품이 나와요'}</p>`,run:async q=>{let L;
+function sdSearch(k){const kind=SD_K[k][0];fbOpen({k:'sd_'+kind,t:SD_K[k][1].replace('하나','찾기'),ph:SD_K[k][2],hint:kind==='actor'?'':'<p class="fb-e">지금 투표가 열린 작품이 나와요</p>',run:async q=>{let L;
  if(kind==='actor')L=(await fbFind(q,'a')).filter(x=>x.img).map(x=>({pid:x.id,name:x.n,img:x.img}));
  else if(kind==='role'){const no=()=>null,[r,m,d]=await Promise.all([rpc('pick3_role_search',{q}).catch(no),rpc('find_more',{q}).catch(no),rpc('arc_find',{q}).catch(no)]);if(!r&&!m&&!d)throw 0;
   /* 배우 이름으로 찾은 배역(원작에서 맡은 배역, 후보인 배역)은 판 번호와 결(rtype)을 채우고 열린 판 것만 */

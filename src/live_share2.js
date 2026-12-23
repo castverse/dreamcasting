@@ -99,7 +99,7 @@ function slRender(){const d=SL.d,q=SL.q;if(!d)return;const el=slBox();
  el.innerHTML=`<div class="sl-in" data-act="slin">${slHead()}<p class="sl-v">${ver?esc(ver)+' 캐스팅, ':''}지금 다시 만든다면</p><h2>${h}</h2>
  <div class="sl-g">${L.map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
  ${n>1?`<button class="ds-btn sec sm sl-more" data-act="slmore">다른 후보 보기 ${SL.pg+1}/${n}</button>`:''}
- <p class="sl-n">${USER?'고르면 내 표로 들어가요':'가입 없이 한 표. 고르면 모두의 선택이 보여요'}</p></div>`}
+ ${USER?'':'<p class="sl-n">가입 없이 한 표</p>'}</div>`}
 async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
  if(a==='slx'){slOut('close');return}
  if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});slOut('go');hashGo(d.tid);return}

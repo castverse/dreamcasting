@@ -43,7 +43,7 @@ function opResume(){if(!opSync()||opTokWait()||typeof FST==='undefined'||FST.on|
 function opLeft(){try{return Math.max(0,FST_N-fstVotes())}catch(e){return 0}}
 function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.createElement('div');t.id='opToast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
  const left=opLeft(),n=String(nm||'').replace(/\s+/g,' ').trim();
- t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?`리포트까지 ${left}표 남았어요. 지금은 이 배역부터 골라 볼까요?`:'리포트를 준비하고 있어요'}</small></span>`;
+ t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?'지금은 이 배역부터 골라 볼까요?':'리포트를 준비하고 있어요'}</small></span>`;
  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
 const OP_OK='.card[data-hc],.ld2-b,[data-act="hc-go"],[data-act="ld-more"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="d4-pick"],[data-act="peek-x"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act="dk-retry"],[data-act^="fst-"]';
 const OP_ROOT='#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';

@@ -75,7 +75,7 @@ function m3FavE(pg){let b=pg.querySelector('#m3FavE');const need=M3.k==='fav'&&!
  const L=(FS.sug||[]).filter(x=>IMG['p:'+x.name]).slice(0,3);
  const h=`<h3>첫 최애를 정해 볼까요?</h3><p>소식과 새 배역을 여기로 모아 드려요</p><div class="m3-fr">${L.length?L.map(x=>`<button data-act="m3fav" data-k="a" data-ref="${+(x.pid||x.id)}" data-l="${esc(x.name)}"><i${fsPh(x.name)}></i><b>${esc(dnS(x.name))}</b></button>`).join(''):'<span><i></i></span>'.repeat(3)}</div><button class="ds-btn wide" data-act="m3favq" data-k="a">배우 찾기</button><button class="m3-fw" data-act="m3favq" data-k="w">작품으로 고를게요 ›</button>`;
  if(b._h!==h){b.innerHTML=h;b._h=h}}
-function m3FavQ(k){const a=k==='a';fbOpen({k:'me_fav_'+k,t:a?'최애 배우 찾기':'최애 작품 찾기',ph:'배우, 배역, 작품 이름',hint:`<p class="fb-e">${a?'이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요':'지금 투표가 열린 작품이 나와요'}</p>`,
+function m3FavQ(k){const a=k==='a';fbOpen({k:'me_fav_'+k,t:a?'최애 배우 찾기':'최애 작품 찾기',ph:'배우, 배역, 작품 이름',hint:a?'':'<p class="fb-e">지금 투표가 열린 작품이 나와요</p>',
  run:async q=>{const L=await fbFind(q,a?'a':'t');return L.length?fbGrid(L,x=>fbCard(x,`data-act="m3fav" data-k="${k}" data-ref="${esc(x.id)}" data-l="${esc(x.n)}"`,a?0:1)):''}})}
 function m3Tick(){if(!ME3_ON)return;const pg=m3Pg();const H=document.documentElement;
  if(!pg||!m3Own(pg)){H.classList.remove('me3on','me3home');return}

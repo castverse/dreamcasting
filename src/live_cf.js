@@ -31,7 +31,7 @@ function cfHTML(el){const tg=el.dataset.tg,kind=el.dataset.kind,name=el.dataset.
    <p class="cf-note">실제 브랜드 이름은 빼고 상상으로 지어 주세요</p>
    <div class="cf-fb"><button type="button" class="b sm" data-cf="fx">취소</button><button class="b sm buy">올리기</button></div></form>`:'';
  return `${CF_TAPE}<div class="cf-in"><small class="cf-k">상상 CF</small><h3>${cfQ(kind,name)}</h3>${kind==='w'&&cfWhere(tg)?`<p class="cf-where">${esc(cfWhere(tg))}</p>`:''}
-  <p class="sub">${voted?`${fmt(tot)}명이 골랐어요`:'골라 보면 다른 팬들 선택도 보여요'}</p>
+  ${voted?`<p class="sub">${fmt(tot)}명이 골랐어요</p>`:''}
   ${award}<div class="cf-os">${ops}</div>${cfPropHTML(tg,b)}
   <div class="cf-ch"><h4>팬이 만든 상상 광고${cps.length?` <span class="num">${cps.length}${cps.length>=12?'+':''}</span>`:''}</h4>${form?'':`<button class="b sm buy" data-cf="fo">카피 쓰기</button>`}</div>
   ${form}${cards||(form?'':`<p class="cf-empty">첫 광고주가 되어 주세요</p>`)}
@@ -98,6 +98,6 @@ async function cfLineFill(){for(const a of document.querySelectorAll('.cf-line:n
 new MutationObserver(()=>{if(document.querySelector('.cf-line:not([data-f])'))cfLineFill()}).observe(document.body,{childList:true,subtree:true});
 (function(){const f=navSpecial;navSpecial=function(h){const m=String(h||'').match(/^cf\/([pw]:[\w:]+)(?:\/(.*))?$/);if(!m)return f(h);
  const tg=m[1],kind=tg[0],name=m[2]||'';VIEWX=null;PAGE={kind:'cfv',tg};
- showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 가장 어울리는 광고':'《'+esc(name)+'》'+cfWa(name)+' 가장 어울리는 광고'}</h1><p class="sub">광고 종류를 고르고 한 줄 카피를 써 보세요. 실제 광고가 아니에요</p>
+ showPage(`<div class="pg cfv"><button class="b sm" data-act="back">뒤로</button><header class="cfv-h"><small>캐스팅, 상상 CF</small><h1>${kind==='p'?esc(name)+'에게 가장 어울리는 광고':'《'+esc(name)+'》'+cfWa(name)+' 가장 어울리는 광고'}</h1><p class="sub">실제 광고가 아니에요</p>
   ${kind==='p'?`<a class="cfv-to" href="#a/${encodeURIComponent(name)}">${esc(name)} 배우 페이지 ›</a>`:`<button class="cfv-to" data-act="wk-open" data-m="${esc(tg.split(':')[1])}" data-id="${+tg.split(':')[2]}">작품 정보 ›</button>`}</header>${cfHolder(tg,kind,name)}</div>`);
  renderTabbar();scrollTo({top:0});try{track('cf_page',{m:{tg}})}catch(e){}}})();

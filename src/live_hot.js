@@ -53,7 +53,6 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <p class="hot-q" role="heading" aria-level="1">${hotQ(t)}</p><p class="hot-r">${esc(chS(r.ch||''))} 역, 누가 어울려요?</p>
   <p class="hot-sub">${r.orig?`원작 ${esc(dnS(r.orig)).replace(/\.$/,'')}. `:''}한 명만 탭하세요</p>
   <div class="hot-grid">${C.map(c=>`<button class="hot-c" data-act="hot-pick" data-c="${esc(String(c.id))}"><span${hotPh(c.name)}></span><b>${esc(dnS(c.name))}</b></button>`).join('')}</div>
-  <p class="hot-n">고르면 다른 팬들 선택이 바로 보여요</p>
   <div class="hot-alt">${hotMoreOk(r)?`<button class="hot-ab" data-act="hot-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>다른 후보 보기</button>`:''}${HOT.ri===0&&HOT.L.length>1?`<button class="hot-ab" data-act="hot-other"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="12" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12"/></svg>다른 작품으로</button>`:''}</div></div>`;
   /* 보여 준 묶음 기록(배역, 몇 번째 묶음, 4명 순서). 고른 것과 함께 보면 "보고도 안 고른 배우"가 남음 */
   try{const pg=(HOT.co&&HOT.co[r.id])||0,key=r.id+':'+pg;HOT.logged=HOT.logged||{};if(!HOT.logged[key]){HOT.logged[key]=1;track('hot_set',{t:t.id,r:r.id,m:{pg,shown:C.map(hotSid)}})}}catch(e){}return}

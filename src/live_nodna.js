@@ -28,7 +28,7 @@ if(!DNA_ON&&typeof dnaMeMount==='function'){const old=dnaMeMount;dnaMeMount=func
   const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML='<h3>내 캐스팅 명함</h3><p class="fs-wait">표를 읽는 중이에요</p>';after.insertAdjacentElement('afterend',w);
   vcLoad().then(t=>{if(!w.isConnected)return;const C=vcCard(t);let o=null;try{o=JSON.parse(localStorage.getItem('dc_dna')||'null')}catch(e){}
    const anon=typeof cvGuestAcct==='function'&&cvGuestAcct();
-   if(C){w.innerHTML=`<h3>내 캐스팅 명함</h3>${dnaCardHTML(C,{ctx:'me',tier:anon?'guest':'full'})}<p class="dnc-hint">실제로 고른 표 ${+t.votes_n}개로 읽었어요. 표가 쌓일수록 더 정확해져요${PROF&&!PROF.avatar&&!anon?'. 사진 칸을 누르면 명함 사진을 넣을 수 있어요':''}</p>`;if(typeof dnaWalletUp==='function')try{dnaWalletUp({card:C})}catch(e){}}
+   if(C){w.innerHTML=`<h3>내 캐스팅 명함</h3>${dnaCardHTML(C,{ctx:'me',tier:anon?'guest':'full'})}<p class="dnc-hint">고른 표 ${+t.votes_n}개로 읽었어요</p>`;if(typeof dnaWalletUp==='function')try{dnaWalletUp({card:C})}catch(e){}}
    else if(o&&o.card){w.innerHTML=`<h3>내 캐스팅 명함</h3>${dnaCardHTML(o.card,{ctx:'me',tier:anon?'guest':'full'})}${vcGate(t&&t.votes_n)}`}
    else w.innerHTML=`<h3>내 캐스팅 명함</h3>${vcGate(t&&t.votes_n)}`});return}
  const lg=document.querySelector('.pg.melogin');

@@ -19,7 +19,7 @@ function m4Next(){const x=m4Days().find(d=>d.kind==='birthday')||m4Days()[0];
 function m4AdHTML(){const m=AD.me;if(!m)return '<div class="me-c"><p class="me-e">불러오는 중</p></div>';if(!m.on)return '<div class="me-c"><p class="me-e">팬 광고판은 곧 열려요</p></div>';
  const L=adRows(),S=L.slice(0,3);
  return `<div class="me-c">${m4Next()}</div>
- <div class="me-c"><header><h3>내 광고</h3>${L.length?`<button class="ds-link" data-act="ad-open">${L.length>3?`${L.length}개 모두 보기`:'광고판 열기'}</button>`:''}</header>${L.length?`<ul class="adr-l">${S.map(r=>adRowHTML(r).replace('data-act="adc-more"','data-act="m4more"')).join('')}</ul>`:'<p class="me-e">아직 건 광고가 없어요. 첫 광고를 걸면 여기에 모여요</p>'}</div>
+ <div class="me-c"><header><h3>내 광고</h3>${L.length?`<button class="ds-link" data-act="ad-open">${L.length>3?`${L.length}개 모두 보기`:'광고판 열기'}</button>`:''}</header>${L.length?`<ul class="adr-l">${S.map(r=>adRowHTML(r).replace('data-act="adc-more"','data-act="m4more"')).join('')}</ul>`:'<p class="me-e">아직 건 광고가 없어요</p>'}</div>
  <div class="me-c"><header><h3>포인트</h3><button class="ds-link" data-act="adc-tier">${m.tier?esc(m.tier)+' 서포터':'서포터 등급'}</button></header><p class="m4-pt"><b>${adN(m.points)}</b>P</p><p class="me-e">배역 한 표에 5P, VS 한 판에 2P가 모여요</p><button class="ds-btn sec wide" data-act="m4earn">포인트 모으러 가기</button></div>`}
 /* ---------- 내 리그 팀 ---------- */
 function m4LgHTML(){const f=M4.lg,P=(f&&f.picks)||[];

@@ -41,7 +41,7 @@ function fsPaint(k){const ov=document.getElementById('fstart');if(!ov)return;FS.
  if(FS.k==='none'){ov.innerHTML=`<div class="fs-in fs-c">${fsTop(true)}<div class="fs-load"><span class="fs-big"${fsPh(FS.name)}></span><p><b>${esc(fsJo(dnS(FS.name),'이','가'))}</b> 후보로 오른 열린 배역이 지금은 없어요.<br>새 판이 열리면 캐스티가 먼저 챙겨 둘게요.</p>
   <button class="b buy big" data-act="fs-go" data-k="actor">다른 배우 고르기</button><button class="fs-browse" data-act="fs-page">${esc(dnS(FS.name))} 페이지 보기</button></div></div>`;return}}
 /* 찾기: 공통 부품(live_fbar.js). 배우를 고를 때도 작품을 고를 때도 배우, 배역, 작품 이름 어느 것으로나 */
-function fsSearch(k){const a=k==='actor';fbOpen({k:'fs_'+k,t:a?'좋아하는 배우 찾기':'좋아하는 작품 찾기',ph:'배우, 배역, 작품 이름',hint:`<p class="fb-e">${a?'이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요':'제목이 생각나지 않으면 배역이나 배우 이름으로 찾아 보세요. 지금 투표가 열린 작품이 나와요'}</p>`,
+function fsSearch(k){const a=k==='actor';fbOpen({k:'fs_'+k,t:a?'좋아하는 배우 찾기':'좋아하는 작품 찾기',ph:'배우, 배역, 작품 이름',hint:a?'':'<p class="fb-e">지금 투표가 열린 작품이 나와요</p>',
  run:async q=>{const L=await fbFind(q,a?'a':'t');try{track('fs_search',{m:{k,n:L.length}})}catch(e){}return L.length||a?fbGrid(L,x=>a?fbCard(x,`data-act="fs-actor" data-pid="${x.id}" data-n="${esc(x.n)}"`):fbCard(x,`data-act="fs-work" data-id="${esc(x.id)}"`,1)):'<p class="fb-e">지금 투표가 열린 작품 가운데에는 없어요. 다른 이름으로도 찾아 보세요</p>'}})}
 async function fsActor(pid,name){if(FS.busy)return;FS.busy=true;FS.pid=+pid;FS.name=name;fsPaint('wait');const t0=Date.now();
  try{const rows=(await rpc('fan_roles',{p_pid:+pid,p_lim:5}).catch(()=>null)||[]).filter(x=>!(typeof pend==='function'&&pend().some(p=>+p.rid===+x.rid)));

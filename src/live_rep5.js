@@ -55,7 +55,7 @@ function r5SpeedHTML(){const V=r5Votes(),ms=V.map(x=>x.b.ms).sort((a,b)=>a-b),me
  const sum=ms.reduce((a,v)=>a+v,0),slow=r5Slow();return `<div class="r5-sum"><b>${r5Num(sum)}</b><span aria-hidden="true">${V.map(x=>`<i${x===slow?' class="on"':''} style="flex:${x.b.ms}"></i>`).join('')}</span></div><b>배역 ${V.length}개를 고르는 데 걸린 시간이에요</b>`}
 function r5Reveal(rid){const p=document.querySelector('#dna .r5-rp');if(!p||!p.classList.contains('r5-q'))return;const s=r5Slow(),ok=+rid===s.rid;
  p.classList.remove('r5-q');p.classList.add('r5-a');p.innerHTML=`<small class="r5-v">${rid?(ok?'맞혔어요':`아깝다, 답은 ${esc(s.ch)}`):'가장 오래 고민한 배역'}</small><h2 class="ds-h1">${esc(s.ch)} 앞에서 ${esc(r5Long(s.b.ms))}</h2>${r5Chart()}
-  <div class="r5-cards"><div>${r5Fact()}</div><div>${r5SpeedHTML()}</div></div><p class="r5-ft">고른 결과가 아니라 걸린 시간, ${r5All()?'크게 본':'넘겨 본'} 후보, 되돌아 본 횟수로 만든 장이에요.</p>`;
+  <div class="r5-cards"><div>${r5Fact()}</div><div>${r5SpeedHTML()}</div></div>`;
  r5Nav();track('r5_replay',{m:{ok:rid?ok:null,n:r5Votes().length,cmp:!!(R5.sp&&+R5.sp.n>=R5_MIN)}})}
 /* 맞히기 전에는 다음 버튼이 정답 보기 */
 function r5Nav(){const c=document.querySelector('#dna .dns-c.kr');if(!c)return;const b=c.querySelector('.dns-nx'),q=!!c.querySelector('.r5-q');if(!b)return;if(!b.dataset.t)b.dataset.t=b.textContent;b.textContent=q?'정답 바로 보기':b.dataset.t;b.classList.toggle('sec',q)}

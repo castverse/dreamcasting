@@ -14,9 +14,10 @@ begin
   delete from _ac where photo is null;
   select array_agg(id) into v_ids from _ac;
   create temp table _w on commit drop as select * from _amap_works(v_ids);
+  analyze _w;  -- 통계가 없거나 not in을 쓰면 줄마다 _w를 처음부터 읽어 1분이 넘음
   delete from _w where person_id in (select person_id from _w group by 1 having count(*) < 3);
-  delete from _ac where id not in (select person_id from _w);
-  analyze _w;  -- 통계가 없으면 아래 작품 평가 계산이 줄마다 _w를 처음부터 읽어 1분이 넘음
+  delete from _ac where not exists (select 1 from _w where _w.person_id = _ac.id);
+  analyze _w; analyze _ac;
   -- 작품 평가: 평가 수 x (평점 - 5)의 백분위. 평가가 없으면 0.15
   create temp table _k on commit drop as
     with v as (select x->>'type' ty, (x->>'id')::bigint tid, max((x->>'votes')::numeric) v, max((x->>'rating')::numeric) r
@@ -46,7 +47,7 @@ begin
             from work w left join _pf f on f.id = w.id) r on r.id = x.work_id
       group by 1, 2) z;
   get diagnostics v_e = row_count;
-  delete from amap_node where person_id not in (select id from _ac);
+  delete from amap_node n where not exists (select 1 from _ac where _ac.id = n.person_id);
   insert into amap_node(person_id, name, photo, died, built_at) select id, name, photo, dead, now() from _ac
     on conflict (person_id) do update set name = excluded.name, photo = excluded.photo, died = excluded.died, built_at = excluded.built_at;
   select count(*) into v_n from amap_node;
@@ -71,7 +72,7 @@ begin
   k as (select p.*, n.photo, case when n1.b is not null then 1 when n2.b is not null then 2 when n.person_id is not null and exists (select 1 from amap_e e where e.a = n.person_id) then 3 else 4 end d, n1.s, n2.c
     from p left join amap_node n on n.person_id = p.id left join n1 on n1.b = p.id left join n2 on n2.b = p.id),
   -- 순서는 이미 화면에 보이는 선 굵기 3단계와 이름까지만. 점수 순서는 보내지 않고, 뒤쪽(67번째부터)은 단계도 알리지 않음
-  z as (select *, row_number() over (order by d, case when s >= .42 then 1 when s >= .28 then 2 else 3 end, case when c is null then 0 else ntile(3) over (partition by d order by c) end, sn collate "C", id) o from k)
+  z as (select *, row_number() over (order by d, case when s >= .42 then 1 when s >= .28 then 2 else 3 end, case when c is null then 0 else g end, sn collate "C", id) o from (select *, ntile(3) over (partition by d order by c) g from k) kk)
   select jsonb_build_object('n', (select count(*) from k), 'n1', (select count(*) from k where d = 1), 'n2', (select count(*) from k where d = 2),
     'c', (select jsonb_build_array(person_id, name, photo) from amap_node where person_id = p_center),
     'items', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', id, 'n', name, 'p', coalesce(photo, _arc_face(id)), 'en', en, 'd', case when o > 66 and d < 4 then 3 else d end)) order by o)

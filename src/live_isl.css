@@ -31,3 +31,7 @@ body.abk-on .anc-back{display:none!important}
 /* 12/23: 섬이 제목을 가리지 않게 자리를 비움(live_isl.js abkPad) */
 body.abk-pad main.wrap{padding-top:64px}
 body.abk-on #cvBack{display:none!important}
+
+/* 12/23 이미 고른 배역의 내 한 표 줄 */
+.race-me{margin:0;font-size:14px;color:var(--ds-mute,#9a9a9a)}.race-me b{color:var(--ds-info,#F4F1E8);font-weight:800}
+.isv-n.l{margin:0 0 6px;text-align:left}

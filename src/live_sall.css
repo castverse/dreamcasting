@@ -1,0 +1,22 @@
+/* @load 20261223-0010 전체 검색. src/live_sall.js */
+.sall-ch{flex:none;position:relative;display:flex;gap:6px;margin:10px 0 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
+.sall-ch::-webkit-scrollbar{display:none}
+.sall-ch .ds-chip{flex:none;height:44px;padding:0 15px;font-size:13.5px;white-space:nowrap}
+.sall-s{display:block;margin:0 0 22px}
+.sall-s header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin:0 0 6px}
+.sall-s h2{margin:0;font:700 14px/1.4 var(--ds-f-body);color:var(--ds-info);letter-spacing:0}
+.sall-s .ds-link{min-height:32px;padding:0 2px}
+.sall-l{display:grid;gap:8px}
+.sall-r{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 8px;border:0;border-radius:var(--ds-r-m);background:var(--ds-s2);color:var(--ds-ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sall-r>span{flex:1;min-width:0}
+.sall-r b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:700;line-height:1.4}
+.sall-r small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sall-i,.sall-th,.sall-av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--ds-r-s);background:var(--ds-s3);color:var(--ds-mute);font-style:normal;overflow:hidden}
+.sall-th{width:76px;height:52px;background:var(--ds-s3) center/cover no-repeat}
+.sall-av{border-radius:var(--ds-r-p);font-weight:700;color:var(--ds-info)}
+.sall-av>*{width:100%;height:100%;object-fit:cover}
+html.fnd .fnd-b.on{color:var(--ds-cta)!important;background:var(--ds-cta-soft)!important}
+.sall-fb>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sall-fb b{font-size:14.5px}
+.sall-fb p{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ds-mute)}
+.sall-fb .ds-chip{flex:none;height:44px;min-width:72px;justify-content:center}

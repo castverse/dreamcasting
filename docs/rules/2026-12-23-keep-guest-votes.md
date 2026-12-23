@@ -9,6 +9,6 @@
 - 서버가 이유를 적어 거절하면 오류 코드가 P0001. 문구에 "이미 투표", "하루", "로그인"이 있는지로 나누므로 cast_vote, add_candidate의 오류 문구를 바꾸면 kpWhy도 함께 볼 것
 - 오류를 빈 catch로 삼키는 곳에서 유저의 선택을 잃지 않는지 볼 것
 - 리그 첫 화면은 fl_me, fl_board, fl_pod_me만 기다림. 점수 흐름(fl_trend)은 도착하면 별 가운데 칸(.fl-mid)만 바꿈
-- fl_trend는 라운드 기록을 한 번에 모아 셈. 점수 기준(표 2, 대결 1, 새 팬 5)을 바꾸면 fl_pp, fl_scores, fl_trend 셋을 함께 고칠 것
+- 점수 기준을 바꿀 때 함께 고칠 곳과 fl_trend의 저장값은 docs/rules/2026-12-23-league-snapshot.md
 - 그래프의 전체 평균과 teams는 순위에 드는 팀(지금 배우 5명을 채운 팀, 테스트 제외)만으로 계산. 내 팀은 5명이 안 돼도 내 선은 나옴. fl_rank의 순위 기준을 바꾸면 함께 고칠 것
 - 되돌리기: live_keep.js와 live_keep.css 첫 줄을 @load off로, 서버는 supabase/migrations/down/445_fl_trend_fast.down.sql

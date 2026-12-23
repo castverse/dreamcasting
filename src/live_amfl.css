@@ -1,0 +1,52 @@
+/* @load 20261223-1200 리그와 보물지도 잇기(src/live_amfl.js) */
+.fl-star5 .ru-sv{overflow:visible}
+.fl-star5 line{vector-effect:non-scaling-stroke;stroke-linecap:round;fill:none}
+.fl-star5 line.ru{stroke:var(--ds-info);stroke-width:2;filter:drop-shadow(0 0 4px var(--ds-info))}
+.fl-star5 line.l2{stroke-width:3}
+.fl-star5 line.l3{stroke-width:4.5}
+.fl-star5 line.l0{stroke-width:1.6;stroke-dasharray:1 6;opacity:.6;filter:none}
+.fl-star5 line.hit{stroke:transparent;stroke-width:28;pointer-events:stroke;cursor:pointer}
+.c4-lg line.hit{display:none}
+.fl-star5 line.nw{animation:ruIn 1.6s ease-out}
+@keyframes ruIn{0%,30%{opacity:0}55%{opacity:1}70%{opacity:.35}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fl-star5 line.nw{animation:none}}
+#flView .fl2:has(.ru-row) .fl-star5{height:calc(100dvh - 407px);min-height:220px}
+.ru-row{display:flex;gap:10px}
+.ru-row button{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:var(--ds-r-m);background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-ink);font:400 13px var(--ds-f-body);white-space:nowrap;cursor:pointer}
+.ru-row b{font-size:14px;color:var(--ds-info)}
+.ru-row .go{flex:1;min-width:0;justify-content:space-between}
+.ru-row i{font-style:normal;font-size:18px;color:var(--ds-mute)}
+.ru-s{display:flex;flex-direction:column;gap:10px}
+.ru-w{display:flex;flex-direction:column;gap:8px}
+.ru-n{margin:0 4px;font-size:13px;line-height:1.5;color:var(--ds-mute);word-break:keep-all}
+.ru-n:empty{display:none}
+.ru-one,.ru-nm{margin:0;text-align:center;font:700 16px/1.4 var(--ds-f-body);color:var(--ds-ink)}
+.ru-one{color:var(--ds-info)}
+.ru-2{display:grid;grid-template-columns:112px 48px 112px;justify-content:center;align-items:center}
+.ru-2 .ph{display:block;position:relative;aspect-ratio:3/4;border-radius:var(--ds-r-m);background:var(--ds-s3) center 20%/cover no-repeat;overflow:hidden}
+.ru-2 i{height:0;border-top:3px solid var(--ds-info)}
+.ru-2.l1 i{border-top-width:2px}
+.ru-2.l3 i{border-top-width:5px}
+.ru-2.l0 i{border-top:2px dotted var(--ds-mute)}
+.ru-st{display:flex;align-items:center;gap:14px;padding:8px 14px 8px 8px;border:0;border-radius:var(--ds-r-m);background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-ink);text-align:left;cursor:pointer;font:400 13px var(--ds-f-body)}
+.ru-st.on{background:var(--ds-key-in);box-shadow:var(--ds-key-dn)}
+.ru-st .ph{flex:none;width:48px;height:64px;border-radius:var(--ds-r-s);background:var(--ds-s3) center 20%/cover no-repeat;position:relative;overflow:hidden}
+.ru-st b{display:block;font-size:15px}
+.ru-st.on b{color:var(--ds-cta)}
+.ru-st small{color:var(--ds-mute);font-size:13px}
+.ru-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin:8px 16px 0;font-size:14px;color:var(--ds-mute)}
+.ru-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ru-bar b,.ru-i{color:var(--ds-info)}
+.bmp-cd p b.ru-i{color:var(--ds-info)}
+.bmp-bt #ruGo:not(.sec){flex:1.7}
+.bmp-n.my .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 6px var(--ds-info)!important}
+.bmp-n.off .ph{filter:grayscale(1) brightness(.45)}
+.bmp-n.off b{opacity:.55}
+.bmp-c{position:absolute;right:-6%;top:-4%;transform:scale(var(--k));transform-origin:100% 0;min-width:22px;padding:2px 6px;box-sizing:border-box;border-radius:11px;background:var(--ds-info);color:var(--ds-bg);font:700 12px/1.35 var(--ds-f-body);font-style:normal;text-align:center;white-space:nowrap}
+.bmp-n.off .bmp-c{background:var(--ds-s3);color:var(--ds-mute)}
+/* 선이 이름과 가운데 숫자 위로 지나가도 글자가 읽히게 */
+.fl-star5:has(.ru-sv) .fl-seat em,.fl-star5:has(.ru-sv) .fl-seat small,.fl-star5:has(.ru-sv) .fl-mid,.fl-star5:has(.ru-sv) .fl-mid2{text-shadow:0 0 3px var(--ds-bg),0 0 3px var(--ds-bg),0 0 6px var(--ds-bg),0 0 10px var(--ds-bg)}
+/* 낮은 화면: 재회 줄만큼 별이 눌리지 않게 직함 줄을 접음(순위와 보상 창에서 봄) */
+@media (max-height:700px){#flView .fl2:has(.ru-row) .fl2-tt{display:none}#flView .fl2:has(.ru-row) .fl-star5{height:calc(100dvh - 385px)}}
+/* 두 번 탭 확인 글이 "모시기" 버튼을 가리지 않게 지도 위쪽으로 */
+body:has(#ruBar) .toast{pointer-events:none;bottom:auto!important;top:calc(112px + env(safe-area-inset-top,0px))}

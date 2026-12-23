@@ -127,8 +127,9 @@ async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.qu
 /* 12/22: 권역마다 영입할 수 있는 배우를 모두 보여 줌(전엔 점수 높은 200명만 받고 화면에는 60명까지라 중국 55명 중 2명만 나왔음). 목록은 30명씩 이어 붙이고, 사진과 원어 이름도 보이는 만큼만 받아 그 줄만 바꿈(줄 높이가 같아 자리는 그대로) */
 const FLM_N=30;
 function flMkMore(){const list=document.querySelector('#flSheet .fl-mk'),L=FLM.L;if(!list||!L||FLM.n>=L.length)return;const part=L.slice(FLM.n,FLM.n+FLM_N),row=FLM.row;FLM.n+=part.length;list.insertAdjacentHTML('beforeend',part.map(row).join(''));
+ const again=A=>{if(FLM.L!==L)return;A.forEach(x=>{const b=list.querySelector(`[data-act="fladd"][data-pid="${+x.pid}"]`),li=b&&b.closest('li');if(li)li.outerHTML=row(x)})};if(typeof ruRows==='function')ruRows(part,again);
  const need=part.filter(x=>!(('p:'+x.name) in IMG)||!(x.name in ORIG));if(!need.length)return;
- loadNames(need.map(x=>x.name)).catch(()=>{}).then(()=>{if(FLM.L!==L)return;need.forEach(x=>{const b=list.querySelector(`[data-act="fladd"][data-pid="${+x.pid}"]`),li=b&&b.closest('li');if(li)li.outerHTML=row(x)})})}
+ loadNames(need.map(x=>x.name)).catch(()=>{}).then(()=>again(need))}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('fl-mk')&&t.scrollTop+t.clientHeight>t.scrollHeight-600)flMkMore()},{capture:true,passive:true});
 /* 12/12 David 2번안: 영입 비용 주간 조정. 지난주 순영입이 많으면 +1, 많이 빠지면 -1(라운드 기준값 ±3). trend는 이번 주에 바뀐 방향, nxt는 지금 흐름이면 다음 주 예상. 이미 모신 팀은 모실 때 비용 그대로 */
 function flMv(x){const t=+x.trend||0;return t?`<em class="fl-tr ${t>0?'up':'dn'}" aria-label="이번 주 ${t>0?'1 올랐어요':'1 내렸어요'}">${t>0?'▲':'▼'}</em>`:''}
@@ -149,8 +150,8 @@ function flMkPaint(){const el=$('#flSheet');if(!el||!FLGM)return;const list=el.q
  /* 12/10 David: 2주차부터 이번 주 영입을 이미 썼으면 영입 버튼을 처음부터 막고 이유를 보여 줌(전엔 눌러도 오류 안내가 시트 뒤에 가려져 아무 반응이 없어 보였음) */
  const wkLock=flLocked();
  /* 12/22 David: 모든 줄을 같은 세 줄(이름 / 읽는 이름과 권역 / 물망, 영입률 또는 찾은 이유)과 막대로. 높이와 숫자 자리가 배우마다 달라지지 않게 */
- const row=x=>{const dm=/^([^가-힣]+?)\s*\(([가-힣][가-힣 .·]*)\)$/.exec(dispName(x.name)),nm=dm?dm[1]:dnS(x.name),no=x.mine||full||x.cost>left||wkLock,sub=[dm&&dm[2],FL_REG[x.reg]].filter(Boolean).join(', '),meta=x.why||[FLM.v==='pop'?`이번 주 영입 ${+x.adds||0}`:`투표 후보 ${+x.races||0}`,`영입률 ${+x.sel||0}%`].join(', ');
-  return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b${/^[\x00-\u024f]+$/.test(nm)&&nm.length>12?' class="flnm-l"':''}>${esc(nm)}</b><small class="fl-sub">${esc(sub)||'&nbsp;'}</small><small class="fl-meta${x.why?' why':''}">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
+ const row=x=>{const dm=/^([^가-힣]+?)\s*\(([가-힣][가-힣 .·]*)\)$/.exec(dispName(x.name)),nm=dm?dm[1]:dnS(x.name),no=x.mine||full||x.cost>left||wkLock,sub=[dm&&dm[2],FL_REG[x.reg]].filter(Boolean).join(', '),meta=x.why||x.re||[FLM.v==='pop'?`이번 주 영입 ${+x.adds||0}`:`투표 후보 ${+x.races||0}`,`영입률 ${+x.sel||0}%`].join(', ');
+  return `<li><a class="nm" href="#a/${encodeURIComponent(x.name)}">${vsFace(x.name)}<span><b${/^[\x00-\u024f]+$/.test(nm)&&nm.length>12?' class="flnm-l"':''}>${esc(nm)}</b><small class="fl-sub">${esc(sub)||'&nbsp;'}</small><small class="fl-meta${x.why||x.re?' why':''}">${esc(meta)}</small>${flHist(x.hist,HM)}</span></a>
    <span class="fl-num"><b class="num">${+x.pts7||0}</b><small>7일 점수</small></span><span class="fl-num c"><b><i class="num">${+x.cost}</i>${flMv(x)}</b><small>${+x.cost<=8?'<em class="fl-gem">원석</em>':'영입 비용'}</small>${+x.nxt?`<small class="fl-nx">다음 주 ${+x.nxt>0?'+1':'-1'} 예상</small>`:''}</span>
    <button class="b sm${no?'':' buy'}" data-act="fladd" data-pid="${+x.pid}" ${no?'disabled':''}>${x.mine?'내 팀':full?'자리 없음':wkLock?(flLast()?'영입 끝':'다음 주에'):x.cost>left?'예산 초과':'영입'}</button></li>`};
  FLM.L=L;FLM.row=row;FLM.n=0;list.scrollTop=0;list.innerHTML=L.length?'':`<li class="me-e">조건에 맞는 배우가 없어요. 지금 열린 판의 후보 배우만 영입할 수 있어요</li>`;flMkMore()}

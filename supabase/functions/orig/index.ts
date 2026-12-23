@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
     const c = await (await rest(`tmdb_cache?select=k,url,updated_at&updated_at=gte.${since}&k=in.(${keys.map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`)).json();
     for (const x of Array.isArray(c) ? c : []) { try { const v = JSON.parse(x.url) as Out; if (v.o || v.id || Date.now() - Date.parse(x.updated_at) < 3 * 864e5) out[x.k.slice(5)] = v; } catch { /* 다시 받기 */ } }
-    const need = names.filter((n) => !out[n] || (!out[n].id && Array.isArray(b.ctx) && b.ctx.length));
+    const need = names.filter((n) => !out[n] || (!out[n].id && !out[n].o && Array.isArray(b.ctx) && b.ctx.length));
     if (need.length) {
       if (Array.isArray(b.ctx)) await loadCtx(b.ctx.filter((w: { media: string; id: number }) => w && (w.media === "tv" || w.media === "movie") && Number.isFinite(+w.id)));
       type Row = Person & { name: string; aliases: string[] | null };

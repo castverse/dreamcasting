@@ -14,3 +14,40 @@
 /* 작은 휴대폰: 글자가 얼굴을 덮지 않게 안내 줄을 접어 글자를 내리고, 글자 뒤를 조금 더 어둡게 */
 #rtRoot .rt-hd small,#rtRoot .rt-hd p{text-shadow:0 1px 6px rgba(0,0,0,.75)}
 @media (max-height:700px){#rtRoot .td-bar+.rt-tk{display:none}#rtRoot .td-bar{margin-bottom:-6px}#rtRoot:has(.td-bar) .rt-fade{top:24%;height:41%;background:linear-gradient(180deg,rgba(13,13,15,0),rgba(13,13,15,.72) 58%,var(--ds-bg) 94%)}}
+/* 액자와 후광(12/22 David, 시안 34 A안 + 사진은 지금처럼 크게). 남는 높이를 액자가 채움(폭의 90%까지) */
+#rtRoot:has(.tdf) .rt-in{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+#rtRoot .tdf{position:relative;flex:1;min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;container-type:size}
+.tdf-b{position:relative;flex:none;height:min(100cqh - 6px,(100cqw - 8px)*4/3);aspect-ratio:3/4;isolation:isolate}
+.tdf-p{position:absolute;inset:0;overflow:hidden;display:block;background:var(--ds-s2)}
+.tdf-p img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;-webkit-user-drag:none}
+.tdf-b::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+/* 작품: 포스터 전체를 표지처럼 */
+.tdf.td-w .tdf-b{height:min(100cqh - 34px,(100cqw - 8px)*3/2);aspect-ratio:2/3}
+.tdf.td-w.nm .tdf-b{height:min(100cqh - 78px,(100cqw - 8px)*3/2)}
+.tdf.td-w .tdf-p{border-radius:8px;box-shadow:0 14px 26px rgba(0,0,0,.6)}
+.tdf.td-w .tdf-p::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16);background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.16) 2.5%,rgba(0,0,0,.1) 5%,transparent 9%)}
+.tdf.td-w .tdf-b::before{border-radius:12px;box-shadow:0 0 34px 4px color-mix(in srgb,var(--ds-tier) 42%,transparent)}
+/* 배우: 크림 테두리 프로필 */
+.tdf.td-a .tdf-p{border-radius:22px;border:6px solid var(--ds-info);box-sizing:border-box}
+.tdf.td-a .tdf-p img{border-radius:15px}
+.tdf.td-a .tdf-b::before{border-radius:24px;box-shadow:0 0 30px 3px color-mix(in srgb,var(--ds-info) 40%,transparent)}
+/* 배역: 아치 뒤에서 비추는 후광 */
+.tdf.td-r .tdf-p,.tdf.td-r .tdf-b::before,.tdf.td-r .tdf-p::after{border-radius:50% 50% 6px 6px/37.5% 37.5% 6px 6px}
+.tdf.td-r .tdf-p::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ds-info)}
+.tdf.td-r .tdf-b::before{box-shadow:0 0 5px 2px var(--ds-info),0 0 26px 7px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta))}
+/* 글자: 배우와 배역은 사진 아래쪽 위에, 작품은 포스터 밑 한 줄 */
+#rtRoot .tdf .tdf-t{text-align:center}
+:is(.tdf.td-a,.tdf.td-r) .tdf-t{position:absolute;left:2px;right:2px;bottom:2px;padding:56px 16px 12px;border-radius:0 0 5px 5px;background:linear-gradient(180deg,transparent,rgba(13,13,15,.62) 38%,rgba(13,13,15,.9))}
+.tdf.td-a .tdf-t{left:6px;right:6px;bottom:6px;border-radius:0 0 15px 15px}
+.tdf.td-w .tdf-t{flex:none;height:28px;display:flex;align-items:flex-end;justify-content:center;gap:8px;white-space:nowrap}
+.tdf.td-w.nm .tdf-t{height:72px;flex-wrap:wrap;align-content:flex-end;gap:2px 8px}
+.tdf.td-w.nm .tdf-t h2{order:-1;flex:0 0 100%;font-size:28px}
+#rtRoot .tdf.td-w .tdf-t p{margin:0}
+#rtRoot .tdf .tdf-t p{-webkit-line-clamp:2;text-wrap:balance}
+#rtRoot .tdf .arc-tg{justify-content:center;flex-wrap:nowrap;margin-top:8px;overflow:hidden}
+#rtRoot .rt-hd.tdf.td-in{animation:tdFr .38s ease-out}
+#rtRoot .rt-hd.td-out{position:absolute;left:14px;right:14px;top:calc(16px + env(safe-area-inset-top,0px));opacity:0;transition:opacity .34s;animation:tdOut .34s ease-out;pointer-events:none}
+@keyframes tdFr{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+@keyframes tdOut{from{opacity:1}to{opacity:0}}
+@media (max-height:700px){.tdf:is(.td-a,.td-r) .tdf-t{padding:40px 10px 8px}#rtRoot .tdf .tdf-t h2{font-size:26px}#rtRoot .tdf .tdf-t p{-webkit-line-clamp:1}#rtRoot .tdf .arc-tg{display:none}}
+@media (prefers-reduced-motion:reduce){#rtRoot .rt-hd.tdf.td-in{animation:none}}

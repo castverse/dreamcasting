@@ -166,18 +166,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
 
 /* ===== 12/18 2차: 판 결과(체험 결과 시트) 주 버튼, 쉬어 가기 VS와 촉, 저장 코드 받은 뒤 화면 ===== */
 /* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
-new MutationObserver(()=>{if(!FST.on)return;const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
+new MutationObserver(()=>{const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
+ if(!FST.on){fstAuto(p,b,-1,PEEK_AUTO);return}
  const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'리포트 보기 ›';b.classList.add('fst-next');
  if(!left&&!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent='캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}
- fstAuto(p,b,left)}).observe(document.documentElement,{childList:true,subtree:true});
+ fstAuto(p,b,left,FST_AUTO)}).observe(document.documentElement,{childList:true,subtree:true});
 /* 12/23 David: 첫 여섯 표는 고르면 결과를 잠깐 보여 주고 버튼을 누르지 않아도 다음 판으로(6표째는 리포트로). 버튼 안 막대가 남은 시간.
-   버튼이나 시트 바깥을 누르면 바로 넘어가고, 결과 칸을 누르면 멈춰서 천천히 볼 수 있음. 다른 앱에 가 있는 동안은 시간이 가지 않음. 되돌리기 FST_AUTO=0 */
-const FST_AUTO=1800;
-function fstAuto(p,b,left){if(!FST_AUTO)return;const i=document.createElement('i');i.className='fst-tm';i.setAttribute('aria-hidden','true');b.appendChild(i);
- let ms=0,last=performance.now();const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!p.isConnected){clearInterval(iv);return}if(document.hidden)return;
-  ms+=Math.min(dt,200);i.style.transform=`scaleX(${Math.min(1,ms/FST_AUTO)})`;if(ms<FST_AUTO)return;
+   버튼이나 시트 바깥을 누르면 바로 넘어가고, 결과 칸을 누르면 멈춰서 천천히 볼 수 있음. 다른 앱에 가 있는 동안은 시간이 가지 않음. 되돌리기 FST_AUTO=0
+   같은 날 David: 보통 배역 투표도 저절로 다음 배역으로. 다른 배역, 이 판 이야기, 공유 버튼이 있어 조금 길게(3초), 되돌리기 PEEK_AUTO=0 */
+const FST_AUTO=1800,PEEK_AUTO=3000;
+function fstAuto(p,b,left,T){if(!T)return;const i=document.createElement('i');i.className='fst-tm';i.setAttribute('aria-hidden','true');b.appendChild(i);
+ let ms=0,last=performance.now();const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!p.isConnected||!b.isConnected){clearInterval(iv);return}if(document.hidden)return;
+  ms+=Math.min(dt,200);i.style.transform=`scaleX(${Math.min(1,ms/T)})`;if(ms<T)return;
   clearInterval(iv);track('peek_auto',{m:{left}});b.click();FST.auto=Date.now()},50);
- p.addEventListener('click',e=>{if(!e.target.closest('.peek-in')||e.target.closest('button'))return;clearInterval(iv);i.remove()})}
+ /* 손가락이 닿는 순간 멈춤(다른 버튼을 누르려던 사람이 넘어가지 않게). 다음 버튼과 시트 바깥은 바로 넘어가므로 제외 */
+ const stop=e=>{if(!e.target.closest('.peek-in')||e.target.closest('[data-act="peek-x"]'))return;clearInterval(iv);i.remove()};
+ p.addEventListener('pointerdown',stop);p.addEventListener('click',stop);p.addEventListener('focusin',stop)}
 /* 저절로 넘어가는 순간 "다음 판"을 누르던 손가락이 새 카드의 버튼(건너뛰기, 캐스팅)을 누르지 않게 0.5초 동안 손 탭을 받지 않음 */
 window.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-(FST.auto||0)<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* 6표째 결과 시트가 닫히면 다음 배역 카드를 보여 주지 않고 바로 리포트로(예전엔 최대 2초 동안 일곱 번째 카드가 보였음) */

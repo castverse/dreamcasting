@@ -107,7 +107,7 @@ function bindSwipe(){const c=$('#dkCard');if(!c)return;let x0=null,dx=0,id=null;
   else if(dx>90){track('topic_skip',{t:t&&t.id,m:{swipe:true}});c.classList.add('fly-r');setTimeout(nextTopic,200)}
   else c.style.transform='';x0=null;dx=0};
  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
-addEventListener('keydown',e=>{if(!DECKV||e.target.closest('input,textarea,select'))return;
+addEventListener('keydown',e=>{if(!DECKV||document.getElementById('dkPeek')||e.target.closest('input,textarea,select'))return;
  if(DIAL&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();dialStep(e.key==='ArrowLeft'?-1:1);return}
  if(DIAL&&e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();dialConfirm();return}
  if(e.key==='ArrowDown'){const t=curTopic(),r=curRole();track('skip',{t:t&&t.id,r:r&&r.id,m:{key:true}});nextRole()}if(e.key==='ArrowUp')nextTopic()});

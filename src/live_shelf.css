@@ -2,12 +2,12 @@
 .shf{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 0 6px;box-sizing:border-box;word-break:keep-all}
 .shf-hd{flex:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 16px 6px}
 .shf-hd h1{margin:0;font:700 14px/1.3 var(--ds-f-body);color:var(--ds-ink);letter-spacing:0}
-.shf-hd h1 b,.shf-gr b{margin-left:4px;font-size:19px}
-.shf-hd small,.shf-gr small{font-size:12px;font-weight:400;color:var(--ds-mute)}
-.shf-hd button,.shf-tx button,.shf-gr small.go{padding:0;border:0;background:none;font:400 13px var(--ds-f-body);color:var(--ds-cta);cursor:pointer}/* 누르는 것: 버튼 tab */
-.shf-hd button,.shf-tx button{min-height:44px}
+.shf-hd h1 b{margin-left:4px;font-size:19px}
+.shf-hd small{font-size:12px;font-weight:400;color:var(--ds-mute)}
+.shf-hd button,.shf-lk{padding:0;border:0;background:none;font:400 13px var(--ds-f-body);color:var(--ds-cta);cursor:pointer}/* 누르는 것: 버튼 tab */
+.shf-hd button,.shf-lk{flex:none;min-height:44px;white-space:nowrap}
 /* 선반(12/22 David, 시안 32 B안: 천 장정, 포스터 조각, 금박). 질감은 assets/shelf의 명암 그림 한 장씩을 책 색 위에 겹침(실시간 흐림 없음) */
-.shf-row{--bh:280px;--sw:50px;--gold:linear-gradient(100deg,rgba(0,0,0,.38),rgba(255,255,255,.12) 32%,rgba(0,0,0,.2) 50%,rgba(255,255,255,.3) 68%,rgba(0,0,0,.36)),linear-gradient(var(--ds-tier),var(--ds-tier));flex:1 1 0;min-height:150px;display:flex;align-items:flex-end;gap:1px;padding:0 14px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;background:url(../shelf/back.webp) center top/100% 100%;box-shadow:inset 0 14px 18px rgba(0,0,0,.6)}
+.shf-row{--bh:280px;--sw:50px;--gold:linear-gradient(100deg,rgba(0,0,0,.38),rgba(255,255,255,.12) 32%,rgba(0,0,0,.2) 50%,rgba(255,255,255,.3) 68%,rgba(0,0,0,.36)),linear-gradient(var(--ds-tier),var(--ds-tier));flex:1 1 0;min-height:150px;display:flex;align-items:flex-end;gap:1px;position:relative;z-index:1;margin-bottom:-22px;padding:0 14px 22px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;background:linear-gradient(rgba(0,0,0,.7),transparent) 0 0/100% 28px no-repeat,url(../shelf/back.webp) 0 0/100% calc(100% - 22px) no-repeat}/* 아래 22px은 갈피끈이 선반 앞으로 늘어지는 자리 */
 .shf-row::-webkit-scrollbar{display:none}
 .shf-b{content-visibility:auto;position:relative;flex:none;width:var(--sw);height:calc(var(--bh) - var(--dh));padding:0;border:0;background:none;cursor:pointer;perspective:1500px;perspective-origin:50% 100%;transition:width .55s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent}
 .shf-b.on{content-visibility:visible;width:calc((var(--bh) - var(--dh))*var(--r)*.94 + var(--sw)*.342 + 13px)}
@@ -30,8 +30,9 @@
 .shf-sp b,.shf-sp em,.shf-np b{position:relative;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:400;font-style:normal}
 .shf-sp b{flex:1;min-height:0;margin:8px 0 14px;overflow:hidden;font-family:var(--ds-f-disp);font-size:clamp(12px,calc((var(--bh) - 126px)/var(--n)/1.12),20px);line-height:1.1}
 .shf-sp b.v{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
-.shf-sp b i{display:block;min-height:.42em;font-style:normal}
+.shf-sp b i{display:block;flex:none;min-height:.42em;font-style:normal}
 .shf-sp b.h{writing-mode:vertical-rl;font-size:17px;line-height:24px;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.shf-sp b.u{text-orientation:upright}/* 숫자가 눕지 않게 */
 .shf-sp em{flex:none;font:400 12px/14px var(--ds-f-num);min-height:14px}
 /* 표지: 책등에서 뒤로 뻗은 면. 왼쪽 16px은 천, 나머지는 포스터 전체(자르지 않음) */
 .shf-cv{left:calc(var(--sw) - 1px);width:calc((var(--bh) - var(--dh))*var(--r) + 16px);transform-origin:0 50%;transform:rotateY(90deg);border-radius:0 4px 4px 0;visibility:hidden;transition:visibility 0s .55s}
@@ -46,35 +47,62 @@
 .shf-e.big{width:calc(var(--bh)*2/3);height:var(--bh);margin-left:0;display:grid;place-items:center;border-width:2px}
 .shf-e.big b{font:400 22px/1.3 var(--ds-f-disp);color:var(--ds-ink);text-align:center}
 .shf-bd{flex:none;position:relative;height:18px;background:url(../shelf/shelf.webp) center/100% 100%;box-shadow:0 12px 20px rgba(0,0,0,.65)}
-/* 펼친 작품에서 캐스팅한 배역: 아치와 뒤 후광, 배역 이름만 */
-.shf-now{flex:none;height:204px;display:flex;align-items:center;gap:16px;margin-top:10px;padding:0 16px;box-sizing:border-box;animation:shfIn .45s cubic-bezier(.3,.7,.2,1)}
+.shf-b:focus-visible{outline:2px solid var(--ds-info);outline-offset:-2px}.shf-b.on:focus-visible{outline:0}/* 펼친 책은 모양으로 이미 구분됨 */
+/* 책에 남는 표시(12/23 David, 시안 37 A안): 적중은 금 봉인, 함께한 팬은 분홍 갈피끈 */
+.shf-sl{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;font-size:8px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.shf-sl>i{position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--ds-tier) 60%,var(--ds-info)),var(--ds-tier) 45%,color-mix(in srgb,var(--ds-tier) 60%,var(--ds-bg)));clip-path:polygon(91.5% 50.0%,96.4% 57.4%,89.5% 62.8%,91.9% 71.3%,83.6% 74.4%,83.2% 83.2%,74.4% 83.6%,71.3% 91.9%,62.8% 89.5%,57.4% 96.4%,50.0% 91.5%,42.6% 96.4%,37.2% 89.5%,28.7% 91.9%,25.6% 83.6%,16.8% 83.2%,16.4% 74.4%,8.1% 71.3%,10.5% 62.8%,3.6% 57.4%,8.5% 50.0%,3.6% 42.6%,10.5% 37.2%,8.1% 28.7%,16.4% 25.6%,16.8% 16.8%,25.6% 16.4%,28.7% 8.1%,37.2% 10.5%,42.6% 3.6%,50.0% 8.5%,57.4% 3.6%,62.8% 10.5%,71.3% 8.1%,74.4% 16.4%,83.2% 16.8%,83.6% 25.6%,91.9% 28.7%,89.5% 37.2%,96.4% 42.6%)}
+.shf-sl>i::after{content:"";position:absolute;inset:15%;border-radius:50%;border:1px solid rgba(0,0,0,.45)}
+.shf-sl>b,.shf-sp .shf-sl>b,.shf-np .shf-sl>b{position:relative;flex:none;margin:0;overflow:visible;background:none;color:var(--ds-bg);font:900 1em/1 var(--ds-f-body);white-space:nowrap}
+.shf-sl.n{width:38px;height:38px;margin:4px 0;font-size:11px}
+.shf-sl.s{position:absolute;right:-10px;bottom:-9px;z-index:1;width:38px;height:38px;font-size:11px}
+.shf-sl.l{width:84px;height:84px;font-size:25px}
+.shf-cv>.shf-sl.l{position:absolute;right:12px;bottom:12px;width:72px;height:72px;font-size:21px}
+.shf-b.hit:not(.np) .shf-sl.n{margin:-6px 0 -4px}
+.shf-b.hit .shf-sp b{font-size:clamp(11px,calc((var(--bh) - 144px)/var(--n)/1.12),20px)}.shf-b.hit .shf-sp .shf-sl b{font-size:11px}
+.shf-rb{flex:none;display:block;width:12px;height:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--ds-up) 70%,var(--ds-bg)),color-mix(in srgb,var(--ds-up) 80%,var(--ds-info)) 45%,color-mix(in srgb,var(--ds-up) 80%,var(--ds-bg)));clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.shf-b>.shf-rb{position:absolute;z-index:2;left:calc(var(--sw) - 17px);bottom:-21px;width:9px;height:30px}
+.shf-b.fan{content-visibility:visible}
+/* 펼친 작품: 제목과 이어서 고르기, 그 아래 모든 배역. 고른 배역은 아치와 뒤 후광, 남은 배역은 점선 아치 */
+.shf-now{flex:none;height:216px;display:flex;flex-direction:column;margin-top:26px;box-sizing:border-box;animation:shfIn .45s cubic-bezier(.3,.7,.2,1)}
 @keyframes shfIn{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
-.shf-rs{flex:none;display:flex;gap:16px}
-.shf-r{flex:none;width:112px;color:var(--ds-info);text-align:center;text-decoration:none}
-.shf-ar{position:relative;display:block;height:140px}
+.shf-tx{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
+.shf-tt{flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.shf-tt b{display:block;font:400 21px/1.25 var(--ds-f-disp);color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shf-tt span{display:block;margin-top:2px;font:400 13px/1.35 var(--ds-f-body);color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shf-tt em{margin-left:4px;font-size:14px;font-style:normal}
+.shf-more{flex:none;height:44px;padding:0 16px;font-size:14px;white-space:nowrap}
+.shf-rs{flex:none;display:flex;gap:10px;padding:16px 16px 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.shf-rs::-webkit-scrollbar{display:none}
+.shf-r{flex:0 0 calc((100% - 30px)/4);min-width:0;padding:0;border:0;background:none;color:var(--ds-info);text-align:center;text-decoration:none;font-family:var(--ds-f-body)}
+button.shf-r{cursor:pointer}
+.shf-ar,.shf-er{position:relative;display:block;width:78px;max-width:100%;height:98px;margin:0 auto;box-sizing:border-box}
 .shf-ar .ph{position:absolute;inset:0;display:block;border-radius:999px 999px 3px 3px;overflow:hidden;background:var(--ds-s3) center 12%/cover no-repeat}
 .shf-ar::before{content:"";position:absolute;inset:0;border-radius:999px 999px 3px 3px;box-shadow:0 -2px 13px 1px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta));opacity:.72;pointer-events:none}
 .shf-ar::after{content:"";position:absolute;inset:0;border-radius:999px 999px 3px 3px;box-shadow:inset 0 0 0 1.5px var(--ds-info);-webkit-mask-image:linear-gradient(#000 30%,rgba(0,0,0,.15));mask-image:linear-gradient(#000 30%,rgba(0,0,0,.15));pointer-events:none}
-.shf-r b{display:block;margin-top:10px;font:400 19px/1.2 var(--ds-f-disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shf-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.shf-tx>b{max-width:100%;font:400 23px/1.18 var(--ds-f-disp);color:var(--ds-ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
-.shf-tx span{font-size:13px;line-height:1.5;color:var(--ds-mute)}
-.shf-tx em{font-size:16px;font-style:normal}
-.shf-now.many{flex-direction:column-reverse;align-items:stretch;justify-content:center;gap:6px;padding:0}
-.shf-now.many .shf-rs{gap:12px;padding:16px 16px 0;margin-top:-16px;overflow-x:auto;scrollbar-width:none}
-.shf-now.many .shf-rs::-webkit-scrollbar{display:none}
-.shf-now.many .shf-r{width:84px}.shf-now.many .shf-ar{height:105px}.shf-now.many .shf-r b{font-size:15px}
-.shf-now.many .shf-tx{flex:none;flex-direction:row;align-items:center;gap:10px;padding:0 16px}
-.shf-now.many .shf-tx>b{flex:0 1 auto;font-size:19px;-webkit-line-clamp:1}
-.shf-now.many .shf-tx span{flex:1;white-space:nowrap}.shf-now.many .shf-tx br{display:none}
-.shf-now.many .shf-tx button{flex:none}
-.shf-now.none{flex-direction:column;justify-content:center;gap:18px}
+.shf-er{display:grid;place-items:center;border:1.5px dashed var(--ds-mute2);border-radius:999px 999px 3px 3px;background:var(--ds-s1)}
+.shf-er.end{border-style:solid;border-color:var(--ds-line)}
+.shf-er svg{width:22px;height:22px;fill:none;stroke:var(--ds-cta);stroke-width:2.2;stroke-linecap:round}
+.shf-r>b{display:block;margin-top:9px;font:700 15px/20px var(--ds-f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shf-r.no>b{color:var(--ds-mute)}
+.shf-r small{display:block;font-size:12px;line-height:17px;color:var(--ds-mute);white-space:nowrap}
+.shf-r small.go{color:var(--ds-cta)}.shf-r small.hit{color:var(--ds-tier);font-weight:700}.shf-r small.fan{color:color-mix(in srgb,var(--ds-up) 75%,var(--ds-info))}
+.shf-now.star{justify-content:center}
+.shf-now.none{align-items:stretch;justify-content:center;gap:18px;padding:0 16px}
 .shf-now.none p{text-wrap:balance;margin:0;font-size:14px;line-height:1.6;color:var(--ds-ink);text-align:center}
-/* 배역의 결 */
-.shf-gr{flex:none;display:flex;flex-direction:column;justify-content:center;gap:8px;height:56px;margin:6px 16px 0;padding:0;border:0;background:none;color:var(--ds-ink);font:700 14px var(--ds-f-body);text-align:left;cursor:pointer}
-.shf-gr>span:first-child{display:flex;align-items:baseline;justify-content:space-between}
-.shf-br{display:flex;gap:4px}
-.shf-br i{flex:1;height:6px;border-radius:2px;background:var(--ds-line)}
-.shf-br i.on{background:var(--ds-info)}
-@media (max-height:700px){.shf{padding-top:6px}.shf-hd{margin-bottom:2px}.shf-now{height:158px;margin-top:10px}.shf-r{width:84px}.shf-ar{height:105px}.shf-r b{font-size:16px}.shf-now.many .shf-ar{height:84px}.shf-now.many .shf-r{width:68px}.shf-tx>b{font-size:20px}.shf-gr{margin-top:0;height:50px}}
+/* 맨 아래 요약 줄. 누르면 그 책만 모아 봄 */
+.shf-sum{flex:none;display:flex;height:48px;margin:6px 16px 0;border-radius:var(--ds-r-m);background:var(--ds-s2);overflow:hidden;font:400 13px var(--ds-f-body);color:var(--ds-ink)}
+.shf-sum button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;border:0;border-radius:var(--ds-r-m);background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.shf-sum button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ds-cta)}
+.shf-sum button>b{font-size:18px}
+.shf-sum p{flex:0 1 auto;display:flex;align-items:center;gap:8px;margin:0;padding:0 12px;font-size:12px;line-height:1.4;color:var(--ds-mute);white-space:nowrap}
+.shf-em{width:13px;height:17px;box-sizing:border-box;border:1.5px dashed var(--ds-mute);border-radius:9px 9px 2px 2px}
+/* 작은 휴대폰: 책이 낮으면 연도를 빼고 제목과 표시에 자리를 줌(shfFit이 low를 붙임) */
+.shf-row.low .shf-sp{padding:15px 0 5px}.shf-row.low .shf-sp::before{inset:6px 0 -19px}
+.shf-row.low .shf-sp em{display:none}.shf-row.low .shf-sp b{margin:5px 0 4px;font-size:clamp(8px,calc((var(--bh) - 86px)/var(--n)/1.14),17px)}
+.shf-row.low .shf-sp .shf-sl b{margin:0;font-size:9px}.shf-row.low .shf-b.hit:not(.np) .shf-pl{display:none}.shf-row.low .shf-b.hit:not(.np) .shf-sp>b{font-size:clamp(8px,calc((var(--bh) - 74px)/var(--n)/1.14),17px)}
+.shf-row.low .shf-sl.n,.shf-row.low .shf-b.hit:not(.np) .shf-sl.n{width:30px;height:30px;margin:0}
+.shf-row.low .shf-sp b.h{font-size:clamp(8px,calc((var(--bh) - 86px)/var(--n)/1.05),13px);line-height:18px}.shf-row.low .shf-b.hit .shf-sp b.h{font-size:clamp(8px,calc((var(--bh) - 114px)/var(--n)/1.05),13px)}
+.shf-row.low .shf-np{inset:9px 9px 9px 22px;padding:8px;gap:7px}.shf-row.low .shf-np svg{height:40px}.shf-row.low .shf-np b{font-size:14px}
+.shf-row.low .shf-np .shf-sl.l,.shf-row.low .shf-cv>.shf-sl.l{width:46px;height:46px}.shf-row.low .shf-sl.l>b{font-size:13px}.shf-row.low .shf-cv>.shf-sl.l{right:6px;bottom:6px}
+@media (max-height:700px){.shf{padding-top:6px}.shf-hd{margin-bottom:2px}.shf-now{height:178px;margin-top:24px}.shf-rs{padding-top:12px}.shf-ar,.shf-er{width:58px;height:73px}.shf-r>b{margin-top:6px;font-size:14px;line-height:18px}.shf-r small{line-height:16px}.shf-tt b{font-size:19px}.shf-sum{height:44px;margin-top:2px}}
 @media (prefers-reduced-motion:reduce){.shf-b,.shf-bx,.shf-cv{transition:none}.shf-now{animation:none}}

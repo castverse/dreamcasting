@@ -32,7 +32,7 @@ function rss(x: string): It[] {
     return { title: g("title").replace(/\s+-\s+[^-]+$/, "").trim(), url, source: g("source") || g("News:Source"), srcUrl: (m[1].match(/<source[^>]*url="([^"]+)"/) || [])[1] || "", pub: t && !isNaN(+t) ? t.toISOString() : null, desc: g("description").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 400) };
   });
 }
-async function search(q: string, from: string, to?: string | null): Promise<{ ok: boolean; items: It[] }> {
+async function search(q: string, from: string, to?: string | null): Promise<{ ok: boolean; err: string; items: It[] }> {
   const day = (t: number) => new Date(t).toISOString().slice(0, 10);
   const range = ` after:${day(+new Date(from) - 2 * 864e5)}` + (to && +new Date(to) < Date.now() ? ` before:${day(+new Date(to) + 2 * 864e5)}` : "");
   const one = async (u: string) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(12000) }); const t = await r.text(); if (!r.ok || !/<rss|<channel/.test(t)) throw new Error("rss " + r.status); return rss(t); };
@@ -41,7 +41,8 @@ async function search(q: string, from: string, to?: string | null): Promise<{ ok
     one(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=ko-KR&cc=KR`),
   ]);
   // 검색이 제대로 됐는지는 기간을 지정할 수 있는 구글 뉴스 기준. 막히면 "근거 없음"으로 정산하지 않음
-  return { ok: rs[0].status === "fulfilled", items: rs.flatMap((r) => r.status === "fulfilled" ? r.value : []) };
+  const e = rs[0].status === "rejected" ? String((rs[0].reason as Error)?.message || rs[0].reason).slice(0, 80) : "";
+  return { ok: !e, err: e, items: rs.flatMap((r) => r.status === "fulfilled" ? r.value : []) };
 }
 // ---- 2) 본문
 async function realUrl(u: string): Promise<string> { // 구글 뉴스 주소를 원문 주소로
@@ -143,8 +144,8 @@ async function run(c: Case, dbg: boolean) {
   const keys = c.kind === "cast" ? [c.name!, c.work!] : [...(c.q!.match(/[『《'"「]([^』》'"」]+)[』》'"」]/g) || []).map((x) => x.slice(1, -1)), ...((c.nq || "").match(/"([^"]+)"/g) || []).map((x) => x.replace(/"/g, ""))];
   const qs = c.kind === "cast" ? [`"${c.work}" ${c.name}`, `${c.name} "${c.work}" 출연 확정`, ...(c.ch ? [`"${c.work}" ${c.name} ${c.ch}`] : [])] : [c.nq || c.q!, ...(keys[0] ? [`"${keys[0]}"`] : [])];
   let ok = true, err = ""; const got: It[] = [];
-  for (const r of await Promise.all(qs.map((q) => search(q, c.from, c.to)))) { ok = ok && r.ok; got.push(...r.items); }
-  if (!ok) err = "뉴스 검색 실패";
+  for (const r of await Promise.all(qs.map((q) => search(q, c.from, c.to)))) { if (!r.ok) { ok = false; err = "뉴스 검색 실패 " + r.err; } got.push(...r.items); }
+
   const seen = new Set([...(c.seen || [])]), tk = new Set<string>(); const lo = +new Date(c.from) - 864e5, hi = c.to ? +new Date(c.to) : Infinity;
   const cand: (It & { o: { id: string; tier: string } })[] = [];
   for (const x of got) {
@@ -188,6 +189,7 @@ Deno.serve(async (req) => {
   const k = req.headers.get("x-buddy-key") || "", au = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
   if (au !== SR) { const s = await (await fetch(`${SB}/rest/v1/ops_secret?select=v&k=eq.buddy_wake`, { headers: H })).json().catch(() => []); if (!k || !s?.[0]?.v || s[0].v !== k) return j({ error: "forbidden" }, 403); }
   const b = await req.json().catch(() => ({})) as { keys?: string[]; dry?: boolean; test?: Case[]; n?: number };
+  if ((b as any).probe) return j({ url: await realUrl(String((b as any).probe)), page: await fetch(String((b as any).probe), { headers: UA }).then(async (r) => [r.status, r.url, (await r.text()).slice(0, 300)]).catch((e) => String(e)) });
   try {
     const cs: Case[] = b.test?.length ? b.test.slice(0, 8) : (await rpc("verify_todo", { p_keys: b.keys || null, p_n: Math.min(8, b.n || 6) })) || [];
     const out = await Promise.all(cs.map((c) => run(c, !!(b.dry || b.test)).catch((e) => ({ key: c.key, ok: false, err: String(e?.message || e).slice(0, 200), verdict: "wait", why: "확인 실패", src: [] }))));

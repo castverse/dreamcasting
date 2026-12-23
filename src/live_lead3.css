@@ -1,0 +1,8 @@
+/* @load 20261223-0800 배역 투표: 고르기 전과 후 사진 크기와 자리 그대로. src/live_lead3.js */
+.hc:has(.hc-arc.ld2) .hc-hint{height:24px;min-height:0;box-sizing:content-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* 배우 섬(왼쪽)과 되돌리기(오른쪽)가 떠 있는 동안 위 칸 줄을 그만큼 비켜 글자를 가리지 않게 */
+#iaSeg{--sgl:0px;--sgr:0px;transition:width .25s ease,margin .25s ease}
+body:has(.abk.mini:not(.low)) #iaSeg{--sgl:46px}
+body[data-view="deck"]:has(.undobar.on) #iaSeg{--sgr:42px}
+html:not(.nosk) body #iaSeg{width:calc(min(100vw,var(--appw,480px)) - 32px - var(--sgl) - var(--sgr));margin-left:calc((var(--sgl) - var(--sgr))/2)}
+@media (prefers-reduced-motion:reduce){#iaSeg{transition:none}}

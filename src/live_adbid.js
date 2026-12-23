@@ -54,18 +54,16 @@ function adSlotEl(cls){const s=document.createElement('div');s.className='adslot
 function adCrShow(c){return {...c,img:c.img_kind==='poster'?(((TOPICS.find(t=>t.id===c.img_ref)||{}).work||{}).poster||'').replace('/w342/','/w500/'):c.img_ref,nick:(PROF&&PROF.nickname)||'나',tier:AD.me&&AD.me.tier}}
 function adPvBar(p){return `<div class="adb-pv"><span>${esc(p.note)}</span><button data-act="ad-open">내 광고판 ›</button></div>`}
 function adPvHTML(p){return adFanHTML(adCrShow(p.d),true)+adPvBar(p)}
-/* 이 광고가 걸리는 자리 하나: 오늘 걸린 것, 앞으로 걸릴 것, 입찰 중, 지난 것 순. 입찰한 적이 없으면 연결한 배우나 판 */
-function adWhere(c){const m=AD.me,td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),mine=x=>x.creative===c.id,B=(m.bids||[]).filter(mine),dl=d=>{const x=adDayLb(d);return `${x.m}월 ${x.d}일`},
-  runs=(m.runs||[]).filter(mine).sort((a,b)=>a.day<b.day?-1:1),lb=x=>((m.bids||[]).find(b=>b.kind===x.kind&&b.key===x.key)||{}).label||'',at=(x,note,run)=>({k:x.kind,key:x.key,n:x.label||lb(x),note,run});
- let x=runs.find(r=>r.day===td);if(x)return x.hidden?at(x,'신고가 모여 숨긴 광고예요. 나에게만 보여요'):at(x,'오늘 걸려 있는 내 광고예요',x.id);
- x=runs.find(r=>r.day>td);if(x)return at(x,`나만 보는 미리보기, ${dl(x.day)}에 걸려요`);
- x=B.filter(b=>b.status==='open').sort((a,b)=>a.day<b.day?-1:1)[0];if(x)return at(x,c.status==='approved'?`나만 보는 미리보기, 낙찰되면 ${dl(x.day)}에 걸려요`:c.status==='rejected'?'나만 보는 미리보기, 반려돼서 고쳐야 걸려요':`나만 보는 미리보기, 승인과 낙찰 뒤 ${dl(x.day)}에 걸려요`);
- x=runs[runs.length-1];if(x)return at(x,`나만 보는 미리보기, ${dl(x.day)}에 걸렸던 광고예요`);
- x=B[0];const no='나만 보는 미리보기, 아직 걸리지 않은 광고예요';if(x)return at(x,no);
- return c.link_kind==='topic'?{k:'topic',key:c.link_ref,n:'',note:no}:c.person_id||c.link_kind==='actor'?{k:'actor',key:String(c.link_kind==='actor'?c.link_ref:c.person_id),n:'',note:no}:null}
+/* 목록 한 줄(adRows)이 걸리는 자리와 안내 글. 입찰한 적이 없으면 연결한 배우나 판 */
+function adWhere(r){const c=r.c||{},L=r.day?adDayLb(r.day):null,d=L?`${L.m}월 ${L.d}일`:'',at=note=>({k:r.k,key:r.key,n:r.n,note,run:r.live&&!r.hidden&&c.status==='approved'?r.run:0}),pv='나만 보는 미리보기, ';
+ if(!r.k)return null;if(r.hidden)return at('신고가 모여 숨긴 광고예요. 나에게만 보여요');if(c.status==='rejected'&&r.g===0)return at(pv+'반려돼서 고쳐야 걸려요');
+ if(r.live)return at(c.status==='approved'?'오늘 걸려 있는 내 광고예요':pv+'승인되면 걸려요');
+ if(r.st==='open')return at(pv+`${c.status==='approved'?'낙찰되면':'승인과 낙찰 뒤'} ${d}에 걸려요`);
+ if(r.run)return at(pv+`${d}에 ${r.g===1?'걸렸던 광고예요':'걸려요'}`);
+ return at(pv+(r.g===1?'걸리지 않은 광고예요':'아직 걸리지 않은 광고예요'))}
 /* 자리를 다시 그림: 미리보기를 켜거나 끌 때 */
 function adRe(){document.querySelectorAll('.adslot').forEach(s=>{s.dataset.ad='';if(s._ad)adServe(s,s._ad[0],s._ad[1])})}
-async function adSee(id){const c=((AD.me&&AD.me.creatives)||[]).find(x=>x.id===id),w=c&&adWhere(c),z=ms=>new Promise(r=>setTimeout(r,ms));if(!w){toast('이 광고가 걸릴 자리를 찾지 못했어요');return}
+async function adSee(id){const r=adRows().find(x=>x.id===id),c=r&&r.c,w=c&&adWhere(r),z=ms=>new Promise(r=>setTimeout(r,ms));if(!w){toast('이 광고가 걸릴 자리를 찾지 못했어요');return}
  const pv=AD.pv={k:w.k,key:w.key,d:c,note:w.note,run:w.run||0};track('ad_see',{m:{k:w.k,live:w.run?1:0}});
  const fail=()=>{if(AD.pv===pv)AD.pv=null;toast('광고 자리를 열지 못했어요. 잠시 후 다시 눌러 주세요')};
  /* 배우와 판은 그 칸을 열고, 결과 화면은 그 종류의 판(다 고른 판 먼저) 결과에서 "다음" 칸을 엶. 표는 건드리지 않음 */
@@ -127,33 +125,43 @@ async function adOpen(v,pre){if(!AD_ON)return;
  if(!m.on){o.innerHTML=adShell('home','<p class="adc-msg">팬 광고판은 곧 열려요</p>');return}
  if(pre){AD.slot=null;AD.sel=new Set();AD.raise=null;AD.cid=null;AD.edit=null;await adPickSlot(pre.kind,pre.key,pre.label)}
  AD.v=v||'home';adPaint();track('ad_console',{m:{v:AD.v}})}
-function adShell(v,body,foot){const back=v==='home'?['adc-x','닫기']:v==='bid'?['adc-home','내 광고판']:['adc-bid','자리와 날짜'];
- return `<div class="adc-in${v==='bid'?' bid':''}" data-act="adcon"><header class="adc-top"><button class="adc-bk" data-act="${back[0]}"><span aria-hidden="true">‹</span>${back[1]}</button>${v!=='home'?`<em class="adc-st">${v==='bid'?'1 / 2':'2 / 2'}</em>`:''}<span class="adc-pt">${adN(AD.me&&AD.me.points)}P</span></header>
+function adShell(v,body,foot){const back=v==='home'?['adc-x','닫기']:v==='bid'||AD.edit?['adc-home','내 광고판']:['adc-bid','자리와 날짜'];
+ return `<div class="adc-in${v==='bid'?' bid':''}" data-act="adcon"><header class="adc-top"><button class="adc-bk" data-act="${back[0]}"><span aria-hidden="true">‹</span>${back[1]}</button>${v!=='home'&&!AD.edit?`<em class="adc-st">${v==='bid'?'1 / 2':'2 / 2'}</em>`:''}<span class="adc-pt">${adN(AD.me&&AD.me.points)}P</span></header>
  <div class="adc-body">${body}</div>${foot?`<footer class="adc-ft">${foot}</footer>`:''}</div>`}
 function adPaint(){const o=document.getElementById('adCon');if(!o)return;if(AD.v==='bid'&&o.querySelector('.adp-st')){adBidSync(o);return}o.innerHTML=AD.v==='bid'?adBidV():AD.v==='make'?adMakeV():adHomeV();
  if(AD.v==='make')adPrev();if(AD.v==='bid'){adBidFit();adPicks()}}
 
 /* 홈 */
-function adStatus(b){if(b.status==='open')return b.lead?['지금 1위 예상','on']:['밀렸어요, 마감 전에 올릴 수 있어요','dn'];
- return {won:[`낙찰, ${adN(b.price)}P 냈어요`,'win'],lost:['다른 팬에게 갔어요, 전부 돌려받음',''],refused:['검수가 끝나지 않아 돌려받음',''],withdrawn:['거둠, 돌려받음','']}[b.status]||['','']}
+/* 내 입찰과 그 결과, 만든 광고를 한 목록으로(12/22 David, 시안 38번 A안): 광고 하나의 하루가 한 줄, 상태 낱말은 하나.
+   g 0 진행 중, 1 지난 결과, 2 아직 입찰 전. st 입찰 상태, s 보여 줄 상태, cl 색, note 셋째 줄 */
+function adRows(){const m=AD.me||{},B=m.bids||[],R=m.runs||[],C=m.creatives||[],now=Date.now(),td=new Date(now+9*3600e3).toISOString().slice(0,10),same=(a,b)=>a.kind===b.kind&&a.key===b.key&&a.day===b.day;
+ const won=(o,r,price)=>{const w=o.c&&o.c.status;o.run=r?r.id:0;o.hidden=!!(r&&r.hidden);o.live=o.day===td;o.g=o.day<td?1:0;
+   if(o.g)return [o.hidden?'숨김':'게시 끝',o.hidden?'bad':'',`${adN(price)}P 냄${r?`, ${adN(r.imp)}명 봄, ${adN(r.tap)}명 누름`:''}`];
+   if(o.hidden)return ['숨김','bad','신고가 모여 숨겼어요'];if(w==='rejected')return ['반려','bad',(o.c.why?o.c.why+', ':'')+'고쳐야 걸려요'];if(w&&w!=='approved')return ['검수 중','',`${adN(price)}P 냄, 승인되면 걸려요`];
+   return o.live?['게시 중','live',`지금까지 ${adN(r&&r.imp)}명이 봤어요`]:['낙찰','win',`${adN(price)}P 냄, 이날 하루 걸려요`]};
+ const L=B.map(b=>{const c=C.find(x=>x.id===b.creative),o={id:'b'+b.id,b,c,k:b.kind,key:b.key,n:b.label||'',day:b.day,st:b.status,g:1},am=adN(b.amount),w=c&&c.status;let v;
+  if(b.status==='open'){o.g=0;o.shut=now>=Date.parse(b.day+'T00:00:00+09:00')-3*3600e3;const rk=b.lead?`지금 1위 예상, ${am}P`:`밀렸어요, 지금 ${am}P`;
+   v=o.shut?['마감','','결과를 정리하고 있어요']:w==='rejected'?['반려','bad',(c.why?c.why+', ':'')+'고치면 다시 봐요']:w&&w!=='approved'?['검수 중','',rk]:['입찰 중',b.lead?'bid':'bad',rk]}
+  else if(b.status==='won')v=won(o,R.find(r=>same(r,b)),b.price||b.amount);
+  else v={lost:['유찰','',`다른 팬에게 감, ${am}P 돌려받음`],refused:['미승인','',`마감까지 승인 안 됨, ${am}P 돌려받음`],withdrawn:['거둠','',`${am}P 돌려받음`]}[b.status]||['','',''];
+  [o.s,o.cl,o.note]=v;return o});
+ R.filter(r=>!B.some(b=>b.status==='won'&&same(r,b))).forEach(r=>{const o={id:'r'+r.id,c:C.find(x=>x.id===r.creative),k:r.kind,key:r.key,n:(B.find(b=>b.kind===r.kind&&b.key===r.key)||{}).label||'',day:r.day,st:'won'};[o.s,o.cl,o.note]=won(o,r,r.price);L.push(o)});
+ C.filter(c=>!L.some(o=>o.c===c)).forEach(c=>{const k=c.link_kind==='topic'?'topic':c.person_id||c.link_kind==='actor'?'actor':'',key=k==='topic'?c.link_ref:String((c.link_kind==='actor'?c.link_ref:c.person_id)||'');
+  L.push({id:'c'+c.id,c,k,key,n:k==='topic'?((TOPICS.find(t=>t.id===key)||{}).title||''):'',day:'',g:2,s:c.status==='rejected'?'반려':c.status==='approved'?'승인':'검수 중',cl:c.status==='rejected'?'bad':'',note:c.status==='rejected'?(c.why?c.why+', ':'')+'고치면 다시 봐요':'아직 입찰하지 않았어요'})});
+ return L.sort((a,b)=>a.g-b.g||(a.g===1?(a.day<b.day?1:-1):a.day<b.day?-1:1))}
 function adSlotName(k,key,label){return k==='result'?`${AD_CAT[key]||key} 결과 화면`:k==='actor'?(label?`${label} 배우 페이지`:'배우 페이지'):label?`《${label}》 판 페이지`:'판 페이지'}
-function adHomeV(){const m=AD.me,c=adCounts(m),B=m.bids||[],C=m.creatives||[],R=m.runs||[];
- const next=m.next?`<div class="adc-tier"><div><b>${m.tier?esc(m.tier)+' 서포터':'아직 첫 광고 전'}</b><small>누적 소각 ${adN(m.burned)}P${m.next?`, ${adN(m.next-m.burned)}P 더 쓰면 다음 등급`:''}</small></div><i style="--p:${Math.min(100,Math.round(m.burned/m.next*100))}%"></i></div>`:`<div class="adc-tier"><div><b>${esc(m.tier)} 서포터</b><small>누적 소각 ${adN(m.burned)}P, 가장 높은 등급이에요</small></div><i style="--p:100%"></i></div>`;
- const saved=true?'':`<div class="adc-warn"><b>기록을 저장하면 입찰할 수 있어요</b><p>저장 코드, 구글, 카카오, 내 AI 중 하나로 저장해 두면 포인트와 광고가 계정에 남아요</p><button class="adc-go sm" data-act="adc-save">기록 저장하기</button></div>`;
- const bids=B.slice(0,12).map(b=>{const [s,cl]=adStatus(b),d=adDayLb(b.day);return `<li class="adc-it"><span class="adc-d"><b>${d.m}/${d.d}</b><small>${d.w}</small></span><span class="adc-tx"><b>${esc(adSlotName(b.kind,b.key,b.label))}</b><small class="${cl}">${s}</small></span>
-  ${b.status==='open'?`<span class="adc-ac"><button data-act="adc-raise" data-id="${b.id}">${adN(b.amount)}P 올리기</button><button class="lk" data-act="adc-wd" data-id="${b.id}">거두기</button></span>`:`<span class="adc-am">${adN(b.price||b.amount)}P</span>`}</li>`}).join('');
- const runs=R.slice(0,6).map(r=>{const d=adDayLb(r.day);return `<li class="adc-it"><span class="adc-d"><b>${d.m}/${d.d}</b><small>${d.w}</small></span><span class="adc-tx"><b>${esc(adSlotName(r.kind,r.key,((B.find(b=>b.kind===r.kind&&b.key===r.key)||{}).label)||''))}</b><small>${r.hidden?'신고로 숨김':`노출 ${adN(r.imp)}, 누름 ${adN(r.tap)}`}</small></span><span class="adc-am">${adN(r.price)}P</span></li>`}).join('');
- const st={ai_wait:'AI가 보는 중',admin_wait:'운영진 승인 대기',approved:'승인됨',rejected:'반려'};
- const crs=C.slice(0,8).map(c=>`<li class="adc-it cr"><button class="adc-see" data-act="adc-see" data-id="${c.id}" aria-label="${esc(c.txt)}, 실제 자리에서 보기"><span class="adc-sw" style="background:${AD_BG[c.bg||0]}"></span><span class="adc-tx"><b>${esc(c.txt)}</b><small class="${c.status==='approved'?'on':c.status==='rejected'?'dn':''}">${AD_KIND[c.kind]||''}, ${st[c.status]||''}${c.status==='rejected'&&c.why?', '+esc(c.why):''}</small></span><i aria-hidden="true">›</i></button><button class="lk" data-act="adc-edit" data-id="${c.id}">고치기</button></li>`).join('');
- return adShell('home',`<h1 class="adc-h1">내 팬 광고판</h1><p class="adc-sub">포인트로 하루 자리를 사서 내가 만든 팬 광고를 걸어요. 장사가 아니라 마음을 거는 놀이예요</p>
-  <div class="adc-sts"><span><b>${c.live}</b><small>오늘 게재</small></span><span><b>${c.open}</b><small>입찰 중</small></span><span><b>${adN(m.burned)}</b><small>누적 소각 P</small></span></div>
-  ${next}${saved}
-  ${bids?`<h2 class="adc-h2">내 입찰</h2><ul class="adc-ls">${bids}</ul><p class="adc-fine">마감은 게재 전날 밤 9시(한국 시간)예요. 떨어진 입찰과 차액은 마감 뒤 바로 돌려받아요</p>`:''}
-  ${runs?`<h2 class="adc-h2">걸었던 광고</h2><ul class="adc-ls">${runs}</ul>`:''}
-  ${crs?`<h2 class="adc-h2">만든 광고 <small>누르면 실제 자리에서 보여요</small></h2><ul class="adc-ls">${crs}</ul>`:''}
-  ${!bids&&!runs?`<div class="adc-empty"><b>아직 건 광고가 없어요</b><p>최애 배우 생일, 수상, 광고 모델 발탁을 축하하거나 그냥 응원해 보세요. 이기면 2등보다 1P만 더 내요</p></div>`:''}
-  <details class="adc-perk"><summary>서포터 등급 혜택</summary><ul><li><b>신인</b> 첫 낙찰부터, 명예의 광고판에 이름이 남아요</li><li><b>단골</b> 누적 300P, 광고에 단골 표시</li><li><b>큰손</b> 누적 1,500P, 60일 앞까지 예약, 하루 새 입찰 10건</li><li><b>전설</b> 누적 5,000P, 전설 표시와 올해의 서포터 후보</li></ul><p>등급은 경매에서 유리하지 않아요. 같은 금액이면 먼저 낸 사람이 이겨요</p></details>`,
-  `<button class="adc-go" data-act="adc-new">새 광고 입찰하기</button>`)}
+function adRowHTML(r){const L=r.day?adDayLb(r.day):null,t=(r.c&&r.c.txt)||'내 팬 광고',p=adSlotName(r.k,r.key,r.n);
+ return `<li class="adr"><button class="adr-m" data-act="adc-see" data-id="${r.id}" aria-label="${L?`${L.m}월 ${L.d}일, `:''}${esc(t)}, ${r.s}, 실제 자리에서 보기"><span class="adr-d" style="background:${AD_BG[(r.c&&r.c.bg)||0]}">${L?`<b>${L.m}/${L.d}</b><small>${L.w}</small>`:'<small>날짜<br>없음</small>'}</span><span class="adr-t"><b>${esc(t)}</b><small>${esc(p)}</small><small>${esc(r.note)}</small></span></button><span class="adr-p ${r.cl}">${r.s}</span><button class="adr-o" data-act="adc-more" data-id="${r.id}" aria-label="${esc(t)}, 더 보기">⋯</button></li>`}
+/* ⋯ 시트: 이 줄에서 할 수 있는 것만 */
+function adMore(id){const r=adRows().find(x=>x.id===id);if(!r)return;const c=r.c,bt=(a,i,t,s)=>`<button class="adr-a" data-act="${a}" data-id="${i}">${t}<small>${esc(s)}</small></button>`,open=r.st==='open'&&!r.shut,rej=c&&c.status==='rejected',
+  U=c?adRows().filter(x=>x.c===c&&x.g===0):[],uses=U.length,wonU=U.some(x=>x.st==='won'),e=r.day?adDayLb(new Date(Date.parse(r.day+'T00:00:00Z')-864e5).toISOString().slice(0,10)):null;
+ dSheet((c&&c.txt)||'내 팬 광고',`<div class="adr-s"><p>${open?`${rej?esc(r.note)+'<br>':''}${e.m}월 ${e.d}일 밤 9시(한국 시간)에 마감해요. 떨어지면 전부 돌려받아요`:esc(r.note)}</p>
+  ${c&&r.k?bt('adc-see',r.id,'실제 자리에서 보기',adSlotName(r.k,r.key,r.n)):''}${open&&!rej?bt('adc-raise',r.b.id,'입찰가 올리기',`지금 ${adN(r.b.amount)}P`):''}${c&&(open||r.g===2||rej&&r.g===0)?bt('adc-edit',c.id,'문구와 그림 고치기',wonU?'낙찰된 날도 다시 검수':uses>1?`${uses}일 모두 다시 검수`:'다시 검수 받아요'):''}${c&&!rej&&r.k&&r.g?bt('adc-again',r.id,r.g===2?'이 광고로 입찰하기':'같은 광고로 다시 입찰','날짜 고르기'):''}${open?bt('adc-wd',r.b.id,'입찰 거두기',`${adN(r.b.amount)}P 돌려받아요`):''}</div>`)}
+function adHomeV(){const m=AD.me,L=adRows(),g=(i,t)=>{const x=L.filter(r=>r.g===i);return x.length?`<h2 class="adr-h">${t} <small>${x.length}</small></h2><ul class="adr-l">${x.map(adRowHTML).join('')}</ul>`:''};
+ return adShell('home',`<h1 class="adc-h1">내 팬 광고판</h1>
+  ${L.length?g(0,'진행 중')+g(2,'아직 입찰 전')+g(1,'지난 결과'):`<p class="adc-sub">포인트로 하루 자리를 사서 내가 만든 팬 광고를 걸어요. 장사가 아니라 마음을 거는 놀이예요</p><div class="adc-empty"><b>아직 건 광고가 없어요</b><p>최애 배우 생일, 수상, 광고 모델 발탁을 축하하거나 그냥 응원해 보세요. 이기면 2등보다 1P만 더 내요</p></div>`}`,
+  `<button class="adr-tr" data-act="adc-tier" aria-label="서포터 등급 혜택 보기"><b>${m.tier?esc(m.tier):'첫 광고 전'}</b><i style="--p:${m.next?Math.min(100,Math.round(m.burned/m.next*100)):100}%"></i><span>${m.next?`다음 등급까지 ${adN(m.next-m.burned)}P`:'가장 높은 등급이에요'} ›</span></button><button class="adc-go" data-act="adc-new">새 광고 입찰하기</button>`)}
+function adTierSheet(){dSheet('서포터 등급',`<div class="adc-perk"><p>지금까지 광고에 ${adN(AD.me.burned)}P를 썼어요</p><ul><li><b>신인</b> 첫 낙찰부터, 명예의 광고판에 이름이 남아요</li><li><b>단골</b> 누적 300P, 광고에 단골 표시</li><li><b>큰손</b> 누적 1,500P, 60일 앞까지 예약, 하루 새 입찰 10건</li><li><b>전설</b> 누적 5,000P, 전설 표시와 올해의 서포터 후보</li></ul><p>등급은 경매에서 유리하지 않아요. 같은 금액이면 먼저 낸 사람이 이겨요</p></div>`)}
 
 /* 자리와 날짜 */
 async function adPickSlot(kind,key,label){const no=++AD.n;AD.ld=!!key;AD.slot={kind,key:key?String(key):'',label:label||''};AD.days=[];AD.sel=new Set();AD.range=null;
@@ -292,7 +300,7 @@ function adPrev(){const p=document.getElementById('adPv');if(!p)return;let d;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="adc-"],[data-act="ad-open"]');if(!b)return;const a=b.dataset.act;e.preventDefault();
  if(a==='ad-open'){adOpen('home');return}
  if(a==='adc-x'){adClose();return}
- if(a==='adc-home'){AD.v='home';if(AD.raise){AD.raise=null;AD.sel=new Set();AD.amt=0;if(AD.slot)AD.slot=null}adPaint();return}
+ if(a==='adc-home'){AD.v='home';AD.edit=null;AD.cr=null;if(AD.raise){AD.raise=null;AD.sel=new Set();AD.amt=0;if(AD.slot)AD.slot=null}adPaint();return}
  if(a==='adc-save'){adClose();if(typeof gaAccount==='function')gaAccount('ad');return}
  if(a==='adc-new'){AD.raise=null;AD.cid=null;AD.edit=null;AD.cr=null;if(!AD.slot){let k='actor',key='';try{if(PAGE&&PAGE.kind==='a'){key=PAGE.pid}else if(SEL&&!PAGE){k='topic';key=SEL}}catch(x){}await adPickSlot(k,key)}AD.v='bid';adPaint();return}
  if(a==='adc-kind'){if(Date.now()-AD.sw>350)adKind(b.dataset.k);return}
@@ -305,11 +313,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
   dSheet('명예의 광고판',L.length?`<ul class="adh">${L.map(h=>{const d=adDayLb(h.day);return `<li style="--adbg:${AD_BG[h.bg||0]}"><small>${d.m}/${d.d} ${esc(AD_KIND[h.kind]||'')}</small><b>${h.occasion?esc(h.occasion)+', ':''}${esc(h.txt)}</b><em>${esc(h.nick||'팬')} 님${h.tier?', '+esc(h.tier):''}</em></li>`}).join('')}</ul>`:'<p class="adm">아직 이 자리에 걸린 팬 광고가 없어요. 첫 이름을 남겨 보세요</p>');return}
  if(a==='adc-tomake'){if(await adNeedGo())return;AD.v='make';adPaint();return}
  if(a==='adc-bid'){AD.v='bid';adPaint();return}
- if(a==='adc-raise'){const bd=(AD.me.bids||[]).find(x=>x.id===+b.dataset.id);if(!bd)return;await adPickSlot(bd.kind,bd.key,bd.label);AD.raise=bd;AD.sel=new Set([bd.day]);AD.amt=bd.amount+10;AD.v='bid';adPaint();return}
+ if(a==='adc-more'){adMore(b.dataset.id);return}
+ if(a==='adc-tier'){adTierSheet();return}
+ if(a==='adc-again'){const r=adRows().find(x=>x.id===b.dataset.id);if(!r)return;dSheetClose();AD.raise=null;AD.edit=null;AD.cr=null;AD.cid=r.c.id;AD.amt=0;let n=r.n;if(!n&&r.k==='actor')try{n=((await sb.from('people').select('name').eq('id',+r.key).maybeSingle()).data||{}).name||''}catch(x){}await adPickSlot(r.k,r.key,n);AD.v='bid';adPaint();return}
+ if(a==='adc-raise'){dSheetClose();const bd=(AD.me.bids||[]).find(x=>x.id===+b.dataset.id);if(!bd)return;await adPickSlot(bd.kind,bd.key,bd.label);AD.raise=bd;AD.sel=new Set([bd.day]);AD.amt=bd.amount+10;AD.v='bid';adPaint();return}
  if(a==='adc-raiseok'){if(AD.busy||await adNeedGo())return;AD.busy=true;b.disabled=true;try{await rpc('ad_bid_put',{p_kind:AD.raise.kind,p_key:AD.raise.key,p_day:AD.raise.day,p_amount:AD.amt,p_creative:AD.raise.creative});toast(`입찰가를 ${adN(AD.amt)}P로 바꿨어요`);track('ad_raise',{});AD.raise=null;await adLoad(true);AD.v='home';adPaint()}catch(x){toast(errMsg?errMsg(x):'바꾸지 못했어요');b.disabled=false}AD.busy=false;return}
- if(a==='adc-wd'){if(!confirm('이 입찰을 거둘까요? 맡긴 포인트는 바로 돌려받아요'))return;try{await rpc('ad_bid_withdraw',{p_id:+b.dataset.id});toast('거뒀어요, 포인트를 돌려받았어요');track('ad_withdraw',{});await adLoad(true);adPaint()}catch(x){toast(errMsg?errMsg(x):'거두지 못했어요')}return}
- if(a==='adc-see'){adSee(+b.dataset.id);return}
- if(a==='adc-edit'){const x=(AD.me.creatives||[]).find(y=>y.id===+b.dataset.id);if(!x)return;AD.edit=x.id;AD.cid=null;
+ if(a==='adc-wd'){if(!confirm('이 입찰을 거둘까요? 맡긴 포인트는 바로 돌려받아요'))return;try{await rpc('ad_bid_withdraw',{p_id:+b.dataset.id});dSheetClose();toast('거뒀어요, 포인트를 돌려받았어요');track('ad_withdraw',{});await adLoad(true);adPaint()}catch(x){toast(errMsg?errMsg(x):'거두지 못했어요')}return}
+ if(a==='adc-see'){dSheetClose();adSee(b.dataset.id);return}
+ if(a==='adc-edit'){dSheetClose();const x=(AD.me.creatives||[]).find(y=>y.id===+b.dataset.id);if(!x)return;AD.edit=x.id;AD.cid=null;
   AD.cr={kind:x.kind,txt:x.txt,occasion:x.occasion||'',brand:x.brand||'',bg:x.bg||0,img_kind:x.img_kind||'',img_ref:x.img_kind==='poster'?'':(x.img_ref||''),poster_tid:x.img_kind==='poster'?x.img_ref:'',link_kind:x.link_kind,link_ref:x.link_ref,link_name:x.link_kind==='topic'?((TOPICS.find(t=>t.id===x.link_ref)||{}).title||''):'',person_id:x.person_id};
   if(x.link_kind==='actor')AD.cr.link_name='연결한 배우';AD.v='make';adPaint();return}
  if(a==='adc-reuse'){AD.cid=b.dataset.id?+b.dataset.id:null;adPaint();return}

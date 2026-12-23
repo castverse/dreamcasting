@@ -3,7 +3,7 @@
 - "기억하는 날"은 생일이 아니라 별세일(people.died). 이름 아래에 "1975. 3. 2 ~ 2023. 12. 27"처럼 생몰일을 적음(live_ap2.js ap2Life). 별세 원인은 어디에도 적지 않음
 - 기억하는 날은 D-4처럼 세지 않고 날짜로만(ap2Md, live_ux2.js fdDD). 케이크 그림도 쓰지 않음
 - 세상을 떠난 배우 페이지에는 새 배역 추천(roleHub), 상상 CF 줄, 팬 광고판, "이어 가기" 권유를 그리지 않음. 서버도 광고 자리(_ad_slot_ok)와 상상 CF 대상(cf_tg_ok)에서 막음(464)
-- 별세일이 비어 있으면 활동 중인 배우로 다뤄짐. deathsync는 추천 풀(cast_pool)에 있는 배우만 대조하므로 풀 밖 배우는 빠질 수 있음(김주혁, 송재림이 그랬음). 전체 대조는 아직 안 함
+- 별세일이 비어 있으면 활동 중인 배우로 다뤄짐
 
 ## 은빛 기록 (2026-12-23 David 결정, 465)
 
@@ -14,5 +14,5 @@
 - 고인이 연기했던 배역의 투표는 계속함. 원작 표시는 "원작 이선균" 대신 "이선균 배우가 남긴 배역"(memLeft). 농담 문구는 쓰지 않음
 - 고인은 새 후보가 될 수 없음: 트리거 trg_cand_died와 add_candidate. "대체 불가(원작 유지)" 카드는 그대로. VS의 원작 대 새 얼굴, 지도의 뜻밖의 배우에서도 뺌
 - 기일 알림은 스스로 켠 사람에게 그날 하루만(localStorage dc_membell, 기본 꺼짐)
-- 별세일 대조: deathsync가 추천 풀 밖 배우도 날마다 조금씩 봄. 두 출처(위키데이터, TMDB)의 날짜가 같을 때만 저절로 채우고, 다르면 died_check에 wait로 남겨 사람이 확인. 새로 채운 사람은 amap_node.died도 맞출 것
-- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql과 465_memorial_silver.down.sql
+- 별세일 대조(467): 별세 표기(people.died)는 위키데이터와 TMDB의 날짜가 같을 때만 저절로 채움. 살아 있는 배우 한 명이 위키데이터 한 곳의 잘못된 값으로 별세로 적힌 일이 있었음. 추천 풀에서 빼는 일(cast_pool.died)은 한 출처로도 함. 다르거나 한쪽에만 있으면 died_check에 wait. 사람이 보도로 확인하면 set(날짜 확정)이나 no(별세 아님)로 바꾸고 people.died를 직접 고침, 그 뒤로는 저절로 바뀌지 않음. 새로 채운 사람은 amap_node.died도 맞출 것
+- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql과 465_memorial_silver.down.sql, 467_died_two_sources.down.sql

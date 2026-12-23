@@ -17,7 +17,7 @@ async function sparql(q: string) {
   }
   return null;
 }
-// 12/23 David: 후보 풀 밖의 배우(김주혁, 송재림처럼 풀에서 이미 빠진 고인)도 대조함.
+// 12/23 David: 추천 풀 안팎의 모든 배우를 대조함(살아 있는 배우가 위키데이터 한 곳의 잘못된 값으로 별세로 적힌 일이 있었음).
 // 고인 페이지로 바뀌는 일이라 두 출처(위키데이터와 TMDB)의 날짜가 같을 때만 people.died에 적고, 다르거나 한쪽에만 있으면 died_check에 확인 대기로 둠
 const TT = (Deno.env.get("TMDB_TOKEN") || "").trim(), V4 = TT.length > 60; // 짧은 v3 키면 주소에, 긴 v4 토큰이면 헤더에
 async function tmdbDeath(id: number): Promise<string | null | undefined> { // undefined: 못 물어봄, null: TMDB에는 별세일이 없음
@@ -40,8 +40,10 @@ async function people(q: string) {
   return out;
 }
 const wait = (person_id: number, wd: string | null, tmdb: string | null, status: string) => rest("died_check", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ person_id, wd, tmdb, status, at: new Date().toISOString() }) });
-async function offPool(pool: Set<number>) {
-  const L = (await people("died=is.null")).filter((x) => !pool.has(x.tmdb_id)); let set = 0, held = 0, fails = 0;
+// 사람이 이미 정한 줄(set 날짜 확인, no 별세 아님)은 다시 적지 않음
+async function settled() { const r = await (await rest("died_check?select=person_id&status=in.(set,no)")).json(); return new Set((Array.isArray(r) ? r : []).map((x: { person_id: number }) => x.person_id)); }
+async function check() {
+  const S = await settled(), L = (await people("died=is.null")).filter((x) => !S.has(x.id)); let set = 0, held = 0, fails = 0;
   for (let i = 0; i < L.length; i += 300) {
     const part = L.slice(i, i + 300), m = new Map(part.map((x) => [String(x.tmdb_id), x]));
     const rows = await sparql(`SELECT ?t ?d WHERE { VALUES ?t { ${part.map((x) => `"${x.tmdb_id}"`).join(" ")} } ?p wdt:P4985 ?t ; wdt:P570 ?d . }`);
@@ -59,7 +61,7 @@ async function offPool(pool: Set<number>) {
 }
 // { verify: true }: 이미 적힌 별세일을 TMDB와 견주어 다른 것만 확인 대기로(값은 바꾸지 않음)
 async function verifyAll() {
-  const L = await people("died=not.is.null"); let same = 0, diff = 0, none = 0, fails = 0;
+  const S = await settled(), L = (await people("died=not.is.null")).filter((x) => !S.has(x.id)); let same = 0, diff = 0, none = 0, fails = 0;
   await each(L, 8, async (x) => {
     const t = await tmdbDeath(x.tmdb_id);
     if (t === undefined) { fails++; return; }
@@ -102,7 +104,7 @@ Deno.serve(async (req) => {
   }
   for (const [id, d] of died) await rest(`cast_pool?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ died: d, died_at: new Date().toISOString() }) });
   await fetch(`${SB}/rest/v1/rpc/pool_died_sync`, { method: "POST", headers: H, body: "{}" });
-  const off = await offPool(new Set(all.map((x) => x.tmdb_id || 0))).catch((e) => ({ error: String(e) }));
+  const off = await check().catch((e) => ({ error: String(e) }));
   const restN = all.filter((x) => !x.qid && x.tmdb_id).length;
   const next = (b.tmdb_from || 0) + 3000 < restN ? (b.tmdb_from || 0) + 3000 : null;
   // TMDB 묶음이 실패하면 같은 자리를 다음에 다시 돎. 같은 자리에서 3번 연속 실패하면 멈추지 않게 다음 위치로 넘어감

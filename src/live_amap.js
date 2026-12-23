@@ -29,7 +29,7 @@ async function amPaint(e,s){ARC.pk=null;const id=amStart(ARC.id),to=ARC.id?ARC.t
  AM.c=id;AM.to=to;AM.hot=null;AM.N=d.n.map(amT);AM.nm=AM.N[0].n;AM.w=d.w||null;try{sessionStorage.setItem('dc_amap_c',id)}catch(x){}
  if(to){AM.L=(d.w||[]).map((w,i)=>({a:AM.N[i].id,b:AM.N[i+1].id}));amPathHTML(e);amPathLay();amPathRun(true)}else{amNetHTML(e);amBegin(d)}}
 /* 얼굴 아래 이름. 원어와 한글이 함께 있거나 긴 외국 이름은 두 줄로(12/23) */
-const amLb=n=>{const d=dnS(n),m=/^(.+?)\s*\((.+)\)$/.exec(d);if(m)return esc(m[1])+'<br>'+esc(m[2]);const i=d.length>11?d.lastIndexOf(' '):-1;return i>0?esc(d.slice(0,i))+'<br>'+esc(d.slice(i+1)):esc(d)};
+const amLb=n=>{const d=dnS(n),m=/^(.+?)\s*\((.+)\)$/.exec(d);if(m)return esc(m[1])+'<br>'+esc(m[2]);const i=d.length>9?d.lastIndexOf(' '):-1;return i>0?esc(d.slice(0,i))+'<br>'+esc(d.slice(i+1)):esc(d)};
 const amFace=(t,k)=>`<span class="ph" data-round${arcBg(ckSz(amPhoto(t),k))}></span><b data-n="${esc(t.n)}">${amLb(t.n)}</b>`;
 const amNode=(t,k)=>`<button type="button" class="bmp-n ${k}" data-act="bmp-n" data-id="${t.id}" data-round aria-label="${esc(dnS(t.n))}">${amFace(t,'w342')}</button>`;
 function amNetHTML(e){e.innerHTML=amHead(1,'선은 <b>함께한 작품</b>, 얼굴을 누르거나 끌면 가운데로 와요')+`<div class="bmp-g net" id="amG"><canvas id="amC" aria-hidden="true"></canvas></div>
@@ -68,17 +68,18 @@ function amRel(){const H=AM.hot;if(!H||!H.mine||H.r||H.ask)return;H.ask=1;amPair
 function amBegin(d){const V=amCanvas();AM.G={...V,n:new Map(),cam:{x:0,y:0},at:0,foc:AM.c,tour:performance.now()+1600,ti:0,last:0};AM.L=[];V.g.addEventListener('wheel',amWheel,{passive:false});amPlace(d);amCard();amGo()}
 function amPlace(d){const G=AM.G,c=G.ok=AM.c,W=G.W,H=G.H,S=G.S=Math.max(.8,Math.min(1.7,Math.min(W/393,H/520))),rx=G.rx=W/2,ry=G.ry=H/2,D=AMSZ.map(v=>v*S),nm=16*S;G.g.style.setProperty('--s',S);
  const N=AM.N=d.n.map(amT);AM.nm=N[0].n;const old=AM.lk;AM.lk=new Map();d.l.forEach(l=>{const k=amK(l[0],l[1]),o=old.get(k);AM.lk.set(k,{a:l[0],b:l[1],t:l[2],s:l[3],k:o?o.k:0})});old.forEach((l,k)=>{if(!AM.lk.has(k)&&l.k>.05){l.out=1;AM.lk.set(k,l)}});
- const lk=(a,b)=>{const l=AM.lk.get(amK(a,b));return l&&!l.out},F=N.filter(t=>t.d===1),B=N.filter(t=>t.d===2).slice(0,W*H<393*430*S*S?16:20),A=G.n.get(c)||{x:0,y:0},ax=A.x,ay=A.y,ang=id=>{const q=G.n.get(id);return q&&!q.out?Math.atan2((q.y-ay)/ry,(q.x-ax)/rx):null},T=2*Math.PI,gap=(a,b)=>Math.abs(((a-b)%T+T*1.5)%T-T/2);
+ const lk=(a,b)=>{const l=AM.lk.get(amK(a,b));return l&&!l.out},F=N.filter(t=>t.d===1),B=N.filter(t=>t.d===2).slice(0,(W*H<393*430*S*S?16:20)-(AM.ob&&N.filter(t=>/^[^가-힣]/.test(dnS(t.n))).length>N.length/2?(H<340?9:6):0)),A=G.n.get(c)||{x:0,y:0},ax=A.x,ay=A.y,ang=id=>{const q=G.n.get(id);return q&&!q.out?Math.atan2((q.y-ay)/ry,(q.x-ax)/rx):null},T=2*Math.PI,gap=(a,b)=>Math.abs(((a-b)%T+T*1.5)%T-T/2);
  /* 1단계: 이미 있던 배우는 지금 방향에서 가장 가까운 자리에, 새 배우는 남은 자리에 이어진 배우 곁으로 */
  const n=F.length,pv=G.pv&&F.some(t=>t.id===G.pv)?ang(G.pv):null,a0=pv==null?-Math.PI/2+.35:pv,O=Array(n).fill(null),free=()=>O.map((o,i)=>o?-1:i).filter(i=>i>=0);
  F.filter(t=>ang(t.id)!=null).sort((x,y)=>(y.id===G.pv)-(x.id===G.pv)).forEach(t=>{const a=ang(t.id);O[free().sort((i,j)=>gap(a0+i/n*T,a)-gap(a0+j/n*T,a))[0]]=t});
  const left=F.filter(t=>!O.includes(t));for(let i=0;i<n;i++)if(!O[i]){const p=O[(i+n-1)%n];let k=p?left.findIndex(t=>lk(p.id,t.id)):0;O[i]=left.splice(k<0?0:k,1)[0]}
- const hx=t=>AM.ob&&/<br>/.test(amLb(t.n))?6*S:0,Q=[{t:N[0],k:0,tx:0,ty:0,h:hx(N[0])}];O.forEach((t,i)=>{const a=t.a=a0+i/n*T,f=.5+.02*F.indexOf(t);Q.push({t,k:1,tx:Math.cos(a)*rx*f,ty:Math.sin(a)*ry*f,h:hx(t)})});
- const kid=new Map();B.forEach(t=>{const p=O.find(o=>lk(o.id,t.id)&&!((kid.get(o.id)||0)>1))||O.find(o=>lk(o.id,t.id))||O[0],m=kid.get(p.id)||0;kid.set(p.id,m+1);t.par=p.id;const a=p.a+[-.52,.52,0,-.9,.9][m%5]*Math.PI/n+m*.003;Q.push({t,k:2,tx:Math.cos(a)*rx*1.02,ty:Math.sin(a)*ry*1.02,h:hx(t)})});
+ const /* 이름 자리: h는 두 줄이거나 얼굴보다 넓은 이름만큼 더 띄울 거리, w는 화면 끝에서 이름이 잘리지 않을 반폭 */
+  lw=t=>Math.max(...amLb(t.n).split('<br>').map(x=>x.length*(/[a-z]/i.test(x)?6.1:10.5)))*S/2,hx=t=>AM.ob?Math.max(/<br>/.test(amLb(t.n))?6*S:0,(lw(t)-22*S)*.55):0,Q=[{t:N[0],k:0,tx:0,ty:0,h:hx(N[0]),w:0}];O.forEach((t,i)=>{const a=t.a=a0+i/n*T,f=.5+.02*F.indexOf(t);Q.push({t,k:1,tx:Math.cos(a)*rx*f,ty:Math.sin(a)*ry*f,h:hx(t),w:lw(t)})});
+ const kid=new Map();B.forEach(t=>{const p=O.find(o=>lk(o.id,t.id)&&!((kid.get(o.id)||0)>1))||O.find(o=>lk(o.id,t.id))||O[0],m=kid.get(p.id)||0;kid.set(p.id,m+1);t.par=p.id;const a=p.a+[-.52,.52,0,-.9,.9][m%5]*Math.PI/n+m*.003;Q.push({t,k:2,tx:Math.cos(a)*rx*1.02,ty:Math.sin(a)*ry*1.02,h:hx(t),w:lw(t)})});
  Q.forEach(q=>{q.x=q.tx;q.y=q.ty});
  for(let i=0;i<260;i++){const u=i<200?.06:.02;Q.forEach(q=>{q.x+=(q.tx-q.x)*u;q.y+=(q.ty-q.y)*u});
   for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm+p.h+q.h;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}}
-  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}if(AM.ob){const o=AM.ob(G),dx=q.x-o.x||.1,dy=q.y-o.y||.1,l=Math.hypot(dx,dy),m=(D[q.k]+o.d)/2+nm;if(l<m){q.x+=dx/l*(m-l);q.y+=dy/l*(m-l)}}const h=D[q.k]/2+6;q.x=Math.max(h-rx,Math.min(rx-h,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm-q.h*2,q.y))})}
+  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}if(AM.ob){const o=AM.ob(G),dx=q.x-o.x||.1,dy=q.y-o.y||.1,l=Math.hypot(dx,dy),m=(D[q.k]+o.d)/2+nm;if(l<m){q.x+=dx/l*(m-l);q.y+=dy/l*(m-l)}}const h=D[q.k]/2+6,w=Math.max(h,q.w+3);q.x=Math.max(w-rx,Math.min(rx-w,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm-q.h*2,q.y))})}
  /* 화면 자리를 지도 자리로 옮기고, 새 배우는 이어 준 배우 곁에서 자라남. 빠지는 배우는 바깥으로 */
  const on=new Set();Q.forEach(q=>{const [u,v]=amFi(q.x/rx,q.y/ry),x=ax+u*rx,y=ay+v*ry,id=q.t.id;on.add(id);let o=G.n.get(id);if(!o||o.out===2){const f=G.n.get(q.t.par)||G.n.get(c)||{x:ax,y:ay};o={x:f.x,y:f.y,a:0,el:amEl(q.t)};G.n.set(id,o)}o.t=q.t;o.tx=x;o.ty=y;o.out=0});
  G.n.forEach((o,id)=>{if(on.has(id)||o.out)return;o.out=1;o.tx=ax+(o.x-ax)*1.5;o.ty=ay+(o.y-ay)*1.5});

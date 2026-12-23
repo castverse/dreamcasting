@@ -14,3 +14,4 @@
 .adx-q b{display:block;margin:0 -10px;font-weight:600;text-shadow:0 0 3px var(--ds-bg),0 0 3px var(--ds-bg),0 0 6px var(--ds-bg)}
 .adx-q:disabled{opacity:.5}
 .adx-l~.bmp-cd strong{white-space:normal}
+.bmp-cd p:has(+p:empty){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all}

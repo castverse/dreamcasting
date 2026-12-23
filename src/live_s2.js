@@ -17,7 +17,7 @@ function snCard(s){if(!s||!(s.topics||[]).length)return '';const me=s.me||{},ope
   ${prev?`<a class="sn-prev" href="#season/${+prev.no}">지난 시즌 ${+prev.no}: ${+prev.me.picked}개 중 <b>${+(prev.me.hits||0)}개 적중</b></a>`:''}</section>`}
  const top=(s.board||[]).slice(0,3);
  return `<section class="sn-card done" id="hbSeason" aria-label="시즌 결과"><header><div><small>시즌 ${+s.no} 결과 발표</small><h3>${pk?`${pk}개 중 <em>${+(me.hits||0)}개</em> 적중`:'이번 시즌 결과가 나왔어요'}</h3></div><div class="sn-clock"><small>다음 시즌</small><b>월요일 0시</b></div></header>
- ${posters}${top.length?`<ol class="sn-top">${top.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.hits}개 적중</small></li>`).join('')}</ol>`:''}
+ ${posters}${top.length?`<ol class="sn-top">${top.map((x,i)=>`<li><b class="num">${i+1}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${+x.hits}개 적중</small></li>`).join('')}</ol>`:''}
  <a class="b buy sn-go" href="#season">결과 전체 보기</a></section>`}
 (function(){const f=hubRender;hubRender=function(){f.apply(this,arguments);if(curView()!=='hub')return;const box=$('#hub');if(!box)return;
  const put=()=>{const old=$('#hbSeason');if(old)old.remove();const h=snCard(SEASON);if(!h)return;const tmp=document.createElement('div');tmp.innerHTML=h;const el=tmp.firstElementChild,hero=box.querySelector('.hb-hero');
@@ -52,7 +52,7 @@ async function snRender(n){const box=$('#snView');if(!box)return;box.innerHTML='
  <div class="sn-sum"><div><b>${+me.picked||0}<small>/${+me.roles||0}</small></b><span>고른 배역</span></div><div><b>${shown?(+me.hits||0):'?'}</b><span>적중</span></div><div><b>${shown&&me.picked?Math.round((+me.hits||0)/me.picked*100)+'%':'?'}</b><span>적중률</span></div></div>
  ${(s.topics||[]).map(t=>{const u=snPoster(t);return `<article class="sn-t"><a class="sn-th" href="#${esc(t.id)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((t.title||'?')[0])}</span><span><b>${esc(t.title)}</b><small>${esc(verLabel(t.cat)||'')}</small></span></a>
   <ul>${(t.roles||[]).map(r=>snRole(r,shown,open)).join('')}</ul>${open&&(t.roles||[]).some(r=>!r.mine)?`<button class="b sm buy" data-act="s1go" data-tid="${esc(t.id)}" data-rid="${+((t.roles||[]).find(r=>!r.mine)||{}).id||''}" data-from="season">이 판 고르기</button>`:''}</article>`}).join('')||'<p class="hb-e">이 시즌에는 판이 없어요</p>'}
- ${shown&&(s.board||[]).length?`<section class="hb-sec"><header><div><h3>시즌 ${no} 안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${s.board.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
+ ${shown&&(s.board||[]).length?`<section class="hb-sec"><header><div><h3>시즌 ${no} 안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${s.board.map((x,i)=>`<li><b class="num">${i+1}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
  ${no>1?`<a class="hb-line" href="#season/${no-1}">지난 시즌 ${no-1} 결과 보기</a>`:''}`}
 
 /* ===== 2단계: 나 탭 두 정체성(캐스팅 감독, 매니지먼트 대표)과 기록 =====

@@ -19,7 +19,7 @@ const m3Guest=pg=>!!(pg&&pg.classList.contains('melogin'));
 /* 칸 나누기: 아이디와 클래스로 정함. 모르는 칸은 내 캐스팅으로 */
 function m3Sec(el){const id=el.id||'',c=el.classList;
  if(id==='svCard')return 'fix';if(c.contains('ml-hero')||c.contains('ml-ics'))return 'none';
- if(c.contains('c2me')||id==='meNew'||id==='m3Grid'||id==='m3Top'||id==='m3Ai')return 'fix';
+ if(c.contains('c2me')||id==='ntLine'||id==='meNew'||id==='m3Grid'||id==='m3Top'||id==='m3Ai')return 'fix';
  if(c.contains('b')&&el.tagName==='BUTTON')return 'fix';
  if(id==='meFav'||id==='meMgr'||c.contains('me-cal'))return 'fav';
  if(id==='meCk'||id==='meAd'||id==='s3Lg'||c.contains('adc'))return 'game';

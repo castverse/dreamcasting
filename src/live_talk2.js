@@ -65,29 +65,24 @@ function tk2All(T,N){const me=TK2.me,nick=typeof PROF!=='undefined'&&PROF&&PROF.
  const rt=T.filter(c=>!used.has(c)),A=rt.filter(c=>!tk2Why(c.x)),B=rt.filter(c=>tk2Why(c.x)),M=N.filter(c=>!used.has(c));rt.concat(M).forEach(c=>{c.w=''});
  const out=lead;let ti=0,ni=0;while(ti<A.length||ni<M.length){for(let j=0;j<2&&ti<A.length;j++)out.push(A[ti++]);if(ni<M.length)out.push(M[ni++])}return tk2Space(out.concat(B))}
 /* 12/22 David: "내 최애"에서 배우나 작품을 바로 찾아 누르면 내 최애에 담고 그 페이지로. 비었을 때는 이 칸만, 이야기가 있으면 맨 뒤 한 장. 되돌리기 TK2_FIND=false */
-const TK2_FIND=true;const TK2S={q:'',d:null,n:0,t:0};
+const TK2_FIND=true;
 /* 작품 최애는 판이 있으면 판 번호, 없으면 작품 페이지 주소(w/tv:번호)로 담음. 둘 다 hashGo로 열림 */
 function tk2WRef(k){const m=/^(tv|movie):(\d+)$/.exec(k||'');if(!m)return '';const re=new RegExp('/'+m[1]+'/'+m[2]+'(?:\\D|$)');const t=(TOPICS||[]).find(t=>t.work&&re.test(String(t.work.tmdb||'')));return t?t.id:'w/'+m[0]}
 function tk2Tile(k,x){const h=k==='a'?arcActor(x):arcWork(x).replace('</button>',`<span class="cap2"><b>${esc(x.t)}</b><small>${esc(x.y||'')}</small></span></button>`);
  return h.replace('class="arc-c',`data-tk2s="${k}" data-ref="${esc(k==='a'?x.id:tk2WRef(x.k))}" data-l="${esc(k==='a'?x.n:x.t)}" data-w="${esc(k==='a'?'':x.k)}" class="arc-c`)}
 function tk2SOut(){const sec=(t,L,k)=>L.length?`<section><h3>${t}</h3><div class="arc-sg">${L.map(x=>tk2Tile(k,x)).join('')}</div></section>`:'';
- if(TK2S.q){const d=TK2S.d;if(!d)return `<p class="tk2-sp">찾고 있어요</p>`;if(d.err)return '<p class="tk2-sp">지금은 찾지 못했어요. 잠시 후 다시 적어 주세요</p>';
-  const cs=d.people.some(x=>x.cast),P=sec(cs?'이 작품에 나온 배우':'배우',d.people,'a'),W=sec('작품',d.works,'w');return (cs?W+P:P+W)||`<p class="tk2-sp">'${esc(TK2S.q)}' 이름의 배우나 작품을 찾지 못했어요<button type="button" class="ds-btn sec sm" data-act="tk2sm">아카이브에서 더 찾아보기</button></p>`}
  const F=(typeof favAll==='function'?favAll():[]).slice(0,12),has=new Set(F.filter(x=>x.k==='a').map(x=>+x.ref)),sg=[];TK2.me.forEach(v=>{if(v.pid&&!has.has(+v.pid)&&!sg.some(x=>x.id===+v.pid))sg.push({id:+v.pid,n:v.nm})});
  return (F.length?`<section><h3>담아 둔 최애</h3><div class="tk2-fv">${F.map(x=>`<span><button type="button" data-tk2s="${x.k}" data-ref="${esc(x.ref)}" data-l="${esc(x.label)}">${esc(x.k==='a'?dnS(x.label):'《'+x.label+'》')}</button><button type="button" data-act="tk2del" data-k="${x.k}" data-ref="${esc(x.ref)}" aria-label="${esc(x.label)} 빼기"${x.k==='a'&&(TK2.fan||[]).includes(x.label)?' hidden':''}>×</button></span>`).join('')}</div></section>`:'')+sec('최근에 캐스팅한 배우',sg.slice(0,6),'a')}
 function tk2SHTML(i){const n=typeof favAll==='function'?favAll().length:0;return `<article class="tk2-c tk2-s" data-i="${i}" data-k="s"><h2>${n?'최애를 더 담아 볼까요?':'좋아하는 배우나 작품이 있나요?'}</h2><p>찾아서 누르면 내 최애에 담고 그 페이지로 가요. ${i?'':n?'담아 둔 최애의 새 이야기는 아직 없어요.':'이야기와 소식은 여기에 모여요.'}</p>
- <form class="arc-qi" id="tk2F" role="search">${arcIc(ARC_P.find)}<input id="tk2Q" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="배우나 작품 이름" aria-label="배우나 작품 찾기" value="${esc(TK2S.q)}"></form><div class="tk2-sr" id="tk2R" aria-live="polite">${tk2SOut()}</div></article>`}
+ <div class="tk2-sr" id="tk2R" aria-live="polite">${tk2SOut()}</div><button type="button" class="ds-btn sec" data-act="tk2find">배우나 작품 찾기</button></article>`}
 function tk2SPut(){const b=document.getElementById('tk2R');if(b)b.innerHTML=tk2SOut()}
-async function tk2SRun(q){q=String(q||'').trim();if(q===TK2S.q&&TK2S.d&&!TK2S.d.err)return;const n=++TK2S.n;TK2S.q=q;TK2S.d=null;tk2SPut();if(!q)return;
- let d=null;try{d=await rpc('arc_find',{q})}catch(e){}if(n!==TK2S.n)return;TK2S.d=d?{people:(d.people||[]).slice(0,6),works:(d.works||[]).slice(0,6)}:{err:1,people:[],works:[]};tk2SPut();
- try{track('tk2_find',{m:{q,p:TK2S.d.people.length,w:TK2S.d.works.length}})}catch(e){}
- const L=TK2S.d.people.filter(x=>!arcFace(x.n,x.p)).map(x=>x.n);if(L.length)loadNames(L).then(()=>{if(n===TK2S.n)tk2SPut()}).catch(()=>{})}
-function tk2SGo(b){clearTimeout(TK2S.t);TK2S.n++;const k=b.dataset.tk2s,ref=b.dataset.ref,l=b.dataset.l;if(!ref)return;const nw=!favAll().some(x=>x.k===k&&x.ref===ref);if(nw){favAdd(k,ref,l);toast(k==='a'?jj(dnS(l),'을','를')+' 내 최애에 담았어요':`《${l}》 내 최애에 담았어요`)}TK2.favAt=0;TK2_LD=0;try{track('tk2_find_go',{m:{k,ref,nw}})}catch(e){}
- TK2S.q='';TK2S.d=null;TK2.key='';if(k==='a'){hashGo('a/'+encodeURIComponent(l)+'~'+ref);return}const w=/^(tv|movie):(\d+)$/.exec(b.dataset.w||'');if(w)openWork(w[1],+w[2]);else hashGo(ref)}
+/* 찾기: 공통 부품(live_fbar.js). 배역 이름으로 찾아도 그 배역의 배우가 나옴 */
+function tk2SFind(){fbOpen({k:'fav',t:'내 최애 찾기',ph:'배우, 작품, 배역 이름',hint:'<p class="fb-e">누르면 내 최애에 담고 그 페이지로 가요</p>',pick:tk2SGo,run:async q=>{const [A,d]=await Promise.all([fbFind(q,'a'),rpc('arc_find',{q}).catch(()=>null)]),W=((d&&d.works)||[]).slice(0,6),P=A.slice(0,9),at=(k,ref,l,w)=>`data-tk2s="${k}" data-ref="${esc(ref)}" data-l="${esc(l)}" data-w="${esc(w)}"`;
+ try{track('tk2_find',{m:{q,p:P.length,w:W.length}})}catch(e){}const s=(t,h)=>h?`<section class="fb-s"><h3>${t}</h3>${h}</section>`:'',a=s('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n,'')))),w=s('작품',fbGrid(W,x=>fbCard({n:x.t,img:arcPo(x.p),sub:x.y},at('w',tk2WRef(x.k),x.t,x.k),1)));return ((d&&d.people)||[]).some(x=>x.cast)?w+a:a+w}})}
+function tk2SGo(b){const k=b.dataset.tk2s,ref=b.dataset.ref,l=b.dataset.l;if(!ref)return;const nw=!favAll().some(x=>x.k===k&&x.ref===ref);if(nw){favAdd(k,ref,l);toast(k==='a'?jj(dnS(l),'을','를')+' 내 최애에 담았어요':`《${l}》 내 최애에 담았어요`)}TK2.favAt=0;TK2_LD=0;try{track('tk2_find_go',{m:{k,ref,nw}})}catch(e){}
+ TK2.key='';if(k==='a'){hashGo('a/'+encodeURIComponent(l)+'~'+ref);return}const w=/^(tv|movie):(\d+)$/.exec(b.dataset.w||'');if(w)openWork(w[1],+w[2]);else hashGo(ref)}
 function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal().filter(x=>!(x.k===k&&String(x.ref)===ref)));if(ANC.fav)ANC.fav=ANC.fav.filter(x=>!(x.k===k&&String(x.ref)===ref));
  if(typeof USER!=='undefined'&&USER)rpc('fav_set',{p_kind:k,p_ref:ref,p_on:false}).catch(()=>{});TK2.favAt=0;TK2_LD=0;tk2SPut();toast('내 최애에서 뺐어요')}
-document.addEventListener('submit',e=>{if(e.target.id!=='tk2F')return;e.preventDefault();clearTimeout(TK2S.t);const i=document.getElementById('tk2Q');i.blur();tk2SRun(i.value)});
-document.addEventListener('input',e=>{if(e.target.id!=='tk2Q')return;const v=e.target.value;clearTimeout(TK2S.t);if(e.isComposing&&v.length<2)return;TK2S.t=setTimeout(()=>{if(v.trim().length>=2||!v.trim())tk2SRun(v)},450)});
 async function tk2Data(){
  const mine=tk2Mine();
  if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
@@ -150,7 +145,6 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
  const seg=TK2_F.map(([k,l])=>`<button role="tab" data-act="tk2f" data-k="${k}" class="${k===TK2.f?'on':''}" aria-selected="${k===TK2.f}">${l}</button>`).join('');const s=w.querySelector('.tk2-seg');if(s.innerHTML!==seg)s.innerHTML=seg;
  const pgx=w.querySelector('.tk2-pg');if(pgx&&!pgx.firstElementChild)TK2.key='';/* 허브가 다시 그려져 새 칸이 비었으면 다시 채움 */
  const L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
- /* 찾는 중에는 다시 그리지 않음(입력이 끊김) */const fnd=document.getElementById('tk2Q');if(fnd&&TK2.f===TK2.lf&&TK2.f==='fav'&&(document.activeElement===fnd||TK2S.q)){tk2Idx();tk2Fit();return}
  if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if(TK2.i>0&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
   pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):`<div class="tk2-e"><b>${TK2.f==='fav'?'내 최애 배우나 작품 이야기가 아직 없어요':'아직 이야기가 없어요'}</b><p>${TK2.f==='fav'?'배우 페이지에서 팬이 되면 그 배우 이야기와 소식이 여기 모여요':'배역을 고른 뒤 이유를 한 줄 남겨 보세요'}</p><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
   if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length}
@@ -173,14 +167,14 @@ function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(
  if(o)o.outerHTML=h;else pan.insertAdjacentHTML('beforeend',h);try{track('tk2_grp_open',{m:{id:x.id,n:c.g.length}})}catch(e){}}
 let TK2_LD=0;
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on){TK2.was=false;return}
- /* 다른 화면에서 돌아오면 새로 받고 찾던 말은 비움(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;clearTimeout(TK2S.t);if(TK2S.q){TK2S.q='';TK2S.d=null;TK2.key=''}}}
+ /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
  if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);tk2Data().catch(()=>{}).then(()=>{TK2.rdy=true;if(tk2On())tk2Paint()})}
  tk2Paint()}
 if(TK2_ON){setInterval(tk2Tick,700);addEventListener('resize',()=>tk2On()&&tk2Fit())}
 addEventListener('click',e=>{if(!TK2_ON)return;
  const sg=e.target.closest('#tk2 [data-tk2s]');if(sg){e.preventDefault();e.stopPropagation();tk2SGo(sg);return}
  const sd=e.target.closest('#tk2 [data-act="tk2del"]');if(sd){e.preventDefault();e.stopPropagation();tk2SDel(sd);return}
- if(e.target.closest('#tk2 [data-act="tk2sm"]')){e.preventDefault();e.stopPropagation();const q=TK2S.q;TK2S.q='';TK2S.d=null;TK2.key='';goSearch(q);return}
+ if(e.target.closest('#tk2 [data-act="tk2find"]')){e.preventDefault();e.stopPropagation();tk2SFind();return}
  const ew=e.target.closest('#tk2 [data-act="tk2ew"]');if(ew){e.preventDefault();e.stopPropagation();try{track('tk2_write',{m:{k:'end'}})}catch(x){}tk2Go(ew);return}
  if(e.target.closest('#tk2 .tk2-s'))return;
  const f=e.target.closest('[data-act="tk2f"]');if(f){e.preventDefault();TK2.f=f.dataset.k;try{sessionStorage.setItem('dc_tk2f',TK2.f)}catch(x){}tk2Paint();try{track('tk2_f',{m:{k:TK2.f}})}catch(x){}return}

@@ -48,10 +48,15 @@ def one(p, model):
         return {'path': p, 'err': str(e)[:80]}
 
 def run(an, model, lim, tok):
-    L = rpc('poster_face_todo', {'lim': lim, 'tok': tok}, an); n = 0
-    with cf.ThreadPoolExecutor(8) as ex: R = [r for r in ex.map(lambda p: one(p, model), L) if not r.get('err')]
-    for i in range(0, len(R), 300): n += rpc('poster_face_put', {'rows': R[i:i+300], 'tok': tok}, an)
-    return len(L), n
+    """아직 없는 포스터를 최대 lim장. 한 번에 1,000장씩 받아 넣고, 넣은 것이 없으면 멈춤(읽지 못한 포스터만 남은 때)"""
+    seen = n = 0
+    while seen < lim:
+        L = rpc('poster_face_todo', {'lim': min(1000, lim - seen), 'tok': tok}, an); k = 0
+        with cf.ThreadPoolExecutor(8) as ex: R = [r for r in ex.map(lambda p: one(p, model), L) if not r.get('err')]
+        for i in range(0, len(R), 300): k += rpc('poster_face_put', {'rows': R[i:i+300], 'tok': tok}, an)
+        seen += len(L); n += k
+        if not k: break
+    return seen, n
 
 if __name__ == '__main__':
     an, model, lim, a4 = sys.argv[1:5]

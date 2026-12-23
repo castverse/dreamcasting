@@ -35,24 +35,22 @@ function fstCard(kind,x){let img='',nm='',sub='',d='';
  return `<button class="fst-c${kind==='work'?' fst-w':''}" ${d} aria-label="${esc(nm)}로 시작"><span class="fst-ph"${fstBg(img)}></span><span class="fst-bd"><b${nm.length>9?' class="fst-lg"':''}>${esc(nm)}</b>${sub?`<small class="${esc(x.cc||'')}">${esc(sub)}</small>`:''}</span></button>`}
 function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L&&!L.length)return '';return `<div class="fst-row"><span class="fst-lb">${lab}</span><div class="fst-g">${L?L.map(x=>fstCard(k,x)).join(''):'<span class="fst-wait"></span><span class="fst-wait"></span>'}</div></div>`};
  ov.innerHTML=`<div class="fs-in fst-in">${fstBar(fstVotes())}
- <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1><button class="fst-sb" data-act="fst-search" aria-label="배우, 작품, 배역 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
- ${FST.q!==null&&FST.sOpen?`<form class="fst-q" role="search"><input type="search" name="q" placeholder="배우, 작품, 배역 찾기" enterkeyhint="search" autocomplete="off" value="${esc(FST.q||'')}" aria-label="배우, 작품, 배역 찾기"></form>`:''}
- ${FST.res?`<div class="fst-res">${FST.res.length?FST.res.map(x=>fstCard(x._k,x)).join(''):'<p class="fs-wait">찾는 게 없어요. 다른 표기로도 찾아 보세요</p>'}</div>`:row('actor','배우')+row('work','작품')+row('role','배역')}
- <button class="fst-any" data-act="fst-any">잘 모르겠어요, 아무거나 보여 주세요 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
- if(FST.sOpen){const i=ov.querySelector('.fst-q input');if(i&&document.activeElement!==i)setTimeout(()=>i.focus(),30)}}
-async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.res=null;FST.q='';FST.sOpen=false;FST.t0=Date.now();fstPaint();track('fst_open',{});
- /* 12/21: 칸마다 받는 대로 그림(한 칸이 늦어도 나머지는 바로). 이미 골라서 덱을 받는 중이거나 검색칸을 열어 두었으면 건드리지 않음 */
- const again=()=>{if(document.getElementById('fstov')&&!FST.busy&&!FST.res&&!FST.sOpen)fstPaint()};
+ <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1></div>
+ ${row('actor','배우')+row('work','작품')+row('role','배역')}
+ <div class="fb-ft"><button class="fst-any" data-act="fst-any">아무거나 보여 주세요 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${fbMag('fst-search','배우, 작품, 배역 찾기')}</div></div>`}
+async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.t0=Date.now();fstPaint();track('fst_open',{});
+ /* 12/21: 칸마다 받는 대로 그림(한 칸이 늦어도 나머지는 바로). 이미 골라서 덱을 받는 중이면 건드리지 않음 */
+ const again=()=>{if(document.getElementById('fstov')&&!FST.busy)fstPaint()};
  setTimeout(again,4100);/* 배우나 작품 칸이 늦어도 배역 칸은 4초 뒤 그림 */
  await Promise.all(['actor','work','role'].map(k=>fstRec(k).then(again)))}
-async function fstSearch(q){FST.q=q;if(!q){FST.res=null;fstPaint();return}
- const [a,w,r]=await Promise.all([rpc('people_search',{q}).catch(()=>[]),rpc('pick3_work_search',{q}).catch(()=>[]),rpc('pick3_role_search',{q}).catch(()=>[])]);
- const A=(a||[]).slice(0,8).map(x=>({pid:x.id,name:x.name,_k:'actor'}));try{await loadNames(A.map(x=>x.name))}catch(e){}
+/* 찾기: 공통 부품(live_fbar.js). 배우, 작품, 배역 중 무엇을 적어도 세 묶음을 함께 보여 줌 */
+function fstSearch(){fbOpen({k:'first',t:'누구부터 캐스팅해 볼까요?',ph:'배우, 작품, 배역 이름',hint:'<p class="fb-e">좋아하는 배우나 작품, 배역 이름을 적으면 바로 찾아 드려요</p>',run:async q=>{
+ const no=()=>null,[A,w,r]=await Promise.all([fbFind(q,'a').catch(no),rpc('pick3_work_search',{q}).catch(no),rpc('pick3_role_search',{q}).catch(no)]);if(!A&&!w&&!r)throw 0;
  /* 12/22: 검색 결과 배역도 첫 화면처럼 원작 배우 사진으로(판 포스터면 세 배역이 같은 얼굴) */
- const R0=(r||[]).filter(x=>x.rid&&x.tid).slice(0,3),R1=R0.length?await fstOrig(R0):[],R=R0.map(x=>R1.find(y=>y.rid===x.rid)||x);
- if(FST.q!==q||!FST.sOpen||FST.busy||!document.getElementById('fstov'))return;/* 그사이 다시 찾았거나 닫았으면 늦은 결과를 그리지 않음 */
- FST.res=[...A.filter(x=>IMG['p:'+x.name]).slice(0,4),...(w||[]).slice(0,3).map(x=>({...x,_k:'work'})),...R.map(x=>({...x,_k:'role'}))];
- track('fst_search',{m:{n:FST.res.length}});fstPaint()}
+ const R0=(r||[]).filter(x=>x.rid&&x.tid).slice(0,6),R1=R0.length?await fstOrig(R0):[],R=R0.map(x=>R1.find(y=>y.rid===x.rid)||x),W=(w||[]).filter(x=>x.tid).slice(0,6),P=(A||[]).filter(x=>x.img).slice(0,6);
+ track('fst_search',{m:{n:P.length+W.length+R.length}});
+ const sec=(t,h)=>h?`<section class="fb-s"><h3>${t}</h3>${h}</section>`:'',at=(k,key,n,x)=>`data-act="fst-pick" data-k="${k}" data-key="${esc(key||'')}" data-n="${esc(n)}" ${x||''}`;
+ return sec('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n))))+sec('배역',fbGrid(R,x=>{const n=chS(x.ch)+' 역';return fbCard({n,img:x.img,sub:`《${x.title}》`},at('r',x.rt,n,`data-rid="${+x.rid}" data-tid="${esc(x.tid)}"`),x.op?2:1)}))+sec('작품',fbGrid(W,x=>fbCard({n:x.title,img:x.img,sub:x.chip},at('w',x.tid,x.title),1)))}})}
 /* 덱 만들기: first_deck 줄마다 그 판을 받아 배역 하나와 후보 4명만 남김 */
 async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);FST.d0=done.length;
  let rows=[];FST.err=false;
@@ -141,9 +139,8 @@ if(FIRST_ON){
  /* 리포트 마지막 버튼: 캐스팅 계속하기 대신 이제 어디로 갈까요 */
  new MutationObserver(()=>{if(typeof DNA==='undefined'||DNA.mode!=='votes')return;const b=document.querySelector('#dna .dn-fnx');if(b&&b.dataset.act!=='fst-anchor'){b.dataset.act='fst-anchor';b.textContent='이제 어디로 갈까요 ›'}}).observe(document.documentElement,{childList:true,subtree:true});
 }
-document.addEventListener('submit',e=>{const f=e.target.closest('#fstov .fst-q');if(!f)return;e.preventDefault();const q=(f.q.value||'').trim();fstSearch(q);f.q.blur()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-"]');if(!b||['fst-br','fst-brx','fst-send','fst-img'].includes(b.dataset.act))return;const a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();
- if(a==='fst-search'){FST.sOpen=!FST.sOpen;if(!FST.sOpen){FST.res=null;FST.q=''}fstPaint();return}
+ if(a==='fst-search'){fstSearch();return}
  if(a==='fst-pick'){fstStart(b);return}
  if(a==='fst-any'){fstAny();return}
  if(a==='fst-more'){FST.done=[];fstGo(fstSaved()||{k:'h'},true);return}

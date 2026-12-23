@@ -129,7 +129,23 @@ async function adPickSlot(kind,key,label){AD.slot={kind,key:key?String(key):'',l
  if(kind==='topic'&&key&&!label){const t=TOPICS.find(x=>x.id===key);if(t)AD.slot.label=t.title}
  if(kind==='result'&&key)AD.slot.label=AD_CAT[key]||key;
  if(!AD.slot.key)return;try{const r=await rpc('ad_slot_days',{p_kind:kind,p_key:AD.slot.key,p_n:60});AD.days=(r&&r.days)||[];AD.floor=(r&&r.floor)||20}catch(e){AD.days=[]}
- if(!AD.amt||AD.amt<AD.floor)AD.amt=Math.max(AD.floor,Math.ceil(AD.floor*1.5/10)*10)}
+ const pt=+(AD.me&&AD.me.points)||0,df=Math.ceil(AD.floor*1.5/10)*10;/* 가진 포인트로 최저가를 낼 수 있으면 기본값이 그 위로 넘지 않게 */
+ if(!AD.amt||AD.amt<AD.floor||(AD.amt>pt&&pt>=AD.floor))AD.amt=Math.max(AD.floor,pt>=AD.floor?Math.min(df,Math.floor(pt/10)*10):df)}
+/* 다음으로 못 넘어가는 이유: b 버튼 글, m 알림, q 데려갈 자리. 다 골랐으면 null (12/22 David: 눌러도 아무 반응이 없던 것) */
+/* 쓸 수 있는 포인트. 입찰가를 바꿀 때는 이미 맡긴 포인트도 셈(서버는 차액만 더 받음) */
+function adPts(){return (+(AD.me&&AD.me.points)||0)+(AD.raise?+AD.raise.amount||0:0)}
+function adNeed(){const s=AD.slot||{},n=AD.sel.size,pt=adPts();
+ if(!s.key)return s.kind==='result'?{b:'판 종류를 골라 주세요',m:'어떤 판의 결과 화면에 걸지 먼저 골라 주세요',q:'.adc-chips'}:s.kind==='topic'?{b:'작품을 골라 주세요',m:'어떤 작품에 걸지 먼저 찾아 골라 주세요',q:'#adQ'}:{b:'배우를 골라 주세요',m:'어떤 배우 페이지에 걸지 먼저 찾아 골라 주세요',q:'#adQ'};
+ if(!AD.days.length)return {b:'날짜 다시 불러오기',m:'날짜를 불러오지 못했어요. 다시 불러올게요',re:1};
+ if(!n)return {b:'날짜를 골라 주세요',m:'걸고 싶은 날짜를 하루 이상 골라 주세요',q:'.adc-days'};
+ if(pt<AD.floor)return {b:'포인트가 모자라요',m:`이 자리는 ${adN(AD.floor)}P부터예요. 지금은 ${adN(pt)}P 있어요`,q:'.adc-sgs'};
+ if(AD.amt<AD.floor)return {b:`${adN(AD.floor)}P부터 낼 수 있어요`,m:`이 자리는 ${adN(AD.floor)}P부터예요`,q:'.adc-amt'};
+ if(n*AD.amt>pt)return {b:'포인트가 모자라요',m:`${n>1?'날짜를 줄이거나 ':''}금액을 낮춰 주세요. 지금은 ${adN(pt)}P 있어요`,q:'.adc-amt'};
+ return null}
+function adGoLb(){const x=adNeed();return x?x.b:AD.raise?`${adN(AD.amt)}P로 바꾸기`:'광고 만들러 가기'}
+async function adNeedGo(){const x=adNeed();if(!x)return false;toast(x.m);track('ad_need',{m:{b:x.b}});
+ if(x.re){await adPickSlot(AD.slot.kind,AD.slot.key,AD.slot.label);if(AD.raise)AD.sel=new Set([AD.raise.day]);adPaint();return true}
+ const o=document.getElementById('adCon'),e=o&&o.querySelector(x.q);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});if(e.tagName==='INPUT')e.focus({preventScroll:true});e.classList.remove('adc-look');void e.offsetWidth;e.classList.add('adc-look')}return true}
 function adRange(){let lo=null,hi=null;AD.days.forEach(d=>{if(AD.sel.has(d.day)&&d.hi){lo=Math.max(lo||0,d.lo);hi=Math.max(hi||0,d.hi)}});return lo?[lo,hi]:null}
 function adBidV(){const s=AD.slot||{kind:'actor',key:''},m=AD.me;
  const kinds=Object.keys(AD_SLOT).map(k=>`<button class="adc-sg${s.kind===k?' on':''}" data-act="adc-kind" data-k="${k}"><b>${AD_SLOT[k][0]}</b><small>${AD_SLOT[k][1]}</small></button>`).join('');
@@ -142,12 +158,12 @@ function adBidV(){const s=AD.slot||{kind:'actor',key:''},m=AD.me;
  const amt=s.key?`<div class="adc-amt"><button data-act="adc-dn" aria-label="10P 내리기">−</button><label><input id="adAmt" type="number" inputmode="numeric" min="${AD.floor}" step="10" value="${AD.amt}"><span>P</span></label><button data-act="adc-up" aria-label="10P 올리기">+</button></div>
   <p class="adc-rg">${rg?`낙찰 예상 <b>${adN(rg[0])}~${adN(rg[1])}P</b>`:n?'아직 경쟁이 거의 없어요':'날짜를 고르면 예상 범위가 보여요'}, 최저 ${adN(AD.floor)}P</p>
   <p class="adc-fine">이기면 2등 입찰보다 1P만 더 내요. 떨어지면 맡긴 포인트를 전부 돌려받아요. 낸 포인트는 사라지고(소각) 누구에게도 가지 않아요</p>`:'';
- const sum=s.key&&n?`<p class="adc-sum">${n}일 x ${adN(AD.amt)}P = 최대 ${adN(tot)}P 맡김, 남는 포인트 ${adN((m.points||0)-tot)}P</p>`:'';
+ const sum=s.key&&n?`<p class="adc-sum">${n}일 x ${adN(AD.amt)}P = 최대 ${adN(tot)}P 맡김, 남는 포인트 ${adN(adPts()-tot)}P</p>`:'';
  return adShell('bid',`<h1 class="adc-h1">${AD.raise?'입찰가 바꾸기':'어디에, 언제 걸까요?'}</h1><p class="adc-sub">자리마다 날짜별로 한 명만 걸려요</p>
   ${AD.raise?'':`<div class="adc-sgs">${kinds}</div>`}${AD.raise?`<div class="adc-cur"><b>${esc(adSlotName(s.kind,s.key,s.label))}</b></div>`:pick}
   ${s.key?`<h2 class="adc-h2">날짜 <small>${AD.raise?'':'여러 날 고를 수 있어요, 막대가 밝을수록 경쟁이 많아요'}</small></h2><div class="adc-days">${days}</div>`:''}
   ${amt}${sum}${s.key?`<button class="adc-hall lk" data-act="adc-hall">이 자리 명예의 광고판 보기 ›</button>`:''}`,
-  `<button class="adc-go" data-act="${AD.raise?'adc-raiseok':'adc-tomake'}"${s.key&&n&&tot<=(m.points||0)?'':' disabled'}>${AD.raise?`${adN(AD.amt)}P로 바꾸기`:n&&tot>(m.points||0)?'포인트가 모자라요':'광고 만들러 가기'}</button>`)}
+  `<button class="adc-go${adNeed()?' off':''}" data-act="${AD.raise?'adc-raiseok':'adc-tomake'}">${adGoLb()}</button>`)}
 function adResHTML(){return (AD.res||[]).map(r=>`<button class="adc-chip" data-act="adc-res" data-id="${esc(r.id)}" data-nm="${esc(r.name)}">${esc(r.name)}</button>`).join('')||(AD.q?'<small class="adc-fine">찾는 중이거나 결과가 없어요</small>':'')}
 let adQT=0;
 document.addEventListener('input',e=>{if(e.target.id==='adQ'){AD.q=e.target.value.trim();clearTimeout(adQT);adQT=setTimeout(async()=>{const q=AD.q,k=AD.slot&&AD.slot.kind;if(!q){AD.res=[];}
@@ -157,8 +173,8 @@ document.addEventListener('input',e=>{if(e.target.id==='adQ'){AD.q=e.target.valu
  if(e.target.id==='adAmt'){AD.amt=Math.max(0,parseInt(e.target.value||'0',10)||0);adFootSum()}
  if(e.target.closest&&e.target.closest('#adMk'))adFormRead()});
 function adFootSum(){const o=document.getElementById('adCon');if(!o||AD.v!=='bid')return;const n=AD.sel.size,tot=n*AD.amt,m=AD.me,s=o.querySelector('.adc-sum'),g=o.querySelector('.adc-ft .adc-go');
- if(s)s.textContent=`${n}일 x ${adN(AD.amt)}P = 최대 ${adN(tot)}P 맡김, 남는 포인트 ${adN((m.points||0)-tot)}P`;
- if(g){const ok=AD.slot&&AD.slot.key&&n&&tot<=(m.points||0)&&AD.amt>=AD.floor;g.disabled=!ok;if(!AD.raise)g.textContent=n&&tot>(m.points||0)?'포인트가 모자라요':AD.amt<AD.floor?`최저 ${AD.floor}P부터예요`:'광고 만들러 가기'}}
+ if(s)s.textContent=`${n}일 x ${adN(AD.amt)}P = 최대 ${adN(tot)}P 맡김, 남는 포인트 ${adN(adPts()-tot)}P`;
+ if(g){g.classList.toggle('off',!!adNeed());g.textContent=adGoLb()}}
 
 /* 광고 만들기 */
 function adDefCr(){const s=AD.slot||{};const a=s.kind==='actor'?{id:s.key,name:s.label}:null,t=s.kind==='topic'?{id:s.key,name:s.label}:null;
@@ -213,10 +229,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
  if(a==='adc-up'||a==='adc-dn'){AD.amt=Math.max(AD.floor,(AD.amt||0)+(a==='adc-up'?10:-10));adPaint();return}
  if(a==='adc-hall'){let L=[];try{L=await rpc('ad_hall',{p_kind:AD.slot.kind,p_key:AD.slot.key,p_lim:30})||[]}catch(x){}
   dSheet('명예의 광고판',L.length?`<ul class="adh">${L.map(h=>{const d=adDayLb(h.day);return `<li style="--adbg:${AD_BG[h.bg||0]}"><small>${d.m}/${d.d} ${esc(AD_KIND[h.kind]||'')}</small><b>${h.occasion?esc(h.occasion)+', ':''}${esc(h.txt)}</b><em>${esc(h.nick||'팬')} 님${h.tier?', '+esc(h.tier):''}</em></li>`}).join('')}</ul>`:'<p class="adm">아직 이 자리에 걸린 팬 광고가 없어요. 첫 이름을 남겨 보세요</p>');return}
- if(a==='adc-tomake'){if(AD.amt<AD.floor){toast(`이 자리는 ${AD.floor}P부터예요`);return}AD.v='make';adPaint();return}
+ if(a==='adc-tomake'){if(await adNeedGo())return;AD.v='make';adPaint();return}
  if(a==='adc-bid'){AD.v='bid';adPaint();return}
  if(a==='adc-raise'){const bd=(AD.me.bids||[]).find(x=>x.id===+b.dataset.id);if(!bd)return;await adPickSlot(bd.kind,bd.key,bd.label);AD.raise=bd;AD.sel=new Set([bd.day]);AD.amt=bd.amount+10;AD.v='bid';adPaint();return}
- if(a==='adc-raiseok'){if(AD.busy)return;AD.busy=true;b.disabled=true;try{await rpc('ad_bid_put',{p_kind:AD.raise.kind,p_key:AD.raise.key,p_day:AD.raise.day,p_amount:AD.amt,p_creative:AD.raise.creative});toast(`입찰가를 ${adN(AD.amt)}P로 바꿨어요`);track('ad_raise',{});AD.raise=null;await adLoad(true);AD.v='home';adPaint()}catch(x){toast(errMsg?errMsg(x):'바꾸지 못했어요');b.disabled=false}AD.busy=false;return}
+ if(a==='adc-raiseok'){if(AD.busy||await adNeedGo())return;AD.busy=true;b.disabled=true;try{await rpc('ad_bid_put',{p_kind:AD.raise.kind,p_key:AD.raise.key,p_day:AD.raise.day,p_amount:AD.amt,p_creative:AD.raise.creative});toast(`입찰가를 ${adN(AD.amt)}P로 바꿨어요`);track('ad_raise',{});AD.raise=null;await adLoad(true);AD.v='home';adPaint()}catch(x){toast(errMsg?errMsg(x):'바꾸지 못했어요');b.disabled=false}AD.busy=false;return}
  if(a==='adc-wd'){if(!confirm('이 입찰을 거둘까요? 맡긴 포인트는 바로 돌려받아요'))return;try{await rpc('ad_bid_withdraw',{p_id:+b.dataset.id});toast('거뒀어요, 포인트를 돌려받았어요');track('ad_withdraw',{});await adLoad(true);adPaint()}catch(x){toast(errMsg?errMsg(x):'거두지 못했어요')}return}
  if(a==='adc-edit'){const x=(AD.me.creatives||[]).find(y=>y.id===+b.dataset.id);if(!x)return;AD.edit=x.id;AD.cid=null;
   AD.cr={kind:x.kind,txt:x.txt,occasion:x.occasion||'',brand:x.brand||'',bg:x.bg||0,img_kind:x.img_kind||'',img_ref:x.img_kind==='poster'?'':(x.img_ref||''),poster_tid:x.img_kind==='poster'?x.img_ref:'',link_kind:x.link_kind,link_ref:x.link_ref,link_name:x.link_kind==='topic'?((TOPICS.find(t=>t.id===x.link_ref)||{}).title||''):'',person_id:x.person_id};

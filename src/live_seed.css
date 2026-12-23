@@ -52,16 +52,10 @@
 .sd-dots i.on{width:28px;background:var(--cta,#FF7A1A)}
 .sd-st h1{margin:0 0 14px;flex:none}
 .sd-n{margin:4px 0 2px;font-size:13px;font-weight:800;color:var(--cta,#FF7A1A);letter-spacing:.04em}
-.sd-q{flex:none;display:flex;align-items:center;height:52px;border-radius:16px;background:#1A1A17;border:1.5px solid #3A3A34;padding:0 16px 0 44px;margin:0 0 16px;position:relative}
-.sd-q:before{content:'';position:absolute;left:16px;top:16px;width:13px;height:13px;border:2.2px solid #A8A49A;border-radius:50%}
-.sd-q:after{content:'';position:absolute;left:30px;top:31px;width:7px;height:2.2px;background:#A8A49A;transform:rotate(45deg);border-radius:2px}
-.sd-q input{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;outline:none}
-.sd-q:focus-within{border-color:var(--cta,#FF7A1A)}
 .sd-lab{flex:none;display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}
 .sd-lab b{font-size:15px;font-weight:800}
 .sd-lab span{font-size:12px;color:#A8A49A}
 .sd-g{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(150px,21vh);gap:8px}
-.sd-g.res{grid-auto-rows:minmax(150px,24vh)}
 .sd-c{position:relative;display:block;padding:0;border:0;border-radius:14px;overflow:hidden;background:#1A1A17;cursor:pointer;text-align:left;color:#fff;font:inherit}
 .sd-c.big{grid-row:span 2;border-radius:18px}
 .sd-ci{position:absolute;inset:0;background:#24241F center 22%/cover no-repeat}
@@ -86,12 +80,8 @@
 .fs-in.sd-st{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 .fs-in.sd-st .fs-sub{margin:0 0 12px;flex:none}
 .fs-in.sd-st h1{font-size:30px;margin:4px 0 6px}
-.fs-in.sd-st .sd-q{height:48px;margin:0 0 12px}
-.fs-in.sd-st .sd-q:before{top:14px}.fs-in.sd-st .sd-q:after{top:29px}
 .fs-in.sd-st .sd-lab{margin:0 0 8px}
 .fs-in.sd-st .sd-g{flex:1;min-height:0;grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(0,1fr))}
-.fs-in.sd-st.res{overflow:auto}
-.fs-in.sd-st.res .sd-g{flex:none;grid-template-rows:none;grid-auto-rows:minmax(130px,22vh)}
 .sd-acts{flex:none;display:flex;gap:8px;margin-top:12px}
 .sd-ab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 8px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--ink,#F2EFE6);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sd-ab svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

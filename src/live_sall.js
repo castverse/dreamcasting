@@ -106,6 +106,7 @@ if(SALL_ON&&ARC_ON){
  const pl=pmLoad;pmLoad=async function(){const w=PM.want,r=await pl.apply(this,arguments);if(w&&!ckFind(w)){try{const m=await rpc('pm_one',{p_id:+w});if(m&&m.id){PM.list=[m,...(PM.list||[])];if(m.a&&m.b)await loadNames([m.a.name,m.b.name].filter(Boolean))}}catch(e){}PM.want=null}return r};
  /* ---------- 나 탭 설정: 닉네임 검색 허용(12/22 David: 스스로 켠 회원만) ---------- */
  const FB={uid:null,on:false,can:false,busy:false};
+ /* 프로필 공개를 바꾸면(live_vis.js) 켤 수 있는지 다시 물음 */addEventListener('cv-vis',()=>{FB.uid=null;const c=document.getElementById('sallFb');if(c)c.remove()});
  const fbSet=b=>{b.setAttribute('aria-checked',FB.on);b.classList.toggle('on',FB.on===true);b.textContent=FB.on?'켜짐':'꺼짐'};
  if(typeof m3Tag==='function'){const mt=m3Tag;m3Tag=function(pg){
   if(USER&&PROF&&M3.k==='set'&&pg.classList.contains('user')){

@@ -2,6 +2,8 @@
 // 한국 배우(원어가 한글)는 o를 비움. 결과는 tmdb_cache(k = 'orig:' + 이름)에 30일 캐시
 // 12/11: 권역, 영문 이름, TMDB 번호가 바뀌면 트리거(284)가 이 캐시를 지움. 일본 배우는 일본어 이름 먼저, 없으면 위키데이터
 // 원어 기준: 중국어권은 한자 이름(people.name_en에 한자가 있으면 그것, 없으면 TMDB also_known_as의 한자, 그래도 없으면 위키데이터), 그 밖은 TMDB 영어 이름
+// 12/23: 후보에 적힌 한글 철자가 배우 사전과 달라도(아놀드 슈왈츠제네거) people.aliases로 같은 사람을 찾음. 나라가 확인된 외국 배우는 한국에서 태어났어도 원어로. arc_en_name src hand는 사람이 정한 영문 이름이라 가장 먼저.
+//        아무도 못 찾은 이름(o, id 모두 없음)은 30일이 아니라 3일 뒤 다시 찾음
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -50,7 +52,8 @@ async function wdNative(id: number, lang: "zh" | "ja"): Promise<string | null> {
   } catch { /* 없음 */ }
   return null;
 }
-async function resolve(n: string, pp: { tmdb_id: number | null; name_en: string | null; region: string | null } | undefined): Promise<Out> {
+type Person = { id: number; tmdb_id: number | null; name_en: string | null; region: string | null; hand?: string };
+async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   let id = pp?.tmdb_id || CTXID[n] || null;
   if (!id) {
     const s = await tm("/search/person", { query: n, language: "ko-KR" });
@@ -63,7 +66,8 @@ async function resolve(n: string, pp: { tmdb_id: number | null; name_en: string 
     const hit = L.find((x) => x.name.toLowerCase() === pp.name_en!.toLowerCase() && x.known_for_department === "Acting") || L.find((x) => x.name.toLowerCase() === pp.name_en!.toLowerCase());
     id = hit?.id || null;
   }
-  if (!id) return { o: null, p: null, id: null };
+  const latin = pp?.hand || (pp?.region && pp.region !== "kr" && pp.name_en && !HANGUL.test(pp.name_en) ? pp.name_en : null);
+  if (!id) return { o: latin, p: null, id: null };
   const d = await tm(`/person/${id}`, { language: "en-US" });
   const p = d?.profile_path ? "https://image.tmdb.org/t/p/w185" + d.profile_path : null;
   const sinic = ["cn", "tw", "hk"].includes(pp?.region || "") || /China|Taiwan|Hong Kong/i.test(d?.place_of_birth || "");
@@ -78,8 +82,9 @@ async function resolve(n: string, pp: { tmdb_id: number | null; name_en: string 
   else if (d?.name && !HANGUL.test(d.name)) o = d.name;
   if ((ja || sinic) && id && (!o || !(HAN.test(o) || JA.test(o)))) o = (await wdNative(id, sinic ? "zh" : "ja")) || o;
   if (o) o = o.replace(/\s+/g, " ").trim();
-  if (o && (HANGUL.test(o) || pp?.region === "kr" || (/Korea/i.test(d?.place_of_birth || "") && !sinic))) o = null;
-  return { o, p, id };
+  if (o && (HANGUL.test(o) || pp?.region === "kr" || (!pp?.region && /Korea/i.test(d?.place_of_birth || "") && !sinic))) o = null;
+  if (pp?.hand && !sinic && !ja) o = pp.hand;
+  return { o: o || latin, p, id };
 }
 async function koOf(en: string): Promise<string | null> {
   const s = await tm("/search/person", { query: en });
@@ -118,14 +123,23 @@ Deno.serve(async (req) => {
     if (!names.length) return new Response("{}", { headers: { ...CORS, "Content-Type": "application/json" } });
     const keys = names.map((n) => "orig:" + n);
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const c = await (await rest(`tmdb_cache?select=k,url&updated_at=gte.${since}&k=in.(${keys.map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`)).json();
-    for (const x of Array.isArray(c) ? c : []) { try { out[x.k.slice(5)] = JSON.parse(x.url); } catch { /* 다시 받기 */ } }
+    const c = await (await rest(`tmdb_cache?select=k,url,updated_at&updated_at=gte.${since}&k=in.(${keys.map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`)).json();
+    for (const x of Array.isArray(c) ? c : []) { try { const v = JSON.parse(x.url) as Out; if (v.o || v.id || Date.now() - Date.parse(x.updated_at) < 3 * 864e5) out[x.k.slice(5)] = v; } catch { /* 다시 받기 */ } }
     const need = names.filter((n) => !out[n] || (!out[n].id && Array.isArray(b.ctx) && b.ctx.length));
     if (need.length) {
       if (Array.isArray(b.ctx)) await loadCtx(b.ctx.filter((w: { media: string; id: number }) => w && (w.media === "tv" || w.media === "movie") && Number.isFinite(+w.id)));
-      const ppl = await (await rest(`people?select=name,tmdb_id,name_en,region,pop&name=in.(${need.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})&order=pop.desc.nullslast`)).json();
-      const P: Record<string, { tmdb_id: number | null; name_en: string | null; region: string | null }> = {};
-      for (const p of Array.isArray(ppl) ? ppl : []) if (!P[p.name]) P[p.name] = p;
+      type Row = Person & { name: string; aliases: string[] | null };
+      const ask = async (f: string) => { const x = await (await rest(`people?select=id,name,aliases,tmdb_id,name_en,region&merged_into=is.null&${f}&order=tmdb_id.asc.nullslast,pop.desc.nullslast`)).json(); return (Array.isArray(x) ? x : []) as Row[]; };
+      const q = (a: string[]) => encodeURIComponent(a.map((n) => `"${n.replace(/["\\]/g, "")}"`).join(","));
+      const P: Record<string, Person> = {};
+      for (const p of (await ask(`name=in.(${q(need)})`)).sort((x, y) => Number(!!y.tmdb_id) - Number(!!x.tmdb_id))) if (!P[p.name]) P[p.name] = p;
+      const rest1 = need.filter((n) => !P[n]);
+      if (rest1.length) for (const p of await ask(`aliases=ov.{${q(rest1)}}`)) for (const n of rest1) if (!P[n] && (p.aliases || []).includes(n)) P[n] = p;
+      const ids = [...new Set(Object.values(P).map((p) => p.id))];
+      if (ids.length) {
+        const hs = await (await rest(`arc_en_name?select=person_id,en&src=eq.hand&person_id=in.(${ids.join(",")})`)).json();
+        for (const h of Array.isArray(hs) ? hs : []) for (const p of Object.values(P)) if (p.id === h.person_id) p.hand = h.en;
+      }
       const rows: { k: string; url: string; updated_at: string }[] = [];
       for (let i = 0; i < need.length; i += 6) {
         await Promise.all(need.slice(i, i + 6).map(async (n) => { const r = await resolve(n, P[n]); out[n] = r; rows.push({ k: "orig:" + n, url: JSON.stringify(r), updated_at: new Date().toISOString() }); }));

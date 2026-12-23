@@ -207,7 +207,7 @@ async function acNewsMount(){const nm=PAGE&&PAGE.kind==='a'&&nmWho(PAGE.name);if
  const hero=document.querySelector('.pg.actor .ahero, .ahero');if(!hero)return;
  let D=[];try{D=nwUniq(await rpc('news_feed',{lim:6,who:[nm]})||[])}catch(e){}
  if(!(PAGE&&PAGE.kind==='a'&&nmWho(PAGE.name)===nm))return;
- NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
+ if(PAGE.died)D=D.filter(x=>x.kind!=='incident');NW.ac=D;const fx=new Set((NW.acf||[]).map(x=>String(x.id)));const L=D.filter(x=>!fx.has(String(x.id))).slice(0,3);document.getElementById('acNews')?.remove();if(!L.length)return;
  hero.insertAdjacentHTML('afterend',`<section id="acNews" class="ac-news"><header><b>${esc(dnS(nm))} 소식</b><a href="#talk" data-act="acnw-all">지금 소식에서 보기 ›</a></header>${L.map(x=>`<button class="ac-nw" data-act="acnw" data-id="${x.id}"><em>${esc(NWK[x.kind]||'소식')}</em><b>${esc(x.title)}</b><i aria-hidden="true">›</i></button>`).join('')}</section>`)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act="acnw"],[data-act="acnw-all"]');if(!a)return;e.preventDefault();
  NW.f='';NW.open=a.dataset.id||null;try{track&&track('ac_news',{m:{id:a.dataset.id||'all'}})}catch(x){}hashGo('talk')});

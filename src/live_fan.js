@@ -44,7 +44,7 @@ function ftRoleOpts(){const seen=new Set(),A=[],B=[];(PAGE.open||[]).forEach(r=>
  (((PAGE.fan||{}).dream)||[]).forEach(r=>{const id=+r.rid;if(id&&!seen.has(id)&&B.length<5){seen.add(id);B.push({rid:id,title:r.title,ch:r.ch})}});
  const o=x=>`<option value="${+x.rid}">《${esc(x.title)}》 ${esc(chS(x.ch||''))} 역</option>`,nm=esc(dnS(PAGE.name||''));
  return `<option value="">배역 없이</option>${A.length?`<optgroup label="${nm} 님이 후보인 배역">${A.map(o).join('')}</optgroup>`:''}${B.length?`<optgroup label="후보로 올려 볼 배역">${B.map(o).join('')}</optgroup>`:''}`}
-function fanTalkHTML(pid,name){const P=FT.posts,roots=P.filter(x=>!x.parent_id),kids={};P.filter(x=>x.parent_id).forEach(x=>(kids[x.parent_id]=kids[x.parent_id]||[]).push(x));
+function fanTalkHTML(pid,name){if(PAGE&&PAGE.died){FT.f='all';FT.tp='free'}const P=FT.posts,roots=P.filter(x=>!x.parent_id),kids={};P.filter(x=>x.parent_id).forEach(x=>(kids[x.parent_id]=kids[x.parent_id]||[]).push(x));
  if(FT.f==='etc')FT.f='free';if(!FT.tp)FT.tp='free';let L=roots.filter(x=>FT.f==='all'||ftTopic(x)===FT.f);
  L=L.slice().sort(FT.sort==='new'?(a,b)=>new Date(b.created_at)-new Date(a.created_at):(a,b)=>(b.likes+(kids[b.id]||[]).length)-(a.likes+(kids[a.id]||[]).length)||new Date(b.created_at)-new Date(a.created_at));
  const opts=PAGE.roleOpts||[];
@@ -152,7 +152,7 @@ async function loadCostars(pid,name){let L=[];try{L=await rpc('costars',{pid,lim
  try{await loadNames(L.map(x=>x.name))}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;
  const disp=n=>esc(dnS(n));
- box.innerHTML=`<div class="sh"><h2>${disp(name)} 님과 자주 함께한 배우</h2><span class="sub">같은 작품 주요 배역 기준</span></div>
+ box.innerHTML=`<div class="sh"><h2>${disp(name)} ${PAGE.died?'배우와':'님과'} 자주 함께한 배우</h2><span class="sub">같은 작품 주요 배역 기준</span></div>
  <div class="co">${L.map((x,i)=>{const u=(typeof ckPhoto==='function'?ckPhoto(x.name,'h632'):'')||IMG['p:'+x.name]||x.photo||'',w=(x.works||[]).slice(0,3),h='#a/'+encodeURIComponent(x.name)+'~'+x.id;return `<div class="co-c${i===0?' top':''}"><a class="co-ph" href="${h}" aria-label="${disp(x.name)} 페이지, ${x.n}편 함께"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':`<i aria-hidden="true">${esc(x.name[0])}</i>`}<span class="co-n">${x.n}편 함께</span><span class="co-cap"><b>${disp(x.name)}</b></span></a><span class="co-w">${w.map(v=>v.id?`<button data-act="wk-open" data-m="${esc(v.m||'movie')}" data-id="${v.id}">${esc(v.t)}</button>`:`<span>${esc(v.t)}</span>`).join('')}${x.n>w.length?`<span class="co-more">외 ${x.n-w.length}편</span>`:''}</span></div>`}).join('')}</div>`;/* 12/18 #85: 작품은 3개까지만 보여 주므로 남은 수를 적음 */
  box.hidden=false;flowRow(box.querySelector('.co'),'.co-c',0.022)}
 (function(){const f=bindFilmCarousel;bindFilmCarousel=function(){f.apply(this,arguments);bindCred();
@@ -193,7 +193,7 @@ function triviaHTML(L,title,inModal){if(!L||!L.length)return '';const go=inModal
  const lk=x=>x.a?`<a class="tv-l" href="#a/${encodeURIComponent(x.a)}"${go}>${esc(x.n||x.a)}</a>`:x.w?`<button class="tv-l" data-act="wk-open" data-m="${esc(x.w[0])}" data-id="${+x.w[1]}">《${esc(x.n||'')}》</button>`:x.tp?`<a class="tv-l hot" href="#${esc(x.tp)}"${go}>${esc(x.n||'')} 판</a>`:'';
  return `<div class="tv"><div class="tv-h"><b>${esc(title)}</b><small>${L.length}개</small></div><div class="tv-row">${L.map(x=>`<article class="tv-c"><i class="tv-i"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${TV_IC[x.i]||TV_IC.star}"/></svg></i><p>${esc(x.t)}</p>${(x.l||[]).length?`<div class="tv-ls">${x.l.map(lk).join('')}</div>`:''}</article>`).join('')}</div></div>`}
 async function loadPersonTrivia(pid,name){let L=[];try{L=await rpc('person_trivia',{pid})||[]}catch(e){return}if(!PAGE||PAGE.pid!==pid||!L.length)return;
- const box=$('#trivia');if(!box)return;box.innerHTML=triviaHTML(L,`${dnS(name)} 님에 대해 알고 계셨나요`);box.hidden=false}
+ const box=$('#trivia');if(!box)return;box.innerHTML=triviaHTML(L,PAGE.died?`${dnS(name)} 배우의 발자취`:`${dnS(name)} 님에 대해 알고 계셨나요`);box.hidden=false}
 (function(){const f=renderWorkSheet;renderWorkSheet=function(){f.apply(this,arguments);const d=WK;if(!d)return;const key=d.media+':'+d.id;
  (d._tv?Promise.resolve(d._tv):rpc('work_trivia',{med:d.media,tid:+d.id})).then(L=>{d._tv=L||[];if(!WK||WK.media+':'+WK.id!==key||!L||!L.length)return;const box=$('#wkBox');if(!box||box.querySelector('.tv'))return;
   const at=box.querySelector('.wk-sec');const h=`<div class="wk-sec wk-tv">${triviaHTML(L,'이 작품, 알고 계셨나요',true)}</div>`;if(at)at.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h)}).catch(()=>{})}})();

@@ -51,7 +51,7 @@ function matchFlow(arr){const av=n=>{const u=IMG['p:'+n];return `<span class="av
  return `<div class="ig-mt">${arr.slice(0,10).map(x=>`<div class="mt"><small class="w">${esc(x.t||'')}${x.ch?` <b>${esc(x.ch)}</b>`:''}</small><a class="p o" href="#a/${encodeURIComponent(x.o)}">${av(x.o)}<span>${dispHTML(x.o)}</span></a><i aria-hidden="true">→</i><a class="p m" href="#a/${encodeURIComponent(x.p)}">${av(x.p)}<span>${dispHTML(x.p)}</span></a></div>`).join('')}${arr.length>10?`<p class="ig-more">외 ${arr.length-10}개 배역</p>`:''}</div>`}
 function matchLine(arr){if(!arr.length)return '';const m=igCnt(arr.map(x=>x.o+'|'+x.p));const [k,c]=m[0];const [o,p]=k.split('|');
  const same=arr.filter(x=>x.o===x.p).length;
- return c>1?`<b>${esc(o)}</b> 자리에 <b>${esc(jj(p,'을','를'))}</b> ${c}번 앉혔어요. 공식 후계자 지정?`:`원작 배우가 있는 배역 <b>${arr.length}개</b>에 투표했어요. 배역마다 원작 배우 자리에 누구를 앉혔는지 모아 봤어요.${same?` 그중 ${same}개는 원작 배우를 다시 골랐네요.`:''}`}
+ return c>1&&!memOf(o)?`<b>${esc(o)}</b> 자리에 <b>${esc(jj(p,'을','를'))}</b> ${c}번 앉혔어요. 공식 후계자 지정?`:`원작 배우가 있는 배역 <b>${arr.length}개</b>에 투표했어요. 배역마다 원작 배우와 내가 고른 배우를 나란히 모아 봤어요.${same?` 그중 ${same}개는 원작 배우를 다시 골랐네요.`:''}`}
 
 /* ===== 쌍 카드 3종: 같은 "같이 고른 두 사람"이지만 관계마다 다른 축으로 읽기 =====
    커플: 나이차(누가 연상인가)  라이벌: 도전자(서브)가 더 젊은가  주조연: 세대를 어떻게 쌓는가 */

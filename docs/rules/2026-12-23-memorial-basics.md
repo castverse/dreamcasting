@@ -4,5 +4,15 @@
 - 기억하는 날은 D-4처럼 세지 않고 날짜로만(ap2Md, live_ux2.js fdDD). 케이크 그림도 쓰지 않음
 - 세상을 떠난 배우 페이지에는 새 배역 추천(roleHub), 상상 CF 줄, 팬 광고판, "이어 가기" 권유를 그리지 않음. 서버도 광고 자리(_ad_slot_ok)와 상상 CF 대상(cf_tg_ok)에서 막음(464)
 - 별세일이 비어 있으면 활동 중인 배우로 다뤄짐. deathsync는 추천 풀(cast_pool)에 있는 배우만 대조하므로 풀 밖 배우는 빠질 수 있음(김주혁, 송재림이 그랬음). 전체 대조는 아직 안 함
-- 디자인(은빛 기록 등), "별세"와 "소천" 표기, 고인이 연기했던 배역의 투표, 후보 올리기 막기는 David 결정을 기다림: https://claude.ai/artifact/2KMoFX5UkARERm3vE46rBu
-- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql
+
+## 은빛 기록 (2026-12-23 David 결정, 465)
+
+- 모양(A안): 사진 색은 그대로, 앱의 주황과 핑크만 은색(--ds-mem, --ds-mem-edge, --ds-mem-soft). 배우 페이지는 body.memon으로 색 변수를 덮음(src/live_mem.css). 이름은 명조. 기준 밖 색을 새로 쓰지 말 것
+- 표기: "별세"("소천"은 쓰지 않음). 이름 아래 "1975. 3. 2 ~ 2023. 12. 27 별세". 별세한 달에는 "12월 27일은 이선균 배우의 기일입니다". 원인은 적지 않음
+- 네 칸은 남긴 작품, 수상과 기록, 함께한 배우, 기억의 글(src/live_mem.js memPlace). 사진 자동 넘김, 별점, 연기 결 놀이, 응원 순위는 없음. 팬 되기 대신 "기억하기"
+- 배우 지도, 도감과 검색 카드, 작품 출연진, 함께한 배우에서는 은색 테두리와 생몰년(memMark). 목록은 memorial_list()
+- 고인이 연기했던 배역의 투표는 계속함. 원작 표시는 "원작 이선균" 대신 "이선균 배우가 남긴 배역"(memLeft). 농담 문구는 쓰지 않음
+- 고인은 새 후보가 될 수 없음: 트리거 trg_cand_died와 add_candidate. "대체 불가(원작 유지)" 카드는 그대로. VS의 원작 대 새 얼굴, 지도의 뜻밖의 배우에서도 뺌
+- 기일 알림은 스스로 켠 사람에게 그날 하루만(localStorage dc_membell, 기본 꺼짐)
+- 별세일 대조: deathsync가 추천 풀 밖 배우도 날마다 조금씩 봄. 두 출처(위키데이터, TMDB)의 날짜가 같을 때만 저절로 채우고, 다르면 died_check에 wait로 남겨 사람이 확인. 새로 채운 사람은 amap_node.died도 맞출 것
+- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql과 465_memorial_silver.down.sql

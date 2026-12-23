@@ -17,9 +17,60 @@ async function sparql(q: string) {
   }
   return null;
 }
+// 12/23 David: 후보 풀 밖의 배우(김주혁, 송재림처럼 풀에서 이미 빠진 고인)도 대조함.
+// 고인 페이지로 바뀌는 일이라 두 출처(위키데이터와 TMDB)의 날짜가 같을 때만 people.died에 적고, 다르거나 한쪽에만 있으면 died_check에 확인 대기로 둠
+const TT = Deno.env.get("TMDB_TOKEN") || "";
+async function tmdbDeath(id: number): Promise<string | null | undefined> { // undefined: 못 물어봄, null: TMDB에는 별세일이 없음
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch(`https://api.themoviedb.org/3/person/${id}`, { headers: { Authorization: `Bearer ${TT}`, Accept: "application/json" } }).catch(() => null);
+    if (r?.ok) return (await r.json()).deathday || null;
+    if (r?.status === 404) return null;
+    await new Promise((s) => setTimeout(s, 700 * (i + 1)));
+  }
+  return undefined;
+}
+async function each<T>(L: T[], n: number, f: (x: T) => Promise<void>) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < L.length) await f(L[i++]); })); }
+async function people(q: string) {
+  const out: { id: number; tmdb_id: number; died: string | null }[] = [];
+  for (let off = 0; ; off += 1000) {
+    const r = await (await rest(`people?select=id,tmdb_id,died&merged_into=is.null&tmdb_id=not.is.null&${q}&order=id&offset=${off}&limit=1000`)).json();
+    if (!Array.isArray(r) || !r.length) break; out.push(...r); if (r.length < 1000) break;
+  }
+  return out;
+}
+const wait = (person_id: number, wd: string | null, tmdb: string | null, status: string) => rest("died_check", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ person_id, wd, tmdb, status, at: new Date().toISOString() }) });
+async function offPool(pool: Set<number>) {
+  const L = (await people("died=is.null")).filter((x) => !pool.has(x.tmdb_id)); let set = 0, held = 0, fails = 0;
+  for (let i = 0; i < L.length; i += 300) {
+    const part = L.slice(i, i + 300), m = new Map(part.map((x) => [String(x.tmdb_id), x]));
+    const rows = await sparql(`SELECT ?t ?d WHERE { VALUES ?t { ${part.map((x) => `"${x.tmdb_id}"`).join(" ")} } ?p wdt:P4985 ?t ; wdt:P570 ?d . }`);
+    if (!rows) { fails++; continue; }
+    const seen = new Map<number, string>();
+    for (const r of rows) { const x = m.get(r.t.value); if (x) seen.set(x.id, r.d.value.slice(0, 10)); }
+    await each([...seen], 6, async ([id, wd]) => {
+      const t = await tmdbDeath(part.find((x) => x.id === id)!.tmdb_id);
+      if (t === undefined) { fails++; return; }
+      if (t === wd) { await rest(`people?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ died: wd }) }); await wait(id, wd, t, "ok"); set++; }
+      else { await wait(id, wd, t, "wait"); held++; }
+    });
+  }
+  return { checked: L.length, set, held, fails };
+}
+// { verify: true }: 이미 적힌 별세일을 TMDB와 견주어 다른 것만 확인 대기로(값은 바꾸지 않음)
+async function verifyAll() {
+  const L = await people("died=not.is.null"); let same = 0, diff = 0, none = 0, fails = 0;
+  await each(L, 8, async (x) => {
+    const t = await tmdbDeath(x.tmdb_id);
+    if (t === undefined) { fails++; return; }
+    if (t === x.died) { same++; await wait(x.id, x.died, t, "ok"); return; }
+    t ? diff++ : none++; await wait(x.id, x.died, t, "wait");
+  });
+  return { checked: L.length, same, diff, none, fails };
+}
 Deno.serve(async (req) => {
   const deny = await opsDeny(req); if (deny) return deny;
-  const b = await req.json().catch(() => ({})) as { tmdb_from?: number };
+  const b = await req.json().catch(() => ({})) as { tmdb_from?: number; verify?: boolean };
+  if (b.verify) return new Response(JSON.stringify(await verifyAll()), { headers: { "Content-Type": "application/json" } });
   let retry = 0;
   const auto = typeof b.tmdb_from !== "number";
   if (auto) {
@@ -50,6 +101,7 @@ Deno.serve(async (req) => {
   }
   for (const [id, d] of died) await rest(`cast_pool?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ died: d, died_at: new Date().toISOString() }) });
   await fetch(`${SB}/rest/v1/rpc/pool_died_sync`, { method: "POST", headers: H, body: "{}" });
+  const off = await offPool(new Set(all.map((x) => x.tmdb_id || 0))).catch((e) => ({ error: String(e) }));
   const restN = all.filter((x) => !x.qid && x.tmdb_id).length;
   const next = (b.tmdb_from || 0) + 3000 < restN ? (b.tmdb_from || 0) + 3000 : null;
   // TMDB 묶음이 실패하면 같은 자리를 다음에 다시 돎. 같은 자리에서 3번 연속 실패하면 멈추지 않게 다음 위치로 넘어감
@@ -57,5 +109,5 @@ Deno.serve(async (req) => {
   const saved = stay ? (b.tmdb_from || 0) : (next ?? 0);
   let savedOk: boolean | null = null;
   if (auto) savedOk = (await rest("app_config", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ k: "deathsync_cursor", v: { from: saved, retry: stay ? retry + 1 : 0, at: new Date().toISOString(), total: restN } }) })).ok;
-  return new Response(JSON.stringify({ pool: all.length, byQid: byQ.length, byTmdb: byT.length, died: died.size, fails, tFails, from: b.tmdb_from || 0, auto, next, saved, savedOk }), { status: savedOk === false ? 500 : 200, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ pool: all.length, byQid: byQ.length, byTmdb: byT.length, died: died.size, fails, tFails, from: b.tmdb_from || 0, auto, next, saved, savedOk, off }), { status: savedOk === false ? 500 : 200, headers: { "Content-Type": "application/json" } });
 });

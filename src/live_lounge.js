@@ -33,7 +33,7 @@ function lgBoardHTML(pn){const rt=pn.querySelector('#rtAct'),hb=rt&&rt.querySele
  <button class="lg-t" data-act="lg-go" data-s="dks"><small>덕심 배합표</small><b>${dkMine?'내 배합표 있음':'내 배합표 만들기'}</b><small>${esc(dkSub||'내가 보는 이 배우를 비율로')}</small><em class="lg-go">${dkMine?'팬들과 비교':'만들기'} ›</em></button>
  <button class="lg-t" data-act="lg-go" data-s="talk"><small>팬 토론${nw('talk',ftN)}</small><b>${ftP?`"${esc(lgTxt(ftP).slice(0,40))}"`:'첫 이야기를 꺼내 보세요'}</b><small>${ftN?`이야기 ${fmt(ftN)}개`:'연기 결, 대표작, 배역, 자유'}</small><em class="lg-go">토론 가기 ›</em></button>
  </div>`}
-function lgBuild(){if(!LG_ON)return;const pn=lgPn();if(!pn||!PAGE||PAGE.kind!=='a')return;
+function lgBuild(){if(!LG_ON||(PAGE&&PAGE.died))return;const pn=lgPn();if(!pn||!PAGE||PAGE.kind!=='a')return;
  if(pn.classList.contains('locked')){pn.classList.remove('lg','lg-deckon');pn.querySelectorAll(':scope>.lg-board,:scope>.lg-dk').forEach(x=>x.remove());const d=pn.querySelector(':scope>.lg-deck');if(d){[...d.querySelectorAll('.lg-s>*'),...d.children].forEach(x=>{if(!x.matches('.lg-s'))pn.appendChild(x)});d.remove()}return}
  pn.classList.add('lg');pn.style.minHeight='';pn.dataset.mh='';
  let dk=pn.querySelector(':scope>.lg-deck');if(!dk){dk=document.createElement('div');dk.className='lg-deck';dk.addEventListener('scroll',lgOnScroll,{passive:true})}

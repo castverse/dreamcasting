@@ -1,0 +1,41 @@
+/* @load 20261223-2340 세상을 떠난 배우: 은빛 기록(12/23 David, 시안 47번 A안). 사진 색은 건드리지 않고 이 화면의 주황과 분홍만 은색 */
+body.memon{--hi:var(--ds-mem);--hi2:var(--ds-mem);--cta:var(--ds-mem);--up:var(--ds-mem);--lime:var(--ds-mem);--ds-cta:var(--ds-mem);--ds-up:var(--ds-mem);--ds-cta-edge:var(--ds-mem-edge);--ds-cta-soft:var(--ds-mem-soft)}
+html .ap2.mem .ap2-tt svg{color:var(--ds-mem)!important}
+/* 첫 화면 */
+html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 484px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));--pw:min(100% - 28px,var(--ph)*1.12)}/* 낮은 화면에서 얼굴이 잘리지 않게 사진 폭도 같이 줄임 */
+html:not(.nosk) .ap2.mem .ap2-hero>.ap2-st.big,html:not(.nosk) .ap2.mem .ap2-bg>.ap2-st.big{left:calc(50% - var(--pw)/2)!important;right:auto!important;width:var(--pw);box-shadow:0 0 0 1px var(--ds-mem)}
+.ap2.mem .ap2-st img{transition:none;transform:none;filter:none}
+html:not(.nosk) .ap2.mem .ap2-hero .ap2-low{gap:10px}
+html:not(.nosk) .ap2.mem .ap2-hero .ap2-nm{display:block;padding:0;text-align:center}
+.ap2.mem .ap2-nm h1{font-family:var(--ds-f-doc);font-size:30px;font-weight:700;letter-spacing:0;line-height:1.2;color:var(--ds-ink)}
+.ap2.mem .mem-lf{margin:4px 0 0;font-family:var(--ds-f-doc);font-size:15px;color:var(--ds-mem)}
+.ap2.mem .mem-rl{display:block;width:44px;height:1px;margin:8px auto 7px;background:var(--ds-mem)}
+.ap2.mem .mem-ln{margin:0;font-family:var(--ds-f-body);font-size:13px;color:var(--ds-mute)}
+.ap2.mem .ap2-hero .ap2-tile{height:62px;padding:10px 16px}.ap2.mem .ap2-tile .ap2-tt svg{display:none}
+.ap2.mem .ap2-tt b{font-size:15px;font-weight:700}
+.ap2.mem .ap2-tl span{font-weight:400;font-size:12px;color:var(--ds-mute)}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2.mem :is(.ap2-fan,.ap2-fan2){background:none!important;border:1px solid var(--ds-mem)!important;box-shadow:none!important;color:var(--ds-mem)!important;font-weight:700}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_) .ap2.mem :is(.ap2-fan,.ap2-fan2).on{background:var(--ds-mem-soft)!important}
+.ap2.mem .ap2-low .ap2-fan{width:100%;justify-content:center;height:46px;border-radius:var(--ds-r-p)!important}
+.ap2.mem .ap2-sh b,.ap2.mem .ap2-it b{font-family:var(--ds-f-doc);font-weight:700}
+.ap2.mem .ap2-cir{animation:none;border-radius:50%;box-shadow:0 0 0 2px var(--ds-s1),0 0 0 3px var(--ds-mem)}
+@media (max-height:720px){html:not(.nosk) .ap2.mem :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 436px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}.ap2.mem .ap2-nm h1{font-size:25px}.ap2.mem .mem-rl{display:none}.ap2.mem .ap2-hero .ap2-tile{height:54px;padding:7px 16px}.ap2.mem .ap2-low .ap2-fan{height:44px}html:not(.nosk) .ap2.mem .ap2-hero .ap2-low{gap:8px}}
+body.memon .tabbar .tb-ind{filter:grayscale(1) brightness(1.4)}
+body.memon .co-n{background:var(--ds-mem)}
+/* 네 칸 */
+.mem-aw ul{list-style:none;margin:0;padding:0}
+.mem-aw li{display:flex;gap:14px;padding:10px 2px;border-bottom:1px solid var(--ds-line)}
+.mem-aw li em{flex:none;width:40px;font-style:normal;font-family:var(--ds-f-doc);font-size:14px;color:var(--ds-mem)}
+.mem-aw li b{display:block;font-size:14px;font-weight:700;line-height:1.4;color:var(--ds-ink)}.mem-aw li small{font-size:12px;color:var(--ds-mute)}
+.mem-og p{margin:0 0 4px;font-size:13px;line-height:1.55;color:var(--ds-mute)}
+.mem-day{padding:18px 16px;border-radius:var(--ds-r-m);border:1px solid var(--ds-mem-edge);text-align:center}
+.mem-day>b{display:block;font-family:var(--ds-f-doc);font-size:16px;font-weight:700;color:var(--ds-ink)}
+.mem-day>small{display:block;margin-top:6px;font-family:var(--ds-f-doc);font-size:13px;color:var(--ds-mem)}
+.mem-day .mc-sw{margin-top:14px;text-align:left}
+/* 별점, 대표작 뽑기, 크레딧의 "and many more to come"은 고인의 화면에 두지 않음 */
+body.memon :is(.cr-rate,.fc-best,.cr-end,.ap2-ps){display:none!important}
+/* 작은 얼굴: 얇은 은색 테와 이름 아래 생몰년 */
+body :is(.arc-c.a,.wkp-p).memp{outline:1.5px solid var(--ds-mem);outline-offset:-1.5px}
+body .co-c.memp .co-ph{outline:1.5px solid var(--ds-mem);outline-offset:-1.5px}
+.bmp-n.memp:not(.sel) .ph,.bmp-g.net .bmp-n.memp:not(.sel) .ph{box-shadow:0 0 0 2px var(--ds-bg),0 0 0 3.5px var(--ds-mem)}
+.memp :is(.cap,.wkp-cap,.co-cap) b::after,.bmp-n.memp>b::after{content:var(--mm);display:block;font-family:var(--ds-f-doc);font-size:11px;font-weight:400;line-height:1.35;color:var(--ds-mem)}

@@ -23,7 +23,7 @@ function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelec
 document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=range]');if(!r)return;r.closest('.cmp').style.setProperty('--p',r.value)});
 /* ---- 4) 이야기 맨 위: 오늘 생일, 다가오는 날, 팬아트 벽 ---- */
 async function fdGet(){if(!USER)return null;if(UX2.fd&&Date.now()-UX2.fdAt<300e3)return UX2.fd;try{UX2.fd=await rpc('fan_days',{days:30});UX2.fdAt=Date.now()}catch(e){}return UX2.fd}
-const FDK={birthday:'생일',memorial:'기억하는 날',fan:'팬 된 지',fanyear:'팬 된 지'};
+const FDK={birthday:'생일',memorial:'기일',fan:'팬 된 지',fanyear:'팬 된 지'};
 const fdLab=d=>d.kind==='fan'?`팬 된 지 ${d.n}일`:d.kind==='fanyear'?`팬 된 지 ${d.n}년`:FDK[d.kind];
 /* 12/23: 세상을 떠난 배우의 기억하는 날은 남은 날을 세지 않고 날짜로 */
 const fdDD=d=>+d.dd===0?'오늘':d.kind==='memorial'?String(d.date||'').replace(/^\d+-0?(\d+)-0?(\d+).*/,'$1월 $2일'):`D-${+d.dd}`;
@@ -37,7 +37,7 @@ async function bdayMount(){const box=document.getElementById('hub');if(!box||!do
  const ph=n=>typeof ckPhoto==='function'?ckPhoto(n,'h632'):'',nm=n=>esc(dnS(n));
  const href=d=>`#a/${encodeURIComponent(d.name)}~${+d.pid}`;
  let h='';
- if(hero){const u=ph(hero.name),mem=hero.kind==='memorial';h+=`<a class="bd-hero pf-card${mem?' mem':''}" href="${href(hero)}"><span class="bd-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="bd-tx"><em>${mem?'기억하는 날':'오늘 생일'}</em><b>${nm(hero.name)}</b><small>${hero.glob?'오늘 생일인 배우예요':mem?'함께 기억해요':'내 최애의 생일이에요'}</small><i>${mem?'배우 페이지 보기 ›':'축하 응원 보내기 ›'}</i></span></a>`;
+ if(hero){const u=ph(hero.name),mem=hero.kind==='memorial';h+=`<a class="bd-hero pf-card${mem?' mem':''}" href="${href(hero)}"><span class="bd-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="bd-tx"><em>${mem?'기일':'오늘 생일'}</em><b>${nm(hero.name)}</b><small>${hero.glob?'오늘 생일인 배우예요':mem?'함께 기억해요':'내 최애의 생일이에요'}</small><i>${mem?'배우 페이지 보기 ›':'축하 응원 보내기 ›'}</i></span></a>`;
   const more=glob.filter(x=>!hero.glob||x.pid!==hero.pid).slice(0,5);if(more.length)h+=`<div class="bd-more"><small>오늘 생일인 배우</small>${more.map(x=>`<a href="${href(x)}">${nm(x.name)}</a>`).join('')}</div>`}
  const up=L.filter(d=>!(+d.dd===0&&hero&&d.pid===hero.pid&&(d.kind==='birthday'||d.kind==='memorial'))).slice(0,6);
  if(up.length)h+=`<div class="bd-up"><small>다가오는 내 배우의 날</small><div class="bd-row">${up.map(d=>{const u=ph(d.name);return `<a class="bd-c" href="${href(d)}"><span class="bd-cp"${u?` style="background-image:url('${esc(u)}')"`:''}><em class="${+d.dd<=3&&d.kind!=='memorial'?'soon':''}">${fdDD(d)}</em></span><b>${nm(d.name)}</b><small>${fdLab(d)}</small></a>`}).join('')}</div></div>`;
@@ -63,10 +63,11 @@ async function meUx2(d){const fd=await fdGet();const pg=document.querySelector('
  <label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일에 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label></section>`;
  const mi=pg.querySelector('#meId');if(mi){mi.insertAdjacentHTML('afterbegin',h);return}const top=pg.querySelector('.c2me')||pg.querySelector('h1');if(top)top.insertAdjacentHTML('afterend',h);else pg.insertAdjacentHTML('afterbegin',h)}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-act="fdsw"]');if(!c)return;try{localStorage.setItem('dc_fdnotice',c.checked?'1':'0')}catch(x){}track&&track('fd_notice',{m:{on:c.checked}});toast(c.checked?'기념일 알림을 켰어요':'기념일 알림을 껐어요')});
+/* 고인의 기일은 그 배우 페이지에서 켠 사람에게만, 그날 하루만(live_mem.js memBell) */
 /* 기념일 하루 전과 당일 알림(사이트 안 알림, 하루 한 번) */
-setTimeout(async()=>{try{if(!USER||localStorage.getItem('dc_fdnotice')==='0')return;const k='dc_fdn_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;
- const fd=await fdGet();const L=((fd&&fd.days)||[]).filter(d=>+d.dd<=1);if(!L.length)return;localStorage.setItem(k,'1');const d=L[0];
- toast(`${+d.dd===0?'오늘':'내일'}은 ${dnS(d.name)} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
+setTimeout(async()=>{try{if(!USER)return;const k='dc_fdn_'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;
+ const fd=await fdGet();const L=((fd&&fd.days)||[]).filter(d=>d.kind==='memorial'?+d.dd===0&&memBell(d.pid):+d.dd<=1&&localStorage.getItem('dc_fdnotice')!=='0');if(!L.length)return;localStorage.setItem(k,'1');const d=L[0];
+ toast(d.kind==='memorial'?`오늘은 ${dnS(d.name)} 배우의 기일이에요`:`${+d.dd===0?'오늘':'내일'}은 ${dnS(d.name)} ${fdLab(d)}${d.kind==='birthday'?'이에요. 이야기 탭에서 축하해요':'이에요'}`)}catch(e){}},5000);
 /* ---- 12/3 케미 대결: 커플끼리 위아래로 맞붙고, 한 커플의 두 사람은 나란히(둥근 사진 카드, 살짝 기울어 마주 봄) ---- */
 (function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const r=f.apply(this,arguments);try{const d=DUEL;if(d&&d.kind==='chem')chemFight(box,d)}catch(e){console.error(e)}return r}})();
 function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!fight)return;const R=d.res,h=d.hi2,[L,Rt]=vsSides();

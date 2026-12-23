@@ -145,7 +145,4 @@ section.ap2-tt{display:flex;flex-direction:column;gap:8px}
 .ap2 .race.lead{box-shadow:0 0 0 1.5px var(--lime)}
 .ap2 .race{display:flex!important;padding:12px;color:inherit}
 
-/* 12/16 밤: 세상을 떠난 배우 페이지는 새로 캐스팅하자는 권유를 숨김(연기 결 빈 유형 권유, 다른 놀이, 맞춤 추천의 후보로 올리기) */
-.ap2.mem .rt-cta,.ap2.mem .ap2-more,.ap2.mem #dream .rh-tabs,.ap2.mem #dream .rh-p[data-k="fit"],.ap2.mem .dr-a .buy,.ap2.mem .race .row2 [data-act="abkvote"]{display:none!important}
 .ap2-empty{margin:8px 0 16px;padding:14px 16px;border-radius:14px;background:#141414;color:#C9C5BA;font-size:14px;line-height:1.55}
-.ap2.mem #dream .rh-p[data-k="race"]{display:block!important}

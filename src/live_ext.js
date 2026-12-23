@@ -88,9 +88,9 @@ async function renderActor(){const pid=PAGE.pid;
   /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */
   const pimg=po?(tw?`<button class="race-po" data-act="wk-open" data-m="${tw.kind==='영화'?'movie':'tv'}" data-id="${+tw.tmdb_id}" aria-label="${esc(r.title)} 작품 정보"><img src="${esc(po)}" alt="" loading="lazy"></button>`:`<a class="race-po" href="#${esc(r.topic_id)}"><img src="${esc(po)}" alt="" loading="lazy"></a>`):'';
   return `<div class="race${r.rank===1&&r.votes>0?' lead':''}"><div class="race-h">${pimg}<div><a href="#${esc(r.topic_id)}"><b>${esc(r.title)}</b></a> <span class="sub">${esc(r.ch)} 역</span></div></div>
-  <div class="rk2"><b class="num">${r.votes>0||r.rank===1?r.rank:'-'}위</b><span class="sub">/ 후보 ${r.field}명</span></div>
-  <div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${fmt(r.votes)}표${r.total?`, ${(pct*100).toFixed(0)}%`:''}</b></div>
-  <p class="sub">${r.rank===1&&r.votes>0?(r.gap===0&&r.top===r.votes?'지금 1위예요. 자리를 지켜 주세요':'지금 1위예요'):`1위까지 ${fmt(r.gap+1)}표`}${r.open?`, 마감 D-${Math.max(0,Math.ceil((new Date(r.closes_at)-new Date())/864e5))}`:''}</p>
+  <div class="rk2"><b class="num">${r.votes>0?r.rank+'위':'-'}</b><span class="sub">/ 후보 ${r.field}명</span></div>
+  <div class="vb"${r.seen===false?' style="display:none"':''}><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${fmt(r.votes)}표${r.total?`, ${(pct*100).toFixed(0)}%`:''}</b></div>
+  <p class="sub">${r.rank===1&&r.votes>0?(r.gap===0&&r.top===r.votes?'지금 1위예요. 자리를 지켜 주세요':'지금 1위예요'):r.seen===false?'투표하면 득표가 보여요':!r.votes?(r.open?'첫 표를 기다려요':'받은 표가 없어요'):`1위까지 ${fmt(r.gap+1)}표`}${r.open?`, 마감 D-${Math.max(0,Math.ceil((new Date(r.closes_at)-new Date())/864e5))}`:''}</p>
   ${r.open?`<div class="row2"><button class="b sm buy" data-act="avote" data-rid="${r.role_id}" data-cid="${r.cid}">이 배역에 ${esc(name)} 한 표</button><a class="b sm" href="#${esc(r.topic_id)}/talk">토론 보러 가기</a></div>`:''}</div>`};
  /* 12/8 David: 필모는 연기 출연작만. 공연 실황, 팬미팅, 다큐, 본인 출연(meta nf)은 기타 출연으로 따로 */const NFX=/self|narrator|himself|herself|\(voice\)|본인|내레이/i,works=((prof&&prof.works)||[]).filter(w=>!w.nf&&!NFX.test(w.ch||'')),awards=(prof&&prof.awards)||[];PAGE.works=works;PAGE.etcWorks=((prof&&prof.works)||[]).filter(w=>w.nf||(NFX.test(w.ch||'')&&!/\(voice\)/i.test(w.ch||'')));
  const scored=(PERF[pid]||[]).filter(x=>x.n>0),avgAll=scored.length?Math.round(scored.reduce((a,x)=>a+ +x.avg*x.n,0)/scored.reduce((a,x)=>a+x.n,0)):null;

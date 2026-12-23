@@ -229,12 +229,14 @@ function renderWho(){const w=$('#who');setTimeout(()=>{try{renderTabbar()}catch(
  const F=fm(PROF),g=grade(F),nx=GRADES[g+1];
  w.innerHTML=`<div class="auth" style="margin-bottom:6px"><a class="lg g" href="#u/${encodeURIComponent(PROF.nickname)}">내 페이지</a>${bellHTML()}</div><small>${esc(PROF.nickname)} 님의 명성과 회원 등급</small><b class="num">명성 ${fmt(F)}</b> <span style="color:#FF7A1A;font-weight:700">${GRADES[g][1]}</span><div class="gbar" aria-hidden="true"><i style="width:${nx?clamp((F-GRADES[g][0])/(nx[0]-GRADES[g][0]),0,1)*100:100}%"></i></div><small id="gnext">${nx?`${nx[1]}까지 명성 ${fmt(nx[0]-F)}`:'최고 등급'}, 쓸 수 있는 포인트 ${fmt(PROF.points)}P</small><div class="auth"><button class="lg out" data-act="nickOpen">닉네임 변경</button><button class="lg out" data-act="logout">로그아웃</button></div>`}
 function renderTabs(){const b=$('#tabs');if(!b.dataset.k){b.innerHTML=CATS.map(c=>`<button class="tab" data-act="cat" data-id="${c.id}" style="background:${c.col}"><b>${c.name}</b><small>${c.sub}</small></button>`).join('');b.dataset.k=1;$('#pCat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}for(const x of b.children)x.setAttribute('aria-pressed',x.dataset.id===CAT)}
+/* 작품 정보 뒤에 붙는 판 종류. 정보에 이미 "실화"가 있으면 "실화 캐스팅"을 또 붙이지 않음 */
+const catTail=t=>{const n=(CATS.find(c=>c.id===t.cat)||{}).name||'';return t.cat==='bio'&&/실화\s*$/.test(t.info||'')?'':n};
 const dleft=t=>Math.ceil((new Date(t.closes_at)-new Date())/864e5);
 function renderShelf(){const list=TOPICS.filter(t=>t.cat===CAT);
  $('#shelf').innerHTML=list.map(t=>`<button class="topic" data-act="topic" data-id="${esc(t.id)}" aria-current="${!HOMEV&&t.id===SEL}"><span class="tp"${tPoster(t)?` style="background-image:url('${esc(tPoster(t))}')"`:''}><span>${tPoster(t)?'':esc(t.title)}</span></span><b>${esc(t.title)}</b><small>${esc(t.info)}</small><small>${t.user_made?'유저 제안, ':''}${isOpen(t)?`D-${dleft(t)}`:'결과 확정'}</small></button>`).join('')+`<button class="topic add" data-act="openprop"><span class="tp">+ 새 주제 제안</span><b>보고 싶은 작품</b><small>300P부터</small></button>`}
 const tStage=()=>{const o=['dream','rumor','cast','airing'];return o[Math.max(0,...D.roles.map(r=>o.indexOf(r.stage)))]};
 const total=r=>(D.cands[r.id]||[]).reduce((a,c)=>a+c.votes,0);
-function renderHead(){const t=topic();$('#tTitle').textContent=t.title;$('#tInfo').innerHTML=`${esc(t.info)}, ${esc(CATS.find(c=>c.id===t.cat).name)}${t.src_medium&&t.dst_medium&&t.src_medium!==t.dst_medium?` <span class="chip2">${esc(t.src_medium)} → ${esc(t.dst_medium)}</span>`:''} <button class="b sm" data-act="want">${WANTS.has(t.id)?'보고 싶어요 취소':'이렇게 나오면 보고 싶어요'} ${fmt(t.wants||0)}</button>`;$('#tFact').textContent=t.fact||'';
+function renderHead(){const t=topic();$('#tTitle').textContent=t.title;$('#tInfo').innerHTML=`${esc([t.info,catTail(t)].filter(Boolean).join(', '))}${t.src_medium&&t.dst_medium&&t.src_medium!==t.dst_medium?` <span class="chip2">${esc(t.src_medium)} → ${esc(t.dst_medium)}</span>`:''} <button class="b sm" data-act="want">${WANTS.has(t.id)?'보고 싶어요 취소':'이렇게 나오면 보고 싶어요'} ${fmt(t.wants||0)}</button>`;$('#tFact').textContent=t.fact||'';
  const pu=(t.work&&t.work.poster)||IMG['w:'+t.id],pi=$('#tPoster');if(pu){if(pi.src!==pu)pi.src=pu;pi.alt=t.title+' 포스터';pi.hidden=false}else pi.hidden=true;
  const open=isOpen(t);$('#tClockL').textContent=open?(againT(t)?'새로 열린 투표예요, 마감까지':'투표 마감까지'):'투표 상태';$('#tClock').textContent=open?(dleft(t)<=1?'오늘 자정':`D-${dleft(t)}`):'결과 발표';
  const tv=D.roles.reduce((a,r)=>a+(isSync(r)?(D.sync[r.id]?.n||0):total(r)),0);const noMine=isOpen(t)&&!D.roles.some(r=>D.myVote[r.id]||D.mySync[r.id]);$('#tVotes').textContent=noMine&&!tv?' 투표하면 득표 공개':` 총 ${fmt(tv)}표`;
@@ -363,8 +365,9 @@ function render(){renderTFeed();try{topicHero()}catch(e){}renderWho();renderTabs
 
 /* ---------- events ---------- */
 /* 12/23: 판을 옮기면 새 판을 받을 때까지 이전 판의 정보, 마감, 배역이 새 제목 아래 남아 있었음(대장금 아래 나 혼자만 레벨업 소개). 목록에 이미 있는 것은 바로 바꾸고 나머지는 비움 */
-function tClear(){const t=topic();if(!t)return;$('#tTitle').textContent=t.title;$('#tInfo').textContent=[t.info,(CATS.find(c=>c.id===t.cat)||{}).name].filter(Boolean).join(', ');$('#tFact').textContent=t.fact||'';
- for(const k of ['tFlow','tClockL','tClock','tVotes','tWork','tStats','tDeep','tWatch','cTitle','cSub','chart','roles','talkBox']){const e=document.getElementById(k);if(e)e.textContent=''}}
+function tClear(){const t=topic();if(!t)return;$('#tTitle').textContent=t.title;$('#tInfo').textContent=[t.info,catTail(t)].filter(Boolean).join(', ');$('#tFact').textContent=t.fact||'';
+ for(const k of ['tFlow','tClockL','tClock','tVotes','tWork','tStats','tDeep','tWatch','cTitle','cSub','chart','roles','sideTop']){const e=document.getElementById(k);if(e)e.textContent=''}
+ const tb=document.getElementById('talkBox');if(tb)tb.innerHTML='<p class="sub">불러오는 중</p>'}
 async function selectTopic(id){VIEWX=null;closePage();showHome(false);showDeck(false);SEL=id;CAT=topic().cat;SROLE=0;if(DUEL&&DUEL.done)DUEL=null;POSTER=null;shareText='';D=null;try{history.replaceState(null,'','#'+id)}catch(e){}setTTab(TTAB_NEXT||'vote');TTAB_NEXT=null;TF.f='all';tClear();render();topicHero();try{await loadTopic()}catch(e){if(SEL===id&&!D){const r=$('#roles');if(r)r.innerHTML=`<p class="dl">${esc(errMsg(e))}</p><button class="b sm" data-act="tretry">다시 불러오기</button>`}return}if(SEL!==id)return;render();loadImages()}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,rid=+b.dataset.rid,cid=+b.dataset.cid;

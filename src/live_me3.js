@@ -31,13 +31,16 @@ function m3Sec(el){const id=el.id||'',c=el.classList;
 function m3Tag(pg){const t=(el,s)=>{if(el.dataset.m3!==s)el.dataset.m3=s};
  for(const el of [...pg.children])t(el,m3Sec(el));
  const id=pg.querySelector('#meId');if(id)for(const el of [...id.children]){if(el.classList.contains('me-sw')){t(el,'none');continue}t(el,m3Sec(el));if(el.id==='meDir')for(const g of [...el.children])t(g,m3Sec(g))}}
+/* 내 최애 수: 내 최애에 담은 것과 팬 되기를 누른 배우를 함께(같은 배우는 한 번) */
+(function(){const f=renderUser;renderUser=function(d){if(d&&d.me)M3.fo=(d.follows||[]).map(x=>x.name);return f.apply(this,arguments)}})();
+function m3FavN(){const L=favAll();return new Set([...L.map(x=>x.k==='a'?x.label:x.k+x.ref),...(M3.fo||[])]).size}
 function m3Num(re,el){const m=el&&el.textContent.match(re);return m?m[1]:''}
 function m3Tile(k,pg){
  if(k==='cast'){const code=m3Num(/\b([WC][DL][MP][AU])\b/,pg.querySelector('#meDna'))||m3Num(/\b([WC][DL][MP][AU])\b/,pg.querySelector('#meTaste'));
   const v=(()=>{const s=[...pg.querySelectorAll('.c2me .sts .st,#svCard .sv-st span')].find(x=>/던진 표|배역 표/.test(x.textContent));return s?s.querySelector('b').textContent.trim():''})();
   return code?`<span class="m3-big m3-code">${esc(code)}</span>`:`<span class="m3-big">${esc(v||'0')}<small>표</small></span>`}
  if(k==='fav'){const f=pg.querySelector('#meFav');const ims=f?[...f.querySelectorAll('img,[style*="background-image"]')].slice(0,3):[];
-  if(!ims.length)return '<span class="m3-big m3-e">아직 없어요</span>';
+  if(!ims.length){const n=m3FavN();return n?`<span class="m3-big">${n}<small>명</small></span>`:'<span class="m3-big m3-e">아직 없어요</span>'}
   return '<span class="m3-ph">'+ims.map(i=>{const u=i.tagName==='IMG'?i.currentSrc||i.src:(i.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||'';return `<i style="background-image:url('${String(u).replace(/'/g,'%27')}')"></i>`}).join('')+'</span>'}
  if(k==='game'&&m3Guest(pg))return '<span class="m3-big m3-e">촉, 리그 해 보기</span>';
  if(k==='ai'&&m3Guest(pg))return '<span class="m3-big m3-e">내 AI 연결</span>';
@@ -70,7 +73,7 @@ function m3Go(k){const was=M3.k;M3.k=k;try{sessionStorage.setItem('dc_me3k',k)}c
  if((k==='ai'||k==='set'&&!AIMENU_ON)&&typeof m2Load==='function')m2Load().then(()=>{const p=document.querySelector('.pg.user');if(p){p.querySelector('#m3Ai')&&(p.querySelector('#m3Ai')._h='');m3Ai(p)}});
  try{track('me3_go',{m:{k,from:was}})}catch(e){}}
 /* 12/23: 최애가 하나도 없으면 빈 화면 대신 고르는 칸. 고르면 내 최애(#meFav)가 대신함 */
-function m3FavE(pg){let b=pg.querySelector('#m3FavE');const need=M3.k==='fav'&&!pg.querySelector('#meFav')&&!favAll().length;if(!need){if(b)b.remove();return}
+function m3FavE(pg){let b=pg.querySelector('#m3FavE');const need=M3.k==='fav'&&!pg.querySelector('#meFav')&&!m3FavN();if(!need){if(b)b.remove();return}
  if(!b){pg.insertAdjacentHTML('beforeend','<section id="m3FavE" class="ds-card"></section>');b=pg.querySelector('#m3FavE');if(!FS.sug)fsSug().then(()=>{const p=m3Pg();p&&m3FavE(p)})}
  const L=(FS.sug||[]).filter(x=>IMG['p:'+x.name]).slice(0,3);
  const h=`<h3>첫 최애를 정해 볼까요?</h3><p>소식과 새 배역을 여기로 모아 드려요</p><div class="m3-fr">${L.length?L.map(x=>`<button data-act="m3fav" data-k="a" data-ref="${+(x.pid||x.id)}" data-l="${esc(x.name)}"><i${fsPh(x.name)}></i><b>${esc(dnS(x.name))}</b></button>`).join(''):'<span><i></i></span>'.repeat(3)}</div><button class="ds-btn wide" data-act="m3favq" data-k="a">배우 찾기</button><button class="m3-fw" data-act="m3favq" data-k="w">작품으로 고를게요 ›</button>`;

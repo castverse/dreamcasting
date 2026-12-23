@@ -40,6 +40,6 @@ document.addEventListener('click',e=>{if(e.target.closest('#cvHap'))return;const
 function hcRo(n){n=String(n||'');const c=n.charCodeAt(n.length-1);if(c<0xAC00||c>0xD7A3)return n+'(으)로';const j=(c-0xAC00)%28;return n+(j===0||j===8?'로':'으로')}
 function hcGoLabel(){const b=document.getElementById('hcGo'),r=typeof curRole==='function'?curRole():null;if(!b||!r)return;const cs=hcCands(r),c=cs[HC.sel],w=!c&&HC.sel<0&&!r.mine;b.classList.toggle('ld2-w',w);if(w){b.disabled=true;b.textContent='배우를 눌러 골라 주세요';return}if(!c)return;
  if(r.mine||HC.voted){b.disabled=true;b.innerHTML=HC.voted?'캐스팅 완료':'이미 캐스팅했어요';return}b.disabled=false;
- let nm=c.keep?'원작 그대로':nmTag(c.name)?nmBase(c.name):String(c.name||'');const kr=nm.match(/\(([^)]*[가-힣][^)]*)\)/);nm=(kr?kr[1]:nm.replace(/\s*\(.*$/,'')).trim();b.innerHTML=`<span class="go-t"><b>${esc(nm)}</b>${esc(hcRo(nm).slice(nm.length))} 캐스팅</span>`}
+ let nm=c.keep?'원작 그대로':nmTag(c.name)?nmBase(c.name):String(c.name||'');const kr=nm.match(/\(([^)]*[가-힣][^)]*)\)/);nm=(kr?kr[1]:nm.replace(/\s*\(.*$/,'')).trim();b.innerHTML=`<span class="go-t"><b>${esc(nm)}</b>${c.keep?'':esc(hcRo(nm).slice(nm.length))} 캐스팅</span>`}
 if(typeof hcUpdate==='function'){const hu=hcUpdate;hcUpdate=function(){const r=hu.apply(this,arguments);try{hcGoLabel()}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="hc-go"]');if(!b)return;e.preventDefault();const r=curRole();if(!r||HC.voted||r.mine||HC.sel<0)return;HC.confirm=true;try{track('hc_go',{m:{sel:HC.sel}})}catch(x){}hcTap(HC.sel)});

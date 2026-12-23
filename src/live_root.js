@@ -38,7 +38,7 @@ function rtExpData(){const M=ARC.meta,d=ARC.today,m=ARC.mine,lines=[];let o={sma
  if(d&&d.kind==='work')o={small:'오늘의 도감, 작품',name:d.t,sub:[d.y?d.y+'년':'',...(d.g||[]).filter(x=>!/[A-Za-z&]/.test(x))].filter(Boolean).join(', '),bg:rtImg(arcPo(d.p)),wk:d.k};
  (RT.ott||[]).slice(0,3).forEach(x=>lines.push(`넷플릭스 이번 주 ${x.rank}위 《${x.title_ko||x.title}》`));if(!lines.length)lines.push('연도, 첫 글자, 배역의 결로 찾아보세요');
  return {...o,lines,tiles:[{k:'explore',t:'작품 도감',ic:'work',act:'rt-go',a:M?`${fmt(M.works)}편`:'작품 찾기',b:'연도와 장르로 펼쳐 보기'},{k:'actors',t:'배우 도감',ic:'actor',act:'rt-go',a:M?`${fmt(M.people)}명`:'배우 찾기',b:'이름과 대표작'},
-  {k:'types',t:'배역 도감',ic:'role',act:'rt-go',a:M?`${fmt(M.roles)}개`:'배역 찾기',b:'16가지 결로 나눠 보기'},{k:'mydex',t:'내 도감',ic:'about',act:'rt-go',a:m&&(m.pn||m.wn)?`배우 ${m.pn}명, 작품 ${m.wn}편`:'아직 비어 있어요',b:'내가 만난 배우와 작품'}]}}
+  {k:'types',t:'배역 도감',ic:'role',act:'rt-go',a:M?`${fmt(M.roles)}개`:'배역 찾기',b:'16가지 결로 나눠 보기'},{k:'mydex',t:'내 도감',ic:'about',act:'rt-go',a:m&&(m.pn||m.wn)?`배우 ${m.pn}명, 작품 ${m.wn}편`:m?'아직 비어 있어요':'내 기록 보기',b:'내가 만난 배우와 작품'}]}}
 function rtRootHTML(D,k){return `${k==='exp'?arcSearch():''}<div class="rt-bg"${D.bg?` style="background-image:url('${String(D.bg).replace(/'/g,'%27')}')"`:''}></div><i class="rt-fade" aria-hidden="true"></i>
  <div class="rt-in"><div class="rt-hd"${k==='exp'&&(D.tid||D.wk)?` data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"`:k==='cast'?' data-act="rt-go" data-k="cast"':''}><small>${esc(D.small)}</small><h2>${esc(D.name)}</h2><p>${esc(D.sub)}</p>${D.tags&&D.tags.length?`<div class="arc-tg">${D.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}</div>
  <div class="rt-tk" aria-live="off"><em>지금</em><span class="rt-tki">${esc(D.lines[0]||'')}</span></div>${rtTiles(D.tiles)}</div>`}
@@ -95,7 +95,7 @@ function rtTpOn(){return RT_ON&&typeof curView==='function'&&curView()==='topic'
 function rtTpTiles(){const t=typeof topic==='function'&&topic(),dk=(typeof DECK!=='undefined'&&DECK||[]).find(x=>x.id===(t&&t.id));const R=(dk&&dk.roles)||[];
  const ended=!!t&&typeof isOpen==='function'&&!isOpen(t);const mine=R.filter(r=>r.mine).length,talkN=(typeof TALK!=='undefined'&&TALK&&(TALK.posts||TALK.list||[]).length)||0;
  const L=[{k:'vote',t:ended?'배역과 후보':'배역 투표',ic:'vote',act:'rt-tp',a:ended?'투표가 끝났어요':R.length?`${R.length}배역 중 ${mine}개 고름`:'배역마다 한 표',b:ended?'후보와 득표':mine<R.length||!R.length?'남은 배역 고르기':'모두 골랐어요',on:!ended&&(!R.length||mine<R.length)},
-  {k:'team',t:'결과',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교',on:ended},{k:'talk',t:'이 판 이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'첫 이야기 남기기',b:'배역, 팀 이야기'},
+  {k:'team',t:'결과',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교',on:ended},{k:'talk',t:'이 판 이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'이야기 보고 남기기',b:'배역, 팀 이야기'},
   {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}];if(ended){const x=L.splice(1,1)[0];L.unshift(x)}return L}
 function rtTpLines(){const tx=id=>{const e=document.getElementById(id);return e?e.textContent.trim():''};const L=[];
  const ck=[tx('tClockL'),tx('tClock')].filter(Boolean).join(' '),vt=tx('tVotes');if(ck||vt)L.push([ck,vt].filter(Boolean).join(', '));const f=tx('tFact');if(f)L.push(f);const ie=document.getElementById('tInfo');if(ie){const c=ie.cloneNode(true);c.querySelectorAll('button,[data-act]').forEach(x=>x.remove());const i=c.textContent.replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();if(i)L.push(i)}return L.length?L:['배역마다 한 표, 다른 팬들의 선택은 고른 뒤에']}

@@ -103,7 +103,7 @@ addEventListener('hashchange',s1PtsClose);addEventListener('keydown',e=>{if(e.ke
 vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>모두의 선택과 화제의 결과를 먼저 맞히면 포인트를 받고, 맞힌 비율이 안목이 돼요</p><button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button></div>`:''};
 /* 나 페이지: 명성 막대 아래에 안목 한 줄, 배역 결과 적중 타일 이름 구분 */
 (function(){const f=renderUser;renderUser=function(d){f.apply(this,arguments);try{const pg=document.querySelector('.pg.user');if(!pg)return;
- pg.querySelectorAll('.c2me .st small').forEach(s=>{if(s.textContent==='적중률')s.textContent='배역 적중'});
+ pg.querySelectorAll('.c2me .st small').forEach(s=>{if(s.textContent==='적중률')s.textContent='발표 적중'});
  const pts=pg.querySelector('.c2me .pts');if(!pts||!d||!d.me)return;const put=()=>{if(pts.querySelector('.s1eye'))pts.querySelector('.s1eye').remove();const m=EYE&&EYE.me;const el=document.createElement('div');el.className='s1eye';
   el.innerHTML=`<span><b>안목</b> ${m&&m.n?`촉 ${fmt(m.n)}개 중 ${fmt(m.hits)}개 적중, ${m.rate}%${m.rank?`, ${fmt(m.rank)}위`:''}`:'정산된 촉이 아직 없어요'}</span><button class="s1q" data-act="s1pts">점수 설명</button>`;pts.appendChild(el)};
  put();eyeLoad(true).then(put)}catch(e){console.error(e)}}})();

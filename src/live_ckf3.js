@@ -11,7 +11,7 @@ function c3Pts(){return PROF?Math.max(0,(+PROF.points||0)-C3.q.reduce((s,x)=>s+(
 function c3Free(){const p=c3Pts();if(!C3.free||!C3.free.on||(p!=null&&p>=10))return 0;return Math.max(0,(+C3.free.left||0)-C3.q.filter(x=>x.fr).length)}
 function c3Stake(){const p=c3Pts();if(p==null)return CK.stake;if(p<10)return 10;return Math.min(CK.stake,p>=50?50:p>=30?30:10)}
 function c3Left(t){const ms=new Date(t)-Date.now(),h=Math.floor(ms/36e5);return ms<=0?'마감':h>=24?`마감 ${Math.floor(h/24)}일 전`:h>=1?`마감 ${h}시간 전`:`마감 ${Math.max(1,Math.ceil(ms/6e4))}분 전`}
-function c3Nm(m,k){return String(ckLab(m,k)||'').replace(/\s*\([^)]*\)\s*$/,'').trim()}
+function c3Nm(m,k){const n=String(ckLab(m,k)||'').trim(),h=/^[\u3040-\u30ff\u4e00-\u9fff].*\(([가-힣 ]+)\)$/.exec(n);return h?h[1].trim():n.replace(/\s*\([^)]*\)\s*$/,'').trim()}/* 한자나 가나 이름은 읽을 수 있게 한글 읽기로 */
 function c3Q(m){return m.kind==='role'?`《${m.title}》 ${chS(m.ch||'')} 역, 누가 더 많은 표를 받을까?`:m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역, VS 한판에서 누가 더 뽑힐까?`:ckQ(m)}
 function c3Rule(t){t=String(t||'').trim().replace(/\.$/,'');return /정산$/.test(t)?t+'해요.':/값$/.test(t)?t+'이에요.':t+'.'}
 function c3Cur(){const s=ckSorted();if(!s.length)return null;CK.i=Math.max(0,Math.min(CK.i,s.length-1));return s[CK.i]}

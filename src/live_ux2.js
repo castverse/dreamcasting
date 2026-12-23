@@ -142,7 +142,7 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  const type=top1P>=60?(explore>=80?['민심 사냥꾼','모두가 고를 배우를 먼저 알아보면서도 매번 새 얼굴을 찾아요']:['민심 저격수','전체 1위와 내 픽이 자주 겹쳐요. 촉에서 강할 타입']):top1P<=30?(explore>=80?['소신 탐험가','1위와 상관없이 매 판 새로운 배우를 밀어요']:['원픽 소신파','남들이 뭐라든 믿는 배우를 끝까지 밀어요']):(explore>=80?['균형 큐레이터','민심과 소신 사이에서 작품마다 다른 얼굴을 골라요']:['단골 캐스팅 감독','믿는 배우를 여러 작품에 다시 불러요']);
  const lines=[];
  if(fav.length&&+fav[0].n>=2)lines.push(`가장 많이 부른 배우는 <a class="tst-a" href="#a/${encodeURIComponent(fav[0].name)}"><b>${esc(dnS(fav[0].name))}</b></a>, ${+fav[0].n}개 배역에 이 배우를 골랐어요.`);
- lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 지금 전체 1위와 같아요.`);
+ lines.push(`던진 표 ${n}개 중 <b>${top1P}%</b>가 전체 1위와 같아요.`);
  if(gen.length)lines.push(`<b>${esc(gen.slice(0,2).join(', '))}</b> 작품에 표가 가장 많아요.`);
  if(cats.length&&TCAT(cats[0].cat)){const c=TCAT(cats[0].cat),cc=c.charCodeAt(c.length-1),jg=cc>=0xac00&&cc<=0xd7a3&&(cc-0xac00)%28?'을':'를';lines.push(`판 종류로는 <b>${esc(c)}</b>${jg} 제일 즐겨요.`)}
  lines.push(subP>=45?`서브 배역에도 표의 <b>${subP}%</b>를 줘요. 서브병이 살짝 있는 편.`:`표의 <b>${100-subP}%</b>가 주연에 몰려요. 주인공에 진심인 편.`);
@@ -153,8 +153,15 @@ async function tasteMount(){const pg=document.querySelector('.pg.user');if(!pg||
  <div class="mt-st"><div><b>${top1P}%</b><small>전체 1위와 일치</small></div><div><b>${explore}%</b><small>매번 다른 배우</small></div><div><b>${subP}%</b><small>서브 배역 표</small></div></div>
  <ul class="mt-ls">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>
  ${nx?`<div class="mt-sub">나에게 맞는 다음 판</div><div class="mt-row">${nx}</div>`:''}
- <button class="mt-more" data-act="upg" data-k="report">자세한 리포트 보기</button>`;
+ <button class="mt-more" data-act="mtrep">자세한 리포트 보기</button>`;
  try{track('me_taste',{m:{n}})}catch(e){}}
+/* 자세한 리포트: 옛 다이어리 칸(#insight)이 나 탭 개편 뒤 화면에 보이지 않아, 같은 칸을 시트로 옮겨 보여 주고 닫으면 제자리로 */
+const MTR={at:null,el:null};
+function mtBack(){const {at,el}=MTR;MTR.at=MTR.el=null;if(at&&at.parentNode){if(el)at.parentNode.insertBefore(el,at);at.remove()}}
+{const f=dSheet;dSheet=function(){mtBack();return f.apply(this,arguments)}}
+{const f=dSheetClose;dSheetClose=function(){const r=f.apply(this,arguments);if(MTR.el)setTimeout(()=>{const s=document.getElementById('dSheet');if(!s||!s.classList.contains('in'))mtBack()},280);return r}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="mtrep"]'))return;const el=document.getElementById('insight');if(!el||!el.innerHTML.trim())return toast('리포트를 불러오는 중이에요');
+ dSheet('내 캐스팅 리포트','<div class="mt-rep"></div>');MTR.el=el;MTR.at=document.createComment('insight');el.replaceWith(MTR.at);document.querySelector('#dSheet .mt-rep').appendChild(el);try{track('me_report')}catch(x){}});
 /* ================= 12/6 David 결정: 나 탭 개편 =================
    나 탭에 들어올 이유 순서대로: 1) 명함(작게, 단계 한 줄, 톱니에 설정, 초대, 로그아웃) 2) 새로 온 것 줄(지난 방문 뒤 생긴 것만)
    3) 세 탭(캐스팅 감독, 매니지먼트 대표, 기록)을 바로 아래에, 스크롤해도 위에 붙음. 처음엔 마지막으로 본 탭
@@ -469,8 +476,8 @@ function vhMedia(t){const w=t&&t.work||{};return w.tmdb_id?{m:w.media||(w.kind==
 function vhDeco(box){const d=DUEL;if(!d||d.vsf===false)return;const hd=box.querySelector('.vsf-hd');if(!hd||hd.dataset.vh)return;const x=vhRole(d);if(!x||!x.r)return;hd.dataset.vh='1';
  const md=vhMedia(x.t),a=hd.querySelector(':scope>a:not(.vs-pmc)');if(a&&md){a.outerHTML=`<button class="vh-w" data-act="wk-open" data-m="${md.m}" data-id="${md.id}">${a.innerHTML}<i aria-hidden="true">›</i></button>`}
  const b=hd.querySelector(':scope>b');const o=x.r.orig||'',u=o?hcImg(o):'';
- if(b)b.outerHTML=`<button class="vh-r" data-act="vhrole"><span class="vh-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(chS(d.ch))} 역</b><em>, 둘 중 누구?</em></button>`;
- if(o&&!u&&typeof loadNames==='function')loadNames([o]).then(()=>{const p=hd.querySelector('.vh-ph'),v=hcImg(o);if(p&&v)p.style.backgroundImage=`url('${v}')`}).catch(()=>{})}
+ if(b)b.outerHTML=`<button class="vh-r" data-act="vhrole"><span class="vh-ph"${u?` style="background-image:url('${esc(u)}')"`:' hidden'}></span><b>${esc(chS(d.ch))} 역</b><em>, 둘 중 누구?</em></button>`;
+ if(o&&!u&&typeof loadNames==='function')loadNames([o]).then(()=>{const p=hd.querySelector('.vh-ph'),v=hcImg(o);if(p&&v){p.style.backgroundImage=`url('${v}')`;p.hidden=false}}).catch(()=>{})}
 (function(){const f=vsfRender;vsfRender=function(box){const r=f.apply(this,arguments);try{vhDeco(box)}catch(e){}return r}})();
 document.addEventListener('click',e=>{if(!e.target.closest('[data-act="vhrole"]'))return;e.preventDefault();const d=DUEL,x=d&&vhRole(d);if(!x||!x.r)return;const t=x.t,r=x.r,o=r.orig||'',u=o?hcImg(o):'',md=vhMedia(t);
  dSheet(`${chS(r.ch)} 역`,`<div class="vh-sh">${u?`<span class="vh-big" style="background-image:url('${esc(u)}')"></span>`:''}<div><p class="vh-src">《${esc(t.title)}》${t.work&&t.work.year?` (${esc(t.work.year)})`:''}${o?`<br>원작에서 <b>${esc(dnS(o))}</b>${typeof jj==='function'?esc(jj(dnS(o),'이','가').slice(dnS(o).length)):'이'} 연기`:''}</p>${r.descr?`<p class="vh-d">${esc(r.descr)}</p>`:''}</div></div>

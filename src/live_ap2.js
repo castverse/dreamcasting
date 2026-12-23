@@ -146,14 +146,14 @@ function ap2Build(){const pg=document.querySelector('#page .pg.actor');
  const R0=ap2R();if(R0&&R0.dataset.pid==PAGE.pid&&pg.querySelector('.ahero')&&ap2On()){pg.classList.add('ap2pg');pg.querySelector('.ac-jump')?.remove();
   R0.querySelectorAll('.ap2-pn').forEach(pn=>[...pn.children].forEach(c=>{if(!c.matches('.ap2-more,.ap2-rally,.ap2-lock'))c.remove()}));
   const t=R0.querySelector('.ap2-tiles');if(t)t.outerHTML=ap2Tiles(pg);const fb=R0.querySelector('.ap2-hero .ap2-fan');if(fb)fb.outerHTML=ap2FanBtn(pg,'ap2-fan');const fb2=R0.querySelector('.ap2-fan2');if(fb2)fb2.outerHTML=ap2FanBtn(pg,'ap2-fan2')
-  ap2Place(pg);return}
+  ap2Place(pg);avStrip();return}
  if(!pg.querySelector('.ahero')||!ap2On()){if(ap2R())ap2Kill();return}
  const first=AP2.pid!==PAGE.pid;if(ap2R())ap2Kill();AP2.pid=PAGE.pid;if(first){AP2.i=0;AP2.tab='hall';AP2.resume=null}if(typeof ABK!=='undefined'&&ABK.go&&+ABK.go.pid===+PAGE.pid){AP2.resume=ABK.go.tab;AP2.rsTop=ABK.go.y;ABK.go=null}
  pg.classList.add('ap2pg');document.body.classList.add('ap2on');pg.querySelector('.ac-jump')?.remove();
  if(first||!AP2.ph.length)AP2.ph=PAGE.photo?[PAGE.photo]:[];
  const R=document.createElement('div');R.className='ap2';R.dataset.pid=PAGE.pid;R.dataset.nm=PAGE.name;R.innerHTML=ap2HeroHTML(pg)+ap2SubHTML();document.body.appendChild(R);AP2.root=R;
  const ft=document.querySelector('.wrap .foot');if(ft)R.querySelector('.ap2-sheet').insertAdjacentHTML('beforeend',`<div class="ap2-foot foot">${ft.innerHTML}</div>`);
- ap2Place(pg);if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
+ ap2Place(pg);avStrip();if(first)ap2Photos();ap2Cycle();ap2Ticker();ap2Links();
  const sub=R.querySelector('.ap2-sub');sub.addEventListener('scroll',()=>ap2Scroll(sub),{passive:true});
  if(AP2.resume){const t=AP2.resume,y=AP2.rsTop||0;AP2.resume=null;AP2.rsTop=0;ap2Open(t,true);if(y){let n=0;const f=()=>{const s2=ap2R()&&ap2R().querySelector('.ap2-sub');if(!s2)return;s2.scrollTop=y;ap2Scroll(s2);if(Math.abs(s2.scrollTop-y)>4&&++n<12)setTimeout(f,250)};setTimeout(f,60)}}
  try{if(first&&typeof track==='function')track('ap2_open',{m:{pid:PAGE.pid}})}catch(e){}

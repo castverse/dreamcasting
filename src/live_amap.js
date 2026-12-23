@@ -78,7 +78,9 @@ function amPlace(d){const G=AM.G,c=G.ok=AM.c,W=G.W,H=G.H,S=G.S=Math.max(.8,Math.
  const kid=new Map();B.forEach(t=>{const p=O.find(o=>lk(o.id,t.id)&&!((kid.get(o.id)||0)>1))||O.find(o=>lk(o.id,t.id))||O[0],m=kid.get(p.id)||0;kid.set(p.id,m+1);t.par=p.id;const a=p.a+[-.52,.52,0,-.9,.9][m%5]*Math.PI/n+m*.003;Q.push({t,k:2,tx:Math.cos(a)*rx*1.02,ty:Math.sin(a)*ry*1.02,h:hx(t),w:lw(t)})});
  Q.forEach(q=>{q.x=q.tx;q.y=q.ty});
  for(let i=0;i<260;i++){const u=i<200?.06:.02;Q.forEach(q=>{q.x+=(q.tx-q.x)*u;q.y+=(q.ty-q.y)*u});
-  for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm+p.h+q.h;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}}
+  for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm+p.h+q.h;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}
+   /* 나란한 두 이름이 겹치면 옆으로 벌림(가운데 배우는 그대로) */
+   if(AM.ob&&i>99&&p.k){const ox=p.w+q.w+4*S-Math.abs(dx),ly=Math.abs(q.y+D[q.k]/2-p.y-D[p.k]/2);if(ox>0&&ly<(p.h||q.h?25:13)*S){const v=ox/2*Math.sign(dx);p.x-=v;q.x+=v}}}
   Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}if(AM.ob){const o=AM.ob(G),dx=q.x-o.x||.1,dy=q.y-o.y||.1,l=Math.hypot(dx,dy),m=(D[q.k]+o.d)/2+nm;if(l<m){q.x+=dx/l*(m-l);q.y+=dy/l*(m-l)}}const h=D[q.k]/2+6,w=Math.max(h,q.w+3);q.x=Math.max(w-rx,Math.min(rx-w,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm-q.h*2,q.y))})}
  /* 화면 자리를 지도 자리로 옮기고, 새 배우는 이어 준 배우 곁에서 자라남. 빠지는 배우는 바깥으로 */
  const on=new Set();Q.forEach(q=>{const [u,v]=amFi(q.x/rx,q.y/ry),x=ax+u*rx,y=ay+v*ry,id=q.t.id;on.add(id);let o=G.n.get(id);if(!o||o.out===2){const f=G.n.get(q.t.par)||G.n.get(c)||{x:ax,y:ay};o={x:f.x,y:f.y,a:0,el:amEl(q.t)};G.n.set(id,o)}o.t=q.t;o.tx=x;o.ty=y;o.out=0});

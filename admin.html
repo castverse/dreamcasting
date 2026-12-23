@@ -63,7 +63,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .sm{font-size:11px;color:#888}
 .fadv{position:relative;min-height:88px;margin:0 0 10px;padding:12px 14px;border-radius:14px;overflow:hidden;color:#fff}.fadv.im{padding-right:102px}.fadv .g{font-size:11px;opacity:.8}.fadv .g b{background:#F4EBD0;color:#111;border-radius:4px;padding:1px 6px;margin-right:6px}.fadv p{margin:5px 0;font-size:16px;font-weight:900;line-height:1.3;word-break:keep-all}.fadv p span{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:#ffffff26;font-size:11px;vertical-align:2px}.fadv>img,.fadv>u{position:absolute;right:0;top:0;width:88px;height:100%;object-fit:cover;background:#ffffff26}
 .fadb{display:flex;gap:8px;margin-top:12px}.fadb button{min-height:44px}.fadi{font-size:14px;line-height:1.6;color:#ccc}.fadi b{color:#fff}
-</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="fad">팬 광고<i data-q="fad"></i></button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><button data-tab="attr">라벨 검수<i data-q="attr"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav>
+.admb{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 16px 0;padding:14px 16px;border:1px solid #333;border-radius:14px;font-size:15px}.admb[hidden]{display:none}.admb small{display:block;margin-top:3px;color:#999;font-size:13px}.admb button{min-height:44px}.admb button.ok{background:#FF7A1A;color:#111;font-weight:800}.admb.ok{padding:4px 16px;color:#aaa;font-size:13px}
+</style></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="bi" class="on">개요</button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="fad">팬 광고<i data-q="fad"></i></button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><button data-tab="attr">라벨 검수<i data-q="attr"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav><div id="admBar" class="admb" hidden></div>
 <div class="w">
 <section class="pane" data-pane="bi"><div class="bihd"><h1>개요</h1><select id="biD"><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select><button data-biload>새로고침</button><span id="biAt" class="i"></span></div>
 <div id="bi"><div class="msg">불러오는 중</div></div></section>
@@ -155,7 +156,22 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <script>
 {
 const SB_URL='https://dnzcvbidppzaogtmwamc.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE';
-const sb=window.supabase.createClient(SB_URL,ANON);
+/* 12/22 운영자 로그인: 이 화면 전용 자리(cv-admin)에 저장해서, 같은 브라우저의 캐스트버스 게스트나 다른 계정 로그인은 그대로 둠. 전용 로그인이 없으면 예전처럼 캐스트버스 로그인을 씀 */
+const ADM_K='cv-admin',ADM_BACK=/^#?(access_token|error)=/.test(location.hash)||/[?&]error=/.test(location.search);
+const ADM_OWN=ADM_BACK||!!localStorage.getItem(ADM_K);
+const ADM_TAB=(ADM_BACK?(sessionStorage.getItem('adm_tab')||'#bi'):location.hash)||'#bi';
+const sb=window.supabase.createClient(SB_URL,ANON,ADM_OWN?{auth:{storageKey:ADM_K}}:undefined);
+async function admLogin(){const o=document.querySelector('.pane.on');sessionStorage.setItem('adm_tab','#'+((o&&o.dataset.pane)||'bi'));
+ const c=ADM_OWN?sb:window.supabase.createClient(SB_URL,ANON,{auth:{storageKey:ADM_K,detectSessionInUrl:false}});
+ const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)alert(error.message)}
+/* k: none 로그인 안 함, no 운영자가 아닌 계정, ok 운영자 */
+function admBar(k){const b=document.getElementById('admBar');if(k==='ok'){b.hidden=!ADM_OWN;b.className='admb ok';b.innerHTML='<span>운영자로 로그인했어요</span><button data-admout>로그아웃</button>';return}
+ b.hidden=false;b.className='admb';b.innerHTML=`<span>${k==='no'?'지금 계정은 운영자가 아니에요':'운영자만 볼 수 있는 화면이에요'}<small>캐스트버스에 로그인된 게스트나 다른 계정은 그대로 남아요</small></span><button class="ok" data-admin-login>구글로 운영자 로그인</button>`}
+async function admCheck(){const {data:{session}}=await sb.auth.getSession();if(!session){admBar('none');return}
+ const {error}=await sb.rpc('admin_ad_list',{p_status:'wait'});if(!error)admBar('ok');else if(/운영자|로그인/.test(error.message))admBar('no')}
+document.addEventListener('click',async e=>{if(e.target.closest('[data-admin-login]'))admLogin();
+ else if(e.target.closest('[data-admout]')){await sb.auth.signOut({scope:'local'});localStorage.removeItem(ADM_K);location.reload()}});
+admCheck();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={us2k:'한국판',k2us:'할리우드판',k2cn:'중국판',k2jp:'일본판',jp2k:'일드 한국판',wn:'소설 실사화',ip2live:'실사화',bio:'실화 캐스팅'};
@@ -165,7 +181,7 @@ function sig(a){const s=a&&a.signal||{},o=[];if(s.kr)o.push('넷플릭스 한국
 function news(t){const n=t.auto&&t.auto.news;if(!n||!n.u)return'';const u=SB_URL+'/functions/v1/go?t='+encodeURIComponent(t.id)+'&k=news&u='+encodeURIComponent(n.u)+'&pg=admin';return `<div class="i" style="margin-top:6px">관련 기사: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.t)}</a>${n.s?' ('+esc(n.s)+')':''}</div>`}
 async function load(){
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){$('#list').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 로그인해 주세요.</div>';return}
+  if(!session){$('#list').innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 눌러 주세요</div>';return}
   const {data,error}=await sb.rpc('auto_queue');
   if(error){$('#list').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
   if(!data.length){$('#list').innerHTML='<div class="msg">대기 중인 판이 없어요.</div>';return}
@@ -358,8 +374,8 @@ const fadDl=d=>{const x=new Date(d+'T00:00:00+09:00');x.setTime(x.getTime()-3*36
 async function fadCount(){const {data}=await sb.rpc('admin_ad_list',{p_status:'wait'});fadBadge(data)}
 function fadBadge(L){const n=(L||[]).filter(c=>c.bids>0).length;document.querySelector('.tabs i[data-q="fad"]').textContent=n||''}
 async function fadLoad(){const st=$('#fadS').value,out=$('#fadList');out.innerHTML='<div class="msg">불러오는 중</div>';
- const {data:{session}}=await sb.auth.getSession();if(!session){out.innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 운영자 계정(구글)으로 로그인해 주세요</div>';return}
- const {data,error}=await sb.rpc('admin_ad_list',{p_status:st});if(error){out.innerHTML='<div class="msg">'+esc(error.message)+(/운영자/.test(error.message)?'<br>지금 로그인한 계정은 운영자가 아니에요. <a href="./">캐스트버스</a>에서 운영자 계정(구글)으로 바꿔 주세요':'')+'</div>';return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){out.innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 누르면 광고가 보여요</div>';return}
+ const {data,error}=await sb.rpc('admin_ad_list',{p_status:st});if(error){out.innerHTML='<div class="msg">'+esc(error.message)+(/운영자/.test(error.message)?'. 위의 "구글로 운영자 로그인"을 눌러 주세요':'')+'</div>';return}
  if(st==='wait')fadBadge(data);
  const L=(data||[]).sort((a,b)=>String(a.next_day||'9').localeCompare(String(b.next_day||'9')));
  const tid=[...new Set(L.flatMap(c=>[c.img_kind==='poster'&&c.img_ref,c.link_kind==='topic'&&c.link_ref]).filter(Boolean))],pid=[...new Set(L.filter(c=>c.link_kind==='actor'&&/^\d+$/.test(c.link_ref||'')).map(c=>+c.link_ref))],T={},P={};
@@ -420,8 +436,9 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
  const off=t.closest('[data-cfoff]');if(off){await sb.rpc('cost_set',{kind:'fixed_off',payload:{id:off.dataset.cfoff}});costLoad()}});
 document.addEventListener('change',async e=>{const b=e.target.closest('[data-cb]');if(!b)return;const {error}=await sb.rpc('cost_set',{kind:'budget',payload:{svc:b.dataset.cb,usd:b.value}});if(error)alert(error.message);else costLoad()});
 
-tab((location.hash||'#bi').slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(location.hash==='#cfr')setTimeout(cfrLoad,800);if(location.hash==='#cost')setTimeout(costLoad,800);if(location.hash==='#fad')fadLoad();
-sb.auth.getSession().then(({data:{session}})=>{if(session){if(location.hash!=='#fad')fadCount();biLoad();exLoad();awLoad();evLoad();bkLoad();csLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">먼저 <a href="./">캐스트버스</a>에 운영자 계정으로 로그인해 주세요.</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+/* 구글에서 돌아온 주소(#access_token)는 로그인 처리가 읽은 뒤에 탭 주소로 바꿈. 먼저 바꾸면 로그인이 사라짐 */
+const admStart=()=>{tab(ADM_TAB.slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(ADM_TAB==='#cfr')setTimeout(cfrLoad,800);if(ADM_TAB==='#cost')setTimeout(costLoad,800);if(ADM_TAB==='#fad')fadLoad();};if(ADM_BACK)sb.auth.initialize().finally(admStart);else admStart();
+sb.auth.getSession().then(({data:{session}})=>{if(session){if(ADM_TAB!=='#fad')fadCount();biLoad();exLoad();awLoad();evLoad();bkLoad();csLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 눌러 주세요</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 
 /* 12/3 작품 제안판 → 판 초안 */

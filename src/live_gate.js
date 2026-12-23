@@ -99,7 +99,7 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
 /* 12/14 David: 초대 코드가 없는 사람은 대기 명단(이메일 + 필수 동의). 서버 waitlist_join, 같은 이메일은 한 번만 */
 let GTW=false;async function gateWait(){if(GTW)return;const e=document.getElementById('gtWlE'),a=document.getElementById('gtWlA'),m=document.getElementById('gtWlM'),say=(t,ok)=>{if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}};
  const v=(e&&e.value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say('이메일 주소를 확인해 주세요');return}if(!a||!a.checked){say('알림을 받으려면 동의가 필요해요');return}
- GTW=true;try{const r=await rpc('waitlist_join',{email:v,sid:localStorage.getItem('dcSid')||null,src:'gate',agree:true});
+ GTW=true;try{const r=await rpc('waitlist_join',{email:v,sid:localStorage.getItem('dcSid')||null,src:typeof EXM!=='undefined'&&EXM.wait?'exam':'gate',agree:true});
   if(r&&r.ok){say('대기 명단에 올렸어요. 문이 열리면 이 주소로 알려 드릴게요',true);track('wait_join',{});const f=document.getElementById('gtWl');if(f)f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
   else say(r&&r.why==='limit'?'오늘은 더 신청할 수 없어요. 내일 다시 해 주세요':'신청하지 못했어요. 다시 눌러 주세요')}catch(x){say('잠시 연결이 불안정해요. 다시 눌러 주세요')}finally{GTW=false}}
 function gatePass(){const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');

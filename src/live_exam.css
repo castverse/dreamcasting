@@ -1,0 +1,54 @@
+/* @load 20261223-1100 캐스팅 디렉터 자격시험(live_exam.js). 종이는 --ds-paper, 글꼴은 --ds-f-doc */
+html.exm-on,html.exm-on body{overflow:hidden}
+/* 시험은 입구(10000)보다 위, 공유 시트(10050)보다 아래 */
+#exmOv{position:fixed;inset:0;z-index:10040;background:var(--ds-bg);color:var(--ds-ink);overflow-y:auto;font-family:var(--ds-f-body)}
+html.exm-on #shSheet{z-index:10050}html.exm-on #dSheet{z-index:10060}html.exm-on .toast{z-index:10070}
+.exm-in{box-sizing:border-box;width:min(100%,var(--appw,460px));height:100%;min-height:560px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.exm-in h1{outline:none}
+.exm-in>.ds-btn,.exm-2{flex:none}
+.exm-p{flex:1;min-height:0;box-sizing:border-box;padding:24px 24px 20px;border-radius:4px;background:var(--ds-paper);color:var(--ds-paper-ink);font-family:var(--ds-f-doc);display:flex;flex-direction:column;word-break:keep-all}
+.exm-p p,.exm-p h1{margin:0;letter-spacing:0;color:inherit}
+.exm-p h1{font-family:inherit;font-weight:800}
+.exm-org{font-size:14px;line-height:1.5;text-align:center}
+.exm-t{margin-top:14px;padding:20px 0 18px;border-top:3px solid;border-bottom:1px solid;text-align:center}
+.exm-t p{font-size:17px;font-weight:700}
+.exm-t h1{margin-top:6px;font-size:36px;line-height:1.3}
+.exm-nm{display:grid;grid-template-columns:84px 1fr;margin-top:20px;border:1px solid;font-size:15px}
+.exm-nm label{display:flex;align-items:center;padding:0 12px;border-right:1px solid;font-weight:700}
+html:not(#_#_):not(#_#_):not(#_#_) .exm-nm input{min-width:0;height:48px;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 12px;background:#fff!important;color:var(--ds-paper-ink)!important;font:400 16px var(--ds-f-doc)}
+.exm-ol{margin:20px 0 0;padding-left:20px;font-size:15px;line-height:1.7;display:grid;gap:4px}
+.exm-ft{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.exm-ft p{font-size:12.5px;line-height:1.6;opacity:.8}
+.exm-seal{flex:none;width:80px;height:80px;transform:rotate(-10deg)}
+.exm-seal.big{width:150px;height:150px;transform:none}
+.exm-l{flex:none;align-self:center;min-height:32px;padding:0 12px;font-size:14px}
+.exm-h{flex:none;display:flex;align-items:center;justify-content:space-between}
+.exm-h .ds-btn.round{width:44px;height:44px;font-size:20px}
+.exm-h p{margin:0;font-size:14px;color:var(--ds-mute)}
+.exm-h b{width:52px;text-align:right;font-size:16px;color:var(--ds-info)}
+.exm-bar{flex:none;display:flex;gap:4px}
+.exm-bar i{flex:1;height:4px;border-radius:2px;background:var(--ds-line2)}
+.exm-bar .on{background:var(--ds-info)}
+.exm-ph{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid;font-size:14px;line-height:1.5}
+.exm-p .exm-q{margin-top:22px;font-size:30px;line-height:1.5}
+.exm-os{flex:none;display:grid;gap:12px}
+.exm-o{min-height:58px;padding:8px 18px;border:0;border-radius:var(--ds-r-m);background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-ink);font:400 16px/1.4 var(--ds-f-body);text-align:left;word-break:keep-all;display:flex;align-items:center;gap:14px;cursor:pointer}
+.exm-o i{flex:none;box-sizing:border-box;width:26px;height:26px;border:1.5px solid var(--ds-mute);border-radius:50%;display:grid;place-items:center;font-size:14px;font-style:normal}
+.exm-o.on{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
+.exm-o.on i{border-color:currentColor}
+.exm-g{margin:auto;display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
+.exm-g p{margin:0;font-size:15px;line-height:1.7;color:var(--ds-mute)}
+.exm-r .exm-org{font-size:13px}
+.exm-r h1{margin:10px 0 0;padding:12px 0;border-top:3px solid;border-bottom:1px solid;font-size:32px;line-height:1.4;text-align:center}
+.exm-r>p{font-size:16px;line-height:1.7}.exm-r>p+p{margin-top:9px}
+.exm-r .exm-sc{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.exm-sc strong{font-size:30px;line-height:1.2}
+.exm-n{gap:18px;overflow-y:auto}
+.exm-n h1{font-size:21px;line-height:1.55}
+.exm-n p{font-size:17px;line-height:1.6}.exm-n .exm-ph{font-size:14px}
+.exm-n .exm-why{padding-top:18px;border-top:1px solid;font-size:18px;line-height:1.75}
+.exm-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.exm-2 .ds-btn{height:46px;font-size:14px}
+@media (max-height:740px){.exm-in{gap:11px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}.exm-p{padding:16px 20px 14px}.exm-t{padding:12px 0 10px;margin-top:10px}.exm-t h1{font-size:29px}.exm-nm{margin-top:14px}.exm-ol{margin-top:12px;font-size:14px;line-height:1.6}.exm-seal{width:64px;height:64px}.exm-seal.big{width:120px;height:120px}
+ .exm-p .exm-q{margin-top:14px;font-size:23px}.exm-os{gap:9px}.exm-o{min-height:50px;font-size:15px}
+ .exm-r h1{margin-top:6px;padding:6px 0;font-size:26px}.exm-r .exm-sc{margin-top:8px}.exm-r>p{font-size:14.5px;line-height:1.6}.exm-r>p+p{margin-top:5px}.exm-r .exm-ft p{font-size:11.5px}.exm-n{gap:13px}}

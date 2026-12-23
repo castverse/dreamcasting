@@ -200,7 +200,7 @@ body:has(#fstov) .wrap [style*="background-image"]{background-image:none!importa
 (function(){let n=0,t0=0;document.addEventListener('click',e=>{if(!e.target.closest('#gate .gt-logo'))return;const now=Date.now();if(now-t0>2000)n=0;if(!n)t0=now;n++;if(n>=5){n=0;try{window.cvReset&&window.cvReset()}catch(x){}}})})();
 
 /* 12/16 David: 로그인 전에는 페이지 맨 아래 약관 줄 끝에 "이 기기 기록 지우기"(cvReset). 로그인 중에는 숨김 */
-const GATE_RST_LINK=false;/* 12/23: 지인 테스트 앞두고 숨김. 시험할 때는 ?reset=1이나 입구 로고 다섯 번 */
+const GATE_RST_LINK=true;/* 12/23 David: QA가 끝날 때까지 켜 둠. 끄면 약관 줄과 게스트 나 탭(live_me3.js) 두 곳에서 함께 사라짐 */
 (function(){const paint=()=>{const s=document.getElementById('cvRst');if(!s)return;const on=GATE_RST_LINK&&!(typeof USER!=='undefined'&&USER);if(s.hidden===on)s.hidden=!on};
  paint();setInterval(()=>{if(!document.hidden)paint()},1500);
  document.addEventListener('click',e=>{if(!e.target.closest('[data-act="cvreset"]'))return;e.preventDefault();try{window.cvReset&&window.cvReset()}catch(x){}})})();

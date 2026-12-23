@@ -65,6 +65,12 @@ Deno.serve(async (req) => {
   try {
     const since = new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10);
     const nf = await (await rest(`nf_top10?select=week,category,rank,title,season,views,hours,weeks&scope=eq.global&week=gte.${since}&limit=1000`)).json() as Record<string, any>[];
+    // 새로 열린 판은 4주보다 오래된 기록이 아직 없으므로 제목으로 지난 기록까지 한 번 읽음
+    const has = new Set(((await (await rest("work_metrics?select=topic_id&source=eq.netflix&metric=eq.weekly_rank&limit=20000")).json()) as { topic_id: string }[]).map((x) => x.topic_id));
+    for (const t of topics) if (!has.has(t.id) && enTitle[t.id]) {
+      const old = await (await rest(`nf_top10?select=week,category,rank,title,season,views,hours,weeks&scope=eq.global&week=lt.${since}&title=ilike.${encodeURIComponent(enTitle[t.id].replace(/[*%_\\,()]/g, "_"))}&limit=1000`)).json();
+      if (Array.isArray(old)) nf.push(...old);
+    }
     const byTitle = new Map<string, string[]>();
     for (const t of topics) { const k = norm(enTitle[t.id]); if (k) (byTitle.get(k) || byTitle.set(k, []).get(k)!).push(t.id); }
     for (const x of nf) for (const id of byTitle.get(norm(x.title)) || []) {

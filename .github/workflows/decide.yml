@@ -4,7 +4,7 @@ name: 결정함
 #   /reject [이유]   반려하고 닫음
 #   /hold [이유]     보류(결정함에서는 빠지고 decided:hold로 남음)
 #   /edit 내용       수정 요청. 에이전트가 내용대로 고쳐 다시 올림(agent:ready)
-# 브리핑은 12/23부터 매일 돌지 않음(결정은 프로젝트 대화에서 받음, docs/rules/2026-12-23-cron-merge.md). 필요하면 Actions에서 직접 실행
+# 브리핑은 12/23부터 매일 돌지 않음(결정은 프로젝트 대화에서 받음, docs/rules/2026-12-23-cron-merge.md). risk A/B의 48시간 뒤 기본안 적용도 함께 멈춤. 필요하면 Actions에서 직접 실행
 on:
   issue_comment:
     types: [created]

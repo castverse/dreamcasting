@@ -265,8 +265,10 @@ Deno.serve(async (req) => {
       roles.sort((a: { slot: string }, z: { slot: string }) => order.indexOf(a.slot) - order.indexOf(z.slot));
       for (const r of roles) if (r.orig) origs.add(r.orig);
       const topByRole: Record<string, Pool> = {};
+      const live = new Set<string>(); // fill: 이 판의 모든 배역에 이미 올라 있는 이름(한 배우가 두 배역에 들어가지 않게)
       for (const r of roles) {
-        const cs = await (await rest(`candidates?select=name,votes(count)&role_id=eq.${r.id}&order=id`)).json();
+        const cs = await (await rest(`candidates?select=name,in_set,votes(count)&role_id=eq.${r.id}&order=id`)).json();
+        if (b.fill) for (const c of Array.isArray(cs) ? cs : []) if (c.in_set) { live.add(c.name); usedTopic.add(c.name); }
         const top = (Array.isArray(cs) ? cs : []).sort((a: { votes: { count: number }[] }, z: { votes: { count: number }[] }) => (z.votes?.[0]?.count || 0) - (a.votes?.[0]?.count || 0))[0];
         if (top) { const p = await findPerson(top.name); if (p) topByRole[r.slot] = p; }
       }
@@ -281,8 +283,8 @@ Deno.serve(async (req) => {
         const partnerSlot = r.slot === "male_lead" ? "female_lead" : r.slot === "female_lead" ? "male_lead" : r.slot === "male_sub" ? "male_lead" : r.slot === "female_sub" ? "female_lead" : r.slot === "support" ? "lead" : r.slot === "lead" ? "support" : "";
         const chosen = await chooseForRole({ role: r, topic: t, partnerTop: topByRole[partnerSlot] || null, usedWild, seedNames, usedTopic, origs, usage });
         // fill: 나이 범위를 넓힌 마지막 채우기는 usedTopic을 보지 않으므로 이름으로 한 번 더 거름
-        const picks = b.fill ? chosen.filter((p) => !(Array.isArray(cands) ? cands : []).some((c: { name: string }) => c.name === p.pool.name)).slice(0, 6 - inSet) : chosen;
-        for (const p of picks) { usedTopic.add(p.pool.name); usage.set(p.pool.name, (usage.get(p.pool.name) || 0) + 1); }
+        const picks = b.fill ? chosen.filter((p) => !(Array.isArray(cands) ? cands : []).some((c: { name: string }) => c.name === p.pool.name) && !live.has(p.pool.name)).slice(0, 6 - inSet) : chosen;
+        for (const p of picks) { usedTopic.add(p.pool.name); live.add(p.pool.name); usage.set(p.pool.name, (usage.get(p.pool.name) || 0) + 1); }
         const keep = new Set<number>();
         for (const p of picks) {
           const ex = (Array.isArray(cands) ? cands : []).find((c: { name: string }) => c.name === p.pool.name);

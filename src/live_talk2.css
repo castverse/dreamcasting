@@ -45,7 +45,6 @@ html.tk2on #tk2{display:flex;flex-direction:column;gap:8px}
 .tk2-c.tk2-s::after{display:none}
 .tk2-s h2{margin:0;font-size:19px;line-height:1.35;font-weight:900;color:var(--ds-ink)}
 .tk2-s>p{margin:6px 0 14px;font-size:13px;line-height:1.5;color:var(--ds-mute)}
-.tk2-s .arc-qi{margin:0;background:var(--ds-s1)}
 .tk2-s h3{margin:18px 0 8px;font:700 13px var(--ds-f-body);color:var(--ds-info)}
 .tk2-sp{margin:18px 0;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-size:13px;color:var(--ds-mute)}
 .tk2-fv{display:flex;flex-wrap:wrap;gap:8px}

@@ -12,7 +12,7 @@ function iaVotes(){if(USER&&PROF)return 99;let n=0;try{n=+localStorage.getItem('
 navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',pg=v==='page'&&PAGE,
  myPage=pg&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me'),unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
  const talk=IA_TALK.includes(v)||(pg&&PAGE.kind==='u'&&!myPage);
- return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)||(pg&&PAGE.kind==='cfv')],['#explore','아카이브',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
+ return [['#','캐스팅',IAIC.cast,IA_CAST.includes(v)||(pg&&PAGE.kind==='cfv')],['#explore','아카이브',IAIC.exp,IA_EXP.includes(v)||(pg&&PAGE.kind==='a')],['#talk','이야기',IAIC.talk,talk],[me,USER?(PROF||!window.__profOk?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=renderTabbar;renderTabbar=function(){f.apply(this,arguments);const n=iaVotes();
  ['#tabbar','#gnav'].forEach(sel=>document.querySelectorAll(sel+' a').forEach((a,i)=>a.classList.toggle('ia-dim',false)));iaSeg()}})();
 /* 주소: 홈은 캐스팅(배역 카드), #talk은 이야기(캐스트버스에서 이야기 칸만) */

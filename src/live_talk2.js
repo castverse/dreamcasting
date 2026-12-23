@@ -85,7 +85,7 @@ function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal(
  if(typeof USER!=='undefined'&&USER)rpc('fav_set',{p_kind:k,p_ref:ref,p_on:false}).catch(()=>{});TK2.favAt=0;TK2_LD=0;tk2SPut();toast('내 최애에서 뺐어요')}
 async function tk2Data(){
  const mine=tk2Mine();
- if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now()}catch(e){IATK.d=IATK.d||[]}}
+ if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now();TK2.err=0}catch(e){IATK.d=IATK.d||[];TK2.err=1}}
  if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */
  try{const L=tk2NewsAll().filter(x=>!x.thumb),nm=[];for(let k=0;k<(TK2_GRP?4:1);k++)L.forEach(x=>{const n=(x.names||[])[k];if(n&&!(('p:'+n) in IMG)&&!nm.includes(n))nm.push(n)});if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}
@@ -146,7 +146,7 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
  const pgx=w.querySelector('.tk2-pg');if(pgx&&!pgx.firstElementChild)TK2.key='';/* 허브가 다시 그려져 새 칸이 비었으면 다시 채움 */
  const L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
  if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if(TK2.i>0&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
-  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
+  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):TK2.err?'<div class="tk2-e"><b>이야기를 불러오지 못했어요</b><button type="button" class="ds-btn" data-act="tk2re">다시 불러오기</button></div>':`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
   if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length}
  tk2Idx();tk2Fit()}
 /* 판 이야기로. 내 캐스팅 카드면 판이 다 열린 뒤 글 주제를 그 배역으로 맞춤 */
@@ -166,6 +166,7 @@ function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(
  const o=pan.querySelector('.nw-orig');const h=`<div class="nw-acts tk2-srcs"><small>언론사별 원문 ${fmt(c.g.length)}건</small>${c.g.filter(y=>y.url).map(y=>`<a class="tk2-sl" href="${esc(gu(y))}" target="_blank" rel="noopener"><b>${esc(tk2Src(y.source)||'외부 사이트')}</b><span>${esc(y.title)}</span></a>`).join('')}</div>`;
  if(o)o.outerHTML=h;else pan.insertAdjacentHTML('beforeend',h);try{track('tk2_grp_open',{m:{id:x.id,n:c.g.length}})}catch(e){}}
 let TK2_LD=0;
+document.addEventListener('click',e=>{if(e.target.closest('[data-act="tk2re"]')){e.preventDefault();TK2.rdy=false;TK2.err=0;IATK.at=0;TK2_LD=0;tk2Paint()}});
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on){TK2.was=false;return}
  /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
  if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);tk2Data().catch(()=>{}).then(()=>{TK2.rdy=true;if(tk2On())tk2Paint()})}

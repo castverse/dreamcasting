@@ -125,11 +125,13 @@ let GUEST=+(localStorage.getItem('guestDuels')||0)||0,STREAK=0;let USER=null,PRO
 let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}')}catch(e){}
 
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
-const errMsg=e=>(e&&(e.message||e.error_description))?String(e.message||e.error_description).replace(/^.*?ERROR:\s*/,''):'잠시 후 다시 시도해 주세요';
+/* 12/23: 서버가 바쁘거나 연결이 끊겼을 때의 영어 원문(statement timeout 등)을 화면에 내지 않음. 코드(code)는 그대로 둠 */
+const NET_ERR=/statement timeout|lock timeout|upstream|schema cache|failed to fetch|load failed|networkerror|network request|connection|gateway|unexpected token|too many clients/i,NET_KO='지금은 불러오지 못했어요. 잠시 후 다시 해 주세요';
+const errMsg=e=>{const m=e&&(e.message||e.error_description);return !m||NET_ERR.test(m)?NET_KO:String(m).replace(/^.*?ERROR:\s*/,'')};
 function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF&&USER.is_anonymous){if(typeof anonEnsure==='function')anonEnsure();return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
 /* 12/12 경량화: 읽기 함수(my_*, face_get 등)는 같은 인자로 이미 진행 중인 호출이 있으면 그 약속을 함께 씀(첫 화면에서 my_agents 3번, my_following, my_ai_hints, buddy_prefetch 2번씩 겹쳐 불렸음) */
 const RPC_INF=new Map(),RPC_RD=/^(my_|face_get$|can_see$|invite_status$|buddy_prefetch$|vs_ratings$)/;
-async function rpc0(fn,args){if(SWR_FN.has(fn))return swrRpc(fn,args);const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data}
+async function rpc0(fn,args){if(SWR_FN.has(fn))return swrRpc(fn,args);const {data,error}=await sb.rpc(fn,args);if(error){if(NET_ERR.test(error.message||''))error.message=NET_KO;throw error}return data}
 function rpc(fn,args){if(!RPC_RD.test(fn))return rpc0(fn,args);let k;try{k=fn+'|'+JSON.stringify(args||{})}catch(e){return rpc0(fn,args)}const p0=RPC_INF.get(k);if(p0)return p0;const p=rpc0(fn,args).finally(()=>RPC_INF.delete(k));RPC_INF.set(k,p);return p}
 /* 12/11 로딩 개선: 누구에게나 같은 공개 집계는 지난 방문 값을 바로 쓰고, 새 값은 뒤에서 받아 다음 번에 씀(stale-while-revalidate) */
 const SWR_FN=new Set(['fandom_week','fan_board','media_matrix','actor_year_index','round_board']);
@@ -184,7 +186,7 @@ function fillConsent(){if(CONSENT_ON){$('#cnsBox').hidden=false;$('#legalLinks')
 async function loadProfile(){if(!USER){PROF=null;PRIV=null;NOTICES=[];window.__profOk=1;return}const {data,error}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(error&&!PROF){setTimeout(loadProfile,1500);return}PROF=data||null;window.__profOk=1;const pv=await sb.from('profile_private').select('*').eq('user_id',USER.id).maybeSingle();PRIV=pv.data||null;if(typeof loadMyCol==='function')loadMyCol(true);if(CONSENT_ON&&PROF&&!(PRIV&&PRIV.terms_ver===TERMS_VER)&&!(()=>{try{return sessionStorage.getItem('cnsAsk')}catch(e){return 1}})()){try{sessionStorage.setItem('cnsAsk','1')}catch(e){}setTimeout(()=>{$('#nickIn').value=PROF.nickname;fillConsent();$('#nickH').textContent='약관 동의와 내 정보 설정';$('#nickModal').classList.add('on')},600)}await Promise.all([loadNotices(),loadWants()])}
 async function refresh(all){try{if(all)await loadTopics();
  if(all&&BOOT_HOME){const later=()=>{loadTopic().then(()=>{try{render()}catch(e){}}).catch(()=>{});loadSide().then(()=>{try{render()}catch(e){}}).catch(()=>{});loadFanBoard().catch(()=>{})};setTimeout(()=>fqRun('side',later),2500);await loadProfile()}
- else await Promise.all([loadTopic(),loadSide(),loadProfile(),loadFanBoard()]);render();loadImages();if(HOMEV)loadHome();if(USER&&PROF){onbAfterLogin();if(pend().length)flushPending()}}catch(e){console.error(e);toast('불러오지 못했어요: '+errMsg(e))}}
+ else await Promise.all([loadTopic(),loadSide(),loadProfile(),loadFanBoard()]);render();loadImages();if(HOMEV)loadHome();if(USER&&PROF){onbAfterLogin();if(pend().length)flushPending()}}catch(e){console.error(e);toast(errMsg(e))}}
 async function act(fn,args,okMsg){if(busy)return;busy=true;try{const d=await rpc(fn,args);if(okMsg)toast(okMsg);await refresh(fn.startsWith('propose_topic')||fn.startsWith('admin'));return d}catch(e){toast(errMsg(e))}finally{busy=false}}
 
 /* ---------- images ---------- */
@@ -360,10 +362,14 @@ function renderPoster(){const box=$('#poster');const s=POSTER&&POSTER.tid===SEL&
 function render(){renderTFeed();try{topicHero()}catch(e){}renderWho();renderTabs();renderShelf();renderPerks();renderRank();renderFeed();renderFanBoard();renderTabbar();if(HOMEV)renderHome();if(!D||D.tid!==SEL)return;{const ns=[];D.roles.forEach(r=>{if(r.orig)ns.push(r.orig);if(r.actor)ns.push(r.actor);(D.cands[r.id]||[]).forEach(c=>ns.push(c.name))});D.sheets.forEach(x=>Object.values(x.picks||{}).forEach(p=>{if(p.n)ns.push(p.n)}));loadAges(ns)}renderHead();renderWork();renderStats();renderWatch();renderDuel();renderPoster();drawChart();renderRoles();renderSide();renderOps();$('#roles').classList.toggle('unseen',!D.seen);document.querySelector('.fig')&&document.querySelector('.fig').classList.toggle('unseen',!D.seen);if(TALK.tid!==D.tid){TALK={tid:D.tid,combos:[],open:null,thread:[],myv:{}};if(D.seen)loadTalk(D.tid);else renderTalk()}else if(D.seen&&!TALK.combos.length)loadTalk(D.tid);else renderTalk()}
 
 /* ---------- events ---------- */
-async function selectTopic(id){VIEWX=null;closePage();showHome(false);showDeck(false);SEL=id;CAT=topic().cat;SROLE=0;if(DUEL&&DUEL.done)DUEL=null;POSTER=null;shareText='';D=null;try{history.replaceState(null,'','#'+id)}catch(e){}setTTab(TTAB_NEXT||'vote');TTAB_NEXT=null;TF.f='all';render();topicHero();$('#tTitle').textContent=topic().title;await loadTopic();render();loadImages()}
+/* 12/23: 판을 옮기면 새 판을 받을 때까지 이전 판의 정보, 마감, 배역이 새 제목 아래 남아 있었음(대장금 아래 나 혼자만 레벨업 소개). 목록에 이미 있는 것은 바로 바꾸고 나머지는 비움 */
+function tClear(){const t=topic();if(!t)return;$('#tTitle').textContent=t.title;$('#tInfo').textContent=[t.info,(CATS.find(c=>c.id===t.cat)||{}).name].filter(Boolean).join(', ');$('#tFact').textContent=t.fact||'';
+ for(const k of ['tFlow','tClockL','tClock','tVotes','tWork','tStats','tDeep','tWatch','cTitle','cSub','chart','roles','talkBox']){const e=document.getElementById(k);if(e)e.textContent=''}}
+async function selectTopic(id){VIEWX=null;closePage();showHome(false);showDeck(false);SEL=id;CAT=topic().cat;SROLE=0;if(DUEL&&DUEL.done)DUEL=null;POSTER=null;shareText='';D=null;try{history.replaceState(null,'','#'+id)}catch(e){}setTTab(TTAB_NEXT||'vote');TTAB_NEXT=null;TF.f='all';tClear();render();topicHero();try{await loadTopic()}catch(e){if(SEL===id&&!D){const r=$('#roles');if(r)r.innerHTML=`<p class="dl">${esc(errMsg(e))}</p><button class="b sm" data-act="tretry">다시 불러오기</button>`}return}if(SEL!==id)return;render();loadImages()}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,rid=+b.dataset.rid,cid=+b.dataset.cid;
  if(a==='rchip'){SROLE=+b.dataset.i;renderRoles();drawChart();const rc=$('#roles .rchips');if(rc&&rc.getBoundingClientRect().top<60)rc.scrollIntoView({block:'start'});track('role_chip',{t:SEL,m:{i:SROLE}});return}
+ if(a==='tretry'){selectTopic(SEL);return}
  if(a==='moreCands'){const id=+b.dataset.rid;EXPC.has(id)?EXPC.delete(id):EXPC.add(id);renderRoles();return}
  if(a==='role'){if(e.target.closest('button,input,select,summary,details,a'))return;SROLE=+b.dataset.i;renderRoles();drawChart();return}
  if(a==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)toast(errMsg(error));return}

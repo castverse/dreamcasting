@@ -64,7 +64,7 @@ function showPage(html){if(typeof showDeck==='function')showDeck(false);$('#page
 async function openActor(name){name=name.trim();const pm=name.match(/~(\d+)$/),fix=pm?+pm[1]:null;if(pm)name=name.slice(0,pm.index).trim();if(!name)return;PAGE={kind:'a',name};showPage(`<div class="pg"><p class="dl">${esc(name)} 배우 페이지를 여는 중이에요</p></div>`);
  try{let pid=fix;if(!pid){const s=await rpc('people_search',{q:name});const ex=(s||[]).find(x=>x.name===name);if(ex)pid=ex.id;else{const e=await meta({ensure:name});pid=e.id}}
   if(!pid){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h1>${esc(name)}</h1><p class="sub">TMDB에서 이 배우를 찾지 못했어요. 이름 표기를 확인해 주세요.</p></div>`);return}
-  PAGE.pid=pid;await renderActor()}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+  PAGE.pid=pid;await renderActor()}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p><button class="b sm" style="margin-top:10px" data-act="pgretry">다시 불러오기</button></div>`)}}
 async function renderActor(){const pid=PAGE.pid;
  const [pg,,posts,mine]=await Promise.all([rpc('person_page',{pid}),loadPerf(pid).then(()=>null),sb.from('v_fan_posts').select('*').eq('person_id',pid).order('created_at',{ascending:false}).limit(200),
   USER?sb.from('fan_follows').select('person_id').eq('person_id',pid):Promise.resolve({data:[]})]);
@@ -144,8 +144,10 @@ function showUpg(k){UPG=k;try{sessionStorage.setItem('upg',k)}catch(e){}document
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]');if(!b)return;showUpg(b.dataset.k);const ix=document.querySelector('.dindex');if(ix)ix.scrollIntoView({behavior:'smooth',block:'start'});try{track('me_tab',{m:{k:b.dataset.k}})}catch(err){}});
 const badgeOn=b=>(b[3](STATS_CUR)||0)>=b[4];let STATS_CUR={};
 const GENRES=['로맨스','코미디','드라마','사극','판타지','스릴러','범죄','미스터리','액션','가족','의학','법정'];
+/* 12/23: 배우나 회원 페이지를 못 받았을 때 같은 페이지를 다시 엶 */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act="pgretry"]')||!PAGE)return;e.preventDefault();if(PAGE.kind==='u')openUser(PAGE.nick);else if(PAGE.kind==='a')openActor(PAGE.name+(PAGE.pid?'~'+PAGE.pid:''))});
 async function openUser(nick){PAGE={kind:'u',nick};showPage(`<div class="pg"><p class="dl">${esc(nick)} 님 페이지를 여는 중이에요</p></div>`);
- try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}if(d.private){/* 12/9 비공개 회원(AI 회원 기본): 이름만 */showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h2 style="margin:14px 0 6px">${esc(nick)}</h2><p class="dl">${d.profile&&d.profile.agent?'AI와 함께하는 게스트예요. ':''}기록을 공개하지 않는 회원이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p></div>`)}}
+ try{const d=await rpc('user_page',{nick});if(!PAGE||PAGE.nick!==nick)return;if(d&&d.me){try{d.taste=await rpc('my_taste_profile',{})}catch(e){}}if(!d){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">없는 닉네임이에요.</p></div>`);return}if(d.private){/* 12/9 비공개 회원(AI 회원 기본): 이름만 */showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><h2 style="margin:14px 0 6px">${esc(nick)}</h2><p class="dl">${d.profile&&d.profile.agent?'AI와 함께하는 게스트예요. ':''}기록을 공개하지 않는 회원이에요.</p></div>`);return}renderUser(d)}catch(e){showPage(`<div class="pg"><button class="b sm" data-act="back">뒤로</button><p class="dl">${esc(errMsg(e))}</p><button class="b sm" style="margin-top:10px" data-act="pgretry">다시 불러오기</button></div>`)}}
 function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[g+1],rate=s.decided?Math.round(s.hits/s.decided*100):null,ts=p.tastes||{};
  const cname=id=>(CATS.find(c=>c.id===id)||{}).name||id;
  const tile=(v,l)=>`<span><b class="num">${v}</b><small>${l}</small></span>`;

@@ -5,13 +5,15 @@
 const NT={done:new Set(),at:0,busy:null,hide:0};
 const NT_IC={horn:'M4 10v4h3l7 4V6l-7 4H4zM17.5 9.5a4 4 0 0 1 0 5',ok:'M5 12.5l4.5 4.5L19 7.5',clock:'M12 7v5l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z',star:'M12 4l2.4 5 5.5.6-4.1 3.7 1.2 5.4L12 16l-5 2.7 1.2-5.4L4.1 9.6l5.5-.6z',pen:'M4 20l1-4L16 5l3 3L8 19l-4 1z',talk:'M4 5h16v11H10l-4 4v-4H4z',face:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0'};
 const ntDay=s=>{const m=/^(\d{1,2})\/(\d{1,2})$/.exec(s||'');return m?`${+m[1]}월 ${+m[2]}일`:s||''};
+/* 걸리는 날이 지났는지(한국 날짜, 해가 바뀌는 때는 반년 넘게 차이 나면 다른 해로 봄) */
+const ntPast=s=>{const m=/^(\d{1,2})\/(\d{1,2})$/.exec(s||'');if(!m)return false;const n=new Date(Date.now()+324e5),t=n.getUTCMonth()*31+n.getUTCDate(),d=(m[1]-1)*31+ +m[2],g=t-d;return g>0?g<186:g<-186};
 /* 서버 문장 하나를 제목과 설명으로. [제목, 설명, 아이콘, 다른 화면에서도 알림]. 모르는 문장은 첫 문장을 제목으로 */
 function ntInfo(x){const b=String(x.body||'').trim(),k=x.kind;let m;
  if(k==='adboard'){
   if(/검수를 통과했어요/.test(b))return['팬 광고가 승인됐어요','마감 때 1등이면 걸려요','horn',1];
   if((m=/통과하지 못했어요:\s*(.+)$/.exec(b)))return['팬 광고를 고쳐 주세요',m[1],'pen',1];
   if(/운영 기준에 맞지 않아/.test(b))return['팬 광고를 고쳐 주세요','운영 기준에 맞지 않아 아직 걸 수 없어요','pen',1];
-  if((m=/^낙찰!\s*(\S+) 팬 광고가 걸려요\.\s*(\d+)P/.exec(b)))return['내 광고가 걸려요',`${ntDay(m[1])} 하루, ${m[2]}P만 냈어요`,'star',1];
+  if((m=/^낙찰!\s*(\S+) 팬 광고가 걸려요\.\s*(\d+)P/.exec(b))){const p=ntPast(m[1]);return[p?'내 광고가 걸렸어요':'내 광고가 걸려요',`${ntDay(m[1])} 하루, ${m[2]}P만 냈어요`,'star',p?0:1]}
   if((m=/^(\S+) 팬 광고 자리는 다른 팬에게 갔어요\.\s*(\d+)P/.exec(b)))return['이번 자리는 다른 팬에게 갔어요',`${ntDay(m[1])}, ${m[2]}P를 돌려받았어요`,'horn'];
   if((m=/^(\S+) 팬 광고는 검수가 끝나지 않아.*?(\d+)P를 돌려/.exec(b)))return['팬 광고가 걸리지 못했어요',`검수가 끝나지 않아 ${m[2]}P를 돌려받았어요`,'horn']}
  if(k==='hit'&&(m=/(《.+?》.*?)(?:\. |$)/.exec(b)))return['발표 전에 맞혔어요',m[1],'ok',1];

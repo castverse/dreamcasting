@@ -248,7 +248,7 @@ if(typeof OH_S!=='undefined'&&!OH_S.some(x=>x.k==='WITH YOUR AI'))OH_S.splice(1,
 /* ---- 약관 개정 공지(12/8 공지, 2027-01-07 시행, AI 에이전트 조항 추가. 불리한 변경 여지가 있어 30일 공지) ---- */
 (function(){const END=Date.UTC(2027,0,14,15),K='dc_tn20261216';if(Date.now()>END)return;try{if(localStorage.getItem(K))return}catch(e){}
  const show=()=>{if(document.getElementById('tnBar'))return;const b=document.createElement('div');b.id='tnBar';b.className='tn-bar';b.setAttribute('role','status');
-  b.innerHTML='<span>12월 16일부터 새 <a href="terms.html" target="_blank" rel="noopener">약관</a>, <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 적용돼요(AI 연결, 게스트 기록, 카카오와 Apple 로그인, 기기 정보, 계정 삭제)</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
+  b.innerHTML='<span>12월 16일부터 새 <a href="terms.html" target="_blank" rel="noopener">약관</a>, <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>이 적용돼요</span><button data-act="tnx" aria-label="닫기">✕</button>';document.body.appendChild(b)};
  setTimeout(show,4000);/* 12/11 점검: 화면 위 제목과 링크를 가리지 않게 20초 뒤 접음(읽음 표시는 닫기 버튼만) */setTimeout(()=>{const b=document.getElementById('tnBar');if(b){b.style.transition='opacity .4s';b.style.opacity='0';setTimeout(()=>b.remove(),450)}},24000);document.addEventListener('click',e=>{if(!e.target.closest('[data-act="tnx"]'))return;e.preventDefault();try{localStorage.setItem(K,'1')}catch(x){}const b=document.getElementById('tnBar');if(b)b.remove()})})();
 
 /* 12/8 David: "클로디가 아는 나"(229). 짝꿍이 고른 기록, 추천에 대한 결정, 넘긴 이유, 직접 올린 배우로 정리한 취향 문장.

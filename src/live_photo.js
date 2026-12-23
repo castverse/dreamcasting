@@ -7,8 +7,10 @@
    포스터처럼 얼굴 정보가 없는 사진은 칸 비율이 사진과 다를 때만 같은 사진 블러로 넓힘 */
 const PF={f:{},ask:new Set(),t:0,nat:{},tc:{},ro:null};
 const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['w1280',1280],['original',1e9]];
+/* 12/23 위키미디어 배우 사진(컬러 우선, 282)의 얼굴 위치 키. 같은 규칙이 tools/face_batch.py wmkey, tools/face_check.py에 있으므로 함께 고칠 것(docs/rules/2026-12-23-wiki-face.md) */
+const pfWm=u=>{const m=/(?:upload|thumb)\.wikimedia\.org\/[^?#]*?\/[0-9a-f]\/([0-9a-f]{2})\/(?:[^?#]*\/)?([^\/?#]+)\.(jpe?g|png)(?:[\"')?#]|$)/i.exec(u||'');return m&&'wm_'+m[1]+'_'+m[2].replace(/[^A-Za-z0-9_-]/g,'').slice(-30)+'.'+m[3].toLowerCase().replace('jpeg','jpg')};
 /* 12/23 배역 사진(role_pic) 일부는 TVmaze 사진이라 'tvm_번호.jpg'로 얼굴 위치를 찾음 */
-const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/uploads\/images\/\w+\/\d+\/(\d+\.(?:jpg|png))/.exec(u||'');return v&&'tvm_'+v[1]};
+const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/uploads\/images\/\w+\/\d+\/(\d+\.(?:jpg|png))/.exec(u||'');return v?'tvm_'+v[1]:pfWm(u)};
 const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');
 const PF_SKIP='.gta,.bmp-g.net,.zm,.arc-c.w,.arc-mp,.c4-po,.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
 function pfAsk(p){if(p in PF.f||PF.ask.has(p))return;PF.ask.add(p);pfFlush()}
@@ -26,7 +28,7 @@ function pfSetSrc(el,u){const now=performance.now();if(!el._pft)el._pft=now;if(n
  im.onload=()=>end(true);im.src=u}
 function pfPut(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute('srcset');el.src=u}}else el.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`}
 /* 사진 아래쪽 평균색(어둡게) */
-function pfTint(el,u,p){if(p.startsWith('tvm_'))return;/* 원본을 색 읽기로 한 번 더 받지 않음 */const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
+function pfTint(el,u,p){if(/^(tvm|wm)_/.test(p))return;/* 원본을 색 읽기로 한 번 더 받지 않음 */const set=c=>{el.style.setProperty('--tc',c);const card=el.closest('.pf-card');if(card)card.style.setProperty('--tc',c)};
  if(PF.tc[p]){set(PF.tc[p]);return}if(PF.tc[p]===0)return;PF.tc[p]=0;const im=new Image();im.crossOrigin='anonymous';
  im.onload=()=>{try{const c=document.createElement('canvas');c.width=8;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,8,8);pfStat(p,x.getImageData(0,0,8,8).data);const d=x.getImageData(0,6,8,2).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;r/=n;g/=n;b/=n;const k=Math.min(.55,46/Math.max(1,r,g,b));
   PF.tc[p]=`rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;document.querySelectorAll('[data-pf="'+p+'"]').forEach(e=>{e.style.setProperty('--tc',PF.tc[p]);pfGrade(e,p);const cd=e.closest('.pf-card');if(cd)cd.style.setProperty('--tc',PF.tc[p])})}catch(e){}};
@@ -124,7 +126,7 @@ function pfOne(el,force){if(el.closest(PF_SKIP)&&!el.classList.contains('tdf-i')
  el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
 /* 12/23: 입구나 최애 고르기 화면이 덮고 있는 동안 뒤 화면 사진은 받지 않음(live_gate.js CSS와 짝) */
 const pfCov=()=>document.documentElement.classList.contains('gt-on')||!!document.getElementById('fstov');
-function pfScan(root,force){const cov=pfCov();(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"]').forEach(el=>{if(cov&&el.closest('.wrap'))return;if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
+function pfScan(root,force){const cov=pfCov();(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"],img[src*=".wikimedia.org"],[style*=".wikimedia.org"]').forEach(el=>{if(cov&&el.closest('.wrap'))return;if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
 PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
 let PF_T=0;new MutationObserver(()=>{if(PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
 setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);

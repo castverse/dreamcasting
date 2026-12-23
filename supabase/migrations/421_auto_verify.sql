@@ -53,7 +53,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('key', p.key, 'kind', p.kind) || p.d || jsonb_build_object(
       -- 본문까지 읽어 판정이 끝난 기사만 다시 읽지 않음
       'seen', coalesce((select jsonb_agg(x.k) from verify_src x where x.key = p.key and x.full_text and coalesce(x.why,'') = ''), '[]'),
-      'prev', coalesce((select jsonb_agg(jsonb_build_object('url', x.url, 'outlet', x.outlet, 'tier', x.tier, 'title', x.title, 'pub', x.pub, 'verdict', x.verdict, 'quote', x.quote, 'official', x.official, 'by', x.by_who, 'role_id', x.role_id, 'full', x.full_text, 'grp', x.grp)) from verify_src x where x.key = p.key and x.full_text and coalesce(x.why,'') = '' and x.verdict <> 'none'), '[]')))), '[]')
+      'prev', coalesce((select jsonb_agg(jsonb_build_object('url', x.url, 'outlet', x.outlet, 'tier', x.tier, 'title', x.title, 'pub', x.pub, 'verdict', x.verdict, 'quote', x.quote, 'official', x.official, 'by', x.by_who, 'role_id', x.role_id, 'full', x.full_text, 'grp', x.grp)) from verify_src x where x.key = p.key and x.full_text and coalesce(x.why,'') = '' and x.verdict <> 'none'), '[]'))), '[]')
     into out from pick p;
   return out;
 end $$;
@@ -236,3 +236,6 @@ begin
   if position(o in d) = 0 then raise exception '_feed_stale 정의가 예상과 다름'; end if;
   execute replace(d, o, $a$resolve_at < now() - case when kind = 'ev' then interval '11 days' else interval '2 days' end and not coalesce(ref ? 'hold', false)$a$);
 end $do$;
+
+-- 3시간마다 할 일이 있을 때만 확인(할 일이 없으면 AI 호출 없음)
+select cron.schedule('dc-verify', '25 */3 * * *', 'select public._verify_kick()');

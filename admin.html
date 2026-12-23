@@ -207,7 +207,7 @@ load();
 const kst=(d)=>new Date(d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const goU=(u)=>SB_URL+'/functions/v1/go?t=pm&k=news&u='+encodeURIComponent(u)+'&pg=admin';
 const ST={draft:'초안',open:'진행 중',settled:'정산 완료',void:'취소'};
-/* 12/23 자동 확정(416): admin_verify가 확인 상태와 근거 기사를 줌 */
+/* 12/23 자동 확정(421): admin_verify가 확인 상태와 근거 기사를 줌 */
 const VFV={yes:'확정',no:'아님',maybe:'검토 단계'},VFA={yes:'예로 확정',no:'아니오로 확정',none:'보도가 없어 아니오로 정산',void:'돌려줌',reveal:'발표함',reject:'아닌 것으로 처리',rumor:'검토 보도로 바꿈',other:'우리 판에 없는 배역'};
 const vfSrc=(c,open)=>{const L=(c&&c.src)||[];return L.length?`<details class="sm" style="margin-top:6px"${open?' open':''}><summary>근거 기사 ${L.length}건</summary>${L.map(x=>`<div style="margin-top:6px">${VFV[x.v]||''}, ${esc(x.o)}: <a href="${esc(goU(x.u))}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.q?`<br>${esc(x.q)}`:''}</div>`).join('')}</details>`:''};
 const vfLine=c=>c?`<div class="i" style="margin-top:4px">${c.act?`자동 처리: ${VFA[c.act]||c.act}. `:''}${esc(c.why||'')}${c.last?` (${kst(c.last)} 확인)`:''}</div>`:'';

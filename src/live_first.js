@@ -162,7 +162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
   else if(k==='w'){hashGo(v)}
   else if(k==='r'){hashGo('types');setTimeout(()=>{try{rtOpen(v)}catch(x){}},600)}
   else{try{DECK=[];loadDeck()}catch(x){}hashGo('cast')}
-  setTimeout(()=>{if(typeof gaAsk==='function')gaAsk('report','이 리포트와 명함, 저장해 둘까요?','지금은 이 기기에만 있어요. 저장 코드를 받아 두면 다른 기기에서도 이어서 해요')},1800);return}},true);
+  setTimeout(()=>{if(typeof gaAsk==='function')gaAsk('report','이 리포트와 명함, 계정에 담아 둘까요?','지금은 이 기기에만 있어요. 게스트 계정을 받아 두면 다른 기기에서도 이어서 해요')},1800);return}},true);
 
 /* ===== 12/18 2차: 판 결과(체험 결과 시트) 주 버튼, 쉬어 가기 VS와 촉, 저장 코드 받은 뒤 화면 ===== */
 /* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
@@ -212,13 +212,13 @@ function fstQr(url){return new Promise(ok=>{const go=()=>{try{const q=qrcode(0,'
  if(window.qrcode)return go();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=go;s.onerror=()=>ok('');document.head.appendChild(s)})}
 function fstCodeImg(code,nick,url){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  x.fillStyle='#0E0E0E';x.fillRect(0,0,1080,1350);x.fillStyle='#FF7A1A';x.font='900 56px sans-serif';x.fillText('CASTVERSE',90,160);
- x.fillStyle='#A9A39A';x.font='500 40px sans-serif';x.fillText('내 기록 저장 코드',90,420);x.fillText(nick||'',90,1060);
+ x.fillStyle='#A9A39A';x.font='500 40px sans-serif';x.fillText('내 게스트 코드',90,420);x.fillText(nick||'',90,1060);
  x.fillStyle='#F3EFE6';x.font='900 92px monospace';x.fillText(code,90,560);x.font='500 36px sans-serif';x.fillStyle='#A9A39A';x.fillText(url.replace('https://',''),90,1120);
  x.fillStyle='#FF9FC0';x.font='500 34px sans-serif';x.fillText('비밀번호처럼 남에게 보여 주지 마세요',90,680);
  return new Promise(ok=>c.toBlob(b=>ok(b),'image/png'))}
 if(typeof svTicket==='function'){svTicket=function(c){if(!c||!c.code)return;const code=c.code,url=c.url||('https://castverse.app/#save/'+code),nick=(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'캐스팅 게스트';
  const pc=fstPc();
- svSheet(`<small class="sv-k">저장 완료</small><h2>저장 코드가 생겼어요</h2><p class="sv-fine">이 코드 하나로 계속 이어져요. 표가 쌓여도 다시 받을 필요 없어요.</p>
+ svSheet(`<h2>게스트 계정이 생겼어요</h2><p class="sv-fine">다른 기기에서는 이 게스트 코드로 로그인해요. 표가 쌓여도 다시 받을 필요 없어요.</p>
  <form class="fst-pw" id="fstPw" autocomplete="on" action="#"><label class="fst-pwu">${esc(nick)}<input type="text" name="username" autocomplete="username" value="${esc(nick)}" readonly tabindex="-1"></label>
  <b class="fst-code-b">${esc(code)}</b><input class="fst-pwp" type="password" name="password" autocomplete="new-password" value="${esc(code)}" readonly tabindex="-1" aria-hidden="true">
  <small class="fst-warn">비밀번호처럼 남에게 보여 주지 마세요</small>
@@ -230,7 +230,7 @@ if(typeof svTicket==='function'){svTicket=function(c){if(!c||!c.code)return;cons
  <button class="sv-lk" data-act="sv-x">다 했어요</button>`,'tk');
  if(pc)fstQr(url).then(svg=>{const b=document.querySelector('#fstQr .fst-qrb');if(b&&svg)b.innerHTML=svg;else{const q=document.getElementById('fstQr');if(q)q.remove()}});
  /* 크롬은 PasswordCredential로 바로 저장 창 */
- try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:nick,password:code,name:'Castverse 저장 코드'})).catch(()=>{})}catch(e){}
+ try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:nick,password:code,name:'Castverse 게스트 코드'})).catch(()=>{})}catch(e){}
  try{renderTabbar()}catch(e){}track('save_ticket',{m:{pc}})}}
 document.addEventListener('submit',e=>{const f=e.target.closest('#fstPw');if(!f)return;e.preventDefault();track('save_pw',{});
  try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential(f)).catch(()=>{})}catch(x){}
@@ -238,11 +238,11 @@ document.addEventListener('submit',e=>{const f=e.target.closest('#fstPw');if(!f)
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="fst-br"],[data-act="fst-brx"],[data-act="fst-send"],[data-act="fst-img"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.act;
  if(a==='fst-br'){track('fst_break_go',{m:{k:b.dataset.k}});fstBreakGo(b.dataset.k);return}
  if(a==='fst-brx'){track('fst_break_skip',{m:{k:b.dataset.k}});const w=document.getElementById('fstBr');if(w)w.remove();return}
- if(a==='fst-send'){const u=b.dataset.v;track('save_send',{});try{if(navigator.share){await navigator.share({title:'캐스트버스 저장 링크',text:'내 캐스트버스 기록 저장 링크(남에게 보내지 마세요)',url:u});return}}catch(x){return}
+ if(a==='fst-send'){const u=b.dataset.v;track('save_send',{});try{if(navigator.share){await navigator.share({title:'캐스트버스 게스트 계정 링크',text:'내 캐스트버스 게스트 계정 로그인 링크(남에게 보내지 마세요)',url:u});return}}catch(x){return}
   try{await navigator.clipboard.writeText(u);toast('링크를 복사했어요. 메모나 나에게 보내기에 붙여 두세요')}catch(x){toast(u)}return}
  if(a==='fst-img'){track('save_img',{});const blob=await fstCodeImg(b.dataset.c,(typeof PROF!=='undefined'&&PROF&&PROF.nickname)||'',b.dataset.u);if(!blob)return;
   const file=new File([blob],'castverse-save-code.png',{type:'image/png'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'캐스트버스 저장 코드'});return}}catch(x){return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'캐스트버스 게스트 코드'});return}}catch(x){return}
   const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='castverse-save-code.png';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},1000)}},true);
 
 /* ===== 12/18 3차: 표마다 남은 덱 다시 정렬(행동 신호) =====

@@ -1,0 +1,17 @@
+/* @load 20261223-2030 아카이브 배우 칸은 배우 지도(src/live_adex.js) */
+#arc[data-v="map"] .bmp-hd .ds-btn{flex:none}
+.adx-hd h1{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adx-ld{flex:1;margin:0;justify-content:center}
+.bmp-g .bmp-n b br{line-height:1}
+.bmp-g .bmp-n b{text-align:center}
+#arc .adx-d{padding:0 16px;margin-top:6px;gap:8px}
+.bmp-g.adx-l{touch-action:auto;cursor:default}
+.bmp-g.adx-l:active{cursor:default}
+.bmp-cd p.w2{white-space:normal;word-break:keep-all}
+/* 뜻밖의 배우: 지도 오른쪽 위에 늘 같은 자리 */
+.adx-q{position:absolute;right:calc(14px*var(--s));top:calc(8px*var(--s));z-index:70;width:calc(64px*var(--s));padding:0;border:0;background:none;color:var(--ds-ink);font:600 12px/1.2 var(--ds-f-body);white-space:nowrap;text-align:center;cursor:pointer}
+.adx-q i{display:grid;place-items:center;width:calc(48px*var(--s));height:calc(48px*var(--s));margin:0 auto 5px;border-radius:50%;background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-info);font:400 24px/1 var(--ds-f-disp);font-style:normal}
+.adx-q b{display:block;margin:0 -10px;font-weight:600;text-shadow:0 0 3px var(--ds-bg),0 0 3px var(--ds-bg),0 0 6px var(--ds-bg)}
+.adx-q:disabled{opacity:.5}
+.adx-l~.bmp-cd strong{white-space:normal}
+.bmp-cd p:has(+p:empty){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:keep-all}

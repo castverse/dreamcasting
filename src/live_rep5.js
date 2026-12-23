@@ -121,7 +121,7 @@ if(R5_ON&&typeof fstAnchor==='function'&&typeof fstClose==='function'){
    <section class="r5-big">${r5Art(s)}<div><h2>${esc(C[0])}</h2><p>${esc(C[1])}</p><button class="ds-btn wide" ${C[4]}>${C[2]}</button></div></section>
    <div class="r5-oth">${O.map(x=>`<button data-act="op-go" data-v="${x[0]}">${r5Svg(R5_IC[x[0]])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
    <section class="r5-todo" aria-label="오늘의 세 가지"><p><b>오늘의 세 가지</b><em>1 / 3</em></p><ul>${todo('첫 리포트',1)}${todo(C[3],0,C[4])}${B.actor?todo('팬 되기',0,`data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"`):''}</ul></section>
-   ${saved&&!soon?'':`<div class="r5-save"><p>${soon?`<b>고른 작품 ${soon}곳이 곧 마감이에요.</b> ${saved?'끝나기 전에 알려 드릴게요':'저장해 두면 끝나기 전에 알려 드려요'}`:'<b>기록이 이 기기에만 있어요.</b> 저장해 두면 다른 기기에서도 이어져요'}</p>${saved?'':'<button class="ds-btn sec sm" data-act="op-save">기록 저장</button>'}</div>`}</div>`;
+   ${saved&&!soon?'':`<div class="r5-save"><p>${soon?`<b>고른 작품 ${soon}곳이 곧 마감이에요.</b> ${saved?'끝나기 전에 알려 드릴게요':'계정을 받으면 끝나기 전에 알려 드려요'}`:'<b>기록이 이 기기에만 있어요.</b> 게스트 계정을 받으면 다른 기기에서도 이어져요'}</p>${saved?'':'<button class="ds-btn sec sm" data-act="op-save">계정 받기</button>'}</div>`}</div>`;
   track('fst_anchor_view',{m:{s:s.k,open:1,soon}})};
  const leave=()=>{fstClose();try{FS.on&&fsEnd(false)}catch(x){}};
  window.addEventListener('click',e=>{if(!document.body.classList.contains('r5-open'))return;const t=e.target.closest('.tabbar a');if(t){track('fst_anchor',{m:{k:'tab'}});leave();if(/^#(cast)?$/.test(t.getAttribute('href')||'')){try{DECK=[];loadDeck()}catch(x){}}return}

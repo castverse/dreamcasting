@@ -55,7 +55,7 @@ async function wdNative(id: number, lang: "zh" | "ja"): Promise<string | null> {
 type Person = { id: number; tmdb_id: number | null; name_en: string | null; region: string | null; hand?: string };
 async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   let id = pp?.tmdb_id || CTXID[n] || null;
-  // 영문 이름이 확인된 사람(439)은 한글 검색의 첫 사람을 쓰지 않음: 넬리가 Nelly Furtado로 잡히던 문제. 정확히 같은 영문 이름이 없으면 번호와 사진 없이 이름만
+  // 영문 이름이 확인된 사람(441)은 한글 검색의 첫 사람을 쓰지 않음: 넬리가 Nelly Furtado로 잡히던 문제. 정확히 같은 영문 이름이 없으면 번호와 사진 없이 이름만
   const known = !id && !!pp?.name_en && pp.region !== "kr" && !!pp.region && !HANGUL.test(pp.name_en);
   if (!id && !known) {
     const s = await tm("/search/person", { query: n, language: "ko-KR" });

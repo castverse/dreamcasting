@@ -1,6 +1,6 @@
 -- 촉별 최근 참여(pm_recent), 촉 순위(pm_rank, eye_board), 시즌 순위(season_board, 이를 쓰는 season_now와 season_report)에서
 -- 비공개 회원은 줄과 순위는 그대로 두고 이름만 "비공개 회원"으로, priv true를 함께 줌(화면은 프로필 링크를 걸지 않음). 본인에게는 자기 이름 (12/23)
--- 되돌리기: down/417_private_ranks.down.sql
+-- 되돌리기: down/418_private_ranks.down.sql
 
 do $do$
 declare d text; n text;

@@ -62,8 +62,6 @@ function ntPop(){if(!USER||!PROF||document.getElementById('ntPop'))return;let la
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ntgo"],[data-act="ntlist"],[data-act="ntall"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act;
  if(a==='ntgo')ntGo(b.dataset.id);else if(a==='ntlist')ntSheet();
  else{const L=ntUn();L.forEach(x=>{x.read=true;NT.done.add(+x.id)});rpc('read_notices',{}).catch(()=>{L.forEach(x=>NT.done.delete(+x.id));loadNotices()});track('nt_all',{m:{n:L.length}});ntAfter();dSheetClose()}},true);
-/* 톱니 시트: 읽은 알림도 다시 볼 수 있게 */
-(function(){const f=dSheet;dSheet=function(t,h){if(t==='설정'&&typeof h==='string'&&!h.includes('ntlist'))h=h.replace('<button class="b" data-act="logout">','<button class="b" data-act="ntlist">지난 알림 보기</button><button class="b" data-act="logout">');return f.call(this,t,h)}})();
 /* 새 알림 확인: 화면이 보일 때 90초마다, 다른 앱에서 돌아왔을 때 */
 const ntLoad=w=>{if(!document.hidden&&USER&&PROF&&Date.now()-NT.at>w)loadNotices()};
 setInterval(()=>{if(document.hidden)return;ntPaint();if(document.getElementById('ntPop')&&document.querySelector('.pg.user .c2me'))ntPopHide();ntPop();ntLoad(90000)},500);

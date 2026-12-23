@@ -184,13 +184,12 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
   <p class="sub">장르</p><div class="qty">${[...new Set([...GENRES,...(ts.genres||[])])].map(x=>`<label class="chk"><input type="checkbox" name="tg" value="${esc(x)}" ${(ts.genres||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>
   <label class="sub">좋아하는 감독, 작가 (쉼표로 구분)<input type="text" id="tMk" maxlength="200" value="${esc((ts.makers||[]).join(', '))}" placeholder="예: 김은숙, 박찬욱"></label>
   <label class="sub">좋아하는 배우는 배우 페이지에서 팬 되기를 누르면 함께 등록돼요</label>
-  <label class="sub">한 줄 소개<input type="text" id="tBio" maxlength="100" value="${esc(p.bio||'')}" placeholder="예: 원작 싱크로율에 진심인 사람"></label>
   <button class="b buy" data-act="tastes">취향 저장</button></div></section>`:''}${d.me?`</div>`:''}
  ${d.me?`<div class="dpg" data-pg="bell"><section><div class="sh"><h2>알림</h2></div>${bellHTML().replace('<details class="bell">','<details class="bell inline page" open>')}</section></div>
- <div class="dpg" data-pg="set"><section><div class="sh"><h2>설정</h2></div><div class="dset"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="upg" data-k="taste">취향과 한 줄 소개 수정</button></div></section>
+ <div class="dpg" data-pg="set"><section><div class="sh"><h2>설정</h2></div><div class="dset"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="upg" data-k="taste">취향 수정</button></div></section>
  <section class="acct-out"><button class="b" data-act="logout">로그아웃</button><small>로그아웃하면 처음 온 사람 화면으로 돌아가요</small></section></div>`:''}
  </div>
- ${d.me?`<section class="acct-out acct-bottom"><button class="b" data-act="logout">로그아웃</button><small>${esc(cvRealMail(USER&&USER.email))}${cvRealMail(USER&&USER.email)?'로 로그인 중이에요':(USER?'게스트 + AI 연결로 들어와 있어요':'')}</small></section>`:''}
+ ${d.me?`<section class="acct-out acct-bottom"><button class="b" data-act="logout">로그아웃</button><small>${esc(cvRealMail(USER&&USER.email))}${cvRealMail(USER&&USER.email)?'로 로그인 중이에요':(USER?(PROF&&PROF.member_kind==='agent'?'게스트 + AI 연결로 들어와 있어요':'게스트로 쓰고 있어요'):'')}</small></section>`:''}
  </div>`);showUpg(upgCur(d));loadAvRoom(p.nickname,!!d.me);if(d.me){loadInsights();loadWeek()}}
 
 /* ---------- 배우 화력 랭킹 ---------- */

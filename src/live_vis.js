@@ -24,10 +24,5 @@ if(VIS_ON){
  document.addEventListener('click',async e=>{const p=e.target.closest('[data-act="vis-pick"]');
   if(p){e.preventDefault();e.stopPropagation();const pub=p.dataset.v==='1';if(await visSet(pub,'ask')){dSheetClose();toast(pub?'프로필을 공개했어요':'비공개로 둘게요')}return}
   const w=e.target.closest('[data-act="vis-sw"]');if(!w)return;e.preventDefault();e.stopPropagation();const pub=!!PROF.private;
-  if(await visSet(pub,'set'))toast(pub?'프로필을 공개했어요':'프로필을 비공개로 바꿨어요')},true);
- if(typeof m3Tag==='function'){const mt=m3Tag;m3Tag=function(pg){
-  if(USER&&PROF&&M3.k==='set'&&pg.classList.contains('user')&&typeof PROF.private==='boolean'&&visLinked()&&!pg.querySelector('#visCard')){
-   const at=pg.querySelector(':scope>#sallFb')||pg.querySelector(':scope>.acct-out');
-   const h=`<section id="visCard" class="sv-card sall-fb"><div><b>내 프로필 공개</b><button type="button" role="switch" class="ds-chip" data-act="vis-sw" aria-label="내 프로필 공개"></button></div><p>${VIS_T}</p></section>`;
-   if(at)at.insertAdjacentHTML('beforebegin',h);else pg.insertAdjacentHTML('beforeend',h);visSwitch(pg.querySelector('#visCard [role=switch]'))}
-  return mt.apply(this,arguments)}}}
+  if(await visSet(pub,'set'))toast(pub?'프로필을 공개했어요':'프로필을 비공개로 바꿨어요')},true);}
+/* 스위치는 설정 창(live_set1.js)의 #visCard */

@@ -79,10 +79,6 @@ let BUD_SAVED=null;
 setInterval(()=>{if(document.hidden||!USER||!USER.is_anonymous)return;const pg=document.querySelector('.pg.user');if(!pg)return;const card=pg.querySelector('.c2me');if(!card)return;const k=card.querySelector('.bud-keep');
  if(BUD_SAVED!==false){if(k)k.remove();return}if(k)return;
  card.insertAdjacentHTML('beforeend','<button class="bud-keep" data-act="budlinksheet">기록이 아직 이 기기에만 있어요. 저장 방법 보기 ›</button>')},900);
-/* 톱니 설정 시트에도 같은 버튼 */
-/* 12/20: 저장 여부를 아는 쪽(BUD_SAVED)만 보고 붙임. 예전엔 여기서 붙이고 live_gacct.js가 저장 계정이면 지워, 둘이 끝없이 번갈아 톱니 시트에서 페이지가 멈췄음 */
-new MutationObserver(()=>{if(!USER||!USER.is_anonymous||BUD_SAVED!==false)return;const s=document.querySelector('#dSheet .me-set');if(!s||s.querySelector('[data-act="budlink"]'))return;
- s.insertAdjacentHTML('afterbegin','<button class="b buy" data-act="budlink">구글로 이어서 기록 지키기</button>')}).observe(document.body,{childList:true,subtree:true});
 /* 로그인 창: 손님으로 바로 시작하는 길 */
 new MutationObserver(()=>{const m=document.getElementById('loginModal');if(!m||!m.classList.contains('on')||m.querySelector('.bud-guest')||USER)return;
  anonOpen().then(ok=>{if(!ok||m.querySelector('.bud-guest'))return;const g=m.querySelector('[data-act="google"]');if(!g)return;

@@ -1,7 +1,7 @@
 /* ================= 12/20 David 승인 시안 20-1, 20-2: 나 탭 한 화면 + 네 칸 =================
    첫 화면(home): 명함(.c2me) + 새로 온 것 한 줄(#meNew) + 2x2 네 칸(#m3Grid). 스크롤 없음
    칸을 누르면 그 칸 화면(cast, fav, game, ai): 위 섬(얼굴, 닉네임, 누르면 첫 화면) + 네 칸 전환 줄(#m3Top) + 그 칸의 기존 카드만
-   설정 칸(set): 저장 코드, 친구 초대, 로그아웃과 계정 삭제(톱니 시트의 "계정과 초대"에서)
+   설정은 톱니 시트 하나로(12/23, live_set1.js). 예전 설정 칸(set)은 열지 않음
    기존 칸은 옮기지 않음(다른 타이머가 자리를 맞추므로). data-m3 꼬리표와 CSS로만 보이고 숨김. live_me2(12/15 서브 탭)는 이 모드에서 쉼
    되돌리기 ME3_ON=false 또는 ?me3=0 */
 const ME3_ON=(()=>{try{const q=new URLSearchParams(location.search).get('me3');if(q==='0')localStorage.setItem('dc_me3off','1');if(q==='1')localStorage.removeItem('dc_me3off');return localStorage.getItem('dc_me3off')!=='1'}catch(e){return true}})();
@@ -81,7 +81,7 @@ function m3Tick(){if(!ME3_ON)return;const pg=m3Pg();const H=document.documentEle
  if(location.hash!==M3.hash){M3.hash=location.hash;M3.k='home'}/* 다른 화면에서 들어오면 첫 화면부터 */
  H.classList.remove('me2on');H.classList.add('me3on');H.classList.toggle('me3home',M3.k==='home');
  pg.classList.add('m3pg');delete pg.dataset.m2t;pg.removeAttribute('data-metab');pg.dataset.m3k=M3.k;
- if(!AIMENU_ON&&M3.k==='ai'&&!m3HasAi()){m3Go('set');return}/* 연결을 끊으면 AI 권유 대신 설정으로 */
+ if(!AIMENU_ON&&M3.k==='ai'&&!m3HasAi()){m3Go('home');return}/* 연결을 끊으면 AI 권유 대신 첫 화면으로 */
  m3AiMg(pg);m3FavE(pg);m3Tag(pg);m3Grid(pg);m3Top(pg);m3Ai(pg);m3Fit(pg);m3Cut(pg)}
 if(ME3_ON){setInterval(m3Tick,400);addEventListener('resize',()=>{const pg=m3Pg();pg&&m3Fit(pg)})}
 /* 칸 화면은 보이는 카드 앞 세 장만(설정과 AI 칸은 모두). 나머지는 '전체 보기'로 펼침 */
@@ -91,15 +91,11 @@ function m3Cut(pg){const k=M3.k;let n=0,more=0;const lim=(k==='set'||k==='ai'||k
  for(const el of cand){if(!el.offsetHeight&&!el.dataset.m3x)continue;n++;if(n>lim){el.dataset.m3x='1';more++}}
  let b=pg.querySelector('#m3More');if(!b){pg.insertAdjacentHTML('beforeend','<button id="m3More" class="ds-btn sec wide" data-act="m3more" data-m3="fix"></button>');b=pg.querySelector('#m3More')}
  const t=more?`전체 보기 (${more}개 더)`:'';if(b.textContent!==t)b.textContent=t;b.hidden=!more}
-/* 클릭: 칸 열기, 톱니 시트의 "계정과 초대", 예전 "친구 초대"(meset inv) */
+/* 클릭: 칸 열기, 나 탭 다시 누르기 */
 addEventListener('click',e=>{if(!ME3_ON||!document.documentElement.classList.contains('me3on'))return;
  const mo=e.target.closest('[data-act="m3more"]');if(mo){e.preventDefault();const pg=m3Pg();pg&&pg.classList.add('m3-all');try{track('me3_more',{m:{k:M3.k}})}catch(x){}return}
  const fv=e.target.closest('[data-act="m3fav"]');if(fv){e.preventDefault();e.stopPropagation();fbClose();favAdd(fv.dataset.k,fv.dataset.ref,fv.dataset.l);toast('내 최애에 담았어요');try{track('me3_fav',{m:{k:fv.dataset.k}})}catch(x){}ancHub();m3Tick();return}
  const fq=e.target.closest('[data-act="m3favq"]');if(fq){e.preventDefault();e.stopPropagation();m3FavQ(fq.dataset.k);return}
  /* 12/23: 칸 안에서 나 탭을 다시 누르면 나 탭 첫 화면으로(캐스팅, 아카이브 탭과 같게) */
  const tb=e.target.closest('#tabbar a');if(tb&&M3.k!=='home'&&m3Pg()&&tb===[...document.querySelectorAll('#tabbar a')].pop()){e.preventDefault();e.stopPropagation();m3Go('home');return}
- const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();const k=g.dataset.k;if(m3Guest(m3Pg())&&(k==='game'||k==='ai')){try{track('me3_go',{m:{k,guest:1}})}catch(x){}hashGo(k==='game'?'pm':'agent');return}m3Go(k);return}
- const s=e.target.closest('[data-act="meset"][data-k="inv"],[data-act="m3set"]');if(s){e.preventDefault();e.stopPropagation();try{dSheetClose()}catch(x){}m3Go('set');return}
- const n=e.target.closest('[data-act="meset"][data-k="taste"]');if(n){try{dSheetClose()}catch(x){}m3Go('cast')}},true);
-/* 톱니 시트에 "계정, 저장 코드, 친구 초대" 버튼(로그아웃 위) */
-(function(){if(!ME3_ON)return;const f=dSheet;dSheet=function(t,h){if(t==='설정'&&typeof h==='string'&&!h.includes('m3set'))h=h.replace('<button class="b" data-act="logout">','<button class="b" data-act="m3set">계정, 저장 코드, 친구 초대</button><button class="b" data-act="logout">');return f.call(this,t,h)}})();
+ const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();const k=g.dataset.k;if(m3Guest(m3Pg())&&(k==='game'||k==='ai')){try{track('me3_go',{m:{k,guest:1}})}catch(x){}hashGo(k==='game'?'pm':'agent');return}m3Go(k);return}},true);

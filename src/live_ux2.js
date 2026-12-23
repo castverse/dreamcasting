@@ -180,9 +180,7 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  const h=chips.length?`<b class="mn-h">지난 방문 뒤 새로 온 것</b><div class="mn-row">${chips.map(([k,t,s])=>`<button class="mn-c" data-act="menew" data-k="${k}"><b>${esc(t)}</b><small>${s} ›</small></button>`).join('')}</div>`:`<p class="mn-e">지난 방문 뒤 새로 온 소식은 없어요</p>`;
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
 function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megear"]');if(g){e.preventDefault();
-  dSheet('설정',`<div class="me-set"><button class="b" data-act="nickOpen">닉네임 변경</button><button class="b" data-act="avPick">아바타 바꾸기</button><button class="b" data-act="meset" data-k="taste">취향과 한 줄 소개 수정</button><button class="b" data-act="meset" data-k="inv">친구 초대</button><button class="b" data-act="logout">로그아웃</button><small>${esc(cvRealMail(USER&&USER.email))}</small></div>`);return}
- const s=e.target.closest('[data-act="meset"]');if(s){e.preventDefault();dSheetClose();meGoTab('rec');if(s.dataset.k==='taste'){showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{setTimeout(()=>{const x=document.getElementById('invBox');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}return}
+document.addEventListener('click',e=>{/* 톱니 설정 시트는 live_set1.js */
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
  if(k==='soon'){const id=(MEN.soon||[])[0];if(id)hashGo(id);return}/* 12/12: 내가 표를 낸 판이 하루 안에 마감 */
@@ -255,10 +253,6 @@ function ppDirect(){const box=document.getElementById('ppView'),pb=document.getE
  if(pb.parentNode!==w)w.appendChild(pb);
  pb.querySelector('summary').textContent='바로 판 열기'}
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='make'){location.replace('#props');setTimeout(()=>{const pb=document.querySelector('#ppView #propBox');if(pb){pb.open=true;pb.scrollIntoView({behavior:'smooth'})}},600);return}return f.apply(this,arguments)}})();
-/* 12/6 알림 "내 페이지에서 취향 고치기": 이미 내 페이지면 주소가 그대로라 아무 일도 없었음. 내 페이지로 간 뒤 취향 칸을 열고 그 자리로 */
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act="tasteGo"]');if(!a)return;e.preventDefault();
- const bell=a.closest('details');if(bell)bell.open=false;const h=a.getAttribute('href');if(location.hash!==h)hashGo(h);
- let n=0;const go=()=>{const pg=document.querySelector('.pg.user');if(pg&&typeof meGoTab==='function'){try{meGoTab('rec')}catch(x){}if(typeof showUpg==='function')showUpg('taste');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="taste"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},80)}else if(n++<20)setTimeout(go,200)};setTimeout(go,150)},true);
 /* 12/6 David: 명함에 한 줄 소개(닉네임 바로 아래)와 원형 링 안 아바타(프리셋 12개 또는 직접 올린 사진). profiles.avatar, set_avatar(193) */
 /* 프리셋 아바타 12종: 캐스팅 세계의 역할 캐릭터(직접 그린 원본, 실존 인물 아님). [이름, 배경, 피부, 머리색, 옷, 머리 모양, 소품] */
 const AV_HAIR={short:'<path d="M32 44C30 24 70 24 68 44C64 34 56 31 50 31S36 34 32 44Z"/>',bob:'<path d="M30 48C27 22 73 22 70 48V58C66 52 66 42 62 37C54 41 44 39 36 36C34 43 34 52 30 58Z"/>',
@@ -390,7 +384,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 (function(){let q=0;const SEL='.tf-form,.lk-form,.fa-in.up,.pp-f';const add=()=>{q=0;document.querySelectorAll(SEL).forEach(f=>{if(f.querySelector('.rule-ln'))return;f.insertAdjacentHTML('beforeend','<p class="rule-ln">혐오 표현, 성적 콘텐츠, 욕설, 사생활 루머는 올릴 수 없어요. <a href="#" data-act="rulesOpen">커뮤니티 규칙</a></p>')})};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(add)}).observe(document.body,{childList:true,subtree:true});add()})();
 /* 설정 시트에 규칙과 오류 신고 */
-(function(){const f=dSheet;dSheet=function(t,h){if(t==='설정'&&typeof h==='string'&&!h.includes('bugOpen'))h=h.replace('<button class="b" data-act="logout">','<button class="b" data-act="rulesOpen">커뮤니티 규칙</button><button class="b" data-act="bugOpen">오류 신고</button><button class="b" data-act="logout">');return f.call(this,t,h)}})();
 /* 12/7 David: 탐색 > 작품. 칩 줄이 스스로 한 칸씩 돌고(전체 → 소설 실사화 → ...), 바로 아래 "지금 화제작" 포스터 줄은 그 종류의 판으로 바뀜.
    칩은 6초마다 한 칸(지금 종류 칩이 전체 칩처럼 흰색), 포스터 줄은 계속 천천히 흐름(서로 다른 속도). 종류가 바뀔 때 포스터는 흐림과 크기 변화로 녹아 나가고 녹아 들어오며,
    뒤 배경 빛도 첫 포스터 색으로 바뀜. 칩을 직접 누르면 그 종류에 고정(돌지 않음). 손으로 밀거나 누르는 동안은 잠시 멈춤. 동작 줄이기 설정이면 자동 이동 없음 */

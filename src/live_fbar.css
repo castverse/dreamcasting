@@ -26,7 +26,7 @@
 .fb-kb .fb-bar{bottom:8px!important}
 #arc.fb-kb,#fbSh.fb-kb{padding-bottom:68px}
 /* 찾기 화면에서는 탭바 자리를 입력칸이 씀. 왼쪽 버튼으로 보던 화면에 돌아감 */
-body.arc-on:not(.rt-on):has(#arc:not([hidden]) #arcF):not(:has(#wkModal.on)) .tabbar{visibility:hidden}
+body.arc-on:not(.rt-on):has(#arc:not([hidden]) #arcF.fb-bar):not(:has(#wkModal.on)) .tabbar{visibility:hidden}
 .fb-s h3{margin:0 0 10px;font:700 15px/1.4 var(--ds-f-body);color:var(--ds-info)}
 .fb-s+.fb-s{margin-top:22px}
 .sd-fb{grid-template-columns:1fr 1fr;grid-auto-rows:190px;gap:8px}

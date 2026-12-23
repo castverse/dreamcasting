@@ -14,7 +14,7 @@ function fbHint(){const o=FBR.o,b=document.getElementById('fbR');if(o&&b)b.inner
 function fbOpen(o){fbClose();FBR.o=o;
  document.body.insertAdjacentHTML('beforeend',`<section id="fbSh" role="dialog" aria-modal="true" aria-label="${esc(o.t)}"><h2>${esc(o.t)}</h2><div class="fb-r" id="fbR" aria-live="polite"></div>${fbBar({f:'fbF',id:'fbQ',ph:o.ph,back:'fb-x'})}</section>`);
  fbHint();document.getElementById('fbQ').focus({preventScroll:true});try{track('fb_open',{m:{k:o.k||''}})}catch(e){}}
-async function fbRun(q){q=String(q||'').trim();const o=FBR.o,n=++FBR.n,b=()=>document.getElementById('fbR');clearTimeout(FBR.t);if(!o||!b())return;if(!q){o.q='';fbHint();return}if(q===o.q)return;o.q=q;
+async function fbRun(q){q=String(q||'').trim();const o=FBR.o,b=()=>document.getElementById('fbR');clearTimeout(FBR.t);if(!o||!b()||(q&&q===o.q))return;/* 같은 말이 다시 오면(자동 찾기 뒤 엔터) 받던 결과를 버리지 않음 */const n=++FBR.n;if(!q){o.q='';fbHint();return}o.q=q;
  b().innerHTML=`<div class="fb-g">${'<span class="fb-c sk"><span class="ph"></span></span>'.repeat(6)}</div>`;b().scrollTop=0;let h=null;try{h=await o.run(q)}catch(e){}
  if(n!==FBR.n||!b())return;if(h===null)o.q='';b().innerHTML=h===null?'<p class="fb-e">지금은 찾지 못했어요. 잠시 후 다시 적어 주세요</p>':h||`<p class="fb-e">'${esc(q)}'${jj(q,'을','를').slice(q.length)} 찾지 못했어요. 다른 이름으로도 찾아 보세요</p>`}
 /* ---------- 찾기와 카드 ---------- */
@@ -51,8 +51,14 @@ function fbKb(){const v=window.visualViewport,a=document.activeElement,i=a&&a.cl
 try{visualViewport.addEventListener('resize',fbKb);visualViewport.addEventListener('scroll',fbKb)}catch(e){}
 document.addEventListener('focusin',e=>{if(e.target.closest('.fb-bar')){FBR.h=Math.max(FBR.h,innerHeight);fbKb()}});
 document.addEventListener('focusout',e=>{if(e.target.closest('.fb-bar'))setTimeout(fbKb,60)});
+/* 기기 뒤로는 고르기 창만 닫고, 화면이 바뀌면 창도 닫음 */
+addEventListener('popstate',e=>{if(e.state&&e.state.cvb&&document.getElementById('fbSh')){FBR.pop=Date.now();fbClose()}},true);
+addEventListener('hashchange',()=>{if(document.getElementById('fbSh'))fbClose()});
+{const f=ui2Back;ui2Back=function(){if(Date.now()-(FBR.pop||0)<300)return true;return f.apply(this,arguments)}}
 /* ---------- 배우를 적던 칸(후보 올리기 등): 누르면 고르기 창이 열리고, 고른 배우가 칸에 들어감 ---------- */
 document.addEventListener('focusin',e=>{const inp=e.target;if(!inp.matches||!(inp.matches('[data-psg]')||/^ad\d+$/.test(inp.id)))return;inp.blur();
+ if(inp.id==='aheQ'&&inp.value){inp.value='';delete inp.dataset.pid;inp.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(PSG.t)}/* 목록을 거르는 칸은 다시 누르면 전체로 */
  fbOpen({k:'cand',t:'배우 고르기',ph:'배우, 배역, 작품 이름',hint:'<p class="fb-e">배우 이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요</p>',
   run:async q=>fbGrid(await fbFind(q,'a'),x=>fbCard(x,`data-pid="${x.id}" data-n="${esc(x.n)}"`)),
-  pick:c=>{const i=inp.isConnected?inp:document.getElementById(inp.id);if(!i)return;i.value=c.dataset.n;i.dataset.pid=c.dataset.pid;i.dataset.pnm=c.dataset.n;clearTimeout(PSG.t);PSG.seq++;const b=i.parentElement.querySelector('.psg');if(b)b.hidden=true;if(i.id==='aheQ'){i.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(PSG.t)}}})});
+  pick:c=>{const i=inp.isConnected?inp:document.getElementById(inp.id);if(!i)return;i.value=c.dataset.n;i.dataset.pid=c.dataset.pid;i.dataset.pnm=c.dataset.n;clearTimeout(PSG.t);PSG.seq++;const b=i.parentElement.querySelector('.psg');if(b)b.hidden=true;if(i.id==='aheQ'){i.dispatchEvent(new Event('input',{bubbles:true}));clearTimeout(PSG.t)}
+   /* 다음 할 일로 초점: 한 줄 이유 옆 올리기 버튼 */const nx=i.id==='dlNew'?document.querySelector('#hcAddSheet .hca-go'):document.querySelector(`[data-act="add"][data-rid="${i.id.slice(2)}"]`);if(nx)nx.focus({preventScroll:true})}})});

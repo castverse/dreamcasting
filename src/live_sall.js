@@ -93,12 +93,12 @@ if(SALL_ON&&ARC_ON){
  arcFindPaint=function(e){ARC.pk=null;e.innerHTML=`${sallChips()}<div class="arc-sc" id="arcFr"></div>${fbBar({f:'arcF',id:'arcQ',ph:'배우, 작품, 투표, 이야기',lab:'캐스트버스 전체에서 찾기',q:ARC.q,back:'sall-back',bl:'보던 화면으로'})}`;
   if(ARC.find)sallOut();else if(ARC.q)sallRun(ARC.q);else{document.getElementById('arcFr').innerHTML=sallHint();document.getElementById('arcQ').focus({preventScroll:true})}};
  /* 돋보기를 누른 탭을 기억. 찾기 화면에서는 그 탭이 그대로 켜져 있어 아카이브 소속으로 보이지 않음 */
- const g=fndGo;fndGo=function(){if(location.hash!=='#find'||RT.k){const i=RT.k?(RT.k==='exp'?1:0):navItems().findIndex(x=>x[3]);SALL.ctx=SALL_IX[i]||'exp';SALL.back={k:RT.k,h:decodeURIComponent(location.hash.slice(1))};SALL.f='all';try{sessionStorage.setItem('dc_sall',SALL.ctx)}catch(e){}}return g.apply(this,arguments)};
+ const g=fndGo;fndGo=function(){if(location.hash!=='#find'||RT.k){const i=RT.k?(RT.k==='exp'?1:0):navItems().findIndex(x=>x[3]);SALL.ctx=SALL_IX[i]||'exp';SALL.back={k:RT.k,h:decodeURIComponent(location.hash.slice(1)),st:UI2.st.slice()};SALL.f='all';try{sessionStorage.setItem('dc_sall',SALL.ctx)}catch(e){}}return g.apply(this,arguments)};
  const nv=navItems;navItems=function(){const L=nv.apply(this,arguments);if(location.hash!=='#find')return L;const c=SALL_IX.indexOf(SALL.ctx);return L.map((x,i)=>{x=x.slice();x[3]=i===c;return x})};
  const tb=renderTabbar;renderTabbar=function(){const r=tb.apply(this,arguments);const b=document.querySelector('#tabbar .fnd-b');if(b){b.classList.toggle('on',location.hash==='#find');b.setAttribute('aria-label','캐스트버스 전체에서 찾기')}return r};
  document.addEventListener('click',e=>{const b=e.target.closest('#arc [data-act^="sall-"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act,k=b.dataset.k;
   /* 돌아가기: 돋보기를 누른 화면으로. 주소로 바로 들어왔으면 켜진 탭의 첫 화면으로 */
-  if(a==='sall-back'){const o=SALL.back||{},root={cast:'cast',exp:'explore',talk:'talk',me:'me'};SALL.back=null;hashGo(o.h||root[SALL.ctx]||'cast');if(o.k)setTimeout(()=>rtShow(o.k,'back'),80);return}
+  if(a==='sall-back'){const o=SALL.back||{},root={cast:'cast',exp:'explore',talk:'talk',me:'me'};SALL.back=null;/* 뒤로 칩의 지나온 길도 돋보기를 누르기 전으로 */UI2.busy=true;try{hashGo(o.h||root[SALL.ctx]||'cast')}finally{UI2.busy=false}UI2.st=o.st||[];ui2Save();if(o.k)setTimeout(()=>rtShow(o.k,'back'),80);return}
   if(a==='sall-re'){sallRun(ARC.q);return}
   if(a==='sall-f'){SALL.f=k;document.querySelectorAll('.sall-ch .ds-chip').forEach(c=>{const on=c.dataset.k===k;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);if(on&&b.closest('#arcFr')){const w=c.parentElement;w.scrollTo({left:c.offsetLeft-w.clientWidth/2+c.offsetWidth/2,behavior:'smooth'})}});if(ARC.find){sallOut();document.getElementById('arcFr').scrollTop=0}return}
   try{track('find_open',{m:{k,c:SALL.ctx}})}catch(x){}sallGo(k,+b.dataset.i)},true);

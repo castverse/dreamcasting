@@ -21,6 +21,9 @@
 .bmp-g.net .bmp-n{--d:calc(86px*var(--s));--k:1;opacity:0}
 .bmp-g.net .bmp-n .ph{box-shadow:0 0 0 3px var(--ds-bg);transition:box-shadow .2s}
 .bmp-g.net .bmp-n.foc .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 6px var(--ds-info)}
+.bmp-g.net .bmp-n.sel .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 7px var(--ds-cta)}
+/* 북극성: 유저가 고른 가운데 배우 얼굴 위의 네 갈래 별 */
+.bmp-g.net.ns .bmp-n.foc::after{content:"";position:absolute;left:50%;top:calc(-24px*var(--s));width:calc(32px*var(--s));height:calc(32px*var(--s));margin-left:calc(-16px*var(--s));background:var(--ds-info);clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);filter:drop-shadow(0 0 2px var(--ds-bg));pointer-events:none}
 .bmp-g.net .bmp-n:focus-visible{outline:0}
 .bmp-g.net .bmp-n:focus-visible:not(.foc) .ph{box-shadow:0 0 0 3px var(--ds-bg),0 0 0 6px var(--ds-cta)}
 .bmp-g.net .bmp-n b{top:calc(100% + 6px);transform:translateX(-50%) scale(var(--k));transform-origin:50% 0;font-size:12px}

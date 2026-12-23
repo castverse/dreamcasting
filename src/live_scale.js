@@ -37,7 +37,7 @@
   const dp=get(window,'devicePixelRatio');dp&&dp.get&&Object.defineProperty(window,'devicePixelRatio',{configurable:true,get(){return dp.get.call(window)*k},set(){}})}
  const rect=Element.prototype.getBoundingClientRect,hit=Document.prototype.elementFromPoint;
  function fit(){const n=kOf(RW(),RH());if(n!==k||(on&&n>1)){k=n;if(k>1){shim();D.style.zoom=k}else D.style.zoom='';D.dataset.k=k;
-   if(on){const t=document.createElement('div');t.style.cssText='position:fixed;left:100px;top:100px;width:100px;height:12px;z-index:2147483647';D.appendChild(t);q=Math.abs(rect.call(t).width-100*k)<1?k:1;const y=106;pq=hit.call(document,190*k,y*k)===t&&hit.call(document,110,y)!==t?k:hit.call(document,150,y)===t?1:k;t.remove()}}
+   if(on){const t=document.createElement('div');t.style.cssText='position:fixed;left:100px;top:100px;width:100px;height:100px;z-index:2147483647';D.appendChild(t);q=Math.abs(rect.call(t).width-100*k)<1?k:1;/* 배율이 1.06보다 작아도 가려지게 왼쪽 끝(101)으로 잼 */pq=hit.call(document,190*k,190*k)===t&&hit.call(document,101,190)!==t?k:hit.call(document,150,190)===t?1:k;t.remove()}}
   if(on){const s=D.style,h=RH()/k/100,w=RW()/k/100;for(const u of ['','d','s','l']){s.setProperty('--'+u+'vh',h+'px');s.setProperty('--'+u+'vw',w+'px')}s.setProperty('--vmin',Math.min(w,h)+'px');s.setProperty('--vmax',Math.max(w,h)+'px')}}
  fit();addEventListener('resize',fit,true)
 })();

@@ -100,7 +100,7 @@ function stBar(rid){const cs=D.cands[rid]||[],cms=(D.comments||[]).filter(c=>c.r
  const L=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),tot=L.reduce((a,x)=>a+x[1],0);
  if(!tot)return `<div class="st-bar"><div class="st-lg"><span>아직 지지 후보를 밝힌 글이 없어요. 글을 쓸 때 지지하는 배우를 골라 보세요</span></div></div>`;
  const top=L.slice(0,3),rest=tot-top.reduce((a,x)=>a+x[1],0),nm=id=>s6Nm((cs.find(x=>x.candidate_id===+id)||{}).name);
- return `<div class="st-bar" role="img" aria-label="토론 입장: ${top.map(([id,n])=>`${nm(id)} 지지 ${n}개`).join(', ')}${rest?`, 그 밖 ${rest}개`:''}${free?`, 입장 없는 글 ${free}개`:''}"><b>토론 입장</b><span>${top.map(([id,n],i)=>`<i class="s${i}" style="flex:${n}"></i>`).join('')}${rest?`<i class="sx" style="flex:${rest}"></i>`:''}</span>
+ return `<div class="st-bar" role="img" aria-label="이야기 속 입장: ${top.map(([id,n])=>`${nm(id)} 지지 ${n}개`).join(', ')}${rest?`, 그 밖 ${rest}개`:''}${free?`, 입장 없는 글 ${free}개`:''}"><b>이야기 속 입장</b><span>${top.map(([id,n],i)=>`<i class="s${i}" style="flex:${n}"></i>`).join('')}${rest?`<i class="sx" style="flex:${rest}"></i>`:''}</span>
  <div class="st-lg">${top.map(([id,n],i)=>`<span class="s${i}">${nm(id)} ${Math.round(n/tot*100)}%</span>`).join('')}${rest?`<span>그 밖 ${Math.round(rest/tot*100)}%</span>`:''}${free?`<span>입장 없는 글 ${free}개</span>`:''}</div></div>`}
 function stPickSync(){const tg=$('#tfTag'),row=tg&&tg.closest('.tf-row');if(!row)return;let sel=$('#tfPick');const v=tg.value;
  if(v[0]!=='r'){if(sel)sel.remove();return}const rid=+v.slice(1),cs=D.cands[rid]||[];if(!cs.length){if(sel)sel.remove();return}

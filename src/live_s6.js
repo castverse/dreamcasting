@@ -9,7 +9,7 @@ const PROP_K={remake:'리메이크',ip:'웹소설, 웹툰 실사화',hot:'화제
 const PPW={};
 function ppWkHTML(p){const w=PPW[p.title];if(!w)return '';return `<button class="pp-po" data-act="wk-open" data-m="${w.m}" data-id="${w.id}" aria-label="${esc(p.title)} 작품 정보"${w.po?` style="background-image:url('${esc(w.po)}')"`:''}>${w.po?'':`<span>${esc(p.title.slice(0,4))}</span>`}</button>`}
 async function ppWorks(L){const need=[...new Set((L||[]).filter(p=>!p.tid&&!(p.title in PPW)).map(p=>p.title))].slice(0,30);if(!need.length)return false;need.forEach(t=>PPW[t]=null);
- try{const {data}=await sb.from('work').select('title,tmdb_id,media,year').in('title',need).limit(200);const kindOf=t=>((L.find(p=>p.title===t)||{}).kind);
+ try{const data=await rpc('work_look',{p_titles:need}).catch(()=>[]);const kindOf=t=>((L.find(p=>p.title===t)||{}).kind);
   for(const t of need){const ws=(data||[]).filter(w=>w.title===t&&w.tmdb_id).sort((a,b)=>(+a.year||9999)-(+b.year||9999));if(!ws.length)continue;const w=kindOf(t)==='remake'?ws[0]:ws[ws.length-1];PPW[t]={m:w.media==='movie'?'movie':'tv',id:+w.tmdb_id,y:w.year}}
   /* 작품 DB에 없는 제목(예: 옛 외화)은 TMDB 검색 결과(meta work)로 */
   await Promise.all(need.filter(t=>!PPW[t]).slice(0,8).map(async t=>{try{const r=await fetch(SB_URL+'/functions/v1/meta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({work:t})});if(!r.ok)return;const d=await r.json(),k=d&&d.pick;if(k&&k.id)PPW[t]={m:k.type==='영화'?'movie':'tv',id:+k.id,y:k.year,po:k.poster?String(k.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'):''}}catch(e){}}));

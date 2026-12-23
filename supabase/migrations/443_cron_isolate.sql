@@ -1,4 +1,4 @@
--- 442 리뷰에서 고친 것: 묶음의 한 단계가 실패해도 나머지가 돌게, 매주 후보를 채운 직후 후보 점검
+-- 443(서버에는 442_cron_isolate라는 이름으로 반영됨) 리뷰에서 고친 것: 묶음의 한 단계가 실패해도 나머지가 돌게, 매주 후보를 채운 직후 후보 점검
 create or replace function public._job_cands(p int default _job_slot(17, 2, 4)) returns int
 language plpgsql security definer set search_path to 'public' as $$
 declare r record; n int := 0;

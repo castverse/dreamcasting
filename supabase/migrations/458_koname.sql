@@ -1,5 +1,5 @@
 -- 로마자로 남은 배역명과 제목을 한글로(12/23 David). 근거는 영화진흥위원회 배역명, 한국어 위키백과, Wikidata만
--- 찾은 것은 ch_src, title_src에 근거와 함께 남기고, 화면이 읽는 tmdb_cache(chko:)와 ip_work.title에는 koname_apply, title_apply가 옮김
+-- 찾은 것은 ch_src, title_src에 근거와 함께 남기고, 화면이 읽는 tmdb_cache(chko:)와 ip_work.title로 옮김(배역명은 koname_apply, 제목은 확인한 뒤 prev, val, applied_at을 남기며 직접)
 create table if not exists ch_src (key text not null, ch text not null, name text, val text not null, src text not null, whole boolean, at timestamptz default now(), prev jsonb, applied_at timestamptz, primary key (key, ch));
 create table if not exists koname_seen (key text primary key, wiki text, n int, total int, at timestamptz default now());
 create table if not exists title_src (key text primary key, wiki text, label text, prev text, val text, at timestamptz default now(), applied_at timestamptz);
@@ -7,15 +7,22 @@ alter table ch_src enable row level security; alter table koname_seen enable row
 revoke all on ch_src, koname_seen, title_src from anon, authenticated;
 grant all on ch_src, koname_seen, title_src to service_role;
 
-create or replace function koname_todo(lim int default 40) returns jsonb language sql stable security definer set search_path to 'public' as $$
-  with w as (select key, title, year, split_part(key, ':', 1) m from ip_work w where lang = 'ko'
+-- 여러 번 동시에 불러도 겹치지 않게 뽑은 작품을 koname_seen에 먼저 적음(실패하면 n이 비어 있음: 그 줄을 지우고 다시)
+create or replace function koname_todo(lim int default 20) returns jsonb language plpgsql volatile security definer set search_path to 'public' as $$
+declare r jsonb;
+begin
+  perform pg_advisory_xact_lock(hashtext('koname_todo'));
+  create temp table _kt on commit drop as select key, title, year, split_part(key, ':', 1) m from ip_work w where lang = 'ko'
       and not exists (select 1 from koname_seen s where s.key = w.key)
       and exists (select 1 from ip_cast c where c.key = w.key and c.character ~ '[A-Za-z]' and c.character !~ '[가-힣]')
-      order by pop desc nulls last, key limit lim),
-  k as (select w.key, kc.name, min(kc.role) role from w join kobis_movie km on w.m = 'movie' and regexp_replace(km.nm, '[^가-힣A-Za-z0-9]', '', 'g') = regexp_replace(w.title, '[^가-힣A-Za-z0-9]', '', 'g') and abs(coalesce(km.prdt_year::int, w.year) - w.year) <= 1
+      order by pop desc nulls last, key limit lim;
+  insert into koname_seen(key) select key from _kt on conflict do nothing;
+  with k as (select w.key, kc.name, min(kc.role) role from _kt w join kobis_movie km on w.m = 'movie' and regexp_replace(km.nm, '[^가-힣A-Za-z0-9]', '', 'g') = regexp_replace(w.title, '[^가-힣A-Za-z0-9]', '', 'g') and abs(coalesce(km.prdt_year::int, w.year) - w.year) <= 1
       join kobis_cast kc on kc.movie_cd = km.movie_cd and kc.role ~ '[가-힣]' group by 1, 2 having count(distinct kc.role) = 1)
   select coalesce(jsonb_agg(jsonb_build_object('key', w.key, 'title', w.title, 'cast', (select coalesce(jsonb_agg(jsonb_build_object('ch', c.character, 'name', c.name, 'kob', k.role) order by c.ord), '[]')
-      from ip_cast c left join k on k.key = c.key and k.name = c.name where c.key = w.key and c.character ~ '[A-Za-z]' and c.character !~ '[가-힣]' and c.character !~* 'self|narrator|voice'))), '[]') from w $$;
+      from ip_cast c left join k on k.key = c.key and k.name = c.name where c.key = w.key and c.character ~ '[A-Za-z]' and c.character !~ '[가-힣]' and c.character !~* 'self|narrator|voice'))), '[]') into r from _kt w;
+  return r;
+end $$;
 
 create or replace function title_src_todo(lim int default 200) returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(key), '[]') from (select key from ip_work w where title !~ '[가-힣]' and not exists (select 1 from title_src s where s.key = w.key) order by pop desc nulls last limit lim) x $$;

@@ -108,12 +108,12 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="bkList"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="cast"><h1>캐스팅 발표</h1>
-<div class="sub">지금 소식의 캐스팅 기사에서 AI가 뽑은 "작품, 배역, 배우, 단계"예요(207). 검토 보도는 판 배역의 첫 소문 시각으로 바로 기록되고, 확정 보도는 여기서 "결과 발표"를 눌러야 반영돼요. 발표하면 발표 전에 그 배우를 고른 팬에게 적중 알림과 포인트(첫 검토 보도 전에 고른 팬은 1.5배)가 가고, 아래에 공식 SNS 게시 초안이 생겨요. 판이 없는 작품은 "판 초안"으로 판 승인 탭에 제목을 넘겨요.</div>
+<div class="sub">확정 보도를 여러 매체에서 다시 확인해 자동으로 발표하고, 먼저 고른 팬에게 포인트와 알림을 보내요. 검토 보도는 소문 시각만 기록해요. 아래 "확인이 필요한 것"만 봐 주세요. SNS 글은 초안만 만들고 올리지 않아요.</div>
 <div class="card"><div class="row2"><select id="csD"><option value="30">30일</option><option value="60" selected>60일</option><option value="120">120일</option></select><button data-csload>새로 고침</button></div></div>
 <div id="csBox"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="event"><h1>사건 예측</h1>
-<div class="sub">뉴스로 결과가 나는 예, 아니오 예측이에요. 기사 제목에 키워드가 잡히면 근거 후보로 보여요. 확정은 직접 해 주세요. 정산일까지 확정된 근거가 없으면 아니오로 정산돼요.</div>
+<div class="sub">서로 다른 매체 두 곳 이상이 같은 결과를 보도하거나 공식 발표가 나오면 자동으로 확정하고 정산해요. 정산일이 지나도 보도가 없으면 아니오, 끝까지 가리지 못하면 전부 돌려줘요. 잘못된 결과는 "되돌리기"를 누르세요.</div>
 <div class="card" id="evForm">
   <div class="row2"><input id="evWork" placeholder="작품명(예: 빵충 사육 준수 사항)"><button data-evtpl>판권 질문 틀</button></div>
   <label>질문<textarea id="evQ" rows="2" placeholder="『작품명』, 2026년 안에 영상화 판권 계약 보도가 나올까?"></textarea></label>
@@ -207,18 +207,24 @@ load();
 const kst=(d)=>new Date(d).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const goU=(u)=>SB_URL+'/functions/v1/go?t=pm&k=news&u='+encodeURIComponent(u)+'&pg=admin';
 const ST={draft:'초안',open:'진행 중',settled:'정산 완료',void:'취소'};
+/* 12/23 자동 확정(421): admin_verify가 확인 상태와 근거 기사를 줌 */
+const VFV={yes:'확정',no:'아님',maybe:'검토 단계'},VFA={yes:'예로 확정',no:'아니오로 확정',none:'보도가 없어 아니오로 정산',void:'돌려줌',reveal:'발표함',reject:'아닌 것으로 처리',rumor:'검토 보도로 바꿈',other:'우리 판에 없는 배역'};
+const vfSrc=(c,open)=>{const L=(c&&c.src)||[];return L.length?`<details class="sm" style="margin-top:6px"${open?' open':''}><summary>근거 기사 ${L.length}건</summary>${L.map(x=>`<div style="margin-top:6px">${VFV[x.v]||''}, ${esc(x.o)}: <a href="${esc(goU(x.u))}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.q?`<br>${esc(x.q)}`:''}</div>`).join('')}</details>`:''};
+const vfLine=c=>c?`<div class="i" style="margin-top:4px">${c.act?`자동 처리: ${VFA[c.act]||c.act}. `:''}${esc(c.why||'')}${c.last?` (${kst(c.last)} 확인)`:''}</div>`:'';
+const vfOff=v=>v&&!v.on?'<div class="card">자동 확정이 꺼져 있어요. 지금은 확인만 해요.</div>':'';
+const tabN=(k,n)=>{const q=document.querySelector(`.tabs i[data-q="${k}"]`);if(q)q.textContent=n||''};
+Object.assign(window,{vfSrc,vfLine,vfOff,tabN});
 async function evLoad(){
-  const {data,error}=await sb.rpc('pm_ev_list');
+  const [{data,error},vr]=await Promise.all([sb.rpc('pm_ev_list'),sb.rpc('admin_verify',{p_kind:'ev'})]);
   if(error){$('#evList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
-  const L=data.markets||[];
-  $('#evList').innerHTML=L.length?L.map(m=>{const tot=(+m.sa)+(+m.sb),pa=tot?Math.round(m.sa/tot*100):null;
+  const L=data.markets||[],V=vr.data||null,VC=Object.fromEntries(((V&&V.cases)||[]).map(c=>[c.mid,c]));tabN('event',Object.values(VC).filter(c=>c.grp==='ask').length);
+  $('#evList').innerHTML=vfOff(V)+(L.length?L.map(m=>{const tot=(+m.sa)+(+m.sb),pa=tot?Math.round(m.sa/tot*100):null;
     const acts=m.status==='draft'?`<button class="ok" data-ev="open" data-id="${m.id}">공개</button><button data-ev="drop" data-id="${m.id}">삭제</button>`
-      :m.status==='open'?`<button class="ok" data-ev="yes" data-id="${m.id}">예로 확정</button><button data-ev="no" data-id="${m.id}">아니오로 확정</button>${m.hit?`<button data-ev="nohit" data-id="${m.id}">근거 아님</button>`:''}<button data-ev="drop" data-id="${m.id}">취소, 환불</button>`:'';
+      :m.status==='open'?`<button data-ev="yes" data-id="${m.id}">예로 확정</button><button data-ev="no" data-id="${m.id}">아니오로 확정</button><button data-ev="drop" data-id="${m.id}">취소, 환불</button>`:m.status==='settled'?`<button data-evundo="${m.id}">되돌리기</button>`:'';const c=VC[m.id];
     return `<div class="card" id="ev_${m.id}"><div><span class="st ${m.status}">${ST[m.status]||m.status}</span><b>${esc(m.q)}</b></div>
     <div class="i" style="margin-top:6px">예측 마감 ${kst(m.closes_at)}, 정산일 ${kst(m.resolve_at)}, 예측 ${m.n}명${pa!=null?`, 예 ${pa}%`:''}${m.win?`, 결과 ${m.win==='a'?'예':'아니오'}`:''}</div>
-    <div class="i">단어: ${esc((m.ref.kw||[]).join(', '))}${(m.ref.any||[]).length?' + ('+esc(m.ref.any.join(', '))+' 중 하나)':''}${m.ref.nq?'<br>검색어: '+esc(m.ref.nq):''}</div>
-    ${m.hit&&m.hit.u?`<div class="hit">근거 후보: <a href="${esc(goU(m.hit.u))}" target="_blank" rel="noopener">${esc(m.hit.t)}</a>${m.hit.s?' ('+esc(m.hit.s)+')':''}</div>`:''}
-    ${acts?`<div class="act wrap">${acts}</div>`:''}</div>`}).join(''):'<div class="msg">사건 예측이 없어요.</div>';
+    ${m.status==='open'&&!c?'<div class="i" style="margin-top:4px">아직 확인 전</div>':''}${vfLine(c)}${vfSrc(c,c&&c.grp==='ask')}
+    ${acts?`<div class="act wrap">${acts}</div>`:''}</div>`}).join(''):'<div class="msg">사건 예측이 없어요.</div>');
   $('#evIdeas').innerHTML=(data.ideas||[]).map(x=>`<div><a href="${esc(goU(x.u))}" target="_blank" rel="noopener">${esc(x.t)}</a></div>`).join('')||'최근 기사가 없어요.';
 }
 (function(){const d=new Date();const f=x=>x.toISOString().slice(0,10);const c=new Date(d.getTime()+7*864e5),r=new Date(d.getTime()+30*864e5);$('#evClose').value=f(c);$('#evRes').value=f(r)})();
@@ -231,6 +237,7 @@ document.addEventListener('click',async e=>{
     const {error}=await sb.rpc('pm_ev_create',{q:$('#evQ').value,kw:words($('#evKw').value),anyw:words($('#evAny').value),nq:$('#evNq').value,
       close_at:$('#evClose').value+'T23:59:00+09:00',resolve_at:$('#evRes').value+'T23:59:00+09:00',publish:$('#evPub').checked});
     if(error){alert(error.message);return}$('#evQ').value='';evLoad();return}
+  const un=e.target.closest('[data-evundo]');if(un){if(!confirm('정산을 되돌릴까요? 나간 포인트를 거두고 다시 열어요. 그 뒤에는 자동으로 확정하지 않으니 직접 눌러 주세요.'))return;const {error}=await sb.rpc('pm_ev_undo',{mid:+un.dataset.evundo});if(error)alert(error.message);else evLoad();return}
   const b=e.target.closest('[data-ev]');if(!b)return;const act=b.dataset.ev,id=+b.dataset.id;
   const ask={yes:'예로 확정하고 바로 정산할까요?',no:'아니오로 확정하고 바로 정산할까요?',drop:'이 예측을 취소하고 건 포인트를 모두 돌려줄까요?'}[act];
   if(ask&&!confirm(ask))return;
@@ -342,7 +349,7 @@ let BI=null;
 async function biLoad(){$('#bi').innerHTML='<div class="msg">불러오는 중</div>';const {data,error}=await sb.rpc('ops_bi',{days:+$('#biD').value});
  if(error){$('#bi').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}BI=data;const k=data.kpi||{},q=data.queue||{},a=data.act||{};
  $('#biAt').textContent='기준 '+new Date(data.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' (한국)';
- document.querySelectorAll('.tabs i[data-q]').forEach(i=>{if(i.dataset.q==='fad')return;const v=i.dataset.q==='auto'?q.auto:i.dataset.q==='ext'?q.ext:i.dataset.q==='fanart'?q.fanart_rep:0;if(i.dataset.q==='attr')return;i.textContent=v?v:''});
+ document.querySelectorAll('.tabs i[data-q]').forEach(i=>{if(['fad','event','cast'].includes(i.dataset.q))return;const v=i.dataset.q==='auto'?q.auto:i.dataset.q==='ext'?q.ext:i.dataset.q==='fanart'?q.fanart_rep:0;if(i.dataset.q==='attr')return;i.textContent=v?v:''});
  const kp=(l,v,s,cls,at)=>`<div class="kp ${cls||''}"${at||''}><s>${l}</s><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
  const daily=data.daily||[];const sum=f=>daily.reduce((x,r)=>x+(+r[f]||0),0);
  let h='<div class="kg">'+kp('오늘 방문',n0(k.visits_1d),'세션 기준')+kp('7일 방문',n0(k.visits_7d),'세션 기준')+kp('7일 로그인 유저',n0(k.members_7d),'더미 제외')
@@ -472,24 +479,27 @@ document.addEventListener('change',e=>{if(e.target.id==='mtDs')mtInfo()});
 /* 12/8 캐스팅 발표(207): admin_cast_queue, admin_reveal, admin_cast_skip */
 let CS=null;const csD=t=>t?new Date(t).toLocaleDateString('ko-KR',{year:'2-digit',month:'numeric',day:'numeric'}):'';
 const csSt={rumor:'검토 보도',confirmed:'확정 보도',declined:'고사 보도'};
-async function csLoad(){$('#csBox').innerHTML='<div class="msg">불러오는 중</div>';const [{data,error},w]=await Promise.all([sb.rpc('admin_cast_queue',{days:+$('#csD').value||60}),sb.rpc('admin_watch',{days:90})]);if(error){$('#csBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}CS=data;CS.watch=(w&&w.data)||[];csPaint()}
-function csPaint(){const d=CS||{},P=d.pending||[],N=d.nomatch||[],R=d.reveals||[],U=d.rumors||[];const q=document.querySelector('[data-q="cast"]');if(q)q.textContent=P.filter(x=>x.stage==='confirmed').length||'';
- let h='<h2>발표 대기('+P.length+')</h2>';
- h+=P.length?P.map(x=>{const opts=(x.roles||[]).map(r=>`<option value="${r.id}"${r.id===x.role_id?' selected':''}${(r.stage==='cast'||r.stage==='airing')&&r.id!==x.role_id?' disabled':''}>${esc(r.ch)}${r.stage==='cast'?(r.id===x.role_id?' (투표 마감됨)':' (발표됨)'):''}</option>`).join('');
+async function csLoad(){$('#csBox').innerHTML='<div class="msg">불러오는 중</div>';const [{data,error},w,vf]=await Promise.all([sb.rpc('admin_cast_queue',{days:+$('#csD').value||60}),sb.rpc('admin_watch',{days:90}),sb.rpc('admin_verify',{p_kind:'cast'})]);if(error){$('#csBox').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}CS=data;CS.watch=(w&&w.data)||[];CS.vf=vf.data||null;csPaint()}
+function csPaint(){const d=CS||{},P=d.pending||[],N=d.nomatch||[],R=d.reveals||[],U=d.rumors||[];const V=d.vf||{},C=V.cases||[],A=C.filter(c=>c.grp==='ask'),T=C.filter(c=>c.grp==='watch'),D=C.filter(c=>c.grp==='done');tabN('cast',A.length);
+ let h=vfOff(d.vf)+'<h2>확인이 필요한 것('+A.length+')</h2>';const byId=Object.fromEntries(P.map(x=>[x.id,x]));
+ h+=A.length?A.map(c=>{const x=byId[c.sid];if(!x)return '';const opts=(x.roles||[]).map(r=>`<option value="${r.id}"${r.id===x.role_id?' selected':''}${(r.stage==='cast'||r.stage==='airing')&&r.id!==x.role_id?' disabled':''}>${esc(r.ch)}${r.stage==='cast'?(r.id===x.role_id?' (투표 마감됨)':' (발표됨)'):''}</option>`).join('');
   return `<div class="card"><div class="i"><b>《${esc(x.title||x.work)}》</b> ${esc(x.ch||'배역 미상')} 역 <b>${esc(x.name)}</b>, ${csSt[x.stage]||x.stage}, ${csD(x.pub)}</div>
-  <div class="sm"><a href="${esc((x.news||{}).url||'#')}" target="_blank" rel="noopener">${esc((x.news||{}).source||'')} ${esc((x.news||{}).title||'')}</a></div>
-  <div class="sm">${x.role_id&&x.role_stage==='cast'?'<b>투표는 자동으로 마감했어요.</b> 포인트와 적중 알림은 결과 발표를 눌러야 나가요. 오보면 아님을 누르면 투표가 다시 열려요. ':''}${x.role_id?`발표 전 투표 ${x.voters}명, 그중 ${esc(x.name)} ${x.hits}명${x.rumor_at?`, 첫 검토 보도 ${csD(x.rumor_at)}`:''}`:'배역을 골라 주세요(기사 배역명이 판 배역과 다르거나 그 배우가 후보로 없음)'}</div>
-  <div class="row2" style="margin-top:6px">${opts?`<select data-csrole="${x.id}">${x.role_id?'':'<option value="">배역 고르기</option>'}${opts}</select>`:''}${x.stage==='confirmed'&&opts?`<button class="ok" data-csgo="${x.id}">결과 발표</button>`:''}<button data-csskip="${x.id}">아님(오보, 다른 작품)</button></div></div>`}).join(''):'<div class="msg">없어요</div>';
- h+='<h2>최근 결과 발표('+R.length+')</h2>'+(R.length?R.map(r=>`<div class="card"><div class="i"><b>《${esc(r.title)}》</b> ${esc(r.ch)} 역 ${esc(r.name)}, ${csD(r.ann_at)}. 발표 전 투표 ${r.voters}명, 적중 ${r.hits}명${r.rumor_hits?`(소문 전 ${r.rumor_hits}명)`:''}</div><div class="sm" style="margin-top:6px">SNS 게시 초안</div><textarea rows="3" style="width:100%">${esc(r.post||'')}</textarea><div class="row2"><button data-cscopy>초안 복사</button><a class="b" href="./#hit/${r.role_id}" target="_blank" rel="noopener">적중 카드 보기</a></div></div>`).join(''):'<div class="msg">없어요</div>');
- h+='<h2>판이 없는 작품('+N.length+')</h2>'+(N.length?N.map(w=>`<div class="card"><div class="i"><b>《${esc(w.work)}》</b> 캐스팅 기사 ${w.n}건, 최근 ${csD(w.last)}${w.work_id?'':', 작품 DB에 없음'}</div>${(w.items||[]).slice(0,4).map(i=>`<div class="sm">${csD(i.pub)} ${esc(i.name)}${i.ch?` (${esc(i.ch)})`:''} ${csSt[i.stage]||''}: <a href="${esc(i.url||'#')}" target="_blank" rel="noopener">${esc(i.news||'')}</a></div>`).join('')}<div class="row2" style="margin-top:6px"><button class="ok" data-csmk="${esc(w.work)}">판 초안</button><button data-csskipw='${esc(JSON.stringify((w.items||[]).map(i=>i.id)))}'>넘기기</button></div></div>`).join(''):'<div class="msg">없어요</div>');
+  ${vfLine(c)}${vfSrc(c,true)}
+  <div class="sm">${x.role_id?`발표 전 투표 ${x.voters}명, 그중 ${esc(x.name)} ${x.hits}명`:'배역을 골라 주세요'}</div>
+  <div class="row2" style="margin-top:6px">${opts?`<select data-csrole="${x.id}">${x.role_id?'':'<option value="">배역 고르기</option>'}${opts}</select>`:''}${x.stage==='confirmed'&&opts?`<button class="ok" data-csgo="${x.id}">결과 발표</button>`:''}<button data-csskip="${x.id}">아님</button></div></div>`}).join(''):'<div class="msg">없어요</div>';
+ const vfRow=c=>`<div style="margin-top:10px"><div class="i"><b>《${esc(c.title||'')}》</b> ${c.ch?esc(c.ch)+' 역 ':''}<b>${esc(c.name)}</b></div>${vfLine(c)}${vfSrc(c)}</div>`;
+ h+=`<details class="card"><summary>자동으로 확인하는 중(${T.length})</summary>${T.map(vfRow).join('')||'<div class="sm">없어요</div>'}</details><details class="card"><summary>최근 자동 처리(${D.length})</summary>${D.map(vfRow).join('')||'<div class="sm">없어요</div>'}</details>`;
+ h+='<h2>최근 결과 발표('+R.length+')</h2>'+(R.length?R.map(r=>`<div class="card"><div class="i"><b>《${esc(r.title)}》</b> ${esc(r.ch)} 역 ${esc(r.name)}, ${csD(r.ann_at)}. 발표 전 투표 ${r.voters}명, 적중 ${r.hits}명${r.rumor_hits?`(소문 전 ${r.rumor_hits}명)`:''}</div><div class="sm" style="margin-top:6px">SNS 게시 초안</div><textarea rows="3" style="width:100%">${esc(r.post||'')}</textarea><div class="row2"><button data-cscopy>초안 복사</button><a class="b" href="./#hit/${r.role_id}" target="_blank" rel="noopener">적중 카드 보기</a><button data-csundo="${r.role_id}">되돌리기</button></div></div>`).join(''):'<div class="msg">없어요</div>');
+ h+='<details class="card"><summary>판이 없는 작품('+N.length+')</summary><div class="sm">제작 중 작품은 매일 판 초안을 자동으로 만들어 판 승인 탭에 올려요. 급한 작품만 눌러 주세요.</div>'+(N.length?N.map(w=>`<div class="card"><div class="i"><b>《${esc(w.work)}》</b> 캐스팅 기사 ${w.n}건, 최근 ${csD(w.last)}${w.work_id?'':', 작품 DB에 없음'}</div>${(w.items||[]).slice(0,4).map(i=>`<div class="sm">${csD(i.pub)} ${esc(i.name)}${i.ch?` (${esc(i.ch)})`:''} ${csSt[i.stage]||''}: <a href="${esc(i.url||'#')}" target="_blank" rel="noopener">${esc(i.news||'')}</a></div>`).join('')}<div class="row2" style="margin-top:6px"><button class="ok" data-csmk="${esc(w.work)}">판 초안</button><button data-csskipw='${esc(JSON.stringify((w.items||[]).map(i=>i.id)))}'>넘기기</button></div></div>`).join(''):'<div class="msg">없어요</div>')+'</details>';
  const W=CS.watch||[],wSt={popular:'원작 인기',rights:'판권',planning:'제작 확정',casting:'출연 검토',confirmed:'출연 확정'};
  h+='<h2>감시 중인 작품('+W.length+')</h2><div class="sm" style="margin-bottom:6px">뉴스와 커뮤니티에서 실사화 신호가 잡힌 작품(판 없는 것). 점수 높은 순. 판 초안을 누르면 판 승인 탭 제목 칸으로 가요</div>'+(W.length?W.slice(0,30).map(w=>`<div class="card"><div class="i"><b>《${esc(w.title)}》</b> ${esc(wSt[w.stage]||w.stage)}, 점수 ${w.score}${w.src_medium&&w.src_medium!=='모름'?`, ${esc(w.src_medium)} 원작${w.src_title?` 《${esc(w.src_title)}》`:''}`:''}${w.platform?`, ${esc(w.platform)}`:''}</div><div class="sm">기사 ${w.n_news}건${w.n_rumor?`, 검토 보도 ${w.n_rumor}`:''}${w.n_confirmed?`, 확정 ${w.n_confirmed}`:''}${w.n_comm?`, 커뮤니티 ${w.n_comm}`:''}${(w.actors||[]).length?`, 배우 ${esc(w.actors.join(', '))}`:''}</div>${(w.notes||[]).slice(0,3).map(n=>`<div class="sm">${csD(n.d)} ${n.u?`<a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t||'')}</a>`:esc(n.t||'')}</div>`).join('')}<div class="row2" style="margin-top:6px"><button class="ok" data-csmk="${esc(w.title)}">판 초안</button><button data-wign="${w.id}">넘기기</button></div></div>`).join(''):'<div class="msg">아직 없어요</div>');
  h+='<details class="card"><summary>판 배역에 반영된 검토, 고사 보도('+U.length+')</summary>'+U.map(r=>`<div class="sm">${csD(r.pub)} 《${esc(r.title||r.work)}》 ${esc(r.role||r.ch||'')} ${esc(r.name)} ${csSt[r.stage]||''}</div>`).join('')+'</details>';
  $('#csBox').innerHTML=h}
 document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="cast"]')&&!CS)csLoad();if(t.closest('[data-csload]'))csLoad();
  const g=t.closest('[data-csgo]');if(g){const id=+g.dataset.csgo,sel=document.querySelector(`[data-csrole="${id}"]`),rid=sel&&sel.value?+sel.value:null;const x=(CS.pending||[]).find(y=>y.id===id)||{};
-  if(!confirm(`《${x.title||x.work}》 ${x.name} 결과 발표를 할까요? 발표 전에 고른 팬에게 알림과 포인트가 가고 되돌릴 수 없어요`))return;
+  if(!confirm(`《${x.title||x.work}》 ${x.name} 결과 발표를 할까요? 발표 전에 고른 팬에게 알림과 포인트가 가요`))return;
   g.disabled=true;const {data,error}=await sb.rpc('admin_reveal',{sid:id,rid});if(error){alert(error.message);g.disabled=false;return}alert(`발표했어요. 적중 ${data.hits}명${data.rumor_hits?`, 소문 전 ${data.rumor_hits}명`:''}`);csLoad();return}
+ const cu=t.closest('[data-csundo]');if(cu){if(!confirm('이 발표를 되돌릴까요? 나간 포인트를 거두고 투표를 다시 열어요.'))return;const {error}=await sb.rpc('admin_reveal_undo',{rid:+cu.dataset.csundo});if(error)alert(error.message);else csLoad();return}
  const k=t.closest('[data-csskip]');if(k){const why=prompt('넘기는 이유(선택)','')??null;if(why===null)return;const {error}=await sb.rpc('admin_cast_skip',{sid:+k.dataset.csskip,why});if(error)alert(error.message);else csLoad();return}
  const kw=t.closest('[data-csskipw]');if(kw){if(!confirm('이 작품의 신호를 모두 넘길까요?'))return;for(const id of JSON.parse(kw.dataset.csskipw)){await sb.rpc('admin_cast_skip',{sid:id,why:'판 만들지 않음'})}csLoad();return}
  const wi=t.closest('[data-wign]');if(wi){const {error}=await sb.rpc('admin_watch_set',{wid:+wi.dataset.wign,st:'ignored'});if(error)alert(error.message);else csLoad();return}

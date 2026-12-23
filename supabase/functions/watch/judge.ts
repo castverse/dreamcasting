@@ -20,12 +20,13 @@ const prompt = (rows: Item[]) => `너는 가상 캐스팅 서비스의 운영자
  - fan_cast: 팬이 배우를 배역에 맞춰 봄(가상 캐스팅, "이 배역은 이 배우", 배우를 배역으로 그린 AI 영상이나 상상 예고편도 배우 실명과 배역이 이어지면 포함)
  - rumor: 실사화, 드라마화, 영화화, 리메이크의 캐스팅 소식(누가 맡는지가 글에 나옴)
  - synchro: 원작 인물과 그 배역을 맡은(맡을) 배우를 나란히 놓고 닮은 정도나 캐스팅을 품평
+ - cast_post: 제목이 이 작품의 가상 캐스팅, 캐스팅 결과, 캐스팅 라인업 글이라고 분명히 말하지만 여기 적힌 글에는 배우 실명이 안 보임
 
 거르는 이유 코드
  - game: 게임 플레이, 그래픽, 게임 예고편, 게임 홍보 실사 영상, 게임 속 성우나 모션 배우 이야기
- - alike: 게임이나 장면이 어떤 배우나 영화를 닮았다, 참고했다, 우연이냐는 이야기. 게임에서 배우 흉내 내기. 배우에게 배역을 맡기자는 이야기가 아님
+ - alike: 게임이나 장면이 어떤 배우나 영화를 닮았다, 참고했다, 우연이냐는 이야기. 게임에서 배우 흉내 내기. 배우에게 배역을 맡기자는 이야기가 아님. 게임 장면에 배우 이름만 붙인 편집 영상도 여기
  - ai: 배우 실명 없이 AI, 팬, 코스프레로 만든 실사화("실사화 촬영현장", "셀카" 같은 제목도 배우 실명이 없으면 여기)
- - clip: 이미 나온 작품의 예고편, 본편 장면, 몰아보기, 줄거리, 결말, 회차 리뷰, 시청률, 해외 반응. 출연 배우 이름이 나와도 캐스팅 이야기가 중심이 아니면 여기
+ - clip: 이미 나온 작품의 예고편, 본편 장면, 몰아보기, 줄거리, 결말, 회차 리뷰, 시청률, 해외 반응. 출연 배우 이름이 나와도 캐스팅 이야기가 중심이 아니면 여기. 이미 공개된 작품의 예고편 반응, 출연진 인터뷰, 제작발표회 현장도 여기
  - noactor: 실사화나 제작 소식이지만 배우 실명이 없음
  - other: 이 작품 이야기가 아님
  - meme: 밈, 농담
@@ -33,17 +34,18 @@ const prompt = (rows: Item[]) => `너는 가상 캐스팅 서비스의 운영자
 애매하면 거른다.
 
 예
-- 작품 GTA 6(게임): "Eva Mendes and Ryan Gosling are a real-life Jason and Lucia" → fan_cast. "This GTA 6 Getaway Is a Ryan Gosling Movie" → alike. "GTA 6 Live Action Trailer" → game.
+- 작품 GTA 6(게임): "Eva Mendes and Ryan Gosling are a real-life Jason and Lucia" → fan_cast. "This GTA 6 Getaway Is a Ryan Gosling Movie" → alike. "Ryan Gosling and Eva Mendes on GTA VI? Coincidence?", "Ryan Gosling x GTA edit" → alike. "GTA 6 Live Action Trailer" → game.
 - 작품 블리치(만화): "블리치 촬영현장 실사화 오리히메 셀카" → ai. "블리치 실사판 이치고 역에 후쿠시 소타 확정" → rumor.
-- 작품 《재혼 황후》: "신민아X주지훈 웹툰 실사화 캐스팅 공개" → rumor. "재혼 황후 시청률 1위" → clip.
+- 작품 《재혼 황후》: "신민아X주지훈 웹툰 실사화 캐스팅 공개" → rumor. "재혼 황후 시청률 1위" → clip. "재혼 황후 가상 캐스팅.jpg"(배우 이름 안 보임) → cast_post.
 
-답은 JSON 하나: {"r":[{"n":번호,"k":"fan_cast|rumor|synchro|game|alike|ai|clip|noactor|other|meme|news","a":["글에 적힌 표기 그대로의 배우 이름"],"w":"그렇게 본 이유 한 문장(한국어 40자 안팎)"}]}
+답은 JSON 하나: {"r":[{"n":번호,"k":"fan_cast|rumor|synchro|cast_post|game|alike|ai|clip|noactor|other|meme|news","a":["글에 적힌 표기 그대로의 배우 이름"],"w":"그렇게 본 이유 한 문장(한국어 40자 안팎)"}]}
 모든 번호에 답해.
 
 ${rows.map((x, i) => `[${i + 1}] 작품: ${x.ctx.title} (${[x.ctx.kind, x.ctx.year, x.ctx.orig].filter(Boolean).join(", ")})${x.ctx.roles ? ` / 배역: ${x.ctx.roles}` : ""}${x.ctx.cast ? ` / 원작 출연: ${x.ctx.cast}` : ""}
 출처: ${x.site}, 올린 곳: ${x.author}${x.cat === "20" ? ", 유튜브 분류: 게임" : ""}${x.len ? `, 길이 ${x.len}초` : ""}${x.label ? `\n이 작품 구간 제목: ${x.label}` : ""}
 제목: ${x.title}${x.tags ? `\n태그: ${x.tags.slice(0, 200)}` : ""}${x.desc ? `\n설명: ${x.desc.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").slice(0, 600)}` : ""}`).join("\n\n")}`;
 
+const CASTPOST = /가상\s*캐스팅|캐스팅\s*(결과|현황|라인업|명단)|fan\s*-?cast|dream\s*-?cast/i;
 const flat = (s: string) => s.toLowerCase().replace(/[\s.\-_#'"]/g, "");
 async function one(rows: Item[], deadline: number): Promise<Out[]> {
   // Gemini 크레딧이 떨어진 때(12/19~)에도 도는 Claude를 먼저, 안 되면 Gemini
@@ -53,7 +55,10 @@ async function one(rows: Item[], deadline: number): Promise<Out[]> {
   for (const r of (JSON.parse(m[0]).r || []) as { n?: number; k?: string; a?: unknown[]; w?: string }[]) {
     const x = rows[Number(r.n) - 1], k = String(r.k || ""); if (!x || out.some((o) => o.id === x.id)) continue;
     const w = String(r.w || "").slice(0, 80), src = flat(`${x.title} ${x.tags} ${x.desc} ${x.label || ""}`);
-    if (YES.includes(k)) {
+    // 제목이 가상 캐스팅 글이면 이름이 안 보여도 남기고, 이름은 원문에서 확인하라고 적음
+    if (k === "cast_post" || (YES.includes(k) && CASTPOST.test(x.title) && !(Array.isArray(r.a) && r.a.length))) {
+      out.push(CASTPOST.test(x.title) ? { id: x.id, keep: true, kind: "fan_cast", why: `제목이 가상 캐스팅 글. 배우 이름은 원문에서 확인. ${w}`, actors: [] } : { id: x.id, keep: false, kind: "", why: `${NO.noactor}. ${w}`, actors: [] });
+    } else if (YES.includes(k)) {
       const a = (Array.isArray(r.a) ? r.a : []).map(String).filter((n) => n.trim().length > 1 && src.includes(flat(n))).slice(0, 6); // 글에 정말 적힌 이름만
       out.push(a.length ? { id: x.id, keep: true, kind: k, why: `${a.slice(0, 3).join(", ")}: ${w}`, actors: a } : { id: x.id, keep: false, kind: "", why: `${NO.noactor}. ${w}`, actors: [] });
     } else if (NO[k]) out.push({ id: x.id, keep: false, kind: "", why: `${NO[k]}. ${w}`, actors: [] });

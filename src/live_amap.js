@@ -14,7 +14,7 @@ const amPath=(a,b)=>amGet(AM.p,a+'/'+b,'amap_path',{p_a:a,p_b:b});
 const amT=n=>({id:n[0],n:n[1],p:n[2],d:n[3]}),amK=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
 /* ---------- 화면 틀 ---------- */
 const amPhoto=t=>arcPo(t.p);
-const amHead=(on,t)=>`<header class="arc-hd bmp-hd"><h1>배우 지도</h1>${on?'<button type="button" class="ds-btn sec sm" data-act="bmp-pick" data-k="c">배우 바꾸기</button>':''}</header>${t?`<p class="arc-tl no-xl">${t}</p>`:''}`;
+let amHead=(on,t)=>`<header class="arc-hd bmp-hd"><h1>배우 지도</h1>${on?'<button type="button" class="ds-btn sec sm" data-act="bmp-pick" data-k="c">배우 바꾸기</button>':''}</header>${t?`<p class="arc-tl no-xl">${t}</p>`:''}`;
 const amMsg=(t,b)=>amHead('','')+`<div class="bmp-0"><p>${t}</p><button type="button" class="ds-btn" data-act="bmp-pick" data-k="c">${b}</button></div>`;
 const amRate=x=>/rate_limited/.test(String(x&&x.message));
 async function amPaint(e,s){ARC.pk=null;const id=amStart(ARC.id),to=ARC.id?ARC.to||0:0,G=AM.G;
@@ -24,11 +24,13 @@ async function amPaint(e,s){ARC.pk=null;const id=amStart(ARC.id),to=ARC.id?ARC.t
  const M=to?AM.p:AM.m;let d=M.get(to?id+'/'+to:id);
  if(!d){e.innerHTML=amHead('','')+'<p class="arc-e ld">선을 잇는 중</p>';let err=null;try{d=await(to?amPath(id,to):amNet(id))}catch(x){err=x}if(s!==ARC.seq)return;
   if(err){e.innerHTML=amHead('','')+(amRate(err)?'<p class="arc-e">오늘은 지도를 충분히 둘러봤어요. 내일 다시 펼쳐 주세요</p>':arcFail());return}
-  if(to&&!d){AM.c=id;const x=AM.m.get(id);AM.nm=x?x.n[0][1]:'';e.innerHTML=amMsg('그 배우까지는 아직 이을 수 없어요.<br>지금은 한국 배우끼리 이어 볼 수 있어요.','다른 배우까지 이어 보기').replace('data-k="c"',x?'data-k="to"':'data-k="c"');return}
-  if(!d||d.none){e.innerHTML=amMsg('이 배우의 지도는 아직 준비 중이에요.<br>지금은 한국 배우의 지도를 볼 수 있어요.','다른 배우 고르기');return}}
+  if(to&&!d){AM.c=id;const x=AM.m.get(id);AM.nm=x?x.n[0][1]:'';e.innerHTML=amMsg('그 배우까지는 아직 이을 수 없어요.<br>함께한 작품이 더 쌓이면 길이 생겨요.','다른 배우까지 이어 보기').replace('data-k="c"',x?'data-k="to"':'data-k="c"');return}
+  if(!d||d.none){e.innerHTML=amMsg('이 배우의 지도는 아직 준비 중이에요.<br>함께한 작품이 더 쌓이면 지도가 열려요.','다른 배우 고르기');return}}
  AM.c=id;AM.to=to;AM.hot=null;AM.N=d.n.map(amT);AM.nm=AM.N[0].n;AM.w=d.w||null;try{sessionStorage.setItem('dc_amap_c',id)}catch(x){}
  if(to){AM.L=(d.w||[]).map((w,i)=>({a:AM.N[i].id,b:AM.N[i+1].id}));amPathHTML(e);amPathLay();amPathRun(true)}else{amNetHTML(e);amBegin(d)}}
-const amFace=(t,k)=>`<span class="ph" data-round${arcBg(ckSz(amPhoto(t),k))}></span><b>${esc(dnS(t.n))}</b>`;
+/* 얼굴 아래 이름. 원어와 한글이 함께 있거나 긴 외국 이름은 두 줄로(12/23) */
+const amLb=n=>{const d=dnS(n),m=/^(.+?)\s*\((.+)\)$/.exec(d);if(m)return esc(m[1])+'<br>'+esc(m[2]);const i=d.length>11?d.lastIndexOf(' '):-1;return i>0?esc(d.slice(0,i))+'<br>'+esc(d.slice(i+1)):esc(d)};
+const amFace=(t,k)=>`<span class="ph" data-round${arcBg(ckSz(amPhoto(t),k))}></span><b data-n="${esc(t.n)}">${amLb(t.n)}</b>`;
 const amNode=(t,k)=>`<button type="button" class="bmp-n ${k}" data-act="bmp-n" data-id="${t.id}" data-round aria-label="${esc(dnS(t.n))}">${amFace(t,'w342')}</button>`;
 function amNetHTML(e){e.innerHTML=amHead(1,'선은 <b>함께한 작품</b>, 얼굴을 누르거나 끌면 가운데로 와요')+`<div class="bmp-g net" id="amG"><canvas id="amC" aria-hidden="true"></canvas></div>
  <div class="bmp-cd no-xl" id="amCd"></div><div class="bmp-bt"><a class="ds-btn sec" id="amPg" data-act="arc-lk">배우 페이지</a><button type="button" class="ds-btn sec" data-act="bmp-pick" data-k="to">몇 단계면 만날까?</button></div>`}
@@ -40,7 +42,7 @@ function amCanvas(){const g=document.getElementById('amG'),c=document.getElement
 const amOff=()=>document.hidden||(typeof wpOn==='function'&&wpOn()),amShut=()=>document.querySelector('#dSheet.in,#fbSh');
 const amLine=(x,p,q,f)=>{x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f);x.stroke()};
 /* ---------- 두 배우를 잇는 길 ---------- */
-function amPathLay(){const V=amCanvas(),N=AM.N,k=N.length,W=V.W,u=V.H/k,z=k>4?.2:.24,P=new Map();V.g.style.setProperty('--u',Math.min(84,u*.66)+'px');N.forEach((t,i)=>P.set(t.id,{x:W*(i%2?1-z:z),y:u*(i+.5)-6}));AM.V=V;AM.T=P;
+function amPathLay(){const V=amCanvas(),N=AM.N,k=N.length,W=V.W,u=(V.H-26)/k,z=k>4?.2:.24,P=new Map();V.g.style.setProperty('--u',Math.min(84,u*.66)+'px');N.forEach((t,i)=>P.set(t.id,{x:W*(i%2?1-z:z),y:u*(i+.5)-6}));AM.V=V;AM.T=P;
  V.g.querySelectorAll('.bmp-n').forEach(b=>{const q=P.get(+b.dataset.id);b.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%)`});
  V.g.querySelectorAll('.bmp-wl').forEach((b,i)=>{const p=P.get(N[i].id),q=P.get(N[i+1].id);b.style.left=(p.x+q.x)/2+'px';b.style.top=(p.y+q.y)/2+'px'})}
 function amPathRun(open){cancelAnimationFrame(AM.raf);const {g,x,i:ink}=AM.V,t0=performance.now(),calm=!open||amCalm(),end=AM.L.length+1.5,F=[...g.querySelectorAll('.bmp-n')],B=[...g.querySelectorAll('.bmp-wl')];
@@ -71,12 +73,12 @@ function amPlace(d){const G=AM.G,c=G.ok=AM.c,W=G.W,H=G.H,S=G.S=Math.max(.8,Math.
  const n=F.length,pv=G.pv&&F.some(t=>t.id===G.pv)?ang(G.pv):null,a0=pv==null?-Math.PI/2+.35:pv,O=Array(n).fill(null),free=()=>O.map((o,i)=>o?-1:i).filter(i=>i>=0);
  F.filter(t=>ang(t.id)!=null).sort((x,y)=>(y.id===G.pv)-(x.id===G.pv)).forEach(t=>{const a=ang(t.id);O[free().sort((i,j)=>gap(a0+i/n*T,a)-gap(a0+j/n*T,a))[0]]=t});
  const left=F.filter(t=>!O.includes(t));for(let i=0;i<n;i++)if(!O[i]){const p=O[(i+n-1)%n];let k=p?left.findIndex(t=>lk(p.id,t.id)):0;O[i]=left.splice(k<0?0:k,1)[0]}
- const Q=[{t:N[0],k:0,tx:0,ty:0}];O.forEach((t,i)=>{const a=t.a=a0+i/n*T,f=.5+.02*F.indexOf(t);Q.push({t,k:1,tx:Math.cos(a)*rx*f,ty:Math.sin(a)*ry*f})});
- const kid=new Map();B.forEach(t=>{const p=O.find(o=>lk(o.id,t.id)&&!((kid.get(o.id)||0)>1))||O.find(o=>lk(o.id,t.id))||O[0],m=kid.get(p.id)||0;kid.set(p.id,m+1);t.par=p.id;const a=p.a+[-.52,.52,0,-.9,.9][m%5]*Math.PI/n+m*.003;Q.push({t,k:2,tx:Math.cos(a)*rx*1.02,ty:Math.sin(a)*ry*1.02})});
+ const hx=t=>AM.ob&&/<br>/.test(amLb(t.n))?6*S:0,Q=[{t:N[0],k:0,tx:0,ty:0,h:hx(N[0])}];O.forEach((t,i)=>{const a=t.a=a0+i/n*T,f=.5+.02*F.indexOf(t);Q.push({t,k:1,tx:Math.cos(a)*rx*f,ty:Math.sin(a)*ry*f,h:hx(t)})});
+ const kid=new Map();B.forEach(t=>{const p=O.find(o=>lk(o.id,t.id)&&!((kid.get(o.id)||0)>1))||O.find(o=>lk(o.id,t.id))||O[0],m=kid.get(p.id)||0;kid.set(p.id,m+1);t.par=p.id;const a=p.a+[-.52,.52,0,-.9,.9][m%5]*Math.PI/n+m*.003;Q.push({t,k:2,tx:Math.cos(a)*rx*1.02,ty:Math.sin(a)*ry*1.02,h:hx(t)})});
  Q.forEach(q=>{q.x=q.tx;q.y=q.ty});
  for(let i=0;i<260;i++){const u=i<200?.06:.02;Q.forEach(q=>{q.x+=(q.tx-q.x)*u;q.y+=(q.ty-q.y)*u});
-  for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}}
-  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}const h=D[q.k]/2+6;q.x=Math.max(h-rx,Math.min(rx-h,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm,q.y))})}
+  for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm+p.h+q.h;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}}
+  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}if(AM.ob){const o=AM.ob(G),dx=q.x-o.x||.1,dy=q.y-o.y||.1,l=Math.hypot(dx,dy),m=(D[q.k]+o.d)/2+nm;if(l<m){q.x+=dx/l*(m-l);q.y+=dy/l*(m-l)}}const h=D[q.k]/2+6;q.x=Math.max(h-rx,Math.min(rx-h,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm-q.h*2,q.y))})}
  /* 화면 자리를 지도 자리로 옮기고, 새 배우는 이어 준 배우 곁에서 자라남. 빠지는 배우는 바깥으로 */
  const on=new Set();Q.forEach(q=>{const [u,v]=amFi(q.x/rx,q.y/ry),x=ax+u*rx,y=ay+v*ry,id=q.t.id;on.add(id);let o=G.n.get(id);if(!o||o.out===2){const f=G.n.get(q.t.par)||G.n.get(c)||{x:ax,y:ay};o={x:f.x,y:f.y,a:0,el:amEl(q.t)};G.n.set(id,o)}o.t=q.t;o.tx=x;o.ty=y;o.out=0});
  G.n.forEach((o,id)=>{if(on.has(id)||o.out)return;o.out=1;o.tx=ax+(o.x-ax)*1.5;o.ty=ay+(o.y-ay)*1.5});
@@ -147,7 +149,7 @@ async function amOpen(t,f,m){const c=f?f.id:AM.c,a=dnS(f?f.n:AM.nm),b=dnS(t.n),s
  if(!d){y.textContent='함께한 작품을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요';return}
  y.innerHTML=d.n?`${esc(a)} 님과 <b>함께한 작품 ${d.n}편</b><br>${amYrs(d).slice(2)}`:d.via?`아직 함께한 작품은 없어요.<br>두 사람 모두 <b>${esc(dnS(m?m.n:d.via.n))}</b> 님과 함께 연기했어요`:'아직 함께한 작품은 없어요.<br>여러 배우를 건너 이어져 있어요';
  if(d.w.length)s.querySelector('#amWk').innerHTML=d.w.slice(0,4).map(w=>`<button type="button" class="bmp-w" data-act="arc-w" data-m="${w.m==='movie'?'movie':'tv'}" data-id="${+w.id}"><b>${esc(w.t)}</b><span>${w.l?'둘 다 주요 배역, ':''}${w.y?w.y+', ':''}${w.m==='movie'?'영화':'드라마'}</span></button>`).join('')+(d.n>4?`<p class="arc-sp">이 밖에 ${d.n-4}편이 더 있어요</p>`:'')}
-function amPick(k){const F=arcFavs('a').filter(f=>+f.ref&&(k!=='to'||+f.ref!==AM.c)).slice(0,9),act=k==='to'?'bmp-to':'bmp-mv';fbOpen({t:k==='to'?`${dnS(AM.nm)} 님에서 누구까지 이어 볼까요?`:'누구를 가운데에 놓을까요?',ph:'배우 이름',k:'amap',hint:F.length?`<div class="fb-g">${F.map(f=>fbCard({id:+f.ref,n:f.label,img:arcFace(f.label,''),sub:'내 최애'},`data-act="${act}" data-id="${+f.ref}"`)).join('')}</div>`:`<p class="fb-e">${k==='to'?'한국 배우의 이름을 적어 주세요':'좋아하는 배우의 이름을 적어 주세요'}</p>`,run:async q=>fbGrid(await fbFind(q,'a'),x=>fbCard(x,`data-act="${act}" data-id="${x.id}"`))})}
+function amPick(k){const F=arcFavs('a').filter(f=>+f.ref&&(k!=='to'||+f.ref!==AM.c)).slice(0,9),act=k==='to'?'bmp-to':'bmp-mv';fbOpen({t:k==='to'?`${dnS(AM.nm)} 님에서 누구까지 이어 볼까요?`:'누구를 가운데에 놓을까요?',ph:'배우 이름',k:'amap',hint:F.length?`<div class="fb-g">${F.map(f=>fbCard({id:+f.ref,n:f.label,img:arcFace(f.label,''),sub:'내 최애'},`data-act="${act}" data-id="${+f.ref}"`)).join('')}</div>`:`<p class="fb-e">${k==='to'?'이어 보고 싶은 배우의 이름을 적어 주세요':'좋아하는 배우의 이름을 적어 주세요'}</p>`,run:async q=>fbGrid(await fbFind(q,'a'),x=>fbCard(x,`data-act="${act}" data-id="${x.id}"`))})}
 /* 세 단계 이상 떨어진 배우 한 명을 서버가 골라 줌 */
 async function amFar(b){if(AM.busy)return;const c=AM.c,s=ARC.seq;AM.busy=1;b.disabled=true;try{const d=await rpc('amap_path',{p_a:c,p_b:null});if(s!==ARC.seq||ARC.v!=='map'||amOff())return;if(!d||!d.w){toast('지금은 찾지 못했어요. 한 번 더 눌러 주세요');return}const z=d.n[d.n.length-1][0];AM.p.set(c+'/'+z,d);hashGo('amap/'+c+'/'+z)}catch(x){toast(/rate_limited/.test(String(x&&x.message))?'오늘은 충분히 찾아봤어요. 내일 이어서 찾을 수 있어요':'지금은 찾지 못했어요. 한 번 더 눌러 주세요')}finally{AM.busy=0;b.disabled=false}}
 /* ---------- 잇기 ---------- */
@@ -159,7 +161,7 @@ if(amOn&&ARC_ON){
  /* 입구 1: 배우 도감 */
  const li=arcList;arcList=function(e){li.apply(this,arguments);if(ARC.v!=='people')return;const h=e.querySelector('.arc-hd'),f=arcFavs('a')[0];if(h)h.insertAdjacentHTML('beforebegin',`<button type="button" class="bmp-in1" data-act="arc-go" data-h="amap${f&&+f.ref?'/'+(+f.ref):''}"><b>배우 지도</b><span>${f?`${esc(dnS(f.label))} 님 곁에는 누가 있을까`:'함께한 작품으로 이어진 배우들'}</span><i aria-hidden="true">›</i></button>`)};
  /* 입구 2: 배우 페이지 "자주 함께한 배우" */
- const lc=loadCostars;loadCostars=async function(pid,name){await lc.apply(this,arguments);const b=document.querySelector('#costar:not([hidden])'),k=b&&PAGE&&PAGE.pid===pid&&b.querySelector('.co');if(k&&!b.querySelector('.bmp-ln')&&/^[가-힣 ]+$/.test(name))k.insertAdjacentHTML('afterend',`<a class="ds-btn sec wide bmp-ln" href="#amap/${+pid}">${esc(dnS(name))} 님의 배우 지도 보기</a>`)};
+ const lc=loadCostars;loadCostars=async function(pid,name){await lc.apply(this,arguments);const b=document.querySelector('#costar:not([hidden])'),k=b&&PAGE&&PAGE.pid===pid&&b.querySelector('.co');if(k&&!b.querySelector('.bmp-ln'))k.insertAdjacentHTML('afterend',`<a class="ds-btn sec wide bmp-ln" href="#amap/${+pid}">${esc(dnS(name))} 님의 배우 지도 보기</a>`)};
  addEventListener('resize',()=>{const g=document.getElementById('amG');if(ARC.v!=='map'||!g||(g.clientWidth===AM.W&&g.clientHeight===AM.H))return;if(AM.to){amPathLay();amPathRun(false);return}const d=AM.m.get(AM.c);if(AM.G&&d&&!AM.G.wait){Object.assign(AM.G,amCanvas());amPlace(d);amGo()}});
  const inG=e=>AM.G&&!AM.to&&e.target.closest&&e.target.closest('#amG.net');let dr=null;
  document.addEventListener('pointerdown',e=>{if(!inG(e)||(e.pointerType==='mouse'&&(e.button||e.ctrlKey))||dr)return;const G=AM.G;clearTimeout(AM.wt);G.whl=0;if(!AM.hot||!AM.hot.mine){AM.hot=null;amCard()}G.tour=0;dr={id:e.pointerId,x:e.clientX,y:e.clientY,v:[]}});

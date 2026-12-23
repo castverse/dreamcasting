@@ -9,7 +9,7 @@ const wpOn=()=>{const m=document.getElementById('wkModal');return !!m&&m.classLi
 const WP_IC={share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>'};
 const wpSvg=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WP_IC[k]}</svg>`;
 const wpBg=u=>u?` style="background-image:url('${esc(String(u).replace(/'/g,'%27'))}')"`:'';
-function wpFrom(){const p=WP.st[WP.st.length-1];if(p)return rtCut(p.t,12);if(WP.nav==null)return '작품 도감';const h=decodeURIComponent(String(WP.nav).replace(/^#/,''));return h==='explore'?'작품 도감':h==='actors'?'배우 도감':h==='types'?'배역 도감':rtCut(ui2Name(h).replace(/~\d+$/,''),12)}
+function wpFrom(){const p=WP.st[WP.st.length-1];if(p)return rtCut(p.t,12);if(WP.nav==null)return '작품 도감';const h=decodeURIComponent(String(WP.nav).replace(/^#/,''));return h==='explore'?'작품 도감':h==='actors'?(typeof adxOn!=='undefined'&&adxOn?'배우 지도':'배우 도감'):h==='types'?'배역 도감':rtCut(ui2Name(h).replace(/~\d+$/,''),12)}
 const wpBackHTML=()=>`<button type="button" class="wkp-back" data-act="wkp-back">‹ ${esc(wpFrom())}</button>`;
 function wpClass(){const on=wpOn(),was=document.documentElement.classList.contains('wkp-on');document.documentElement.classList.toggle('wkp-on',on);document.body.classList.toggle('wkp-on',on);const m=document.getElementById('wkModal');if(m)m.classList.add('wkp');if(on!==was)try{renderTabbar()}catch(e){}}
 /* 이름 뒤 연도와 장르 한 줄 */

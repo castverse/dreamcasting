@@ -173,11 +173,10 @@ function meLayout(){const pg=document.querySelector('.pg.user');if(!pg)return;co
  const cal=id.querySelector('.me-cal'),mgr=id.querySelector('#meMgr');if(cal){cal.dataset.mt='mgr';if(mgr&&mgr.nextElementSibling!==cal)mgr.after(cal)}}
 async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_seen')||0}catch(e){}if(!seen)seen=Date.now()-7*864e5;
  try{localStorage.setItem('dc_me_seen',String(Date.now()))}catch(e){}
- const chips=[],un=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0);
+ const chips=[];/* 알림은 src/live_notice.js가 명함 아래 한 줄로 */
  try{const m=await rpc('pm_mine',{});if(typeof PM!=='undefined')PM.mine=m;const n=((m&&m.bets)||[]).filter(b=>b.settled_at&&new Date(b.settled_at)>seen).length;if(n)chips.push(['ck',`정산된 촉 ${n}`,'결과 보기'])}catch(e){}
  try{const fav=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name);if(fav.length){const L=await rpc('news_feed',{lim:20,who:fav})||[];const n=L.filter(x=>x.pub&&new Date(x.pub)>seen).length;if(n)chips.push(['nw',`내 배우 소식 ${n}`,'지금 소식'])}}catch(e){}
  try{const D=(typeof DECK!=='undefined'&&DECK)||[],now=Date.now(),sn=(TOPICS||[]).filter(t=>isOpen(t)&&new Date(t.closes_at)>now&&new Date(t.closes_at)-now<864e5&&((D.find(d=>d.id===t.id)||{roles:[]}).roles||[]).some(r=>r.mine)).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));MEN.soon=sn.map(t=>t.id);if(sn.length)chips.push(['soon',sn.length>1?`내가 고른 판 ${sn.length}개 결과가 내일`:`《${sn[0].title}》 결과가 내일`,(D.find(d=>d.id===sn[0].id)||{roles:[]}).roles.some(r=>!r.mine)?'남은 배역 마저 고르기':'판 보기'])}catch(e){}
- if(un)chips.push(['bell',`새 알림 ${un}`,'알림 보기']);
  const h=chips.length?`<b class="mn-h">지난 방문 뒤 새로 온 것</b><div class="mn-row">${chips.map(([k,t,s])=>`<button class="mn-c" data-act="menew" data-k="${k}"><b>${esc(t)}</b><small>${s} ›</small></button>`).join('')}</div>`:`<p class="mn-e">지난 방문 뒤 새로 온 소식은 없어요</p>`;
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
 function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
@@ -188,8 +187,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-act="megea
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
  if(k==='soon'){const id=(MEN.soon||[])[0];if(id)hashGo(id);return}/* 12/12: 내가 표를 낸 판이 하루 안에 마감 */
  if(k==='ck'){if(typeof CK!=='undefined'){CK.v='mine';CK.auto=0;CK.mineAt=Date.now()}hashGo('pm');return}
- if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}hashGo('talk');return}
- if(k==='bell'){meGoTab('rec');showUpg('bell');setTimeout(()=>{const x=document.querySelector('.dpg[data-pg="bell"]');if(x)x.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
+ if(k==='nw'){if(typeof NW!=='undefined'){NW.f='fav';NW.fav=null}hashGo('talk')}});
 setInterval(()=>{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u')meLayout()},500);
 /* 12/6 David: 하단 탭을 옮길 때 라임 원이 예전 탭 자리에서 새 탭으로 미끄러져 이동(탭 막대는 다시 그려지므로 원은 따로 두고 위치만 옮김) */
 const TBI={x:null};

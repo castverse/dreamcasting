@@ -39,6 +39,9 @@ body.fst-play #iaSeg{visibility:hidden}
 /* 2차: 결과 시트 다음 판, 쉬어 가기, 저장 코드 화면 */
 .fst-left{margin:6px 0 4px;font-size:13px;color:#A9A39A;text-align:center}
 #dkPeek .fst-next{background:var(--cta,#FF7A1A);color:#141414;font-weight:700}
+/* 12/23 자동으로 넘어가기까지 남은 시간(버튼 안에서 차오름) */
+#dkPeek .fst-next{position:relative;overflow:hidden}
+.fst-tm{position:absolute;inset:0;background:rgba(0,0,0,.16);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .fst-br .fst-k{font-size:12px;color:#A9A39A}
 .fst-pw{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:#171717;margin:6px 0}
 .fst-pwu{font-size:12px;color:#A9A39A}

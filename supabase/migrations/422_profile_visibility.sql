@@ -1,7 +1,7 @@
 -- 프로필 공개 고르기 (David 12/23 결정: 게스트가 구글이나 카카오로 로그인하면 한 번 묻고, 나 탭에서 언제든 바꿈)
 -- 게스트는 지금처럼 비공개가 기본. vis_at은 스스로 고른 시각(비어 있으면 아직 묻지 않음)
 -- 공개는 구글, 카카오, 애플을 이은 계정만. 비공개로 바꾸기는 로그인한 누구나
--- 되돌리기: down/421_profile_visibility.down.sql
+-- 되돌리기: down/422_profile_visibility.down.sql
 alter table public.profiles add column if not exists vis_at timestamptz;
 create or replace function public.profile_vis_set(p_public boolean) returns jsonb
  language plpgsql security definer set search_path to 'public' as $f$

@@ -102,11 +102,25 @@ async function read(c: Case, xs: (It & { text: string })[]): Promise<any[]> {
     : `${common}확인할 내용: 배우 "${c.name}"이(가) 작품 "${c.work}"에 출연하기로 확정됐는가\n작품 설명: ${c.board || ""}\n배우 정보: ${c.facts || ""}\n우리 배역 목록: ${(c.roles || []).map((r) => `${r.id}=${r.ch}`).join(", ")}
 - verdict: "yes"(출연이 확정됐거나 이미 출연자로 공개, 촬영, 방송됨을 사실로 전함), "no"(출연하지 않음, 고사, 하차, 사실무근을 사실로 전함), "maybe"(제안받음, 검토 중, 긍정 검토, 논의 중, 물망, 유력처럼 아직 확정이 아님), "none"(다른 작품, 다른 배우, 같은 원작의 다른 영상물이나 다른 나라 제작판, 과거 작품 이야기)
 - 제목이 비슷한 다른 작품, 이름이 같은 다른 사람, 같은 원작의 다른 나라 판이면 반드시 "none"
-- role: 기사가 이 배우의 배역 이름을 말하고 그게 우리 배역 목록의 인물과 같으면 그 번호, 목록에 없는 배역이면 -1, 배역 이름을 말하지 않으면 0\n`;
+- pairs: 기사에 적힌 배역과 배우의 짝을 모두, [["배역 이름","배우 이름"]] 모양으로. 배역 이름은 기사에 적힌 그대로(황제, 후궁, 팀장 같은 신분이나 직업이 아니라 이름만). 이름이 적히지 않았으면 빈 배열. 확인할 배우는 "${c.name}"으로 적어\n`;
   const t = (await callAi(`${p}- quote: 판단의 근거가 되는 문장 하나를 기사(제목 또는 본문)에서 글자 그대로 옮겨(150자 안). yes, no일 때 필수
 - by: 그 사실을 공식으로 밝힌 곳(방송사, 제작사, 소속사, 출판사, 플랫폼, 기관) 이름이 기사에 적혀 있으면 그대로, 없으면 빈칸
-JSON 배열로만 답해: [{"i":번호,"verdict":"","quote":"","by":""${c.kind === "cast" ? ',"role":0' : ""}}]\n\n${arts}`, { feature: "verify", primary: "claude", json: true, temperature: 0, timeoutMs: 60000, maxTokens: 4000 })).text;
+JSON 배열로만 답해: [{"i":번호,"verdict":"","quote":"","by":""${c.kind === "cast" ? ',"pairs":[]' : ""}}]\n\n${arts}`, { feature: "verify", primary: "claude", json: true, temperature: 0, timeoutMs: 60000, maxTokens: 4000 })).text;
   const a = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)); if (!Array.isArray(a)) throw new Error("AI 답 모양이 다름"); return a;
+}
+// 기사 속 배역 짝: 우리 배역 번호는 AI에게 고르게 하지 않고(함께 나온 배우의 배역을 붙이는 일이 있었음), 기사에 적힌 이름 짝을 받아 코드가 맞춤
+// 목록에 없는 인물이면 -1, 배역 이름이 없거나 글에 없는 이름이면 null
+export function roleOf(c: Case, a: any, text: string): number | null {
+  const nm = norm(c.name!), tx = norm(text);
+  const ch = [...new Set((Array.isArray(a.pairs) ? a.pairs : []).filter((p: any) => Array.isArray(p) && norm(String(p[1] || "")) === nm).map((p: any) => norm(String(p[0] || ""))))].filter((x) => (x as string).length > 1 && tx.includes(x as string)) as string[];
+  if (!ch.length) return null;
+  const mine = (c.roles || []).filter((r) => r.ch.split(/[()\/,]/).map(norm).some((x) => x.length > 1 && ch.some((y) => x === y || x.includes(y) || y.includes(x))));
+  return mine.length === 1 ? mine[0].id : mine.length ? null : -1;
+}
+// 근거 문장이 기사에 있는지: 그대로 있거나, 띄어쓰기나 조사만 조금 다르게 옮긴 정도(여섯 글자 조각의 80% 이상)
+function quoted(q: string, all: string): boolean {
+  const a = norm(q), b = norm(all); if (a.length < 6) return false; if (b.includes(a)) return true; if (a.length < 20) return false;
+  let n = 0, t = 0; for (let i = 0; i + 6 <= a.length; i++) { t++; if (b.includes(a.slice(i, i + 6))) n++; } return n / t >= 0.8;
 }
 // ---- 4) 같은 보도 자료를 옮긴 기사 묶기
 function shingles(t: string) { const s = norm(t), o = new Set<string>(); for (let i = 0; i + 12 <= s.length; i += 1) o.add(s.slice(i, i + 12)); return o; }
@@ -122,7 +136,7 @@ export function decide(c: Case, S: Src[]): { verdict: "yes" | "no" | "wait"; why
     const off = xs.filter((s) => s.official && s.full); if (off.length && outs.size >= 2) return `${off[0].by} 공식 발표를 매체 ${outs.size}곳이 보도`;
     return null;
   };
-  const Y = pick("yes"), N = pick("no"), M = pick("maybe"); const t = (s: Src) => s.pub ? +new Date(s.pub) : 0;
+  const Y = pick("yes"), N = pick("no"), M = pick("maybe").filter((s) => !/기사에 없음|이야기가 아님/.test(s.why || "")); const t = (s: Src) => s.pub ? +new Date(s.pub) : 0;
   const lastY = Math.max(0, ...Y.map(t)), lastN = Math.max(0, ...N.map(t));
   const first = (xs: Src[]) => xs.map((s) => s.pub).filter(Boolean).sort()[0] || null;
   const base = { role_id: null as number | null, doubt: Y.length + N.length > 0 };
@@ -133,12 +147,16 @@ export function decide(c: Case, S: Src[]): { verdict: "yes" | "no" | "wait"; why
   }
   if (Y.length) {
     const p = proof(Y); if (!p) return { ...base, verdict: "wait", why: `확정 보도가 아직 ${new Set(Y.map((s) => s.outlet)).size}곳뿐`, at: null, n: Y.length };
-    if (M.length && Math.min(...M.map(t)) > lastY) return { ...base, verdict: "wait", why: "확정 보도 뒤에 아직 검토 중이라는 기사가 있음", at: null, n: Y.length };
+    // 이 배우(또는 질문)를 두고 아직 검토 단계라고 적은 나중 기사만 뒤집는 근거로 봄
+    const L = M.filter((s) => WEAK.test(s.quote + " " + s.title) && (c.kind === "ev" || norm(s.quote + " " + s.title).includes(norm(c.name!))));
+    if (L.length && Math.max(...L.map(t)) > lastY) return { ...base, verdict: "wait", why: "확정 보도 뒤에 아직 검토 중이라는 기사가 있음", at: null, n: Y.length };
     if (c.kind === "cast") {
       const rs = Y.map((s) => s.role_id).filter((r): r is number => r != null && r > 0), u = [...new Set(rs)];
       if (u.length > 1) return { ...base, verdict: "wait", why: "기사마다 배역이 다름", at: null, n: Y.length };
       if (!u.length && Y.some((s) => s.role_id === -1)) return { ...base, verdict: "yes", why: p + ", 우리 판에 없는 배역", at: first(Y), role_id: -1, n: Y.length };
       if (!u.length) return { ...base, verdict: "wait", why: "출연은 확정인데 어느 배역인지 적힌 기사가 없음", at: null, n: Y.length };
+      // 미리 이어진 배역이 없으면 배역까지 적은 매체가 두 곳 이상이어야 함
+      if (!c.role_id && new Set(Y.filter((s) => s.role_id === u[0]).map((s) => s.outlet)).size < 2) return { ...base, verdict: "wait", why: "배역까지 적은 매체가 한 곳뿐", at: null, n: Y.length };
       if (c.role_id && c.role_id !== u[0]) return { ...base, verdict: "wait", why: "지금 연결된 배역과 기사 속 배역이 다름", at: null, role_id: u[0], n: Y.length };
       return { ...base, verdict: "yes", why: p, at: first(Y), role_id: u[0], n: Y.length };
     }
@@ -155,14 +173,16 @@ async function run(c: Case, dbg: boolean) {
   const sr = await search(qs, c.from, c.to), got = sr.items; if (!sr.ok) { ok = false; err = "뉴스 검색 실패"; }
   const seen = new Set([...(c.seen || [])]), tk = new Set<string>(); const lo = +new Date(c.from) - 864e5, hi = c.to ? +new Date(c.to) : Infinity;
   const cand: (It & { o: { id: string; tier: string } })[] = [];
-  for (const x of got) {
+  // 본문을 바로 읽을 수 있는 주소(빙)를 구글 뉴스 주소보다 먼저
+  const direct = (x: It) => !/news\.google\./.test(x.url);
+  for (const x of [...got].sort((a, b) => +direct(b) - +direct(a))) {
     const t = x.pub ? +new Date(x.pub) : NaN; if (!x.title || isNaN(t) || t < lo || t > hi) continue;
     const o = outletOf(x.url, x.source) || (x.srcUrl ? outletOf(x.srcUrl, "") : null); if (!o) continue;
     const k = o.id + norm(x.title).slice(0, 24); if (tk.has(k) || seen.has(k)) continue; tk.add(k); cand.push({ ...x, o });
   }
-  const score = (x: It) => { const t = norm(x.title + x.desc); return keys.reduce((a, k) => a + (k && t.includes(norm(k)) ? 2 : 0), 0) + (/확정|계약|발표|출연|캐스팅|판권|결산/.test(x.title) ? 1 : 0); };
+  const score = (x: It) => { const t = norm(x.title + x.desc); return keys.reduce((a, k) => a + (k && t.includes(norm(k)) ? 2 : 0), 0) + (/확정|계약|발표|출연|캐스팅|판권|결산/.test(x.title) ? 1 : 0) + (direct(x) ? 1.5 : 0); };
   // 같은 매체만 몰리지 않게 매체마다 두 건까지, 관련 있어 보이는 것부터 열 건
-  const per: Record<string, number> = {}; const top = cand.map((x) => ({ x, s: score(x) })).filter((y) => y.s > 0).sort((a, b) => b.s - a.s).map((y) => y.x).filter((x) => (per[x.o.id] = (per[x.o.id] || 0) + 1) <= 2).slice(0, 10);
+  const per: Record<string, number> = {}; const top = cand.map((x) => ({ x, s: score(x) })).filter((y) => y.s >= 2).sort((a, b) => b.s - a.s).map((y) => y.x).filter((x) => (per[x.o.id] = (per[x.o.id] || 0) + 1) <= 2).slice(0, 10);
   const full = await Promise.all(top.map(async (x) => { const u = await realUrl(x.url); const text = await body(u, keys); return { ...x, url: u, k: x.o.id + norm(x.title).slice(0, 24), text: text.length > 200 && keys.some((k) => k && norm(text).includes(norm(k))) ? text : "" }; }));
   const src: (Src & { k: string; sh: Set<string> })[] = [];
   for (let i = 0; i < full.length; i += 5) {
@@ -171,12 +191,14 @@ async function run(c: Case, dbg: boolean) {
       for (const a of await read(c, part)) {
         const x = part[+a.i]; if (!x) continue; let v = ["yes", "no", "maybe"].includes(a.verdict) ? a.verdict : "none"; const all = x.title + "\n" + (x.text || x.desc), q = String(a.quote || "").slice(0, 200); let why = "";
         if (v === "yes" || v === "no") {
-          if (norm(q).length < 6 || !norm(all).includes(norm(q))) { v = "maybe"; why = "근거 문장이 기사에 없음"; }
+          if (!quoted(q, all)) { v = "maybe"; why = "근거 문장이 기사에 없음"; }
           else if (v === "yes" && WEAK.test(q)) { v = "maybe"; why = "근거 문장이 확정 표현이 아님"; }
           else if (c.kind === "cast" && (!norm(all).includes(norm(c.name!)) || !norm(all).includes(norm(c.work!)))) { v = "none"; why = "배우나 작품 이름이 기사에 없음"; }
+          else if (c.kind === "cast" && !norm(q + " " + x.title).includes(norm(c.name!))) { v = "maybe"; why = "근거 문장이 이 배우 이야기가 아님"; }
         }
+        const role = c.kind === "cast" ? roleOf(c, a, all) : null;
         const by = String(a.by || "").slice(0, 60);
-        src.push({ url: x.url, outlet: x.o.id, tier: x.o.tier, title: x.title.slice(0, 200), pub: x.pub, verdict: v, quote: q, official: !!by && norm(by).length > 1 && norm(x.text).includes(norm(by)), by, role_id: c.kind === "cast" ? (+a.role || null) : null, full: !!x.text, grp: "", why, k: x.k, sh: shingles(x.text) });
+        src.push({ url: x.url, outlet: x.o.id, tier: x.o.tier, title: x.title.slice(0, 200), pub: x.pub, verdict: v, quote: q, official: !!by && norm(by).length > 1 && norm(x.text).includes(norm(by)), by, role_id: role, full: !!x.text, grp: "", why, k: x.k, sh: shingles(x.text) });
       }
     } catch (e) { ok = false; err = "판별 실패 " + String((e as Error).message || e).slice(0, 160); }
   }

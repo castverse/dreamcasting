@@ -43,7 +43,9 @@ const ruC=id=>{const x=RU.i.get(id);return x&&x.c!=null?+x.c:null};
 function ruBar(){const e=document.getElementById('ruBar');if(!e)return;const o=ruFull()&&ruPk(RU.out);
  e.innerHTML=o?`<span><b>${esc(dnS(o.name))}</b> 님 자리, 예산 <b>${ruBud()}</b>까지</span><button type="button" class="ds-btn sec sm" data-act="ru-seat">자리 바꾸기</button>`:`<span>빈자리 <b>${5-ruP().length}</b>곳, 예산 <b>${ruBud()}</b>까지</span>`}
 function ruMark(){const G=AM.G;if(!G||!RU.on)return;const bud=ruBud();G.n.forEach((o,id)=>{const c=ruC(id),my=!!ruPk(id),el=o.el;el.classList.toggle('my',my);el.classList.toggle('off',!my&&(c==null||c>bud));let b=el.querySelector('.bmp-c');const t=my?'내 팀':c==null?'':String(c);if(!t){if(b)b.remove();return}if(!b){b=document.createElement('i');b.className='bmp-c';el.appendChild(b)}if(b.textContent!==t)b.textContent=t;el.setAttribute('aria-label',`${dnS(o.t.n)}, ${my?'내 팀 배우':'영입 비용 '+t}`)})}
-function ruBtn(){const e=document.getElementById('ruGo');if(!e)return;const id=AM.c,c=ruC(id),n=ruT(id).length,no=t=>`<button type="button" class="ds-btn" id="ruGo" disabled>${t}</button>`;
+/* 리그 지도는 안내 줄 자리에 예산이 있어, 처음 한 번만 말로 알려 줌 */
+function ruHint(){if(!amSel()||localStorage.getItem('dc_amtap'))return;try{localStorage.setItem('dc_amtap','1')}catch(e){}toast(AMHINT)}
+function ruBtn(){const e=document.getElementById('ruGo');if(!e)return;const id=amSel()||AM.c,c=ruC(id),n=ruT(id).length,no=t=>`<button type="button" class="ds-btn" id="ruGo" disabled>${t}</button>`;
  const h=ruPk(id)?(RU.d&&RU.d.on.filter(x=>ruPk(x)).length>1?'<button type="button" class="ds-btn sec" id="ruGo" data-act="ru-next">내 팀 다음 배우</button>':'<button type="button" class="ds-btn sec" id="ruGo" data-act="bmp-pick" data-k="c">다른 배우 찾기</button>')
   :!RU.i.has(id)?no('찾는 중'):c==null?no('지금은 모실 수 없어요'):flLocked()?no(flLast()?'이번 라운드 영입 끝':'다음 주에 모실 수 있어요'):c>ruBud()?no(`비용 ${c}, 예산 초과`)
   :`<button type="button" class="ds-btn" id="ruGo" data-act="ru-add" data-id="${id}">비용 ${c}, ${n?`재회 ${n}쌍 `:''}모시기</button>`;
@@ -66,7 +68,7 @@ if(AMFL_ON&&amOn&&ARC_ON){
   if(p)p.outerHTML='<button type="button" class="ds-btn sec sm" data-act="ru-back">내 팀으로</button>';if(l)l.outerHTML='<div class="ru-bar no-xl" id="ruBar"></div>';if(b)b.outerHTML='<button type="button" class="ds-btn" id="ruGo" disabled></button>';RU.bh='';ruBar()};
  const b0=amBegin;amBegin=function(){b0.apply(this,arguments);if(RU.on&&AM.G)AM.G.tour=0};
  const p0=amPlace;amPlace=function(){p0.apply(this,arguments);if(RU.on){ruMark();ruBtn()}};
- const c0=amCard;amCard=function(){if(RU.on&&!AM.to){ruBtn();if(ruCard())return}c0.apply(this,arguments)};
+ const c0=amCard;amCard=function(){if(RU.on&&!AM.to){ruBtn();ruHint();if(ruCard())return}c0.apply(this,arguments)};
  /* 배우나 작품 화면에 다녀오는 동안은 리그 모드 그대로, 다른 화면으로 가면 끝 */
  addEventListener('hashchange',()=>{if(RU.on&&!/^#(amap|a\/|w\/)/.test(location.hash))ruMode(false)});
  addEventListener('dc:auth',()=>{if(!USER){ruMode(false);RU.k='';RU.d=null}});

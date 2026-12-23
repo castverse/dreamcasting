@@ -5,7 +5,6 @@ import { opsDeny } from "../_shared/ops_guard.ts";
 // 출처: Netflix Top 10은 넷플릭스가 공개하는 주간 데이터(top10.netflix.com), 시청률(닐슨 등)은 공개 API가 없어 유저 제보 + 운영자 승인으로만 받음
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const NF = "https://www.netflix.com/tudum/top10/data/all-weeks-global.tsv";
 const today = () => new Date().toISOString().slice(0, 10);
 const rest = async (path: string, init: RequestInit = {}) => fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
 
@@ -61,27 +60,19 @@ Deno.serve(async (req) => {
     if (qid && /^Q\d+$/.test(qid)) for (const a of await wdAwards(qid)) awards.push({ topic_id: t.id, name: a.name.slice(0, 120), year: a.year, src: `https://www.wikidata.org/wiki/${qid}` });
   }
 
-  // Netflix Top 10 (글로벌 주간). 영어 제목으로 맞춤
+  // Netflix Top 10 (글로벌 주간). 12/23: 파일을 따로 받지 않고 charts가 받아 둔 nf_top10에서 최근 4주만 읽음. 영어 제목으로 맞춤
   let nfRows = 0;
   try {
-    const r = await fetch(NF);
-    if (r.ok) {
-      const lines = (await r.text()).split("\n");
-      const head = lines[0].split("\t");
-      const ix = (k: string) => head.indexOf(k);
-      const byTitle = new Map<string, string[]>();
-      for (const t of topics) { const k = norm(enTitle[t.id]); if (k) (byTitle.get(k) || byTitle.set(k, []).get(k)!).push(t.id); }
-      for (const ln of lines.slice(1)) {
-        const c = ln.split("\t"); if (c.length < head.length) continue;
-        const ids = byTitle.get(norm(c[ix("show_title")])); if (!ids) continue;
-        const wk = c[ix("week")], season = c[ix("season_title")] || "", meta = { season, category: c[ix("category")] };
-        for (const id of ids) {
-          const add = (m: string, v: string) => { if (v && v !== "N/A" && !isNaN(+v)) { rows.push({ topic_id: id, day: wk, source: "netflix", metric: m, value: +v, meta, src_url: "https://www.netflix.com/tudum/top10" }); nfRows++; } };
-          add("weekly_rank", c[ix("weekly_rank")]); add("weekly_views", c[ix("weekly_views")]); add("weekly_hours", c[ix("weekly_hours_viewed")]); add("weeks_in_top10", c[ix("cumulative_weeks_in_top_10")]);
-        }
-      }
+    const since = new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10);
+    const nf = await (await rest(`nf_top10?select=week,category,rank,title,season,views,hours,weeks&scope=eq.global&week=gte.${since}&limit=1000`)).json() as Record<string, any>[];
+    const byTitle = new Map<string, string[]>();
+    for (const t of topics) { const k = norm(enTitle[t.id]); if (k) (byTitle.get(k) || byTitle.set(k, []).get(k)!).push(t.id); }
+    for (const x of nf) for (const id of byTitle.get(norm(x.title)) || []) {
+      const meta = { season: x.season || "", category: x.category };
+      const add = (m: string, v: unknown) => { if (v != null && !isNaN(+(v as number))) { rows.push({ topic_id: id, day: x.week, source: "netflix", metric: m, value: +(v as number), meta, src_url: "https://www.netflix.com/tudum/top10" }); nfRows++; } };
+      add("weekly_rank", x.rank); add("weekly_views", x.views); add("weekly_hours", x.hours); add("weeks_in_top10", x.weeks);
     }
-  } catch { /* 넷플릭스 파일을 못 받아도 나머지는 저장 */ }
+  } catch { /* 넷플릭스 표를 못 읽어도 나머지는 저장 */ }
 
   // 같은 키(작품, 날짜, 출처, 지표)가 여럿이면 마지막 값만(시즌이 여러 개인 주간 등)
   const uniq = new Map<string, Record<string, unknown>>();

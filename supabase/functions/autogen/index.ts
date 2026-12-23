@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
     // 후보 작품: 화제 점수 순(buzz_cards), 그다음 해외 인기작 인기순
     const buzz = await (await fetch(`${SB}/rest/v1/rpc/buzz_cards`, { method: "POST", headers: H, body: JSON.stringify({ n: 30 }) })).json() as { key: string; kr: number | null; gl: number | null; tt: number | null }[];
     const sig = new Map(buzz.map((x) => [x.key, { kr: x.kr, gl: x.gl, tt: x.tt }]));
-    const pop = await get(b.bio ? "ip_work?select=key&grp=cs.{biopic}&order=pop.desc.nullslast&limit=300" : (b.jp ? "ip_work?select=key&grp=ov.{jp_tv,jp_film}&order=pop.desc.nullslast&limit=200" : "ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film,jp_tv,jp_film}&order=pop.desc.nullslast&limit=200")) as { key: string }[];
+    const pop = await get(b.bio ? `ip_work?select=key&grp=cs.{biopic}&year=lte.${new Date().getFullYear() - 15}&order=pop.desc.nullslast&limit=300` : (b.jp ? `ip_work?select=key&grp=ov.{jp_tv,jp_film}&year=lte.${new Date().getFullYear() - 2}&order=pop.desc.nullslast&limit=200` : `ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film,jp_tv,jp_film}&year=lte.${new Date().getFullYear() - 2}&order=pop.desc.nullslast&limit=200`)) as { key: string }[];
     // remake: 2016년 이전 작품 중 최근 30일 유튜브 조회수가 큰 순(yt_signal). 모두 리메이크 2.0(k2), 후보 권역은 원작 권역
     const ytv = new Map<string, number>(b.remake ? (await get("yt_signal?select=key,views30&views30=gt.50000&order=views30.desc&limit=150") as { key: string; views30: number }[]).map((x) => [x.key, x.views30]) : []);
     // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
@@ -98,6 +98,10 @@ Deno.serve(async (req) => {
         if (made.length >= n) break;
         const w = byKey.get(key); if (!w || seenTitle.has(w.title)) continue;
         const kr = w.lang === "ko" && (w.countries || []).includes("KR"), us = w.lang === "en" && (w.countries || []).some((c) => c === "US" || c === "GB"), jp = w.lang === "ja" && (w.countries || []).includes("JP");
+        // 12/23: 너무 최근 작품은 만들자마자 숨겨지므로(topic_too_recent, topic_remake_recent) 만들기 전에 거름
+        const yr = new Date().getFullYear(), wy = w.year || 9999;
+        if (wy >= yr - 1) { skip.push(w.title + ": 최근 작품"); continue; }
+        if (b.bio && wy > yr - 15) { skip.push(w.title + ": 연도(실화는 원작 15년 넘은 작품만)"); continue; }
         if (b.bio) { const r = await bioDraft(w, b.dry); if (r.ok) { made.push(r.ok); seenTitle.add(w.title); } else skip.push(w.title + ": " + r.why); continue; }
         if (!kr && !us && !jp) { skip.push(w.title + ": 국가"); continue; }
         if (b.jp && us) { skip.push(w.title + ": 일본 모드"); continue; }

@@ -101,8 +101,8 @@ function ckVal(b,v){if(v==null||v==='')return '';v=+v;const k=b.kind;
  if(k==='pv'||k==='yt')return `조회 ${fmt(v)}`;if(k==='hx'&&typeof hxIcon==='function')return hxIcon(v,true,26);return ''}
 function ckPastHTML(b){b.pick=b.pick||(b.side==='a'?b.na:b.nb);const t=ckType(b),w=b.result==='win',r=b.result==='refund'||b.result==='void',duel=CK_DUEL.includes(b.kind);
  const lab=k=>{const n=k==='a'?b.na:b.nb;return t==='yn'?String(n||(k==='a'?'예':'아니오')):ckNm(n)};
- const img=k=>{const u=k==='a'?b.ia:b.ib;return u?ckSz(u,'w500'):duel?ckPhoto(k==='a'?b.na:b.nb,'w500'):''};
- const card=k=>{const won=b.win===k&&!r,mine=b.side===k;return `<div class="ck-pick ck-pp ${k==='a'?'y':'n'} ${won?'won':''} ${mine?'on':''} ${t==='yn'?'yn':''}">${t==='yn'?'':ckPh(img(k),lab(k),'fill')}<span class="ck-pkb"><b>${esc(lab(k))}</b>${ckVal(b,k==='a'?b.va:b.vb)?`<span class="num">${ckVal(b,k==='a'?b.va:b.vb)}</span>`:''}</span>${won?'<span class="ck-win-b">결과</span>':''}${mine?'<span class="ck-mine">내 픽</span>':''}</div>`};
+ const img=k=>{const u=k==='a'?b.ia:b.ib;if(t==='yn')return c3YnImg(b,b.ia);return u?ckSz(u,'w500'):duel?ckPhoto(k==='a'?b.na:b.nb,'w500'):c3Po(k==='a'?b.na:b.nb,b.kind)};
+ const card=k=>{const won=b.win===k&&!r,mine=b.side===k;return `<div class="ck-pick ck-pp ${k==='a'?'y':'n'} ${won?'won':''} ${mine?'on':''} ${t==='yn'&&!img(k)?'yn':''}">${t==='yn'&&!img(k)?'':ckPh(img(k),lab(k),'fill').replace('<span ',duel||t==='yn'&&c3Who(b)&&!b.ia?'<span ':'<span data-vfu="1" ')}<span class="ck-pkb"><b>${esc(lab(k))}</b>${ckVal(b,k==='a'?b.va:b.vb)?`<span class="num">${ckVal(b,k==='a'?b.va:b.vb)}</span>`:''}</span>${won?'<span class="ck-win-b">결과</span>':''}${mine?'<span class="ck-mine">내 픽</span>':''}</div>`};
  const head=r?`${ckVoidWhy(b)}였어요`:w?'맞혔어요':'빗나갔어요';
  const sub=r?`건 ${+b.stake}P는 그대로 돌려드렸어요`:w?`${+b.stake}P를 걸어 ${+b.payout||0}P를 받았어요${b.odds?` (${(+b.odds).toFixed(1)}배)`:''}`:`${esc(ckNm(b.pick))} 쪽에 건 ${+b.stake}P를 잃었어요. 결과는 ${esc(lab(b.win))} 쪽이었어요`;
  const then=`<p class="ck-mute">걸 때 내 쪽 예측 비율 ${+b.pa_then}%, 마감 때 ${+b.pa_now}%${b.settled_at?`, ${new Date(b.settled_at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})} 정산`:''}</p>`;
@@ -110,7 +110,7 @@ function ckPastHTML(b){b.pick=b.pick||(b.side==='a'?b.na:b.nb);const t=ckType(b)
  const go=b.topic_id&&(b.kind==='role'||b.kind==='vs')?`<a class="ck-go" href="#${esc(b.topic_id)}">이 판 투표 결과 보러 가기</a>`:'';
  return `<div class="ck-det ck-past"><div class="ck-dh"><button class="ck-back" data-act="ckview" data-v="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>내 촉</button><span>정산 끝</span></div>
  <div class="ck-dt"><small>${b.kind==='role'||b.kind==='vs'?esc(ckSub(b)):esc((PMK[b.kind]||PMK.role).tag)}</small><h3>${esc(ckQ(b))}</h3></div>
- <div class="ck-picks ${t==='yn'?'yn':''}">${card('a')}${card('b')}</div>
+ <div class="ck-picks ${t==='yn'&&!img('a')?'yn':''}">${card('a')}${card('b')}</div>
  <section class="ck-box ck-verdict ${w?'w':r?'r':'l'}"><b>${head}</b><span>${sub}</span>${then}${note}${go}</section></div>`}
 function ckRankHTML(){const R=CK.rank;if(!R)return '<p class="ck-mute pad">불러오는 중</p>';
  return `<section class="ck-box ck-rank"><div class="ck-bh"><b>이번 주 촉 순위</b><span>${R.me?`나는 ${+R.me.rk}위`:'2개 이상 정산되면 순위에 올라요'}</span></div>

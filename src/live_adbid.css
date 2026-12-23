@@ -38,8 +38,11 @@
 .adc-ch{padding:3px 8px;border-radius:10px;background:var(--ds-s3);font-size:11px;color:var(--ds-mute)}
 .adc-ch.on{background:var(--ds-cta-soft);color:var(--ds-info)}.adc-ch.dn{background:color-mix(in srgb,var(--ds-up) 14%,var(--ds-s1));color:var(--ds-up)}.adc-ch.tr{background:color-mix(in srgb,var(--ds-tier) 14%,var(--ds-s1));color:var(--ds-tier)}
 .adc-go{align-self:flex-start;height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--ds-cta);color:#111;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--ds-cta-edge);transition:scale .12s}
-.adc-go:active{scale:.96}.adc-go[disabled]{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none;cursor:default}
+.adc-go:active{scale:.96}.adc-go[disabled],.adc-go.off{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none;cursor:default}
 .adc-go.sm{height:34px;font-size:12px}
+/* 먼저 골라야 할 자리를 짚어 줌 */
+.adc-look{animation:adcLook .5s ease-out 2;border-radius:var(--ds-r-m)}@keyframes adcLook{50%{box-shadow:0 0 0 3px var(--ds-info)}}
+@media (prefers-reduced-motion:reduce){.adc-look{animation:none;box-shadow:0 0 0 2px var(--ds-info)}}
 /* 콘솔 */
 html.adcon-lock{overflow:hidden}
 .adcon{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,var(--appw,393px));transform:translate(-50%,24px);opacity:0;z-index:89;background:var(--ds-bg);color:var(--ds-ink);transition:transform .26s,opacity .26s}

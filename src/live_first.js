@@ -47,12 +47,22 @@ async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return fa
  await Promise.all(['actor','work','role'].map(k=>fstRec(k).then(again)))}
 /* 찾기: 공통 부품(live_fbar.js). 배우, 작품, 배역 중 무엇을 적어도 세 묶음을 함께 보여 줌 */
 function fstSearch(){fbOpen({k:'first',t:'누구부터 캐스팅해 볼까요?',ph:'배우, 작품, 배역 이름',hint:'<p class="fb-e">좋아하는 배우나 작품, 배역 이름을 적으면 바로 찾아 드려요</p>',run:async q=>{
- const no=()=>null,[A,w,r]=await Promise.all([fbFind(q,'a').catch(no),rpc('pick3_work_search',{q}).catch(no),rpc('pick3_role_search',{q}).catch(no)]);if(!A&&!w&&!r)throw 0;
+ const no=()=>null,[A,w,r,d]=await Promise.all([fbFind(q,'a').catch(no),rpc('pick3_work_search',{q}).catch(no),rpc('pick3_role_search',{q}).catch(no),rpc('arc_find',{q}).catch(no)]);if(!A&&!w&&!r)throw 0;
  /* 12/22: 검색 결과 배역도 첫 화면처럼 원작 배우 사진으로(판 포스터면 세 배역이 같은 얼굴) */
  const R0=(r||[]).filter(x=>x.rid&&x.tid).slice(0,6),R1=R0.length?await fstOrig(R0):[],R=R0.map(x=>R1.find(y=>y.rid===x.rid)||x),W=(w||[]).filter(x=>x.tid).slice(0,6),P=(A||[]).filter(x=>x.img).slice(0,6);
- track('fst_search',{m:{n:P.length+W.length+R.length}});
+ /* 12/23: 지금 투표가 없는 작품도 보여 주고, 누르면 가장 비슷한 판으로 시작(원피스, 젤다를 적으면 아무것도 안 나왔음). 우리 목록에 없으면 TMDB에서 */
+ let N=(w||[]).filter(x=>!x.tid);if(!N.length&&!W.length&&!P.some(x=>fbN(x.n+dispName(x.n)).includes(fbN(q)))&&q.length>1)N=await fstTmdb(q);
+ for(const x of N.slice()){const t=(TOPICS||[]).find(t=>fstLive(t)&&fbN(t.title)===fbN(x.title));if(t&&!W.some(y=>y.tid===t.id)){W.push({...x,tid:t.id});N.splice(N.indexOf(x),1)}}N=N.slice(0,6);
+ /* 투표가 없는 배역(화산귀환 청명)도 결을 알면 같은 결의 배역으로 시작 */
+ for(const x of (d&&d.roles)||[]){if(R.length>=6)break;if(x.rt&&!R.some(y=>chS(y.ch)===chS(x.ch)&&y.title===x.t))R.push({rt:x.rt,ch:x.ch,title:x.t,img:x.img||'',op:1,near:1})}
+ track('fst_search',{m:{n:P.length+W.length+R.length,near:N.length}});
  const sec=(t,h)=>h?`<section class="fb-s"><h3>${t}</h3>${h}</section>`:'',at=(k,key,n,x)=>`data-act="fst-pick" data-k="${k}" data-key="${esc(key||'')}" data-n="${esc(n)}" ${x||''}`;
- return sec('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n))))+sec('배역',fbGrid(R,x=>{const n=chS(x.ch)+' 역';return fbCard({n,img:x.img,sub:`《${x.title}》`},at('r',x.rt,n,`data-rid="${+x.rid}" data-tid="${esc(x.tid)}"`),x.op?2:1)}))+sec('작품',fbGrid(W,x=>fbCard({n:x.title,img:x.img,sub:x.chip},at('w',x.tid,x.title),1)))}})}
+ return sec('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n))))+sec('배역',fbGrid(R,x=>{const n=x.near?`${x.title} ${chS(x.ch)}`:chS(x.ch)+' 역';return fbCard({n,img:x.img,sub:x.near?'같은 결로 시작':`《${x.title}》`},at('r',x.rt,n,x.rid?`data-rid="${+x.rid}" data-tid="${esc(x.tid)}"`:''),x.op?2:1)}))+sec('작품',fbGrid(W,x=>fbCard({n:x.title,img:arcPo(x.img),sub:x.chip},at('w',x.tid,x.title),1)))+sec('지금은 투표가 없는 작품',N.length?'<p class="fb-e">누르면 비슷한 작품의 투표부터 시작해요</p>'+fbGrid(N,x=>fbCard({n:x.title,img:arcPo(x.img),sub:'비슷한 판으로 시작'},at('n',x.key,x.title),1)):'')}})}
+const fstLive=t=>!t.closed_at&&(!t.opens_at||Date.parse(t.opens_at)<=Date.now())&&(!t.closes_at||Date.parse(t.closes_at)>Date.now());
+async function fstTmdb(q){try{const r=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})}),L=await r.json();return (Array.isArray(L)?L:[]).filter(x=>x.poster&&x.id).slice(0,6).map(x=>({key:(x.m==='movie'?'movie':'tv')+':'+x.id,title:x.title,img:x.poster}))}catch(e){return []}}
+/* 투표가 없는 작품: 장르가 가장 가까운 열린 판(work_near), 없으면 화제 판. 고른 작품은 내 최애에 넣지 않음(최애 작품은 열린 판만) */
+async function fstNear(b){if(FST.busy)return;const n=b.dataset.n||'';let t=null;try{t=await rpc('work_near',{p_key:b.dataset.key})}catch(e){}track('fst_near',{m:{key:b.dataset.key,t:t||''}});
+ toast(`《${n}》${jj(n,'은','는').slice(n.length)} 아직 투표가 없어요. ${t?'비슷한 판':'요즘 화제 판'}부터 보여 드릴게요`);return fstGo(t?{k:'w',key:t,n:((TOPICS||[]).find(x=>x.id===t)||{}).title||n,near:1}:{k:'h'})}
 /* 덱 만들기: first_deck 줄마다 그 판을 받아 배역 하나와 후보 4명만 남김 */
 async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);FST.d0=done.length;
  let rows=[];FST.err=false;
@@ -78,17 +88,17 @@ function fstSaved(){try{const o=JSON.parse(localStorage.getItem('dc_fst')||'null
 function fstStart(b){const d=b.dataset;return fstGo({k:d.k,key:d.key,n:d.n||'',rid:d.rid,tid:d.tid})}
 async function fstGo(o,again,keep){if(FST.busy)return;FST.busy=true;const k=o.k,key=o.key||'',nm=o.n||'';
  FST.kind=k;FST.key=key;FST.name=nm;/* keep: 서버 오류로 잠깐 화제 판을 보일 때는 원래 고른 길을 지우지 않음 */
- try{if(!keep)localStorage.setItem('dc_fst',JSON.stringify({k,key,n:nm,rid:o.rid,tid:o.tid}))}catch(e){}
+ try{if(!keep)localStorage.setItem('dc_fst',JSON.stringify({k,key,n:nm,rid:o.rid,tid:o.tid,near:o.near}))}catch(e){}
  track(again?'fst_resume':k==='h'?'fst_any':'fst_pick',{m:{k,key:String(key).slice(0,20)}});
  const ov=fstEl();ov.innerHTML=`<div class="fs-in fs-c"><div class="fs-load"><p>${k==='h'?'요즘 화제 판':esc(nm)+(k==='a'?'의 자리':k==='w'?'의 빈자리':' 같은 결 배역')}${k==='h'?'을':'를'} 고르는 중이에요</p></div></div>`;
- try{if(!again&&k==='a'&&typeof favAdd==='function')favAdd('a',+key,nm);if(!again&&k==='w'&&typeof favAdd==='function')favAdd('w',key,nm)}catch(e){}
+ try{if(!again&&k==='a'&&typeof favAdd==='function')favAdd('a',+key,nm);if(!again&&!o.near&&k==='w'&&typeof favAdd==='function')favAdd('w',key,nm)}catch(e){}
  const got=k==='r'&&dn9Log().some(x=>+x.r===+o.rid);let deck=[];try{deck=await fstDeck(k,key,k==='r'&&!got&&o.rid?{rid:+o.rid,tid:o.tid}:null)}catch(e){deck=[]}FST.busy=false;
  if(!deck.length){if(k!=='h'){toast(FST.err?'연결이 불안정해요. 요즘 화제 판부터 보여 드릴게요':'지금 열린 판에서 딱 맞는 자리를 찾지 못했어요. 화제 판으로 시작할게요');fstGo({k:'h'},true,FST.err);return}
   /* 화제 판도 못 받으면 평소 덱으로. 진행 막대와 6표 세기는 그대로 */
   FST.on=true;fstClose();document.body.classList.add('fst-play');fqNow('names');fstHud();fsToDeck();return}
  if(!FS.on)FS.keep={deck:DECK,di:DI,dr:DR};FS.on=true;FS.seed=false;FS.pid=k==='a'?+key:0;FS.name=k==='a'?nm:'';FS.n=deck.length;
  DECK=deck;DI=0;DR=0;if(typeof HC!=='undefined'){HC.key='';HC.voted=false;HC.confirm=false}FST.on=true;
- try{if(k==='a'&&typeof ancSet==='function')ancSet('a',+key,nm);else if(k==='w'&&typeof ancSet==='function')ancSet('w',key,nm)}catch(e){}
+ try{if(k==='a'&&typeof ancSet==='function')ancSet('a',+key,nm);else if(k==='w'&&!o.near&&typeof ancSet==='function')ancSet('w',key,nm)}catch(e){}
  fstClose();document.body.classList.add('fs-play','fst-play');fstHud();fsToDeck();setTimeout(()=>{try{if(DECKV)renderDeck()}catch(e){}},60)}
 /* 12/21: "아무거나"도 같은 6표 길로(first_deck h = 화제 순, 후보 4명 대비). 예전엔 화제 판 덮개(#hotov)를 열었는데 첫 리포트 잠금(op-lock)이 그 안 버튼을 모두 막아 갇혔음 */
 function fstAny(){return fstGo({k:'h'})}
@@ -143,7 +153,7 @@ if(FIRST_ON){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-"]');if(!b||['fst-br','fst-brx','fst-send','fst-img'].includes(b.dataset.act))return;const a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();
  if(a==='fst-search'){fstSearch();return}
- if(a==='fst-pick'){fstStart(b);return}
+ if(a==='fst-pick'){if(b.dataset.k==='n')fstNear(b);else fstStart(b);return}
  if(a==='fst-any'){fstAny();return}
  if(a==='fst-more'){FST.done=[];fstGo(fstSaved()||{k:'h'},true);return}
  if(a==='fst-anchor'){if(b.classList.contains('dns-sk'))track('onb_fit',{m:{a:'skip'}});fstProfPut();const o=document.getElementById('dna');if(o)o.remove();document.documentElement.classList.remove('dn-on');FS.on&&fsEnd(false);FST.on=false;fstHud();/* 새로고침 뒤 리포트만 본 경우 FS.on이 꺼져 있어 진행 막대와 fst-play가 남았음(12/21) */fstAnchor();return}

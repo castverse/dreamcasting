@@ -59,7 +59,7 @@ function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d
  const own=d.people.filter(x=>!x.cast).map(x=>[sallN(x.n),sallN(dispName(x.n))]);/* 출연진이 아니라 이름으로 찾은 배우 */
  const T=[...(SALL.late?[]:d.works),...d.vote].map(x=>String(x.t||'')),tt=T.map(sallN),en=!SALL.late&&d.works.length&&/^[\x20-\x7e]{3,}$/.test(q)&&/[a-z]/i.test(q)&&!own.length,/* 영어 제목으로 찾은 작품(서버는 한국어 제목만 돌려줌) */
   tw=n&&!own.some(a=>a.includes(n))&&(en||tt.includes(n)||(n.length>1&&(T.some(t=>t.split(/\s+/).some(w=>sallN(w)===n))||(tt.some(t=>t.includes(n))&&!own.some(a=>a.some(t=>t.includes(n)))))));/* 작품 제목으로 찾음 */
- const sim=d.people.length&&!d.people.some(x=>x.cast||sallN(x.n+dispName(x.n)).includes(n));/* 이름이 비슷하기만 한 배우 */
+ const sim=d.people.length&&!d.people.some(x=>x.cast||x.ex||sallN(x.n+dispName(x.n)).includes(n));/* 이름이 비슷하기만 한 배우 */
  if(d.people.length&&d.people.every(x=>x.cast)&&O.indexOf('people')<O.indexOf('works'))O=O.filter(k=>k!=='people'),O.splice(O.indexOf('works')+1,0,'people');/* 작품 이름으로 찾으면 작품 다음에 출연진 */
  const far=!en&&d.works.length&&!d.works.some(x=>{const t=sallN(x.t);return t.includes(n)||(t.length>1&&n.includes(t))});/* 제목이 비슷하기만 한 작품 */
  if(tw)O=[...SALL_TW,...O.filter(k=>!SALL_TW.includes(k))];
@@ -79,7 +79,9 @@ async function sallRun(q){q=q.trim();ARC.q=q;const n=ARC.fn=(ARC.fn||0)+1,b=()=>
  const [a,m]=await Promise.all([rpc('arc_find',{q}).catch(()=>null),rpc('find_more',{q}).catch(()=>null)]);if(n!==ARC.fn)return;
  if(!a&&!m){if(b())b().innerHTML=`<p class="arc-e">찾는 중에 문제가 생겼어요<button type="button" class="ds-btn sec sm" data-act="sall-re">다시 찾기</button></p>`;return}
  SALL.err=!a||!m;const M=m||{},d=ARC.find={works:[],roles:[],people:[],...(a||{}),vote:M.vote||[],play:[...(M.vs?[{vs:M.vs,t:M.vs.title,ch:M.vs.ch,a:M.vs.a.name,b:M.vs.b.name}]:[]),...(M.chok||[])],talk:M.talk||[],news:M.news||[],user:M.user||[],menu:sallMenu(q)};
- {const nq=sallN(q),ok=x=>x.cast||sallN(x.n+dispName(x.n)).includes(nq);if(d.people.some(ok))d.people=d.people.filter(ok)}/* 맞는 이름이 있으면 비슷한 이름은 뺌 */
+ {const nq=sallN(q),ok=x=>x.cast||x.ex||sallN(x.n+dispName(x.n)).includes(nq);if(d.people.some(ok))d.people=d.people.filter(ok);
+  /* 12/23: 영문 이름으로 배우를 찾았으면 제목에 그 말이 없는 작품은 뺌(글자 몇 개만 겹친 관계없는 포스터가 섞였음) */
+  if(!/[가-힣]/.test(q)&&nq.length>=5&&d.people.length&&!d.people.some(x=>x.cast))d.works=d.works.filter(x=>sallN(x.t).includes(nq))}/* 맞는 이름이 있으면 비슷한 이름은 뺌 */
  sallOut();try{track('arc_find',{m:{q:d.user.length?'':q,c:SALL.ctx,n:SALL_CH.slice(1).map(([k])=>d[k].length).join(',')}})}catch(x){}
  if(a&&!d.works.length&&q.length>1)try{const r=await fetch(SB_URL+'/functions/v1/wsearch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({q})});const j=await r.json(),L=(j.results||j.items||j.list||(Array.isArray(j)?j:[])).slice(0,6).map(x=>({k:((x.m||x.media)==='movie'?'movie':'tv')+':'+(x.id||x.tmdb_id),t:x.title,y:x.year,p:x.poster||''})).filter(x=>/\d$/.test(x.k));
   if(n===ARC.fn&&L.length&&ARC.find===d){d.works=L;SALL.late=true;const t=b()?b().scrollTop:0;sallOut();if(b())b().scrollTop=t}}catch(x){}}

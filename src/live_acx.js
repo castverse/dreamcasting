@@ -126,7 +126,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('a.xl-w[dat
 document.addEventListener('click',e=>{const b=e.target.closest('.pg.actor .as-go[data-go="races"]');if(!b)return;e.preventDefault();
  const nm=dnS(PAGE&&PAGE.name||''),L=((PAGE&&PAGE.open)||[]).slice().sort((x,y)=>(x.rank||99)-(y.rank||99));
  const left=r=>{const t=r.closes_at?(new Date(r.closes_at)-Date.now())/864e5:null;return t==null?'':t<1?', 오늘 마감':`, 마감 ${Math.ceil(t)}일 남음`};
- dSheet(`${nm} 물망 중 ${L.length}`,L.map(r=>`<a class="aw-it ld-it" href="#${esc(r.topic_id)}"><span class="aw-tx"><b>《${esc(r.title)}》</b><small>${esc(r.ch)} 역${r.rank?`, 지금 ${r.rank}위`:''}${r.total&&r.votes?`, ${Math.round(r.votes/r.total*100)}%`:''}${left(r)}</small></span><i aria-hidden="true">›</i></a>`).join('')+'<p class="aw-src">지금 투표 중인 판에서 이 배우가 후보로 오른 배역이에요. 누르면 그 판으로</p>')});
+ dSheet(`${nm}, 팬 투표 후보 ${L.length}곳`,L.map(r=>`<a class="aw-it ld-it" href="#${esc(r.topic_id)}"><span class="aw-tx"><b>《${esc(r.title)}》</b><small>${esc(r.ch)} 역${r.rank?`, 지금 ${r.rank}위`:''}${r.total&&r.votes?`, ${Math.round(r.votes/r.total*100)}%`:''}${left(r)}</small></span><i aria-hidden="true">›</i></a>`).join('')+'<p class="aw-src">팬들이 상상으로 하는 가상 캐스팅이에요. 실제 출연이나 섭외 소식이 아니에요. 누르면 그 판으로</p>')});
 /* 12/6: "1위 배역", "시트 언급" 숫자도 누르면 같은 화면 시트로 목록, 항목을 누르면 그 판으로 */
 document.addEventListener('click',async e=>{const b=e.target.closest('.pg.actor .as-go[data-go="lead"],.pg.actor .as-go[data-go="sheets"]');if(!b)return;e.preventDefault();
  const nm=dnS(PAGE&&PAGE.name||'');

@@ -23,25 +23,36 @@ async function tm(path: string, q: Record<string, string> = {}) {
 }
 const IMG = (p: string | null | undefined, s = "w342") => (p ? `https://image.tmdb.org/t/p/${s}${p}` : "");
 
+type Prov = { provider_name?: string; name?: string; logo_path?: string };
+type Vid = { site?: string; key?: string; type?: string; official?: boolean; iso_639_1?: string; name?: string };
+// 유튜브 예고편 하나: 예고편 먼저, 그다음 티저. 한국어, 원어, 영어 순. TMDB에 없으면 null(찾아서 채우지 않음)
+function trailer(a: Vid[] | undefined, ol: string) {
+  const sc = (v: Vid) => (v.type === "Trailer" ? 100 : 0) + (v.iso_639_1 === "ko" ? 30 : v.iso_639_1 === ol ? 20 : v.iso_639_1 === "en" ? 10 : 0) + (v.official ? 5 : 0);
+  const v = (a || []).filter((x) => x.site === "YouTube" && /^[\w-]{11}$/.test(x.key || "") && /^(Trailer|Teaser)$/.test(x.type || "")).sort((x, y) => sc(y) - sc(x))[0];
+  return v ? { key: v.key, name: String(v.name || "").slice(0, 80), type: v.type } : null;
+}
+
 async function detail(media: string, id: number) {
   const ck = `wd:${media}:${id}`;
   const since = new Date(Date.now() - TTL).toISOString();
   const c = await (await rest(`tmdb_cache?select=url&k=eq.${encodeURIComponent(ck)}&updated_at=gte.${since}`)).json();
   let base: Record<string, unknown>;
   const hit0 = Array.isArray(c) && c[0] ? JSON.parse(c[0].url) : null;
-  if (hit0 && Array.isArray(hit0.watch)) base = hit0; // 12/22: 볼 수 있는 곳(watch)이 없던 예전 캐시는 다시 받음
+  if (hit0 && Array.isArray(hit0.buy)) base = hit0; // 12/23: 대여와 구매(buy), 예고편(trailer)이 없던 예전 캐시는 다시 받음
   else {
-    const d = await tm(`/${media}/${id}`, { language: "ko-KR", append_to_response: (media === "tv" ? "aggregate_credits" : "credits") + ",watch/providers" });
+    const d = await tm(`/${media}/${id}`, { language: "ko-KR", append_to_response: (media === "tv" ? "aggregate_credits" : "credits") + ",watch/providers,videos", include_video_language: "ko,en,ja,zh,null" });
     if (!d?.id && hit0) return { ...hit0, topics: [], races: [], remakes: [], origins: [] };
     if (!d?.id) return null;
     const cr = (media === "tv" ? d.aggregate_credits?.cast : d.credits?.cast) || [];
+    const kr = d["watch/providers"]?.results?.KR || {};
+    const provs = (a: Prov[] | undefined, skip: Prov[] = []) => { const seen = new Set(skip.map((p) => p.name)); return (a || []).filter((p) => p.provider_name && !/with Ads/i.test(p.provider_name)).map((p) => ({ name: p.provider_name as string, logo: IMG(p.logo_path, "w92") })).filter((p) => !seen.has(p.name) && !!seen.add(p.name)).slice(0, 8); };
+    const watch = provs(kr.flatrate);
     base = {
       media, id, title: d.title || d.name, original: d.original_title || d.original_name || "", ol: d.original_language || "",
       year: String(d.release_date || d.first_air_date || "").slice(0, 4), overview: d.overview || "",
       genres: (d.genres || []).map((g: { name: string }) => g.name), rating: Math.round((d.vote_average || 0) * 10) / 10, votes: d.vote_count || 0,
-      // 국내 스트리밍 시청처(JustWatch 제공, TMDB watch/providers). 광고 요금제 중복은 뺌
-      watch: ((d["watch/providers"]?.results?.KR?.flatrate || []) as { provider_name: string; logo_path?: string }[]).filter((p) => !/with Ads/i.test(p.provider_name)).slice(0, 8).map((p) => ({ name: p.provider_name, logo: IMG(p.logo_path, "w92") })),
-      watch_link: d["watch/providers"]?.results?.KR?.link || "",
+      // 국내 시청처(JustWatch 제공, TMDB watch/providers). watch 스트리밍, buy 대여와 구매. 광고 요금제 중복은 뺌
+      watch, buy: provs([...(kr.rent || []), ...(kr.buy || [])], watch), watch_link: kr.link || "", trailer: trailer(d.videos?.results, d.original_language || ""),
       poster: IMG(d.poster_path), backdrop: IMG(d.backdrop_path, "w780"),
       cast: cr.slice(0, 10).map((m: { id: number; name: string; character?: string; roles?: { character: string }[]; profile_path?: string }) => ({
         tmdb_id: m.id, name: m.name, ch: String(m.character || m.roles?.[0]?.character || "").replace(/\s*\(.*$/, "").slice(0, 30), photo: IMG(m.profile_path, "w185"),

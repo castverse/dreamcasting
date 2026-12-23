@@ -24,7 +24,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  const left=100-(+f.used||0),picks=f.picks||[],tt=flTitle(+f.total||0),slots=[...picks,...Array(Math.max(0,5-picks.length)).fill(null)];
  const rule=flRuleTx();
  return `<section class="me-c" id="flBox"><header><h3>판타지 캐스팅 리그</h3><small>라운드 ${+f.round}, ${+f.week}주차 / 4주, ${flDays(f.ends)}일 남음</small></header>
- <div class="fl-sum"><div><b>${f.rank?f.rank+'위':'-'}</b><span>${f.rank?`5명 채운 ${+f.teams||0}팀 중`:'5명을 채우면 순위에'}</span></div><div><b>${left}</b><span>남은 예산</span></div></div>
+ <div class="fl-sum"><div><b>${f.rank&&+f.teams>=LOWN?f.rank+'위':'-'}</b><span>${f.rank?(+f.teams>=LOWN?`5명 채운 ${+f.teams||0}팀 중`:'팀이 모이는 중'):'5명을 채우면 순위에'}</span></div><div><b>${left}</b><span>남은 예산</span></div></div>
  <p class="fl-title"><b>${esc(tt.t)}</b>${tt.next?` <small>${esc(tt.next)}까지 ${fmt(tt.need)}점</small>`:''}</p>
  ${flSpotHTML()}
  ${flStarHTML(picks,f)}
@@ -32,7 +32,7 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
  <p class="me-e">${esc(rule)}. 점수는 영입한 뒤에 그 배우가 받은 전체 표(2점), 1:1 대결 승리(1점, 한 사람이 같은 대결에 한 번만), 새 팬(5점)${FLP&&FLP.on?', 캐스팅 확정 보도(20점), 출연 검토 보도(5점)':''}이에요. 포인트를 걸거나 예산을 살 수 없어요. 가운데 그래프는 가산점을 뺀 기본 점수의 흐름을 전체 팀 평균과 견줘요</p>
  ${flPodHTML()}
  ${picks.length<5?`<button class="b buy fl-go" data-act="flmkt">영입 시장 열기</button>`:''}
- ${(FLGB||[]).length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
+ ${(FLGB||[]).length>=LOWN?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${FLGB.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol><p class="fl-note">순위는 5명을 채운 팀만 매겨요. 점수가 같으면 새 팬, 받은 표, 대결 승리가 많은 순, 그다음 5명을 먼저 채운 순이에요</p>`:''}
  <p class="fl-note">라운드가 끝나면 5명을 채운 팀에 보상을 드려요. 1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P(5명 채운 팀이 3팀 이상인 조)':''}. 포인트는 캐스트버스 안에서만 쓰는 점수예요</p>
  <p class="fl-note">가상 매니지먼트 게임</p></section>`}
 /* 12/11 David A안: 내 팀을 별 다섯 꼭짓점 좌석으로. 주목 배우는 맨 위 금색 자리, 가운데는 내 점수, 빈자리는 점선 금색 "모시기".

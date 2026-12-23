@@ -38,7 +38,8 @@ function c4Votes(){const fav=new Set(arcFavs('a').map(f=>f.label)),now=Date.now(
   const g=m||f?null:c4Grain(t,T),s=m?0:f?1:soon?3:fresh?4:5;return {t,T,n,m,s,i,g,soon:left>0?left:0,role:f&&!m?f:t.roles.find(r=>!c4Mine(r)),why:m?'고르다 만 판':f?`최애 ${dnS(fn)} 후보`:soon?'곧 마감':fresh?'새로 열린 판':'열린 판'}}).filter(Boolean).sort((a,b)=>a.s-b.s||a.i-b.i);
  /* 같은 결은 앞에서 최대 네 판만: 나머지는 마감 임박과 새 판이 묻히지 않게 제 자리에 */
  O.filter(x=>x.g).sort((a,b)=>a.g.k-b.g.k||a.i-b.i).slice(0,C4G_MAX).forEach(x=>{x.s=2;x.role=x.g.r;x.why=`${jj(x.g.ch,'과','와')} 같은 결`});
- return O.sort((a,b)=>a.s-b.s||(a.s===2?a.g.k-b.g.k:0)||a.i-b.i)}
+ tfRank(O);/* 고른 취향에 맞는 판을 앞으로(live_mypick.js) */
+ return O.sort((a,b)=>a.s-b.s||(a.s===2?a.g.k-b.g.k:a.s===1.5?b.f-a.f:0)||a.i-b.i)}
 function c4Left(ms){if(!ms)return '';const h=ms/36e5;return h<24?`${Math.max(1,Math.floor(h))}시간 남음`:`${Math.floor(h/24)}일 남음`}
 function c4Po(T){return rtImg((typeof hubPoster==='function'&&hubPoster(T))||(typeof shPoster==='function'&&shPoster(T))||'')}
 function c4Vote(){const L=c4Votes(),x=L.length?L[C4.v%L.length]:null;C4.cur=x;
@@ -54,12 +55,12 @@ function c4Vs(){if(!c4DuelOk()){if(!C4.vsT)c4Duel();return {hero:'<div class="c4
 function c4Pms(){const L=(C4.pm||[]).filter(m=>new Date(m.closes_at)>Date.now());const g=m=>ckType(m)==='yn'?1:0;return L.sort((a,b)=>g(a)-g(b)||new Date(a.closes_at)-new Date(b.closes_at))}
 async function c4PmLoad(){if(C4.pmAt&&Date.now()-C4.pmAt<12e4)return;C4.pmAt=Date.now();try{const L=await rpc('pm_feed',{lim:30})||[];C4.pm=L;C4.pn=L.length;const N=c4Pms().slice(0,8).filter(m=>ckType(m)==='duel').flatMap(m=>[m.a.name,m.b.name]);if(N.length)await loadNames([...new Set(N)]).catch(()=>{})}catch(e){C4.pm=C4.pm||[]}if(C4.i===2)c4Paint()}
 function c4Pm(){const L=c4Pms(),m=L.length?L[C4.p%L.length]:null;C4.pc=m;if(!m)return {hero:'',chips:c4Chip('촉'),h:C4.pm?'지금 걸 수 있는 촉이 없어요':'다음 일을 먼저 맞혀 보세요',p:'맞히면 포인트가 쌓여요',btn:'촉 보러 가기',go:'pm',rnd:''};
- const yn=ckType(m)==='yn',pa=ckPa(m),n=+m.n>0&&(+m.sa+ +m.sb)>0,s=(k,c)=>`<span class="${c}"><i class="ph" data-round="1"${arcBg(ckImg(m,k))}></i></span>`,left=new Date(m.closes_at)-Date.now();
+ const yn=ckType(m)==='yn',pa=ckPa(m),n=+m.n>=LOWN&&(+m.sa+ +m.sb)>0,s=(k,c)=>`<span class="${c}"><i class="ph" data-round="1"${arcBg(ckImg(m,k))}></i></span>`,left=new Date(m.closes_at)-Date.now();
  return {hero:yn?`<div class="c4-po"${arcBg(ckImg(m,'a'))}></div>`:`<div class="c4-vs">${s('a','l')}${s('b','r')}</div>`,mid:`<div class="c4-od"><span>${esc(ckLab(m,'a'))}${n?`<b>${pa}%</b>`:''}</span><span>${esc(ckLab(m,'b'))}${n?`<b>${100-pa}%</b>`:''}</span></div>`,chips:c4Chip(ckSub(m))+c4Chip(c4Left(left),left<864e5?'h':'k'),h:ckQ(m),sm:1,p:`열린 촉 ${C4.pn}개`,btn:'촉 걸기',go:'pmone',rnd:L.length>1?c4Rnd('swap','next','다음 촉 보기'):''}}
 /* 리그: 별 다섯 좌석 */
 async function c4LgLoad(){if(C4.lgAt&&Date.now()-C4.lgAt<12e4)return;C4.lgAt=Date.now();try{await flLoad()}catch(e){}if(C4.i===3)c4Paint()}
 function c4Lg(){const f=typeof FLG!=='undefined'?FLG:null,P=(f&&f.picks)||[],e=5-P.length;let st='';try{st=flStarHTML(P,f||{total:0})}catch(x){}
- return {hero:`<div class="c4-lg">${st}</div>`,chips:c4Chip(e?`빈자리 ${e}`:'다섯 자리 완성'),h:!P.length?'다섯 배우로 팀 꾸리기':e?`${['','한','두','세','네'][e]} 자리만 더 모시면 완성`:'우리 팀, 이번 라운드도 순항 중',p:f&&P.length?[f.rank?`우리 팀 ${f.teams}팀 중 ${f.rank}위`:'',`남은 예산 ${Math.max(0,(f.budget||100)-(f.used||0))}`].filter(Boolean).join(', '):'좋아하는 배우를 모시면 점수가 쌓여요',btn:e?'배우 모시러 가기':'우리 팀 보기',go:'league',rnd:c4Rnd('swap','rank','리그 순위 보기')}}
+ return {hero:`<div class="c4-lg">${st}</div>`,chips:c4Chip(e?`빈자리 ${e}`:'다섯 자리 완성'),h:!P.length?'다섯 배우로 팀 꾸리기':e?`${['','한','두','세','네'][e]} 자리만 더 모시면 완성`:'우리 팀, 이번 라운드도 순항 중',p:f&&P.length?[f.rank&&+f.teams>=LOWN?`우리 팀 ${f.teams}팀 중 ${f.rank}위`:'',`남은 예산 ${Math.max(0,(f.budget||100)-(f.used||0))}`].filter(Boolean).join(', '):'좋아하는 배우를 모시면 점수가 쌓여요',btn:e?'배우 모시러 가기':'우리 팀 보기',go:'league',rnd:c4Rnd('swap','rank','리그 순위 보기')}}
 function c4Data(){return [c4Vote,c4Vs,c4Pm,c4Lg][C4.i]()}
 function c4Show(why){let el=document.getElementById('rtRoot');if(!el){document.body.insertAdjacentHTML('beforeend','<section id="rtRoot" aria-label="캐스팅 첫 화면"></section>');el=document.getElementById('rtRoot')}
  if(typeof arcHide==='function')arcHide();el.className='c4';el.dataset.k='cast';el._lines=[];RT.k='cast';clearInterval(RT.tk);document.documentElement.classList.add('rt-on');document.body.classList.add('rt-on');
@@ -81,7 +82,7 @@ setInterval(()=>{if(RT.k==='cast'&&!document.hidden&&C4.i===0&&(!C4.cur||C4.nd!=
  document.addEventListener('pointerdown',e=>{if(!R(e))return;on=true;x0=e.clientX;y0=e.clientY;C4G.hit=true;c4Stop()},{passive:true});
  document.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4&&RT.k==='cast'){sw=Date.now();c4To(C4.i+(dx<0?1:-1))}},{passive:true});
  addEventListener('keydown',e=>{if(RT.k==='cast'&&document.querySelector('#rtRoot.c4')&&(e.key==='Tab'||e.key==='Enter')){C4G.hit=true;c4Stop()}});
- window.addEventListener('click',e=>{if(!R(e))return;e.preventDefault();e.stopPropagation();c4Stop();if(Date.now()-sw<400)return;
+ window.addEventListener('click',e=>{if(!R(e))return;if(e.target.closest('.c4-my')){c4Stop();return}/* 내 픽 결과 한 줄은 제 버튼으로 */e.preventDefault();e.stopPropagation();c4Stop();if(Date.now()-sw<400)return;
   const b=e.target.closest('[data-act]'),a=b?b.dataset.act:'c4-hero';
   if(a==='c4-tab'){c4To(+b.dataset.i);return}
   if(a==='c4-pick'){c4Pick('');return}

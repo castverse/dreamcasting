@@ -60,11 +60,11 @@ async function rcLoad(tag){const k=tag||'';if(RC.data[k]||RC.busy)return;RC.busy
  try{const d=await rpc('role_catalog',{tag:tag||null})||{roles:[],counts:{}};RC.data[k]=d;await loadNames((d.roles||[]).map(r=>r.top&&r.top.name).filter(Boolean)).catch(()=>{})}catch(e){RC.data[k]={roles:[],counts:{},err:1}}
  RC.busy=false;if(curView()==='types')rcRender()}
 function rcLeft(t){if(!t)return '';const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
-function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
+function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name&&+r.top.v>=LOWN?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
  return `<article class="rc-c"><a class="rc-p" href="#${esc(r.tid)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((r.title||'?')[0])}</span></a>
  <div class="rc-b"><a class="rc-t" href="#${esc(r.tid)}"><small>${esc(r.title)}</small><b>${esc(nm)} 역</b></a>${r.descr?`<p>${esc(r.descr)}</p>`:''}
  ${(r.tags||[]).length?`<div class="rc-tg">${r.tags.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}" class="${RC.tag===g.id?'on':''}">${esc(g.l)}</button>`).join('')}</div>`:''}
- <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>아직 표 없음</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
+ <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>${r.top&&r.top.name?'표가 모이는 중':'아직 표 없음'}</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
  ${dk?`<button class="b sm buy" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types">${r.mine?'내 표 보기':'이 배역으로 한판'}</button>`:`<a class="b sm" href="#${esc(r.tid)}">싱크로율 매기기</a>`}</div>
  <small class="rc-d">${r.closes_at?rcLeft(r.closes_at):''}${dk?`${r.closes_at?', ':''}후보 ${fmt(r.cands||0)}명`:''}</small></div></article>`}
 function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,cur=RC.data[RC.tag||'']||null,cnt=(all&&all.counts)||{};

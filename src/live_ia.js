@@ -88,7 +88,7 @@ function iaRankSheet(t,r){const s=hcRoleStat(r);if(!s)return;const G=!(typeof US
  if(G&&s.mine){const m=cs.find(c=>c.id===s.mine.id);if(m&&m.votes<(+s.mine.votes||0))m.votes=+s.mine.votes||0}
  cs.sort((a,b)=>b.votes-a.votes);const tot=cs.reduce((a,c)=>a+c.votes,0),few=tot<(typeof LOWN!=='undefined'?LOWN:5);
  const L=cs.map((c,i)=>{const me=s.mine&&c.id===s.mine.id,u=typeof hcImg==='function'?hcImg(c.name):'',p=tot?Math.round(c.votes/tot*100):0;
-  return `<div class="ia-rk${me?' me':''}"><span class="n">${i+1}</span><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(dnS(c.name))}</b>${me?'<em>내 픽</em>':''}<i style="--p:${p}%"></i></span><span class="v">${few?c.votes+'표':p+'%'}</span></div>`}).join('');
+  return `<div class="ia-rk${me?' me':''}"><span class="n">${few?'':i+1}</span><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(dnS(c.name))}</b>${me?'<em>내 픽</em>':''}<i style="--p:${p}%"></i></span><span class="v">${few?c.votes+'표':p+'%'}</span></div>`}).join('');
  dSheet(`${esc(chS(r.ch))} 역 후보 전체`,`<p class="ia-rk-h">《${esc(t.title)}》 ${tot?`지금까지 ${fmt(tot)}표`:'아직 표가 없어요'}</p>${L}`);try{track('ia_rank',{t:t.id,r:r.id})}catch(e){}}
 async function iaWhy(t,rid,k){const r=t.roles.find(x=>x.id===rid),s=r&&hcRoleStat(r);if(!s)return;const ph=(IA_WHY.find(x=>x[0]===k)||[])[1];if(!ph)return;
  const prev=iaWhyGet(rid);try{localStorage.setItem('dc_whyr_'+rid,k)}catch(e){}

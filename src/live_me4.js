@@ -24,7 +24,7 @@ function m4AdHTML(){const m=AD.me;if(!m)return '<div class="me-c"><p class="me-e
 /* ---------- 내 리그 팀 ---------- */
 function m4LgHTML(){const f=M4.lg,P=(f&&f.picks)||[];
  if(!P.length)return `<header><h3>내 리그 팀</h3></header><p class="me-e">배우 5명을 모아 4주 동안 함께 키워요</p><button class="b mck-go" data-act="m4lg">내 팀 꾸리기</button>`;
- return `<header><h3>내 리그 팀</h3><small>${f.rank?`${fmt(+f.teams||0)}팀 중 ${+f.rank}위`:'순위 집계 전'}, ${fmt(+f.total||0)}점</small></header><div class="m4-tm">${P.slice(0,5).map(x=>`<span><i class="m4-f"${fsPh(x.name)}></i><small>${esc(dnS(x.name))}</small></span>`).join('')}${'<span><i class="m4-f m4-no"></i><small>빈자리</small></span>'.repeat(Math.max(0,5-P.length))}</div><button class="b mck-go" data-act="m4lg">리그로 가기</button>`}
+ return `<header><h3>내 리그 팀</h3><small>${f.rank&&+f.teams>=LOWN?`${fmt(+f.teams||0)}팀 중 ${+f.rank}위`:'순위 집계 전'}, ${fmt(+f.total||0)}점</small></header><div class="m4-tm">${P.slice(0,5).map(x=>`<span><i class="m4-f"${fsPh(x.name)}></i><small>${esc(dnS(x.name))}</small></span>`).join('')}${'<span><i class="m4-f m4-no"></i><small>빈자리</small></span>'.repeat(Math.max(0,5-P.length))}</div><button class="b mck-go" data-act="m4lg">리그로 가기</button>`}
 /* ---------- 첫 화면 칸 ---------- */
 function m4AdTile(pg){const r=m4MyAd(pg);if(!r)return '<span class="m4-tl">첫 광고 걸기</span>';const n=adRows().filter(x=>x.g===0).length;return `<span class="m4-tl">${n>1?`${r.s} 외 ${n-1}개`:r.s}</span>`}
 function m4GameTile(pg){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk'));return r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m4-tl">촉 걸어 보기</span>'}
@@ -63,7 +63,7 @@ function m4Pair(pg){m4DuoLoad();const d=m4Duo(pg);if(!d)return '';const s=(n,k)=
  return s(d[0],'a')+s(d[1],'b')+'<svg class="m4-cut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 0L40 100"/></svg>'}
 function m4Scene(k,pg){try{return k==='ad'?m4Board(pg):k==='game'?m4Pair(pg):k==='fav'&&!m3FavN()?m4FavE():''}catch(e){return ''}}
 /* 칸 아래 한 줄 */
-function m4Sub(k,pg,s){if(m3Guest(pg))return s;if(k==='game'&&M4.lg&&M4.lg.rank&&(M4.lg.picks||[]).length)return `리그 ${fmt(+M4.lg.teams||0)}팀 중 ${+M4.lg.rank}위`;
+function m4Sub(k,pg,s){if(m3Guest(pg))return s;if(k==='game'&&M4.lg&&M4.lg.rank&&+M4.lg.teams>=LOWN&&(M4.lg.picks||[]).length)return `리그 ${fmt(+M4.lg.teams||0)}팀 중 ${+M4.lg.rank}위`;
  if(k==='fav'){const n=((M4.fd&&M4.fd.days)||[]).filter(d=>d.kind==='birthday').length;if(n)return `다가오는 생일 ${n}개`}
  if(k==='ad'&&AD.me&&AD.me.on){const x=m4Days().find(d=>d.kind==='birthday');if(x)return `${esc(dnS(x.name))} 생일 ${fdDD(x)}`}return s}
 /* ---------- 붙이기: 자리는 처음 한 번만, 내용은 달라졌을 때만 ---------- */

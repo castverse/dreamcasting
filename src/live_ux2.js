@@ -535,7 +535,7 @@ addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resiz
 const MECK={at:0,d:null};
 function meCkHTML(d){const m=d.m||{},r=d.r||{},me=r.me||null,bets=m.bets||[];const wait=bets.filter(b=>!b.result&&b.status!=='void').length;
  const rate=+m.done?Math.round(100*(+m.hit||0)/+m.done):null;
- return `<header><h3>내 촉</h3><small>최근 7일 순위 기준</small></header><div class="mck-n"><button data-act="meck" data-v="mine"><b class="num">${rate==null?'-':rate+'%'}</b><small>${+m.done?`적중 ${+m.hit||0}/${+m.done}`:'아직 정산된 촉이 없어요'}</small></button><button data-act="meck" data-v="mine"><b class="num">${wait}</b><small>정산 기다리는 촉</small></button><button data-act="meck" data-v="rank"><b class="num">${me&&me.rk?me.rk+'위':'-'}</b><small>${me&&me.rk?`${fmt(+r.n||0)}명 중`:'이번 주 순위 전'}</small></button></div>
+ return `<header><h3>내 촉</h3><small>최근 7일 순위 기준</small></header><div class="mck-n"><button data-act="meck" data-v="mine"><b class="num">${rate==null?'-':rate+'%'}</b><small>${+m.done?`적중 ${+m.hit||0}/${+m.done}`:'아직 정산된 촉이 없어요'}</small></button><button data-act="meck" data-v="mine"><b class="num">${wait}</b><small>정산 기다리는 촉</small></button><button data-act="meck" data-v="rank"><b class="num">${me&&me.rk&&+r.n>=LOWN?me.rk+'위':'-'}</b><small>${me&&me.rk&&+r.n>=LOWN?`${fmt(+r.n||0)}명 중`:'이번 주 순위 전'}</small></button></div>
  ${bets.length?'':'<p class="me-e">촉에서 결과를 먼저 맞혀 보세요</p>'}<button class="b mck-go" data-act="meck" data-v="list">${bets.length?'열린 촉 보기':'촉 시작하기'}</button>`}
 async function meCkMount(sec){if(!USER)return;if(MECK.d&&Date.now()-MECK.at<60000){sec.innerHTML=meCkHTML(MECK.d);return}
  sec.innerHTML='<header><h3>내 촉</h3></header><p class="me-e">불러오는 중</p>';

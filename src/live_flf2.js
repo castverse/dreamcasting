@@ -11,7 +11,7 @@ if(FLF2_ON){
   const rule=flRuleTx();
   const main=!flLocked()?`<button class="ds-btn wide" data-act="flmkt">영입 시장 열기</button>`:`<button class="ds-btn wide" data-act="fl2more">리그 순위 보기</button>`;
   return `<section class="me-c fl2" id="flBox"><div class="fl2-hd"><div><p class="fl2-sub">판타지 캐스팅 리그, 라운드 ${+f.round} ${+f.week}주차, ${flDays(f.ends)}일 남음</p>
-   <h2 class="fl2-t">우리 팀${f.rank?`, ${fmt(+f.teams||0)}팀 중 <b>${+f.rank}위</b>`:''}</h2><p class="fl2-tt">${esc(tt.t)}${tt.next?`, ${esc(tt.next)}까지 ${fmt(tt.need)}점`:''}</p></div>
+   <h2 class="fl2-t">우리 팀${f.rank&&+f.teams>=LOWN?`, ${fmt(+f.teams||0)}팀 중 <b>${+f.rank}위</b>`:''}</h2><p class="fl2-tt">${esc(tt.t)}${tt.next?`, ${esc(tt.next)}까지 ${fmt(tt.need)}점`:''}</p></div>
    <span class="fl2-bud">예산 <b class="num">${left}</b></span></div>
    <div class="fl2-board">${flStarHTML(picks,f)}</div><p class="fl2-hint">${esc(rule)}</p>${fl2Row(main)}</section>`};
  const p0=flPaint;flPaint=function(){const r=p0.apply(this,arguments);const box=$('#flView');if(!box||curView()!=='league'||USER)return r;
@@ -19,7 +19,7 @@ if(FLF2_ON){
   box.innerHTML=`<section class="me-c fl2" id="flBox"><div class="fl2-hd"><div><p class="fl2-sub">판타지 캐스팅 리그</p><h2 class="fl2-t">배우 5명으로 내 팀</h2><p class="fl2-tt">4주 동안 모신 배우가 받은 표와 새 팬이 내 점수가 돼요</p></div></div>
    <div class="fl2-board">${st}</div>${fl2Row('<button class="ds-btn wide" data-act="fllogin">내 팀 꾸리기</button>')}</section>`;return r};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fl2more"]');if(!b)return;e.preventDefault();
-  const B=FLGB||[];const body=`<div class="fl2-sh">${flSpotHTML()}${flPodHTML()}${B.length?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${B.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol>`:(USER?'<p class="fl-note">아직 5명을 채운 팀이 없어요</p>':'<p class="fl-note">내 팀을 꾸리면 순위가 열려요</p>')}
+  const B=FLGB||[];const body=`<div class="fl2-sh">${flSpotHTML()}${flPodHTML()}${B.length>=LOWN?`<h4 class="s3h4">${FLP&&FLP.on?'전체 순위':'리그 순위'}</h4><ol class="fl-board">${B.map(x=>`<li class="${x.me?'me':''}"><b class="num">${+x.rank}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${fmt(+x.pts)}점, 새 팬 ${+x.fans||0}</small></li>`).join('')}</ol>`:(USER?`<p class="fl-note">${B.length?`배우 5명을 채운 팀이 ${LOWN}팀 모이면 순위가 열려요`:'아직 5명을 채운 팀이 없어요'}</p>`:'<p class="fl-note">내 팀을 꾸리면 순위가 열려요</p>')}
    <div class="fl-r3"><h4>순위</h4><ol><li>5명을 채운 팀만 점수 순으로, 동점이면 새 팬, 표, 대결 승리 순</li></ol>
    <h4>보상</h4><ol><li>1위 300P, 상위 10% 150P, 완주 30P${FLP&&FLP.on?', 조 1위 100P':''}</li>${FLP&&FLP.on?'<li>조 1위는 5명 채운 팀이 3팀 이상일 때만</li>':''}<li>포인트는 캐스트버스 안에서만 써요</li></ol></div>
    <p class="fl-note">가상 매니지먼트 게임</p></div>`;

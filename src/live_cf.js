@@ -94,7 +94,7 @@ const cfHref=(tg,name)=>`#cf/${tg}/${encodeURIComponent(name||'')}`;
 function cfLine(tg,kind,name){return `<a class="cf-line" data-tg="${esc(tg)}" href="${esc(cfHref(tg,name))}"><span class="cf-lk">상상 CF</span><span class="cf-lt">${kind==='p'?`${esc(name)}에게 가장 어울리는 광고는?`:'이 작품과 가장 어울리는 광고는?'}</span><span class="cf-lr">고르러 가기 ›</span></a>`}
 async function cfLineFill(){for(const a of document.querySelectorAll('.cf-line:not([data-f])')){a.dataset.f='1';const tg=a.dataset.tg;
  try{if(!CF.b[tg])CF.b[tg]=await rpc('cf_board',{tg,dev:CFD});const b=CF.b[tg];if(b&&b.ok===false){a.hidden=true;continue}
-  const top=(b&&b.opts||[])[0],tot=b&&b.total||0;if(tot&&top){const r=a.querySelector('.cf-lt');if(r)r.innerHTML=`지금 1위 <b>${esc(top.label)}</b> ${top.pct}%<small>${fmt(tot)}명 참여</small>`}}catch(e){}}}
+  const top=(b&&b.opts||[])[0],tot=b&&b.total||0;if(tot&&top){const r=a.querySelector('.cf-lt');if(r)r.innerHTML=(tot<LOWN?`<b>${esc(top.label)}</b>, 표가 모이는 중`:`지금 1위 <b>${esc(top.label)}</b> ${top.pct}%`)+`<small>${fmt(tot)}명 참여</small>`}}catch(e){}}}
 new MutationObserver(()=>{if(document.querySelector('.cf-line:not([data-f])'))cfLineFill()}).observe(document.body,{childList:true,subtree:true});
 (function(){const f=navSpecial;navSpecial=function(h){const m=String(h||'').match(/^cf\/([pw]:[\w:]+)(?:\/(.*))?$/);if(!m)return f(h);
  const tg=m[1],kind=tg[0],name=m[2]||'';VIEWX=null;PAGE={kind:'cfv',tg};

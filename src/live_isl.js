@@ -50,15 +50,19 @@ function abkSeed(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math
    배우 페이지를 그릴 때 내 표(계정은 votes, 게스트는 기기의 체험 표)를 후보 배역에 붙여, 고른 배역은 내 한 표와 결과 보기로, 아직 안 고른 배역을 위로 */
 async function raceMine(L){const O=L.filter(r=>r.open);if(!O.length)return L;const M=new Map();
  try{pend().forEach(p=>M.set(+p.rid,{cid:+p.cid,name:p.nm||'',local:true}))}catch(e){}
- if(typeof USER!=='undefined'&&USER)try{const {data}=await sb.from('votes').select('role_id,candidate_id').eq('user_id',USER.id).in('role_id',O.map(r=>+r.role_id));(data||[]).forEach(v=>M.set(+v.role_id,{cid:+v.candidate_id,name:''}))}catch(e){}
+ if(typeof USER!=='undefined'&&USER)try{const {data}=await sb.from('votes').select('role_id,candidate_id').eq('user_id',USER.id).in('role_id',O.map(r=>+r.role_id));(data||[]).forEach(v=>M.set(+v.role_id,{cid:+v.candidate_id,name:''}));keptGet().forEach(x=>{if(!M.has(x))M.set(x,{cid:-1,name:''})})}catch(e){}
  O.forEach(r=>{const m=M.get(+r.role_id);if(m){r.mine=m;if(m.cid===+r.cid)m.name=PAGE&&PAGE.name||''}});
  const no=O.filter(r=>r.mine&&!r.mine.name&&r.mine.cid>0);
  if(no.length)try{const {data}=await sb.from('candidates').select('id,name').in('id',no.map(r=>r.mine.cid));(data||[]).forEach(c=>no.forEach(r=>{if(r.mine.cid===+c.id)r.mine.name=c.name}))}catch(e){}
  return [...O.filter(r=>!r.mine),...O.filter(r=>r.mine),...L.filter(r=>!r.open)]}
+/* 원작 유지 표는 화면에서 읽을 수 없어, 서버가 "이미 투표했어요"로 거절했는데 내 후보 표가 없으면 그 배역을 기기에 기억해 다음부터 버튼을 두지 않음 */
+const keptKey=()=>'dc_kept_'+USER.id;
+function keptGet(){try{return JSON.parse(localStorage.getItem(keptKey())||'[]')}catch(e){return []}}
+function keptAdd(rid){try{localStorage.setItem(keptKey(),JSON.stringify([...new Set([...keptGet(),+rid])].slice(-200)))}catch(e){}}
 const mineNm=m=>m.name?dnS(m.name):m.cid<0?'원작 그대로':'넣었어요';
 const raceOf=rid=>typeof PAGE!=='undefined'&&PAGE&&(PAGE.open||[]).find(r=>+r.role_id===+rid)||null;
 async function abkResult(rid,why){const r=raceOf(rid),m=r&&r.mine;if(!r)return;const d={rid:+rid,tid:r.topic_id,title:r.title,ch:r.ch,cands:[]};IV.d=d;IV.pick=null;IV.done=true;
- const h=await abkResHTML(d,m?{name:m.name,label:mineNm(m)}:null,m&&m.cid>0?m.cid:+r.cid,!!(m&&m.local),why);if(IV.d!==d)return;dSheet(`《${d.title}》 ${chS(d.ch||'')} 역`,`<div class="isv">${h}</div>`)}
+ const h=await abkResHTML(d,m?{name:m.name,label:mineNm(m),cid:m.cid}:null,m&&m.cid>0?m.cid:+r.cid,!!(m&&m.local),why);if(IV.d!==d||!raceOf(rid))return;dSheet(`《${d.title}》 ${chS(d.ch||'')} 역`,`<div class="isv">${h}</div>`)}
 async function abkVote(rid,tid){const had=raceOf(rid);if(had&&had.mine){abkResult(rid);return}IV.d=null;IV.pick=null;IV.done=false;let d=null;try{d=await rpc('share_land',{p_rid:+rid})}catch(e){}
  if(!d||!d.open||!(d.cands||[]).length){if(typeof goDeck==='function')goDeck(tid,+rid,null,'actor');return}
  try{await duelImgs(d.cands.map(c=>c.name))}catch(e){}
@@ -71,16 +75,16 @@ function abkVoteHTML(){const d=IV.d,g=!(typeof USER!=='undefined'&&USER);
   <button class="b buy big isv-ok" data-act="isv-ok"${IV.pick?'':' disabled'}>${IV.pick?esc(jj(dnS((d.cands.find(c=>+c.id===+IV.pick)||{}).name||''),'으로','로'))+' 한 표':'후보를 골라 주세요'}</button>
   <button class="isv-all" data-act="isv-all">판 전체 보러 가기 ›</button></div>`}
 async function abkVoteOk(){const d=IV.d,cid=+IV.pick;if(!d||!cid||IV.done)return;IV.done=true;const me=d.cands.find(c=>+c.id===cid);
- try{if(typeof USER!=='undefined'&&USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'actor'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(e){IV.done=false;/* 다른 화면이나 기기에서 이미 고른 배역이면 막지 않고 결과로 */if(/이미 투표/.test(String(e&&e.message||''))&&raceOf(d.rid)){try{PAGE.open=(await raceMine(PAGE.open)).filter(r=>r.open)}catch(x){}await abkResult(d.rid,'이 배역은 전에 골라 두셨어요');abkRedraw();return}
+ try{if(typeof USER!=='undefined'&&USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'actor'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(e){IV.done=false;/* 다른 화면이나 기기에서 이미 고른 배역이면 막지 않고 결과로 */if(/이미 투표/.test(String(e&&e.message||''))&&raceOf(d.rid)){try{PAGE.open=await raceMine(PAGE.open);if(!raceOf(d.rid).mine){keptAdd(d.rid);PAGE.open=await raceMine(PAGE.open)}}catch(x){}await abkResult(d.rid,'이 배역은 전에 골라 두셨어요');abkRedraw();return}
   toast(typeof errMsg==='function'?errMsg(e):'표를 넣지 못했어요');return}
  try{track&&track('ap2_qvote',{t:d.tid,r:d.rid,c:cid,m:{pid:PAGE&&PAGE.pid}})}catch(e){}
- const h=await abkResHTML(d,{name:me?me.name:'',label:dnS(me?me.name:'')},cid,!(typeof USER!=='undefined'&&USER));
+ const h=await abkResHTML(d,{name:me?me.name:'',label:dnS(me?me.name:''),cid},cid,!(typeof USER!=='undefined'&&USER));
  const box=document.querySelector('#dSheet .isv');if(box&&IV.d===d)box.innerHTML=h;abkRedraw()}
 function abkRedraw(){setTimeout(()=>{try{if(typeof renderActor==='function'&&PAGE&&PAGE.kind==='a')renderActor()}catch(e){}},400)}
 /* 결과 칸. 게스트의 체험 표는 서버 득표에 없으므로 내 한 표를 화면에서 더함 */
 async function abkResHTML(d,me,cid,local,why){let pk=null;try{pk=await rpc('role_peek',{rid:d.rid,cid})}catch(e){}
  let tot=pk?+pk.total:0,top=((pk&&pk.top)||[]).map(x=>({name:x.name,v:+x.v}));
- if(pk&&local&&me){tot++;const t=top.find(x=>x.name===me.name);if(t)t.v++;else if(me.name)top.push({name:me.name,v:1+(+pk.mine||0)});top=top.sort((a,b)=>b.v-a.v).filter((x,i)=>i<3||x.name===me.name)}
+ if(pk&&local&&me){tot++;const t=top.find(x=>x.name===me.name);if(t)t.v++;else if(me.name)top.push({name:me.name,v:1+(cid>0&&me.cid===cid&&+pk.mine||0)});top=top.sort((a,b)=>b.v-a.v).filter((x,i)=>i<3||x.name===me.name)}
  const low=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=x=>tot?Math.round(x/tot*100):0;
  return `${why?`<p class="isv-n l">${esc(why)}</p>`:''}${me?`<p class="isv-r">내 한 표, <em>${esc(me.label)}</em></p>`:''}
   ${tot?`<div class="peek-bars isv-bars"><small>모두의 선택, 지금까지 ${fmt(tot)}표</small>${top.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${low?x.v+'표':pct(x.v)+'%'}</b></div>`).join('')}</div>`:pk?'<p class="isv-n">이 배역의 첫 표예요</p>':'<p class="isv-n">득표를 불러오지 못했어요</p>'}

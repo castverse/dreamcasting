@@ -1,0 +1,25 @@
+/* @load 20261223-0030 작품 도감 연도 막대(12/23 David, B안). src/live_yrule.js */
+.yu-rl{flex:none;box-sizing:border-box;height:56px;padding:0 26px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.yu-rl[hidden]{display:none}
+.yu-rl:focus{outline:0}
+.yu-rl:focus-visible .yu-bs b{outline:2px solid var(--ds-info);outline-offset:2px}
+.yu-bs{position:relative;height:56px;pointer-events:none}
+.yu-bs i{position:absolute;top:29px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ds-mute);opacity:.7;transform:translateY(-100%)}
+.yu-bs span{position:absolute;top:32px;transform:translateX(-50%);font:400 12px/16px var(--ds-f-body);color:var(--ds-mute)}
+.yu-bs b{position:absolute;top:0;width:22px;height:31px;margin-left:-11px;border-radius:8px;background:var(--ds-cta);box-shadow:0 2px 0 var(--ds-cta-edge),0 5px 12px rgba(0,0,0,.6);transition:scale .15s}
+.yu-bs b::after{content:"";position:absolute;inset:9px 7px;border:solid rgba(0,0,0,.75);border-width:0 2px}
+.yu-rl.dg .yu-bs b{scale:1.18}
+/* 미는 동안의 덮개 */
+.yu-lay{transition:opacity .2s}
+.yu-lay.off{opacity:0;pointer-events:none}
+.wcv .yu-st{position:absolute;left:0;right:0;top:0;flex:none}
+.wcv .yu-cp{position:absolute;left:0;right:0}
+.wc-cp.yu-cp b{height:auto;font-size:44px;line-height:58px;font-variant-numeric:tabular-nums}
+.yu-sw{position:absolute;inset:0;overflow:hidden}
+.yu-sw .wc-t{--i:0;will-change:transform}
+.yu-sw .wc-t.fy::before{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:3px 0 0 -1px var(--ds-line2),6px 0 0 -2px var(--ds-s3);pointer-events:none}
+.wcv.yu>.wc-st:not(.yu-st),.wcv.yu>.wc-cp:not(.yu-cp),.wcv.yu .wc-sp{visibility:hidden}
+.wc-sw.yu-hit::after{animation:yuHit .3s}
+@keyframes yuHit{50%{transform:scale(1.1);border-width:3px}}
+@media (max-height:700px){.wc-cp.yu-cp b{font-size:38px;line-height:50px}}
+@media (prefers-reduced-motion:reduce){.yu-lay{transition:none}.wc-sw.yu-hit::after{animation:none}}

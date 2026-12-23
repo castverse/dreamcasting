@@ -8,6 +8,8 @@ const wcImg=(p,s)=>!p?'':/^https?:/.test(p)?ckSz(p,s):`https://image.tmdb.org/t/
 const wcQ=s=>document.querySelector('#arc .wcv '+s);
 const wcRm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wcBg=(u,v)=>[u,v].filter(Boolean).map(x=>`url("${String(x).replace(/"/g,'%22')}")`).join(',');
+/* 연도 고르기: 연도 막대(live_yrule.js), 꺼 두면 예전 연도 버튼 줄 */
+const wcDial=(L,y)=>YU_ON?yuHTML(L,y):arcDial(L.map(x=>[x[0],x[0]]),y,'연도 고르기');
 const wcShell=body=>`<div class="wcv nc-keep">${body}</div>`;
 const WC_SK='<div class="wc-st" aria-hidden="true"><span class="wc-c" style="--d:0;--a:0"></span></div><div class="wc-cp"></div><div class="wc-sw"></div>';
 /* 장르마다 해별 편수. 장르 전체는 못 받아도 도감 첫 자료의 편수로 */
@@ -24,7 +26,7 @@ async function wcOpen(){const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;
  /* 고른 장르의 작품이 없는 해면 가장 가까운 해로 */
  const y=c.S.reduce((a,x)=>Math.abs(x.y-ARC.year)<Math.abs(a.y-ARC.year)?x:a,c.S[c.S.length-1]),at=y.b+Math.min(y.n-1,y.y===ARC.year&&ARC.pos['w'+y.y+g]||0);
  try{await wcNeed(c,at)}catch(e){if(live()&&B())B().innerHTML=arcFail();return}if(!live()||!B())return;
- ARC.year=y.y;WC.c=c;const d=document.querySelector('#arc .arc-dial');if(d)d.outerHTML=arcDial(c.S.map(x=>[x.y,x.y]),y.y,'연도 고르기');
+ ARC.year=y.y;WC.c=c;const d=document.querySelector('#arc .arc-dial,#arc .yu-rl');if(d)d.outerHTML=wcDial(c.S.map(x=>[x.y,x.n]),y.y);if(YU_ON)yuOpen(c);
  B().innerHTML=`<div class="wc-st" role="group" aria-label="작품 표지, 좌우로 넘기기"></div><div class="wc-cp" aria-live="polite"></div><div class="wc-sw"><div class="wc-sp"><div class="wc-in" style="width:calc(100% + ${(c.T-1)*WC_S}px)"></div></div></div>`;
  const sp=wcQ('.wc-sp');sp.scrollLeft=at*WC_S;WC.lf=at;sp.addEventListener('scroll',()=>{if(!WC.rf)WC.rf=requestAnimationFrame(()=>{WC.rf=0;wcDraw()})},{passive:true});
  sp.addEventListener('touchstart',()=>{WC.tc=1;wcStop()},{passive:true});['touchend','touchcancel'].forEach(t=>sp.addEventListener(t,()=>{WC.tc=0;clearTimeout(WC.st);WC.st=setTimeout(wcRest,170)},{passive:true}));WC.tc=0;
@@ -53,7 +55,7 @@ function wcDraw(force){const st=wcQ('.wc-st'),sp=wcQ('.wc-sp'),c=WC.c;if(!st||!s
  clearTimeout(WC.st);WC.st=setTimeout(wcRest,140)}
 function wcLoad(c,i){for(let d=0;d<=12;d++)[i+d,i-d].forEach(j=>{const p=wcNeed(c,j);if(p)p.catch(()=>{})})}
 /* 위 제목과 아래 연도 줄이 지금 작품의 해를 따라감 */
-function wcYear(s){const n=document.getElementById('arcN'),t=fmt(s.n)+'편';if(n&&n.textContent!==t)n.textContent=t;const h=n&&n.parentNode.firstChild,v=`${s.y}년 작품 `;if(h&&h.nodeType===3&&h.data!==v)h.data=v;
+function wcYear(s){if(YU.on&&!YU.me)return;yuSet(s);const n=document.getElementById('arcN'),t=fmt(s.n)+'편';if(n&&n.textContent!==t)n.textContent=t;const h=n&&n.parentNode.firstChild,v=`${s.y}년 작품 `;if(h&&h.nodeType===3&&h.data!==v)h.data=v;
  const d=document.querySelector('#arc .arc-dial'),o=d&&d.querySelector('.on');ARC.year=s.y;if(!d||o&&+o.dataset.k===s.y)return;if(o){o.classList.remove('on');o.removeAttribute('aria-current')}const b=d.querySelector(`[data-k="${s.y}"]`);if(b){b.classList.add('on');b.setAttribute('aria-current','true')}
  const w=Date.now();arcCenter(w-(WC.ya||0)>400);WC.ya=w}
 /* 멈춘 뒤: 가운데로 맞추고, 고화질 표지와 뒤에 번지는 색을 받음 */
@@ -72,7 +74,7 @@ function wcDrag(st){let g=null;WC.dg=0;
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=Date.now();if(Math.abs(d)<8||n-(WC.wh||0)<260)return;WC.wh=n;wcTo(WC.i+(d>0?1:-1))},{passive:false})}
 if(WC_ON&&ARC_ON){
  const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];
-  e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+wcShell(WC_SK)+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기');arcCenter(false);wcOpen()};
+  e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+wcShell(WC_SK)+wcDial(ARC.meta.years,ARC.year);arcCenter(false);wcOpen()};
  const ap=arcPaint;arcPaint=async function(){if(ARC.v!=='works'||ARC.meta)return ap.apply(this,arguments);const e=arcEl(),s=++ARC.seq;e.innerHTML=arcSearch()+arcSegHTML('explore')+'<header class="arc-hd"><h1>도감을 펼치는 중</h1></header>'+wcShell(WC_SK);let M=null;try{M=await arcMeta()}catch(x){}if(s!==ARC.seq)return;if(!M){e.querySelector('.wcv').innerHTML=arcFail();return}arcList(e)};
  /* 연도를 고르면 화면을 다시 그리지 않고 같은 줄에서 그 해의 첫 작품으로 */
  const pk=arcPick;arcPick=function(k){const c=WC.c,s=ARC.v==='works'&&c&&c.g===ARC.gen&&wcQ('.wc-sp')&&c.S.find(x=>x.y===+k);if(!s)return pk.apply(this,arguments);try{track('arc_dial',{m:{v:'works',k}})}catch(e){}wcTo(s.b)};

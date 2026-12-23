@@ -68,11 +68,7 @@ function flStarHTML(picks,f){const rk=flRkOn();const sp=FLG&&FLG.boost?+FLG.boos
  ${FL_SEAT.map(([x,y],i)=>{const p=ord[i];const st=`style="left:${x}%;top:${y}%"`;
   if(!p)return `<button class="fl-seat empty" role="listitem" ${st} data-act="flmkt" aria-label="빈자리, 배우 모시기"><span class="ph"><i>+</i></span><em>모시기</em></button>`;
   const on=+p.pid===sp;return `<button class="fl-seat${on?' spot':''}" role="listitem" ${st} data-act="flseat" data-pid="${+p.pid}" aria-label="${esc(dnS(p.name))} 좌석${on?', 이번 주 주목 카드':''}">${flSeatPh(p.name)}${on?'<i class="fl-spb">주목</i>':''}${flSeatNm(p.name)}<small>${fmt(+p.pts||0)}점${rk&&+p.cost<=8?' <b class="fl-x2">x2</b>':''}</small></button>`}).join('')}</div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;flSeatOpen(p);return;
- const on=FLP&&FLP.spot&&+FLP.spot.pid===+p.pid;
- dSheet(dnS(p.name),`<div class="fl-seatsh" data-pid="${+p.pid}">${flSeatPh(p.name)}<p class="fl-ss-t">${on?'<i class="fl-spb">이번 주 주목 배우, 점수 2배</i>':''}<span>영입 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+p.pts||0)}점</b></span></p>
- <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
- <p class="me-e">자리를 비우면 예산 ${+p.cost}이 돌아와요. ${flDropTx()}</p></div>`)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act="flseat"]');if(!b)return;e.preventDefault();const p=((FLG&&FLG.picks)||[]).find(x=>+x.pid===+b.dataset.pid);if(!p)return;flSeatOpen(p)});
 (function(){const f=flPaint;flPaint=function(){f.apply(this,arguments);const s=document.querySelector('#dSheet:not([hidden]) .fl-seatsh');if(s&&!((FLG&&FLG.picks)||[]).some(x=>+x.pid===+s.dataset.pid))dSheetClose()}})();
 document.addEventListener('click',e=>{if(e.target.closest('#dSheet .fl-seatsh a[href^="#a/"]'))setTimeout(dSheetClose,0)},true);
 /* 12/11 #55: 자동 조(최대 10명), 주목 배우(그 주 점수 2배), 라운드 카드(신인 발굴, 전원 교체), 조 한 줄 대화(신고 3건이면 숨김).
@@ -230,25 +226,33 @@ setInterval(()=>{if(curView()!=='hub'||!USER||!PROF||$('#hbQuest')||!$('#hbSeaso
 /* 좌석 시트: 내 배우의 점수 흐름, 이번 주 성과, 다가오는 일정(우리 소식 + TMDB), 캐스트버스 투표 중인 배역, 리포트 의견, 주목 카드 */
 const FLS={};
 const FL_OP={buy:['영입 추천','buy'],hold:['영입 유지','hold'],watch:['모니터링','watch']};
-function flSeatBody(p,d){const ph=flSeatPh(p.name);if(!d)return `<div class="fl-seatsh" data-pid="${+p.pid}">${ph}<p class="me-e">불러오는 중</p></div>`;
- const wk=d.weeks||[],mx=Math.max(1,...wk.map(x=>+x.pts||0)),tw=d.this_week||{},hold=+d.hold_days||0;
- const sc=d.sched||{},pj=d.projects||[],up=(sc.upcoming||[]).filter(x=>!pj.some(y=>y.work===x.t)),air=sc.airing||[];
+/* 12/23 David: 스크롤 없이 버튼까지 한 화면. 사진 옆에 숫자와 주간 점수, 소식은 한 줄씩. 넘치면 flSeatFit이 data-o가 큰 줄부터 접음(live_seat1.css) */
+function flSeatBody(p,d){const z=d||{},wk=z.weeks||[],mx=Math.max(1,...wk.map(x=>+x.pts||0)),tw=z.this_week||{},hold=+z.hold_days||0;
+ const sc=z.sched||{},pj=z.projects||[],up=(sc.upcoming||[]).filter(x=>!pj.some(y=>y.work===x.t)),air=sc.airing||[];
  const md=s=>{if(!s)return '미정';const t=new Date(s);return `${t.getMonth()+1}월 ${t.getDate()}일`};
- const op=d.report&&FL_OP[d.report.opinion];
- const boost=d.boost?`<p class="fl-bo on">이번 주 주목 카드 사용 중, 점수 2배</p>`:d.boost_left?`<button class="b buy fl-bo" data-act="flboost" data-pid="${+p.pid}">주목 카드 걸기</button><small class="fl-bon">이번 주 한 번, 지금부터 이번 주 끝까지 이 배우 점수 2배</small>`:`<p class="fl-bo">이번 주 주목 카드는 다른 배우에게 썼어요</p>`;
- return `<div class="fl-seatsh" data-pid="${+p.pid}">${ph}
- <p class="fl-ss-t"><span>영입 비용 <b>${+p.cost}</b>${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</span><span>모신 뒤 <b>${fmt(+d.pts||0)}점</b></span><span>${hold}일째${hold>=14?' <em class="fl-hold">장기 보유 가산</em>':''}</span></p>
+ const op=z.report&&FL_OP[z.report.opinion];
+ const boost=!d?'':z.boost?`<p class="fl-bo on">이번 주 주목 카드 사용 중, 점수 2배</p>`:z.boost_left?`<button class="b buy fl-bo" data-act="flboost" data-pid="${+p.pid}">주목 카드 걸기</button><small class="fl-bon">이번 주 한 번, 지금부터 이번 주 끝까지 이 배우 점수 2배</small>`:`<p class="fl-bo">이번 주 주목 카드는 다른 배우에게 썼어요</p>`;
+ const row=(o,c,k,t,a)=>`<li data-o="${o}"><em class="${c}">${k}</em>${a?`<a ${a}>${t}</a>`:`<span>${t}</span>`}</li>`;
+ const rows=[...pj.map((x,i)=>row(i*4,x.stage==='confirmed'?'ok':'',x.stage==='confirmed'?'출연 확정':'출연 검토',`《${esc(x.work)}》${x.ch?` ${esc(chS(x.ch))} 역`:''}`)),
+  ...air.map((x,i)=>row(i*4+1,'on','방영 중',`《${esc(x.t)}》${x.next?` 다음 회 ${md(x.next)}`:''}`)),
+  ...up.map((x,i)=>row(i*4+1,'on',x.kind==='movie'?'개봉':'첫 방송',`${md(x.date)} 《${esc(x.t)}》`)),
+  ...(z.roles||[]).map((r,i)=>row(i*4+2,r.first?'top':'',r.first?'투표 1위':'투표 후보',`《${esc(r.title)}》 ${esc(chS(r.role))}`,`href="#${encodeURIComponent(r.tid)}"`)),
+  ...(z.news||[]).map((n,i)=>row(i*4+3,'','소식',esc(n.title),`href="#talk" data-act="flnews" data-id="${+n.id}"`))];
+ return `<div class="fl-seatsh" data-pid="${+p.pid}"><div class="fl-ss-h">${flSeatPh(p.name)}<div class="fl-ss-i">
+ <dl class="fl-ss-t"><div><dt>영입 비용</dt><dd>${+p.cost}${+p.cost<=8?' <em class="fl-gem">원석</em>':''}</dd></div><div><dt>모신 뒤</dt><dd>${fmt(+(d?z.pts:p.pts)||0)}점</dd></div>${d?`<div><dt>함께한 날</dt><dd>${hold}일${hold>=14?'<em class="fl-hold">장기 보유 가산</em>':''}</dd></div>`:''}</dl>
+ ${wk.length?`<h4>주간 점수</h4><div class="fl-wk">${wk.map(x=>`<div><b class="num">${fmt(+x.pts||0)}</b><span><i style="height:${Math.round(100*(+x.pts||0)/mx)}%"></i></span><small>${+x.w}주</small></div>`).join('')}</div>`:''}</div></div>
+ ${d?`<p class="fl-tw">이번 주 받은 표 <b>${fmt(+tw.votes||0)}</b>, 대결 승리 <b>${fmt(+tw.wins||0)}</b>, 새 팬 <b>${fmt(+tw.fans||0)}</b></p>`:'<p class="fl-tw">불러오는 중</p>'}
  ${boost}
- ${wk.length?`<h4 class="s3h4">주간 점수</h4><div class="fl-wk">${wk.map(x=>`<div><i style="height:${Math.round(100*(+x.pts||0)/mx)}%"></i><b class="num">${fmt(+x.pts||0)}</b><small>${+x.w}주</small></div>`).join('')}</div>`:''}
- <p class="fl-tw">이번 주 받은 표 <b>${fmt(+tw.votes||0)}</b>, 대결 승리 <b>${fmt(+tw.wins||0)}</b>, 새 팬 <b>${fmt(+tw.fans||0)}</b></p>
- ${pj.length||up.length||air.length?`<h4 class="s3h4">다가오는 일정</h4><ul class="fl-cal">${pj.map(x=>`<li><em class="${x.stage==='confirmed'?'ok':''}">${x.stage==='confirmed'?'출연 확정':'출연 검토'}</em>《${esc(x.work)}》${x.ch?` ${esc(x.ch)} 역`:''}</li>`).join('')}${air.map(x=>`<li><em class="on">방영 중</em>《${esc(x.t)}》${x.next?` 다음 회 ${md(x.next)}`:''}</li>`).join('')}${up.map(x=>`<li><em>${x.kind==='movie'?'개봉':'첫 방송'} ${md(x.date)}</em>《${esc(x.t)}》</li>`).join('')}</ul>`:''}
- ${(d.roles||[]).length?`<h4 class="s3h4">캐스트버스 팬 투표 후보</h4><ul class="fl-rl">${d.roles.map(r=>`<li><a href="#${encodeURIComponent(r.tid)}">《${esc(r.title)}》 ${esc(chS(r.role))}${r.first?' <em>1위</em>':''}</a></li>`).join('')}</ul>`:''}
- ${(d.news||[]).length?`<h4 class="s3h4">최근 소식</h4><ul class="fl-nw">${d.news.map(n=>`<li><a href="#talk" data-act="flnews" data-id="${+n.id}">${esc(n.title)}</a></li>`).join('')}</ul>`:''}
- ${op?`<div class="fl-rp"><span class="op ${op[1]}">${op[0]}</span><p>${esc(d.report.summary||'')}</p></div>`:''}
+ ${op?`<div class="fl-rp"><span class="op ${op[1]}">${op[0]}</span><p>${esc(z.report.summary||'')}</p></div>`:''}
+ ${rows.length?`<ul class="fl-ss-l">${rows.join('')}</ul><p class="fl-ss-m" hidden></p>`:''}
  <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
- <p class="me-e">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. ${flDropTx()}</p></div>`}
-async function flSeatOpen(p){const pid=+p.pid;dSheet(dnS(p.name),flSeatBody(p,FLS[pid]));
- const paint=d=>{FLS[pid]=d;const el=document.querySelector(`#dSheet:not([hidden]) .fl-seatsh[data-pid="${pid}"]`);if(el)el.outerHTML=flSeatBody(p,d)};
+ <p class="fl-ss-n">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. ${flDropTx()}</p></div>`}
+function flSeatFit(){const el=document.querySelector('#dSheet:not([hidden]) .fl-seatsh');if(!el)return;const b=el.closest('.dsh-b'),m=el.querySelector('.fl-ss-m'),li=[...el.querySelectorAll('.fl-ss-l li')];if(!li.length)return;
+ li.forEach(x=>x.hidden=false);m.hidden=true;let n=0;const q=[...li].sort((x,y)=>+y.dataset.o-+x.dataset.o);
+ while(q.length&&b.scrollHeight>b.clientHeight+1){q.shift().hidden=true;n++;m.hidden=false;m.textContent=`${n}개는 배우 페이지에서 더 볼 수 있어요`}}
+addEventListener('resize',()=>requestAnimationFrame(flSeatFit));
+async function flSeatOpen(p){const pid=+p.pid;dSheet(dnS(p.name),flSeatBody(p,FLS[pid]));flSeatFit();
+ const paint=d=>{FLS[pid]=d;const el=document.querySelector(`#dSheet:not([hidden]) .fl-seatsh[data-pid="${pid}"]`);if(el){el.outerHTML=flSeatBody(p,d);flSeatFit()}};
  try{const d=await rpc('fl_seat',{pid});paint(d);
   if(!d.sched){try{await fetch(SB_URL+'/functions/v1/sched',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON,Authorization:"Bearer "+ANON},body:JSON.stringify({name:p.name})});paint(await rpc('fl_seat',{pid}))}catch(e){}}}
  catch(e){toast(errMsg(e))}}

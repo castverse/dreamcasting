@@ -85,11 +85,6 @@
 .fl-seat.empty .ph{border:1.5px dashed var(--tier,#E8C46A);background:rgba(232,196,106,.05);box-shadow:none;display:flex;align-items:center;justify-content:center}
 .fl-seat.empty .ph i{font-style:normal;font-size:26px;color:var(--tier,#E8C46A);font-weight:300}
 .fl-seat.empty em{color:var(--tier,#E8C46A)}
-.fl-seatsh>.ph{display:block;width:62%;max-width:240px;aspect-ratio:3/4;margin:4px auto 10px;border-radius:16px;background:var(--panel) center/cover no-repeat;position:relative;overflow:hidden}
-.fl-ss-t{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:0 0 12px;font-size:13px;color:var(--mute)}
-.fl-ss-t b{color:var(--info,#F3EBDD)}
-.fl-ss-t .fl-spb{flex-basis:auto}
-.fl-ss-b{display:flex;gap:8px}.fl-ss-b .b{flex:1;justify-content:center;text-align:center;min-height:42px;display:inline-flex;align-items:center}
 
 .fl-x2{display:inline-block;margin-left:3px;padding:0 5px;border-radius:6px;background:var(--tier,#E8C46A);color:#1a1408;font-size:10.5px;font-weight:900;line-height:16px;vertical-align:1px}
 .fl-used.on{color:var(--tier,#E8C46A);line-height:1.45}
@@ -116,16 +111,7 @@
 /* 12/12 좌석 시트 보강, 주목 카드, 규칙표 */
 .fl-boostl{margin:8px 0 0;font-size:12.5px;color:#cfcfda}.fl-boostl b{color:var(--tier);margin-right:6px}.fl-boostl.on{color:var(--info)}
 .fl-rules{display:block;margin:6px auto 0;font-size:12.5px;color:var(--mut);background:none;border:0;text-decoration:underline}
-.fl-seatsh .fl-bo{width:100%;margin:10px 0 2px}.fl-seatsh p.fl-bo{font-size:13px;color:var(--mut);text-align:center}.fl-seatsh p.fl-bo.on{color:var(--tier)}
-.fl-bon{display:block;text-align:center;font-size:11.5px;color:var(--mut);margin-bottom:6px}
 .fl-hold{font-style:normal;color:var(--tier);font-size:11px;margin-left:4px}
-.fl-wk{display:flex;gap:8px;align-items:flex-end;height:84px;margin:4px 0 8px}.fl-wk>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.fl-wk i{display:block;width:70%;min-height:3px;background:var(--info);border-radius:4px 4px 0 0}.fl-wk b{font-size:12px;color:var(--info)}.fl-wk small{font-size:10.5px;color:var(--mut)}
-.fl-tw{font-size:13px;color:#cfcfda;margin:4px 0}.fl-tw b{color:var(--info)}
-.fl-cal,.fl-rl,.fl-nw{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:6px}.fl-cal li,.fl-rl li,.fl-nw li{font-size:13.5px}
-.fl-cal em{font-style:normal;font-size:11px;border:1px solid #444;border-radius:999px;padding:1px 7px;margin-right:6px;color:#ddd}.fl-cal em.ok{border-color:var(--up);color:var(--up)}.fl-cal em.on{border-color:var(--info);color:var(--info)}
-.fl-rl a,.fl-nw a{color:inherit;text-decoration:none}.fl-rl em{font-style:normal;color:var(--tier);font-size:11px}
-.fl-rp{background:#1c1c25;border-radius:12px;padding:8px 10px;margin:8px 0}.fl-rp .op{display:inline-block;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px}.fl-rp .op.buy{background:var(--up);color:#0b0b10}.fl-rp .op.hold{background:var(--info);color:#0b0b10}.fl-rp .op.watch{border:1px solid #8fb4ff;color:#8fb4ff}.fl-rp p{margin:4px 0 0;font-size:13px}
 .fl-tb{width:100%;border-collapse:collapse;font-size:13px;margin:2px 0 8px}.fl-tb td{padding:6px 4px;border-bottom:1px solid #2a2a35}.fl-tb td:last-child{text-align:right;color:var(--info);white-space:nowrap}
 .fl-rules-sh p{font-size:13px;line-height:1.55;margin:2px 0 8px}
 .fl-seat em.rd{margin-top:0;font-size:11px;font-weight:500;line-height:1.2;color:var(--ds-mute)}

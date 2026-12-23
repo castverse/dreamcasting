@@ -7,8 +7,8 @@
    포스터처럼 얼굴 정보가 없는 사진은 칸 비율이 사진과 다를 때만 같은 사진 블러로 넓힘 */
 const PF={f:{},ask:new Set(),t:0,nat:{},tc:{},ro:null};
 const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['w1280',1280],['original',1e9]];
-/* 12/23 위키미디어 배우 사진(컬러 우선, 282)은 'wm_파일이름 끝 30자'로 찾음. 같은 규칙이 tools/face_batch.py wmkey에 있으므로 함께 고칠 것 */
-const pfWm=u=>{const m=/(?:upload|thumb)\.wikimedia\.org\/[^?#]*\/([^/?#]+)\.(jpg|png)(?:[?#]|$)/.exec(u||'');return m&&'wm_'+m[1].replace(/[^A-Za-z0-9_-]/g,'').slice(-30)+'.'+m[2]};
+/* 12/23 위키미디어 배우 사진(컬러 우선, 282)의 얼굴 위치 키. 같은 규칙이 tools/face_batch.py wmkey, tools/face_check.py에 있으므로 함께 고칠 것(docs/rules/2026-12-23-wiki-face.md) */
+const pfWm=u=>{const m=/(?:upload|thumb)\.wikimedia\.org\/[^?#]*?\/[0-9a-f]\/([0-9a-f]{2})\/(?:[^?#]*\/)?([^\/?#]+)\.(jpe?g|png)(?:[\"')?#]|$)/i.exec(u||'');return m&&'wm_'+m[1]+'_'+m[2].replace(/[^A-Za-z0-9_-]/g,'').slice(-30)+'.'+m[3].toLowerCase().replace('jpeg','jpg')};
 /* 12/23 배역 사진(role_pic) 일부는 TVmaze 사진이라 'tvm_번호.jpg'로 얼굴 위치를 찾음 */
 const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/uploads\/images\/\w+\/\d+\/(\d+\.(?:jpg|png))/.exec(u||'');return v?'tvm_'+v[1]:pfWm(u)};
 const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');

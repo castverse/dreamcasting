@@ -13,7 +13,7 @@ function wpFrom(){const p=WP.st[WP.st.length-1];if(p)return rtCut(p.t,12);if(WP.
 const wpBackHTML=()=>`<button type="button" class="wkp-back" data-act="wkp-back">‹ ${esc(wpFrom())}</button>`;
 function wpClass(){const on=wpOn(),was=document.documentElement.classList.contains('wkp-on');document.documentElement.classList.toggle('wkp-on',on);document.body.classList.toggle('wkp-on',on);const m=document.getElementById('wkModal');if(m)m.classList.add('wkp');if(on!==was)try{renderTabbar()}catch(e){}}
 /* 이름 뒤 연도와 장르 한 줄 */
-function wpMeta(d){const k=d.media==='movie'?'영화':'드라마',g=(d.genres||[]).filter(x=>x!==k&&!/[A-Za-z&]/.test(x)).slice(0,2);const y=d.year||(d._sn&&d._sn.y);return [`${y?y+'년 ':''}${k}`,...g,d.votes>=20?`TMDB ${d.rating}`:''].filter(Boolean).join(', ')}
+function wpMeta(d){const k=d.media==='movie'?'영화':'드라마',g=(d.genres||[]).filter(x=>x!==k&&!/[A-Za-z&]/.test(x)).slice(0,2);const y=d._sn&&d._sn.y||d.year;return [`${y?y+'년 ':''}${k}`,...g,d.votes>=20?`TMDB ${d.rating}`:''].filter(Boolean).join(', ')}
 const wpAni=d=>(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g));
 const wpCast=d=>wpAni(d)?[]:(d.cast||[]);
 function wpPerson(d,c){const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=chS(wkChName(d,c)||''),n=dnS(c.name);
@@ -26,8 +26,8 @@ function wpOpenTopics(d){return (d.topics||[]).filter(t=>typeof hubOpen!=='funct
 function wpBtns(d){const k=d.media+':'+(+d.id),tps=wpOpenTopics(d),any=tps[0]||rtTop0(d),w=d._want;
  const a=tps.length?'<button type="button" class="ds-btn" data-act="rtw-cast">캐스팅하기</button>':w&&w.on?`<button type="button" class="ds-btn on" data-act="wkp-want" data-id="${esc(k)}" aria-pressed="true">제안했어요. 판이 열리면 여기서 캐스팅해요</button>`:`<button type="button" class="ds-btn" data-act="wkp-want" data-id="${esc(k)}">이 작품 판 제안하기</button>`;
  return `<div class="wkp-bt${any?' two':''}">${a}${any?`<button type="button" class="ds-btn sec" data-act="rtw-talk" data-t="${esc(any.id)}">소식과 이야기</button>`:''}</div>`}
-/* 아직 공개 전인 작품의 공개일(arc_soon_get). 올해 이후 작품만 물어봄 */
-function wpSoon(d){if(d.year&&+d.year<NOW_Y)return;const k=d.media+':'+(+d.id),c=WP.sn=WP.sn||{};if(k in c){d._sn=c[k];return}if(d._snQ)return;d._snQ=1;rpc('arc_soon_get',{p_key:k}).then(r=>{c[k]=r&&r.soon?r:null;if(WK&&WK.media+':'+(+WK.id)===k)wpPaint()}).catch(()=>{})}
+/* 아직 공개 전인 작품의 공개일(arc_soon_get). 해외에서 작년에 먼저 공개되고 한국은 올해인 영화가 있어 작년 작품부터 물어봄 */
+function wpSoon(d){if(d.year&&+d.year<NOW_Y-1)return;const k=d.media+':'+(+d.id),c=WP.sn=WP.sn||{};if(k in c){d._sn=c[k];return}if(d._snQ)return;d._snQ=1;rpc('arc_soon_get',{p_key:k}).then(r=>{c[k]=r&&r.soon?r:null;if(WK&&WK.media+':'+(+WK.id)===k)wpPaint()}).catch(()=>{})}
 function wpRate(d){const ws=WSC[d.media+':'+d.id]||{},soon=d._sn||d.year&&+d.year>NOW_Y;
  return `<div class="wkp-rt"><div class="wkp-st">${soon?`<span class="wkp-rl">${d._sn?esc(d._sn.line):'아직 공개 전이에요'}</span>`:`<span class="wkp-rl">내 별점${+ws.n>=RT_MIN?`<small>모두 ★${rsStar(ws.avg).toFixed(1)}</small>`:''}</span>${rsInput('work',ws.my,`${d.title} 작품 평점`)}`}</div>${loveBar({m:d.media,id:d.id,title:d.title,y:d.year,p:/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.poster||'')?d.poster:''},'work')}</div>`}
 /* 배우 페이지에서 온 작품이면 그 배우의 연기 별점도 남길 수 있음(live_rate.js 카드 그대로) */
@@ -46,7 +46,7 @@ function wpPaint(){const box=document.getElementById('wkBox');if(!box||!wpOn())r
   const x=box.querySelector(':scope>[data-act="wk-close"]');if(x&&!box.dataset.fail){box.dataset.fail='1';x.remove();const p=box.querySelector(':scope>p.dl');if(p&&!/[가-힣]/.test(p.textContent))p.textContent='이 작품 정보를 찾지 못했어요. 잠시 뒤 다시 열어 보거나 작품 도감에서 찾아 주세요.'}return}
  delete box.dataset.fail;
  [...box.children].forEach(el=>{if(!el.matches('.wkp-s,.wk-hero,.wk-top,p.dl'))el.dataset.rtw=rtWkSec(el)||'about'});
- wpSoon(d);if(WP.want){WP.panel=wpActor(d)?WP.want:null;WP.want=null}
+ wpSoon(d);if(d._sn)box.querySelectorAll('.wk-rate').forEach(e=>e.remove());if(WP.want){WP.panel=wpActor(d)?WP.want:null;WP.want=null}
  const k=d.media+':'+(+d.id);if(!wpOpenTopics(d).length&&!d._want){if(WP.wq[k])d._want=WP.wq[k];else if(!d._wantQ){d._wantQ=1;rpc('work_want_get',{wk:k}).then(w=>{d._want=w;if(WK===d)wpPaint()}).catch(()=>{})}}
  let pn=WP.panel;if(pn&&!wpTabs(d).some(t=>t[0]===pn))pn=WP.panel=null;box.dataset.wp=pn||'root';box.classList.remove('rtw-root','rtw-pn');
  const h=pn?wpPanelHTML(d,pn):wpRootHTML(d);let w=box.querySelector('.wkp-s');if(w&&w._h===h)return;

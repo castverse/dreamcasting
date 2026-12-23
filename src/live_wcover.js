@@ -31,7 +31,7 @@ async function wcOpen(){const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;
  wcDrag(wcQ('.wc-st'));arcCenter(false);wcDraw(true)}
 const wcCur=()=>{const sp=wcQ('.wc-sp');return sp?sp.scrollLeft/WC_S:0};
 /* 포스터가 아직 없는 공개 예정작: 제목과 주연을 적은 글자 표지 */
-const wcNp=(x,big)=>x.p?'':`<span class="wc-np${x.t.length>9?' lg':''}">${big?'<small>포스터 공개 전</small>':''}<b>${esc(x.t)}</b>${big&&x.l?`<i>${esc(x.l)}</i>`:''}</span>`;
+const wcNp=(x,big)=>x.p?'':`<span class="wc-np${x.t.length>9?' lg':''}">${big&&x.s?'<small>포스터 공개 전</small>':''}<b>${esc(x.t)}</b>${big&&x.l?`<i>${esc(x.l)}</i>`:''}</span>`;
 /* 아직 공개 전인 작품은 공개일을 편수 앞에(12/23 David: 2027년 공개 예정작). 규칙은 docs/rules/2026-12-23-upcoming-works.md */
 const wcSub=(s,x,n)=>`${x&&x.s?`<em>${esc(x.s)}</em>`:''}${s.y}년 ${fmt(n)} / ${fmt(s.n)}`;
 function wcMark(x){const m=ARC.wmap&&ARC.wmap.get(x.k);return !m?'':m.s?`★ ${(m.s/20).toFixed(1)}`:m.c?'캐스팅함':''}

@@ -36,5 +36,5 @@
 .fl-ss-l li:has(>a)::after{content:"›";flex:none;color:var(--ds-mute)}
 .fl-ss-m{margin:2px 0 0;font-size:12px;line-height:18px;color:var(--ds-mute)}
 .fl-ss-b{display:flex;gap:8px;margin-top:10px}
-.fl-ss-b .b{flex:1;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.fl-ss-b .b{flex:1;height:44px;padding:0 8px;line-height:1.25;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .fl-ss-n{margin:8px 0 0;font-size:12px;line-height:17px;color:var(--ds-mute)}

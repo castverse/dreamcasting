@@ -55,3 +55,6 @@ begin
 end $$;
 select cron.unschedule('dc-feats') where exists (select 1 from cron.job where jobname = 'dc-feats');
 drop function if exists public.feats_kick(int);
+drop function if exists public.feat_page_get(), public.feat_page_put();
+drop table if exists public.feat_page;
+delete from public.work_award where qid like 'K%';

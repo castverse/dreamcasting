@@ -44,7 +44,7 @@ begin
     with a as (select work_id id, qid, max(label) l from work_award group by 1, 2
         union all select k.id, 'n' || n.id, n.award from award_news n join people p on p.name = n.name join _w on _w.person_id = p.id join _k k on k.id = _w.work_id and cs_norm(k.title) = cs_norm(n.work) and abs(k.year - n.year) <= 1 where n.ok and n.work <> '' and not exists (select 1 from work_award z where z.work_id = k.id and cs_norm(z.label) = cs_norm(n.award))),
     s as (select id, sum(case when l ~* '아카데미|academy award|골든 ?글로브|golden globe|에미상|emmy|bafta|(^|[^가-힣])칸 |cannes|황금종려|palme|베를린|황금곰|은곰|golden bear|silver bear|베네치아|베니스|황금사자|golden lion|volpi|볼피|청룡|blue dragon|백상|baeksang|대종상|grand bell|부일|buil|배우 ?조합|screen actors guild|금마|golden horse|금상장|hong kong film award|세자르|césar|연기대상|drama awards' then 1 else .35 end
-        * case when regexp_replace(l, '백상예술대상|영화대상', '', 'g') ~* '작품상|대상|best (picture|film|drama|comedy)|outstanding .*series|주연|조연|연기|배우|남우|여우|act(or|ress)|performance|\mcast\M|palme|황금|golden (lion|bear)|grand p' then 1 else .5 end) p from a group by 1)
+        * case when regexp_replace(l, '백상예술대상|영화대상', '', 'g') ~* '작품상|대상|best (picture|film|drama|comedy)|outstanding .*series|주연|조연|연기|배우|남우|여우|act(or|ress)|performance|\mcast\M|palme|황금|golden (lion|bear)|grand p' then 1 else .5 end) p from a where l !~* 'raspberry|라즈베리|worst|최악|stinkers' group by 1)
     select s.id, .5 + .5 * percent_rank() over (partition by k.ko order by s.p) g from s join _k k on k.id = s.id;
   analyze _h; analyze _g;
   create temp table _pf on commit drop as
@@ -84,11 +84,45 @@ begin
   return jsonb_build_object('n', v_n, 'e', v_e);
 end $$;
 
+-- 한국 시상식: Wikidata에는 한국 작품의 수상이 거의 없어(12/23 77편) 한국어 위키백과의 수상 목록 표에서 작품과 부문만 읽음(CC BY-SA, 사실만 쓰고 글은 옮기지 않음)
+create table if not exists public.feat_page(title text primary key, award text not null, q text not null, rid bigint, txt text, at timestamptz);
+alter table public.feat_page enable row level security; revoke all on public.feat_page from anon, authenticated;
+insert into public.feat_page(title, award, q) values
+  ('백상예술대상 수상 목록', '백상예술대상', '%EB%B0%B1%EC%83%81%EC%98%88%EC%88%A0%EB%8C%80%EC%83%81%20%EC%88%98%EC%83%81%20%EB%AA%A9%EB%A1%9D'),
+  ('대종상의 수상작 목록', '대종상', '%EB%8C%80%EC%A2%85%EC%83%81%EC%9D%98%20%EC%88%98%EC%83%81%EC%9E%91%20%EB%AA%A9%EB%A1%9D'),
+  ('청룡영화상의 수상 목록 (1990년대)', '청룡영화상', '%EC%B2%AD%EB%A3%A1%EC%98%81%ED%99%94%EC%83%81%EC%9D%98%20%EC%88%98%EC%83%81%20%EB%AA%A9%EB%A1%9D%20%281990%EB%85%84%EB%8C%80%29'),
+  ('청룡영화상의 수상 목록 (2000년대)', '청룡영화상', '%EC%B2%AD%EB%A3%A1%EC%98%81%ED%99%94%EC%83%81%EC%9D%98%20%EC%88%98%EC%83%81%20%EB%AA%A9%EB%A1%9D%20%282000%EB%85%84%EB%8C%80%29'),
+  ('청룡영화상의 수상 목록 (2010년대)', '청룡영화상', '%EC%B2%AD%EB%A3%A1%EC%98%81%ED%99%94%EC%83%81%EC%9D%98%20%EC%88%98%EC%83%81%20%EB%AA%A9%EB%A1%9D%20%282010%EB%85%84%EB%8C%80%29'),
+  ('청룡영화상의 수상 목록 (2020년대)', '청룡영화상', '%EC%B2%AD%EB%A3%A1%EC%98%81%ED%99%94%EC%83%81%EC%9D%98%20%EC%88%98%EC%83%81%20%EB%AA%A9%EB%A1%9D%20%282020%EB%85%84%EB%8C%80%29'),
+  ('부일영화상', '부일영화상', '%EB%B6%80%EC%9D%BC%EC%98%81%ED%99%94%EC%83%81') on conflict (title) do nothing;
+create or replace function public.feat_page_get() returns int language sql security definer set search_path to 'public' as $$
+  with r as (update feat_page set rid = net.http_get('https://ko.wikipedia.org/w/index.php?action=raw&title=' || q, headers := '{"User-Agent":"castverse/1.0 (https://castverse.app/)"}'::jsonb, timeout_milliseconds := 30000) where true returning 1) select count(*)::int from r $$;
+create or replace function public.feat_page_put() returns int language plpgsql security definer set search_path to 'public' as $$
+declare n int;
+begin
+  update feat_page k set txt = r.content, at = now() from net._http_response r where r.id = k.rid and r.status_code = 200 and length(r.content) > 3000;
+  insert into work_award(work_id, qid, year, person_id, label)
+  with l as (select f.title pg, f.award, x.l, x.o from feat_page f cross join lateral regexp_split_to_table(f.txt, E'\n') with ordinality x(l, o)),
+  g as (select *, substring(l from '((?:19|20)\d\d)년\)? *(?:제\d+회|=+)') y0, case when l ~ '^; *(TV|텔레비전)' then 'tv' when l ~ '^; *영화' then 'movie' when l ~ '^;' then 'x' end s0 from l),
+  h as (select *, count(y0) over (partition by pg order by o) gy, count(s0) over (partition by pg order by o) gs from g),
+  k as (select *, max(y0) over (partition by pg, gy)::int y, coalesce(max(s0) over (partition by pg, gs), 'movie') s from h),
+  c as (select award, y, s, trim(regexp_replace(split_part(substr(l, 2), '||', 1), '<[^>]*>|\[\[|\]\]', '', 'g')) cat, l from k where y is not null and s <> 'x' and l ~ '^\|[^-}}+]' and l ~ '\|\|'),
+  t as (select c.*, regexp_replace(regexp_replace(m[1], '\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', '\1', 'g'), ' *\([^)]*(영화|드라마)\)$', '') t from c cross join lateral regexp_matches(case when l ~ '《' then l else regexp_replace(l, '^.*\|\|\s*(.*)$', '《\1》') end, '《([^》]+)》', 'g') m
+    where cat ~ '상' and cat !~ '인기|외국|단편|예능|교양|다큐|코미디|공로|가수|주제가|관객|흥행|문화|비\(')
+  select distinct on (w.id, t.award || t.cat, t.y) w.id, 'K' || md5(t.award || t.cat), t.y, 0, t.award || ' ' || t.cat from t join work w on cs_norm(w.title) = cs_norm(t.t) and w.media = t.s and w.orig_lang = 'ko' and w.year between t.y - 2 and t.y where cs_norm(t.t) <> ''
+    order by w.id, t.award || t.cat, t.y
+  on conflict (work_id, qid, year, person_id) do update set label = excluded.label;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.feat_page_get(), public.feat_page_put() from public, anon, authenticated;
+
 -- 자료 새로 받기: 화요일 지도 계산(10:52 UTC) 전 두 시간, 6분마다 한 조각. 할 일이 없으면 바깥을 부르지 않음
 create or replace function public.feats_kick(p_i int) returns bigint language plpgsql security definer set search_path to 'public' as $$
 declare v text := (array['tmdb', 'award', 'person', 'box'])[p_i % 4 + 1];
 begin
-  if p_i = 0 then perform feat_seed(); end if;
+  if p_i = 0 then perform feat_seed(); perform feat_page_get(); end if;
+  if p_i = 15 then perform feat_page_put(); end if;
   if v = 'box' then if jsonb_array_length(feat_box_next(1)) = 0 then return null; end if;
   elsif jsonb_array_length(feat_todo(v, 1)) = 0 then return null; end if;
   return _cron_call('feats', jsonb_build_object('do', v));

@@ -1,0 +1,96 @@
+/* @load 20261223-0600 모든 탭을 나 탭과 같은 재질로(12/23 David, 시안 39번 A안). 규칙 docs/rules/2026-12-23-skin.md, 끄기 ?skin=0(src/live_skin.js)
+   바탕과 상자는 --sf(live_soft.css), 색 값은 live_ds.css. 새 화면은 이 파일에 줄을 더하지 말고 .ds-* 부품과 --ds-* 변수를 쓰면 됨 */
+html:not(.nosk) body{--bg:var(--ds-bg);--card:var(--sf);--panel:var(--ds-s2);--line:var(--ds-line);background:var(--ds-bg)!important}
+/* 위 칸 줄: 네 모양을 나 탭 칸 줄 하나로 */
+html:not(.nosk) #iaSeg,html:not(.nosk) .c4-seg,html:not(.nosk) .ds-seg,html:not(.nosk) .tk2-seg,html:not(.nosk) .m3-seg{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;border:0!important;border-radius:18px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;height:46px!important;box-sizing:border-box!important;padding:5px!important}
+html:not(.nosk) #iaSeg{width:calc(min(100vw,var(--appw,480px)) - 32px);max-width:none!important;top:12px!important;gap:2px!important}
+html:not(.nosk) #iaSeg a{flex:1 1 0;min-width:0;text-align:center;padding:8px 0!important;color:var(--ds-ink)!important;font-weight:500!important}
+html:not(.nosk) #iaSeg a.on{color:#111!important;font-weight:700!important}
+html:not(.nosk) #iaSeg a.on,html:not(.nosk) .c4-seg .on,html:not(.nosk) .ds-seg>.on,html:not(.nosk) .tk2-seg .on,html:not(.nosk) .m3-seg .on{border-radius:13px!important;box-shadow:4px 4px 10px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04)!important}
+html:not(.nosk) .tk2-seg button,html:not(.nosk) .ds-seg>*{color:var(--ds-ink);font-weight:500}
+/* 주 버튼 */
+html:not(.nosk) .ds-btn:not(.sec):not(.round),html:not(.nosk) .hb.main,html:not(.nosk) .v2ok{border-radius:16px!important;box-shadow:5px 5px 12px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04)!important}
+html:not(.nosk) .hb.main.v2ok:not(.on):disabled,html:not(.nosk) .vsf-bar .main:disabled{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important}
+/* 보조 버튼: 테두리 대신 돌출 */
+html:not(.nosk) .ds-btn.sec,html:not(.nosk) .ds-btn.round,html:not(.nosk) .hb.v2r,html:not(.nosk) .c3-my,html:not(.nosk) .xhd,html:not(.nosk) .ap2-fan:not(.on),html:not(.nosk) .tlove .tl:not(.on),html:not(.nosk) #cvBack,html:not(.nosk) .fnd-b,html:not(.nosk) .fb-l,html:not(.nosk) .fb-m{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:not(.nosk) .ds-btn.round,html:not(.nosk) .hb.v2r{border-radius:16px!important}
+html:not(.nosk) .ds-btn.sec.on,html:not(.nosk) .ds-btn.round.on{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;color:var(--ds-cta)!important}
+html:not(.nosk) .ds-btn.sec.sm,html:not(.nosk) .c3-my,html:not(.nosk) .xhd,html:not(.nosk) .ap2-fan,html:not(.nosk) .tlove .tl{border-radius:13px!important}
+/* 칩 */
+html:not(.nosk) .ds-chip{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) .ds-chip.on,html:not(.nosk) .ds-chip[aria-pressed=true],html:not(.nosk) .arc-ls .on.x{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;color:var(--cta)!important}
+/* 카드와 칸 */
+html:not(.nosk) .ds-card,html:not(.nosk) .rt-t,html:not(.nosk) .ap2-tile,html:not(.nosk) .sall-r,html:not(.nosk) .m3-t{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up)!important;border-radius:22px!important}
+html:not(.nosk) .rt-t.on,html:not(.nosk) .rt-t.on .rt-tl small,html:not(.nosk) .rt-t.on :not(svg):not(svg *){color:var(--ds-ink)!important}
+html:not(.nosk) .rt-t.on .rt-tl small{color:var(--ds-mute)!important}
+html:not(.nosk) .rt-t.on .rt-tt svg{color:var(--ds-tier)!important}
+html:not(.nosk) .sall-r{border-radius:18px!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) .sall-i{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;border-radius:13px!important}
+html:not(.nosk) .ap2-tk,html:not(.nosk) .rt-tk,html:not(.nosk) .vstk,html:not(.nosk) .c3-seg{background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important;border-radius:16px!important}
+html:not(.nosk) .c3-seg button.on,html:not(.nosk) .c3-seg [aria-checked=true]{border-radius:12px!important}
+html:not(.nosk) .fl2-board{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up)!important;border-radius:22px!important}
+html:not(.nosk) .fl2-board .ph:not([style*=url]){background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important}
+html:not(.nosk) #arcQ{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;border-color:transparent!important;border-radius:16px!important}
+html:not(.nosk) .tk2-w{background:var(--sf)!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
+html:not(.nosk) .vsf,html:not(.nosk) .r.idle,html:not(.nosk) .l.idle,html:not(.nosk) .ap2-hero,html:not(.nosk) .th.hero,html:not(.nosk) .hc,html:not(.nosk) .hc-bar.v2{background:var(--sf)!important;border-color:transparent!important}
+html:not(.nosk) .hc-bar.v2{box-shadow:none!important}
+html:not(.nosk) .hc .hb.rd{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
+html:not(.nosk) #hcGo{border-radius:16px!important;box-shadow:5px 5px 12px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04)!important}
+html:not(.nosk) .hc-rail,html:not(.nosk) .hc-og{background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important}
+html:not(.nosk) .hc .po{border-color:var(--sf)!important}
+html:not(.nosk) .vsf button:is([class=""],:not([class])):not(.vsf-hd *),html:not(.nosk) .vsf a:not([class]):not(.vsf-hd *){background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) #arc button.on:not(.ds-chip):not(.wc-t):not(.ds-seg *){background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important;color:var(--cta)!important}
+html:not(.nosk) .sheet:not(.mine){background:var(--sf)!important}
+html:not(.nosk) body #duel .vsf.vsf,html:not(.nosk) body .vsf.vsf.vsx,html:not(.nosk) body #duel,html:not(.nosk) body #duel>*{background:var(--ds-bg)!important}
+html:not(.nosk) body .hc .hc-bar.v2 .hb.rd{border:0!important}
+html:not(.nosk) body .vsres{background:transparent!important;border-color:transparent!important}
+html:not(.nosk) body .hc .hc-bar.v2 .hb.rd{background:var(--sf)!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
+/* 직접 적힌 옛 검정을 바탕색으로 */
+html:not(.nosk) .ap2-hero,html:not(.nosk) .ap2-sub,html:not(.nosk) .ap2-sheet,html:not(.nosk) .ap2-tabs,html:not(.nosk) #gate,html:not(.nosk) #bootCv,html:not(.nosk) .fs-ov,html:not(.nosk) #hotov,html:not(.nosk) #dna,html:not(.nosk) #onb,html:not(.nosk) .dsh-p,html:not(.nosk) .sv-pn,html:not(.nosk) .cfdu{background:var(--sf)!important}
+html:not(.nosk) .ap2-row{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) .ap2-sheet{border-top-color:transparent!important}
+/* 옛 카드와 창 */
+html:not(.nosk) .race,html:not(.nosk) .work,html:not(.nosk) .tf-form,html:not(.nosk) .pp-f,html:not(.nosk) .cfdu,html:not(.nosk) .vsh,html:not(.nosk) .ap2-fmp,html:not(.nosk) .role.sel,html:not(.nosk) #tpIsl{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) .hc-rel .rl,html:not(.nosk) .mck-go,html:not(.nosk) .vsf-bar .hb:not(.main):not(.v2r),html:not(.nosk) #vsUndo{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
+html:not(.nosk) #meTaste,html:not(.nosk) .mt-c,html:not(.nosk) [id^=meT]:has(>.mt-hd){border-color:transparent!important}
+html:not(.nosk) .mck-n button{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important}
+html:not(.nosk) #duel .vsf-bar .v2r{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
+html:not(.nosk) .fl-star5 .ph:not([style*=url]){background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important}
+html:not(.nosk) .ttabs{margin:8px 0!important;padding:5px!important;gap:2px;background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important;border-radius:18px;backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not(.nosk) .ttabs button{background:none!important;color:var(--ds-ink)!important;border-radius:13px!important;font-weight:500!important;padding:11px 0!important}
+html:not(.nosk) .ttabs button.on{background:var(--ds-cta)!important;color:#111!important;font-weight:700!important;box-shadow:4px 4px 10px rgba(0,0,0,.6),-3px -3px 8px rgba(255,255,255,.04)!important}
+html:not(.nosk) .ttabs button.on i{color:#111}
+/* ===== 사진: 도톰한 액자. 반듯하게(기울임 없음, 12/22 David), 둥근 모서리 22px, 가는 홈 한 줄과 돌출 그림자 */
+html:not(.nosk) .c4-hero{left:0!important;right:0!important;top:calc(74px + env(safe-area-inset-top,0px))!important;height:calc(100% - 400px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overflow:visible!important;background:none!important}
+html:not(.nosk) .c4-hero.k3{top:0!important;height:calc(100% - 200px)!important}
+html:not(.nosk) .c4-hero .c4-po{left:50%!important;right:auto!important;transform:translateX(-50%);height:100%!important;width:auto!important;max-width:calc(100% - 44px);background-size:cover!important;-webkit-mask-image:none!important;mask-image:none!important}
+html:not(.nosk) .c4-hero .c4-vs{left:22px!important;right:22px!important;height:100%!important;aspect-ratio:auto!important;-webkit-mask-image:none!important;mask-image:none!important;overflow:hidden}
+html:not(.nosk) .c4-hero:not(.k3)+.c4-fade{display:none!important}
+html:not(.nosk) .c4-in h2,html:not(.nosk) .c4-od span{text-shadow:none!important}
+html:not(.nosk) .c4-hero .c4-po,html:not(.nosk) .c4-hero .c4-vs,html:not(.nosk) #duel .c3-st,html:not(.nosk) #duel .fight,html:not(.nosk) .hc .deck,html:not(.nosk) .hc .ld{border-radius:22px!important;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)!important}
+html:not(.nosk) .tk2-pg,html:not(.nosk) .tk2-c,html:not(.nosk) .tk2-e{border-radius:22px!important}
+/* 배우 페이지: 사진 액자 안에 이름, 아래에 칸 */
+html:not(.nosk) .ap2-hero{--ph:calc(100dvh - 464px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+html:not(.nosk) .ap2-hero>.ap2-st.big,html:not(.nosk) .ap2-hero>.ap2-fade{left:14px!important;right:14px!important;top:calc(60px + env(safe-area-inset-top,0px))!important;height:var(--ph)!important;border-radius:22px}
+html:not(.nosk) .ap2-hero>.ap2-st.big{box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+html:not(.nosk) .ap2-hero>.ap2-fade{background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.8))!important}
+html:not(.nosk) .ap2-hero .ap2-low{gap:12px}
+html:not(.nosk) .hc-arc.lead{margin:12px 14px 6px!important;border-radius:22px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+html:not(.nosk) .ap2-hero .ap2-nm{padding:0 14px 10px}
+html:not(.nosk) .ap2-bg .ap2-fade{background:linear-gradient(to bottom,rgba(27,27,27,0),var(--sf))!important}
+/* 작품 페이지 */
+html:not(.nosk) .wkp-root>.wkp-hero{margin:calc(14px + env(safe-area-inset-top,0px)) 16px 6px;border-radius:22px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+html:not(.nosk) .wkp-root .wkp-back,html:not(.nosk) .wkp-root .wkp-sh{top:10px}
+html:not(.nosk) .wkp-root .wkp-back{left:10px}
+html:not(.nosk) .wkp-root .wkp-sh{right:10px}
+html:not(.nosk) .wkp-root .wkp-tt{bottom:12px}
+html:not(.nosk) .wkp-fade{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72) 62%,rgba(0,0,0,.86))}
+html:not(.nosk) .wkp-p,html:not(.nosk) .wkp-po{border-radius:var(--ds-r-m);box-shadow:var(--sf-up-s)}
+/* 판 첫 화면: 포스터를 액자로 */
+html:not(.nosk) #topicView>.th.hero{box-shadow:none!important;border-color:transparent!important;background:none!important;overflow:visible!important}
+html:not(.nosk) #topicView>.th.hero:not(.bd)::before{display:none}
+html:not(.nosk) #topicView>.th.hero:not(.bd)::after{left:50%;right:auto;top:14px;height:calc(var(--hh) - 26px);aspect-ratio:2/3;transform:translateX(-50%);background-size:cover;filter:none;border-radius:18px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+html:not(.nosk) #topicView>.th.hero.bd::before{left:14px;right:14px;height:calc(var(--hh) - 44px);border-radius:22px;-webkit-mask-image:none;mask-image:none;animation:none;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+/* 작품 도감 큰 표지: 반듯한 표지에 같은 돌출 */
+html:not(.nosk) .wc-st .wc-c{border-radius:14px}
+@media (max-height:720px){html:not(.nosk) .ap2-hero{--ph:calc(100dvh - 424px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}

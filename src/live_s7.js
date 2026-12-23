@@ -203,7 +203,7 @@ function ytPaint(){let s=$('#ytSheet');if(!s){s=document.createElement('div');s.
  <div class="yt-pl"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&playsinline=1&rel=0" title="${esc(v.t||'영상')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
  ${v.ch?`<p class="yt-ch">${esc(v.ch)}</p>`:''}
  ${YTS.list.length>1?`<div class="yt-ls">${YTS.list.map((x,k)=>`<button class="${k===YTS.i?'on':''}" data-act="ytpick" data-i="${k}"><span style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(x.id)}/hqdefault.jpg')"></span><small>${esc(x.t||'영상')}</small></button>`).join('')}</div>`:''}
- <div class="yt-ft">${YTS.more?`<a href="${esc(YTS.more)}" target="_blank" rel="noopener">유튜브에서 더 찾기</a>`:''}<button class="ck-go" data-act="ytclose">닫고 계속 보기</button></div></div>`;
+ <div class="yt-ft">${YTS.more?`<a href="${esc(YTS.more)}" target="_blank" rel="noopener">유튜브에서 더 찾기</a>`:''}<button class="ck-go" data-act="ytclose">닫기</button></div></div>`;
  document.documentElement.classList.add('yt-open')}
 function ytOpen(list,more,beacon){YTS.list=list;YTS.i=0;YTS.more=more||'';if(beacon){try{navigator.sendBeacon?navigator.sendBeacon(beacon):fetch(beacon,{mode:'no-cors',keepalive:true})}catch(e){}}ytPaint();track&&track('yt_inapp',{m:{n:list.length}})}
 function ytClose(){const s=$('#ytSheet');if(s)s.remove();document.documentElement.classList.remove('yt-open')}

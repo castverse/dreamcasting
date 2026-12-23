@@ -38,7 +38,7 @@ function exmHTML(){const s=EXM.st;
 function exmPaint(){const o=document.getElementById('exmOv');if(!o)return;o.innerHTML=`<div class="exm-in s-${EXM.st}">${exmHTML()}</div>`;o.scrollTop=0;exmSave();const h=o.querySelector('h1');if(h)try{h.focus({preventScroll:true})}catch(e){}}
 function exmGo(st){EXM.st=st;exmPaint()}
 function exmOpen(from){if(exmOn())return;exmFont();const o=document.createElement('div');o.id='exmOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','캐스팅 디렉터 자격시험');document.body.appendChild(o);document.documentElement.classList.add('exm-on');if(EXM.st==='grade')EXM.st='res';exmPaint();exmTrack('exam_open',{from})}
-function exmClose(why){clearTimeout(EXM.t);const o=document.getElementById('exmOv');if(o)o.remove();document.documentElement.classList.remove('exm-on');try{sessionStorage.removeItem(EXM_K)}catch(e){}exmTrack('exam_close',{why,st:EXM.st});
+function exmClose(why){clearTimeout(EXM.t);const o=document.getElementById('exmOv');if(o)o.remove();document.documentElement.classList.remove('exm-on');exFree();try{sessionStorage.removeItem(EXM_K)}catch(e){}exmTrack('exam_close',{why,st:EXM.st});
  EXM.st='cover';EXM.at=0;EXM.ans=[];EXM.nt=0;
  if(why==='wait'){EXM.wait=1;const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
 document.addEventListener('input',e=>{if(e.target.id==='exmNm'){EXM.name=e.target.value.slice(0,10);exmSave()}});
@@ -79,4 +79,5 @@ function exmAsk(){return /^#exam$/.test(location.hash||'')}
 (function(){let s=null,pv=0;try{s=JSON.parse(sessionStorage.getItem(EXM_K)||'null');const q=new URLSearchParams(location.search);if(q.get('exam')==='1'){pv=1;q.delete('exam');const h=exmAsk()?'':location.hash;history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+h)}else if(exmAsk()){history.replaceState(history.state,'',location.pathname+location.search);if(EXM_OPEN)pv=2}}catch(e){}
  if(s&&Array.isArray(s.ans)&&(EXM_OPEN||s.pv))Object.assign(EXM,{st:['cover','q','grade','res','note'].includes(s.st)?s.st:'cover',at:Math.min(9,Math.max(0,+s.at||0)),ans:s.ans.slice(0,10),name:String(s.name||'').slice(0,10),nt:Math.min(9,Math.max(0,+s.nt||0)),pv:EXM_OPEN?0:1});else if(!pv)return;else EXM.pv=EXM_OPEN?0:1;
  exmOpen(s?'resume':'link')})();
+if(!exmOn())exFree();/* 시험이 열리지 않았으면 live_body가 잡아 둔 요청을 바로 풂 */
 if(EXM_OPEN)addEventListener('hashchange',()=>{if(!exmAsk())return;hashGo('');exmOpen('in')});

@@ -3,7 +3,7 @@
 .ww-l{flex:none;font-size:14px;font-weight:700;line-height:1.25;white-space:nowrap}
 .ww-l small{display:block;font-size:11px;font-weight:400;color:var(--ds-mute)}
 .ww-bs{display:flex;justify-content:flex-end;gap:8px;min-width:0}
-.ww-b{flex:none;height:44px;min-width:44px;box-sizing:border-box;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;background:var(--ds-s2);box-shadow:var(--sf-up-s,none);color:var(--ds-ink);font:700 13px var(--ds-f-body);text-decoration:none;white-space:nowrap;cursor:pointer}
+.ww-b{flex:none;height:44px;min-width:44px;box-sizing:border-box;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:13px;background:var(--ds-key,var(--ds-s2));box-shadow:var(--ds-key-up,none);color:var(--ds-ink);font:700 13px var(--ds-f-body);text-decoration:none;white-space:nowrap;cursor:pointer}
 .ww-b img{width:32px;height:32px;border-radius:8px;display:block}
 .ww-b.nm{flex:0 1 auto;min-width:0;padding-right:12px}
 .ww-b.nm b{overflow:hidden;text-overflow:ellipsis}
@@ -18,7 +18,7 @@
 .wkp-st .rs-n:empty{display:none}
 @media (max-width:379px){.wkp-s .rs-in{font-size:24px;letter-spacing:1px;padding:10px 0}.wkp-s .rs-fg{top:10px}}
 /* 짧은 화면: 줄 하나가 늘어난 만큼 포스터 자리를 지킴. 제목이 위 단추와 겹치지 않게 */
-@media (max-height:780px){.wkp-root:not(.nocast) .wkp-ov{-webkit-line-clamp:1}.wkp-root:not(.two):not(.nore) .wkp-p{height:clamp(96px,15dvh,120px)}.wkp-g4 .wkp-po{height:clamp(56px,9dvh,72px)}}
+@media (max-height:780px){.wkp-root:not(.nocast) .wkp-ov{-webkit-line-clamp:1}.wkp-root:not(.two):not(.nore) .wkp-p{height:clamp(96px,15dvh,120px)}.wkp-root.two .wkp-p{height:clamp(84px,12.5dvh,98px)}.wkp-tt:has(.wkp-ln) .wkp-ov{display:none}.wkp-g4 .wkp-po{height:clamp(56px,9dvh,72px)}}
 @media (max-height:700px){.ww-row{margin-top:2px}.wkp-root:not(.nocast) .wkp-ov,.wkp-root .wkp-g4 small{display:none}}
 @media (max-height:600px){.wkp-root:not(.nocast) .wkp-g4,.wkp-root:not(.nocast) .wkp-h:has(+.wkp-g4){display:none}}
 @media (max-width:340px){.ww-row{gap:6px}.ww-bs{gap:6px}.ww-b.tx{padding:0 9px}.ww-b.tr{font-size:0;gap:0}.wkp-st .rs-n{display:none}}

@@ -22,7 +22,7 @@ function rsWorkLines(w){const pf=typeof perfOf==='function'&&PAGE?perfOf(PAGE.pi
 /* 별 입력 칸 */
 function rsInput(kind,val,label){const v=+val||0;return `<div class="rs-in" role="slider" tabindex="0" aria-label="${esc(label)}" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="${v/20}" data-rs="${kind}" data-v="${v}"><span class="rs-bg" aria-hidden="true">★★★★★</span><span class="rs-fg" aria-hidden="true" style="width:${v}%">★★★★★</span></div><b class="rs-n num">${v?(v/20).toFixed(1):''}</b>`}
 /* 작품 화면 평가 카드: 작품 평점은 늘, 연기 평점은 배우 페이지에서 연 작품(fw)일 때만 */
-function wkRateHTML(d,fw,i){if(!d||d.year&&+d.year>NOW_Y)return '';const k=d.media+':'+d.id,ws=WSC[k]||{},actor=!!fw&&PAGE&&PAGE.kind==='a',lb=actor?`${dnS(PAGE.name||'')} 출연작`:'전체 작품';
+function wkRateHTML(d,fw,i){if(!d||d._sn||d.year&&+d.year>NOW_Y)return '';const k=d.media+':'+d.id,ws=WSC[k]||{},actor=!!fw&&PAGE&&PAGE.kind==='a',lb=actor?`${dnS(PAGE.name||'')} 출연작`:'전체 작품';
  const wBase=actor?rsBaseWorkActor():rsBaseWorkAll();
  let h=`<div class="wk-rate no-xl"><div class="rs-row"><div class="rs-q">《${esc(d.title)}》 작품, 몇 점?</div><div class="rs-box">${rsInput('work',ws.my,`${d.title} 작품 평점`)}</div><div class="rs-sum">${rsLine('작품 평점',ws.n,ws.avg,wBase,lb)||'<span class="rs-c">아직 작품 평가가 없어요</span>'}</div></div>`;
  const fAired=fw&&(fw.year?+fw.year<=NOW_Y:+fw.votes>0);

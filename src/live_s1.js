@@ -37,7 +37,7 @@ async function goDeck(tid,rid,cid,from){if(S1_BUSY||!tid)return;S1_BUSY=true;
   loadNames(t.roles.flatMap(r=>[...(r.orig?[r.orig]:[]),...r.cands.map(c=>c.name)])).then(()=>{if(DECKV)renderDeck()}).catch(()=>{});
   /* 덱이 비어 있었으면 나머지 판은 뒤에서 채우고, 고른 판과 배역 위치는 유지 */
   if(empty){const keepR=DR;loadDeck().then(()=>{let j=DECK.findIndex(d=>d.id===tid);if(j<0){DECK.unshift(t);j=0}DI=j;DR=keepR;if(DECKV)renderDeck()}).catch(()=>{})}}
- catch(e){toast('카드를 여는 중에 문제가 생겼어요')}finally{S1_BUSY=false}}
+ catch(e){toast('카드를 여는 중에 문제가 생겼어요')}finally{S1_BUSY=false;if(!DECK.length&&!(typeof FS!=='undefined'&&FS.on))loadDeck()}}
 (function(){const f=renderDeckC;renderDeckC=function(box,t,r){if(DECK_PRE&&r&&r.id===DECK_PRE.rid){const i=hcCands(r).findIndex(c=>c.id===DECK_PRE.cid);if(i>=0){HC.key=t.id+'|'+r.id;HC.sel=i;HC.confirm=false;HC.voted=false}DECK_PRE=null}return f.apply(this,arguments)}})();
 /* 작품 상세와 배우 페이지의 투표 버튼을 가로챔(window 단계라 기존 처리보다 먼저) */
 window.addEventListener('click',e=>{const b=e.target.closest('[data-act="c2pick"],[data-act="avote"],[data-act="s1go"]');if(!b)return;const a=b.dataset.act;

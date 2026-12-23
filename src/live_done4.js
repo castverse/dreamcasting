@@ -6,7 +6,7 @@
 var D4_ON=true;
 const D4={tid:null,pane:null,rid:0,box:null,nx:{},tk:{},nw:{},aff:{},liked:new Set(),seen:null};
 const D4_P=[['me','내 선택','actor'],['all','모두의 선택','res'],['talk','이야기','talk'],['next','다음','next']];
-const D4_I={next:'<path d="M5 12h14M13 6l6 6-6 6"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>'};
+const D4_I={next:'<path d="M9 5l7 7-7 7"/>',share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>'};
 const d4Ic=k=>D4_I[k]?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${D4_I[k]}</svg>`:rtIc(k);
 const d4U=u=>String(u||'').replace(/'/g,'%27').replace(/"/g,'%22');
 function d4Po(t){try{const T=(TOPICS||[]).find(x=>x.id===t.id)||t;return (typeof tPoster==='function'&&tPoster(T))||t.vposter||t.poster||(typeof c2GenPoster==='function'?c2GenPoster(T):'')||''}catch(e){return t.vposter||t.poster||''}}

@@ -5,7 +5,7 @@
 const C4_ON=true,C4_T=10000;
 const C4={i:0,v:0,p:0,at:0,run:false,el:null,left:0,busy:false,vsP:null};
 const C4_N=['배역 투표','VS 한판','촉','리그'],C4_K=['cast','vs','pm','league'];
-const C4_IC={swap:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',rank:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>'};
+const C4_IC={next:'<path d="M9 5l7 7-7 7"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',rank:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>'};
 const c4Rnd=(a,ic,l)=>`<button type="button" class="ds-btn round" data-act="c4-${a}" aria-label="${l}">${arcIc(C4_IC[ic],20)}</button>`;
 const c4Chip=(t,c)=>t?`<em class="${c||''}">${esc(t)}</em>`:'';
 function c4Mine(r){return !!r.mine||pend().some(p=>+p.rid===+r.id)}
@@ -43,19 +43,19 @@ function c4Left(ms){if(!ms)return '';const h=ms/36e5;return h<24?`${Math.max(1,M
 function c4Po(T){return rtImg((typeof hubPoster==='function'&&hubPoster(T))||(typeof shPoster==='function'&&shPoster(T))||'')}
 function c4Vote(){const L=c4Votes(),x=L.length?L[C4.v%L.length]:null;C4.cur=x;
  if(!x){const none=typeof DECK!=='undefined'&&DECK&&DECK.length;return {hero:'',chips:'',h:none?'지금 열린 배역을 모두 골랐어요':'판을 불러오는 중',p:none?'새 판이 열리면 여기에 먼저 보여요':'',btn:none?'VS 한판 하러 가기':'배역 투표 열기',go:none?'vs':'cast',rnd:c4Rnd('pick','grid','판 고르기')}}
- const ver=verLabel(x.T.cat)||'';return {hero:`<div class="c4-po"${arcBg(c4Po(x.T))}></div>`,chips:c4Chip(x.why)+c4Chip(x.soon&&x.soon<7*864e5?c4Left(x.soon):'','k'),h:`${chS(x.role.ch||'')} 역은 누구?`,p:`《${x.T.title}》${ver?' '+ver:''}, ${x.m?`배역 ${x.n}개 중 ${x.m}개 골랐어요`:`배역 ${x.n}개`}`,btn:x.m?'이어서 고르기':'고르러 가기',go:'vote',rnd:(L.length>1?c4Rnd('swap','swap','다른 판 보기'):'')+c4Rnd('pick','grid','판 고르기')}}
+ const ver=verLabel(x.T.cat)||'';return {hero:`<div class="c4-po"${arcBg(c4Po(x.T))}></div>`,chips:c4Chip(x.why)+c4Chip(x.soon&&x.soon<7*864e5?c4Left(x.soon):'','k'),h:`${chS(x.role.ch||'')} 역은 누구?`,p:`《${x.T.title}》${ver?' '+ver:''}, ${x.m?`배역 ${x.n}개 중 ${x.m}개 골랐어요`:`배역 ${x.n}개`}`,btn:x.m?'이어서 고르기':'고르러 가기',go:'vote',rnd:(L.length>1?c4Rnd('swap','next','다음 판 보기'):'')+c4Rnd('pick','grid','판 고르기')}}
 /* VS: VS 화면에 뜰 대결을 그대로 */
 function c4DuelOk(){return typeof DUEL!=='undefined'&&DUEL&&DUEL.vsf&&!DUEL.res&&!DUEL.kind&&DUEL.a&&DUEL.b}
 async function c4Duel(force){if(c4DuelOk()&&!force)return;if(C4.vsP)return C4.vsP;C4.vsP=(async()=>{for(let k=0;k<12&&duelLoading;k++)await new Promise(r=>setTimeout(r,250));if(c4DuelOk()&&!force)return;const o=DUEL;if(force&&o&&o.rid)vsSkipAdd(o.rid);await newDuel(true)})().catch(()=>{}).finally(()=>{C4.vsP=null;C4.vsT=1;if(C4.i===1)c4Paint()});return C4.vsP}
 function c4Vs(){if(!c4DuelOk()){if(!C4.vsT)c4Duel();return {hero:'<div class="c4-vs"><b class="c4-vsb">VS</b></div>',chips:c4Chip('배역 대결'),h:'둘 중 한 명만 고른다면?',p:'두 배우가 한 배역을 두고 마주 서요',btn:'둘 중 고르기',go:'vs',rnd:''}}
  const d=DUEL,ver=verLabel(d.cat)||'',s=(c,k)=>`<span class="${k}"><i class="ph" data-round="1"${arcBg(arcFace(c.name))}></i></span>`,an=String(d.a.name).replace(/\s*\(.*$/,''),bn=String(d.b.name).replace(/\s*\(.*$/,'');
- return {hero:`<div class="c4-vs">${s(d.a,'l')}${s(d.b,'r')}<b class="c4-vsb">VS</b></div>`,chips:c4Chip('배역 대결'),h:`${jj(an,'이냐','냐')}, ${jj(bn,'이냐','냐')}`,p:`《${d.title}》${ver?' '+ver:''}, ${chS(d.ch||'')} 역`,btn:'둘 중 고르기',go:'vs',rnd:c4Rnd('swap','swap','다른 대결 보기')}}
+ return {hero:`<div class="c4-vs">${s(d.a,'l')}${s(d.b,'r')}<b class="c4-vsb">VS</b></div>`,chips:c4Chip('배역 대결'),h:`${jj(an,'이냐','냐')}, ${jj(bn,'이냐','냐')}`,p:`《${d.title}》${ver?' '+ver:''}, ${chS(d.ch||'')} 역`,btn:'둘 중 고르기',go:'vs',rnd:c4Rnd('swap','next','다음 대결 보기')}}
 /* 촉: 사진이 있는 두 갈래 촉 먼저 */
 function c4Pms(){const L=(C4.pm||[]).filter(m=>new Date(m.closes_at)>Date.now());const g=m=>ckType(m)==='yn'?1:0;return L.sort((a,b)=>g(a)-g(b)||new Date(a.closes_at)-new Date(b.closes_at))}
 async function c4PmLoad(){if(C4.pmAt&&Date.now()-C4.pmAt<12e4)return;C4.pmAt=Date.now();try{const L=await rpc('pm_feed',{lim:30})||[];C4.pm=L;C4.pn=L.length;const N=c4Pms().slice(0,8).filter(m=>ckType(m)==='duel').flatMap(m=>[m.a.name,m.b.name]);if(N.length)await loadNames([...new Set(N)]).catch(()=>{})}catch(e){C4.pm=C4.pm||[]}if(C4.i===2)c4Paint()}
 function c4Pm(){const L=c4Pms(),m=L.length?L[C4.p%L.length]:null;C4.pc=m;if(!m)return {hero:'',chips:c4Chip('촉'),h:C4.pm?'지금 걸 수 있는 촉이 없어요':'다음 일을 먼저 맞혀 보세요',p:'맞히면 포인트가 쌓여요',btn:'촉 보러 가기',go:'pm',rnd:''};
  const yn=ckType(m)==='yn',pa=ckPa(m),n=+m.n>0&&(+m.sa+ +m.sb)>0,s=(k,c)=>`<span class="${c}"><i class="ph" data-round="1"${arcBg(ckImg(m,k))}></i></span>`,left=new Date(m.closes_at)-Date.now();
- return {hero:yn?`<div class="c4-po"${arcBg(ckImg(m,'a'))}></div>`:`<div class="c4-vs">${s('a','l')}${s('b','r')}</div>`,mid:`<div class="c4-od"><span>${esc(ckLab(m,'a'))}${n?`<b>${pa}%</b>`:''}</span><span>${esc(ckLab(m,'b'))}${n?`<b>${100-pa}%</b>`:''}</span></div>`,chips:c4Chip(ckSub(m))+c4Chip(c4Left(left),left<864e5?'h':'k'),h:ckQ(m),sm:1,p:`열린 촉 ${C4.pn}개`,btn:'촉 걸기',go:'pmone',rnd:L.length>1?c4Rnd('swap','no','이 촉은 관심 없어요'):''}}
+ return {hero:yn?`<div class="c4-po"${arcBg(ckImg(m,'a'))}></div>`:`<div class="c4-vs">${s('a','l')}${s('b','r')}</div>`,mid:`<div class="c4-od"><span>${esc(ckLab(m,'a'))}${n?`<b>${pa}%</b>`:''}</span><span>${esc(ckLab(m,'b'))}${n?`<b>${100-pa}%</b>`:''}</span></div>`,chips:c4Chip(ckSub(m))+c4Chip(c4Left(left),left<864e5?'h':'k'),h:ckQ(m),sm:1,p:`열린 촉 ${C4.pn}개`,btn:'촉 걸기',go:'pmone',rnd:L.length>1?c4Rnd('swap','next','다음 촉 보기'):''}}
 /* 리그: 별 다섯 좌석 */
 async function c4LgLoad(){if(C4.lgAt&&Date.now()-C4.lgAt<12e4)return;C4.lgAt=Date.now();try{await flLoad()}catch(e){}if(C4.i===3)c4Paint()}
 function c4Lg(){const f=typeof FLG!=='undefined'?FLG:null,P=(f&&f.picks)||[],e=5-P.length;let st='';try{st=flStarHTML(P,f||{total:0})}catch(x){}

@@ -63,3 +63,6 @@
 .bmp-in1 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ds-mute)}
 .bmp-in1 i{font-style:normal;font-size:18px;color:var(--ds-mute)}
 .bmp-ln{margin-top:14px}
+/* 배우 페이지 첫 화면의 "배우 지도"(src/live_ap2.js ap2MapBt): 경로 줄과 같은 높이, 오른쪽. 경로가 길면 줄임 */
+.ap2-hero .ap2-map{position:absolute;right:14px;top:calc(10px + env(safe-area-inset-top,0px));z-index:3;gap:6px;height:36px;padding:0 12px;text-decoration:none;white-space:nowrap}
+body:has(.ap2-hero .ap2-map) #cvBack{max-width:calc(min(100vw,var(--appw,480px)) - 142px)}

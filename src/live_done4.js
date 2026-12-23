@@ -89,7 +89,7 @@ function d4Paint(){if(D4.hold)return;const t=curTopic(),box=D4.box;if(!t||t.id!=
 function d4Render(box,t){const S=d4S(t);D4.box=box;
  if(D4.tid!==t.id||!box.querySelector(':scope>.d4')){if(D4.tid!==t.id){D4.pane=null;D4.rid=0}D4.tid=t.id}
  if(D4.seen!==t.id){D4.seen=t.id;d4Fresh(t);track('result_view',{t:t.id,m:{v:4}})}
- HCSH=S.length?{tid:t.id,title:t.title,rows:S.map(s=>({ch:chS(s.r.ch||''),name:shNm(s.mine.name)}))}:null;
+ HCSH=S.length?{tid:t.id,rid:+S[0].r.id,cid:+S[0].mine.id,title:t.title,rows:S.map(s=>({ch:chS(s.r.ch||''),name:shNm(s.mine.name)}))}:null;
  d4Paint();d4Load(t,S)}
 async function d4Peek(t,s){const k=d4PkKey(s);if(D4[k])return;if(D4['f'+k]>Date.now()-4000)return;D4[k]=1;const c=+s.mine.id>0?s.mine.id:((s.r.cands||[])[0]||{}).id;
  try{const r=await rpc('role_peek',{rid:+s.r.id,cid:c});if(!r)throw 0;try{await loadNames((r.top||[]).map(x=>x.name))}catch(e){}D4[k]=r}catch(e){D4[k]=0;D4['f'+k]=Date.now()}if(D4.tid===t.id)d4Paint()}

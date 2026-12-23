@@ -127,7 +127,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act=
 /* 12/17 David: 로그인을 권하는 질문은 숨김. 다시 온 게스트도 "다시 오셨네요" 로그인 화면 없이 바로(되돌리기 GATE_BACK_ON=true) */
 const GATE_BACK_ON=false;
 if(GATE_BACK_ON&&gateOk()&&gateBackNeed())gateBack();
-if(!gateOk()){gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false&&!GATE_ANY)gatePass()}catch(e){}})()}
+/* 12/23 David: 친구가 보낸 배역 하나는 초대장 없이(live_share2.js slHold). 고른 뒤 더 보려 하면 gateOpen */
+if(!gateOk()){if(!(typeof slHold==='function'&&slHold()))gateOpen();(async()=>{try{const s=typeof invSt==='function'?await invSt():await rpc('invite_status',{});if(s&&s.only===false&&!GATE_ANY){if(typeof slHeld==='function'&&slHeld())SL.off=true;else gatePass()}}catch(e){}})()}
 /* 입구에서 구글 로그인을 하고 돌아오면 세션이 생겨 다음부터 통과. 같은 화면에서 로그인 상태가 되면 입구를 걷음 */
 (function(){const w=()=>{if(typeof sb==='undefined'||!sb.auth){setTimeout(w,300);return}sb.auth.onAuthStateChange((e,s)=>{if(s&&s.user&&document.getElementById('gate')){const g=document.getElementById('gate');g.remove();document.documentElement.classList.remove('gt-on')}})};w()})();
 (function(){const st=document.createElement('style');st.textContent=`

@@ -1,10 +1,11 @@
 /* ===== 12/10 이슈 #50 SNS 공유 개선(David 승인 12/10 22:41 PT). 외부 공유 원칙(12/6)과 사진 없는 글자 카드 원칙은 그대로 =====
    1. 자랑할 순간 카드: 캐스팅 적중(#hit), 한 작품 캐스팅 완성(결과 화면), 내 픽이 그 배역 1위. 순간마다 한 번만(localStorage dc_mo_<키>)
    2. 카드 규격: 스토리 1080x1920이 기본, 피드용 1080x1350은 같은 그림에서 위아래 여백만 자름(shStory, shOpen의 feed)
-   3. 받는 사람 첫 화면: 공유 주소에 ?r=<공유자 닉네임>&s=<카드 종류>&ro=<배역>&c=<공유자 픽>. 들어오면 한 장 화면에서 로그인 없이 한 표
+   3. 받는 사람 첫 화면: 공유 주소에 ?r=<공유자 닉네임>&s=<카드 종류>&ro=<배역>&c=<공유자 픽>. 들어오면 한 장 화면에서 로그인 없이 한 표(12/23부터 초대장 없이도, 닉네임 없는 게스트 링크도)
    4. 공유자 보상: 그 표를 share_answer(261)가 공유자에게 사이트 안 알림으로(두 사람 픽만, 득표 경쟁 표현 없음)
    7. 측정: ux_events share_view(공유 시트 열림), share_done(받는 곳 고름), share_land(공유 주소 방문), share_vote(서버가 남김). meta.s 카드 종류, meta.r 공유자
    남은 일: 리그 주간 1위 순간, 월간 "이달의 내 캐스팅" 카드(5번), 주소별 og 이미지(6번), 친구 비교 카드 공유 */
+const SL_DN=/^[WC][LD][MP][GA]$/;/* 유형 코드 네 글자 */
 const SHS_PAD=285;/* (1920-1350)/2 */
 function shStory(cv){if(!cv||cv.width!==1080||cv.height!==1350)return cv;
  const s=document.createElement('canvas');s.width=1080;s.height=1920;const c=s.getContext('2d'),F=typeof SH_F!=='undefined'?SH_F:'sans-serif';
@@ -15,10 +16,12 @@ function shStory(cv){if(!cv||cv.width!==1080||cv.height!==1350)return cv;
  return s}
 
 /* ---- 3. 공유 주소에 공유자와 카드 종류 ---- */
-function shRefUrl(url,kind,d){try{if(!url||typeof PROF==='undefined'||!PROF||!PROF.nickname||(PROF.private))return url;
+/* 12/23: 닉네임이 없는 게스트나 비공개 회원의 링크도 배역이 있으면 받는 사람이 그 배역을 바로 고를 수 있게 함(이름 없이 "친구"로 보임) */
+function shRefUrl(url,kind,d){try{if(!url)return url;const nk=typeof PROF!=='undefined'&&PROF&&PROF.nickname&&!PROF.private?PROF.nickname:'',ro=d&&+d.rid>0?+d.rid:0;if(!nk&&!ro)return url;
  const i=url.indexOf('#'),head=i<0?url:url.slice(0,i),hash=i<0?'':url.slice(i),u=new URL(head);
- u.searchParams.set('r',PROF.nickname);u.searchParams.set('s',String(kind||'').slice(0,12));
- if(d&&+d.rid)u.searchParams.set('ro',String(+d.rid));if(d&&+d.cid)u.searchParams.set('c',String(+d.cid));return u.toString()+hash}catch(e){return url}}
+ if(nk)u.searchParams.set('r',nk);u.searchParams.set('s',String(kind||'').slice(0,12));
+ if(ro)u.searchParams.set('ro',String(ro));if(d&&+d.cid>0)u.searchParams.set('c',String(+d.cid));
+ if(kind==='dna'&&SL_DN.test(d&&d.code||''))u.searchParams.set('dn',d.code);return u.toString()+hash}catch(e){return url}}
 (function(){if(typeof shText!=='function')return;const f=shText;shText=function(kind,d,code){const o=f.apply(this,arguments);if(o&&o.url)o.url=shRefUrl(o.url,kind,d);return o}})();
 
 /* ---- 7. 측정: 시트 노출과 받는 곳 ---- */
@@ -52,34 +55,76 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [d
  const top=S.find(s=>s.rank===1&&(s.tot||0)>=10&&!moSeen('top:'+s.r.id));
  if(top)setTimeout(()=>moShow('top:'+top.r.id,'cast',{tid:t.id,rid:top.r.id,cid:top.mine.id,title:t.title,ver:verLabel(t.cat)||'',ch:chS(top.r.ch||''),name:dnS(top.mine.name),raw:top.mine.name},'내 픽이 지금 1위예요',`《${t.title}》 ${chS(top.r.ch||'')} 역, 내가 고른 배우를 소개해 보세요`),900)}catch(e){console.warn('moment',e)}return r}})();
 
-/* ---- 3, 4. 공유 주소로 들어온 사람의 한 장 화면 ---- */
-const SL={q:null,d:null,done:false};
-(function(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const s=q.get('s'),r=q.get('r');if(!s||!r)return;
- SL.q={s:s.slice(0,12),r:r.slice(0,40),ro:+q.get('ro')||0,c:+q.get('c')||0};
- const keep=new URLSearchParams();if(q.get('invite'))keep.set('invite',q.get('invite'));try{history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:'')+location.hash)}catch(e){}
- let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);return}slStart()};setTimeout(go,300)})();
-async function slStart(){const q=SL.q;track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */if(!q.ro)return;
- let d=null;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r,p_cid:q.c||null})}catch(e){d=null}
- if(!d||!d.open||!(d.cands||[]).length)return;SL.d=d;
- try{await duelImgs(d.cands.map(c=>c.name))}catch(e){}slRender()}
-function slRender(){const d=SL.d,q=SL.q;if(!d)return;let el=document.getElementById('shLand');if(!el){el=document.createElement('div');el.id='shLand';el.className='sl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','친구의 캐스팅');document.body.appendChild(el)}
- const pk=d.cands.find(c=>+c.id===+d.pick),nk=esc(q.r),ttl=`《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역`;
- const h=pk?`${nk}님은 ${ttl}에<br><em>${esc(jj(dnS(pk.name),'을','를'))}</em> 골랐어요.<br>당신은?`:`${nk}님이 ${ttl}<br>캐스팅을 보냈어요.<br>당신이라면 누구?`;
- el.innerHTML=`<div class="sl-in"><header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header><h2>${h}</h2>
- <div class="sl-g">${d.cands.slice(0,8).map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
- <p class="sl-n">${USER?'고르면 내 표로 들어가요':'로그인 없이 한 표, 고르면 모두의 선택이 열려요'}</p></div>`;
- el.onclick=slClick;try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */}
+/* ---- 3, 4. 공유 주소로 들어온 사람의 한 장 화면 ----
+   12/23 David: 초대장이 없어도 친구가 보낸 배역 하나는 골라 볼 수 있음. 입구를 지나지 않은 기기에서는 이 화면이 입구(#gate.sl-hold) 자리에 먼저 뜨고,
+   다 고른 뒤 더 보려 하거나 닫으면 초대 코드, 대기 명단 화면(gateOpen)으로. 규칙은 docs/rules/2026-12-23-one-role-link.md */
+const SL={q:null,d:null,done:0,pg:0,off:false};
+const SL_K='dc_sl';/* 새로고침해도 그 배역을 이어 감(입구를 지나기 전, 이 탭에서만) */
+(function(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const s=q.get('s'),r=q.get('r')||'',ro=+q.get('ro')||0;
+ if(s&&(r||ro)){SL.q={s:s.slice(0,12),r:r.slice(0,40),ro,c:+q.get('c')||0,dn:SL_DN.test(q.get('dn')||'')?q.get('dn'):''};
+  const keep=new URLSearchParams();if(q.get('invite'))keep.set('invite',q.get('invite'));try{history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:'')+location.hash)}catch(e){}}
+ else{try{SL.q=JSON.parse(sessionStorage.getItem(SL_K)||'null')}catch(e){}if(!SL.q)return;SL.q.re=1}
+ let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);else slOut('fail');return}slStart()};setTimeout(go,300)})();
+/* 입구가 부름(live_gate.js): 친구가 보낸 배역이 있으면 입구 대신 이 화면 자리를 잡음 */
+function slHold(){if(!SL.q||!SL.q.ro)return false;try{sessionStorage.setItem(SL_K,JSON.stringify(SL.q))}catch(e){}
+ const g=document.createElement('div');g.id='gate';g.className='sl-hold';g.innerHTML='<p class="sl-wait" role="status">친구가 보낸 배역을 여는 중이에요</p>';document.body.appendChild(g);document.documentElement.classList.add('gt-on');
+ /* 서버가 느려도 빈 화면에 갇히지 않게 */setTimeout(()=>{if(slHeld()&&!SL.d)slOut('slow')},12000);return true}
+function slHeld(){return document.querySelector('#gate.sl-hold')}
+/* 화면을 접음. 입구를 지나지 않은 기기면 초대 코드 화면으로(why: 닫기, 코드, 대기 명단, 끝난 배역) */
+function slOut(why){const h=slHeld();document.getElementById('shLand')?.remove();try{sessionStorage.removeItem(SL_K)}catch(e){}if(!h)return;h.remove();document.documentElement.classList.remove('gt-on');
+ if(SL.off){gatePass();return}
+ try{track('share_gate',{r:SL.q&&SL.q.ro||null,m:{k:why,v:SL.done?1:0}});flushUx()}catch(e){}gateOpen();
+ if(why==='closed')gateMsg('친구가 보낸 배역은 투표가 끝났어요. 다른 배역은 초대 코드로 볼 수 있어요');
+ if(why==='wait'){const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
+async function slStart(){const q=SL.q;if(!q.re){track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r,g:slHeld()?1:0}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */}if(!q.ro)return;
+ let d=null,err=false;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r||null,p_cid:q.c||null})}catch(e){err=true}
+ if(!d||!d.open||!(d.cands||[]).length){slOut(err?'fail':'closed');return}
+ if(q.ro&&!slHeld()&&document.getElementById('gate'))return;/* 기다리다 입구로 넘어간 뒤 늦게 온 답 */
+ /* 순서는 사람마다 섞되(첫 자리 편향), 보낸 사람이 고른 배우는 첫 네 명 안에 */
+ const h=x=>{let v=2166136261;for(const ch of SID+'|'+q.ro+'|'+x)v=Math.imul(v^ch.charCodeAt(0),16777619);v^=v>>>13;return Math.imul(v,1540483477)>>>0};d.cands.sort((a,b)=>h(a.id)-h(b.id));
+ const sp=+d.pick||q.c,k=d.cands.findIndex(c=>+c.id===sp);if(k>3){const x=d.cands.splice(k,1)[0];d.cands.splice(h('p')%4,0,x)}
+ SL.d=d;try{await Promise.race([duelImgs(d.cands.map(c=>c.name)),new Promise(o=>setTimeout(o,4000))])}catch(e){}
+ if(q.ro&&!slHeld()&&document.getElementById('gate'))return;
+ /* 이 기기에서 이미 고른 배역이면 결과부터 */
+ const mine=!USER&&typeof pend==='function'&&pend().find(x=>+x.rid===+d.rid&&d.cands.some(c=>+c.id===+x.cid));if(mine){SL.done=+mine.cid;slBox();slResult(+mine.cid)}else slRender()}
+const slWho=()=>SL.q.r?esc(SL.q.r)+'님':'친구';
+function slBox(){let el=document.getElementById('shLand');if(!el){el=document.createElement('div');el.id='shLand';el.className='sl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','친구가 보낸 배역');const g=slHeld();if(g)g.textContent='';(g||document.body).appendChild(el);el.onclick=slClick}
+ if(!slHeld())try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */return el}
+const slHead=()=>'<header><b>CASTVERSE</b><button data-act="slx">닫기</button></header>';
+function slRender(){const d=SL.d,q=SL.q;if(!d)return;const el=slBox();
+ const pk=d.cands.find(c=>+c.id===(+d.pick||q.c)),nk=slWho(),is=q.r?'은':'는',ty=q.dn&&typeof RT16!=='undefined'&&RT16[q.dn],ttl=`《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역`;
+ /* 리포트 공유로 온 사람에게는 친구가 고른 배우를 고른 뒤에 알려 줌 */
+ const h=ty?`${nk}${q.r?'이':'가'} 끌리는 유형은 <em>${esc(ty)}</em>.<br>${ttl}, 당신이라면?`:pk?`${nk}${is} ${ttl}에 <em>${esc(jj(dnS(pk.name),'을','를'))}</em> 골랐어요. 당신은?`:`${nk}${q.r?'이':'가'} ${ttl} 캐스팅을 보냈어요. 당신이라면 누구?`;
+ const ver=verLabel(d.cat)||'',n=Math.ceil(d.cands.length/4),L=d.cands.slice(SL.pg*4,SL.pg*4+4);
+ el.innerHTML=`<div class="sl-in" data-act="slin">${slHead()}<p class="sl-v">${ver?esc(ver)+' 캐스팅, ':''}지금 다시 만든다면</p><h2>${h}</h2>
+ <div class="sl-g">${L.map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
+ ${n>1?`<button class="ds-btn sec sm sl-more" data-act="slmore">다른 후보 보기 ${SL.pg+1}/${n}</button>`:''}
+ <p class="sl-n">${USER?'고르면 내 표로 들어가요':'가입 없이 한 표. 고르면 모두의 선택이 보여요'}</p></div>`}
 async function slClick(e){const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,d=SL.d,q=SL.q;
- if(a==='slx'||a==='slgo'){document.getElementById('shLand')?.remove();if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});hashGo(d.tid)}return}
- if(a!=='slpick'||SL.done)return;SL.done=true;const cid=+b.dataset.c,me=d.cands.find(c=>+c.id===cid);b.classList.add('on');
+ if(a==='slx'){slOut('close');return}
+ if(a==='slgo'){track('share_land_go',{t:d.tid,m:{s:q.s}});slOut('go');hashGo(d.tid);return}
+ if(a==='slcode'||a==='slwait'){slOut(a==='slcode'?'code':'wait');return}
+ if(a==='slfwd'){const me=d.cands.find(c=>+c.id===SL.done);if(me)shOpen('cast',{tid:d.tid,rid:d.rid,cid:SL.done,title:d.title,ver:verLabel(d.cat)||'',ch:chS(d.ch||''),name:dnS(me.name),raw:me.name});return}
+ if(a==='slmore'){SL.pg=(SL.pg+1)%Math.ceil(d.cands.length/4);slRender();return}
+ if(a!=='slpick'||SL.done)return;const cid=SL.done=+b.dataset.c;b.classList.add('on');
  try{if(USER)await rpc('cast_vote_src',{rid:d.rid,cid,src:'board'});else if(typeof pend==='function'){const p=pend().filter(x=>x.rid!==d.rid);p.push({tid:d.tid,rid:d.rid,cid,at:Date.now()});setPend(p)}}catch(x){}
+ slResult(cid)}
+async function slResult(cid){const d=SL.d,q=SL.q,me=d.cands.find(c=>+c.id===cid);
  const [ans,pk]=await Promise.all([rpc('share_answer',{p_ref:q.r,p_rid:d.rid,p_cid:cid,p_sid:SID}).catch(()=>null),rpc('role_peek',{rid:d.rid,cid}).catch(()=>null)]);
- const sp=ans&&ans.pick?d.cands.find(c=>+c.id===+ans.pick):d.cands.find(c=>+c.id===+d.pick),nk=esc(q.r),mn=esc(dnS(me?me.name:''));
- const msg=!sp?`나는 <em>${mn}</em>. ${nk}님에게도 알려 둘게요`:+sp.id===cid?`${nk}님과 같은 배우, <em>${mn}</em>!`:`${nk}님은 ${esc(dnS(sp.name))}, 나는 <em>${mn}</em>`;
- const tot=pk?+pk.total:0,pct=x=>tot?Math.round(x/tot*100):0;
- const el=document.getElementById('shLand');if(!el)return;el.querySelector('.sl-in').innerHTML=`<header><b>CASTVERSE</b><button data-act="slx" aria-label="닫기">닫기</button></header>
- <h2 class="sl-r">${msg}</h2>${tot?`<div class="peek-bars sl-bars"><small>모두의 선택, 지금까지 ${fmt(tot)}표</small>${(pk.top||[]).map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${pct(x.v)}%</b></div>`).join('')}</div>`:'<p class="sl-n">이 배역의 첫 표예요</p>'}
- <button class="b buy big" data-act="slgo">나도 캐스팅하기</button>`}
+ const sid=+(ans&&ans.pick)||+d.pick||q.c,sp=d.cands.find(c=>+c.id===sid),nk=slWho(),is=q.r?'은':'는',mn=esc(dnS(me?me.name:''));
+ const msg=!sp?`나는 <em>${mn}</em>${q.r?`. ${nk}에게도 알려 둘게요`:''}`:+sp.id===cid?`${nk}${q.r?'과':'와'} 같은 배우, <em>${mn}</em>!`:`${nk}${is} ${esc(dnS(sp.name))}, 나는 <em>${mn}</em>`;
+ /* 게스트 표는 서버 집계에 아직 없으므로 화면에서만 한 표 더함. 5표가 모이기 전에는 표 수로 */
+ const add=USER?0:1,tot=(pk?+pk.total||0:0)+add,few=tot<LOWN;let rows=((pk&&pk.top)||[]).map(x=>({name:x.name,v:+x.v+(me&&x.name===me.name?add:0)}));
+ if(me&&!rows.some(x=>x.name===me.name))rows.push({name:me.name,v:(pk?+pk.mine||0:0)+add});rows=rows.filter(x=>x.v>0).sort((x,y)=>y.v-x.v).slice(0,4);
+ const el=document.getElementById('shLand');if(!el)return;const g=slHeld()&&!SL.off;
+ const pc=v=>tot?Math.round(v/tot*100):0,u=me?hcImg(me.name):'';
+ el.innerHTML=`<div class="sl-in sl-res" data-act="slin">${slHead()}
+ <div class="sl-me"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><i>CAST!</i></div><h2 class="sl-r" tabindex="-1">${msg}</h2>
+ ${pk?`<div class="peek-bars sl-bars"><small>${tot>1?`모두의 선택, 지금까지 ${fmt(tot)}표`:'이 배역의 첫 표예요'}</small>${rows.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}</span><i style="--p:${pc(x.v)}%"></i><b>${few?fmt(x.v)+'표':pc(x.v)+'%'}</b></div>`).join('')}</div>`:''}
+ ${g?'<p class="sl-n sl-end">친구 덕분에 이 배역 하나는 열려 있었어요.<br>나머지 캐스팅은 초대받은 분부터 시작해요</p><button class="ds-btn wide" data-act="slcode">초대 코드로 계속 캐스팅하기</button>':'<button class="ds-btn wide" data-act="slgo">나도 캐스팅하기</button>'}
+ <button class="ds-btn wide sec" data-act="slfwd">다른 친구에게 물어보기</button>
+ ${g?'<button class="ds-link sl-wl" data-act="slwait">코드가 없어요, 대기 명단에 올리기</button>':''}</div>`;
+ try{el.querySelector('.sl-r').focus({preventScroll:true})}catch(e){}track('share_result',{t:d.tid,r:d.rid,c:cid,m:{s:q.s,g:g?1:0}});try{flushUx()}catch(e){}}
 
 /* ===== 12/10 #50 두 번째 묶음: 6번 카드마다 다른 링크 미리보기, 4번 친구 비교 카드, 5번 이달의 내 캐스팅 ===== */
 /* 6. 공유 시트를 열면 피드 카드(1080x1350)를 Edge Function share에 올려 짧은 주소를 만듦. X, 카카오, 메시지 앱은 그 카드를 미리보기로 보여 주고 누르면 원래 주소로.

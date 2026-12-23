@@ -10,7 +10,7 @@ const PF_SZ=[['w185',185],['w342',342],['h632',421],['w500',500],['w780',780],['
 /* 12/23 배역 사진(role_pic) 일부는 TVmaze 사진이라 'tvm_번호.jpg'로 얼굴 위치를 찾음 */
 const pfPath=u=>{const m=/image\.tmdb\.org\/t\/p\/[a-z0-9]+\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/uploads\/images\/\w+\/\d+\/(\d+\.(?:jpg|png))/.exec(u||'');return v&&'tvm_'+v[1]};
 const pfSrc=el=>el.tagName==='IMG'?(el.currentSrc||el.src):((/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||'')||[])[1]||'');
-const PF_SKIP='.bmp-g.net,.zm,.arc-c.w,.arc-mp,.c4-po,.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
+const PF_SKIP='.gta,.bmp-g.net,.zm,.arc-c.w,.arc-mp,.c4-po,.fst-w,#rtRoot,.ap2,.abk,canvas,.sh-card,#shareBox,.nc-keep,.vsf .fight .ph.bgc,.vsf .fight .ph.al';/* 12/12: VS 눈 맞춤 사진(.al)은 vsfAl이 자리를 정하므로 여기서 다시 맞추지 않음(오른쪽 사진만 탭할 때마다 움직였음) */
 function pfAsk(p){if(p in PF.f||PF.ask.has(p))return;PF.ask.add(p);pfFlush()}
 function pfFlush(){clearTimeout(PF.t);PF.t=setTimeout(async()=>{const ps=[...PF.ask].slice(0,120);ps.forEach(x=>PF.ask.delete(x));
  try{const r=await rpc('face_get',{paths:ps})||{};ps.forEach(x=>PF.f[x]=r[x]||0)}catch(e){ps.forEach(x=>PF.f[x]=0)}pfScan(document.body,true);if(PF.ask.size)pfFlush()},160)}
@@ -18,7 +18,7 @@ function pfFlush(){clearTimeout(PF.t);PF.t=setTimeout(async()=>{const ps=[...PF.
 function pfSized(u,need,origW,land){const m=/\/t\/p\/([a-z0-9]+)\//.exec(u);if(!m)return u;const cur=PF_SZ.findIndex(x=>x[0]===m[1]);
  let i=PF_SZ.findIndex(x=>x[1]>=need);if(i<0)i=PF_SZ.length-1;if(origW&&PF_SZ[i][1]>=origW)i=PF_SZ.length-1;
  /* 가로 장면 사진은 w1280이 있으므로 원본(3840)까지 받지 않음 */if(land&&PF_SZ[i][1]>1280&&need<2600&&origW>1280)i=PF_SZ.findIndex(x=>x[0]==='w1280');
- if(PF_SZ[i][0]==='w1280'&&!land&&!/backdrop/.test(u))i=PF_SZ.findIndex(x=>x[0]==='original');
+ /* 12/23: 세로 사진도 w1280이 있음(2000x3000 원본의 3분의 1 용량). 1.25배까지는 w1280로 충분 */if(PF_SZ[i][0]==='original'&&!land&&need<=1600&&(!origW||origW>1280)&&need>780)i=PF_SZ.findIndex(x=>x[0]==='w1280');
  return i>cur?u.replace(`/t/p/${m[1]}/`,`/t/p/${PF_SZ[i][0]}/`):u}
 function pfSetSrc(el,u){if(el.tagName==='IMG'){if(el.src!==u){el.removeAttribute('srcset');el.src=u}}else el.style.backgroundImage=`url('${u.replace(/'/g,'%27')}')`}
 /* 사진 아래쪽 평균색(어둡게) */
@@ -118,7 +118,9 @@ function pfOne(el,force){if(el.closest(PF_SKIP)&&!el.classList.contains('tdf-i')
   if(!pfFit(el,box,f,u))return;pfTint(el,u,p);pfGrade(el,p)}
  else{if(!pfPoster(el,box,u,p))return;pfTint(el,u,p)}
  el.dataset.pk=p+'|'+box.clientWidth+'x'+box.clientHeight;el.dataset.pbs=el.style.backgroundSize;if(PF.ro&&!el.dataset.pro){el.dataset.pro='1';PF.ro.observe(box)}}
-function pfScan(root,force){(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"]').forEach(el=>{if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
+/* 12/23: 입구나 최애 고르기 화면이 덮고 있는 동안 뒤 화면 사진은 받지 않음(live_gate.js CSS와 짝) */
+const pfCov=()=>document.documentElement.classList.contains('gt-on')||!!document.getElementById('fstov');
+function pfScan(root,force){const cov=pfCov();(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"]').forEach(el=>{if(cov&&el.closest('.wrap'))return;if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
 PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
 let PF_T=0;new MutationObserver(()=>{if(PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
 setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);

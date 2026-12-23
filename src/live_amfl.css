@@ -1,4 +1,4 @@
-/* @load 20261223-1200 리그와 보물지도 잇기(src/live_amfl.js) */
+/* @load 20261223-1200 리그와 배우 지도 잇기(src/live_amfl.js) */
 .fl-star5 .ru-sv{overflow:visible}
 .fl-star5 line{vector-effect:non-scaling-stroke;stroke-linecap:round;fill:none}
 .fl-star5 line.ru{stroke:var(--ds-info);stroke-width:2;filter:drop-shadow(0 0 4px var(--ds-info))}

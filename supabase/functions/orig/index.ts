@@ -55,7 +55,9 @@ async function wdNative(id: number, lang: "zh" | "ja"): Promise<string | null> {
 type Person = { id: number; tmdb_id: number | null; name_en: string | null; region: string | null; hand?: string };
 async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   let id = pp?.tmdb_id || CTXID[n] || null;
-  if (!id) {
+  // 영문 이름이 확인된 사람(439)은 한글 검색의 첫 사람을 쓰지 않음: 넬리가 Nelly Furtado로 잡히던 문제. 정확히 같은 영문 이름이 없으면 번호와 사진 없이 이름만
+  const known = !id && !!pp?.name_en && pp.region !== "kr" && !!pp.region && !HANGUL.test(pp.name_en);
+  if (!id && !known) {
     const s = await tm("/search/person", { query: n, language: "ko-KR" });
     const hit = (s?.results || []).find((x: { known_for_department?: string }) => x.known_for_department === "Acting") || (s?.results || [])[0];
     id = hit?.id || null;
@@ -133,9 +135,19 @@ Deno.serve(async (req) => {
       const q = (a: string[]) => encodeURIComponent(a.map((n) => `"${n.replace(/["\\]/g, "")}"`).join(","));
       const P: Record<string, Person> = {};
       for (const p of (await ask(`name=in.(${q(need)})`)).sort((x, y) => Number(!!y.tmdb_id) - Number(!!x.tmdb_id))) if (!P[p.name]) P[p.name] = p;
-      const rest1 = need.filter((n) => !P[n]);
-      if (rest1.length) for (const p of await ask(`aliases=ov.{${q(rest1)}}`)) for (const n of rest1) if (!P[n] && (p.aliases || []).includes(n)) P[n] = p;
-      const ids = [...new Set(Object.values(P).map((p) => p.id))];
+      // 배우 사전에 없으면 후보 풀(논 = のん처럼 번호와 원어가 확인된 사람), 그다음 외국 배우의 별칭. 한 사람으로 정해질 때만
+      const one = (n: string, L: Row[]) => { if (L.length && L.every((x) => x.tmdb_id === L[0].tmdb_id)) P[n] = L[0]; };
+      const r1 = need.filter((n) => !P[n]);
+      if (r1.length) {
+        const x = await (await rest(`cast_pool?select=id,name,tmdb_id,name_en,region&tmdb_id=not.is.null&name=in.(${q(r1)})`)).json();
+        for (const n of r1) one(n, ((Array.isArray(x) ? x : []) as Row[]).filter((p) => p.name === n).map((p) => ({ ...p, id: 0 })));
+      }
+      const r2 = r1.filter((n) => !P[n]);
+      if (r2.length) {
+        const L = await ask(`or=(region.is.null,region.neq.kr)&aliases=ov.{${q(r2)}}`);
+        for (const n of r2) { const m = L.filter((p) => (p.aliases || []).includes(n)); if (m.length === 1) P[n] = m[0]; }
+      }
+      const ids = [...new Set(Object.values(P).map((p) => p.id).filter((x) => x))];
       if (ids.length) {
         const hs = await (await rest(`arc_en_name?select=person_id,en&src=eq.hand&person_id=in.(${ids.join(",")})`)).json();
         for (const h of Array.isArray(hs) ? hs : []) for (const p of Object.values(P)) if (p.id === h.person_id) p.hand = h.en;

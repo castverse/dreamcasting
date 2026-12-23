@@ -9,11 +9,16 @@ update candidates c set person_id = p.id, name = p.name from people p
  where c.person_id is null and p.merged_into is null and p.tmdb_id in (1100, 2034418, 1907002, 82093) and p.aliases @> array[c.name]
    and not exists (select 1 from candidates x where x.role_id = c.role_id and x.id <> c.id and (x.person_id = p.id or x.name = p.name));
 
+do $$ begin
+  if (select count(*) from net._http_response where id between 13672 and 13676 and status_code = 200 and content like '%wikidata.org/entity/%') <> 5 then raise exception '위키데이터 조회 결과가 없음: 다시 조회한 뒤 적용'; end if;
+end $$;
 -- 2) 영문 이름 칸이 빈 외국 사람: 위키데이터 영문 이름표(요청 13672~13676은 적용 직전에 보낸 pg_net 조회)
 with r as (select jsonb_array_elements(content::jsonb #> '{results,bindings}') b from net._http_response where id between 13672 and 13676 and status_code = 200),
 w as (select distinct replace(b #>> '{i,value}', 'http://www.wikidata.org/entity/', '') qid, b #>> '{e,value}' e from r)
 update people p set name_en = w.e from w
- where p.qid = w.qid and p.merged_into is null and p.tmdb_id is null and p.name_en is null and p.region is distinct from 'kr' and w.e ~ '^[A-Za-z0-9"]' and w.e <> p.name;
+ where p.qid = w.qid and p.merged_into is null and p.tmdb_id is null and p.name_en is null and p.region is distinct from 'kr' and w.e ~ '^[A-Za-z0-9"]' and w.e <> p.name and p.qid not in ('Q228792', 'Q272031');
+-- 위키데이터 이름표나 연결이 틀린 두 사람
+update people p set name_en = v.e from (values ('Q228792','디애나 애그런','Dianna Agron'),('Q272031','메그 화이트','Meg White')) v(q, n, e) where p.qid = v.q and p.name = v.n and p.merged_into is null and p.name_en is null;
 -- 위키데이터에 영문 이름표가 따로 없는 사람(모든 언어 공통 이름표)
 update people p set name_en = v.e from (values ('Q190094','Allen Iverson'),('Q206032','Gucci Mane'),('Q294449','Lil Jon'),('Q622308','Damian Lillard'),('Q213538','Flo Rida'),('Q218992','Nelly'),('Q299138','Kid Cudi'),('Q3445057','Future'),('Q1450','Bruno Mars'),('Q6060','50 Cent'),('Q14313','Pharrell Williams'),('Q19004','Skrillex'),('Q19848','Lady Gaga'),('Q36153','Beyoncé'),('Q15615','Lil Wayne'),('Q32849','Akon'),('Q47899','Paris Hilton'),('Q59185','Busta Rhymes'),('Q117139','Wiz Khalifa'),('Q121507','Alicia Keys'),('Q128799','Ricky Martin'),('Q127362','Chief Keef'),('Q155079','Missy Elliott'),('Q155700','Chris Brown'),('Q158175','Kid Rock'),('Q161877','Ashanti'),('Q167635','Tyler, the Creator'),('Q169452','Shaquille O''Neal'),('Q179257','Timbaland'),('Q191719','Zooey Deschanel'),('Q272915','Ciara Bravo'),('Q216934','Sean Kingston'),('Q228909','Mary J. Blige'),('Q228968','Fiona Apple'),('Q357645','Frank Ocean'),('Q358087','Tyga'),('Q425821','Mark Ronson'),('Q319502','Sufjan Stevens'),('Q231286','Emmylou Harris'),('Q51120673','Doja Cat'),('Q110281146','Chappell Roan')) v(q, e)
  where p.qid = v.q and p.merged_into is null and p.name_en is null;
@@ -30,10 +35,12 @@ update people set region = 'kr' where tmdb_id = 2054524 and region is null and m
 
 -- 4) 배우 사전에 없고 번역 이름으로도 찾히지 않는 원작 출연진과 후보: 원어 이름을 고정해 둠
 insert into tmdb_cache(k, url, updated_at) select 'orig:' || v.n, jsonb_build_object('o', v.o, 'p', null, 'id', v.id)::text, '2099-01-01' from (values
-  ('앨버트 피니','Albert Finney',null::bigint),('조시 플리터','Josh Flitter',null),('서맨사 콜리','Samantha Colley',null),('고니시 료세이','小西遼生',null),('고바야시 아야코','小林綾子',null),('사토 야스에','佐藤康恵',null),('이즈미 핀코','泉ピン子',null),('논','のん',1911854)) v(n, o, id)
+  ('앨버트 피니','Albert Finney',null::bigint),('조시 플리터','Josh Flitter',null),('서맨사 콜리','Samantha Colley',null),('고니시 료세이','小西遼生',null),('고바야시 아야코','小林綾子',null),('사토 야스에','佐藤康恵',null),('이즈미 핀코','泉ピン子',null)) v(n, o, id)
  on conflict (k) do update set url = excluded.url, updated_at = excluded.updated_at;
+-- 한글 검색의 첫 사람으로 잘못 찾은 기록도 비움(TMDB 번호 없이 영문 이름만 있는 사람)
+delete from tmdb_cache t using people p where t.k = 'orig:' || p.name and p.merged_into is null and p.tmdb_id is null and p.name_en is not null and p.region is distinct from 'kr' and t.updated_at < '2090-01-01';
 -- 예전에 "못 찾음"으로 남은 기록을 비워 다시 찾게 함(찾은 기록은 그대로)
 delete from tmdb_cache t using people p where t.k = 'orig:' || p.name and p.merged_into is null and t.url like '{"o":null%'
   and (p.region is distinct from 'kr' or exists (select 1 from arc_en_name a where a.person_id = p.id and a.src = 'hand'));
-delete from tmdb_cache where url like '{"o":null%' and k in ('orig:아놀드 슈왈츠제네거','orig:제이컵 엘로디','orig:찰스 멜턴','orig:대니얼 헤니','orig:아리아나 디보스','orig:캐시 모리아티','orig:폴 지아매티');
+delete from tmdb_cache where url like '{"o":null%' and k in ('orig:아놀드 슈왈츠제네거','orig:제이컵 엘로디','orig:찰스 멜턴','orig:대니얼 헤니','orig:아리아나 디보스','orig:캐시 모리아티','orig:폴 지아매티','orig:논');
 select arc_meta_refresh();

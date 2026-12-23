@@ -17,4 +17,8 @@
 .wkp-st .rs-n{min-width:0}
 .wkp-st .rs-n:empty{display:none}
 @media (max-width:379px){.wkp-s .rs-in{font-size:24px;letter-spacing:1px;padding:10px 0}.wkp-s .rs-fg{top:10px}}
-@media (max-height:700px){.ww-row{margin-top:2px}.wkp-root:not(.nocast) .ww-row~.wkp-rt{height:42px}}
+/* 짧은 화면: 줄 하나가 늘어난 만큼 포스터 자리를 지킴. 제목이 위 단추와 겹치지 않게 */
+@media (max-height:780px){.wkp-root:not(.nocast) .wkp-ov{-webkit-line-clamp:1}.wkp-root:not(.two):not(.nore) .wkp-p{height:clamp(96px,15dvh,120px)}.wkp-g4 .wkp-po{height:clamp(56px,9dvh,72px)}}
+@media (max-height:700px){.ww-row{margin-top:2px}.wkp-root:not(.nocast) .wkp-ov,.wkp-root .wkp-g4 small{display:none}}
+@media (max-height:600px){.wkp-root:not(.nocast) .wkp-g4,.wkp-root:not(.nocast) .wkp-h:has(+.wkp-g4){display:none}}
+@media (max-width:340px){.ww-row{gap:6px}.ww-bs{gap:6px}.ww-b.tx{padding:0 9px}.ww-b.tr{font-size:0;gap:0}.wkp-st .rs-n{display:none}}

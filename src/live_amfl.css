@@ -43,10 +43,12 @@
 .bmp-n.off .ph{filter:grayscale(1) brightness(.45)}
 .bmp-n.off b{opacity:.55}
 .bmp-c{position:absolute;right:-6%;top:-4%;transform:scale(var(--k));transform-origin:100% 0;min-width:22px;padding:2px 6px;box-sizing:border-box;border-radius:11px;background:var(--ds-info);color:var(--ds-bg);font:700 12px/1.35 var(--ds-f-body);font-style:normal;text-align:center;white-space:nowrap}
-.bmp-n.off .bmp-c{background:var(--ds-s3);color:var(--ds-mute)}
 /* 선이 이름과 가운데 숫자 위로 지나가도 글자가 읽히게 */
 .fl-star5:has(.ru-sv) .fl-seat em,.fl-star5:has(.ru-sv) .fl-seat small,.fl-star5:has(.ru-sv) .fl-mid,.fl-star5:has(.ru-sv) .fl-mid2{text-shadow:0 0 3px var(--ds-bg),0 0 3px var(--ds-bg),0 0 6px var(--ds-bg),0 0 10px var(--ds-bg)}
 /* 낮은 화면: 재회 줄만큼 별이 눌리지 않게 직함 줄을 접음(순위와 보상 창에서 봄) */
 @media (max-height:700px){#flView .fl2:has(.ru-row) .fl2-tt{display:none}#flView .fl2:has(.ru-row) .fl-star5{height:calc(100dvh - 385px)}}
 /* 두 번 탭 확인 글이 "모시기" 버튼을 가리지 않게 지도 위쪽으로 */
 body:has(#ruBar) .toast{pointer-events:none;bottom:auto!important;top:calc(112px + env(safe-area-inset-top,0px))}
+/* 가운데 배우와의 작품과 내 팀 줄이 함께 나올 때는 작품을 한 줄로 */
+.ru-c3 p.w{-webkit-line-clamp:1}
+@media (max-height:700px){.ru-c3 .ru-t{display:none}}

@@ -133,8 +133,8 @@ function amTour(G){const F=AM.N.filter(t=>t.d===1),B=AM.N.filter(t=>t.d===2&&G.n
 /* 아래 칸: 새 가운데 배우를 주인공으로, 방금 전 배우와 무엇을 함께했는지. "1단계" 같은 말은 두 배우를 잇는 화면에서만 */
 const amYrs=d=>d.y0?`, ${d.y0===d.y1?d.y0:d.y0+'~'+d.y1}`:'';
 function amSay(H){const o=esc(dnS(H.ot.n)),d=H.r||{},W=d.w||[];
- if(d.n){const L=W.filter(w=>w.l),q=w=>esc(w.t);return [H.x?`함께한 작품 <b>${d.n}편</b>${amYrs(d)}`:`${o} 님과 함께한 작품 <b>${d.n}편</b>${amYrs(d)}`,d.n===1?q(W[0])+(L.length?', 둘 다 주요 배역':''):L.length?'둘 다 주요 배역: '+L.map(q).join(', '):W.map(q).join(', ')]}
- if(H.t)return [H.x?'함께한 작품':`${o} 님과 함께한 작품`,esc(H.t)];
+ if(d.n){/* 작품은 최근 것부터 모두(12/23 David: 어쩔수가없다처럼 한쪽이 주요 배역이 아닌 작품도) */return [H.x?`함께한 작품 <b>${d.n}편</b>${amYrs(d)}`:`${o} 님과 함께한 작품 <b>${d.n}편</b>${amYrs(d)}`,W.map(w=>`《${esc(w.t)}》`).join(', ')]}
+ if(H.t)return [H.x?'함께한 작품':`${o} 님과 함께한 작품`,`《${esc(H.t)}》`];
  const v=H.m?H.m.n:d.via&&d.via.n;if(d.n===0)return [`${o} 님과 아직 함께한 작품은 없어요`,v?`${esc(dnS(v))} 님이 두 사람 모두와 연기했어요`:'여러 배우를 건너 이어져 있어요'];
  return v?[`${o} 님과는 ${esc(dnS(v))} 님으로 이어져요`,'']:H.r?['함께한 작품을 불러오지 못했어요','']:[`${o} 님과의 관계를 찾는 중이에요`,'']}
 function amCard(){const c=document.getElementById('amCd'),H=AM.hot;if(!c)return;H&&H.mine&&!(AM.G&&AM.G.drag)?c.setAttribute('aria-live','polite'):c.removeAttribute('aria-live');

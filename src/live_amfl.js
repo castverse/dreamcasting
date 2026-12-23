@@ -1,5 +1,5 @@
 /* @load 20261223-1200 리그와 배우 지도 잇기, "재회 선"(12/23 David 결정: 선과 지도 먼저, 점수는 1월 24일 PT 라운드부터). 규칙은 docs/rules/2026-12-23-league-reunion.md
-   내 팀 별에서 함께한 작품이 있는 배우 사이에 선(fl_ties), 배우 지도 리그 모드에서 비용과 이어지는 내 배우를 보고 바로 모시기(fl_amap, fl_swap), 영입 시장 줄에 이유 한 줄(fl_reunion).
+   내 팀 별에서 함께한 작품이 있는 배우 사이에 선(fl_ties), 배우 지도 리그 모드에서 이어지는 내 배우를 보고 바로 모시기(fl_amap, fl_swap), 영입 시장 줄에 이유 한 줄(fl_reunion).
    점수에는 아직 영향이 없음. 되돌리기 AMFL_ON=false */
 const AMFL_ON=true;
 /* k 지금 팀, d 내 팀의 선, on 리그 모드, out 비울 자리, m 리그 모드 지도, i 배우별 비용과 작품, rm 영입 시장 줄, nw 방금 모신 배우 */
@@ -42,7 +42,7 @@ const ruT=id=>((RU.i.get(id)||{}).t||[]).filter(x=>ruPk(x[0])&&x[0]!==id&&!(ruFu
 const ruC=id=>{const x=RU.i.get(id);return x&&x.c!=null?+x.c:null};
 function ruBar(){const e=document.getElementById('ruBar');if(!e)return;const o=ruFull()&&ruPk(RU.out);
  e.innerHTML=o?`<span><b>${esc(dnS(o.name))}</b> 님 자리, 예산 <b>${ruBud()}</b>까지</span><button type="button" class="ds-btn sec sm" data-act="ru-seat">자리 바꾸기</button>`:`<span>빈자리 <b>${5-ruP().length}</b>곳, 예산 <b>${ruBud()}</b>까지</span>`}
-function ruMark(){const G=AM.G;if(!G||!RU.on)return;const bud=ruBud();G.n.forEach((o,id)=>{const c=ruC(id),my=!!ruPk(id),el=o.el;el.classList.toggle('my',my);el.classList.toggle('off',!my&&(c==null||c>bud));let b=el.querySelector('.bmp-c');const t=my?'내 팀':c==null?'':String(c);if(!t){if(b)b.remove();return}if(!b){b=document.createElement('i');b.className='bmp-c';el.appendChild(b)}if(b.textContent!==t)b.textContent=t;el.setAttribute('aria-label',`${dnS(o.t.n)}, ${my?'내 팀 배우':'영입 비용 '+t}`)})}
+function ruMark(){const G=AM.G;if(!G||!RU.on)return;const bud=ruBud();G.n.forEach((o,id)=>{const c=ruC(id),my=!!ruPk(id),el=o.el;el.classList.toggle('my',my);el.classList.toggle('off',!my&&(c==null||c>bud));let b=el.querySelector('.bmp-c');/* 얼굴 옆에는 비용을 적지 않음(12/23 David). 비용은 아래 모시기 버튼에만 */const t=my?'내 팀':'';if(!t){if(b)b.remove();el.setAttribute('aria-label',dnS(o.t.n));return}if(!b){b=document.createElement('i');b.className='bmp-c';b.textContent=t;el.appendChild(b)}el.setAttribute('aria-label',`${dnS(o.t.n)}, 내 팀 배우`)})}
 /* 리그 지도는 안내 줄 자리에 예산이 있어, 처음 한 번만 말로 알려 줌 */
 function ruHint(){if(!amSel()||localStorage.getItem('dc_amtap'))return;try{localStorage.setItem('dc_amtap','1')}catch(e){}toast(AMHINT)}
 function ruBtn(){const e=document.getElementById('ruGo');if(!e)return;const id=amSel()||AM.c,c=ruC(id),n=ruT(id).length,no=t=>`<button type="button" class="ds-btn" id="ruGo" disabled>${t}</button>`;
@@ -50,8 +50,12 @@ function ruBtn(){const e=document.getElementById('ruGo');if(!e)return;const id=a
   :!RU.i.has(id)?no('찾는 중'):c==null?no('지금은 모실 수 없어요'):flLocked()?no(flLast()?'이번 라운드 영입 끝':'다음 주에 모실 수 있어요'):c>ruBud()?no(`비용 ${c}, 예산 초과`)
   :`<button type="button" class="ds-btn" id="ruGo" data-act="ru-add" data-id="${id}">비용 ${c}, ${n?`재회 ${n}쌍 `:''}모시기</button>`;
  if(RU.bh===h)return;RU.bh=h;e.outerHTML=h}
-function ruCard(){const c=document.getElementById('amCd'),H=AM.hot;if(!c||(H&&H.x))return false;const id=H?H.sub.id:AM.c,t=amBy(id)||(H&&H.sub);if(!t)return false;const T=ruT(id),my=ruPk(id);
- c.innerHTML=`<div><strong>${esc(dnS(t.n))}</strong>${T.length?T.slice(0,2).map((x,i)=>`<p>${ruN(x[0])} 님과 <b class="ru-i">${esc(x[2])}</b>${i===1&&T.length>2?` 외 ${T.length-2}쌍`:''}</p>`).join(''):`<p>${my?'지도에서 함께한 배우를 찾아 보세요':RU.i.has(id)?'내 팀과 이어지는 작품은 아직 없어요':'내 팀과의 작품을 찾는 중이에요'}</p>`}</div>${H&&H.mine?'<button type="button" class="ds-btn sec sm" data-act="bmp-o">자세히</button>':''}`;return true}
+/* 아래 칸: 누른 배우는 가운데 배우와 함께한 작품이 먼저(amSay, 12/23 David), 내 팀과 이어지면 그 아래 한 줄. 이어지는 작품이 없다는 말은 하지 않음 */
+function ruCard(){const c=document.getElementById('amCd'),H=AM.hot;if(!c||(H&&H.x))return false;const id=H?H.sub.id:AM.c,t=amBy(id)||(H&&H.sub);if(!t)return false;const T=ruT(id).filter(x=>!H||x[0]!==H.ot.id);if(!H&&!T.length)return false;
+ const tm=T.slice(0,H?1:2).map((x,i,a)=>`<p class="ru-t">${H?'내 팀 ':''}${ruN(x[0])} 님과 <b class="ru-i">${esc(x[2])}</b>${i===a.length-1&&T.length>a.length?` 외 ${T.length-a.length}쌍`:''}</p>`).join('');
+ const [a,b]=H?amSay(H):['',''];
+ c.innerHTML=`<div${H&&tm?' class="ru-c3"':''}><strong>${esc(dnS(t.n))}</strong>${H?`<p>${a}</p>${b?`<p class="w">${b}</p>`:''}`:''}${tm}</div>${H&&H.mine?'<button type="button" class="ds-btn sec sm" data-act="bmp-o">자세히</button>':''}`;
+ H&&H.mine&&!(AM.G&&AM.G.drag)?c.setAttribute('aria-live','polite'):c.removeAttribute('aria-live');return true}
 function ruSeats(){dSheet('어느 자리에 모실까요?',`<div class="ru-s">${ruP().map(p=>{const n=ruLit().filter(l=>l[0]===+p.pid||l[1]===+p.pid).length;return `<button type="button" class="ru-st${+p.pid===RU.out?' on':''}" data-act="ru-out" data-id="${+p.pid}">${flSeatPh(p.name)}<span><b>${esc(dnS(p.name))}</b><small>비용 ${+p.cost}, 모신 뒤 ${fmt(+p.pts||0)}점${n?`, 재회 ${n}쌍`:''}</small></span></button>`}).join('')}<p class="ru-n">고른 배우의 자리를 비우고 새 배우를 모셔요. 지금까지 번 점수는 팀에 남아요</p></div>`)}
 async function ruAdd(b){const id=+b.dataset.id,t=amBy(id),o=ruFull()?ruPk(RU.out):null;if(!t||RU.busy)return;
  if(o&&!confirmSoft(b,`${dnS(o.name)} 님 자리를 비우고 ${dnS(t.n)} 님을 모실까요?${+FLG.week>=2&&!FLG.free&&!flWild()?' 이번 주 교체 한 번을 써요':''}`,'한 번 더 누르면 모셔요'))return;

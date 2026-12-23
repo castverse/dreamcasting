@@ -42,15 +42,17 @@ function flHTML(){const f=FLG;if(!f)return `<section class="me-c" id="flBox"><he
 function flMidHTML(f){const tot=fmt(+f.total||0),t=FLT;
  if(!t||!t.mine||!(t.days||[]).length)return `<div class="fl-mid"><b>${tot}</b><small>내 팀 점수</small></div>`;
  const D=t.days,n=D.length,me=D.map(x=>+x.me||0),av=D.map(x=>+x.avg||0);
- /* 12/11 David: 상대 축. 평균선 기준으로 내가 앞서면 격차를 크게(x1.8), 뒤지면 작게(x0.4) 그림. 숫자는 실제 값 그대로 */
- const sh=me.map((v,i)=>{const d=v-av[i];return Math.max(0,av[i]+(d>0?d*1.8:d*0.4))}),mx=Math.max(4,...sh,...av);
- const W=120,H=44,px=i=>n<2?W/2:2+i*(W-4)/(n-1),py=v=>H-3-(v/mx)*(H-8);
- const ln=a=>a.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
+ /* 12/23 David: 평균선을 기준으로 앞서면 멀게, 뒤지면 가깝게(12/11 배율 방식은 점수가 커지면 반대로 보였음).
+    점수 크기와 상관없이 앞선 폭은 12~22, 뒤진 폭은 4.5~7 칸 안에서만 그림. 숫자는 실제 값 그대로 */
+ const W=120,H=44,df0=me.map((v,i)=>v-av[i]),up=Math.max(0,...df0),dn=Math.max(0,...df0.map(d=>-d)),ref=Math.max(4,av[n-1]*.5);
+ const gu=up?12+10*Math.min(1,up/ref):0,gd=dn?4.5+2.5*Math.min(1,dn/ref):0,am=Math.max(4,...av),top=3+gu,bot=H-3-gd;
+ const px=i=>n<2?W/2:2+i*(W-4)/(n-1),ya=av.map(v=>bot-(v/am)*(bot-top)),ym=df0.map((d,i)=>ya[i]-(d>0?gu*Math.sqrt(d/up):d<0?-gd*Math.sqrt(-d/dn):0));
+ const ln=a=>a.map((y,i)=>`${px(i).toFixed(1)},${y.toFixed(1)}`).join(' ');
  const lm=me[n-1],la=av[n-1],df=Math.round((lm-la)*10)/10,solo=(+t.teams||0)<2;
  const dtx=solo?'팀이 모이면 평균과 비교돼요':df>0?`평균보다 <b>+${fmt(df)}</b>`:df<0?`평균보다 <b>${fmt(df)}</b>`:'평균과 같아요';
  return `<div class="fl-mid fl-mid2" aria-label="내 팀 ${tot}점, 전체 평균 ${fmt(la)}점, 라운드 ${n}일째 흐름">
  <b>${tot}</b><small>내 팀 점수</small>
- <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline class="bm" points="${ln(av)}"/><polyline class="me" points="${ln(sh)}"/><circle class="me" cx="${px(n-1)}" cy="${py(sh[n-1])}" r="2.6"/></svg>
+ <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline class="bm" points="${ln(ya)}"/><polyline class="me" points="${ln(ym)}"/><circle class="me" cx="${px(n-1)}" cy="${ym[n-1].toFixed(1)}" r="2.6"/></svg>
  <span class="fl-mid-d">${dtx}</span>
  <span class="fl-mid-l"><i class="me"></i>내 팀 <i class="bm"></i>전체 평균</span></div>`}
 function flRkOn(){return !!(FLP&&FLP.cards&&FLP.cards.rookie&&FLP.cards.rookie.now)}

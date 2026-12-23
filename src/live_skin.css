@@ -70,14 +70,19 @@ html:not(.nosk) .c4-in h2,html:not(.nosk) .c4-od span{text-shadow:none!important
 html:not(.nosk) .c4-hero .c4-po,html:not(.nosk) .c4-hero .c4-vs,html:not(.nosk) #duel .c3-st,html:not(.nosk) #duel .fight,html:not(.nosk) .hc .deck,html:not(.nosk) .hc .ld{border-radius:22px!important;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)!important}
 html:not(.nosk) .tk2-pg,html:not(.nosk) .tk2-c,html:not(.nosk) .tk2-e{border-radius:22px!important}
 /* 배우 페이지: 사진 액자 안에 이름, 아래에 칸 */
-html:not(.nosk) .ap2-hero{--ph:calc(100dvh - 464px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+html:not(.nosk) :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 464px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 html:not(.nosk) .ap2-hero>.ap2-st.big,html:not(.nosk) .ap2-hero>.ap2-fade{left:14px!important;right:14px!important;top:calc(60px + env(safe-area-inset-top,0px))!important;height:var(--ph)!important;border-radius:22px}
 html:not(.nosk) .ap2-hero>.ap2-st.big{box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
 html:not(.nosk) .ap2-hero>.ap2-fade{background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.8))!important}
 html:not(.nosk) .ap2-hero .ap2-low{gap:12px}
 html:not(.nosk) .hc-arc.lead{margin:12px 14px 6px!important;border-radius:22px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
 html:not(.nosk) .ap2-hero .ap2-nm{padding:0 14px 10px}
-html:not(.nosk) .ap2-bg .ap2-fade{background:linear-gradient(to bottom,rgba(27,27,27,0),var(--sf))!important}
+/* 칸을 눌러도 첫 화면과 같은 자리, 같은 크기의 둥근 액자(12/23 David). 시트는 액자 아래에서 시작 */
+html:not(.nosk) .ap2-bg{--pb:calc(60px + env(safe-area-inset-top,0px) + var(--ph));height:var(--pb);margin-bottom:calc(var(--pb)*-1);animation:none}
+html:not(.nosk) .ap2-bg>.ap2-st.big{inset:calc(60px + env(safe-area-inset-top,0px)) 14px auto;height:var(--ph);border-radius:22px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
+html:not(.nosk) .ap2-bg .ap2-fade{display:none}
+html:not(.nosk) .ap2-sp{height:calc(76px + env(safe-area-inset-top,0px) + var(--ph))}
+html:not(.nosk) .ap2-sheet{min-height:calc(100dvh - 86px);box-shadow:none}
 /* 작품 페이지 */
 html:not(.nosk) .wkp-root>.wkp-hero{margin:calc(14px + env(safe-area-inset-top,0px)) 16px 6px;border-radius:22px;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
 html:not(.nosk) .wkp-root .wkp-back,html:not(.nosk) .wkp-root .wkp-sh{top:10px}
@@ -93,4 +98,4 @@ html:not(.nosk) #topicView>.th.hero:not(.bd)::after{left:50%;right:auto;top:14px
 html:not(.nosk) #topicView>.th.hero.bd::before{left:14px;right:14px;height:calc(var(--hh) - 44px);border-radius:22px;-webkit-mask-image:none;mask-image:none;animation:none;box-shadow:var(--sf-up),0 0 0 6px var(--sf),0 0 0 7px rgba(255,255,255,.06)}
 /* 작품 도감 큰 표지: 반듯한 표지에 같은 돌출 */
 html:not(.nosk) .wc-st .wc-c{border-radius:14px}
-@media (max-height:720px){html:not(.nosk) .ap2-hero{--ph:calc(100dvh - 424px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}
+@media (max-height:720px){html:not(.nosk) :is(.ap2-hero,.ap2-sub){--ph:calc(100dvh - 424px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}}

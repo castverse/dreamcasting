@@ -3,7 +3,7 @@
    주소 #amap 또는 #amap/배우번호. 지금은 꺼 둠: 기기 하나만 켜기 ?amap=1, 끄기 ?amap=0, 모두에게 켜기 AMAP_ON=true */
 const AMAP_ON=false;
 const AMK=9;/* 한 묶음의 가로세로 칸 수. 서버 amap_view와 같아야 함 */
-const AM={c:0,nm:'',far:false,m:new Map(),at:{},q:new Set(),k:'',seen:null,im:{}};
+const AM={c:0,nm:'',far:false,m:new Map(),at:{},q:new Map(),k:'',seen:null,im:{}};
 const amOn=(()=>{try{const v=new URLSearchParams(location.search).get('amap');if(v==='1'||v==='0')localStorage.setItem('dc_amap',v);const s=localStorage.getItem('dc_amap');return s==='1'||(AMAP_ON&&s!=='0')}catch(e){return AMAP_ON}})();
 function amSeen(){if(!AM.seen)try{AM.seen=new Set(JSON.parse(localStorage.getItem('dc_amap_seen')||'[]'))}catch(e){AM.seen=new Set()}return AM.seen}
 const amSave=()=>{clearTimeout(AM.st);AM.st=setTimeout(()=>{try{localStorage.setItem('dc_amap_seen',JSON.stringify([...amSeen()].slice(-3000)))}catch(e){}},600)};
@@ -11,7 +11,9 @@ const amMap=()=>AM.m.get(AM.c);
 function amStart(id){if(id)return id;try{const l=+sessionStorage.getItem('dc_amap_c');if(l)return l}catch(e){}const f=arcFavs('a').map(x=>+x.ref).filter(Boolean);return f[0]||0}
 /* 다른 배우로 옮겨도 지난 지도 세 장은 다시 받지 않음 */
 function amGet(c){let m=AM.m.get(c);if(!m){m={cells:new Map(),b:new Set(),n:0,r:0,nm:''};AM.m.set(c,m);if(AM.m.size>4){for(const k of AM.m.keys())if(k!==c){AM.m.delete(k);break}}}return m}
-async function amLoad(c,bx,by){const m=amGet(c),k=bx+','+by,q=c+':'+k;if(m.b.has(k)||AM.q.has(q))return false;AM.q.add(q);try{const d=await rpc('amap_view',{p_center:c,p_bx:bx,p_by:by});if(!d||d.none){m.none=true;return false}m.n=d.n;m.r=d.r;m.b.add(k);d.c.forEach(([x,y,id,n,p])=>m.cells.set(x+','+y,{x,y,id,n,p}));const z=m.cells.get('0,0');if(z)m.nm=z.n;return true}finally{AM.q.delete(q)}}
+/* 받는 중이면 진행 중인 약속을 돌려줌 */
+function amLoad(c,bx,by){const q=c+':'+bx+','+by;if(!AM.q.has(q))AM.q.set(q,amLoad0(c,bx,by).finally(()=>AM.q.delete(q)));return AM.q.get(q)}
+async function amLoad0(c,bx,by){const m=amGet(c),k=bx+','+by;if(m.b.has(k))return true;const d=await rpc('amap_view',{p_center:c,p_bx:bx,p_by:by});if(!d||d.none){m.none=true;return false}m.n=d.n;m.r=d.r;m.b.add(k);d.c.forEach(([x,y,id,n,p])=>m.cells.set(x+','+y,{x,y,id,n,p}));const z=m.cells.get('0,0');if(z)m.nm=z.n;return true}
 /* ---------- 화면 ---------- */
 const amPhoto=t=>arcPo(t.p);
 function amTile(t){const c=!t.x&&!t.y;return `<button type="button" class="arc-c a bmp-t${c?' c':''}" data-act="bmp-t" data-x="${t.x}" data-y="${t.y}" style="--x:${t.x};--y:${t.y}" aria-label="${esc(dnS(t.n))}${c?', 지도의 가운데':''}"><span class="ph"${arcBg(amPhoto(t))}></span><span class="cap"><b>${esc(dnS(t.n))}</b></span></button>`}
@@ -37,7 +39,7 @@ function amFill(){const v=document.getElementById('amV'),i=document.getElementBy
   if(!d){d=document.createElement('div');d.className='bmp-b';d.dataset.b=k;i.appendChild(d)}
   if(m.b.has(k)){if(!d.dataset.ok){d.dataset.ok='1';let h='';for(let p=a*AMK-4;p<=a*AMK+4;p++)for(let q=b*AMK-4;q<=b*AMK+4;q++){const t=m.cells.get(p+','+q);if(t)h+=amTile(t)}d.innerHTML=h}}
   else if(!d.dataset.w){d.dataset.w='1';let h='';for(let p=a*AMK-4;p<=a*AMK+4;p++)for(let q=b*AMK-4;q<=b*AMK+4;q++)if(Math.max(Math.abs(p),Math.abs(q))<=m.r)h+=`<i class="bmp-t sk" style="--x:${p};--y:${q}"></i>`;d.innerHTML=h;
-   amLoad(c,a,b).then(ok=>{if(AM.c===c&&ok)amFill()}).catch(er=>{if(/rate_limited/.test(String(er&&er.message))){if(!AM.lim){AM.lim=1;toast('오늘은 지도를 충분히 둘러봤어요. 내일 이어서 볼 수 있어요')}}else setTimeout(()=>{delete d.dataset.w},4000)})}}
+   amLoad(c,a,b).then(ok=>{if(AM.c===c&&ok)amFill()}).catch(er=>{if(/rate_limited/.test(String(er&&er.message))){if(!AM.lim){AM.lim=1;toast('오늘은 지도를 충분히 둘러봤어요. 내일 이어서 볼 수 있어요')}}else setTimeout(()=>{delete d.dataset.w;if(AM.c===c)amFill()},4000)})}}
  i.querySelectorAll('.bmp-b').forEach(d=>{const [a,b]=d.dataset.b.split(',').map(Number);if(a<x0-1||a>x1+1||b<y0-1||b>y1+1)d.remove()});
  const S=amSeen(),n=S.size;for(let p=Math.ceil(x-hx+.3);p<=x+hx-.3;p++)for(let q=Math.ceil(y-hy+.3);q<=y+hy-.3;q++){const t=m.cells.get(p+','+q);if(t)S.add(t.id)}if(S.size!==n)amSave();
  const z=document.querySelector('[data-act="bmp-c"]');if(z)z.classList.toggle('off',Math.abs(x)<1&&Math.abs(y)<1)}
@@ -47,8 +49,8 @@ function amFar(){const c=document.getElementById('amFar'),m=amMap();if(!c||!m)re
  g.fillStyle=v('--ds-info');for(let x=-m.r;x<=m.r;x++)for(let y=-m.r;y<=m.r;y++){const r=Math.max(Math.abs(x),Math.abs(y));g.globalAlpha=.26-.19*r/m.r;g.fillRect(...box(x,y,G))}g.globalAlpha=1;
  const cur=AM.f;m.cells.forEach(t=>{const on=S.has(t.id),u=(amPhoto(t)||'').replace(/\/w\d+\//,'/w185/'),im=AM.im[u]||(AM.im[u]=new Image()),dr=()=>{if(AM.f!==cur||!AM.far)return;const [x,y,a,z]=box(t.x,t.y,G),q=im.naturalWidth,k=q*z/a;g.globalAlpha=on?1:.3;try{g.drawImage(im,0,Math.max(0,(im.naturalHeight-k)*.2),q,Math.min(k,im.naturalHeight),x,y,a,z)}catch(e){}g.globalAlpha=1;if(!t.x&&!t.y){g.strokeStyle=v('--ds-info');g.lineWidth=2;g.strokeRect(x-1,y-1,a+2,z+2)}};if(im.complete&&im.naturalWidth)dr();else{im.addEventListener('load',dr,{once:true});if(!im.src)im.src=u}})}
 function amZoom(far){const e=document.getElementById('arc'),m=amMap();if(!m||AM.far===far)return;AM.far=far;document.getElementById('amV').hidden=far;document.getElementById('amFar').hidden=!far;e.querySelectorAll('[data-act="bmp-z"]').forEach(b=>{const on=(b.dataset.k==='far')===far;b.classList.toggle('on',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
- const n=[...m.cells.values()].filter(t=>amSeen().has(t.id)).length;e.querySelector('.arc-tl').innerHTML=far?`지금까지 <b>${fmt(n)}명</b>을 만났어요. 누르면 그 자리로 가요.`:`<b>${esc(dnS(m.nm))}</b> 님과 함께한 작품이 많고 비중이 클수록 가까이 있어요.`;
- if(far)amFar();else{const p=AM.at[AM.c]||[0,0];amGo(p[0],p[1],false);amFill()}try{track('amap_zoom',{m:{far}})}catch(x){}}
+ const n=[...m.cells.values()].filter(t=>amSeen().has(t.id)).length;e.querySelector('.arc-tl').innerHTML=far?`이 지도에서 <b>${fmt(n)}명</b>을 만났어요. 누르면 그 자리로 가요.`:`<b>${esc(dnS(m.nm))}</b> 님과 함께한 작품이 많고 비중이 클수록 가까이 있어요.`;
+ if(far)amFar();else{amSize();const p=AM.at[AM.c]||[0,0];amGo(p[0],p[1],false);amFill()}try{track('amap_zoom',{m:{far}})}catch(x){}}
 /* ---------- 배우를 누르면 ---------- */
 async function amOpen(t){const a=dnS(AM.nm),b=dnS(t.n),c=AM.c,self=t.id===c,ph=`<span class="ph"${arcBg(ckSz(amPhoto(t),'w500'))}></span>`,go=`<a class="ds-btn wide" href="#a/${encodeURIComponent(t.n)}~${t.id}" data-act="arc-lk">배우 페이지 보기</a>`;
  try{track('amap_tile',{m:{c,id:t.id,r:Math.max(Math.abs(t.x),Math.abs(t.y))}})}catch(x){}
@@ -65,7 +67,7 @@ if(amOn&&ARC_ON){
  const pt=arcPaint;arcPaint=async function(){if(ARC.v!=='map')return pt.apply(this,arguments);return amPaint(arcEl(),++ARC.seq)};
  const un=ui2Name;ui2Name=function(h){const m=/^amap(?:\/(\d+))?$/.exec(h||'');if(!m)return un.apply(this,arguments);const x=AM.m.get(+m[1]||AM.c);return x&&x.nm?dnS(x.nm)+' 지도':'보물지도'};
  /* 입구 1: 배우 도감 */
- const li=arcList;arcList=function(e){li.apply(this,arguments);if(ARC.v!=='people')return;const h=e.querySelector('.arc-hd'),f=arcFavs('a')[0];if(h)h.insertAdjacentHTML('beforebegin',`<button type="button" class="bmp-in1" data-act="arc-go" data-h="amap"><b>보물지도</b><span>${f?`${esc(dnS(f.label))} 님 곁에는 누가 있을까`:'함께한 작품으로 이어진 배우들'}</span><i aria-hidden="true">›</i></button>`)};
+ const li=arcList;arcList=function(e){li.apply(this,arguments);if(ARC.v!=='people')return;const h=e.querySelector('.arc-hd'),f=arcFavs('a')[0];if(h)h.insertAdjacentHTML('beforebegin',`<button type="button" class="bmp-in1" data-act="arc-go" data-h="amap${f&&+f.ref?'/'+(+f.ref):''}"><b>보물지도</b><span>${f?`${esc(dnS(f.label))} 님 곁에는 누가 있을까`:'함께한 작품으로 이어진 배우들'}</span><i aria-hidden="true">›</i></button>`)};
  /* 입구 2: 배우 페이지 "자주 함께한 배우" */
  const lc=loadCostars;loadCostars=async function(pid,name){await lc.apply(this,arguments);const b=document.querySelector('#costar:not([hidden])'),k=b&&PAGE&&PAGE.pid===pid&&b.querySelector('.co');if(k&&!b.querySelector('.bmp-ln')&&/^[가-힣 ]+$/.test(name))k.insertAdjacentHTML('afterend',`<a class="ds-btn sec wide bmp-ln" href="#amap/${+pid}">${esc(dnS(name))} 님의 보물지도 보기</a>`)};
  document.addEventListener('scroll',ev=>{if(ev.target.id!=='amV'||AM.raf)return;AM.raf=requestAnimationFrame(()=>{AM.raf=0;amFill()})},true);
@@ -80,4 +82,4 @@ if(amOn&&ARC_ON){
   if(a==='bmp-z'){amZoom(b.dataset.k==='far');return}
   if(a==='bmp-c'){AM.at[AM.c]=[0,0];if(AM.far)amZoom(false);else amGo(0,0,true);return}
   if(a==='bmp-pick'){amPick();return}
-  if(a==='bmp-mv'){fbClose();dSheetClose();const id=+b.dataset.id;delete AM.at[id];try{track('amap_center',{m:{id}})}catch(x){}hashGo('amap/'+id)}})}
+  if(a==='bmp-mv'){fbClose();dSheetClose();const id=+b.dataset.id;delete AM.at[id];if(id===AM.c&&ARC.v==='map'){if(AM.far)amZoom(false);amGo(0,0,true);return}try{track('amap_center',{m:{id}})}catch(x){}hashGo('amap/'+id)}})}

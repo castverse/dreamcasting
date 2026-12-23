@@ -50,6 +50,9 @@ begin
     select z.work_id, z.person_id, z.o, case when z.o is null then .22 when z.o <= 1 then 1 when z.o <= 3 then .75 when z.o <= 6 then .5 when z.o <= 10 then .28 else .12 end bl
     from (select *, row_number() over (partition by work_id order by o nulls last, person_id) rn from _w) z where rn <= 40;
   create index on _c(work_id); analyze _c; analyze _pf; analyze _ac;
+  -- 원천이 비거나 크게 줄면 지난 지도를 그대로 둠
+  select count(*) into v_n from _ac;
+  if v_n < 1000 or v_n < .7 * (select count(*) from amap_node) then raise exception 'amap_build: 배우 수가 너무 적음 %', v_n; end if;
   delete from amap_tie where true;
   insert into amap_tie(a, b, s)
     select a, b, (.45 * t / (t + 1) + .25 * c / (c + .8) + .30 * p / (p + .7))::real from (
@@ -86,6 +89,7 @@ language plpgsql security definer set search_path to 'public' as $$
 declare v int; i int;
 begin
   select count(*) into v from amap_node n left join actor_map m on m.center = n.person_id where m.center is null or m.made_at < n.built_at;
+  if (select max(built_at) from amap_node) < now() - interval '1 day' then return v; end if; -- 하루가 지나도 못 만든 자리는 다음 주에
   for i in 0 .. least(p_calls, ceil(v / 8.0)::int) - 1 loop
     perform net.http_post(url := 'https://dnzcvbidppzaogtmwamc.supabase.co/functions/v1/amap', headers := jsonb_build_object('Content-Type', 'application/json', 'x-buddy-key', (select o.v from ops_secret o where o.k = 'buddy_wake')),
       body := jsonb_build_object('n', 8, 'skip', i * 8), timeout_milliseconds := 50000);
@@ -98,21 +102,25 @@ create or replace function public._amap_i(x int, y int) returns int language sql
   select case when r = 0 then 1 else (2 * r - 1) * (2 * r - 1) + 1 + case when y = -r and x < r then x + r when x = r and y < r then 2 * r + y + r when y = r and x > -r then 4 * r + r - x else 6 * r + r - y end end
   from (select greatest(abs(x), abs(y)) r) q $$;
 
+-- 지금 보여도 되는 배우인지. 숨김이나 노출 거절은 다음 계산을 기다리지 않고 바로 반영
+create or replace function public._amap_ok(p_id bigint) returns boolean language sql stable set search_path to 'public' as $$
+  select exists (select 1 from amap_node n join people p on p.id = n.person_id where n.person_id = p_id and p.merged_into is null and not coalesce(p.blocked, false)
+    and not exists (select 1 from person_screen s where s.person_id = p.id and s.status = 'hidden') and not exists (select 1 from likeness_optout l where l.name = p.name)) $$;
+
 -- 화면: 가로세로 9칸 한 묶음. (0,0)이 가운데 묶음
 create or replace function public.amap_view(p_center bigint, p_bx int default 0, p_by int default 0) returns jsonb
 language plpgsql volatile security definer set search_path to 'public' as $$
 declare v_ids int[]; v_n int; v_r int;
 begin
-  perform api_quota_hit('amap_view', 200, 400);
+  perform api_quota_hit('amap_view', 200, 300);
   if abs(p_bx) > 6 or abs(p_by) > 6 then return null; end if;
-  select ids into v_ids from actor_map m join amap_node n on n.person_id = m.center where m.center = p_center;
+  select ids into v_ids from actor_map m join amap_node n on n.person_id = m.center where m.center = p_center and _amap_ok(p_center);
   if v_ids is null then return jsonb_build_object('none', true); end if;
   v_n := cardinality(array_remove(v_ids, 0));
   v_r := ceil((sqrt(cardinality(v_ids)) - 1) / 2);
   return jsonb_build_object('n', v_n, 'r', v_r, 'c', coalesce((select jsonb_agg(jsonb_build_array(q.x, q.y, n.person_id, n.name, n.photo))
     from (select x, y, v_ids[_amap_i(x, y)] id from generate_series(p_bx * 9 - 4, p_bx * 9 + 4) x, generate_series(p_by * 9 - 4, p_by * 9 + 4) y) q
-    join amap_node n on n.person_id = q.id join people p on p.id = n.person_id
-    where p.merged_into is null and not coalesce(p.blocked, false) and not exists (select 1 from person_screen s where s.person_id = p.id and s.status = 'hidden')), '[]'));
+    join amap_node n on n.person_id = q.id where _amap_ok(q.id)), '[]'));
 end $$;
 
 -- 화면: 두 배우가 왜 가까운지. 함께한 작품 이름(최근 순 8편) 또는 둘을 이어 주는 배우
@@ -121,7 +129,7 @@ language plpgsql volatile security definer set search_path to 'public' as $$
 declare v jsonb; v_via jsonb;
 begin
   perform api_quota_hit('amap_pair', 300, 600);
-  if (select count(*) from amap_node where person_id in (p_a, p_b)) < 2 then return null; end if;
+  if not (_amap_ok(p_a) and _amap_ok(p_b)) then return null; end if;
   with w as (select * from _amap_works(array[p_a, p_b])),
   s as (select x.work_id, x.o <= 2 and y.o <= 2 ld from w x join w y on y.work_id = x.work_id and y.person_id = p_b where x.person_id = p_a)
   select jsonb_build_object('n', count(*), 'lead', coalesce(bool_or(ld), false), 'w', coalesce(jsonb_agg(jsonb_build_object('t', k.title, 'y', k.year, 'm', k.media, 'id', k.tmdb_id) order by k.year desc nulls last) filter (where rn <= 8), '[]')) into v
@@ -129,14 +137,14 @@ begin
   if (v->>'n')::int = 0 then
     select jsonb_build_object('id', n.person_id, 'n', n.name) into v_via
     from (select case when a = p_a then b else a end c, s from amap_tie where p_a in (a, b)) x
-    join (select case when a = p_b then b else a end c, s from amap_tie where p_b in (a, b)) y using (c) join amap_node n on n.person_id = c
+    join (select case when a = p_b then b else a end c, s from amap_tie where p_b in (a, b)) y using (c) join amap_node n on n.person_id = c where _amap_ok(c)
     order by 1 / (x.s + .02) + 1 / (y.s + .02) limit 1;
     v := v || jsonb_build_object('via', v_via);
   end if;
   return v || jsonb_build_object('died', (select died from amap_node where person_id = p_b));
 end $$;
 
-revoke execute on function public._amap_works(bigint[]), public.amap_build(), public.amap_src(int, int), public.amap_put(jsonb), public.amap_kick(int), public._amap_i(int, int) from public, anon, authenticated;
+revoke execute on function public._amap_works(bigint[]), public.amap_build(), public.amap_src(int, int), public.amap_put(jsonb), public.amap_kick(int), public._amap_i(int, int), public._amap_ok(bigint) from public, anon, authenticated;
 grant execute on function public.amap_src(int, int), public.amap_put(jsonb) to service_role;
 grant execute on function public.amap_view(bigint, int, int), public.amap_pair(bigint, bigint) to anon, authenticated;
 

@@ -188,7 +188,7 @@ function c2User(d){const pg=document.querySelector('.pg.user');if(!pg)return;pg.
  const likes=(s.sheet_likes||0)+(s.comment_likes||0)+(s.fan_likes||0);
  const hero=`<div class="c2me"><div class="top">${ring}<div class="id"><small>${d.me?'내 캐스팅 디렉터 카드':'캐스팅 디렉터'}</small><h1>${esc(p.nickname)}</h1><span class="gr">${GRADES[g][1]}</span></div></div>
   <div class="pts"><div class="pl"><b>${fmt(F)}<small>명성</small></b>${nx?`<span>${GRADES[g+1][1]}까지 ${fmt(nx[0]-F)}</span>`:''}</div><div class="bar"><i style="width:${Math.round(prog*100)}%"></i></div><span class="rkl">랭킹 ${fmt(p.rank)}위, 포인트 ${fmt(p.points)}P</span></div>
-  <div class="sts">${tile(C2B[3],rate==null?'-':rate+'%','적중률')}${tile(C2B[0],fmt(s.votes),'던진 표')}${tile(C2B[7],fmt(likes),'받은 공감')}${tile(C2B[6],fmt(s.sheets),d.me?'내 시트':'시트')}</div></div>`;
+  <div class="sts">${tile(C2B[3],rate==null?'-':rate+'%','적중률')}${tile(C2B[0],fmt(s.votes),'던진 표')}${tile(C2B[7],fmt(likes),'받은 공감')}${d.me?tile(C2B[2],fmt(p.points)+'P','내 포인트').replace('class="st"','class="st" id="mePt"'):tile(C2B[6],fmt(s.sheets),'시트')}</div></div>`;
  /* 취향 버블 */
  const cats=d.taste&&d.taste.cats?Object.entries(d.taste.cats).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8):[];const mx=cats.length?cats[0][1]:1;
  const taste=cats.length?`<div class="c2sh"><b>내 취향</b></div><div class="c2taste" id="c2taste">${cats.map(([k,v])=>{const w=Math.round(62+46*Math.sqrt(v/mx));return `<span class="tb" style="width:${w}px;height:${w}px">${c2Svg(C2CAT[k]||C2B[2])}<small>${esc((CATS.find(c=>c.id===k)||{}).name||k)}</small></span>`}).join('')}</div>`:'';
@@ -199,7 +199,7 @@ function c2User(d){const pg=document.querySelector('.pg.user');if(!pg)return;pg.
  STATS_CUR=s;const bd=BADGES.map((b,i)=>{const v=Math.min(b[3](s)||0,b[4]);return {i,on:v>=b[4],l:b[1],v,max:b[4]}}),non=bd.filter(x=>x.on).length;
  const badges=`<div class="c2sh"><b>업적</b><small>${non}/${bd.length}</small></div><div class="c2bd">${bd.sort((a,b)=>b.on-a.on).map(x=>`<span class="bd${x.on?' on':''}" title="${esc(BADGES[x.i][2])}"><i>${badgeArt(x.i,x.on,x.v/x.max)}</i><small>${esc(x.l)}</small></span>`).join('')}</div>`;
  const uh=pg.querySelector('.uhero');if(uh)uh.outerHTML=hero;
- const ix=pg.querySelector('.dindex');if(ix){ix.insertAdjacentHTML('beforebegin',taste+team+(d.me?'':'')+badges+'<div class="c2sh"><b>메뉴</b></div>');
+ const ix=pg.querySelector('.dindex');if(ix){ix.insertAdjacentHTML('beforebegin',taste+team+(d.me?'':'')+badges+'<div class="c2sh"><b>'+(d.me?'내 기록':'메뉴')+'</b></div>');
   ix.querySelectorAll('button').forEach(b=>{const s0=b.querySelector('.di');if(s0)s0.innerHTML=c2Svg(C2I[b.dataset.k]||C2B[2])})}
  pg.querySelectorAll('.badges2 .bdg').forEach((el,i)=>{const s0=el.querySelector('.bi');if(s0)s0.innerHTML=c2Svg(C2B[i]||C2B[2])});
  setTimeout(()=>{c2Bubbles($('#c2taste'));c2TeamRot()},50)}

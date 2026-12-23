@@ -17,7 +17,7 @@ function rtTiles(T){return `<div class="rt-tiles">${T.map(x=>`<button type="butt
 function rtLocked(){const b=document.body;return b.classList.contains('op-lock')||b.classList.contains('fst-play')||!!document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')}
 /* 12/22 David "너무 저품질": 큰 사진은 화면이 실제로 쓰는 픽셀만큼 큰 것을 받음. 휴대폰은 w780(배율은 2까지만 셈), 확대된 PC와 태블릿은 w1280 */
 function rtBig(){const w=Math.min(innerWidth,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appw'))||393);return w*(+document.documentElement.dataset.k||1)*Math.min(2,window.devicePixelRatio||1)>900?'w1280':'w780'}
-function rtImg(u,w){u=String(u||'');return u.replace(/\/t\/p\/(?:w(?:92|154|185|342|500)|original)\//,'/t/p/'+(w||rtBig())+'/')}
+function rtImg(u,w){u=String(u||'');return u.replace(/\/t\/p\/(?:w(?:92|154|185|342|500|780)|original)\//,'/t/p/'+(w||rtBig())+'/')}
 function rtTop(){return (typeof TOPICS!=='undefined'&&TOPICS||[]).filter(t=>typeof hubOpen==='function'?hubOpen(t):true)}
 function rtTopicOf(id){return (typeof TOPICS!=='undefined'&&TOPICS||[]).find(t=>t.id===id)}
 /* ---------- 캐스팅 탭, 탐색 탭 첫 화면 ---------- */

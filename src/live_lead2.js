@@ -23,7 +23,7 @@ function ld2Lay(){const arc=document.getElementById('hcArc'),r=curRole();if(!arc
  arc.querySelectorAll('.card[data-hc]').forEach(el=>{const i=+el.dataset.hc,k=pg.indexOf(i),s=el.style;el.classList.remove('on','ask-on');const a=el.querySelector('.ask');if(a)a.remove();
   el.classList.toggle('ld-off',k<0);el.classList.toggle('ld2-s',i===HC.sel);el.setAttribute('aria-pressed',i===HC.sel?'true':'false');if(k<0)return;
   const c=k%co,q=Math.floor(k/co);s.left=`calc(${bw}% + (${W} + 3px)*${c})`;s.top=`calc((${T} + 3px)*${q})`;s.width=`calc(${W})`;s.height=`calc(${T})`});
- /* 큰 자리: 묶음의 후보를 겹쳐 두고 보이는 것만 바꿈(사진은 작은 칸과 같은 주소라 더 받지 않음). 고른 배우가 다른 묶음이면 그 배우도 */
+ /* 큰 자리: 묶음의 후보를 겹쳐 두고 보이는 것만 바꿈(사진은 작은 칸과 같은 w780이라 대부분 더 받지 않음). 고른 배우가 다른 묶음이면 그 배우도 */
  const ids=HC.sel>=0&&!pg.includes(HC.sel)?[...pg,HC.sel]:pg,sig=HC.key+'|'+ids.join()+'|'+ids.map(i=>hcImg(cs[i].name)?1:0).join('');
  if(LD2.sig!==sig||!b.firstChild){LD2.sig=sig;b.innerHTML=ids.map(i=>{const c=cs[i],u=hcImg(c.name),src=arc.querySelector(`.card[data-hc="${i}"] .nm`);return `<div class="ld2-l${c.keep?' keep':''}" data-i="${i}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm">${src?src.innerHTML:''}</span></div>`}).join('')+(ld2Still()?'<div class="ld2-q">?</div>':'')}
  let a=b.querySelector('.ask');if(HC.confirm&&!a)b.insertAdjacentHTML('beforeend','<span class="ask"><b>한 표 확정?</b><small>한 번 더 탭</small></span>');else if(!HC.confirm&&a)a.remove();

@@ -134,7 +134,8 @@ if(!gateOk()){if(!(typeof slHold==='function'&&slHold()))gateOpen();(async()=>{t
 (function(){const st=document.createElement('style');st.textContent=`
 html.gt-on,html.gt-on body{overflow:hidden}
 /* 12/23: 덮개 뒤 화면 사진은 덮개가 걷힌 뒤에 받음 */
-html.gt-on .wrap [style*="background-image"],body:has(#fstov) .wrap [style*="background-image"]{background-image:none!important}
+html.gt-on .wrap [style*="background-image"]{background-image:none!important}
+body:has(#fstov) .wrap [style*="background-image"]{background-image:none!important}
 #gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
 #gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
 /* A안 로고 모핑 창(12/13 David): 창 모양은 SVG clipPath(objectBoundingBox) d 애니메이션, 포스터 벽은 3D로 기운 평면 */

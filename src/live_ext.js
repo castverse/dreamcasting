@@ -82,7 +82,7 @@ async function renderActor(){const pid=PAGE.pid;
  if(prof&&prof.birthday&&!AGE[name]){AGE[name]=prof.birthday}
  /* 12/11 검수된 사진(actor_meta: 흑백 대신 컬러, 위키미디어 공용)을 먼저 */const am=(typeof AMF!=='undefined'&&AMF[name])||null;
  const photo=am&&am.u?am.u:hiResO((am&&am.p?'https://image.tmdb.org/t/p/w500'+am.p:'')||(prof&&prof.photo)||IMG['p:'+name]||'');
- PAGE.tmdbId=p.tmdb_id;PAGE.photo=photo;PAGE.prof=prof;PAGE.died=p.died||(prof&&prof.deathday)||null;const races=pg.races||[],open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
+ PAGE.tmdbId=p.tmdb_id;PAGE.photo=photo;PAGE.prof=prof;PAGE.died=p.died||(prof&&prof.deathday)||null;/* 12/23 David: 내가 이미 고른 배역을 알고 그림(raceMine, live_isl.js) */const races=await raceMine(pg.races||[]);if(!PAGE||PAGE.pid!==pid)return;const open=races.filter(r=>r.open),done=races.filter(r=>!r.open);
  const lead=open.filter(r=>r.rank===1&&r.votes>0).length;PAGE.open=open;
  const raceCard=r=>{const pct=r.total?r.votes/r.total:0,tp=TOPICS.find(x=>x.id===r.topic_id),po=tp?tPoster(tp):'',tw=tp&&tp.work&&tp.work.tmdb_id?tp.work:null;
   /* 12/1 작품 오리지널 포스터. 누르면 작품 정보 팝업 */
@@ -90,8 +90,8 @@ async function renderActor(){const pid=PAGE.pid;
   return `<div class="race${r.rank===1&&r.votes>0?' lead':''}"><div class="race-h">${pimg}<div><a href="#${esc(r.topic_id)}"><b>${esc(r.title)}</b></a> <span class="sub">${esc(r.ch)} 역</span></div></div>
   <div class="rk2"><b class="num">${r.votes>0?r.rank+'위':'-'}</b><span class="sub">/ 후보 ${r.field}명</span></div>
   <div class="vb"${r.seen===false?' style="display:none"':''}><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${fmt(r.votes)}표${r.total?`, ${(pct*100).toFixed(0)}%`:''}</b></div>
-  <p class="sub">${r.rank===1&&r.votes>0?(r.gap===0&&r.top===r.votes?'지금 1위예요. 자리를 지켜 주세요':'지금 1위예요'):r.seen===false?'투표하면 득표가 보여요':!r.votes?(r.open?'첫 표를 기다려요':'받은 표가 없어요'):`1위까지 ${fmt(r.gap+1)}표`}${r.open?`, 마감 D-${Math.max(0,Math.ceil((new Date(r.closes_at)-new Date())/864e5))}`:''}</p>
-  ${r.open?`<div class="row2"><button class="b sm buy" data-act="avote" data-rid="${r.role_id}" data-cid="${r.cid}">이 배역에 ${esc(name)} 한 표</button><a class="b sm" href="#${esc(r.topic_id)}/talk">토론 보러 가기</a></div>`:''}</div>`};
+  <p class="sub">${r.rank===1&&r.votes>0?(r.gap===0&&r.top===r.votes?'지금 1위예요. 자리를 지켜 주세요':'지금 1위예요'):r.seen===false?(r.mine?'내 표를 넣은 배역이에요':'투표하면 득표가 보여요'):!r.votes?(r.open?'첫 표를 기다려요':'받은 표가 없어요'):`1위까지 ${fmt(r.gap+1)}표`}${r.open?`, 마감 D-${Math.max(0,Math.ceil((new Date(r.closes_at)-new Date())/864e5))}`:''}</p>
+  ${r.open?`${r.mine?`<p class="race-me">내 한 표 <b>${esc(mineNm(r.mine))}</b></p>`:''}<div class="row2">${r.mine?`<button class="b sm" data-act="abkres" data-rid="${r.role_id}">투표 결과 보기</button>`:`<button class="b sm buy" data-act="avote" data-rid="${r.role_id}" data-cid="${r.cid}">이 배역에 ${esc(name)} 한 표</button>`}<a class="b sm" href="#${esc(r.topic_id)}/talk">토론 보러 가기</a></div>`:''}</div>`};
  /* 12/8 David: 필모는 연기 출연작만. 공연 실황, 팬미팅, 다큐, 본인 출연(meta nf)은 기타 출연으로 따로 */const NFX=/self|narrator|himself|herself|\(voice\)|본인|내레이/i,works=((prof&&prof.works)||[]).filter(w=>!w.nf&&!NFX.test(w.ch||'')),awards=(prof&&prof.awards)||[];PAGE.works=works;PAGE.etcWorks=((prof&&prof.works)||[]).filter(w=>w.nf||(NFX.test(w.ch||'')&&!/\(voice\)/i.test(w.ch||'')));
  const scored=(PERF[pid]||[]).filter(x=>x.n>0),avgAll=scored.length?Math.round(scored.reduce((a,x)=>a+ +x.avg*x.n,0)/scored.reduce((a,x)=>a+x.n,0)):null;
  FT.posts=posts.data||[];if(FT.pid!==pid){FT.open=new Set();FT.pid=pid;FT.f='all'}PAGE.name=name;{const seen=new Set();PAGE.roleOpts=[...open.map(r=>({rid:r.role_id,title:r.title,ch:r.ch})),...(((PAGE.fan||{}).dream)||[]).map(r=>({rid:r.rid,title:r.title,ch:r.ch}))].filter(o=>o.rid&&!seen.has(o.rid)&&seen.add(o.rid))}

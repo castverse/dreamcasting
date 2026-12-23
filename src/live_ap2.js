@@ -59,7 +59,7 @@ async function ap2Ticker(){const nm=nmBase(PAGE.name),wh=nmWho(PAGE.name),pid=PA
  try{T=await rpc('person_trivia',{pid})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;
  N.slice(0,2).forEach(x=>L.push({k:'새 소식',c:'k-nw',t:x.title,a:'acnw',id:x.id}));
- const o=(PAGE.open||[])[0];if(o)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역 후보, 지금 ${o.votes>0||o.rank===1?o.rank+'위':'아직 표 없음'}`,a:'ap2-go',t2:'cast'});
+ const o=(PAGE.open||[])[0];if(o)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역${o.mine?`, 내 한 표는 ${mineNm(o.mine)}`:` 후보, 지금 ${o.votes>0||o.rank===1?o.rank+'위':'아직 표 없음'}`}`,a:'ap2-go',t2:'cast'});
  const dd=ap2Dday(PAGE.prof&&PAGE.prof.birthday);if(dd!=null&&dd<=30)L.push({k:'다가오는 날',c:'k-ch',t:PAGE.died?(dd===0?`오늘은 ${dnS(nm)} 님을 기억하는 날이에요`:`${dnS(nm)} 님을 기억하는 날까지 D-${dd}`):dd===0?`오늘은 ${dnS(nm)} 님 생일이에요`:`${dnS(nm)} 님 생일까지 D-${dd}`,a:'ap2-go',t2:'cheer'});
  if(T.length){const d=Math.floor(Date.now()/864e5);for(let j=0;j<Math.min(2,T.length);j++){const x=T[(d+j)%T.length];L.push({k:'알고 계셨나요',c:'k-tv',t:x.t,a:'ap2-go',t2:'hall'})}}
  AP2.items=L;AP2.tki=0;ap2TkPaint();clearInterval(AP2.tk);if(L.length>1&&!ap2Calm())AP2.tk=setInterval(()=>{if(document.hidden)return;if(!ap2R()){clearInterval(AP2.tk);return}AP2.tki=(AP2.tki+1)%AP2.items.length;ap2TkPaint()},4000)}

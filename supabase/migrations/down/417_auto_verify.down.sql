@@ -1,4 +1,4 @@
--- 416 되돌리기: 스위치를 먼저 끄고 예약 작업을 멈춘 뒤, pm_settle과 _feed_stale을 예전 규칙으로. 근거 기록 표(verify_case, verify_src, verify_log)는 남겨 둠
+-- 417 되돌리기: 스위치를 먼저 끄고 예약 작업을 멈춘 뒤, pm_settle과 _feed_stale을 예전 규칙으로. 근거 기록 표(verify_case, verify_src, verify_log)는 남겨 둠
 update app_config set v = '{"ev":false,"cast":false}' where k = 'auto_verify';
 select cron.unschedule(jobid) from cron.job where jobname = 'dc-verify';
 drop function if exists _verify_kick(), verify_todo(text[], int), verify_put(jsonb), admin_verify(text), pm_ev_undo(bigint), admin_reveal_undo(bigint), _cast_reopen(bigint, text), _award_undo(text, text), _verify_on(text);

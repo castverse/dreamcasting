@@ -176,7 +176,7 @@ new MutationObserver(()=>{const p=document.getElementById('dkPeek');if(!p)return
    같은 날 David: 보통 배역 투표도 저절로 다음 배역으로. 다른 배역, 이 판 이야기, 공유 버튼이 있어 조금 길게(3초), 되돌리기 PEEK_AUTO=0 */
 const FST_AUTO=1800,PEEK_AUTO=3000;
 function fstAuto(p,b,left,T){if(!T)return;const i=document.createElement('i');i.className='fst-tm';i.setAttribute('aria-hidden','true');b.appendChild(i);
- let ms=0,last=performance.now();const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!p.isConnected){clearInterval(iv);return}if(document.hidden)return;
+ let ms=0,last=performance.now();const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!p.isConnected||!b.isConnected){clearInterval(iv);return}if(document.hidden)return;
   ms+=Math.min(dt,200);i.style.transform=`scaleX(${Math.min(1,ms/T)})`;if(ms<T)return;
   clearInterval(iv);track('peek_auto',{m:{left}});b.click();FST.auto=Date.now()},50);
  /* 손가락이 닿는 순간 멈춤(다른 버튼을 누르려던 사람이 넘어가지 않게). 다음 버튼과 시트 바깥은 바로 넘어가므로 제외 */

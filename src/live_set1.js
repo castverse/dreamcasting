@@ -11,11 +11,11 @@ const st1Back='<button class="st1-bk" data-act="st1" data-k="main">‹ 설정으
 function st1Prof(){return (typeof AVD!=='undefined'&&AVD&&AVD.me&&AVD.profile&&PROF&&AVD.profile.nickname===PROF.nickname)?AVD.profile:(PROF||{})}
 function st1Av(){return `<u aria-hidden="true">${avHTML(st1Prof().avatar)||'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg>'}</u>`}
 function st1Main(){const an=st1Anon(),a=an?GA.acct:null,left=((ST1.inv&&ST1.inv.codes)||[]).filter(c=>!c.used).length,em=cvRealMail(USER&&USER.email);
- const save=an&&a&&!a.saved?`<section class="st1-c st1-save"><b>기록이 이 기기에만 있어요</b><small>저장해 두면 다른 기기에서도 이어져요</small><button class="ds-btn wide" data-act="st1" data-k="save">기록 저장하기</button></section>`:'';
+ const save=an&&a&&!a.saved?`<section class="st1-c st1-save"><b>기록이 이 기기에만 있어요</b><small>게스트 계정을 받으면 다른 기기에서도 이어져요</small><button class="ds-btn wide" data-act="st1" data-k="save">게스트 계정 받기</button></section>`:'';
  const me=`<section class="st1-c"><button class="st1-r st1-p" data-act="st1" data-k="prof">${st1Av()}<span><b>${esc((PROF||{}).nickname||'')}</b><small>닉네임, 아바타, 한 줄 소개 고치기</small></span><em>›</em></button></section>`;
  const vis=VIS_ON&&PROF&&typeof PROF.private==='boolean'&&visLinked()?st1Sw('eye','내 프로필 공개',PROF.private?'지금은 순위에 이름 대신 비공개 회원으로 나와요':'고른 배역과 적중 기록을 다른 사람이 볼 수 있어요','visCard','vis-sw',!PROF.private):'';
  const fb=ST1.fb&&ST1.fb.can?st1Sw('find','닉네임 검색 허용','켜면 검색에서 내 프로필을 찾을 수 있어요','st1Fb','st1-fb',!!ST1.fb.on):'';
- const rows=(a&&a.saved?st1Row('key',a.code?'저장 코드':'계정 잇기','data-act="st1" data-k="code"','기록이 저장돼 있어요'):'')
+ const rows=(a&&a.saved?st1Row('key',a.code?'게스트 코드':'계정 잇기','data-act="st1" data-k="code"','기록이 저장돼 있어요'):'')
   +(ST1.inv&&ST1.inv.eligible!==false&&(ST1.inv.codes||[]).length?st1Row('gift','친구 초대','data-act="st1" data-k="inv"','',left?`${left}장 남음`:'다 썼어요'):'')
   +(!AIMENU_ON&&m3HasAi()?st1Row('ai','연결된 AI 관리','data-act="st1" data-k="ai"'):'')
   +st1Row('bell','지난 알림','data-act="ntlist"')+st1Row('bug','오류 신고','data-act="bugOpen"');
@@ -38,8 +38,8 @@ function st1ProfSheet(){const p=st1Prof();st1Show('prof','프로필',`${st1Back}
 function st1InvSheet(){const d=ST1.inv||{},L=d.codes||[];st1Show('inv','친구 초대',`${st1Back}<p class="st1-t">링크 하나로 친구 한 명이 들어올 수 있어요. 한 번 쓰인 링크는 다시 쓸 수 없어요.</p>
  <section class="st1-c">${L.map((c,i)=>`<div class="st1-r"><span><b>초대 링크 ${i+1}</b></span>${c.used?'<em>사용됨</em>':`<button class="ds-chip" data-act="st1-inv" data-c="${esc(c.code)}">보내기</button>`}</div>`).join('')}</section>
  ${(d.friends||[]).length?`<p class="st1-t">내가 초대한 친구 ${d.friends.length}명: ${d.friends.map(f=>esc(f.nick)).join(', ')}</p>`:''}`)}
-function st1CodeSheet(){st1Show('code','저장 코드',`${st1Back}<p class="st1-t">다른 기기의 "저장 코드로 이어 하기"에 코드를 넣으면 같은 기록이 열려요. 잃어버렸으면 새로 받으세요. 새 코드를 받으면 예전 코드는 쓸 수 없어요.</p>
- <button class="ds-btn wide" data-act="sv-newcode">새 저장 코드 받기</button><button class="ds-btn sec wide" data-act="st1" data-k="save">구글이나 카카오 계정으로 이어 두기</button>`)}
+function st1CodeSheet(){st1Show('code','게스트 코드',`${st1Back}<p class="st1-t">다른 기기의 "게스트 계정 로그인"에 이 코드를 넣으면 같은 기록이 열려요. 잃어버렸으면 새로 받으세요. 새 코드를 받으면 예전 코드는 쓸 수 없어요.</p>
+ <button class="ds-btn wide" data-act="sv-newcode">새 게스트 코드 받기</button><button class="ds-btn sec wide" data-act="st1" data-k="save">구글이나 카카오 계정으로 이어 두기</button>`)}
 const st1Off=f=>{dSheetClose();setTimeout(f,280)};
 async function st1BioSave(b){if(ST1.busy)return;ST1.busy=true;b.disabled=true;const v=(document.getElementById('st1Bio')||{}).value||'',p=st1Prof();
  try{await rpc('set_tastes',{t:p.tastes||{},b:v});const n=v.trim()||null;if(PROF)PROF.bio=n;p.bio=n;try{avMount(AVD)}catch(x){}toast(n?'소개를 저장했어요':'소개를 비웠어요');st1Open()}catch(e){toast(errMsg(e))}

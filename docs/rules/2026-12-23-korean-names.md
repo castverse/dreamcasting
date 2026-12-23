@@ -5,5 +5,5 @@
 - AI가 적은 한국 이름은 로마자와 소리가 맞을 때만 씀(soundsOk). 확인할 수 없으면 영어 그대로 둠. 지어내지 않음. 배우 페이지(meta)와 작품 페이지(wdetail) 모두 같은 검사
 - **제목**: TMDB에 한국어 제목이 없는 작품은 Wikidata의 한국어 이름표와 한국어 위키백과 문서 이름만 씀(title_src). 근거가 없으면 원제 그대로. wdetail은 제목이 영어면 ip_work.title의 한글 제목을 씀
 - 외국 작품 배역은 그대로 원어 먼저, 괄호에 한국어 읽기("Rachel Green (레이철 그린)")
-- **새 작품이 늘면**: koname을 `{"n":20}`으로, 새 제목은 `{"titles":200}`으로 부르고(한꺼번에 2번까지, 더 부르면 위키백과가 429로 막음) `select koname_apply(); select koname_profiles();`. koname_seen에 n이 빈 줄은 실패한 작품이라 지우면 다시 찾음
+- **새 작품이 늘면**: koname을 `{"n":20}`으로, 새 제목은 `{"titles":200}`으로 부르고(한꺼번에 2번까지, 더 부르면 위키백과가 429로 막음) `select koname_apply(); select koname_profiles();`. koname_seen에 n이 빈 줄은 실패한 작품이고, 30분 지나면 koname을 부를 때 다시 찾음(468, 지울 필요 없음)
 - ip_work.title을 한글로 바꾼 뒤 ipsync가 영어로 되돌리지 않게 트리거 ip_title_keep이 막음(462)

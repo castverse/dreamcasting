@@ -71,7 +71,7 @@ function amPlace(d){const G=AM.G,c=G.ok=AM.c,W=G.W,H=G.H,S=G.S=Math.max(.8,Math.
  Q.forEach(q=>{q.x=q.tx;q.y=q.ty});
  for(let i=0;i<260;i++){const u=i<200?.06:.02;Q.forEach(q=>{q.x+=(q.tx-q.x)*u;q.y+=(q.ty-q.y)*u});
   for(let a=0;a<Q.length;a++)for(let b=a+1;b<Q.length;b++){const p=Q[a],q=Q[b],dx=q.x-p.x||.3+b*.01,dy=(q.y-p.y)*.86||.2+a*.01,l=Math.hypot(dx,dy)||1,m=(D[p.k]+D[q.k])/2+nm;if(l<m){const v=(m-l)/2/l,x=dx*v,y=dy*v;if(p.k){p.x-=x;p.y-=y}if(q.k){q.x+=x;q.y+=y}}}
-  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}const h=D[q.k]/2+6;q.x=Math.max(h-rx,Math.min(rx-h,q.x));q.y=Math.max(h-ry,Math.min(ry-h-nm,q.y))})}
+  Q.forEach(q=>{if(!q.k){q.x=q.y=0;return}const h=D[q.k]/2+6;q.x=Math.max(h-rx,Math.min(rx-h,q.x));q.y=Math.max(h+9*S-ry,Math.min(ry-h-nm,q.y))})}
  /* 화면 자리를 지도 자리로 옮기고, 새 배우는 이어 준 배우 곁에서 자라남. 빠지는 배우는 바깥으로 */
  const on=new Set();Q.forEach(q=>{const [u,v]=amFi(q.x/rx,q.y/ry),x=ax+u*rx,y=ay+v*ry,id=q.t.id;on.add(id);let o=G.n.get(id);if(!o||o.out===2){const f=G.n.get(q.t.par)||G.n.get(c)||{x:ax,y:ay};o={x:f.x,y:f.y,a:0,el:amEl(q.t)};G.n.set(id,o)}o.t=q.t;o.tx=x;o.ty=y;o.out=0});
  G.n.forEach((o,id)=>{if(on.has(id)||o.out)return;o.out=1;o.tx=ax+(o.x-ax)*1.5;o.ty=ay+(o.y-ay)*1.5});

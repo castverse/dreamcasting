@@ -1,7 +1,7 @@
 /* @load 20261223-0730 배우 보물지도(12/22 David "최애를 가운데 두고 펼치기" → 같은 날 "박스보다 노드와 선, 6단계면 만난다는 느낌"). 규칙은 docs/rules/2026-12-23-actor-map.md
    얼굴이 노드, 함께한 작품이 선. 끌거나 누르면 그 배우가 가운데로 오고 둘레가 이어서 채워짐(12/22 PT David "애플 워치 격자보기처럼"). 서버 amap_net이 가운데 배우의 1단계 10명, 2단계 20명까지, amap_path가 두 배우를 잇는 가장 짧은 길을 줌. 점수와 전체 목록은 받지 않음
-   주소 #amap, #amap/배우번호, #amap/배우번호/배우번호(두 배우를 잇는 길). 지금은 꺼 둠: 기기 하나만 켜기 ?amap=1, 끄기 ?amap=0, 모두에게 켜기 AMAP_ON=true */
-const AMAP_ON=false;
+   주소 #amap, #amap/배우번호, #amap/배우번호/배우번호(두 배우를 잇는 길). 12/23 David: 모두에게 열림. 기기 하나만 끄기 ?amap=0, 모두 끄기 AMAP_ON=false */
+const AMAP_ON=true;
 const AM={c:0,to:0,nm:'',m:new Map(),p:new Map(),q:new Map(),r:new Map(),N:[],L:[],lk:new Map(),hot:null,G:null};
 const amOn=(()=>{try{const v=new URLSearchParams(location.search).get('amap');if(v==='1'||v==='0')localStorage.setItem('dc_amap',v);const s=localStorage.getItem('dc_amap');return s==='1'||(AMAP_ON&&s!=='0')}catch(e){return AMAP_ON}})();
 const amCalm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;

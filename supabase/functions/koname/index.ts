@@ -3,7 +3,7 @@
 // { n: 40 }        한국 작품 n편의 배역 이름을 찾아 ch_src에 남김(화면에 쓰는 것은 koname_apply)
 // { titles: 200 }  한글 제목이 없는 작품의 한국어 제목을 Wikidata에서 찾아 title_src에 남김
 import { opsDeny } from "../_shared/ops_guard.ts";
-import { nameLike, parts, pick, plain, soundFull } from "./match.ts";
+import { nameLike, parts, pick, plain, soundFull, surOf } from "./match.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" }, UA = { "User-Agent": "korean-title-lookup/1.0", accept: "application/json" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       await put("title_src", "key", ks.map((k) => ({ key: k, wiki: l.get(k)?.wiki || null, label: l.get(k)?.label || null, at: new Date().toISOString() })));
       return j({ n: ks.length, found: ks.filter((k) => /[가-힣]/.test((l.get(k)?.wiki || "") + (l.get(k)?.label || ""))).length });
     }
-    const ws = await rpc("koname_todo", { lim: Math.min(+b.n || 40, 80) }) as W[]; if (!ws.length) return j({ n: 0 });
+    const ws = await rpc("koname_todo", { lim: Math.min(+b.n || 20, 40) }) as W[]; if (!ws.length) return j({ n: 0 });
     const l = await links(ws.map((w) => w.key)), pg = await pages([...new Set([...l.values()].map((x) => x.wiki).filter(Boolean))]);
     const rows: unknown[] = [], seen: unknown[] = []; let miss = 0;
     for (const w of ws) {
@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
           if (!nameLike(p)) { ok = false; continue; }
           let v = pick(p, kob); if (v) src ||= "kobis";
           if (!v && (v = pick(p, near))) src ||= "wiki";
-          if (!v && p.split(/\s+/).length > 1) { const f = pre.filter((t) => !names.has(t) && soundFull(t, p)); if (f.length === 1) { v = f[0]; src ||= "wiki2"; } }
+          if (!v && p.split(/\s+/).length > 1) { const sn = surOf(p.split(/\s+/)[0]), f = !sn.length ? [] : pre.filter((t) => sn.some((x) => t.startsWith(x)) && !names.has(t) && soundFull(t, p)); if (f.length === 1) { v = f[0]; src ||= "wiki2"; } }
           if (v) got.push(v); else ok = false;
         }
         val = [...new Set(got)].join(" / ");

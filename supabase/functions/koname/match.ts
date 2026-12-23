@@ -9,10 +9,17 @@ const eng = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").to
 /** 성이 확실히 하나로 정해지는 로마자 성만 */
 const SURKO: Record<string, string> = { kim: "김", nam: "남", park: "박", pak: "박", lee: "이", yi: "이", choi: "최", choe: "최", kang: "강", gang: "강", han: "한", oh: "오", song: "송", son: "손", hong: "홍", hwang: "황", moon: "문", mun: "문", bae: "배", baek: "백", seo: "서", suh: "서", jang: "장", yoon: "윤", yun: "윤", ahn: "안", an: "안", shin: "신", cha: "차", min: "민", kwon: "권", gwon: "권", ha: "하", ma: "마", heo: "허", hur: "허", woo: "우", yang: "양", kwak: "곽", gwak: "곽", ko: "고", go: "고", koo: "구", goo: "구", gu: "구", ku: "구", jin: "진", ji: "지", eom: "엄", won: "원", ryu: "류", shim: "심", sim: "심", noh: "노", chae: "채", bang: "방", pyo: "표", tak: "탁", gil: "길", kil: "길", seok: "석", byun: "변", byeon: "변", ham: "함", bong: "봉", wang: "왕", maeng: "맹", na: "나", do: "도", geum: "금", jeong: "정", chu: "추" };
 const KOSUR = new Set(Object.values(SURKO));
+// 정규식을 만드는 값이 비싸서(함수의 계산 한도 2초) 한 번 만든 것은 다시 씀
+const memo = new Map<string, RegExp | null>();
+const re = (k: string, make: () => string | null) => { let r = memo.get(k); if (r === undefined) { const x = make(); r = x === null ? null : new RegExp(`^(?:${x})$`); if (memo.size > 20000) memo.clear(); memo.set(k, r); } return r; };
+const tone = (ko: string, e: string) => !!re(ko, () => rx(ko))?.test(e);
+const SUR1 = new Set(Object.keys(SUR).concat([...KOSUR]));
+/** 이 로마자 첫 낱말이 될 수 있는 한글 성 */
+export const surOf = (w: string) => { const e = eng(w); return [...SUR1].filter((s) => (SUR[s] ? SUR[s].split("|").includes(e) : false) || tone(s, e)); };
 export function soundFull(ko: string, en: string) { // 성과 이름이 모두 있는 한글이 로마자 전체와 맞는가
-  const e = eng(en), g = rx(ko); if (!g || !e) return false;
-  if (new RegExp(`^(?:${g})$`).test(e)) return true;
-  for (const n of [2, 1]) { const s = SUR[ko.slice(0, n)], r = ko.length > n ? rx(ko.slice(n)) : null; if (s && r && new RegExp(`^(?:${s})(?:${r})$`).test(e)) return true; }
+  const e = eng(en); if (!e) return false;
+  if (tone(ko, e)) return true;
+  for (const n of [2, 1]) { const s = SUR[ko.slice(0, n)]; if (s && ko.length > n && re("+" + ko, () => { const r = rx(ko.slice(n)); return r === null ? null : `(?:${s})(?:${r})`; })?.test(e)) return true; }
   return false;
 }
 export const parts = (ch: string) => ch.replace(/\(.*?\)|\[|\]/g, " ").replace(/["“”].*?["“”]/g, " ").split(/\s*[\/&,]\s*/).map((x) => x.trim()).filter((x) => /[A-Za-z]/.test(x));
@@ -26,8 +33,8 @@ export function pick(p: string, toks: string[]): string {
   for (const t of toks) {
     if (t.length < 2 || t.length > 5) continue;
     if (soundFull(t, p)) { full.add(t); continue; }
-    if (s && SURKO[s] && t.length <= 3 && new RegExp(`^(?:${rx(t)})$`).test(eng(given))) part.add(SURKO[s] + t);
-    if (!s && t.length >= 3) { const g = t.slice(1); if (g.length >= 2 && (SUR[t[0]] !== undefined || KOSUR.has(t[0])) && new RegExp(`^(?:${rx(g)})$`).test(eng(p))) part.add(g); }
+    if (s && SURKO[s] && t.length <= 3 && tone(t, eng(given))) part.add(SURKO[s] + t);
+    if (!s && t.length >= 3) { const g = t.slice(1); if (g.length >= 2 && (SUR[t[0]] !== undefined || KOSUR.has(t[0])) && tone(g, eng(p))) part.add(g); }
   }
   if (full.size) return full.size === 1 ? [...full][0] : "";
   return part.size === 1 ? [...part][0] : "";

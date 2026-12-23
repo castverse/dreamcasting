@@ -48,7 +48,6 @@ begin
   update ip_work w set grp = w.grp || array['kr_arc'] from _arc_soon_v v
     where v.key = w.key and v.d is not null and not v.soon and not v.hide and w.lang = 'ko' and w.grp @> array['soon'] and not w.grp @> array['kr_arc'] and not '애니메이션' = any(w.genres) and (select count(*) from ip_cast c where c.key = w.key) >= 4;
   get diagnostics c = row_count;
-  drop table if exists _sc;
   return jsonb_build_object('works', a, 'cast', b, 'opened', c);
 end $$;
 revoke all on function arc_soon_put(jsonb, jsonb) from public, anon, authenticated;
@@ -98,3 +97,57 @@ begin
     execute replace(d, r.a, r.b);
   end loop;
 end $do$;
+
+-- 처음 넣는 2027년 작품: 방송사, OTT, 배급사가 2027년이라고 알렸지만 TMDB에 날짜가 없는 작품(12/23 확인). 제목과 출연진은 soon이 TMDB 번호로 채움
+insert into arc_soon(key, htxt, hplat, hand, y, src) select k, t, p, true, 2027, '2027 라인업 발표' from (values
+  ('tv:322472', '하반기', 'tvN'),
+  ('tv:320320', '하반기', 'tvN'),
+  ('tv:315102', '하반기', 'tvN'),
+  ('tv:312382', null, 'tvN'),
+  ('tv:329484', null, 'tvN'),
+  ('tv:315965', null, 'tvN'),
+  ('tv:325295', null, 'tvN'),
+  ('tv:314846', null, 'tvN'),
+  ('tv:321946', null, 'tvN'),
+  ('tv:298274', null, 'tvN'),
+  ('tv:305455', '상반기', 'JTBC'),
+  ('tv:310389', null, 'MBC'),
+  ('tv:322598', null, 'MBC'),
+  ('tv:339275', null, 'MBC'),
+  ('tv:344258', null, 'MBC'),
+  ('tv:317322', '하반기', 'MBC'),
+  ('tv:326125', null, 'MBC'),
+  ('tv:314925', null, 'MBC'),
+  ('tv:326974', null, 'SBS'),
+  ('tv:340092', null, 'SBS'),
+  ('tv:326300', '하반기', 'SBS'),
+  ('tv:326971', '하반기', 'SBS'),
+  ('tv:319921', '2월', 'SBS'),
+  ('tv:315852', null, 'SBS'),
+  ('tv:302985', null, 'SBS'),
+  ('tv:317467', null, 'KBS'),
+  ('tv:328413', '3월', 'ENA'),
+  ('tv:327895', '4월', 'ENA'),
+  ('tv:318877', '5월', 'ENA'),
+  ('tv:318962', '7월', 'ENA'),
+  ('tv:345294', '8월', 'ENA'),
+  ('tv:331387', '10월', 'ENA'),
+  ('tv:322590', '11월', 'ENA'),
+  ('tv:318148', '상반기', '디즈니+'),
+  ('tv:313278', null, '디즈니+'),
+  ('tv:315585', null, '디즈니+'),
+  ('tv:313751', null, '디즈니+'),
+  ('tv:306214', null, '디즈니+'),
+  ('tv:318427', null, '티빙'),
+  ('tv:307471', null, '티빙'),
+  ('tv:317681', null, '티빙'),
+  ('tv:322492', null, '티빙'),
+  ('tv:324876', null, '티빙'),
+  ('movie:1683737', '2월', null),
+  ('movie:1249415', null, null),
+  ('movie:829202', null, null),
+  ('movie:1619996', null, null)
+) v(k, t, p) on conflict (key) do nothing;
+
+-- 매주 목요일 05:11 UTC에 날짜, 포스터, 출연진을 새로 받음
+select cron.schedule('dc-arc-soon', '11 5 * * 4', $c$select public._cron_call('soon', '{"run":true,"dry":false}'::jsonb, 140000)$c$);

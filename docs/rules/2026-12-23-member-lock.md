@@ -6,6 +6,8 @@
 - 보기는 만든 사람 권한으로 읽으므로(security_invoker = false) 가리는 조건을 보기 안에 직접 적음. v_sheets는 본인 것이거나 can_see(판)일 때만.
 - v_leaders에는 비공개 회원(profiles.private)이 나오지 않음(본인에게는 보임). 비공개 회원은 이름만 보인다는 user_page 규칙과 같게.
 - 비공개 회원의 캐스팅표는 본인에게만 보임(414). v_sheets에서 빠지고 topic_combos 닉네임 명단에서도 빠짐. 조합 인원, 순위, 득표 집계에는 그대로 셈. 직접 공유한 링크(?r=, share_land)는 그대로 열림. 되돌리기 down/414_private_sheets.down.sql
+- 비슷한 회원(my_insights twin, my_eyes similar)에서도 비공개 회원은 뺌(415). 내가 이미 따르는 사람 목록은 그대로.
+- 비공개(profiles.private)의 기본값은 회원은 공개, 자동으로 만들어지는 게스트 계정(save_member_start)과 AI 연결 게스트(agent_member_start)는 비공개. 바꾸는 화면은 아직 없고, 게스트가 구글이나 카카오를 붙여도 비공개가 그대로 남음. 닫아 둔 손님 시작(anon_profile)만 공개로 만들어지므로, 다시 열 때 비공개로 맞출 것.
 - 새 표에 회원 번호(user_id)가 있으면 `using (true)` 정책을 만들지 말 것. 새 화면에서 남의 정보가 필요하면 필요한 칸만 돌려주는 RPC로.
 - 남은 것: topics.created_by, candidates.proposed_by는 아직 회원 번호가 보임(이름과는 이어지지 않음).
 - 되돌리기: supabase/migrations/down/413_member_lock.down.sql. 데이터는 바꾸지 않았음.

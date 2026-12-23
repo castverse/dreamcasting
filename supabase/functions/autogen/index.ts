@@ -1,4 +1,4 @@
-import { opsDeny } from "../_shared/ops_guard.ts";
+import { CORS, opsDeny } from "../_shared/ops_guard.ts";
 // 판 자동 생성(초안): 화제작과 해외 인기작에서 캐스팅 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // POST { n: 5 } : 최대 n개 초안 생성. 한국 작품은 할리우드판(k2us), 미국과 영국 작품은 한국판(us2k)
 // 배역: 원작 출연 순서대로 남녀 주연, 조연 최대 4개(이름 있는 배역만). 후보는 recommend 함수가 채움
@@ -14,7 +14,7 @@ async function tmdb(path: string, q: Record<string, string> = {}) {
   const r = await fetch(u, { headers: h }); return r.ok ? await r.json() : null;
 }
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const get = async (p: string) => { const r = await fetch(`${SB}/rest/v1/${p}`, { headers: H }); if (!r.ok) throw new Error(p + " " + await r.text()); return await r.json(); };
 const post = async (t: string, rows: unknown[], ret = false) => {
   const r = await fetch(`${SB}/rest/v1/${t}`, { method: "POST", headers: { ...H, Prefer: ret ? "return=representation" : "return=minimal" }, body: JSON.stringify(rows) });

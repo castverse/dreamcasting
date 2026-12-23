@@ -4,7 +4,7 @@
 // 이 파일은 순수 확인만 하고 기록을 남기지 않음
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
+export const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info" };
 
 export const bearer = (req: Request) => (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
 
@@ -41,6 +41,7 @@ export async function opsOk(req: Request): Promise<boolean> {
 export const denied = () => new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } });
 
 export async function opsDeny(req: Request): Promise<Response | null> {
-  if (req.method === "OPTIONS") return null;
+  // 사전 요청(OPTIONS)은 여기서 끝냄. 그냥 넘기면 본문 없는 실행으로 이어지는 함수가 있음
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   return (await opsOk(req)) ? null : denied();
 }

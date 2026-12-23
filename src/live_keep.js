@@ -7,12 +7,13 @@ const KP={busy:null,late:false,seq:0,uid:null};
 function kpWhy(e){const m=String((e&&e.message)||''),c=e&&e.code;if(/이미 투표/.test(m))return 'dup';if(c!=='P0001'||/하루|로그인/.test(m))return 'later';return 'lost'}
 function kpDrop(p){setPend(pend().filter(x=>!(+x.rid===+p.rid&&+x.cid===+p.cid)))}
 async function kpFlush(){if(!USER||!PROF)return;const a=pend();if(!a.length)return;let ok=0,dup=0,later=0;const lost=[];KP.oth=false;
- for(const p of a){try{
+ /* 배우 페이지에서 되돌리기를 기다리거나 보내는 중인 표는 그쪽이 보냄(live_isl.js) */const av=x=>[AV.w,AV.fly].some(w=>w&&w.uid&&w.rid===+x.rid);
+ for(const p of a){if(av(p))continue;try{
    if(p.cid<0&&p.pid&&p.nm){const cid=await rpc('add_candidate',{rid:p.rid,nm:p.nm,pitch:null,pid:p.pid});track('cand_add',{t:p.tid,r:p.rid,c:cid,m:{from:'hot_pool',pid:p.pid,after_login:true}})}
    else{await castPick(p.rid,p.cid);track('vote_done',{t:p.tid,r:p.rid,c:p.cid,m:{after_login:true}})}
    ok++;kpDrop(p)}
   catch(e){const w=kpWhy(e);if(w==='later'){later++;continue}kpDrop(p);if(w==='dup')dup++;else{lost.push(p);if(!/마감|투표할 수 없는|올릴 수 없는 배역/.test(String((e&&e.message)||'')))KP.oth=true}}}
- if(ok){toast(`로그인 전에 고른 ${ok}표를 반영했어요`);track('login_done',{m:{flushed:ok}})}
+ if(ok){toast(`이 기기에 담아 둔 ${ok}표를 반영했어요`);track('login_done',{m:{flushed:ok}})}
  if(dup||later||lost.length)track('flush_miss',{m:{ok,dup,later,lost:lost.length}});
  if(lost.length)kpNote(lost,ok,dup).catch(()=>{});
  else if(!ok&&later&&!KP.late){KP.late=true;toast(`${later}표를 아직 옮기지 못했어요. 이 기기에 남겨 두고 다시 해 볼게요`)}

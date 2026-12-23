@@ -49,8 +49,10 @@ function abkSeed(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math
 /* 12/23 David: 이미 고른 배역인데 "여기서 바로 한 표"가 나와, 다 누른 뒤에야 "이미 투표했어요"로 막혔음.
    배우 페이지를 그릴 때 내 표(계정은 votes, 게스트는 기기의 체험 표)를 후보 배역에 붙여, 고른 배역은 내 한 표와 결과 보기로, 아직 안 고른 배역을 위로 */
 async function raceMine(L){const O=L.filter(r=>r.open);if(!O.length)return L;const M=new Map();
- try{pend().forEach(p=>M.set(+p.rid,{cid:+p.cid,name:p.nm||'',local:true}))}catch(e){}
+ const P0=pend();
  if(typeof USER!=='undefined'&&USER)try{const {data}=await sb.from('votes').select('role_id,candidate_id').eq('user_id',USER.id).in('role_id',O.map(r=>+r.role_id));(data||[]).forEach(v=>M.set(+v.role_id,{cid:+v.candidate_id,name:''}));keptGet().forEach(x=>{if(!M.has(x))M.set(x,{cid:-1,name:''})})}catch(e){}
+ /* 표를 읽는 사이에 고르거나 되돌린 것까지 맞게: 기기 기록은 앞뒤로 두 번 보고, 되돌린 배역은 뺌 */
+ [...P0.filter(p=>!AV.un.has(+p.rid)),...pend()].forEach(p=>{const m=M.get(+p.rid);if(!m||m.local||m.cid<0)M.set(+p.rid,{cid:+p.cid,name:p.nm||'',local:true})});
  O.forEach(r=>{const m=M.get(+r.role_id);if(m){r.mine=m;if(m.cid===+r.cid)m.name=PAGE&&PAGE.name||''}});
  const no=O.filter(r=>r.mine&&!r.mine.name&&r.mine.cid>0);
  if(no.length)try{const {data}=await sb.from('candidates').select('id,name').in('id',no.map(r=>r.mine.cid));(data||[]).forEach(c=>no.forEach(r=>{if(r.mine.cid===+c.id)r.mine.name=c.name}))}catch(e){}
@@ -65,8 +67,8 @@ async function abkResult(rid,why){const r=raceOf(rid),m=r&&r.mine;if(!r)return;c
  const h=await abkResHTML(d,m?{name:m.name,label:mineNm(m),cid:m.cid}:null,m&&m.cid>0?m.cid:+r.cid,!!(m&&m.local),why);if(IV.d!==d||!raceOf(rid))return;dSheet(`《${d.title}》 ${chS(d.ch||'')} 역`,`<div class="isv">${h}</div>`)}
 /* 12/23 David B안: 배우 첫 화면 "한 표 주기" → 얼굴을 누르면 바로 한 표(두 번이면 끝). 규칙 docs/rules/2026-12-23-actor-two-tap.md
    표는 누른 순간 기기(pend)에 적고 5초 뒤 서버로 보냄. 그 전에는 되돌릴 수 있고, 앱을 닫아도 다음에 열 때 옮겨짐 */
-const AV={q:0,t:0,iv:0,w:null},AV_S=5;
-const avMem=()=>typeof USER!=='undefined'&&!!USER;
+const AV={q:0,t:0,iv:0,w:null,fly:null,un:new Set()},AV_S=5;
+const avMem=()=>typeof USER!=='undefined'&&!!USER&&!!PROF;
 const avTopic=r=>((typeof TOPICS!=='undefined'&&TOPICS)||[]).find(t=>t.id===r.topic_id)||null;
 const avNext=()=>typeof PAGE!=='undefined'&&PAGE&&!PAGE.died&&(PAGE.open||[]).find(r=>r.open&&!r.mine)||null;
 const avBox=()=>document.querySelector('#dSheet.in .isv');
@@ -89,7 +91,7 @@ function abkVoteHTML(){const d=IV.d;
 /* 얼굴을 누름: 화면은 바로 바뀌고, 서버에는 5초 뒤에 */
 function avPick(cid){const d=IV.d,c=d&&d.cands.find(x=>+x.id===cid);if(!c||IV.done||performance.now()-d.at<350)return;IV.done=true;
  const r=raceOf(d.rid),w=AV.w={rid:+d.rid,tid:d.tid,cid,name:c.name,d,n:AV_S,pid:PAGE&&PAGE.pid,uid:avMem()?USER.id:null};
- const p=pend().filter(x=>+x.rid!==w.rid);p.push({tid:w.tid,rid:w.rid,cid,at:Date.now()});setPend(p);if(r)r.mine={cid,name:c.name,local:true};
+ const p=pend().filter(x=>+x.rid!==w.rid);p.push({tid:w.tid,rid:w.rid,cid,at:Date.now()});setPend(p);AV.un.delete(w.rid);/* 저장 공간이 막힌 기기면 기기에 적지 못했으므로 그대로 서버로 보냄 */w.kept=avMineP(w);if(r)r.mine={cid,name:c.name,local:true};
  avDone(w);avStrip();AV.t=setTimeout(avCommit,AV_S*1e3);AV.iv=setInterval(()=>{w.n--;const b=avBox()&&document.querySelector('#dSheet .isv-un b');if(b&&IV.d===d)b.textContent=Math.max(1,w.n)},1e3);
  rpc('role_peek',{rid:w.rid,cid}).then(k=>{w.pk=k;const e=document.querySelector('#dSheet .isv-tot');if(e&&IV.d===d&&IV.done)e.textContent=avTot(w)}).catch(()=>{})}
 /* 득표 한 줄: 아직 서버에 없는 내 한 표를 더함 */
@@ -106,14 +108,14 @@ const avMineP=(w)=>pend().some(x=>+x.rid===w.rid&&+x.cid===w.cid);
 function avDrop(w){setPend(pend().filter(x=>!(+x.rid===w.rid&&+x.cid===w.cid)))}
 /* 그사이 배우 페이지를 다시 그리면 배역 줄이 새 것으로 바뀌므로 늘 지금 것을 찾아 지움 */
 function avClear(w){const r=raceOf(w.rid);if(r)delete r.mine}
-function avUndo(){const w=avStop();if(!w)return;if(!avMineP(w)){toast('표가 이미 들어가서 되돌릴 수 없어요');return}
- avDrop(w);avClear(w);try{track&&track('actor_vote_undo',{t:w.tid,r:w.rid,c:w.cid})}catch(e){}
+function avUndo(){const w=avStop();if(!w)return;if(w.kept&&!avMineP(w)){toast('표가 이미 들어가서 되돌릴 수 없어요');return}
+ avDrop(w);AV.un.add(w.rid);avClear(w);try{track&&track('actor_vote_undo',{t:w.tid,r:w.rid,c:w.cid})}catch(e){}
  if(IV.d===w.d){IV.done=false;w.d.at=performance.now();const b=avBox();if(b)b.outerHTML=abkVoteHTML()}avStrip()}
 async function avCommit(){const w=avStop();if(!w)return;
  const c=w.d.cands,m={pid:w.pid,pos:c.findIndex(x=>+x.id===w.cid),n:c.length};
  /* 게스트는 기기에 적은 체험 표가 곧 표. 로그인하면 옮겨짐 */
- if(!w.uid||!avMem()||USER.id!==w.uid||!avMineP(w)){try{track&&track('actor_vote',{t:w.tid,r:w.rid,c:w.cid,m})}catch(e){}abkRedraw();return}
- try{await rpc('cast_vote_src',{rid:w.rid,cid:w.cid,src:'actor'});avDrop(w);{const r=raceOf(w.rid);if(r&&r.mine)r.mine.local=false}try{track&&track('actor_vote',{t:w.tid,r:w.rid,c:w.cid,m})}catch(e){}}
+ if(!w.uid||!avMem()||USER.id!==w.uid||(w.kept&&!avMineP(w))){try{track&&track('actor_vote',{t:w.tid,r:w.rid,c:w.cid,m})}catch(e){}abkRedraw();return}
+ AV.fly=w;try{try{await rpc('cast_vote_src',{rid:w.rid,cid:w.cid,src:'actor'});avDrop(w)}finally{AV.fly=null}{const r=raceOf(w.rid);if(r&&r.mine)r.mine.local=false}try{track&&track('actor_vote',{t:w.tid,r:w.rid,c:w.cid,m})}catch(e){}}
  catch(e){const y=typeof kpWhy==='function'?kpWhy(e):'lost';
   /* 연결 문제면 기기에 남겨 다음에 열 때 옮김 */if(y==='later'){toast('연결이 불안해서 표를 이 기기에 담아 뒀어요. 다음에 열 때 넣을게요');return}
   avDrop(w);avClear(w);
@@ -121,7 +123,9 @@ async function avCommit(){const w=avStop();if(!w)return;
   if(y==='dup'){if(raceOf(w.rid)){try{PAGE.open=await raceMine(PAGE.open);if(!raceOf(w.rid).mine){keptAdd(w.rid);PAGE.open=await raceMine(PAGE.open)}}catch(x){}}if(IV.d===w.d&&avBox())await abkResult(w.rid,'이 배역은 전에 골라 두셨어요');else toast('전에 골라 둔 배역이라 먼저 고른 표를 그대로 뒀어요')}
   else{toast(typeof errMsg==='function'?errMsg(e):'표를 넣지 못했어요');if(IV.d===w.d&&avBox())dSheetClose()}}
  avStrip();abkRedraw()}
-addEventListener('visibilitychange',()=>{if(document.hidden)avCommit()});
+/* 앱을 벗어나거나 다른 화면으로 가면 바로 보내고, 돌아왔을 때 못 보낸 표가 남아 있으면 다시 */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)avCommit();else setTimeout(()=>{if(avMem()&&!AV.w&&!AV.fly&&pend().length)flushPending()},1500)});
+addEventListener('hashchange',()=>{if(AV.w)avCommit()});
 /* 배우 첫 화면의 "한 표 주기" 줄. 아직 안 고른 배역이 있을 때만 새 소식 줄 자리에 나오고, 다 고르면 새 소식 줄로 돌아옴 */
 function avStrip(){const R=typeof ap2R==='function'&&ap2R(),tk=R&&R.querySelector('.ap2-tk');if(!tk)return;const r=+R.dataset.pid===+(PAGE&&PAGE.pid)?avNext():null,old=R.querySelector('.ap2-av');tk.hidden=!!r;
  if(!r){if(old)old.remove();return}const k=r.role_id+'|'+r.closes_at;if(old&&old.dataset.k===k)return;const t=avTopic(r),po=t?tPoster(t):'',dd=r.closes_at&&typeof dday==='function'?dday(r.closes_at):'';
@@ -143,6 +147,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="abkvo
  if(a==='isv-pick'){avPick(+b.dataset.c);return}
  if(a==='isv-undo'){avUndo();return}
  if(a==='isv-next'){abkVote(+b.dataset.rid,b.dataset.tid);return}
- if(a==='isv-all'){avCommit();const d=IV.d;if(typeof dSheetClose==='function')dSheetClose();if(d){try{track&&track('actor_vote_all',{r:d.rid})}catch(x){}setTimeout(()=>{if(typeof goDeck==='function')goDeck(d.tid,+d.rid,null,'actor');else hashGo(d.tid)},150)}}},true);
+ if(a==='isv-all'){const d=IV.d,sent=Promise.race([avCommit(),new Promise(f=>setTimeout(f,2500))]);if(typeof dSheetClose==='function')dSheetClose();if(d){try{track&&track('actor_vote_all',{r:d.rid})}catch(x){}sent.then(()=>setTimeout(()=>{if(typeof goDeck==='function')goDeck(d.tid,+d.rid,null,'actor');else hashGo(d.tid)},150))}}},true);
 /* 배우 페이지 개편 안의 레이스 카드: 덱으로 보내던 버튼을 그 자리 한 표로 */
 setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.ap2 [data-act="avote"]').forEach(b=>{b.dataset.act='abkvote';b.textContent='여기서 바로 한 표'})},600);

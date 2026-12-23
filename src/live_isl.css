@@ -47,3 +47,4 @@ body.abk-on #cvBack{display:none!important}
 .isv-un{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:12px;font-size:14px}
 .isv-un .ds-btn{flex:none;height:44px}.isv-un .ds-btn b{min-width:1ch;font-variant-numeric:tabular-nums}
 .isv-ft>.b.big{width:100%}.isv-nx span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:720px){#dSheet .isv-ph{aspect-ratio:1}}

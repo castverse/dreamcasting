@@ -67,7 +67,7 @@ async def report(b,w,h,k,out):
         await p.locator('#fstov .fst-c').nth(k).click()
         for v in range(6):
             await p.wait_for_selector('[data-act="hc-go"]:visible',timeout=15000);await p.wait_for_timeout(1000)
-            if v%2: await p.evaluate("()=>document.querySelectorAll('.card[data-hc]')[1]?.click()");await p.wait_for_timeout(600)
+            if v%2 or await p.locator('#hcGo[disabled]').count(): await p.evaluate("()=>document.querySelectorAll('.card[data-hc]')[1]?.click()");await p.wait_for_timeout(600)
             await shot(p,f'{n}-deck{v}',out)
             await p.locator('[data-act="hc-go"]:visible').first.click()
             await p.wait_for_selector('#dkPeek [data-act="peek-x"]',timeout=12000);await p.wait_for_timeout(900)

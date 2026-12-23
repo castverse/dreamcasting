@@ -30,7 +30,7 @@ function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTx
 async function hcLoadQuote(tid){if(tid in HCQ||fqOn())return;HCQ[tid]=null;try{const {data}=await sb.from('v_thread').select('body,up').eq('topic_id',tid).order('up',{ascending:false}).limit(1);const q=data&&data[0];if(q&&q.up>0){HCQ[tid]=q;const t=curTopic();if(t&&t.id===tid){const d=$('#hcDock');if(d)d.innerHTML=hcQuote(t)}}}catch(e){}}
 function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc(t.id)}"><span class="lb">공감 1위</span><p>${esc(q.body)}</p><b class="hrt">♥ ${q.up}</b></a>`:''}
 function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 불러오는 중이에요</p>';return}r.cands=r.cands||[];const cs=hcCands(r),n=cs.length,tot=r.cands.reduce((a,c)=>a+(c.votes||0),0),key=t.id+'|'+r.id;
- if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=Math.max(0,cs.findIndex(c=>c.id===picked))}
+ if(HC.key!==key){HC.key=key;HC.confirm=false;HC.voted=false;const p=pend().find(x=>x.rid===r.id),picked=r.mine||(p&&p.cid);HC.sel=cs.findIndex(c=>c.id===picked);if(HC.sel<0&&(picked||typeof ld2On!=='function'||!ld2On(n)))HC.sel=0/* 12/23: 고르기 전에는 -1(아무도 고르지 않음, live_lead2.js) */}
  const ch=Math.max(230,Math.min(440,innerHeight-475)),cw=Math.round(Math.min(ch*.66,(box.clientWidth||innerWidth)*.6)),ver=verLabel(t.cat)||'';
  const cards=cs.map((c,i)=>{const tf=hcTf(i,n),u=hcImg(c.name);return `<button class="card${tf.on?' on':''}${c.keep?' keep':''}" data-hc="${i}" aria-label="${c.keep?'대체 불가, 원작 ':''}${esc(dispName(c.name))}" style="transform:${tf.tf};z-index:${tf.z}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(c.name[0])}</span><span class="no">${String(i+1).padStart(2,'0')}</span>${c.keep?'<span class="kp">ORIGINAL</span>':''}<span class="nm"><b>${c.keep?'대체 불가':dispHTML(c.name)}</b><small>${c.keep?esc(['원작 '+dnS(c.name),r.mine&&tot?`득표 ${Math.round((c.votes||0)/tot*100)}%`:''].filter(Boolean).join(', ')):esc(hcSub(c,r,tot))}</small></span></button>`}).join('');
  box.innerHTML=`<div class="hc" style="--ch:${ch}px;--cw:${cw}px">${todoRow()}${hcRail(t,r)}
@@ -42,14 +42,14 @@ function renderDeckC(box,t,r){if(!r){box.innerHTML='<p class="hb-e">배역을 �
  clearInterval(HC.timer);HC.timer=setInterval(()=>{const el=document.querySelector('.hc-rail');const t2=curTopic(),r2=curRole();if(!el||!t2||!r2||!DECKV){clearInterval(HC.timer);return}HC.ri++;el.outerHTML=hcRail(t2,r2)},3600)}
 function hcUpdate(){const arc=$('#hcArc'),t=curTopic(),r=curRole();if(!arc||!r)return;const cs=hcCands(r),n=cs.length;
  arc.classList.toggle('picked',HC.voted);
- arc.querySelectorAll('.card').forEach(el=>{const i=+el.dataset.hc,tf=hcTf(i,n);
+ arc.querySelectorAll('.card[data-hc]').forEach(el=>{const i=+el.dataset.hc,tf=hcTf(i,n);
   if(HC.voted&&!tf.on&&!el.classList.contains('fly')){hcFlutter(el,tf.off);return}
   if(!HC.voted&&el.classList.contains('fly')){el.classList.remove('fly');(el.getAnimations?el.getAnimations():[]).forEach(x=>x.cancel())}if(el.classList.contains('fly'))return;el.style.transform=tf.tf;el.style.zIndex=tf.z;el.style.transitionDelay=HC.voted&&!tf.on?Math.abs(tf.off)*60+'ms':'0ms';el.classList.toggle('on',tf.on);el.classList.toggle('ask-on',tf.on&&HC.confirm);
   const a=el.querySelector('.ask');if(tf.on&&HC.confirm&&!a)el.insertAdjacentHTML('beforeend','<span class="ask"><b>한 표 확정?</b><small>한 번 더 탭</small></span>');if((!tf.on||!HC.confirm)&&a)a.remove()});
  if(HC.voted&&!arc.querySelector('.cast'))arc.insertAdjacentHTML('beforeend','<div class="cast">CAST!</div>');
  const h=$('#hcHint');if(h)h.innerHTML=hcHint(r,cs)}
-function hcMove(k){const r=curRole();if(!r||HC.voted)return;const n=hcCands(r).length;HC.confirm=false;HC.sel=(HC.sel+k+n)%n;hcUpdate();try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}
-async function hcTap(i){const t=curTopic(),r=curRole();if(!t||!r||HC.voted)return;const cs=hcCands(r);
+function hcMove(k){const r=curRole();if(!r||HC.voted)return;const n=hcCands(r).length;if(HC.sel<0){ld2Step(k);return}HC.confirm=false;HC.sel=(HC.sel+k+n)%n;hcUpdate();try{navigator.vibrate&&navigator.vibrate(5)}catch(e){}}
+async function hcTap(i){const t=curTopic(),r=curRole();if(!t||!r||HC.voted||!(i>=0))return;const cs=hcCands(r);
  if(r.mine){toast('이 배역은 이미 투표했어요');nextRole();return}
  if(i!==HC.sel){HC.confirm=false;HC.sel=i;hcUpdate();return}
  if(!HC.confirm){HC.confirm=true;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}hcUpdate();track('cand_focus',{t:t.id,r:r.id,c:cs[i].id});return}
@@ -63,7 +63,7 @@ renderDeck=function(){const box=$('#deck');if(!box||!DECKV)return _hcRender();co
 let HCX=null;
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#hcArc'))HCX=e.clientX});
 document.addEventListener('pointerup',e=>{if(HCX==null)return;const dx=e.clientX-HCX;HCX=null;if(Math.abs(dx)>40){hcMove(dx<0?1:-1);HC.swiped=Date.now()}});
-document.addEventListener('click',e=>{if(!$('#hcArc'))return;const c=e.target.closest('#hcArc .card');
+document.addEventListener('click',e=>{if(!$('#hcArc'))return;const c=e.target.closest('#hcArc .card[data-hc]');
  if(c){e.preventDefault();if(HC.swiped&&Date.now()-HC.swiped<300)return;hcTap(+c.dataset.hc);return}
  if(HC.confirm&&e.target.closest('.hc')&&!e.target.closest('a,button')){HC.confirm=false;hcUpdate()}});
 document.addEventListener('keydown',e=>{if(!$('#hcArc')||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;if(e.key==='ArrowRight')hcMove(1);else if(e.key==='ArrowLeft')hcMove(-1);else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button,a,[role="button"]')))hcTap(HC.sel)})/* 12/22: 다른 버튼에 초점이 있을 때 Enter는 그 버튼만 */;

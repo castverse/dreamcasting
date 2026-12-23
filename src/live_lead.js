@@ -18,7 +18,7 @@ function ldkOrd(n){if(LDK.key!==HC.key||LDK.n!==n){LDK.key=HC.key;LDK.n=n;LDK.or
  const o=LDK.ord,k=o.indexOf(HC.sel);if(k>0){const a=o[0];o[0]=o[k];o[k]=a}}
 /* 12/22: 낮은 칸(작은 휴대폰)에서는 조연 사진이 납작해져 얼굴이 잘리므로 한 번에 다섯 칸까지만 */
 const ldkMax=arc=>ldkH(arc)===2?5:7;
-function ldkLay(){const arc=document.getElementById('hcArc'),r=curRole();if(!arc||!r)return;const n=hcCands(r).length,mx=ldkMax(arc),more=n>mx,m=more?mx:n,lv=ldkH(arc),S=(lv===2&&LDK_XS[m])||(lv===1&&LDK_SM[m])||LDK_S[m];if(!S)return;arc.dataset.ldh=lv;arc.classList.toggle('ld-low',lv>0);ldkOrd(n);arc.classList.add('lead');
+function ldkLay(){const arc=document.getElementById('hcArc'),r=curRole();if(!arc||!r)return;const n=hcCands(r).length;if(ld2On(n))return ld2Lay();const mx=ldkMax(arc),more=n>mx,m=more?mx:n,lv=ldkH(arc),S=(lv===2&&LDK_XS[m])||(lv===1&&LDK_SM[m])||LDK_S[m];if(!S)return;arc.dataset.ldh=lv;arc.classList.toggle('ld-low',lv>0);ldkOrd(n);arc.classList.add('lead');
  const put=(el,s)=>{const w=s[0]+s[2]>99.9?0:2,h=s[1]+s[3]>99.9?0:2,st=el.style;st.left=s[0]+'%';st.top=s[1]+'%';st.width=`calc(${s[2]}% - ${w}px)`;st.height=`calc(${s[3]}% - ${h}px)`};
  arc.querySelectorAll('.card').forEach(el=>{const k=LDK.ord.indexOf(+el.dataset.hc),off=k<0||k>=(more?m-1:m);el.classList.toggle('ld-off',off);if(!off)put(el,S[k])});
  let b=arc.querySelector('.ld-more');if(!more||HC.voted){if(b)b.remove();return}
@@ -28,7 +28,7 @@ if(LDK_ON){
  const tf=hcTf;hcTf=function(){const o=tf.apply(this,arguments);o.tf='none';o.z=o.on?3:1;return o};
  hcFlutter=function(el){el.classList.remove('on','ask-on');el.style.zIndex=1;const a=el.querySelector('.ask');if(a)a.remove()};/* 확정 연출은 조명(live_lead.css .picked) */
  /* 칸 높이가 나중에 정해지면(hcFit) 칸 수를 다시 맞춤 */
- const ldRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{const a=es[0].target;if(+a.dataset.ldh!==ldkH(a))ldkLay()}):null;
+ const ldRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{const a=es[0].target;if(a.classList.contains('ld2')||+a.dataset.ldh!==ldkH(a))ldkLay()}):null;
  const hu=hcUpdate;hcUpdate=function(){const r=hu.apply(this,arguments);try{ldkLay();const a=document.getElementById('hcArc');if(ldRO&&a&&!a.dataset.ldo){a.dataset.ldo='1';ldRO.disconnect();ldRO.observe(a)}}catch(e){}return r};
  /* 다른 후보: 조연 자리를 다음 묶음으로. 주연은 그대로 */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ld-more"]');if(!b)return;e.preventDefault();e.stopPropagation();if(HC.voted||(HC.swiped&&Date.now()-HC.swiped<300))return;const o=LDK.ord,rest=o.slice(1),q=ldkMax(b.parentElement)-2;LDK.ord=[o[0],...rest.slice(q),...rest.slice(0,q)];

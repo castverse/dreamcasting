@@ -246,7 +246,7 @@ function flSeatBody(p,d){const z=d||{},wk=z.weeks||[],mx=Math.max(1,...wk.map(x=
  ${boost}
  ${op?`<div class="fl-rp"><span class="op ${op[1]}">${op[0]}</span><p>${esc(z.report.summary||'')}</p></div>`:''}
  ${rows.length?`<ul class="fl-ss-l">${rows.join('')}</ul><p class="fl-ss-m" hidden></p>`:''}
- <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a><button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
+ <div class="fl-ss-b"><a class="b" href="#a/${encodeURIComponent(p.name)}~${+p.pid}">배우 페이지 보기</a>${typeof ruSeatBt==='function'?ruSeatBt(+p.pid):''}<button class="b" data-act="fldrop" data-pid="${+p.pid}" data-n="${esc(dispName(p.name))}">자리 비우기</button></div>
  <p class="fl-ss-n">자리를 비우면 모실 때 비용 ${+p.cost}이 예산으로 돌아와요. ${flDropTx()}</p></div>`}
 function flSeatFit(){const el=document.querySelector('#dSheet:not([hidden]) .fl-seatsh');if(!el)return;const b=el.closest('.dsh-b'),m=el.querySelector('.fl-ss-m'),li=[...el.querySelectorAll('.fl-ss-l li')];if(!li.length)return;
  li.forEach(x=>x.hidden=false);m.hidden=true;let n=0;const q=[...li].sort((x,y)=>+y.dataset.o-+x.dataset.o);

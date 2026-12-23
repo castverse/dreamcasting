@@ -1,4 +1,4 @@
-/* @load 20261223-0730 배우 보물지도(12/22 David "최애를 가운데 두고 펼치기" → 같은 날 "박스보다 노드와 선, 6단계면 만난다는 느낌"). 규칙은 docs/rules/2026-12-23-actor-map.md
+/* @load 20261223-0730 배우 배우 지도(12/22 David "최애를 가운데 두고 펼치기" → 같은 날 "박스보다 노드와 선, 6단계면 만난다는 느낌"). 규칙은 docs/rules/2026-12-23-actor-map.md
    얼굴이 노드, 함께한 작품이 선. 끌거나 누르면 그 배우가 가운데로 오고 둘레가 이어서 채워짐(12/22 PT David "애플 워치 격자보기처럼"). 서버 amap_net이 가운데 배우의 1단계 10명, 2단계 20명까지, amap_path가 두 배우를 잇는 가장 짧은 길을 줌. 점수와 전체 목록은 받지 않음
    주소 #amap, #amap/배우번호, #amap/배우번호/배우번호(두 배우를 잇는 길). 12/23 David: 모두에게 열림. 기기 하나만 끄기 ?amap=0, 모두 끄기 AMAP_ON=false */
 const AMAP_ON=true;
@@ -14,7 +14,7 @@ const amPath=(a,b)=>amGet(AM.p,a+'/'+b,'amap_path',{p_a:a,p_b:b});
 const amT=n=>({id:n[0],n:n[1],p:n[2],d:n[3]}),amK=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
 /* ---------- 화면 틀 ---------- */
 const amPhoto=t=>arcPo(t.p);
-const amHead=(on,t)=>`<header class="arc-hd bmp-hd"><h1>보물지도</h1>${on?'<button type="button" class="ds-btn sec sm" data-act="bmp-pick" data-k="c">배우 바꾸기</button>':''}</header>${t?`<p class="arc-tl no-xl">${t}</p>`:''}`;
+const amHead=(on,t)=>`<header class="arc-hd bmp-hd"><h1>배우 지도</h1>${on?'<button type="button" class="ds-btn sec sm" data-act="bmp-pick" data-k="c">배우 바꾸기</button>':''}</header>${t?`<p class="arc-tl no-xl">${t}</p>`:''}`;
 const amMsg=(t,b)=>amHead('','')+`<div class="bmp-0"><p>${t}</p><button type="button" class="ds-btn" data-act="bmp-pick" data-k="c">${b}</button></div>`;
 const amRate=x=>/rate_limited/.test(String(x&&x.message));
 async function amPaint(e,s){ARC.pk=null;const id=amStart(ARC.id),to=ARC.id?ARC.to||0:0,G=AM.G;
@@ -155,11 +155,11 @@ if(amOn&&ARC_ON){
  const re=/^amap(?:\/(\d{1,12})(?:\/(\d{1,12}))?)?$/;
  const ps=arcParse;arcParse=function(h){const m=re.exec(h||'');if(!m)return ps(h);ARC.to=+m[2]||0;return {v:'map',id:+m[1]||0}};
  const pt=arcPaint;arcPaint=async function(){if(ARC.v!=='map')return pt.apply(this,arguments);return amPaint(arcEl(),++ARC.seq)};
- const un=ui2Name;ui2Name=function(h){const m=re.exec(h||'');if(!m)return un.apply(this,arguments);if(m[2]){const p=AM.p.get(m[1]+'/'+m[2]);return p?dnS(p.n[p.n.length-1][1])+'까지':'보물지도'}const x=AM.m.get(+m[1]||AM.c);return x?dnS(x.n[0][1])+' 지도':'보물지도'};
+ const un=ui2Name;ui2Name=function(h){const m=re.exec(h||'');if(!m)return un.apply(this,arguments);if(m[2]){const p=AM.p.get(m[1]+'/'+m[2]);return p?dnS(p.n[p.n.length-1][1])+'까지':'배우 지도'}const x=AM.m.get(+m[1]||AM.c);return x?dnS(x.n[0][1])+' 지도':'배우 지도'};
  /* 입구 1: 배우 도감 */
- const li=arcList;arcList=function(e){li.apply(this,arguments);if(ARC.v!=='people')return;const h=e.querySelector('.arc-hd'),f=arcFavs('a')[0];if(h)h.insertAdjacentHTML('beforebegin',`<button type="button" class="bmp-in1" data-act="arc-go" data-h="amap${f&&+f.ref?'/'+(+f.ref):''}"><b>보물지도</b><span>${f?`${esc(dnS(f.label))} 님 곁에는 누가 있을까`:'함께한 작품으로 이어진 배우들'}</span><i aria-hidden="true">›</i></button>`)};
+ const li=arcList;arcList=function(e){li.apply(this,arguments);if(ARC.v!=='people')return;const h=e.querySelector('.arc-hd'),f=arcFavs('a')[0];if(h)h.insertAdjacentHTML('beforebegin',`<button type="button" class="bmp-in1" data-act="arc-go" data-h="amap${f&&+f.ref?'/'+(+f.ref):''}"><b>배우 지도</b><span>${f?`${esc(dnS(f.label))} 님 곁에는 누가 있을까`:'함께한 작품으로 이어진 배우들'}</span><i aria-hidden="true">›</i></button>`)};
  /* 입구 2: 배우 페이지 "자주 함께한 배우" */
- const lc=loadCostars;loadCostars=async function(pid,name){await lc.apply(this,arguments);const b=document.querySelector('#costar:not([hidden])'),k=b&&PAGE&&PAGE.pid===pid&&b.querySelector('.co');if(k&&!b.querySelector('.bmp-ln')&&/^[가-힣 ]+$/.test(name))k.insertAdjacentHTML('afterend',`<a class="ds-btn sec wide bmp-ln" href="#amap/${+pid}">${esc(dnS(name))} 님의 보물지도 보기</a>`)};
+ const lc=loadCostars;loadCostars=async function(pid,name){await lc.apply(this,arguments);const b=document.querySelector('#costar:not([hidden])'),k=b&&PAGE&&PAGE.pid===pid&&b.querySelector('.co');if(k&&!b.querySelector('.bmp-ln')&&/^[가-힣 ]+$/.test(name))k.insertAdjacentHTML('afterend',`<a class="ds-btn sec wide bmp-ln" href="#amap/${+pid}">${esc(dnS(name))} 님의 배우 지도 보기</a>`)};
  addEventListener('resize',()=>{const g=document.getElementById('amG');if(ARC.v!=='map'||!g||(g.clientWidth===AM.W&&g.clientHeight===AM.H))return;if(AM.to){amPathLay();amPathRun(false);return}const d=AM.m.get(AM.c);if(AM.G&&d&&!AM.G.wait){Object.assign(AM.G,amCanvas());amPlace(d);amGo()}});
  const inG=e=>AM.G&&!AM.to&&e.target.closest&&e.target.closest('#amG.net');let dr=null;
  document.addEventListener('pointerdown',e=>{if(!inG(e)||(e.pointerType==='mouse'&&(e.button||e.ctrlKey))||dr)return;const G=AM.G;clearTimeout(AM.wt);G.whl=0;if(!AM.hot||!AM.hot.mine){AM.hot=null;amCard()}G.tour=0;dr={id:e.pointerId,x:e.clientX,y:e.clientY,v:[]}});

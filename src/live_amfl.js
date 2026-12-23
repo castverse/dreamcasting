@@ -1,5 +1,5 @@
-/* @load 20261223-1200 리그와 보물지도 잇기, "재회 선"(12/23 David 결정: 선과 지도 먼저, 점수는 1월 24일 PT 라운드부터). 규칙은 docs/rules/2026-12-23-league-reunion.md
-   내 팀 별에서 함께한 작품이 있는 배우 사이에 선(fl_ties), 보물지도 리그 모드에서 비용과 이어지는 내 배우를 보고 바로 모시기(fl_amap, fl_swap), 영입 시장 줄에 이유 한 줄(fl_reunion).
+/* @load 20261223-1200 리그와 배우 지도 잇기, "재회 선"(12/23 David 결정: 선과 지도 먼저, 점수는 1월 24일 PT 라운드부터). 규칙은 docs/rules/2026-12-23-league-reunion.md
+   내 팀 별에서 함께한 작품이 있는 배우 사이에 선(fl_ties), 배우 지도 리그 모드에서 비용과 이어지는 내 배우를 보고 바로 모시기(fl_amap, fl_swap), 영입 시장 줄에 이유 한 줄(fl_reunion).
    점수에는 아직 영향이 없음. 되돌리기 AMFL_ON=false */
 const AMFL_ON=true;
 /* k 지금 팀, d 내 팀의 선, on 리그 모드, out 비울 자리, m 리그 모드 지도, i 배우별 비용과 작품, rm 영입 시장 줄, nw 방금 모신 배우 */
@@ -17,20 +17,22 @@ function ruLines(picks){const sp=FLG.boost?+FLG.boost:0,o=[...picks].sort((x,y)=
  return ruL().slice().sort((a,b)=>a[2]-b[2]).map(l=>{const p=FL_LN[o.indexOf(l[0])],q=FL_LN[o.indexOf(l[1])];if(!p||!q)return '';const xy=`x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"`;
   return `<line class="ru l${+l[2]}${RU.nw&&(l[0]===RU.nw||l[1]===RU.nw)?' nw':''}" ${xy}/><line class="hit" data-act="fltie" data-a="${l[0]}" data-b="${l[1]}" ${xy}/>`}).join('')}
 function ruRow(){if(!ruOk()||!ruP().length||!RU.d)return '';const n=ruLit().length,on=RU.d.on.length;
- return `<div class="ru-row">${ruL().length?`<button type="button" data-act="ru-list"><b>재회 ${n}쌍</b></button>`:''}<button type="button" class="go" data-act="${on?'ru-map':'ru-kr'}">${n?'보물지도에서 더 잇기':on?'보물지도에서 이을 배우 찾기':'보물지도에 있는 한국 배우 찾기'}<i aria-hidden="true">›</i></button></div>`}
+ return `<div class="ru-row">${ruL().length?`<button type="button" data-act="ru-list"><b>재회 ${n}쌍</b></button>`:''}<button type="button" class="go" data-act="${on?'ru-map':'ru-kr'}">${n?'배우 지도에서 더 잇기':on?'배우 지도에서 이을 배우 찾기':'배우 지도에 있는 한국 배우 찾기'}<i aria-hidden="true">›</i></button></div>`}
 function ruPairs(){const L=ruL();dSheet('내 팀의 재회',`<div class="ru-s">${L.map(l=>`<button type="button" class="bmp-w" data-act="fltie" data-a="${l[0]}" data-b="${l[1]}"><b>${ruN(l[0])}, ${ruN(l[1])}</b><span>${esc(l[3])}</span></button>`).join('')}<p class="ru-n">둘 다 주요 배역으로 함께한 작품이 있으면 선이 밝게 켜져요. ${ruWhen()}</p></div>`)}
 async function ruTie(a,b){const l=ruL().find(x=>x[0]===a&&x[1]===b);if(!l)return;const A=ruPk(a),B=ruPk(b),key=a+'-'+b;
- dSheet(l[2]?'다시 만난 두 배우':'함께 나온 두 배우',`<div class="ru-s" data-k="${key}"><div class="ru-2 l${+l[2]}">${flSeatPh(A.name)}<i></i>${flSeatPh(B.name)}</div><p class="ru-nm">${ruN(a)}, ${ruN(b)}</p><div class="ru-w"><p class="ru-n">함께한 작품을 찾는 중이에요</p></div><p class="ru-n">${l[2]?ruWhen():'둘 다 주요 배역으로 만난 작품이 있으면 선이 밝게 켜져요'}</p><button type="button" class="ds-btn sec wide" data-act="ru-map" data-id="${a}">보물지도에서 보기</button></div>`);
+ dSheet(l[2]?'다시 만난 두 배우':'함께 나온 두 배우',`<div class="ru-s" data-k="${key}"><div class="ru-2 l${+l[2]}">${flSeatPh(A.name)}<i></i>${flSeatPh(B.name)}</div><p class="ru-nm">${ruN(a)}, ${ruN(b)}</p><div class="ru-w"><p class="ru-n">함께한 작품을 찾는 중이에요</p></div><p class="ru-n">${l[2]?ruWhen():'둘 다 주요 배역으로 만난 작품이 있으면 선이 밝게 켜져요'}</p><button type="button" class="ds-btn sec wide" data-act="ru-map" data-id="${a}">배우 지도에서 보기</button></div>`);
  try{track('ru_tie',{m:{a,b,l:l[2]}})}catch(e){}
  let d=null;try{d=await amPair(a,b)}catch(e){}const w=document.querySelector(`#dSheet .ru-s[data-k="${key}"] .ru-w`);if(!w)return;
  const W=((d&&d.w)||[]).slice().sort((x,y)=>(y.t===l[3])-(x.t===l[3])).slice(0,3);
  w.innerHTML=W.length?W.map(x=>`<button type="button" class="bmp-w" data-act="arc-w" data-m="${x.m==='movie'?'movie':'tv'}" data-id="${+x.id}"><b>${esc(x.t)}</b><span>${x.y?+x.y+', ':''}${x.m==='movie'?'영화':'드라마'}</span></button>`).join('')+(d.n>W.length?`<p class="ru-n">이 밖에 ${d.n-W.length}편이 더 있어요</p>`:''):`<p class="ru-one">${esc(l[3])}</p>`}
+/* 배우 팝업의 "배우 지도 보기": 그 배우를 가운데 둔 지도. 지도에 없는 배우(지금은 외국 배우)에게는 버튼을 두지 않음 */
+const ruSeatBt=id=>ruOk()&&RU.d&&RU.d.on.includes(id)?`<button type="button" class="b" data-act="ru-map" data-id="${id}">배우 지도 보기</button>`:'';
 /* ---------- 영입 시장 줄: 내 팀 누구와 어떤 작품으로 이어지는지 ---------- */
 const ruWhy=T=>{const t=(T||[]).filter(x=>ruPk(x[0]));return t.length?`${t.length>1?`재회 ${t.length}쌍, `:''}${dnS(ruPk(t[0][0]).name)} 님과 ${t[0][2]}`:''};
 function ruRows(part,done){if(!ruOk()||!ruP().length)return;ruLoad();const set=()=>part.filter(x=>RU.rm.has(+x.pid)&&!x.re).filter(x=>x.re=ruWhy(RU.rm.get(+x.pid)));set();
  const need=part.map(x=>+x.pid).filter(id=>!RU.rm.has(id)),k=RU.k;if(!need.length)return;
  rpc('fl_reunion',{p_ids:need}).then(d=>{if(!d||RU.k!==k)return;need.forEach(id=>RU.rm.set(id,(d[id]||{}).t||[]));const c=set();if(c.length)done(c)}).catch(()=>{})}
-/* ---------- 보물지도 리그 모드 ---------- */
+/* ---------- 배우 지도 리그 모드 ---------- */
 const ruFull=()=>ruP().length>=5,ruLeft=()=>100-(+FLG.used||0),ruBud=()=>{const o=ruFull()&&ruPk(RU.out);return ruLeft()+(o?+o.cost:0)};
 /* 비울 자리: 이어진 선이 적은 배우, 같으면 비용이 큰 배우. 주목 카드를 건 배우는 뒤로 */
 function ruSeat0(){const L=ruLit(),n=id=>L.filter(l=>l[0]===id||l[1]===id).length,sp=+FLG.boost||0;const o=ruP().slice().sort((a,b)=>(+a.pid===sp)-(+b.pid===sp)||n(+a.pid)-n(+b.pid)||+b.cost-+a.cost)[0];return o?+o.pid:0}

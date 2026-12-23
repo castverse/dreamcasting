@@ -1,0 +1,7 @@
+/* @load 20261223-0300 배역 사진을 작품 속 모습으로(12/22 David). 서버 role_pic, src/live_arc.js rolePic. 규칙: docs/rules/2026-12-23-role-photo.md */
+/* 작은 사진(자른 폭 480px 미만)은 배역 페이지에서 화면 가득 늘리지 않고, 도감과 같은 아치와 후광 안에 작게 */
+.arc-hero.rp-s{background:none;display:flex;justify-content:center;align-items:flex-start;padding-top:calc(74px + env(safe-area-inset-top,0px));box-sizing:border-box;container-type:size}
+.arc-hero.rp-s+.arc-fade{display:none}
+.rp-a{display:block;flex:none;height:min(66cqh,300px);aspect-ratio:7/9;border-radius:50% 50% 0 0/38.9% 38.9% 0 0;background-color:var(--ds-s2);background-size:cover;background-position:50% 20%;box-shadow:0 0 0 1.5px var(--ds-info),0 -2px 22px 5px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-cta));--fy:.46}
+.rp-cr{font-size:11px;line-height:1.4;color:var(--ds-mute);text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+.tdf-i{display:block;width:100%;height:100%;background-size:cover;background-position:50% 20%;--fy:.36}

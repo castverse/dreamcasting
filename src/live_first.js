@@ -20,7 +20,9 @@ async function fstRec(kind){if(FST.rec[kind]&&FST.rec[kind].length)return FST.re
  FST.rec[kind]=L;return L}
 /* 배역 카드 사진은 그 배역의 원작 배우(12/21: 판 포스터를 쓰면 김신 역에 김고은이 나왔음). 사진이 없으면 포스터 */
 async function fstOrig(L){await Promise.race([fstOrig1(L),new Promise(r=>setTimeout(r,2500))]);const T=L.map(x=>({...x}));return [...T.filter(x=>x.op),...T.filter(x=>!x.op)]}
-async function fstOrig1(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(o)x.on=o;if(u){x.img=u;x.op=1}})}catch(e){}}
+async function fstOrig1(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});L.forEach(x=>{if(O[x.rid])x.on=O[x.rid]});
+ /* 12/23 배역 사진은 작품 속 모습(role_pic). 없는 배역은 판 포스터 그대로 두고 뒤로 */const RP=await rpc('role_pics',{p_rids:L.map(x=>+x.rid)}).catch(()=>null);if(RP){L.forEach(x=>{const r=RP[x.rid];if(r){x.img=rolePic({rp:r});x.op=1}});return}
+ await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(o)x.on=o;if(u){x.img=u;x.op=1}})}catch(e){}}
 async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
  if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(L.filter(x=>x.rid&&x.tid));

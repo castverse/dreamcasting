@@ -43,8 +43,8 @@ function ld2More(arc,n){const box=arc.closest('.hc'),hd=box&&box.querySelector('
  if(!w){w=document.createElement('div');w.className='ld2-row';hd.appendChild(w)}
  const og=hd.querySelector(':scope > .hc-og');if(og)w.prepend(og);
  if(!w.querySelector('.ld2-m'))w.insertAdjacentHTML('beforeend',`<button type="button" class="ld2-m" data-act="ld-more">다른 후보 ${n-LD2_CAP}명 ›</button>`)}
-/* 고르기 전 안내 한 줄. 고른 뒤의 "배우 페이지 보기" 줄과 높이가 같아야 누르는 순간 화면이 다시 맞춰지며 사진이 움직이지 않음 */
-{const hh=hcHint;hcHint=function(r,cs){return cs&&HC.sel<0&&!HC.voted&&ld2On(cs.length)?'<span class="hc-fan ld2-h">후보가 차례로 나와요. 누르면 멈춰요</span>':hh.apply(this,arguments)}}
+/* 고르기 전에는 빈 줄로 자리만 둠(12/23 David, 문구 정리). 고른 뒤의 "배우 페이지 보기" 줄과 높이가 같아야 누르는 순간 화면이 다시 맞춰지며 사진이 움직이지 않음 */
+{const hh=hcHint;hcHint=function(r,cs){return cs&&HC.sel<0&&!HC.voted&&ld2On(cs.length)?'<span class="hc-fan ld2-h" aria-hidden="true">&nbsp;</span>':hh.apply(this,arguments)}}
 {const rc=renderDeckC;renderDeckC=function(){const x=rc.apply(this,arguments);try{const arc=document.getElementById('hcArc'),r=curRole();if(arc&&r){const n=hcCands(r).length;if(ld2On(n))ld2More(arc,n)}}catch(e){}return x};
  const arcOf=e=>e.target.closest&&e.target.closest('#hcArc.ld2');
  document.addEventListener('pointerdown',e=>{LD2.down=arcOf(e)?ld2Cur():-1;if(LD2.down>=0)LD2.dn=LD2.down},true);

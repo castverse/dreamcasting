@@ -59,7 +59,7 @@ async function ap2Ticker(){const nm=nmBase(PAGE.name),wh=nmWho(PAGE.name),pid=PA
  try{T=await rpc('person_trivia',{pid})||[]}catch(e){}
  if(!PAGE||PAGE.pid!==pid)return;
  N.slice(0,2).forEach(x=>L.push({k:'새 소식',c:'k-nw',t:x.title,a:'acnw',id:x.id}));
- const o=(PAGE.open||[])[0];if(o)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역 후보, 지금 ${o.votes>0||o.rank===1?o.rank+'위':'첫 표를 기다려요'}`,a:'ap2-go',t2:'cast'});
+ const o=(PAGE.open||[])[0];if(o)L.push({k:'가상 캐스팅',c:'k-cl',t:`《${o.title}》 ${typeof chS==='function'?chS(o.ch):o.ch} 역 후보, 지금 ${o.votes>0||o.rank===1?o.rank+'위':'아직 표 없음'}`,a:'ap2-go',t2:'cast'});
  const dd=ap2Dday(PAGE.prof&&PAGE.prof.birthday);if(dd!=null&&dd<=30)L.push({k:'다가오는 날',c:'k-ch',t:PAGE.died?(dd===0?`오늘은 ${dnS(nm)} 님을 기억하는 날이에요`:`${dnS(nm)} 님을 기억하는 날까지 D-${dd}`):dd===0?`오늘은 ${dnS(nm)} 님 생일이에요`:`${dnS(nm)} 님 생일까지 D-${dd}`,a:'ap2-go',t2:'cheer'});
  if(T.length){const d=Math.floor(Date.now()/864e5);for(let j=0;j<Math.min(2,T.length);j++){const x=T[(d+j)%T.length];L.push({k:'알고 계셨나요',c:'k-tv',t:x.t,a:'ap2-go',t2:'hall'})}}
  AP2.items=L;AP2.tki=0;ap2TkPaint();clearInterval(AP2.tk);if(L.length>1&&!ap2Calm())AP2.tk=setInterval(()=>{if(document.hidden)return;if(!ap2R()){clearInterval(AP2.tk);return}AP2.tki=(AP2.tki+1)%AP2.items.length;ap2TkPaint()},4000)}
@@ -86,8 +86,8 @@ function ap2Day(pn){const pg=document.querySelector('.pg.actor.ap2pg'),fan=ap2Fa
  if(!m){if(c)c.remove();return}const dd=ap2Dday(bd),mem=!!PAGE.died,nm=dnS(PAGE.name),sig=[dd,fan?1:0].join('|');if(c&&c.dataset.sig===sig)return;
  const on=(()=>{try{return localStorage.getItem('dc_fdnotice')!=='0'}catch(e){return true}})();
  const h=`<section class="ap2-day" data-sig="${sig}"><div class="ap2-dh">${ap2Ic('cal',22)}<div><small>${mem?'기억하는 날':'생일'}</small><b>${+m[2]}월 ${+m[3]}일</b></div><em>${dd===0?(mem?'오늘':'오늘이에요'):'D-'+dd}</em></div>
-  <p>${dd===0?(mem?`오늘은 ${esc(nm)} 님을 기억하는 날이에요`:`오늘은 ${esc(nm)} 님 생일이에요. 응원 한마디 남겨 주세요`):dd<=7?`${esc(nm)} 님 ${mem?'기억하는 날':'생일'}이 일주일 안이에요`:`팬이 된 날부터 100일마다, 해마다 기념일도 함께 챙겨요`}</p>
-  ${fan?`<label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일, 사이트를 열면 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>${mem?'기억하는 날':'생일'}과 기념일 하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
+  ${(x=>x?`<p>${x}</p>`:'')(dd===0?(mem?`오늘은 ${esc(nm)} 님을 기억하는 날이에요`:`오늘은 ${esc(nm)} 님 생일이에요. 응원 한마디 남겨 주세요`):dd<=7?`${esc(nm)} 님 ${mem?'기억하는 날':'생일'}이 일주일 안이에요`:'')}
+  ${fan?`<label class="mc-sw"><span><b>기념일 알림</b><small>하루 전과 당일에 알려 드려요</small></span><input type="checkbox" data-act="fdsw"${on?' checked':''}><i aria-hidden="true"></i></label>`:`<button class="ap2-row" data-act="ap2-fan">${ap2Ic('heart')}<span><b>팬 되고 알림 받기</b><small>하루 전과 당일에 알려 드려요</small></span><em>팬 되기</em></button>`}</section>`;
  if(c)c.outerHTML=h;else{const nw=pn.querySelector('#acNews');nw?nw.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('afterbegin',h)}}
 /* 12/16 밤 David: 필모 작품마다 팬 평균 연기 점수와 내 점수 */
 function ap2PsHTML(w){return typeof rsWorkLines==='function'?rsWorkLines(w):''}
@@ -95,14 +95,14 @@ function ap2PsHTML(w){return typeof rsWorkLines==='function'?rsWorkLines(w):''}
 function ap2Rv(pn){const PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],L=[];PF.forEach(p=>(p.reviews||[]).forEach(r=>L.push({...r,p})));L.sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));
  const sig=L.length+'|'+(L[0]&&L[0].at||'');let el=pn.querySelector('.ap2-rv');if(el&&el.dataset.sig===sig)return;const nm=dnS(PAGE.name);
  const chOf=p=>{const w=(PAGE.works||[]).find(x=>+x.id===+p.tmdb_id&&(x.type==='영화')===(p.media==='movie'));const c=crClean((w&&w.ch)||p.ch||'');return c?chS(c)+' 역':''};
- const h=`<section class="ap2-rv" data-sig="${sig}"><h2>팬들의 연기 한줄평<small>${L.length?fmt(L.length)+'개':''}</small></h2>${L.length?`<ul>${L.slice(0,6).map(r=>`<li><div class="rv-h"><span>《${esc(r.p.title)}》 ${esc(chOf(r.p))}</span><b class="num">★${(+r.score/20).toFixed(1)}</b></div><p>${esc(r.review)}</p><small>${esc(r.nick||'')}</small></li>`).join('')}</ul>`:`<p class="rv-e">${esc(nm)} 님의 어떤 배역이 가장 좋았나요? 필모에서 작품을 열어 연기 별점과 한줄평을 남기면 여기 모여요.</p>`}
+ const h=`<section class="ap2-rv" data-sig="${sig}"><h2>팬들의 연기 한줄평<small>${L.length?fmt(L.length)+'개':''}</small></h2>${L.length?`<ul>${L.slice(0,6).map(r=>`<li><div class="rv-h"><span>《${esc(r.p.title)}》 ${esc(chOf(r.p))}</span><b class="num">★${(+r.score/20).toFixed(1)}</b></div><p>${esc(r.review)}</p><small>${esc(r.nick||'')}</small></li>`).join('')}</ul>`:''}
   <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>연기 평가 남기기</b><small>필모에서 작품을 골라 별점과 한줄평</small></span><em>필모 열기</em></button></section>`;
  if(el)el.outerHTML=h;else{const rt=pn.querySelector('#rtAct');rt?rt.after(document.createRange().createContextualFragment(h)):pn.insertAdjacentHTML('beforeend',h)}}
 /* 12/16 밤 David: 팬 라운지 주제 칸(연기 결, 대표작, 덕심 배합표) 아래 그 주제의 최근 이야기 2개와 "이 주제로 이야기하기" */
 function ap2Tt(pn){const P=((typeof FT!=='undefined'&&FT.posts)||[]).filter(x=>!x.parent_id);
  for(const [k,sel,q] of [['rt','#rtAct','연기 결'],['best','#bestw','대표작'],['dks','#dks','덕심 배합표']]){const anchor=pn.querySelector(sel);let el=pn.querySelector(`.ap2-tt[data-k="${k}"]`);if(!anchor){if(el)el.remove();continue}
   const L=P.filter(x=>(typeof ftTopic==='function'?ftTopic(x):x.topic)===k).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)),sig=L.length+'|'+(L[0]&&L[0].id||'');if(el&&el.dataset.sig===sig)continue;
-  const h=`<section class="ap2-tt" data-k="${k}" data-sig="${sig}">${L.slice(0,2).map(x=>`<div class="tt-p"><p>${esc(x.body)}</p><small>${esc(x.nickname||'')}${+x.likes?`, 공감 ${fmt(+x.likes)}`:''}</small></div>`).join('')}<button class="ap2-row" data-act="ap2-talk" data-k="${k}">${ap2Ic('ln')}<span><b>${L.length?`${q} 이야기 ${fmt(L.length)}개`:`${q} 이야기를 처음 꺼내 보세요`}</b><small>팬 토론에서 이 주제로 이야기하기</small></span><em>이야기하기</em></button></section>`;
+  const h=`<section class="ap2-tt" data-k="${k}" data-sig="${sig}">${L.slice(0,2).map(x=>`<div class="tt-p"><p>${esc(x.body)}</p><small>${esc(x.nickname||'')}${+x.likes?`, 공감 ${fmt(+x.likes)}`:''}</small></div>`).join('')}<button class="ap2-row" data-act="ap2-talk" data-k="${k}">${ap2Ic('ln')}<span><b>${L.length?`${q} 이야기 ${fmt(L.length)}개`:'첫 이야기를 남겨 볼까요?'}</b></span><em>이야기하기</em></button></section>`;
   if(el)el.outerHTML=h;else anchor.insertAdjacentHTML('afterend',h)}}
 /* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
    맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
@@ -119,7 +119,7 @@ function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works
  const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,5),nR=Object.keys(M).length;
  const h=`<section class="ap2-fm" data-sig="${sig}"><h2>대표 출연작<small>많이 본 순</small></h2>
   <div class="ap2-fmr">${L.map(w=>{const m=w.type==='영화'?'movie':'tv',c=M[m+':'+w.id],pi=PAGE.works.indexOf(w);return `<button class="ap2-fmc" data-act="wk-open" data-m="${m}" data-id="${+w.id}"${pi>=0?` data-i="${pi}"`:''} aria-label="${esc(w.title)} 자세히${c?', 연기 결 '+RT16[c]:''}"><span class="ap2-fmp"><img src="${esc(String(w.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}" alt="" loading="lazy">${c?`<i class="ap2-rtb">${rtEmb(c,26)}</i>`:''}</span><b>${esc(w.title)}</b><small>${esc([w.year,crClean(w.ch)?chS(crClean(w.ch))+' 역':''].filter(Boolean).join(', '))}</small>${c?`<small class="ap2-rtn">${RT16[c]}</small>`:''}${ap2PsHTML(w)}</button>`}).join('')}</div>
-  ${nR?`<button class="ap2-rtl" data-act="ap2-gol">${rtEmb(Object.values(M)[0],20)}<span>포스터의 기호는 그 배역의 연기 결이에요. ${nR}편을 나눠 봤어요</span><em>연기 결 보기</em></button>`:''}
+  ${nR?`<button class="ap2-rtl" data-act="ap2-gol">${rtEmb(Object.values(M)[0],20)}<span>기호는 연기 결</span><em>연기 결 보기</em></button>`:''}
   <button class="ap2-row" data-act="ap2-film">${ap2Ic('tr')}<span><b>필모 전체 보기</b><small>출연작 ${W.length}편${nR?', 연기 결 기호 함께':''}</small></span><em>펼치기</em></button></section>`;
  if(fm)fm.outerHTML=h;else cr.insertAdjacentHTML('afterend',h)}
 function ap2FilmSheet(){const pg0=document.querySelector('#cred .cr-pg');if(!pg0||typeof dSheet!=='function')return;const d=document.createElement('div');d.innerHTML=pg0.innerHTML;d.querySelector('.cr-name')?.remove();d.querySelector('.cr-end')?.remove();

@@ -125,7 +125,7 @@ function shDraw(kind,d,code){const cv=document.createElement('canvas');cv.width=
  else if(kind==='pm'){eyebrow(`촉, ${d.tag}`);c.fillStyle='#ffffff';c.font=`800 56px ${SH_F}`;y+=6;y=shWrap(c,d.q,X,y,W,74,3)+56;
   [['a',d.pa,'#FF7A1A'],['b',100-d.pa,'#ffffff']].forEach(([k,p,col])=>{c.fillStyle=col;const nm=d[k];shFit(c,nm,W-200,48,800);c.fillText(nm,X,y);
    c.font=`900 54px ${SH_F}`;const t=`${p}%`;c.fillText(t,SH_W-X-c.measureText(t).width,y);y+=26;c.fillStyle='#242424';c.fillRect(X,y,W,14);c.fillStyle=col;c.fillRect(X,y,Math.max(8,W*p/100),14);y+=80});
-  c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율, ${d.n?`${d.n}명 예측`:'첫 예측을 기다려요'}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
+  c.fillStyle='#a8a8a8';c.font=`600 30px ${SH_F}`;c.fillText(`건 포인트 비율${d.n?`, ${d.n}명 예측`:''}${d.close?`, ${d.close} 마감`:''}`,X,y);y+=40;
   const by=Math.min(y,SH_H-410);c.fillStyle='#FF7A1A';c.fillRect(X,by,W,120);c.fillStyle='#0b0b0b';const mt=d.my?`나는 ${d.my} 쪽에 걸었어요`:'당신의 촉은 어느 쪽?';shFit(c,mt,W-80,48,800);c.fillText(mt,X+40,by+76);
   c.fillStyle='#8f8f8f';c.font=`500 26px ${SH_F}`;c.fillText('캐스트버스 촉, 맞히면 포인트',X,SH_H-230)}
  else if(kind==='recap'){eyebrow(`${d.nick} 감독의 ${d.year}`);c.fillStyle='#FF7A1A';c.font=`900 120px ${SH_F}`;y+=60;c.fillText(String(d.year),SH_W-X-c.measureText(String(d.year)).width,140);

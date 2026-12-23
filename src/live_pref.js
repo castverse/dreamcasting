@@ -34,5 +34,5 @@ function prefSay(R,bi,name){const E=R.ev.axis[bi],p=R.v[bi]>=0,k=E.filter(x=>p?x
  if(!E.length||!k)return '아직 한쪽으로<br>기울지 않았어요';
  return `배우를 고른 ${E.length}번 중 ${k}번,<br>다른 후보보다 ${name} 쪽이었어요`}
 function prefWit(R,bi,k){const t=DNA_WIT[k],s=prefSure(R,bi);if(!t)return '';
- if(!s)return '아직은 살짝 기운 정도예요. 표가 쌓이면 더 또렷해져요';
+ if(!s)return ''/* 같은 말은 1장(live_rep5.js r5Cover)에만 */;
  return `${t}에 어울리는 배우에게 ${s>1?'확실히':'많이'} 끌리는 편이에요`}

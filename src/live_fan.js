@@ -3,7 +3,7 @@ IC.crown='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="cu
 function fanZone(pid,name){const F=PAGE.fan||{};const fans=F.fans||[],mem=!!PAGE.died;/* 12/16 밤: 세상을 떠난 배우는 응원 대신 함께 기억하기, 순위와 응원 왕 같은 경쟁 표현은 뺌 */
  return `<section class="fz" id="fz">
  <div class="cheer">
-  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${mem?(F.mine?'오늘 함께 기억했어요':'오늘 함께 기억하기'):F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${mem?(F.mine?'내일 또 들러 주세요':'하루 한 번, 기억하는 마음을 남겨요'):F.mine?'내일 또 와 주세요':'하루 한 번 누르면 주간 응원 랭킹에 바로 반영돼요'}</small></button>
+  <button class="cheer-b${F.mine?' on':''}" data-act="cheer" data-pid="${pid}" ${F.mine?'aria-pressed="true"':''}>${IC.heart}<b>${mem?(F.mine?'오늘 함께 기억했어요':'오늘 함께 기억하기'):F.mine?'오늘 응원 완료':'오늘의 응원 보내기'}</b><small>${mem?(F.mine?'내일 또 들러 주세요':'하루 한 번, 기억하는 마음을 남겨요'):F.mine?'내일 또 와 주세요':'하루 한 번'}</small></button>
   <div class="cheer-st">
    <span><b class="num">${fmt(F.today||0)}</b><small>${mem?'오늘 함께 기억':'오늘 응원'}</small></span>
    <span><b class="num">${fmt(F.week||0)}</b><small>이번 주</small></span>
@@ -21,7 +21,7 @@ function dreamRoles(pid,name){const {list,fallback}=dreamPick();if(!list.length)
  <div class="dream">${list.map(r=>`<article class="dr"${r.poster?` style="--bg:url('${esc(r.poster)}')"`:''}><div class="dr-t"><small>${esc(r.title)}</small><b>${esc(chS(r.ch||''))} 역</b><span>${r.orig?`원작 ${esc(r.orig)}, `:''}후보 ${r.cands}명</span>
   ${(r.why||[]).length?`<div class="dr-why"><em>어울리는 이유</em>${r.why.slice(0,3).map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</div>`:''}</div>
   <div class="dr-a"><button class="b sm buy" data-act="dream-add" data-rid="${r.rid}" data-nm="${esc(name)}">후보로 올리기</button><a class="b sm" href="#${esc(r.tid)}">배역 보기</a></div></article>`).join('')}</div>
- <p class="dl">후보로 올리면 내 한 표가 함께 들어가요. 어울리는 이유는 ${esc(name)} 님이 후보로 표를 받은 배역과 실제로 연기한 배역의 유형에서 찾아요.</p>`}
+ <p class="dl">후보로 올리면 내 한 표가 함께 들어가요</p>`}
 function roleHub(pid,name,open,done,raceCard,cast){const F=PAGE.fan||{},pt=F.ptags||[],nd=dreamPick().list.length,k0=open.length?'race':'fit';
  return `<section id="dream" class="rh"><div class="sh"><h2>${esc(name)} 님, 이 배역 어때요?</h2><span class="sub">어울리는 배역을 찾고 표를 모아요</span></div>
  ${pt.length?`<p class="rh-dna"><small>${esc(name)} 님의 결</small>${pt.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}">#${esc(g.l)}</button>`).join('')}</p>`:''}
@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ftf"]
  ftPaint();if(a==='ftre'){const i=$('#fr'+b.dataset.id);if(i)i.focus()}});
 function bestWorks(name){const F=PAGE.fan||{},B=F.best||[],tot=F.best_total||0;
  return `<section id="bestw"><div class="sh"><h2>팬이 뽑은 ${esc(name)} 대표작</h2><span class="sub">${fmt(tot)}명 참여</span></div>
- ${B.length?`<ol class="bw">${B.map((b,i)=>{const pct=tot?b.n/tot:0,mine=+F.my_best===+b.tmdb_id;return `<li class="${mine?'mine':''}"><button data-act="wk-open" data-m="${esc(b.media)}" data-id="${b.tmdb_id}" class="bw-p">${b.poster?`<img src="${esc(b.poster)}" alt="" loading="lazy">`:''}</button><div><b>${i+1}. ${esc(b.title)}</b>${mine?' <span class="pick">내 픽</span>':''}<div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${(pct*100).toFixed(0)}% ${fmt(b.n)}명</b></div></div></li>`}).join('')}</ol>`:'<p class="empty3">아직 투표가 없어요. 위 크레딧에서 작품 옆 왕관을 눌러 첫 대표작을 골라 주세요.</p>'}
+ ${B.length?`<ol class="bw">${B.map((b,i)=>{const pct=tot?b.n/tot:0,mine=+F.my_best===+b.tmdb_id;return `<li class="${mine?'mine':''}"><button data-act="wk-open" data-m="${esc(b.media)}" data-id="${b.tmdb_id}" class="bw-p">${b.poster?`<img src="${esc(b.poster)}" alt="" loading="lazy">`:''}</button><div><b>${i+1}. ${esc(b.title)}</b>${mine?' <span class="pick">내 픽</span>':''}<div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${(pct*100).toFixed(0)}% ${fmt(b.n)}명</b></div></div></li>`}).join('')}</ol>`:'<p class="empty3">작품 옆 왕관을 눌러 첫 대표작을 골라 주세요</p>'}
  </section>`}
 function refreshFan(){if(!PAGE||PAGE.kind!=='a')return;const name=PAGE.name;
  const z=$('#fz');if(z)z.outerHTML=fanZone(PAGE.pid,name);

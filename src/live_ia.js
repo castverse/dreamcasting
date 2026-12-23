@@ -102,7 +102,7 @@ const IATP={};
 async function iaTalkPv(hc,t){const c=hc.querySelector('.ia-c.ia-talk');if(!c)return;
  if(!IATP[t.id])IATP[t.id]=sb.from('v_thread').select('body,up',{count:'exact'}).eq('topic_id',t.id).is('parent_id',null).eq('hidden',false).order('up',{ascending:false}).limit(1).then(r=>({n:r.count||0,q:(r.data||[])[0]||null})).catch(()=>({n:0,q:null}));
  const x=await IATP[t.id];const b=c.querySelector('b'),sm=c.querySelector('small');if(!b||!sm)return;
- if(x.n){b.textContent=`이야기 ${fmt(x.n)}개`;sm.textContent=x.q&&x.q.body?`"${String(x.q.body).slice(0,40)}"`:'다른 팬들의 이유와 토론'}else{b.textContent='첫 이야기를 기다려요';sm.textContent='왜 이 배우인지 먼저 남겨 보세요'}}
+ if(x.n){b.textContent=`이야기 ${fmt(x.n)}개`;sm.textContent=x.q&&x.q.body?`"${String(x.q.body).slice(0,40)}"`:'다른 팬들의 이유와 토론'}else{b.textContent='아직 이야기 없음';sm.textContent='왜 이 배우인지 먼저 남겨 보세요'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ia-why"]');if(b){e.preventDefault();e.stopPropagation();const t=typeof curTopic==='function'&&curTopic();if(t)iaWhy(t,+b.dataset.rid,b.dataset.k);return}
  const m=e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();const t=typeof curTopic==='function'&&curTopic();const r=t&&t.roles.find(x=>x.id===+m.dataset.rid);if(r)iaRankSheet(t,r)}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=e.target.closest&&e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();m.click()}},true);

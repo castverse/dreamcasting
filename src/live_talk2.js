@@ -56,10 +56,10 @@ function tk2All(T,N){const me=TK2.me,nick=typeof PROF!=='undefined'&&PROF&&PROF.
  const onRole=(x,v)=>{const z=mt.get(x.id)||x;return z.rid?+z.rid===v.r:x.tid===v.tid&&!!x.ch&&x.ch===v.ch};
  const own=x=>(mt.get(x.id)||x).own||(nick&&x.nick===nick);
  const S=c=>{const x=c.x,why=!!tk2Why(x);if(own(x))return 0;const a=me.find(v=>x.cand&&v.nm===x.cand);
-  if(me.some(v=>onRole(x,v))){c.w='내가 고른 배역이라 먼저 보여 드려요';return why?5:6}if(a){c.w='내가 고른 배우라 먼저 보여 드려요';return why?3:4}if(!why&&me.some(v=>v.tid===x.tid)){c.w='내가 캐스팅한 작품이라 먼저 보여 드려요';return 2}return 0};
+  if(me.some(v=>onRole(x,v))){c.w='내가 고른 배역';return why?5:6}if(a){c.w='내가 고른 배우';return why?3:4}if(!why&&me.some(v=>v.tid===x.tid)){c.w='내가 캐스팅한 작품';return 2}return 0};
  const lt=T.map(c=>({c,s:S(c)})).filter(o=>o.s).sort((a,b)=>b.s-a.s||(a.c.x.at<b.c.x.at?1:-1)).slice(0,3).map(o=>o.c);
- const ln=N.filter(c=>{if(c.x.kind==='incident')return false;const n=tk2Names(c),a=me.find(v=>n.includes(v.nm));if(a){c.w='내가 고른 배우라 먼저 보여 드려요';return true}
-  if((c.g||[c.x]).some(y=>(y.topics||[]).some(t=>t&&me.some(v=>v.tid===t.id)))){c.w='내가 캐스팅한 작품이라 먼저 보여 드려요';return true}return false}).slice(0,2);
+ const ln=N.filter(c=>{if(c.x.kind==='incident')return false;const n=tk2Names(c),a=me.find(v=>n.includes(v.nm));if(a){c.w='내가 고른 배우';return true}
+  if((c.g||[c.x]).some(y=>(y.topics||[]).some(t=>t&&me.some(v=>v.tid===t.id)))){c.w='내가 캐스팅한 작품';return true}return false}).slice(0,2);
  const inv=TK2.mtOk?me.find(v=>!T.some(c=>onRole(c.x,v)||(c.x.tid===v.tid&&own(c.x)))):null,li=inv?[{k:'m',x:{...inv,id:'r'+inv.r}}]:[];
  const lead=inv&&Date.now()-inv.at<36e5?[...lt,...li,...ln]:[...lt,...ln,...li],used=new Set(lead);
  const rt=T.filter(c=>!used.has(c)),A=rt.filter(c=>!tk2Why(c.x)),B=rt.filter(c=>tk2Why(c.x)),M=N.filter(c=>!used.has(c));rt.concat(M).forEach(c=>{c.w=''});
@@ -73,11 +73,11 @@ function tk2Tile(k,x){const h=k==='a'?arcActor(x):arcWork(x).replace('</button>'
 function tk2SOut(){const sec=(t,L,k)=>L.length?`<section><h3>${t}</h3><div class="arc-sg">${L.map(x=>tk2Tile(k,x)).join('')}</div></section>`:'';
  const F=(typeof favAll==='function'?favAll():[]).slice(0,12),has=new Set(F.filter(x=>x.k==='a').map(x=>+x.ref)),sg=[];TK2.me.forEach(v=>{if(v.pid&&!has.has(+v.pid)&&!sg.some(x=>x.id===+v.pid))sg.push({id:+v.pid,n:v.nm})});
  return (F.length?`<section><h3>담아 둔 최애</h3><div class="tk2-fv">${F.map(x=>`<span><button type="button" data-tk2s="${x.k}" data-ref="${esc(x.ref)}" data-l="${esc(x.label)}">${esc(x.k==='a'?dnS(x.label):'《'+x.label+'》')}</button><button type="button" data-act="tk2del" data-k="${x.k}" data-ref="${esc(x.ref)}" aria-label="${esc(x.label)} 빼기"${x.k==='a'&&(TK2.fan||[]).includes(x.label)?' hidden':''}>×</button></span>`).join('')}</div></section>`:'')+sec('최근에 캐스팅한 배우',sg.slice(0,6),'a')}
-function tk2SHTML(i){const n=typeof favAll==='function'?favAll().length:0;return `<article class="tk2-c tk2-s" data-i="${i}" data-k="s"><h2>${n?'최애를 더 담아 볼까요?':'좋아하는 배우나 작품이 있나요?'}</h2><p>찾아서 누르면 내 최애에 담고 그 페이지로 가요. ${i?'':n?'담아 둔 최애의 새 이야기는 아직 없어요.':'이야기와 소식은 여기에 모여요.'}</p>
+function tk2SHTML(i){const n=typeof favAll==='function'?favAll().length:0;return `<article class="tk2-c tk2-s" data-i="${i}" data-k="s"><h2>${n?'최애를 더 담아 볼까요?':'좋아하는 배우나 작품이 있나요?'}</h2>${i||!n?'':'<p>담아 둔 최애의 새 이야기는 아직 없어요</p>'}
  <div class="tk2-sr" id="tk2R" aria-live="polite">${tk2SOut()}</div><button type="button" class="ds-btn sec" data-act="tk2find">배우나 작품 찾기</button></article>`}
 function tk2SPut(){const b=document.getElementById('tk2R');if(b)b.innerHTML=tk2SOut()}
 /* 찾기: 공통 부품(live_fbar.js). 배역 이름으로 찾아도 그 배역의 배우가 나옴 */
-function tk2SFind(){fbOpen({k:'fav',t:'내 최애 찾기',ph:'배우, 작품, 배역 이름',hint:'<p class="fb-e">누르면 내 최애에 담고 그 페이지로 가요</p>',pick:tk2SGo,run:async q=>{const [A,d]=await Promise.all([fbFind(q,'a'),rpc('arc_find',{q}).catch(()=>null)]),W=((d&&d.works)||[]).slice(0,6),P=A.slice(0,9),at=(k,ref,l,w)=>`data-tk2s="${k}" data-ref="${esc(ref)}" data-l="${esc(l)}" data-w="${esc(w)}"`;
+function tk2SFind(){fbOpen({k:'fav',t:'내 최애 찾기',ph:'배우, 작품, 배역 이름',hint:'',pick:tk2SGo,run:async q=>{const [A,d]=await Promise.all([fbFind(q,'a'),rpc('arc_find',{q}).catch(()=>null)]),W=((d&&d.works)||[]).slice(0,6),P=A.slice(0,9),at=(k,ref,l,w)=>`data-tk2s="${k}" data-ref="${esc(ref)}" data-l="${esc(l)}" data-w="${esc(w)}"`;
  try{track('tk2_find',{m:{q,p:P.length,w:W.length}})}catch(e){}const s=(t,h)=>h?`<section class="fb-s"><h3>${t}</h3>${h}</section>`:'',a=s('배우',fbGrid(P,x=>fbCard(x,at('a',x.id,x.n,'')))),w=s('작품',fbGrid(W,x=>fbCard({n:x.t,img:arcPo(x.p),sub:x.y},at('w',tk2WRef(x.k),x.t,x.k),1)));return ((d&&d.people)||[]).some(x=>x.cast)?w+a:a+w}})}
 function tk2SGo(b){const k=b.dataset.tk2s,ref=b.dataset.ref,l=b.dataset.l;if(!ref)return;const nw=!favAll().some(x=>x.k===k&&x.ref===ref);if(nw){favAdd(k,ref,l);toast(k==='a'?jj(dnS(l),'을','를')+' 내 최애에 담았어요':`《${l}》 내 최애에 담았어요`)}TK2.favAt=0;TK2_LD=0;try{track('tk2_find_go',{m:{k,ref,nw}})}catch(e){}
  TK2.key='';if(k==='a'){hashGo('a/'+encodeURIComponent(l)+'~'+ref);return}const w=/^(tv|movie):(\d+)$/.exec(b.dataset.w||'');if(w)openWork(w[1],+w[2]);else hashGo(ref)}
@@ -116,7 +116,7 @@ function tk2List(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=tk2Group(tk2NewsAl
  const out=[];let ti=0,ni=0;while(ti<T.length||ni<N.length){for(let j=0;j<2&&ti<T.length;j++)out.push(T[ti++]);if(ni<N.length)out.push(N[ni++])}return out}
 /* 팬 이야기 끝(비었으면 첫 장): 최근에 고른 배역 가운데 아직 내 글이 없는 배역 세 개. 고른 배역이 없으면 캐스팅으로 */
 function tk2EHTML(i){const nick=typeof PROF!=='undefined'&&PROF&&PROF.nickname,L=[];for(const v of TK2.me){if(L.length>=3)break;if(!TK2.mt.some(x=>+x.rid===v.r&&(x.own||(nick&&x.nick===nick))))L.push(v)}
- return `<article class="tk2-c tk2-s" data-i="${i}" data-k="e"><h2>${i?'다음 이야기를 남겨 볼까요?':'첫 이야기를 남겨 볼까요?'}</h2><p>${L.length?'내가 고른 배역이에요. 왜 그 배우였는지 한 줄이면 충분해요.':'배역을 하나 고르고 왜 그 배우였는지 한 줄 남기면 여기에 모여요.'}</p>
+ return `<article class="tk2-c tk2-s" data-i="${i}" data-k="e"><h2>${i?'다음 이야기를 남겨 볼까요?':'첫 이야기를 남겨 볼까요?'}</h2>
  ${L.length?`<div class="tk2-el">${L.map(v=>{const p=c2Ph(v.nm);return `<button type="button" data-act="tk2ew" data-rid="${+v.r}" data-go="#${esc(v.tid)}/talk"><span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':esc(v.nm[0]||'')}</span><span><b>${esc(dnS(v.nm))}</b><small>《${esc(v.title)}》 ${esc([nwVer({id:v.tid}),chS(v.ch)+' 역'].filter(Boolean).join(' '))}</small></span><em>이유 남기기 ›</em></button>`}).join('')}</div>`:'<a class="ds-btn" href="#cast">배역 고르러 가기</a>'}</article>`}
 function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHTML(i);const {k,x}=c,G=c.g||[x],bg=c.ph?`<i class="tk2-bg" style="background-image:url('${esc(c.ph)}')"></i>`:'<i class="tk2-bg tk2-nob"></i>';
  const top=`${bg}<span class="tk2-ch">${esc(tk2Kind(c))}</span>`,my=c.w?`<i class="tk2-my">${esc(c.w)}</i>`:'',pan=k==='n'?'':`<a href="#${esc(x.tid)}" aria-label="《${esc(x.title)}》 판으로"><span>${TK2_IC.pan}</span>판 보기</a>`;
@@ -146,7 +146,7 @@ function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;let 
  const pgx=w.querySelector('.tk2-pg');if(pgx&&!pgx.firstElementChild)TK2.key='';/* 허브가 다시 그려져 새 칸이 비었으면 다시 채움 */
  const L=TK2.rdy?tk2Photos(tk2List()):[];const key=TK2.f+'|'+(TK2.f==='fan'?TK2.me.map(v=>v.r+v.nm+(c2Ph(v.nm)?1:0)).join()+TK2.mt.length:'')+'|'+(TK2.rdy?'':'wait')+L.map(c=>c.k+(c.x.id||c.x.tid+c.x.at)+(c.g&&c.g.length>1?'x'+c.g.length:'')+'@'+(c.ph||'')+(c.w||'')).join(',');
  if(key!==TK2.key){TK2.key=key;const ids=L.map(c=>c.k+c.x.id),cur=TK2.ids[TK2.i];/* 읽던 카드가 있으면 순서가 바뀌어도 그 카드에 머묾 */if(TK2.i>0&&TK2.f===TK2.lf&&cur){const at=ids.indexOf(cur);if(at>=0)TK2.i=at}TK2.ids=ids;const pg=w.querySelector('.tk2-pg');
-  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):`<div class="tk2-e"><b>${TK2.f==='fav'?'내 최애 배우나 작품 이야기가 아직 없어요':'아직 이야기가 없어요'}</b><p>${TK2.f==='fav'?'배우 페이지에서 팬이 되면 그 배우 이야기와 소식이 여기 모여요':'배역을 고른 뒤 이유를 한 줄 남겨 보세요'}</p><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
+  pg.innerHTML=L.length?L.map(tk2Card).join(''):!TK2.rdy?'<div class="tk2-e"><p>이야기를 불러오고 있어요</p></div>':TK2_FIND&&TK2.f==='fav'?tk2SHTML(0):`<div class="tk2-e"><b>첫 이야기를 남겨 볼까요?</b><a class="ds-btn" href="#cast">캐스팅하러 가기</a></div>`;
   if(TK2.f!==TK2.lf){pg.scrollTop=0;TK2.i=0;TK2.lf=TK2.f}else pg.scrollTop=TK2.i*(pg.clientHeight||0);TK2.n=L.length}
  tk2Idx();tk2Fit()}
 /* 판 이야기로. 내 캐스팅 카드면 판이 다 열린 뒤 글 주제를 그 배역으로 맞춤 */

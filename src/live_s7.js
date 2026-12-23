@@ -66,7 +66,7 @@ function ckDetHTML(m){const t=ckType(m),pa=ckPa(m),done=PM.done===m,sel=done?m.m
  <div class="ck-dt"><small>${m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(ckSub(m))}</a>`:esc(ckSub(m))}</small><h3>${esc(ckQ(m))}</h3></div>
  ${t==='yn'?`<div class="ck-ynhero">${ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'fill')}</div>`:''}
  <div class="ck-picks ${t==='yn'?'yn':''}">${pick('a')}${pick('b')}</div>
- ${!done&&sel&&t!=='yn'?ckOvHTML(m,sel):''}${done?'':sel&&t!=='yn'?'':`<p class="ck-hint">${sel?'같은 쪽을 한 번 더 탭하면 예측돼요. 걸 포인트는 사진 위에서 바꿔요':'이길 것 같은 쪽을 탭하세요. 두 번 탭하면 예측돼요'}${pts!=null?`, 내 포인트 ${fmt(pts)}`:''}</p>`}
+ ${!done&&sel&&t!=='yn'?ckOvHTML(m,sel):''}${done?'':sel&&t!=='yn'?'':`<p class="ck-hint">${sel?'같은 쪽을 한 번 더 탭하면 예측돼요. 걸 포인트는 사진 위에서 바꿔요':''}${pts!=null?`${sel?', ':''}내 포인트 ${fmt(pts)}`:''}</p>`}
  ${ckRelHTML(m)}
  <section class="ck-box"><div class="ck-bh"><b>확률 흐름</b>${ch.d?`<span class="${ch.d>0?'up':'dn'}">${esc(ckLab(m,'a'))} 최근 ${ch.d>0?'+':''}${ch.d}%p</span>`:`<span>예측한 사람들이 건 포인트 비율</span>`}</div>${ch.svg}
  <div class="ck-lg"><span class="la">${esc(ckLab(m,'a'))} ${pa}%</span><span class="lb">${esc(ckLab(m,'b'))} ${100-pa}%</span><em>득표율이 아니라 예측 포인트 비율이에요</em></div></section>
@@ -170,7 +170,7 @@ hubUrgent=function(){const now=Date.now(),H=36e5,it=[];
  (HUB.dk||[]).forEach(d=>{if(!d.closes_at)return;const left=new Date(d.closes_at)-now;if(left<=0||left>72*H)return;const rs=d.roles||[],m=rs.filter(r=>r.mine).length;if(rs.length&&m>=rs.length)return;
   it.push({at:d.closes_at,k:'cast',tag:'투표 마감',href:'#'+d.id,t:`《${d.title}》`,s:m?`배역 ${rs.length-m}개 남았어요. 내 팀을 완성해요`:`배역 ${rs.length}개, 아직 한 표도 안 했어요`,img:d.vposter||d.poster||''})});
  const pm=(HUB.pm||[]).filter(m=>{const left=new Date(m.closes_at)-now;return left>0&&left<=24*H&&!m.my}).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));
- if(pm.length){const m=pm[0];it.push({at:m.closes_at,k:'pm',tag:'촉 마감',href:'#pm',t:pm.length>1?`촉 ${pm.length}개가 곧 마감돼요`:ckQ(m),s:pm.length>1?`${ckSub(m)}: ${ckQ(m)}`:(m.n?`${m.n}명이 예측했어요. 맞히면 포인트`:'첫 예측을 남기면 포인트를 크게 받아요'),img:ckImg(m,'a')})}
+ if(pm.length){const m=pm[0];it.push({at:m.closes_at,k:'pm',tag:'촉 마감',href:'#pm',t:pm.length>1?`촉 ${pm.length}개가 곧 마감돼요`:ckQ(m),s:pm.length>1?`${ckSub(m)}: ${ckQ(m)}`:(m.n?`${m.n}명이 예측했어요. 맞히면 포인트`:'맞히면 포인트'),img:ckImg(m,'a')})}
  TOPICS.filter(t=>t.closed_at&&now-new Date(t.closed_at)<48*H).forEach(t=>it.push({at:null,res:1,k:'res',tag:'결과 발표',href:'#'+t.id,t:`《${t.title}》`,s:'모두가 고른 캐스팅이 나왔어요. 내 픽과 비교해요',img:hubPoster(t)}));
  TOPICS.filter(t=>hubOpen(t)&&t.opens_at&&now-new Date(t.opens_at)<24*H).forEach(t=>it.push({at:null,k:'new',tag:'오늘 열림',href:'#'+t.id,t:`《${t.title}》`,s:'새로 열린 판이에요. 첫 표의 주인공이 되어 보세요',img:hubPoster(t)}));
  it.sort((a,b)=>(a.at?new Date(a.at):9e15)-(b.at?new Date(b.at):9e15)||(b.res||0)-(a.res||0));
@@ -183,7 +183,7 @@ hubUrgent=function(){const now=Date.now(),H=36e5,it=[];
 function hubCkCard(m){const t=ckType(m),pa=ckPa(m);
  const img=t==='yn'?ckPh(ckImg(m,'a'),ckPerson(m)||ckQ(m),'one'):`${ckPh(ckImg(m,'a'),ckLab(m,'a'),'two')}${ckPh(ckImg(m,'b'),ckLab(m,'b'),'two')}`;
  return `<a class="hbck" href="#pm" data-act="hubpm" data-id="${+m.id}"><div class="hbck-im">${img}<span class="hbck-cd" data-cd="${esc(m.closes_at)}"></span></div><small>${esc((PMK[m.kind]||PMK.role).tag)}</small><b>${esc(m.kind==='role'||m.kind==='vs'?ckSub(m)+', '+ckQ(m):ckQ(m))}</b>
- <div class="hbck-p"><span class="num y">${pa}%</span><em>${esc(ckLab(m,'a'))}</em><span class="num n">${100-pa}%</span></div><div class="ck-split"><span style="width:${pa}%"></span><span style="width:${100-pa}%"></span></div><small>${+m.n?`${fmt(+m.n)}명 예측`:'첫 예측을 남겨 보세요'}</small></a>`}
+ <div class="hbck-p"><span class="num y">${pa}%</span><em>${esc(ckLab(m,'a'))}</em><span class="num n">${100-pa}%</span></div><div class="ck-split"><span style="width:${pa}%"></span><span style="width:${100-pa}%"></span></div><small>${+m.n?`${fmt(+m.n)}명 예측`:''}</small></a>`}
 function hubCkPaint(){const sec=document.querySelector('#hub .hb-pm-s');if(!sec)return;const now=Date.now();
  const L=(HUB.pm||[]).filter(m=>new Date(m.closes_at)>now).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));
  sec.querySelectorAll('.hb-pm,.hbck-due,.hbck-row,.hb-e').forEach(e=>e.remove());if(!L.length){sec.insertAdjacentHTML('beforeend','<p class="hb-e">열린 촉이 없어요</p>');return}
@@ -289,7 +289,7 @@ const RTF={f:[null,null,null,null]};
 function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632'):'',dk=r.stage==='dream'||r.stage==='rumor';
  const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
  return `<a class="rr" href="#${esc(r.tid)}" ${dk?`data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types"`:''}>${img}${r.closes_at?`<em class="rr-d">${esc(rcLeft(r.closes_at))}</em>`:''}${r.mine?'<em class="rr-m">내 표</em>':''}
- <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dnS(t.name))}`:dk?`후보 ${fmt(r.cands||0)}명, 첫 표를 기다려요`:'캐스팅 확정'}</i></span></a>`}
+ <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dnS(t.name))}`:dk?`후보 ${fmt(r.cands||0)}명, 아직 표 없음`:'캐스팅 확정'}</i></span></a>`}
 rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},sel=RC.tag&&/^[WC][LD][MP][GA]$/.test(RC.tag)?RC.tag:null,f=RTF.f;
  const hit=c=>f.every((v,i)=>!v||c[i]===v);const codes=Object.keys(RT16);
  const axes=RTAX.map(([l,a,al,b,bl],i)=>`<div class="rt-fr"><small>${l}</small><button class="${f[i]===a?'on':''}" data-act="rtf" data-i="${i}" data-v="${a}">${al}</button><button class="${f[i]===b?'on':''}" data-act="rtf" data-i="${i}" data-v="${b}">${bl}</button></div>`).join('');

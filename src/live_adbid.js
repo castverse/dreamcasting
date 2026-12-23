@@ -38,8 +38,7 @@ function adCfHTML(d,k,key){const nm=d.name?esc(d.name):'';
  <div class="adb-f"><span>${d.copy?'“'+esc(d.copy)+'”':`팬 표 ${adN(d.votes)}개`}</span><button class="adb-bid" data-act="adb-bidhere" data-k="${k}" data-key="${esc(key)}">이 자리에 팬 광고 걸기 ›</button></div></div>`}
 function adEmptyHTML(d,k,key){return `<div class="adb adb-emp" data-act="adb-bidhere" data-k="${k}" data-key="${esc(key)}" role="button" aria-label="이 자리에 팬 광고 걸기">
  <div class="adb-h"><b class="adb-tag">팬 광고판</b><span>오디션 중</span></div>
- <div class="adb-t">오늘 이 자리는 비어 있어요</div>
- <div class="adb-f"><span>포인트로 내 팬 광고를 걸어 보세요, 최저 ${adN(d.floor)}P</span><em class="adb-arr">›</em></div></div>`}
+ <div class="adb-f"><span>이 자리에 팬 광고 걸기, 최저 ${adN(d.floor)}P</span><em class="adb-arr">›</em></div></div>`}
 async function adServe(el,k,key){if(adOff()||!key)return;el._ad=[k,key];const pv=AD.pv&&AD.pv.k===k&&String(AD.pv.key)===String(key)?AD.pv:null;
  if(pv&&!pv.run){const id='pv:'+pv.d.id;if(el.dataset.ad!==id){el.dataset.ad=id;el.hidden=false;el.innerHTML=adPvHTML(pv)}return}
  const id=k+':'+key+(pv?':me':'');if(el.dataset.ad===id)return;el.dataset.ad=id;

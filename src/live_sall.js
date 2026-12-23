@@ -54,7 +54,7 @@ const SALL_G=['people','works','roles','vote'];
 /* ---------- 화면 ---------- */
 function sallChips(){return `<nav class="sall-ch" aria-label="찾을 종류">${SALL_CH.map(([k,l])=>`<button type="button" class="ds-chip${SALL.f===k?' on':''}" data-act="sall-f" data-k="${k}" aria-pressed="${SALL.f===k}">${l}</button>`).join('')}</nav>`}
 function sallHint(){const L=SALL_M.map((m,i)=>({i,g:m[3]})).filter(x=>x.g===SALL.ctx).slice(0,4);
- return `<p class="arc-sp">배우, 작품, 배역, 열린 투표, 팬 이야기, 회원, 메뉴를 한 번에 찾아요. ${SALL_CTX[SALL.ctx]||''}</p><section class="sall-s"><header><h2>바로 가기</h2></header><div class="sall-l">${L.map(SALL_R.menu).join('')}</div></section>`}
+ return `<section class="sall-s"><header><h2>바로 가기</h2></header><div class="sall-l">${L.map(SALL_R.menu).join('')}</div></section>`}
 function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d)return;const q=ARC.q,n=sallN(q),f=SALL.f;
  let O=(SALL_ORD[SALL.ctx]||SALL_ORD.exp).slice();
  const own=d.people.filter(x=>!x.cast).map(x=>[sallN(x.n),sallN(dispName(x.n))]);/* 출연진이 아니라 이름으로 찾은 배우 */

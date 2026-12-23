@@ -35,12 +35,16 @@ update people set region = 'kr' where tmdb_id = 2054524 and region is null and m
 
 -- 4) 배우 사전에 없고 번역 이름으로도 찾히지 않는 원작 출연진과 후보: 원어 이름을 고정해 둠
 insert into tmdb_cache(k, url, updated_at) select 'orig:' || v.n, jsonb_build_object('o', v.o, 'p', null, 'id', v.id)::text, '2099-01-01' from (values
-  ('앨버트 피니','Albert Finney',null::bigint),('조시 플리터','Josh Flitter',null),('서맨사 콜리','Samantha Colley',null),('고니시 료세이','小西遼生',null),('고바야시 아야코','小林綾子',null),('사토 야스에','佐藤康恵',null),('이즈미 핀코','泉ピン子',null)) v(n, o, id)
+  ('앨버트 피니','Albert Finney',null::bigint),('조시 플리터','Josh Flitter',null),('서맨사 콜리','Samantha Colley',null),('고니시 료세이','小西遼生',null),('고바야시 아야코','小林綾子',null),('사토 야스에','佐藤康恵',null),('이즈미 핀코','泉ピン子',null),('다니엘라 피네다','Daniella Pineda',null),('쿠보타 마사타카','窪田正孝',1087773),
+  ('증려','曾黎',2308991),('장묘이','张淼怡',3372607),('장약남','章若楠',2174697),('진곤','陈坤',109809),('진흠해','陈鑫海',3989428),('천두링','陈都灵',1476992),('정업성','郑业成',1683307),('조미','赵薇',77304)) v(n, o, id)
  on conflict (k) do update set url = excluded.url, updated_at = excluded.updated_at;
 -- 한글 검색의 첫 사람으로 잘못 찾은 기록도 비움(TMDB 번호 없이 영문 이름만 있는 사람)
 delete from tmdb_cache t using people p where t.k = 'orig:' || p.name and p.merged_into is null and p.tmdb_id is null and p.name_en is not null and p.region is distinct from 'kr' and t.updated_at < '2090-01-01';
 -- 예전에 "못 찾음"으로 남은 기록을 비워 다시 찾게 함(찾은 기록은 그대로)
 delete from tmdb_cache t using people p where t.k = 'orig:' || p.name and p.merged_into is null and t.url like '{"o":null%'
   and (p.region is distinct from 'kr' or exists (select 1 from arc_en_name a where a.person_id = p.id and a.src = 'hand'));
-delete from tmdb_cache where url like '{"o":null%' and k in ('orig:아놀드 슈왈츠제네거','orig:제이컵 엘로디','orig:찰스 멜턴','orig:대니얼 헤니','orig:아리아나 디보스','orig:캐시 모리아티','orig:폴 지아매티','orig:논');
+delete from tmdb_cache where url like '{"o":null%' and k in ('orig:아놀드 슈왈츠제네거','orig:제이컵 엘로디','orig:찰스 멜턴','orig:대니얼 헤니','orig:아리아나 디보스','orig:캐시 모리아티','orig:폴 지아매티','orig:논','orig:미무라');
+-- 후보 풀에 일본어 이름이 있는데 로마자로 나오던 배우
+delete from tmdb_cache t using cast_pool c where t.k = 'orig:' || c.name and c.region = 'jp' and c.name_en ~ '[぀-ヿ一-鿿]' and c.name_en !~ '[가-힣]' and t.url ~ '^\{"o":"[A-Za-z]'
+  and not exists (select 1 from people p where p.name = c.name and p.merged_into is null);
 select arc_meta_refresh();

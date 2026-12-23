@@ -78,7 +78,8 @@ async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   // 12/16: TMDB 다른 이름에는 히라가나 읽기(はしもと かんな)나 별명이 먼저 오는 일이 많아, 위키데이터 일본어 이름표(한자 표기)를 먼저, 없으면 한자 이름, 가타카나, 가나 순
   if (ja && !sinic) {
     const aka = ((d?.also_known_as || []) as string[]).filter((x) => !HANGUL.test(x));
-    o = (id ? await wdNative(id, "ja") : null) || aka.find((x) => HAN.test(x)) || aka.find((x) => /[\u30a0-\u30ff]/.test(x)) || aka.find((x) => JA.test(x)) || (d?.name && !HANGUL.test(d.name) ? d.name : null);
+    // 12/23: 사전이나 후보 풀에 일본어 이름이 있으면 그것 먼저(요코하마 류세이가 Ryusei Yokohama로 나오던 것)
+    o = (pp?.name_en && !HANGUL.test(pp.name_en) && (HAN.test(pp.name_en) || JA.test(pp.name_en)) ? pp.name_en : null) || (id ? await wdNative(id, "ja") : null) || aka.find((x) => HAN.test(x)) || aka.find((x) => /[\u30a0-\u30ff]/.test(x)) || aka.find((x) => JA.test(x)) || (d?.name && !HANGUL.test(d.name) ? d.name : null);
   }
   else if (sinic) o = (pp?.name_en && HAN.test(pp.name_en) ? pp.name_en : ((d?.also_known_as || []) as string[]).find((x) => HAN.test(x) && !HANGUL.test(x))) || d?.name || null;
   else if (d?.name && !HANGUL.test(d.name)) o = d.name;

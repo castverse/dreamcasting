@@ -65,7 +65,8 @@ function fsEnd(restore){if(!FS.on)return;fqNow('names');FS.on=false;fsHud();cons
     로그인한 사람은 그사이 낸 표가 옛 덱에 없으므로 새로 받음. goDeck이 바로 이어지면 나머지 판은 goDeck이 채움(S1_BUSY) */
  else{DECK=!(typeof USER!=='undefined'&&USER)&&k&&k.deck||[];DI=Math.max(0,DECK.findIndex(t=>firstOpenRole(t)<t.roles.length));DR=DECK[DI]?firstOpenRole(DECK[DI]):0;
   if(!DECK.length)setTimeout(()=>{if(!DECK.length&&!FS.on&&!S1_BUSY)loadDeck()},0)}
- if(typeof HC!=='undefined')HC.key='';try{if(DECKV)renderDeck()}catch(e){}}
+ if(typeof HC!=='undefined')HC.key='';try{if(DECKV)renderDeck()}catch(e){}
+ const e=!DECK.length&&document.querySelector('#deck .dk-empty');if(e)e.textContent='카드를 고르는 중이에요'}
 function fsDone(box){const nm=dnS(FS.name);try{track('fs_done',{m:{pid:FS.pid,n:FS.n}})}catch(e){}
  box.innerHTML=`<div class="fs-done"><span class="fs-big"${fsPh(FS.name)}></span><small>오늘 분량 끝</small><h2>${esc(fsJo(nm,'이','가'))} 설 자리,<br>${FS.n}곳을 둘러봤어요</h2>
  <p>고른 배역이 실제로 발표되면, 먼저 알아본 팬으로 기록돼요.</p>

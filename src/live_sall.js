@@ -87,7 +87,7 @@ function sallGo(k,i){if(k==='menu'){SALL_M[i][4]();return}const x=((ARC.find||{}
  if(k==='play'){if(x.vs){sallVs(x.vs);return}PM.want=+x.id;PM.list=null;PM.done=null;PM.side=null;rtOpenHash('pm');return}
  if(k==='talk'){if(x.k==='fan')rtOpenHash(`a/${x.t}~${+x.pid}`);else arcTalk(x.tid);return}
  if(k==='news'){nwSheet(x);return}
- if(k==='user')rtOpenHash('u/'+x.n)}
+ if(k==='user')rtOpenHash('u/'+encodeURIComponent(x.n))}
 if(SALL_ON&&ARC_ON){
  arcFindRun=sallRun;arcFindOut=sallOut;
  arcFindPaint=function(e){ARC.pk=null;e.innerHTML=`<form class="arc-qi" id="arcF" role="search">${arcIc(ARC_P.find)}<input id="arcQ" type="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="배우, 작품, 투표, 이야기, 회원" aria-label="캐스트버스 전체에서 찾기" value="${esc(ARC.q)}"><button type="button" data-act="arc-qx" aria-label="지우기"${ARC.q?'':' hidden'}>${arcIc(ARC_P.x,15)}</button></form>${sallChips()}<div class="arc-sc" id="arcFr"></div>`;

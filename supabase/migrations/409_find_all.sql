@@ -2,11 +2,14 @@
 -- 득표, 확률, 순위는 돌려주지 않음(데이터 해자). 숨긴 판과 초안, 후보에서 내린 배우, 내린 글, 사건 사고 기사는 나오지 않음
 -- 팬 라운지 글은 그 배우의 팬에게만
 -- 닉네임 검색 허용(12/22 David: 스스로 켠 회원만). 처음에는 모두 꺼짐
+-- 게스트로 시작해 구글, 카카오를 이은 사람(saved)도 켤 수 있음. 이 계정은 비공개가 기본이라 프로필에는 닉네임과 그림만 보임
 alter table public.profiles add column if not exists findable boolean not null default false;
 create or replace function public._can_findable(u uuid) returns boolean
  language sql stable security definer set search_path to 'public' as $f$
   select exists (select 1 from profiles p join auth.users a on a.id = p.id
-    where p.id = u and p.nickname is not null and p.member_kind = 'human' and p.test_tag is null and not coalesce(p.private, false) and not coalesce(a.is_anonymous, false)) $f$;
+    where p.id = u and p.nickname is not null and p.test_tag is null and not coalesce(a.is_anonymous, false)
+      and (p.member_kind = 'human' and not coalesce(p.private, false) or p.member_kind = 'saved')
+      and exists (select 1 from auth.identities i where i.user_id = u and i.provider in ('google', 'kakao', 'apple'))) $f$;
 revoke all on function public._can_findable(uuid) from public, anon, authenticated;
 create or replace function public.findable_get() returns jsonb
  language sql stable security definer set search_path to 'public' as $f$
@@ -136,6 +139,7 @@ as $function$
   from pm_market m left join topics t on t.id = m.topic_id left join roles ro on ro.id = m.role_id
     left join candidates ca on ca.id = m.a left join candidates cb on cb.id = m.b
   where m.id = p_id and m.status = 'open' and m.closes_at > now() and (m.kind <> 'role' or t.closed_at is null)
+    and coalesce(ca.in_set, true) and coalesce(cb.in_set, true) and not coalesce(t.auto ? 'hide', false)
     and (auth.uid() is null or not exists (select 1 from pm_bet where market_id = m.id and user_id = auth.uid()))
 $function$;
 revoke all on function public.pm_one(bigint) from public;

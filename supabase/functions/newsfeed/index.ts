@@ -1,3 +1,5 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
+import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
 // 12/6 David 요청: 이야기 탭 "지금 소식". 열린 판 작품, 후보 배우, 팬이 많은 배우 이름으로 바깥 뉴스와 유튜브 영상을 모아 news_item에 넣음(183)
 // 모으는 것: 캐스팅 확정, 고사, 배우 교체와 하차, 제작발표회, 촬영, 공개, 수상, 예능과 유튜브에서 한 작품 이야기, 배우 사건 사고
 // 출처: 빙 뉴스 RSS와 Google 뉴스 RSS(키 없음), 유튜브 검색(YOUTUBE_API_KEY, 한 번에 2회만. watch, yt 함수와 하루 할당량 1만을 나눠 씀)
@@ -14,8 +16,7 @@ const __rec = (s: string, ok: boolean, i: number, o: number) => { const p = __of
 globalThis.fetch = (async (input: any, init?: any) => { const url = String(input?.url || input); const r = await __of(input, init); try { const m = __svc(url); if (m) { if (m.ai && r.ok) r.clone().json().then((j: any) => { const g = j.usageMetadata || {}, a = j.usage || {}; __rec(m.s, true, g.promptTokenCount || a.input_tokens || 0, (g.candidatesTokenCount || 0) + (g.thoughtsTokenCount || 0) || a.output_tokens || 0); }).catch(() => __rec(m.s, true, 0, 0)); else __rec(m.s, r.ok, m.n || 1, 0); } } catch (_) { /* */ } return r; }) as typeof fetch;
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const YT = (Deno.env.get("YOUTUBE_API_KEY") || "").trim();
-const GEM = (Deno.env.get("GEMINI_API_KEY") || "").trim(), ANT = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
-const GMODEL = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash").trim();
+const GEM = GEM_KEY, ANT = ANT_KEY;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -92,20 +93,10 @@ async function ytSearch(q: string) {
   const d = await r.json();
   return (d.items || []).map((x: any) => ({ title: dec(x.snippet?.title || ""), url: `https://www.youtube.com/watch?v=${x.id?.videoId}`, source: x.snippet?.channelTitle || "YouTube", pub: x.snippet?.publishedAt, desc: dec(x.snippet?.description || "").slice(0, 300), thumb: x.snippet?.thumbnails?.high?.url || x.snippet?.thumbnails?.medium?.url || null }));
 }
+// 12/23: 공통 ai.ts. Gemini가 실패하면(잔액, 한도, 장애) Claude로 넘어감. 마감은 요청 시작부터 140초(함수 제한 150초)
+let AI_END = 0;
 async function ai(prompt: string): Promise<string> {
-  if (GEM) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GMODEL}:generateContent?key=${GEM}`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0 } }) });
-    const o = await r.json(); if (!r.ok) throw new Error("gemini " + JSON.stringify(o).slice(0, 200));
-    return o.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-  }
-  if (ANT) {
-    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ANT, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 3000, messages: [{ role: "user", content: prompt }] }) });
-    const o = await r.json(); if (!r.ok) throw new Error("claude " + JSON.stringify(o).slice(0, 200));
-    return (o.content || []).map((c: { text?: string }) => c.text || "").join("");
-  }
-  return "";
+  return (await callAi(prompt, { feature: "newsfeed", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, maxTokens: 8000, timeoutMs: 90000, deadline: AI_END || undefined })).text;
 }
 // 12/10 이슈 #35: 기사와 판 연결 검증. 제목에 작품명이 있다고 바로 잇지 않음. 규칙과 판정 함수는 link.ts(회귀 검사 tools/news_link_regress.mjs)
 async function linkCtx(tids: string[]): Promise<Record<string, Ctx>> {
@@ -193,17 +184,9 @@ ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[]; nohide?: boolean };
-  // 12/10 밤 리뷰(PR #52): 다시 검증, 지정 기사, 지난 기사 다시 읽기는 운영 호출만(service role). 공개 키로는 비용이 드는 일괄 작업과 숨김을 부를 수 없게
-  if (b.relink || b.ids?.length || b.casting || b.awards) {
-    const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    // verify_jwt가 켜져 있어 서명은 플랫폼이 이미 확인함. 키 문자열이 달라도(옛 JWT 형식 service role) 역할이 service_role이면 통과. 이 함수는 verify_jwt false로 배포하면 안 됨(서명 없는 토큰이 통과)
-    let role = ""; try { role = JSON.parse(atob(auth.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).role || ""; } catch (_) { /* */ }
-    // 운영 키(x-buddy-key, ops_secret buddy_wake, buddy_key_ok로 확인)도 받음. cron과 SQL에 남은 토큰은 anon이라 service role로 부를 길이 없어서(buddy, rolecard와 같은 방식)
-    const bk = req.headers.get("x-buddy-key") || "";
-    const okBk = !!bk && await fetch(`${SB}/rest/v1/rpc/buddy_key_ok`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_k: bk }) }).then((r) => r.ok ? r.json() : false).then((v) => v === true).catch(() => false);
-    if (auth !== SR && role !== "service_role" && !okBk) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "Content-Type": "application/json" } });
-  }
+  AI_END = Date.now() + 140000;
   // 12/10 이슈 #35: 이미 모은 기사의 판 연결 다시 검증. { relink: 30 } 최근 30일 보이는 기사, { ids: [..] } 지정 기사(숨긴 것 포함, 회귀 확인), dry면 저장 없이 결과만
   // 지금 소식에 싣지 않을 기사(수집 단계 제외 사유가 있거나 AI keep false)는 숨김(hidden, 지우지 않음). 숨긴 기사를 다시 보이게 하지는 않음
   if (b.relink || b.ids?.length) {

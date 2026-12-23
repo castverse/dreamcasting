@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 화제성 계산 Edge Function (pg_cron 하루 1회: collect를 6개씩 여러 번 부른 뒤 score 한 번)
 // v3 점수(0~100): 소스별 log1p 값을 그날 전체 작품의 95번째 백분위로 나눠 0~1로 맞춘 뒤 가중 평균
 //   뉴스 0.20(Google News RSS, 드라마/영화 등 맥락어 포함), 광장 활동 0.20, 네이버 데이터랩 0.20(키 있을 때만),
@@ -116,6 +117,7 @@ async function tm(path: string, token: string) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try { return await run(req); } catch (e) { return new Response(JSON.stringify({ error: String((e as Error)?.stack || e) }), { status: 500 }); }
 });
 // 한 번에 모든 작품을 처리하면 워커 자원 한도를 넘어서 단계를 나눔

@@ -1,6 +1,8 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 유튜브 영상 메타데이터 조회(운영 점검용). POST { ids: ["..."] } -> 제목, 채널, 분류, 태그, 설명, 길이, 화질, 조회수
 const KEY = (Deno.env.get("YOUTUBE_API_KEY") || "").trim();
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { ids?: string[] };
   const u = new URL("https://www.googleapis.com/youtube/v3/videos");
   u.searchParams.set("part", "snippet,statistics,contentDetails"); u.searchParams.set("id", (b.ids || []).slice(0, 50).join(",")); u.searchParams.set("key", KEY);

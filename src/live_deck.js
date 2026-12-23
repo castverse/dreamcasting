@@ -309,7 +309,7 @@ function eraPosterOf(p){const k=eraKey(p);return k&&(ERAT[k+'|'+(p._nm||'')]||ER
 var ERAT={};
 async function eraPosters(list){const need=list.filter(p=>{const k=eraKey(p);return k&&!(k in ERAP)});if(!need.length)return;need.forEach(p=>ERAP[eraKey(p)]='');
  try{const wis=need.filter(p=>p.wi).map(p=>+p.wi),titles=need.filter(p=>!p.wi&&p.w).map(p=>p.w.slice(0,40));const works=[],byTk={};
-  if(wis.length){const {data}=await sb.from('work').select('id,tmdb_id,media').in('id',wis);for(const w of data||[])if(w.tmdb_id){const tk=(w.media==='movie'?'movie':'tv')+':'+w.tmdb_id;works.push(tk);byTk[tk]='wi:'+w.id}}
+  if(wis.length){const data=await rpc('work_look',{p_ids:wis.slice(0,60)}).catch(()=>[]);for(const w of data||[])if(w.tmdb_id){const tk=(w.media==='movie'?'movie':'tv')+':'+w.tmdb_id;works.push(tk);byTk[tk]='wi:'+w.id}}
   const r=await fetch(SB_URL+'/functions/v1/tmdb',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({works:works.slice(0,40),titles:titles.slice(0,30)})});
   if(r.ok){const d=await r.json();for(const tk in d.k||{})if(byTk[tk])ERAP[byTk[tk]]=d.k[tk];for(const t in d.w||{})ERAP['w:'+t]=d.w[t]}
   /* 그 배우가 태그된 그 작품 사진(TMDB tagged images)이 있으면 포스터 대신 사용 */

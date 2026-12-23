@@ -1,3 +1,4 @@
+import { CORS, opsDeny } from "../_shared/ops_guard.ts";
 // 12/13 밤: 화제(buzz) 칸도 그 권역이 본무대인 배우만(일본판에 노아 센티네오가 들어가던 문제), 기사 화제도 권역 밖 배우는 배역당 한 명 규칙(okX)
 // 배역별 후보 6명 자동 선발 Edge Function(작고한 배우, 막힌 인물 제외. 12/6: 배역 나이대 맞춤, 연기 경력 적은 가수는 배역당 한 명 와일드카드)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -243,6 +244,7 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     const b = await req.json().catch(() => ({}));
     await Promise.all([loadPool(), loadGenres()]);
@@ -287,6 +289,6 @@ Deno.serve(async (req) => {
         out.push({ t: t.title, ch: r.ch, picks: picks.map((p) => `${p.pick}:${p.pool.name}`) });
       }
     }
-    return new Response(JSON.stringify({ topics: topics.length, out }), { headers: { "Content-Type": "application/json" } });
-  } catch (e) { return new Response(JSON.stringify({ error: String((e as Error)?.stack || e) }), { status: 500 }); }
+    return new Response(JSON.stringify({ topics: topics.length, out }), { headers: { ...CORS, "Content-Type": "application/json" } });
+  } catch (e) { return new Response(JSON.stringify({ error: String((e as Error)?.stack || e) }), { status: 500, headers: CORS }); }
 });

@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 작품 지표 수집 Edge Function (pg_cron이 하루 1회 호출, 20시간 안에 다시 부르면 건너뜀)
 // 수집: TMDB 인기도/평점/평가 수(작품별 하루 1점), Netflix Top 10 공개 데이터(주간 시청 수, 시청 시간, 순위), Wikidata 작품 수상
 // 저장: work_metrics(topic_id, day, source, metric, value), work_awards
@@ -28,6 +29,7 @@ async function wdAwards(qid: string) {
 const norm = (s: string) => String(s || "").toLowerCase().replace(/[^a-z0-9가-힣]/g, "");
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   let force = false;
   try { force = !!(await req.json()).force; } catch { /* 빈 본문 */ }
   const cfg = await (await rest("app_config?select=v&k=eq.metrics_run")).json();

@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 해외 배우 DB 보강(12/1). 비밀값 TMDB_TOKEN
 //  {action:"en", limit:400}   영문 이름이 비었거나 한글로 들어간 배우의 영문 이름을 TMDB(en-US)에서 채움(people, cast_pool)
 //  {action:"intl", from, to}  TMDB 인기 인물 페이지에서 해외 배우를 후보 풀(cast_pool)에 추가. 한국어 이름과 영문 이름을 함께 저장
@@ -45,6 +46,7 @@ async function intl(from: number, to: number) {
   return { pages: [from, to], rows: rows.length };
 }
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     const b = await req.json().catch(() => ({})) as { action?: string; limit?: number; from?: number; to?: number };
     if (b.action === "intl") return j(await intl(b.from || 70, Math.min((b.from || 70) + 20, b.to || 90)));

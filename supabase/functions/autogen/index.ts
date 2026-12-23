@@ -1,3 +1,4 @@
+import { CORS, opsDeny } from "../_shared/ops_guard.ts";
 // 판 자동 생성(초안): 화제작과 해외 인기작에서 캐스팅 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // POST { n: 5 } : 최대 n개 초안 생성. 한국 작품은 할리우드판(k2us), 미국과 영국 작품은 한국판(us2k)
 // 배역: 원작 출연 순서대로 남녀 주연, 조연 최대 4개(이름 있는 배역만). 후보는 recommend 함수가 채움
@@ -13,7 +14,7 @@ async function tmdb(path: string, q: Record<string, string> = {}) {
   const r = await fetch(u, { headers: h }); return r.ok ? await r.json() : null;
 }
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
-const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const get = async (p: string) => { const r = await fetch(`${SB}/rest/v1/${p}`, { headers: H }); if (!r.ok) throw new Error(p + " " + await r.text()); return await r.json(); };
 const post = async (t: string, rows: unknown[], ret = false) => {
   const r = await fetch(`${SB}/rest/v1/${t}`, { method: "POST", headers: { ...H, Prefer: ret ? "return=representation" : "return=minimal" }, body: JSON.stringify(rows) });
@@ -58,7 +59,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
   const kr = (w.countries || []).includes("KR"), tid = "aub" + m[0] + id;
   const ctry = kr ? "한국" : CTRY[(w.countries || []).find((c) => c in CTRY) || ""] || "해외";
   const topic = { id: tid, cat: "bio", title: w.title, info: `${w.year}년 ${ctry} ${medium}, 실화`, fact: "", user_made: false, tags: ["실화", ...(w.genres || []).slice(0, 2)], src_medium: medium, dst_medium: medium,
-    work: { tmdb_id: Number(id), kind: medium, ...(b.remake ? { region: wregion } : {}), title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
+    work: { tmdb_id: Number(id), kind: medium, title: w.title, original: w.title_en, year: String(w.year || ""), genres: w.genres || [], region: kr ? "kr" : "intl",
       poster: w.poster ? "https://image.tmdb.org/t/p/w342" + w.poster : "", tmdb: `https://www.themoviedb.org/${m}/${id}`, cast: roles.map((r) => ({ ch: r.ch, name: r.orig })) },
     work_at: "2099-01-01T00:00:00Z", opens_at: "2099-01-01T00:00:00Z", season: 1, auto: { status: "pending", key: w.key, src: "bio", at: new Date().toISOString() } };
   if (dry) return { ok: { tid, title: w.title, roles } };
@@ -69,6 +70,7 @@ async function bioDraft(w: W, dry?: boolean): Promise<{ ok?: unknown; why?: stri
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; bio?: boolean; remake?: boolean; jp?: boolean; titles?: string[]; src?: string };
   const n = Math.min(10, Math.max(1, Number(b.n) || 5));
   try {

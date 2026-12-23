@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // 12/8 David(개선안 1, 계기: 궁에는 개꽃이 산다를 놓침): 제작 중, 기획 중인 한국 드라마와 영화에서 판 초안을 만들어 승인 대기열(topics.auto.status=pending)에 올림
 // 대상: work 중 연도가 비어 있는(아직 공개 전) 한국 작품, 판이 없는 것. TMDB 상태가 In Production, Planned, Post Production인 것만
@@ -35,6 +36,7 @@ type Role = { ch: string; desc?: string; gender?: number; actor?: string | null 
 type Plan = { source?: string; src_title?: string; roles?: Role[] };
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({})) as { n?: number; dry?: boolean; tmdb?: number[] };
   const n = Math.min(6, Math.max(1, Number(b.n) || 3));
   try {

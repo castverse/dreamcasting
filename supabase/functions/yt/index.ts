@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 유튜브 신호 Edge Function (YouTube Data API v3, 비밀값 YOUTUBE_API_KEY)
 // 작품마다 최근 30일 안에 올라온 관련 영상(제목에 작품명이 들어간 것)의 조회수 합과 대표 영상을 yt_signal에 저장하고,
 // 한국 인기 급상승 동영상(chart=mostPopular, KR) 제목에 작품명이 있으면 trend로 표시. 끝나면 yt_apply()로 리메이크 판 점수에 반영
@@ -21,6 +22,7 @@ async function yt(path: string, q: Record<string, string>) {
   return d;
 }
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     if (!KEY) return j({ error: "YOUTUBE_API_KEY 없음" }, 400);
     const b = await req.json().catch(() => ({})) as { probe?: boolean; n?: number };

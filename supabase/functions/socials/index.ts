@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 배우 공식 인스타그램 계정 수집 Edge Function
 // Wikidata P2003(Instagram username)을 TMDB 인물 id(P4985) 또는 Wikidata id로 찾아 people.ig에 저장
 // 요청: POST { n?: 150 }  아직 확인하지 않은 인물(ig_at is null)부터 n명씩 처리. 쓰기는 service role로 이 함수 안에서만
@@ -7,6 +8,7 @@ const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, 
 const IG = /^[A-Za-z0-9._]{1,30}$/;
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   if (req.method !== "POST") return j({ error: "method" }, 405);
   let n = 150;
   try { const b = await req.json(); n = Math.max(20, Math.min(500, Number(b.n) || 150)); } catch { /* 기본값 */ }

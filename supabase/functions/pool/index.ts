@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 후보 풀 수집 Edge Function
 // action:
 //  kr     : TMDB 인기 한국 드라마, 영화(페이지 범위) 주요 출연진 12명씩 → cast_pool(region kr)
@@ -168,6 +169,7 @@ async function wdUS(minLinks: number, only?: string) {
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     const b = await req.json().catch(() => ({}));
     const a = b.action || "names";

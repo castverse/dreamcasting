@@ -1,3 +1,4 @@
+import { opsDeny } from "../_shared/ops_guard.ts";
 // 후보 소개 Edge Function v3: 선발 이유(pick_why)를 첫 줄로, 근거를 둘째 줄로.
 // (v2 설명) "왜 하필 이 배우인가"를 근거 있는 이유로 찾아 위트 있게 쓴다.
 // 이유 후보(우선순위 순). 실제 데이터에서 확인된 것만 쓰고, 없으면 쓰지 않는다.
@@ -159,6 +160,7 @@ async function reasonsFor(o: { others: { name: string; ch: string; slot: string 
 }
 
 Deno.serve(async (req) => {
+  const deny = await opsDeny(req); if (deny) return deny;
   try {
     let body: { limit?: number; force?: boolean; ids?: number[] } = {};
     try { body = await req.json(); } catch { /* 빈 본문 */ }

@@ -1,5 +1,5 @@
 /* @load 20261223-2340 세상을 떠난 배우: 은빛 기록(12/23 David, 시안 47번 A안). 사진 색은 건드리지 않고 이 화면의 주황과 분홍만 은색 */
-body.memon{--hi:var(--ds-mem);--hi2:var(--ds-mem);--cta:var(--ds-mem);--up:var(--ds-mem);--lime:var(--ds-mem);--ds-cta:var(--ds-mem);--ds-up:var(--ds-mem);--ds-cta-edge:var(--ds-mem-edge);--ds-cta-soft:var(--ds-mem-soft)}
+body.memon{--acc:var(--ds-mem);--hi:var(--ds-mem);--hi2:var(--ds-mem);--cta:var(--ds-mem);--up:var(--ds-mem);--lime:var(--ds-mem);--ds-cta:var(--ds-mem);--ds-up:var(--ds-mem);--ds-cta-edge:var(--ds-mem-edge);--ds-cta-soft:var(--ds-mem-soft)}
 html .ap2.mem .ap2-tt svg{color:var(--ds-mem)!important}
 /* 첫 화면 */
 /* 원어 이름 아래 한글 이름이 한 줄 더 있으면 사진을 그만큼 줄임 */
@@ -44,3 +44,6 @@ body .co-c.memp .co-ph{outline:1.5px solid var(--ds-mem);outline-offset:-1.5px}
 /* 발자취 그림과 링크도 은색 */
 body.memon .tv-i,html body.memon .tv-i svg{color:var(--ds-mem);background-color:transparent}
 body.memon .tv .tv-l,body.memon .tv p a{border-color:var(--ds-mem-edge);text-decoration-color:var(--ds-mem-edge)}
+/* 기억의 글: 규칙 한 줄과 신고 버튼 */
+.mem-rule{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--ds-mute)}
+.ft-a .ft-rp{margin-left:auto}

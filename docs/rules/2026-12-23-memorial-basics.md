@@ -14,5 +14,16 @@
 - 고인이 연기했던 배역의 투표는 계속함. 원작 표시는 "원작 이선균" 대신 "이선균 배우가 남긴 배역"(memLeft). 농담 문구는 쓰지 않음
 - 고인은 새 후보가 될 수 없음: 트리거 trg_cand_died와 add_candidate. "대체 불가(원작 유지)" 카드는 그대로. VS의 원작 대 새 얼굴, 지도의 뜻밖의 배우에서도 뺌
 - 기일 알림은 스스로 켠 사람에게 그날 하루만(localStorage dc_membell, 기본 꺼짐)
-- 별세일 대조(467): 별세 표기(people.died)는 위키데이터와 TMDB의 날짜가 같을 때만 저절로 채움. 살아 있는 배우 한 명이 위키데이터 한 곳의 잘못된 값으로 별세로 적힌 일이 있었음. 추천 풀에서 빼는 일(cast_pool.died)은 한 출처로도 함. 다르거나 한쪽에만 있으면 died_check에 wait. 사람이 보도로 확인하면 set(날짜 확정)이나 no(별세 아님)로 바꾸고 people.died를 직접 고침, 그 뒤로는 저절로 바뀌지 않음. 새로 채운 사람은 amap_node.died도 맞출 것
-- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql과 465_memorial_silver.down.sql, 467_died_two_sources.down.sql
+- 별세일 대조(470, 서버 기록 이름은 467_died_two_sources): 별세 표기(people.died)는 위키데이터와 TMDB의 날짜가 같을 때만 저절로 채움. 살아 있는 배우 한 명이 위키데이터 한 곳의 잘못된 값으로 별세로 적힌 일이 있었음. 추천 풀에서 빼는 일(cast_pool.died)은 한 출처로도 함. 다르거나 한쪽에만 있으면 died_check에 wait. 사람이 보도로 확인하면 set(날짜 확정)이나 no(별세 아님)로 바꾸고 people.died를 직접 고침, 그 뒤로는 저절로 바뀌지 않음. 새로 채운 사람은 amap_node.died도 맞출 것
+- 되돌리기: 화면은 이 커밋을 되돌림, 서버는 supabase/migrations/down/464_memorial_basics.down.sql과 465_memorial_silver.down.sql, 470_died_two_sources.down.sql
+
+## 모욕과 조롱 글 신고 (2026-12-23, 469)
+
+- 세상을 떠난 배우에 관한 글은 신고 1건이면 바로 숨김, 그 밖의 팬 글과 판 이야기는 3건. 건수는 app_config post_report `{"mem":1,"other":3}`에서 바꿈(배포 없이 바로)
+- 고인에 관한 글로 보는 기준(_post_mem): 고인 페이지의 기억의 글, 고인이 연기한 배역이나 그 배역이 있는 판의 전체 이야기, 본문에 고인 이름(세 글자 이상)이 나온 글
+- 지우지 않음. 팬 글은 hidden, 판 이야기는 deleted로 안 보이게만 하고 줄은 남김. post_hide가 상태(open, hidden, kept, confirmed)를 가짐
+- 되살리기: admin.html "오류 신고" 탭 맨 위 "신고된 글". 되살린 글(kept)은 다시 신고돼도 저절로 숨지 않음. 숨겨지면 운영자에게 사이트 안 알림
+- 한 계정은 하루 10건까지, 같은 글은 한 번만, 내 글은 신고할 수 없음
+- 약관은 제4조대로 충분해 고치지 않음(실존 인물 명예훼손, 혐오 표현 게시물은 숨길 수 있음)
+- 연기 한줄평(perf_scores.review)에도 욕설 검사(text_guard)를 붙임
+- 화면 src/live_memrep.js. 되돌리기 supabase/migrations/down/469_post_report.down.sql(숨긴 글을 먼저 되살림)

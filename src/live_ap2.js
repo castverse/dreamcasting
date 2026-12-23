@@ -75,7 +75,7 @@ function ap2Place(pg){const R=ap2R();if(!R)return;for(const [k,,,sels] of AP2_T)
   if(k==='lounge'){ap2Rv(pn);ap2Tt(pn)}
   if(k==='lounge'){const rt=pn.querySelector('#rtAct');if(rt){rt.querySelectorAll('.rt-ev').forEach(x=>x.remove());const cta=rt.querySelector('.rt-cta');if(cta){const cp=R.querySelector('.ap2-pn[data-t="cast"]');if(cp){cp.querySelectorAll(':scope>.rt-cta').forEach(x=>x.remove());const mo=cp.querySelector('.ap2-more');mo?cp.insertBefore(cta,mo):cp.appendChild(cta)}}}}
   if(k==='cast'&&!pn.querySelector('.ap2-more'))pn.insertAdjacentHTML('beforeend',ap2MoreHTML());
-  if(k==='cheer'){const nw=pn.querySelector('#acNews');if(nw&&pn.firstElementChild!==nw)pn.prepend(nw);ap2Day(pn)}
+  if(k==='cheer')ap2Day(pn)/* 순서는 ap2Ord(AP2_ORD) 한 곳에서만 */
   if(k==='cheer'&&!PAGE.died&&!pn.querySelector('.ap2-rally'))pn.insertAdjacentHTML('beforeend',`<section class="ap2-rally"><h2>더 많은 팬 모으기</h2><button class="b" data-act="ap2-rally">투표 부탁 문구 복사</button></section>`);
   if(k==='lounge'){const fan=ap2Fan(pg);pn.classList.toggle('locked',!fan);if(!fan&&!pn.querySelector('.ap2-lock'))pn.insertAdjacentHTML('afterbegin',`<section class="ap2-lock">${ap2Ic('lock',28)}<b>팬 라운지는 팬 전용이에요</b><p>팬이 되면 연기 결 분석을 함께 읽고, 대표작을 뽑고, 덕심 배합표를 만들고, 같은 배우를 좋아하는 팬들과 이야기할 수 있어요.</p><button class="b buy" data-act="ap2-fan">${ap2Ic('heart',18)}팬 되고 들어가기</button></section>`);if(fan)pn.querySelector('.ap2-lock')?.remove()}};R.querySelectorAll('.ap2-pn').forEach(pn=>ap2Ord(pn,pn.dataset.t));R.classList.toggle('mem',!!PAGE.died);ap2Empty(R)}
 /* 12/16 밤 전수 점검: 필모가 아직 없는 배우(다원)는 알아보기 칸이 통째로 비었음. 빈 칸에는 안내 한 줄 */
@@ -107,7 +107,7 @@ function ap2Tt(pn){const P=((typeof FT!=='undefined'&&FT.posts)||[]).filter(x=>!
 /* 12/16 David: 명예의 전당 필모는 대표 출연작 5편 + "필모 전체 보기" 시트로 접음. 연기 결로 나뉜 출연작에는 유형 기호를 붙여
    맛보기로 보여 주고(근거 목록은 없앰), 자세한 분석과 토론은 팬 라운지에서 */
 /* 늦게 붙는 칸이 있어도 칸 안 순서를 지킴(어긋날 때만 옮김) */
-const AP2_ORD={hall:['#cred','.ap2-fm','#trivia','#costar'],cast:['#ancA','#dream','.cf-line','.rt-cta','.ap2-more'],cheer:['#acNews','.ap2-day','#fz','.ap2-rally'],lounge:['.ap2-lock','#rtAct','.ap2-rv','.ap2-tt[data-k="rt"]','#bestw','.ap2-tt[data-k="best"]','#dks','.ap2-tt[data-k="dks"]','.acols']};
+const AP2_ORD={hall:['#cred','.ap2-fm','#trivia','#costar'],cast:['#ancA','#dream','.cf-line','.rt-cta','.ap2-more'],cheer:['.adslot.as-a','#acNews','.ap2-day','#fz','.ap2-rally'],lounge:['.ap2-lock','#rtAct','.ap2-rv','.ap2-tt[data-k="rt"]','#bestw','.ap2-tt[data-k="best"]','#dks','.ap2-tt[data-k="dks"]','.acols']};
 function ap2Ord(pn,k){const O=AP2_ORD[k];if(!O)return;const rk=el=>{const i=O.findIndex(s=>el.matches(s));return i<0?99:i};const C=[...pn.children],S=C.slice().sort((a,b)=>rk(a)-rk(b));if(S.every((x,i)=>x===C[i]))return;S.forEach(x=>pn.appendChild(x))}
 function ap2RtMap(){const d=PAGE&&RTA.data[PAGE.pid],M={};if(!d||typeof d!=='object')return M;
  (d.all||[]).forEach(r=>{const w=rtWk(r);if(w&&r.code&&RT16[r.code])M[(w.type==='영화'?'movie':'tv')+':'+w.id]=r.code});return M}

@@ -99,17 +99,20 @@ function rtTpTiles(){const t=typeof topic==='function'&&topic(),dk=(typeof DECK!
   {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}]}
 function rtTpLines(){const tx=id=>{const e=document.getElementById(id);return e?e.textContent.trim():''};const L=[];
  const ck=[tx('tClockL'),tx('tClock')].filter(Boolean).join(' '),vt=tx('tVotes');if(ck||vt)L.push([ck,vt].filter(Boolean).join(', '));const f=tx('tFact');if(f)L.push(f);const i=tx('tInfo');if(i)L.push(i);return L.length?L:['배역마다 한 표, 다른 팬들의 선택은 고른 뒤에']}
+/* 12/22: 판 머리(.th) 바로 아래 칸들의 순서는 여기 한 곳에서만 정함. 칸마다 "머리 바로 다음"을 차지하려 하면 타이머끼리 자리를 뺏어 위아래가 계속 바뀜 */
+function tpHeadOrder(){const tv=document.getElementById('topicView'),th=tv&&tv.querySelector('.th');if(!th)return;let at=th;
+ for(const e of [tv.querySelector('.adslot.as-t'),document.getElementById('tpRoot'),document.getElementById('tpIsl'),document.getElementById('ancW')]){if(!e)continue;if(at.nextElementSibling!==e)at.after(e);at=e}}
 function rtTpPaint(){const tv=document.getElementById('topicView');if(!tv)return;const on=rtTpOn(),id=typeof SEL!=='undefined'?SEL:null;
  if(id!==RT.tp.tid){RT.tp.tid=id;RT.tp.panel=false}
  const root=on&&!RT.tp.panel;document.body.classList.toggle('tp-root',root);document.documentElement.classList.toggle('tp-root',root);document.body.classList.toggle('tp-pn',on&&RT.tp.panel);if(!on)return;
  const th=tv.querySelector('.th');if(!th)return;
  let g=document.getElementById('tpRoot');if(!g){th.insertAdjacentHTML('afterend','<div id="tpRoot" class="tp-root-w"><div class="rt-tk tp-tk"><em>지금</em><span class="rt-tki"></span></div><div class="tp-tl"></div></div>');g=document.getElementById('tpRoot')}
- else if(g.previousElementSibling!==th)th.after(g);
  const html=rtTiles(rtTpTiles());const tl=g.querySelector('.tp-tl');if(tl._h!==html){tl.innerHTML=html;tl._h=html}
  const L=rtTpLines();g._lines=L;const s=g.querySelector('.rt-tki');if(!s.textContent||!L.includes(s.textContent))s.textContent=L[0];
  let isl=document.getElementById('tpIsl');const nav=document.getElementById('tTabs');
  if(!isl&&nav){g.insertAdjacentHTML('afterend','<button type="button" id="tpIsl" class="tp-isl" data-act="tp-root"></button>');isl=document.getElementById('tpIsl')}
- if(isl){if(isl.previousElementSibling!==g)g.after(isl);const t=typeof topic==='function'&&topic(),p=t&&typeof tPoster==='function'?tPoster(t):'';
+ tpHeadOrder();
+ if(isl){const t=typeof topic==='function'&&topic(),p=t&&typeof tPoster==='function'?tPoster(t):'';
   const ih=`<i style="${p?`background-image:url('${String(p).replace(/'/g,'%27')}')`:''}"></i><span><b>${esc(t?t.title:'')}</b><small>${esc(t&&verLabel(t.cat)||'')}, 첫 화면으로</small></span><em>↑</em>`;if(isl._h!==ih){isl.innerHTML=ih;isl._h=ih}}}
 if(RT_ON&&typeof setTTab==='function'){const st0=setTTab;setTTab=function(k){const r=st0.apply(this,arguments);if(k&&k!=='vote'){RT.tp.panel=true;RT.tp.tid=typeof SEL!=='undefined'?SEL:null;setTimeout(rtTpPaint,0)}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rt-tp"],[data-act="tp-root"]');if(!b)return;e.preventDefault();e.stopPropagation();

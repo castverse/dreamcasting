@@ -50,10 +50,10 @@ function adSlotEl(cls){const s=document.createElement('div');s.className='adslot
 
 /* 배우 페이지: 응원하기 칸 맨 위 */
 function adMountActor(){if(adOff()||typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='a'||!PAGE.pid)return;const pn=document.querySelector('.ap2-pn[data-t="cheer"]');if(!pn)return;
- let s=pn.querySelector(':scope>.adslot.as-a');if(!s){s=adSlotEl('as-a')}if(pn.firstElementChild!==s)pn.prepend(s);adServe(s,'actor',PAGE.pid)}
+ let s=pn.querySelector(':scope>.adslot.as-a');if(!s){s=adSlotEl('as-a');pn.prepend(s)}adServe(s,'actor',PAGE.pid)}
 /* 판 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;
- let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}else if(th.nextElementSibling!==s)th.insertAdjacentElement('afterend',s);adServe(s,'topic',SEL)}
+ let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}
 /* 결과 화면: "다음엔" 아래 */
 function adMountResult(){if(adOff())return;document.querySelectorAll('.hc .ia-next').forEach(nx=>{const hc=nx.closest('.hc');if(!hc)return;let cat=null;
  try{const t=(typeof curTopic==='function'&&curTopic())||TOPICS.find(x=>x.id===SEL);cat=t&&t.cat}catch(e){}if(!cat)return;

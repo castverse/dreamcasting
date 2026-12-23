@@ -23,6 +23,7 @@ function vcCard(t){if(!t||!t.code||(+t.votes_n||0)<CARD_MIN)return null;const v=
 function vcGate(n){/* 표는 넉넉한데 견줄 배우 자료가 모자란 계정 */if((n||0)>=CARD_MIN)return '<div class="vc-gate"><p><b>명함을 읽을 자료가 아직 모자라요</b><span class="vc-s">고른 배우를 같은 배역의 다른 후보와 견줄 자료를 모으고 있어요. 다른 배역을 몇 개 더 고르면 빨라져요</span></p></div>';const k=Math.max(0,Math.min(CARD_MIN,n||0));return `<div class="vc-gate"><p><b>표 ${CARD_MIN}개를 모으면 내 캐스팅 명함이 열려요</b><span class="vc-s">실제로 고른 배역과 배우로 끌리는 배역의 결과 캐스팅 스타일을 읽어요</span></p><div class="vc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${CARD_MIN}" aria-valuenow="${k}"><i style="width:${k/CARD_MIN*100}%"></i></div><small>${k} / ${CARD_MIN}표</small></div>`}
 if(!DNA_ON&&typeof dnaMeMount==='function'){const old=dnaMeMount;dnaMeMount=function(){
  const pg=document.querySelector('.pg.user');
+ if(pg&&pg.dataset.me==='0')return;/* 남의 프로필에는 내 명함을 붙이지 않음 */
  if(pg&&!pg.querySelector('#meDna')){const after=pg.querySelector('#meNew')||pg.querySelector('.c2me')||pg.firstElementChild;if(!after)return;
   const w=document.createElement('section');w.id='meDna';w.className='me-dna';w.innerHTML='<h3>내 캐스팅 명함</h3><p class="fs-wait">표를 읽는 중이에요</p>';after.insertAdjacentElement('afterend',w);
   vcLoad().then(t=>{if(!w.isConnected)return;const C=vcCard(t);let o=null;try{o=JSON.parse(localStorage.getItem('dc_dna')||'null')}catch(e){}

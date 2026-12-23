@@ -34,7 +34,7 @@ function fstCard(kind,x){let img='',nm='',sub='',d='';
  if(kind==='actor'){img=x.img||IMG['p:'+x.name]||'';nm=typeof dnS==='function'?dnS(x.name):x.name;sub=x.chip||'';d=`data-act="fst-pick" data-k="a" data-key="${+x.pid}" data-n="${esc(x.name)}"`}
  else if(kind==='work'){img=x.img||'';nm=x.title;sub=x.chip||'';d=`data-act="fst-pick" data-k="w" data-key="${esc(x.tid||'')}" data-n="${esc(x.title)}"`}
  else{img=x.img||'';nm=(typeof chS==='function'?chS(x.ch):x.ch)+' 역';sub='《'+x.title+'》';d=`data-act="fst-pick" data-k="r" data-key="${esc(x.rt||'')}" data-rid="${+x.rid}" data-tid="${esc(x.tid||'')}" data-n="${esc(nm)}"`}
- return `<button class="fst-c${kind==='work'?' fst-w':''}" ${d} aria-label="${esc(nm)}로 시작"><span class="fst-ph"${fstBg(img)}></span><span class="fst-bd"><b${nm.length>9?' class="fst-lg"':''}>${esc(nm)}</b>${sub?`<small class="${esc(x.cc||'')}">${esc(sub)}</small>`:''}</span></button>`}
+ return `<button class="fst-c${kind==='work'?' fst-w':''}" ${d} aria-label="${esc(typeof hcRo==='function'?hcRo(nm):nm)} 시작"><span class="fst-ph"${fstBg(img)}></span><span class="fst-bd"><b${nm.length>9?' class="fst-lg"':''}>${esc(nm)}</b>${sub?`<small class="${esc(x.cc||'')}">${esc(sub)}</small>`:''}</span></button>`}
 function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L&&!L.length)return '';return `<div class="fst-row"><span class="fst-lb">${lab}</span><div class="fst-g">${L?L.map(x=>fstCard(k,x)).join(''):'<span class="fst-wait"></span><span class="fst-wait"></span>'}</div></div>`};
  ov.innerHTML=`<div class="fs-in fst-in">${fstBar(fstVotes())}
  <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1></div>

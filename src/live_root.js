@@ -93,12 +93,12 @@ document.addEventListener('click',e=>{const cb=e.target.closest('#cvBack');if(!c
 /* ---------- 판 페이지 첫 화면 ---------- */
 function rtTpOn(){return RT_ON&&typeof curView==='function'&&curView()==='topic'&&!rtLocked()&&!!document.getElementById('tTabs')}
 function rtTpTiles(){const t=typeof topic==='function'&&topic(),dk=(typeof DECK!=='undefined'&&DECK||[]).find(x=>x.id===(t&&t.id));const R=(dk&&dk.roles)||[];
- const mine=R.filter(r=>r.mine).length,talkN=(typeof TALK!=='undefined'&&TALK&&(TALK.posts||TALK.list||[]).length)||0;
- return [{k:'vote',t:'배역 투표',ic:'vote',act:'rt-tp',a:R.length?`${R.length}배역 중 ${mine}개 고름`:'배역마다 한 표',b:mine<R.length||!R.length?'남은 배역 고르기':'모두 골랐어요',on:!R.length||mine<R.length},
-  {k:'team',t:'결과',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교'},{k:'talk',t:'이 판 이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'첫 이야기 남기기',b:'배역, 팀 이야기'},
-  {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}]}
+ const ended=!!t&&typeof isOpen==='function'&&!isOpen(t);const mine=R.filter(r=>r.mine).length,talkN=(typeof TALK!=='undefined'&&TALK&&(TALK.posts||TALK.list||[]).length)||0;
+ const L=[{k:'vote',t:ended?'배역과 후보':'배역 투표',ic:'vote',act:'rt-tp',a:ended?'투표가 끝났어요':R.length?`${R.length}배역 중 ${mine}개 고름`:'배역마다 한 표',b:ended?'후보와 득표':mine<R.length||!R.length?'남은 배역 고르기':'모두 골랐어요',on:!ended&&(!R.length||mine<R.length)},
+  {k:'team',t:'결과',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교',on:ended},{k:'talk',t:'이 판 이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'첫 이야기 남기기',b:'배역, 팀 이야기'},
+  {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}];if(ended){const x=L.splice(1,1)[0];L.unshift(x)}return L}
 function rtTpLines(){const tx=id=>{const e=document.getElementById(id);return e?e.textContent.trim():''};const L=[];
- const ck=[tx('tClockL'),tx('tClock')].filter(Boolean).join(' '),vt=tx('tVotes');if(ck||vt)L.push([ck,vt].filter(Boolean).join(', '));const f=tx('tFact');if(f)L.push(f);const i=tx('tInfo');if(i)L.push(i);return L.length?L:['배역마다 한 표, 다른 팬들의 선택은 고른 뒤에']}
+ const ck=[tx('tClockL'),tx('tClock')].filter(Boolean).join(' '),vt=tx('tVotes');if(ck||vt)L.push([ck,vt].filter(Boolean).join(', '));const f=tx('tFact');if(f)L.push(f);const ie=document.getElementById('tInfo');if(ie){const c=ie.cloneNode(true);c.querySelectorAll('button,[data-act]').forEach(x=>x.remove());const i=c.textContent.replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();if(i)L.push(i)}return L.length?L:['배역마다 한 표, 다른 팬들의 선택은 고른 뒤에']}
 /* 12/22: 판 머리(.th) 바로 아래 칸들의 순서는 여기 한 곳에서만 정함. 칸마다 "머리 바로 다음"을 차지하려 하면 타이머끼리 자리를 뺏어 위아래가 계속 바뀜 */
 function tpHeadOrder(){const tv=document.getElementById('topicView'),th=tv&&tv.querySelector('.th');if(!th)return;let at=th;
  for(const e of [tv.querySelector('.adslot.as-t'),document.getElementById('tpRoot'),document.getElementById('tpIsl'),document.getElementById('ancW')]){if(!e)continue;if(at.nextElementSibling!==e)at.after(e);at=e}}

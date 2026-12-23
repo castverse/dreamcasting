@@ -1,0 +1,27 @@
+/* @load 20261223-0200 나 탭 알림(live_notice.js, 시안 36번 A안) */
+.nt-line{display:flex;align-items:center;min-height:60px;box-sizing:border-box;border-radius:var(--ds-r-l);background:var(--ds-s3);box-shadow:var(--ds-raise);color:var(--ds-ink);font-family:var(--ds-f-body)}
+.pg.user>.nt-line{margin:12px 0 0}
+.nt-m,.nt-r{display:flex;align-items:center;gap:11px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.nt-m{flex:1;min-height:60px;padding:0 0 0 12px}
+.nt-i{flex:none;width:40px;height:40px;border-radius:var(--ds-r-p);display:grid;place-items:center;background:var(--ds-info);color:#000}
+.nt-x{flex:1;min-width:0}
+.nt-x b,.nt-x small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-x b{font-size:15px;line-height:21px;font-weight:700;color:var(--ds-info)}
+.nt-x small{font-size:12px;line-height:17px;color:var(--ds-mute)}
+.nt-go{flex:none;font-size:22px;color:var(--ds-mute);padding:0 16px 2px 4px}
+.nt-more{flex:none;height:44px;margin:0 8px 0 6px;padding:0 13px;border:0;border-radius:var(--ds-r-p);background:var(--ds-line2);color:var(--ds-ink);font:700 13px var(--ds-f-body);white-space:nowrap;cursor:pointer}
+/* 알림이 있는 동안 저장 안내와 "새로 온 소식은 없어요"는 자리를 비켜 줌 */
+.pg.user.nt-on .bud-keep,.pg.user.nt-on #meNew:has(.mn-e){display:none!important}
+html.me3on .pg.m3pg:not([data-m3k="home"])>#ntLine{display:none!important}
+html.me3home .pg.m3pg>#ntLine{order:2;flex:none;margin:0}
+/* 목록 시트 */
+.nt-sh{display:flex;flex-direction:column;gap:2px}
+.nt-all{align-self:flex-end;height:44px;padding:0 6px;border:0;background:none;color:var(--ds-mute);font:400 13px var(--ds-f-body);cursor:pointer}
+.nt-r{width:100%;min-height:60px;padding:6px 0;opacity:.72}.nt-r.n{opacity:1}
+.nt-r .nt-i{background:var(--ds-s3);color:var(--ds-ink)}.nt-r.n .nt-i{background:var(--ds-info);color:#000}
+.nt-r .nt-x b,.nt-r .nt-x small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.nt-r>u{flex:none;width:8px;height:8px;border-radius:var(--ds-r-p);background:var(--ds-up)}
+/* 다른 화면에서 4초 */
+.nt-pop{position:fixed;z-index:1200;left:50%;top:calc(8px + env(safe-area-inset-top));width:calc(min(100%,var(--appw,460px)) - 20px);transform:translate(-50%,-140%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.nt-pop.in{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.nt-pop{transition:none}}

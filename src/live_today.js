@@ -15,10 +15,11 @@ if(TD_ON&&typeof rtRootHTML==='function'&&typeof arcToday==='function'){
  arcToday=async function(){if(TDY.L.length)return ARC.today;const k=kday();try{const o=JSON.parse(localStorage.getItem('dc_c_arctl')||'null');if(o&&o.k===k&&o.d&&o.d.length)return put(o.d)}catch(e){}
   if(!P)P=rpc('arc_today_list').then(d=>{if(!Array.isArray(d)||!d.length)return one();try{localStorage.setItem('dc_c_arctl',JSON.stringify({k,d}))}catch(e){}return put(d)},()=>one()).finally(()=>{P=null});return P};
  const bars=()=>`<div class="td-bar" role="group" aria-label="오늘의 도감 ${TDY.L.length}장">${TDY.L.map((x,i)=>`<button type="button" data-td="${i}" aria-label="${i+1}번째 장, ${esc(x.kind==='work'?x.t:x.kind==='actor'?x.n:x.ch)}"${i===TDY.i?' class="on" aria-current="true"':''}><i${i<TDY.i?' style="transform:scaleX(1)"':''}></i></button>`).join('')}</div>`;
- /* 액자: 원본 크기를 재서 고른 사진(d.img, d.p)을 그대로 씀. 포스터에 한국어 제목이 적혀 있으면(d.ko, arc_poster_ko) 이름을 다시 쓰지 않음 */
+ /* 액자: 원본 크기를 재서 고른 사진(d.img, d.p)을 그대로 씀. 작품 이름은 포스터에 늘 적혀 있으므로 따로 쓰지 않음(12/22 David). 포스터에 제목이 아예 없는 것(TD_NT)만 이름을 씀 */
  const pic=d=>{const p=d.kind==='role'?d.img:d.p;return p&&p[0]==='/'?rtImg('https://image.tmdb.org/t/p/w500'+p):data().bg};
- const frame=(D,d)=>{const w=d.kind==='work',tx=`<small>${esc(D.small)}</small>${w&&d.ko?'':`<h2>${esc(D.name)}</h2>`}${D.sub?`<p>${esc(D.sub)}</p>`:''}${!d.sum&&D.tags&&D.tags.length?`<div class="arc-tg">${D.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}`,al=w?`《${D.name}》 포스터`:d.kind==='actor'?`${D.name} 프로필 사진`:`${D.name} 배역 사진`;
-  return `<div class="rt-hd tdf td-${d.kind[0]==='w'?'w':d.kind[0]==='a'?'a':'r'}${w&&!d.ko?' nm':''}" data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"><div class="tdf-b"><span class="tdf-p"><img src="${esc(pic(d))}" alt="${esc(al)}" draggable="false"></span>${w?'':`<div class="tdf-t">${tx}</div>`}</div>${w?`<div class="tdf-t">${tx}</div>`:''}</div>`};
+ const TD_NT=['/zVlPICh3R00zQ3QLshXlDWffGwg.jpg']; /* 오징어 게임 */
+ const frame=(D,d)=>{const w=d.kind==='work',nt=w&&TD_NT.includes(d.p),tx=`<small>${esc(D.small)}</small>${w&&!nt?'':`<h2>${esc(D.name)}</h2>`}${D.sub?`<p>${esc(D.sub)}</p>`:''}${!d.sum&&D.tags&&D.tags.length?`<div class="arc-tg">${D.tags.slice(0,3).map(t=>`<em>${esc(t)}</em>`).join('')}</div>`:''}`,al=w?`《${D.name}》 포스터`:d.kind==='actor'?`${D.name} 프로필 사진`:`${D.name} 배역 사진`;
+  return `<div class="rt-hd tdf td-${d.kind[0]==='w'?'w':d.kind[0]==='a'?'a':'r'}${nt?' nm':''}" data-act="rt-open" data-tid="${esc(D.tid||'')}" data-wk="${esc(D.wk||'')}"><div class="tdf-b"><span class="tdf-p"><img src="${esc(pic(d))}" alt="${esc(al)}" draggable="false"></span>${w?'':`<div class="tdf-t">${tx}</div>`}</div>${w?`<div class="tdf-t">${tx}</div>`:''}</div>`};
  rtRootHTML=function(D,k){let h=html.apply(this,arguments);if(k!=='exp')return h;const d=ARC.today;
   if(TD_FRM&&d&&d.kind&&D.bg){const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('.rt-bg,.rt-fade').forEach(x=>x.remove());t.querySelector('.rt-hd').outerHTML=frame(D,d);h=t.innerHTML}
   if(TDY.L.length>1)h=h.replace('<div class="rt-tk"',()=>bars()+'<div class="rt-tk"');return h};
@@ -46,7 +47,7 @@ if(TD_ON&&typeof rtRootHTML==='function'&&typeof arcToday==='function'){
  document.addEventListener('touchstart',e=>{on=!!inHero(e)&&e.touches.length===1;if(on){x0=e.touches[0].clientX;y0=e.touches[0].clientY}},{passive:true});
  document.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.4){TDY.sw=Date.now();TDY.run=false;go(TDY.i+(dx<0?1:-1))}},{passive:true});
  /* live_root.js의 누름 처리(document)보다 먼저 받아야 막대를 눌렀을 때 첫 화면이 닫히지 않음 */
- window.addEventListener('click',e=>{const r=inHero(e);if(!r)return;const b=e.target.closest('[data-td]');if(b){e.preventDefault();e.stopPropagation();TDY.run=false;go(+b.dataset.td);return}
+ window.addEventListener('click',e=>{const r=inHero(e);if(!r)return;const b=e.target.closest('[data-td]');if(b){e.preventDefault();e.stopPropagation();TDY.run=false;if(e.detail)b.blur();go(+b.dataset.td);return}
   if(e.target.closest('.td-bar')||Date.now()-TDY.sw<400){e.preventDefault();e.stopPropagation()}},true);
  /* 키보드로 훑는 동안에는 넘기지 않음 */
  document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('#rtRoot[data-k="exp"] :focus-visible'))TDY.run=false});

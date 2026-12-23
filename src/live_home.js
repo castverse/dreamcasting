@@ -168,11 +168,11 @@ function openHcAdd(rid){const t=curTopic(),r=curRole();if(!t||!r)return;const ol
  const el=document.createElement('div');el.id='hcAddSheet';el.className='wsheet';const ch=esc(chS(r.ch));
  el.innerHTML=`<div class="ws-in hca" role="dialog" aria-label="${ch} 역 후보 추가"><div class="ws-h"><b>${ch} 역, 내가 미는 배우</b><button class="x" data-act="hca-x" aria-label="닫기">✕</button></div>
  <p class="hca-sub">《${esc(t.title)}》</p>
- <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="배우 이름을 적고 목록에서 골라요" aria-autocomplete="list"></span></label>
+ <label class="hca-l">배우 이름<span class="psg-w"><input id="dlNew" data-psg="1" maxlength="20" autocomplete="off" placeholder="누르면 배우를 찾을 수 있어요" aria-autocomplete="list"></span></label>
  <label class="hca-l">한 줄 이유 (선택)<input id="dlPitch" maxlength="80" placeholder="예: 눈빛이 원작 그대로"></label>
  <button class="hca-go" data-act="hca-go" data-rid="${rid}">후보로 올리고 한 표</button>
  <a class="hca-more" href="#${esc(t.id)}" data-act="hca-x">작품 페이지에서 전체 후보 보기</a></div>`;
- document.body.appendChild(el);requestAnimationFrame(()=>{el.classList.add('on');const i=$('#dlNew');if(i)i.focus()});
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));$('#dlNew').focus();/* 누른 순간에 바로 배우 고르기 창과 자판이 열림(live_fbar.js) */
  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-act="hca-x"]')){el.classList.remove('on');setTimeout(()=>el.remove(),250)}});
  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dlPitch'){const g=el.querySelector('.hca-go');if(g)g.click()}});
  try{track('hc_add_open',{t:t.id,r:r.id})}catch(x){}}

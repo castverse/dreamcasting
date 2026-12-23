@@ -21,10 +21,6 @@ html.fs-lock,html.fs-lock body{overflow:hidden}
 .fs-way em{position:absolute;right:18px;bottom:20px;font-style:normal;font-size:24px;color:var(--cta,#FF7A1A)}
 .fs-sp{flex:1;min-height:8px}
 .fs-browse{display:block;width:100%;min-height:44px;border:0;background:none;color:#A8A49A;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.fs-q{display:flex;gap:8px;margin:0 0 14px}
-.fs-q input{flex:1;min-width:0;height:48px;border-radius:14px;border:1.5px solid #34342F;background:#161614;color:var(--info,#F4F1E8);padding:0 14px;font-size:16px}
-.fs-q input:focus{outline:none;border-color:var(--cta,#FF7A1A)}
-.fs-q .b{height:48px;padding:0 16px;border-radius:14px}
 .fs-lab{margin:2px 0 10px;font-size:13px;font-weight:700;color:#A8A49A}
 .fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
 .fs-ac,.fs-wk{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}

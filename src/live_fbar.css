@@ -1,0 +1,44 @@
+/* @load 20261223-0130 검색칸 부품. src/live_fbar.js */
+/* 오른쪽 둥근 버튼은 탭바 돋보기(.fnd-b)와 똑같은 자리: 오른쪽 12px, 아래 17px */
+.fb-bar{position:absolute;left:12px;right:12px;bottom:calc(17px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;align-items:center;gap:8px;margin:0}
+.fb-bar input{flex:1;min-width:0;height:52px;margin:0;padding:0 18px;box-sizing:border-box;border:1.5px solid var(--ds-line2);border-radius:var(--ds-r-p);background:var(--ds-s2);color:var(--ds-ink);font:400 16px var(--ds-f-body);outline:none;-webkit-appearance:none;appearance:none}
+.fb-bar input:focus{border-color:var(--ds-cta)}
+.fb-bar input::-webkit-search-cancel-button{display:none}
+.fb-l,.fb-m,.fb-mag{flex:none;width:52px;height:52px;padding:0;border:0;border-radius:var(--ds-r-p);background:var(--ds-s3);box-shadow:var(--ds-raise);color:var(--ds-ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fb-l{width:44px}
+.fb-ft{flex:none;position:sticky;bottom:calc(17px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:12px;margin-top:auto}
+.fb-ft>:first-child:not(.fb-mag){flex:1;min-width:0;height:52px;margin:0;box-sizing:border-box}
+.fb-ft>.fb-mag{margin-left:auto}
+#fbSh{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:var(--appw,393px);transform:translateX(-50%);z-index:9700;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(80px + env(safe-area-inset-bottom,0px));background:var(--ds-bg);color:var(--ds-ink);font-family:var(--ds-f-body);overflow:hidden}
+#fbSh>h2{flex:none;margin:0 16px 12px;font:400 22px/1.3 var(--ds-f-disp);color:var(--ds-ink)}
+.fb-r{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px;scrollbar-width:none}
+.fb-r::-webkit-scrollbar{display:none}
+.fb-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+.fb-c{display:block;min-width:0;padding:0;border:0;background:none;color:var(--ds-ink);font:inherit;text-align:left;cursor:pointer}
+.fb-c .ph{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border-radius:var(--ds-r-s);background:var(--ds-s3) center 20%/cover no-repeat;overflow:hidden}
+.fb-c.po .ph{aspect-ratio:2/3}
+.fb-c .ph i{padding:6px;font-style:normal;font-size:13px;font-weight:700;text-align:center;color:var(--ds-mute)}
+.fb-c b,.fb-c small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-c b{margin-top:6px;font-size:14px;line-height:20px}
+.fb-c small{min-height:17px;font-size:12px;line-height:17px;color:var(--ds-mute)}
+.fb-e{margin:4px 0;font-size:14px;line-height:1.6;color:var(--ds-mute)}
+/* 자판이 올라온 동안: 창이 자판 위 남은 자리로 줄고 입력칸은 그 맨 아래 */
+.fb-kb .fb-bar{bottom:8px!important}
+#arc.fb-kb,#fbSh.fb-kb{padding-bottom:68px}
+/* 찾기 화면에서는 탭바 자리를 입력칸이 씀. 왼쪽 버튼으로 보던 화면에 돌아감 */
+body.arc-on:not(.rt-on):has(#arc:not([hidden]) #arcF):not(:has(#wkModal.on)) .tabbar{visibility:hidden}
+.fb-s h3{margin:0 0 10px;font:700 15px/1.4 var(--ds-f-body);color:var(--ds-info)}
+.fb-s+.fb-s{margin-top:22px}
+.sd-fb{grid-template-columns:1fr 1fr;grid-auto-rows:190px;gap:8px}
+/* 시작 화면들의 아래 줄: 왼쪽은 그 화면의 버튼, 오른쪽 끝은 같은 자리 돋보기 */
+.fs-in>.fb-ft{margin-right:-8px;margin-bottom:-5px;padding-top:12px}
+.fst-in>.fb-ft{margin-right:-4px;margin-bottom:-1px;padding-top:0}
+.fs-in.sd-st>.sd-acts{align-items:center;margin-right:-8px;margin-bottom:-5px}
+.tk2-c.tk2-s[data-k=s]{display:flex;flex-direction:column}
+.tk2-s>[data-act=tk2find]{flex:none;order:9;position:sticky;bottom:0;margin-top:auto;background:var(--ds-s2)}
+/* 영입 시장 창의 검색 줄도 같은 자리(오른쪽 12px, 아래 17px) */
+#flSheet .fl-find{padding-bottom:calc(17px + env(safe-area-inset-bottom,0px));margin-right:-4px}
+/* 찾기 화면: 입력칸이 아래로 내려가 칩이 맨 위 */
+#arc>.sall-ch{margin-top:4px}
+/* 옛 화면(#rank 등) 위쪽 검색 줄은 탭바 돋보기로 대신함 */
+html.fnd :is(.c2srch,#gs,#as){display:none!important}

@@ -6,9 +6,6 @@
 .fst-bar b{font-size:12px;font-weight:500;color:#A9A39A;white-space:nowrap}
 .fst-h{display:flex;align-items:center;gap:10px}
 .fst-h h1{flex:1;margin:0;font-size:24px;font-weight:900;line-height:1.3}
-.fst-sb{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #2E2E2E;background:#1C1C1C;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.fst-sb svg{width:20px;height:20px;fill:none;stroke:#F3EFE6;stroke-width:2}
-.fst-q input{width:100%;box-sizing:border-box;height:44px;padding:0 14px;border-radius:12px;border:1px solid #2E2E2E;background:#1C1C1C;color:#F3EFE6;font:inherit;font-size:16px}
 .fst-row{display:flex;gap:8px;flex:1;min-height:0}
 .fst-lb{width:40px;flex:none;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:14px;font-weight:700;color:#A9A39A;border-radius:10px;background:#171717}
 .fst-g{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-height:0}
@@ -18,7 +15,6 @@
 .fst-bd b{font-size:15px;font-weight:700;color:#F3EFE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fst-bd small{font-size:12px;font-weight:500;color:#A9A39A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fst-bd small.news{color:#FF7A1A}.fst-bd small.buzz{color:#FF9F5A}.fst-bd small.now{color:#8FD3FF}
-.fst-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:auto}
 .fst-any{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;border:1px solid #2E2E2E;background:transparent;color:#F3EFE6;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .fst-any svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 #fstHud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(var(--appw,393px),100vw);box-sizing:border-box;padding:6px 16px;z-index:60;pointer-events:none}
@@ -56,7 +52,6 @@ body.fst-play #iaSeg{visibility:hidden}
 .fst-qrb svg{width:100%;height:100%}
 .fst-qr p{margin:0;font-size:13px;line-height:1.6;color:#F3EFE6}
 /* 검색 결과 카드는 칸 높이가 없으므로 비율로(12/21) */
-.fst-res .fst-c{height:auto;aspect-ratio:3/4}
 
 /* 12/21 David: 작품 칸은 한 사람만 주목받지 않게 포스터 전체를 자르지 않고, 이름은 포스터 아래 */
 .fst-c.fst-w{background:transparent;border-radius:0}
@@ -68,5 +63,4 @@ body.fst-play #iaSeg{visibility:hidden}
 .fst-c:not(.fst-w){display:flex;flex-direction:column;align-items:center;background:transparent;border-radius:0}
 .fst-c:not(.fst-w) .fst-ph{position:relative;inset:auto;flex:1 1 0;min-height:0;aspect-ratio:7/9;max-width:100%;border-radius:12px;background-color:var(--ds-s2);--fy:.45}
 .fst-c:not(.fst-w) .fst-bd{position:static;flex:none;width:100%;box-sizing:border-box;height:46px;background:transparent;text-align:center;padding:4px 6px 2px}
-.fst-res .fst-c:not(.fst-w){aspect-ratio:3/4.4}
 .fst-bd b.fst-lg{font-size:13px;letter-spacing:-.04em;line-height:22px}

@@ -86,31 +86,33 @@ begin
       where t.a = any(p_center || v_1 || v_2) and t.b = any(p_center || v_1 || v_2) and (t.mj or p_center in (t.a, t.b))));
 end $$;
 
--- 화면: 두 배우를 잇는 가장 짧은 길. p_b가 비면 세 단계 넘게 떨어진 배우 한 명을 골라 줌
+-- 화면: 두 배우를 잇는 가장 짧은 길. p_b가 비면 세 단계 이상 떨어진 배우 한 명을 골라 줌
 -- 직접 함께한 작품이 있으면 항상 1단계. 그 밖의 중간 다리는 둘 다 주요 배역인 선만 씀. 같은 길이면 인연이 굵은 쪽
 create or replace function public.amap_path(p_a bigint, p_b bigint default null) returns jsonb
 language plpgsql volatile security definer set search_path to 'public' as $$
-declare v_h bigint[]; p bigint[]; v_b bigint := p_b;
+declare v_h bigint[]; p bigint[]; v_b bigint := p_b; v_ma boolean; v_mb boolean;
 begin
   perform api_quota_hit('amap_path', 200, 300);
   v_h := _amap_hid();
   if p_a = any(v_h) or not exists (select 1 from amap_node where person_id = p_a) then return null; end if;
+  v_ma := exists (select 1 from amap_e where a = p_a and mj); -- 주요 배역으로 이어진 작품이 없는 배우는 첫 다리만 아무 작품이나
   if v_b is null then
-    with n1 as (select b from amap_e where a = p_a and mj), n2 as (select distinct e.b from n1 join amap_e e on e.a = n1.b and e.mj)
+    with n1 as (select b from amap_e where a = p_a and (mj or not v_ma)), n2 as (select distinct e.b from n1 join amap_e e on e.a = n1.b and e.mj)
     select n.person_id into v_b from amap_node n where n.person_id not in (select b from n2) and n.person_id not in (select b from amap_e where a = p_a) and n.person_id <> p_a and n.person_id <> all(v_h)
       and exists (select 1 from amap_e e where e.a = n.person_id and e.mj) order by random() limit 1;
   end if;
   if v_b is null or v_b = p_a or v_b = any(v_h) or not exists (select 1 from amap_node where person_id = v_b) then return null; end if;
+  v_mb := exists (select 1 from amap_e where a = v_b and mj);
   if exists (select 1 from amap_e where a = p_a and b = v_b) then p := array[p_a, v_b]; end if;
   if p is null then
-    select array[p_a, x.b, v_b] into p from amap_e x join amap_e y on y.a = v_b and y.b = x.b and y.mj where x.a = p_a and x.mj and x.b <> all(v_h) order by 1 / (x.s + .02) + 1 / (y.s + .02) limit 1;
+    select array[p_a, x.b, v_b] into p from amap_e x join amap_e y on y.a = v_b and y.b = x.b and (y.mj or not v_mb) where x.a = p_a and (x.mj or not v_ma) and x.b <> all(v_h) order by 1 / (x.s + .02) + 1 / (y.s + .02) limit 1;
   end if;
   if p is null then
-    select array[p_a, x.b, y.b, v_b] into p from amap_e x join amap_e m on m.a = x.b and m.mj join amap_e y on y.a = v_b and y.b = m.b and y.mj where x.a = p_a and x.mj and x.b <> all(v_h) and y.b <> all(v_h) order by 1 / (x.s + .02) + 1 / (m.s + .02) + 1 / (y.s + .02) limit 1;
+    select array[p_a, x.b, y.b, v_b] into p from amap_e x join amap_e m on m.a = x.b and m.mj join amap_e y on y.a = v_b and y.b = m.b and (y.mj or not v_mb) where x.a = p_a and (x.mj or not v_ma) and x.b <> all(v_h) and y.b <> all(v_h) order by 1 / (x.s + .02) + 1 / (m.s + .02) + 1 / (y.s + .02) limit 1;
   end if;
   if p is null then
-    with l as materialized (select distinct on (m.b) m.b k, x.b v, 1 / (x.s + .02) + 1 / (m.s + .02) c from amap_e x join amap_e m on m.a = x.b and m.mj where x.a = p_a and x.mj and x.b <> all(v_h) and m.b <> all(v_h) order by m.b, 3),
-    r as materialized (select distinct on (m.b) m.b k, x.b v, 1 / (x.s + .02) + 1 / (m.s + .02) c from amap_e x join amap_e m on m.a = x.b and m.mj where x.a = v_b and x.mj and x.b <> all(v_h) and m.b <> all(v_h) order by m.b, 3),
+    with l as materialized (select distinct on (m.b) m.b k, x.b v, 1 / (x.s + .02) + 1 / (m.s + .02) c from amap_e x join amap_e m on m.a = x.b and m.mj where x.a = p_a and (x.mj or not v_ma) and x.b <> all(v_h) and m.b <> all(v_h) order by m.b, 3),
+    r as materialized (select distinct on (m.b) m.b k, x.b v, 1 / (x.s + .02) + 1 / (m.s + .02) c from amap_e x join amap_e m on m.a = x.b and m.mj where x.a = v_b and (x.mj or not v_mb) and x.b <> all(v_h) and m.b <> all(v_h) order by m.b, 3),
     z as (select array[p_a, l.v, l.k, r.v, v_b] q, l.c + r.c c from l join r using (k)
       union all (select array[p_a, l.v, l.k, r.k, r.v, v_b], 1000 + l.c + r.c + 1 / (e.s + .02) from l join amap_e e on e.a = l.k and e.mj join r on r.k = e.b order by 2 limit 1))
     select q into p from z order by c limit 1;
@@ -125,3 +127,5 @@ grant execute on function public.amap_net(bigint), public.amap_path(bigint, bigi
 -- 칸 지도는 더 쓰지 않음: 읽기를 닫고 자리 계산을 멈춤(표와 함수는 새 화면이 확정된 뒤 정리)
 revoke execute on function public.amap_view(bigint, int, int) from public, anon, authenticated;
 select cron.alter_job(jobid, active := false) from cron.job where jobname = 'dc-amap-kick';
+-- w, mj 칸을 채움
+select public.amap_build();

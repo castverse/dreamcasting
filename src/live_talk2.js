@@ -147,7 +147,7 @@ function tk2WkPo(c){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\
  const W=tk2Works(c);G.forEach(y=>{for(const m of String(y.title||'').matchAll(/['\u2018〈《]([^'\u2018\u2019〈〉《》]{2,20})['\u2019〉》]/g))W.push(m[1])});
  for(const w of [...new Set(W)].slice(0,3)){const u=typeof c3Po==='function'?c3Po(w):'';if(u===null)return '';if(u&&!u.startsWith('data:')&&!TK2.bad.has(u))return u}return ''}
 /* 열리지 않는 사진(지워졌거나 막힌 기사 사진)은 기억해 두고 다음 후보로 */
-function tk2Probe(L){for(const {ph:u} of L)if(u&&!TK2.seen.has(u)){TK2.seen.add(u);const im=new Image();im.onerror=()=>{TK2.bad.add(u)};im.src=u}}
+function tk2Probe(L){for(const {ph:u} of L)if(u&&!TK2.seen.has(u)){TK2.seen.add(u);const go=n=>{const im=new Image();im.onerror=()=>{/* 잠깐 끊긴 것과 구분: 1.5초 뒤 한 번 더, 오프라인이면 나중에 다시 */if(navigator.onLine===false){TK2.seen.delete(u);return}if(n)TK2.bad.add(u);else setTimeout(()=>go(1),1500)};im.src=u};go(0)}}
 function tk2Photos(L){let prev='';const ok=u=>u&&!TK2.bad.has(u);for(const c of L){if(c.k==='s'||c.k==='e')continue;let cand,wp='';
   if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&c.x.cand;cand=[n?c2Ph(n):'',tk2Po(c.x)].filter(ok);if(!cand.length)cand=[wp=tk2WkPo(c)].filter(ok)}
   else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok))}
@@ -183,10 +183,10 @@ let TK2_LD=0;
 document.addEventListener('click',e=>{if(e.target.closest('[data-act="tk2re"]')){e.preventDefault();TK2.rdy=false;TK2.err=0;IATK.at=0;TK2_LD=0;tk2Paint()}});
 function tk2Tick(){const on=tk2On();document.documentElement.classList.toggle('tk2on',on);if(!on){TK2.was=false;return}
  /* 다른 화면에서 돌아오면 새로 받고 다시 그림(방금 쓴 글, 새 최애) */if(!TK2.was){TK2.was=true;const pg=document.querySelector('#tk2 .tk2-pg');if(pg&&TK2.i)pg.scrollTop=TK2.i*pg.clientHeight;if(TK2.rdy){TK2_LD=0;TK2.meAt=0;TK2.favAt=0;IATK.at=0;}}
- if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);tk2Data().catch(()=>{}).then(()=>{TK2.rdy=true;if(tk2On())tk2Paint()})}
+ if(Date.now()-TK2_LD>30e3||(TK2_MINE&&TK2.rdy&&TK2.sig!==null&&tk2Sig()!==TK2.sig&&Date.now()-TK2_LD>2e3)){TK2_LD=Date.now();/* 받기가 늦으면 6초 뒤에는 받은 것만으로 */setTimeout(()=>{TK2.rdy=true},6e3);const wid=TK2.wid;tk2Data().catch(()=>{}).then(()=>{if(wid&&wid===TK2.wid)TK2.wd=1;TK2.rdy=true;if(tk2On())tk2Paint()})}
  tk2Paint();tk2Open()}
 /* 배우 페이지나 리그에서 누른 소식(NW.open)은 이 화면이 뜬 뒤 바로 시트로 */
-function tk2Open(){const id=NW.open;if(!id)return;const x=[NW.d,NW.ac,NW.acf,TK2.raw].flatMap(l=>l||[]).find(y=>String(y.id)===String(id));if(!x&&!TK2.rdy)return;NW.open=null;if(x)setTimeout(()=>{if(tk2On())nwSheet(x)},60)}
+function tk2Open(){const id=NW.open;if(!id)return;const x=[NW.d,NW.ac,NW.acf,TK2.raw].flatMap(l=>l||[]).find(y=>String(y.id)===String(id));if(!x){/* 받아 둔 목록에 없으면 소식을 한 번 새로 받아 본 뒤에 포기 */if(TK2.wid!==id){TK2.wid=id;TK2.wd=0;NW.at=0;TK2_LD=0}else if(TK2.wd){NW.open=null;TK2.wid=null}return}NW.open=null;TK2.wid=null;setTimeout(()=>{if(tk2On())nwSheet(x)},60)}
 /* 12/23 David(탭을 누르면 옛 화면이 잠깐 보임): 예전 이야기 화면은 그리지도, 그 데이터를 받지도 않음. 탭을 누른 그 순간 새 피드를 그리고, 떠날 때도 바로 표시를 지움(docs/rules/2026-12-23-talk-no-old.md) */
 if(TK2_ON){hubRender=function(){if(tk2On())tk2Tick()};talkMount=async function(){if(tk2On())tk2Tick()};newsMount=async function(){};
  const f=applyView;applyView=function(){const r=f.apply(this,arguments);document.documentElement.classList.toggle('tk2on',tk2On());return r}}

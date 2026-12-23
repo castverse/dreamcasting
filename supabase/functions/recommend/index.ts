@@ -265,8 +265,10 @@ Deno.serve(async (req) => {
       roles.sort((a: { slot: string }, z: { slot: string }) => order.indexOf(a.slot) - order.indexOf(z.slot));
       for (const r of roles) if (r.orig) origs.add(r.orig);
       const topByRole: Record<string, Pool> = {};
+      const live = new Set<string>(); // fill: 이 판의 모든 배역에 이미 올라 있는 이름(한 배우가 두 배역에 들어가지 않게)
       for (const r of roles) {
-        const cs = await (await rest(`candidates?select=name,votes(count)&role_id=eq.${r.id}&order=id`)).json();
+        const cs = await (await rest(`candidates?select=name,in_set,votes(count)&role_id=eq.${r.id}&order=id`)).json();
+        if (b.fill) for (const c of Array.isArray(cs) ? cs : []) if (c.in_set) { live.add(c.name); usedTopic.add(c.name); }
         const top = (Array.isArray(cs) ? cs : []).sort((a: { votes: { count: number }[] }, z: { votes: { count: number }[] }) => (z.votes?.[0]?.count || 0) - (a.votes?.[0]?.count || 0))[0];
         if (top) { const p = await findPerson(top.name); if (p) topByRole[r.slot] = p; }
       }
@@ -274,10 +276,15 @@ Deno.serve(async (req) => {
         const cands = await (await rest(`candidates?select=id,name,pick,in_set,votes(count)&role_id=eq.${r.id}`)).json();
         // 12/6: rids를 주면 그 배역만 새로 뽑고, 나머지 배역(투표 진행 중)은 건드리지 않음. 기존 후보 이름은 겹치지 않게 막음
         if (Array.isArray(b.rids) && !b.rids.includes(r.id)) { for (const c of (Array.isArray(cands) ? cands : [])) if (c.in_set) usedTopic.add(c.name); continue; }
+        // 12/23: fill이면 지금 후보는 그대로 두고 모자란 자리만 더함. 숨긴 후보(운영자가 뺀 사람 포함)는 다시 넣지 않음
+        const inSet = (Array.isArray(cands) ? cands : []).filter((c: { in_set: boolean }) => c.in_set).length;
+        if (b.fill) { if (inSet >= 6) continue; for (const c of (Array.isArray(cands) ? cands : [])) usedTopic.add(c.name); }
         const seedNames = new Set<string>((Array.isArray(cands) ? cands : []).filter((c: { pick: string }) => c.pick === "seed" || c.pick === "user").map((c: { name: string }) => c.name));
         const partnerSlot = r.slot === "male_lead" ? "female_lead" : r.slot === "female_lead" ? "male_lead" : r.slot === "male_sub" ? "male_lead" : r.slot === "female_sub" ? "female_lead" : r.slot === "support" ? "lead" : r.slot === "lead" ? "support" : "";
-        const picks = await chooseForRole({ role: r, topic: t, partnerTop: topByRole[partnerSlot] || null, usedWild, seedNames, usedTopic, origs, usage });
-        for (const p of picks) { usedTopic.add(p.pool.name); usage.set(p.pool.name, (usage.get(p.pool.name) || 0) + 1); }
+        const chosen = await chooseForRole({ role: r, topic: t, partnerTop: topByRole[partnerSlot] || null, usedWild, seedNames, usedTopic, origs, usage });
+        // fill: 나이 범위를 넓힌 마지막 채우기는 usedTopic을 보지 않으므로 이름으로 한 번 더 거름
+        const picks = b.fill ? chosen.filter((p) => !(Array.isArray(cands) ? cands : []).some((c: { name: string }) => c.name === p.pool.name) && !live.has(p.pool.name)).slice(0, 6 - inSet) : chosen;
+        for (const p of picks) { usedTopic.add(p.pool.name); live.add(p.pool.name); usage.set(p.pool.name, (usage.get(p.pool.name) || 0) + 1); }
         const keep = new Set<number>();
         for (const p of picks) {
           const ex = (Array.isArray(cands) ? cands : []).find((c: { name: string }) => c.name === p.pool.name);
@@ -285,7 +292,7 @@ Deno.serve(async (req) => {
           if (ex) { await rest(`candidates?id=eq.${ex.id}`, { method: "PATCH", body: JSON.stringify(body) }); keep.add(ex.id); }
           else { const ins = await rest("candidates", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ role_id: r.id, name: p.pool.name.replace(/\s*\(.*\)$/, ""), ...body }) }); const j = await ins.json(); if (Array.isArray(j) && j[0]) keep.add(j[0].id); else out.push({ err: j }); }
         }
-        for (const c of (Array.isArray(cands) ? cands : [])) if (!keep.has(c.id) && c.pick !== "seed") { /* 기사나 운영자가 넣은 후보(seed)는 유지 */ const voted = (c.votes?.[0]?.count || 0) > 0; await rest(`candidates?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ in_set: voted }) }); }
+        if (!b.fill) for (const c of (Array.isArray(cands) ? cands : [])) if (!keep.has(c.id) && c.pick !== "seed") { /* 기사나 운영자가 넣은 후보(seed)는 유지 */ const voted = (c.votes?.[0]?.count || 0) > 0; await rest(`candidates?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ in_set: voted }) }); }
         out.push({ t: t.title, ch: r.ch, picks: picks.map((p) => `${p.pick}:${p.pool.name}`) });
       }
     }

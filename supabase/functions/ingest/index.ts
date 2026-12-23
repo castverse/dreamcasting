@@ -168,11 +168,10 @@ async function newsCount(name: string) {
 async function signals(daily: boolean, limit: number, offset = 0, news = true) {
   // 실행 시간 한도(150초) 전에 멈추고 모은 것까지 저장
   const t0 = Date.now(), late = () => Date.now() - t0 > 110000;
-  const cs = await (await rest("candidates?select=person_id,pool_id&in_set=is.true&limit=2000")).json();
-  const ids = new Set<number>(), pools: number[] = [];
-  for (const c of Array.isArray(cs) ? cs : []) { if (c.person_id) ids.add(c.person_id); else if (c.pool_id) pools.push(c.pool_id); }
-  for (let i = 0; i < pools.length; i += 200) { const r = await (await rest(`cast_pool?select=person_id&id=in.(${pools.slice(i, i + 200).join(",")})`)).json(); for (const x of Array.isArray(r) ? r : []) if (x.person_id) ids.add(x.person_id); }
-  const ppl = ids.size ? await (await rest(`people?select=id,name,tmdb_id,qid&id=in.(${[...ids].join(",")})`)).json() : [];
+  // 12/23: 대상은 서버 함수가 정함(열린 판과 초안 후보, 열린 화제성 촉의 배우, 팬이 있는 배우, 이번 라운드 리그 배우). 예전에는 후보 2,000줄까지만 읽어 촉에 걸린 배우가 빠졌음
+  const ppl = await (await rest("rpc/signal_targets", { method: "POST", body: "{}" })).json() as { id: number; name: string; tmdb_id: number | null; qid: string | null }[];
+  if (!Array.isArray(ppl)) throw new Error("signal_targets " + JSON.stringify(ppl).slice(0, 200));
+  const ids = new Set<number>(ppl.map((p) => p.id));
   const hour = new Date(); hour.setMinutes(0, 0, 0);
   const at = hour.toISOString();
   const rows: Record<string, unknown>[] = [];

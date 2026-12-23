@@ -127,7 +127,7 @@ async function run(req: Request) {
   let b: { phase?: string; offset?: number; limit?: number } = {};
   try { b = await req.json(); } catch { /* 빈 본문 */ }
   const phase = b.phase || "collect", off = b.offset || 0, lim = Math.min(b.limit || 6, 8);
-  const all = await (await rest("topics?select=id,title,work,buzz_meta,buzz_raw&closed_at=is.null&order=id")).json();
+  const all = await (await rest("topics?select=id,title,work,buzz_meta,buzz_raw&closed_at=is.null&or=(auto.is.null,auto->>status.is.null,auto->>status.neq.excluded)&order=id")).json();
   const list = (Array.isArray(all) ? all : []) as { id: string; title: string; work?: { tmdb_id?: number }; buzz_meta?: { wiki?: string }; buzz_raw?: Record<string, unknown> }[];
   if (phase === "collect") {
     const part = list.slice(off, off + lim);

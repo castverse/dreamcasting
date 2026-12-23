@@ -37,7 +37,8 @@ Deno.serve(async (req) => {
   const out: Record<string, unknown> = {};
   try {
     if (b.netflix) {
-      const last = (await get("nf_top10?scope=eq.global&select=week&order=week.desc&limit=1"))[0]?.week || "2000-01-01";
+      // 나라별을 나중에 저장하므로 새 주인지는 나라별(KR) 기준. 중간에 끊기면 다음 날 다시 받음
+      const last = (await get("nf_top10?scope=eq.KR&select=week&order=week.desc&limit=1"))[0]?.week || "2000-01-01";
       const g = await tsv("all-weeks-global.tsv");
       const newest = g.reduce((m, x) => (x.week > m ? x.week : m), "");
       if (newest > last) {

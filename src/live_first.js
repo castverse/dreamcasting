@@ -176,8 +176,10 @@ const FST_AUTO=1800;
 function fstAuto(p,b,left){if(!FST_AUTO)return;const i=document.createElement('i');i.className='fst-tm';i.setAttribute('aria-hidden','true');b.appendChild(i);
  let ms=0,last=performance.now();const iv=setInterval(()=>{const now=performance.now(),dt=now-last;last=now;if(!p.isConnected){clearInterval(iv);return}if(document.hidden)return;
   ms+=Math.min(dt,200);i.style.transform=`scaleX(${Math.min(1,ms/FST_AUTO)})`;if(ms<FST_AUTO)return;
-  clearInterval(iv);track('peek_auto',{m:{left}});b.click()},50);
+  clearInterval(iv);track('peek_auto',{m:{left}});b.click();FST.auto=Date.now()},50);
  p.addEventListener('click',e=>{if(!e.target.closest('.peek-in')||e.target.closest('button'))return;clearInterval(iv);i.remove()})}
+/* 저절로 넘어가는 순간 "다음 판"을 누르던 손가락이 새 카드의 버튼(건너뛰기, 캐스팅)을 누르지 않게 0.5초 동안 손 탭을 받지 않음 */
+window.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-(FST.auto||0)<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* 6표째 결과 시트가 닫히면 다음 배역 카드를 보여 주지 않고 바로 리포트로(예전엔 최대 2초 동안 일곱 번째 카드가 보였음) */
 document.addEventListener('click',e=>{if(FST_AUTO&&FST.on&&e.target.closest('[data-act="peek-x"]')&&fstVotes()>=FST_N)dn9Check()});
 /* 2) 쉬어 가기: 3표 뒤 VS 한판, 5표 뒤 촉 하나(건너뛸 수 있고 표 수에는 안 셈). VS는 아직 덜 본 축을 가르는 대결(first_vs) */

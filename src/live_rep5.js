@@ -117,7 +117,7 @@ if(R5_ON&&typeof fstAnchor==='function'&&typeof fstClose==='function'){
   const C=r5Copy(s),B=fstBest(),cur={vs:'vs',pm:'pm',lg:'league'}[s.k],saved=(typeof BUD_SAVED!=='undefined'&&BUD_SAVED===true)||(typeof USER!=='undefined'&&USER&&!USER.is_anonymous),soon=r5Soon();
   const O=[['vs','VS 한판','둘 중 한 명'],['pm','촉','결과 맞히기'],['league','리그','내 팀 꾸리기'],['explore','아카이브','작품과 배우'],['talk','이야기','팬들 한마디']].filter(x=>x[0]!==cur).slice(0,4);
   const todo=(t,on,at)=>`<li${on?' class="done"':''}>${on?`<span><i>${r5Svg('<path d="M5 12.5l4.500 4.500L19 7.500"/>')}</i>${t}</span>`:`<button ${at}><i></i>${t}</button>`}</li>`;
-  ov.innerHTML=`<div class="fs-in op-open r5-open-in"><div class="r5-hd"><h1 class="ds-h1">먼저 이것부터</h1><span>모든 메뉴가 열렸어요</span></div>
+  ov.innerHTML=`<div class="fs-in op-open r5-open-in"><div class="r5-hd"><h1 class="ds-h1">먼저 이것부터</h1>${typeof dnaShBtn==='function'?dnaShBtn('sm'):'<span>모든 메뉴가 열렸어요</span>'}</div>
    <section class="r5-big">${r5Art(s)}<div><h2>${esc(C[0])}</h2><p>${esc(C[1])}</p><button class="ds-btn wide" ${C[4]}>${C[2]}</button></div></section>
    <div class="r5-oth">${O.map(x=>`<button data-act="op-go" data-v="${x[0]}">${r5Svg(R5_IC[x[0]])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
    <section class="r5-todo" aria-label="오늘의 세 가지"><p><b>오늘의 세 가지</b><em>1 / 3</em></p><ul>${todo('첫 리포트',1)}${todo(C[3],0,C[4])}${B.actor?todo('팬 되기',0,`data-act="fst-go" data-k="a" data-v="${esc(B.actor)}"`):''}</ul></section>

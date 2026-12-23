@@ -1,0 +1,39 @@
+/* @load 20261223-0800 친구가 보낸 배역 하나(live_share2.js)와 리포트 공유 버튼(live_share3.js) */
+/* 공유 시트는 리포트(9500)와 입구(10000)보다 위 */
+html:has(#dna) #shSheet,html:has(#gate) #shSheet,body.r5-open #shSheet{z-index:10050}
+#gate.sl-hold{display:block;overflow:hidden}
+.sl-wait{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:500 14px var(--ds-f-body);color:var(--ds-mute)}
+.sl{background:var(--ds-bg)}
+#gate.sl-hold .sl{position:absolute}
+.sl .sl-in{box-sizing:border-box;height:100%;min-height:520px;padding:14px 16px max(18px,env(safe-area-inset-bottom));gap:12px}
+.sl .sl-in header{flex:none;padding-right:0}
+.sl .sl-in header b{color:var(--ds-mute)}
+.sl .sl-in header button{min-width:44px;height:44px;margin:-10px 0;text-align:right;color:var(--ds-mute)}
+.sl .sl-in h2{flex:none;margin:0;font:700 20px/1.45 var(--ds-f-body);color:var(--ds-ink);word-break:keep-all;outline:none}
+.sl .sl-in h2 em{color:var(--ds-info)}
+.sl .sl-v{flex:none;margin:0 0 -8px;font:500 13px var(--ds-f-body);color:var(--ds-mute)}
+.sl .sl-g{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.sl .sl-c{min-height:0;border-radius:var(--ds-r-m);background:var(--ds-s2)}
+.sl .sl-c .sl-ph{height:100%;aspect-ratio:auto;background-color:var(--ds-s3);background-position:center 18%}
+.sl .sl-c.on{border-color:var(--ds-cta)}
+.sl .sl-c b{font:700 15px var(--ds-f-body)}
+.sl .sl-more{flex:none;align-self:center}
+.sl .sl-n{flex:none;font:400 13px/1.55 var(--ds-f-body);color:var(--ds-mute);word-break:keep-all}
+/* 결과: 내 픽만 크림, 나머지는 회색 */
+.sl .sl-bars i{background:linear-gradient(90deg,var(--ds-mute2) var(--p),var(--ds-s3) var(--p))}
+.sl .sl-bars .me i{background:linear-gradient(90deg,var(--ds-info) var(--p),var(--ds-s3) var(--p))}
+.sl .sl-res{justify-content:flex-start;gap:14px}
+.sl .sl-me{flex:0 1 300px;min-height:120px;align-self:center;position:relative;aspect-ratio:3/4;max-width:100%}
+.sl .sl-me .sl-ph{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;border-radius:var(--ds-r-m);background-color:var(--ds-s3);background-position:center 18%}
+.sl .sl-me i{position:absolute;right:-10px;bottom:12px;padding:5px 10px;border-radius:var(--ds-r-s);background:var(--ds-cta);color:#111;font:400 15px var(--ds-f-disp);font-style:normal;transform:rotate(-6deg)}
+.sl .sl-r{text-align:center}
+.sl .sl-bars{flex:none;background:var(--ds-s2);border-radius:var(--ds-r-m)}
+.sl .sl-end{margin-top:auto;color:var(--ds-ink)}
+.sl .sl-res .ds-btn{flex:none}
+.sl .sl-res .ds-btn.sec{height:46px}
+.sl .sl-wl{flex:none;height:32px;align-self:center;font-size:13px}
+/* 리포트 공유 버튼 */
+.dnsh{display:flex;align-items:center;justify-content:center;gap:7px;margin:12px auto 0}
+.dnsh{position:relative;z-index:1}#dna .dnsh{margin-top:30px}
+.dnsh.sm{margin:0;flex:none;align-self:center}
+.dnsh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

@@ -265,12 +265,13 @@ a.dl-ol{color:inherit;text-decoration:none;border-bottom:1px dashed currentColor
 .wkx-fav small{font-size:11px;color:var(--mute)}.wkx-fav b{display:block;font-size:17px}.wkx-fav p{margin:2px 0 0;font-size:12px;color:var(--mute)}
 .wkx-next{display:flex;align-items:center;gap:6px;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--hot) 18%,var(--card));color:var(--ink);text-decoration:none;font-size:13px}.wkx-next i{margin-left:auto;font-style:normal}
 /* 작품 페이지 탭 */
-.ttabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:12px -4px 10px;padding:6px 4px;background:var(--bg,#fafafa);border-bottom:1px solid var(--line)}
+.ttabs{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:12px -4px 10px;padding:6px 4px;background:var(--bg,#fafafa);border-bottom:1px solid var(--line)}
 .ttabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:600;padding:6px 0;border-radius:10px;cursor:pointer}
 .ttabs button span{font-size:18px}.ttabs button.on{color:var(--ink);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .ttabs button i{font-style:normal;font-size:10px;font-weight:800}
 .tpane{display:none}.tpane.on{display:block;animation:dpgIn .2s}
 .tpane[data-k="team"] #sideTop{margin-top:18px}
+.tpane #faBox{margin-top:34px;scroll-margin-top:74px}
 /* 하나로 합친 토론 */
 .tf-form{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--card)}
 .tf-form textarea{width:100%;border:0;resize:vertical;font:inherit;font-size:14px;background:transparent;color:var(--ink);outline:none}
@@ -1044,3 +1045,6 @@ body[data-view="deck"] .undobar.on{transform:none}
 body[data-view="deck"] .undobar>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body[data-view="deck"] .undobar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:46px;height:46px;padding:0;border-radius:50%;background:var(--ds-s3);color:var(--ds-ink);box-shadow:inset 0 0 0 1.5px var(--ds-cta);font-size:10px;font-weight:700;line-height:1.2;letter-spacing:-.04em}
 body[data-view="deck"] .undobar b{min-width:0;font-size:13px;line-height:1.1;order:-1}
+/* 12/23: 스크롤하면 탭 줄 첫 칸이 돌아가기 버튼 밑에 깔리던 것 */
+body.tp-pn:is(.abk-on,.cvbk) .ttabs{top:52px}
+body.tp-pn:is(.abk-on,.cvbk) .tpane #faBox{scroll-margin-top:122px}

@@ -60,11 +60,11 @@ async function rcLoad(tag){const k=tag||'';if(RC.data[k]||RC.busy)return;RC.busy
  try{const d=await rpc('role_catalog',{tag:tag||null})||{roles:[],counts:{}};RC.data[k]=d;await loadNames((d.roles||[]).map(r=>r.top&&r.top.name).filter(Boolean)).catch(()=>{})}catch(e){RC.data[k]={roles:[],counts:{},err:1}}
  RC.busy=false;if(curView()==='types')rcRender()}
 function rcLeft(t){if(!t)return '';const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
-function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
+function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name&&+r.top.v>=LOWN?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
  return `<article class="rc-c"><a class="rc-p" href="#${esc(r.tid)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((r.title||'?')[0])}</span></a>
  <div class="rc-b"><a class="rc-t" href="#${esc(r.tid)}"><small>${esc(r.title)}</small><b>${esc(nm)} 역</b></a>${r.descr?`<p>${esc(r.descr)}</p>`:''}
  ${(r.tags||[]).length?`<div class="rc-tg">${r.tags.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}" class="${RC.tag===g.id?'on':''}">${esc(g.l)}</button>`).join('')}</div>`:''}
- <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>아직 표 없음</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
+ <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>${r.top&&r.top.name?'표가 모이는 중':'아직 표 없음'}</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
  ${dk?`<button class="b sm buy" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types">${r.mine?'내 표 보기':'이 배역으로 한판'}</button>`:`<a class="b sm" href="#${esc(r.tid)}">싱크로율 매기기</a>`}</div>
  <small class="rc-d">${r.closes_at?rcLeft(r.closes_at):''}${dk?`${r.closes_at?', ':''}후보 ${fmt(r.cands||0)}명`:''}</small></div></article>`}
 function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,cur=RC.data[RC.tag||'']||null,cnt=(all&&all.counts)||{};
@@ -87,7 +87,7 @@ renderRank=function(){const b=$('#rank');if(!b)return;if(!EYE){b.innerHTML='<p c
  const L=EYE.board||[];
  b.innerHTML=(L.length?`<div class="c2rk">${L.map(r=>`<a class="c2rr${!r.priv&&PROF&&r.nickname===PROF.nickname?' me':''}"${r.priv?'':` href="#u/${encodeURIComponent(r.nickname)}"`}><span class="n">${r.rank}</span><span class="av ini">${esc(String(r.nickname).slice(0,1))}</span><span class="nm"><b>${esc(r.nickname)}</b><small>촉 ${fmt(r.n)}개 중 ${fmt(r.hits)}개 적중</small></span><span class="v">${r.rate}<small>%</small></span></a>`).join('')}</div>`:'<p class="empty3">촉 예측이 정산되면 적중률 순위가 생겨요.</p>')
   +`<button class="s1q" data-act="s1pts">포인트, 명성, 안목은 어떻게 달라요?</button>`};
-const PTS_INFO=[['포인트','촉에 거는 화폐','투표, VS 연속 보너스, 토론, 받은 공감, 촉 적중으로 쌓여요. 촉 예측, 심화 분석, AI 포스터에 써요. 충전하거나 현금, 상품으로 바꿀 수 없어요.'],
+const PTS_INFO=[['포인트','촉에 거는 화폐','투표, VS 연속 보너스, 이야기, 받은 공감, 촉 적중으로 쌓여요. 촉 예측, 심화 분석, AI 포스터에 써요. 충전하거나 현금, 상품으로 바꿀 수 없어요.'],
  ['명성','회원 등급을 올리는 기여 점수','캐스트버스에 기여한 만큼만 쌓이고 줄지 않아요. 촉에서 딴 포인트는 명성에 들어가지 않아요. 등급이 오르면 두 표, 판 제안, 후보 한도 같은 권한이 열려요.'],
  ['안목','촉을 맞히는 실력','정산된 촉 예측 중 맞힌 비율로 안목 랭킹을 매겨요. 예측이 적을 때 한두 번의 적중으로 1위가 되지 않게 보정해요. 포인트를 많이 모아도 안목 순위는 살 수 없어요.']];
 function s1Pts(){let el=$('#s1Sheet');if(!el){el=document.createElement('div');el.id='s1Sheet';el.className='s1sh';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','포인트, 명성, 안목');document.body.appendChild(el)}

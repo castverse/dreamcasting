@@ -1,25 +1,25 @@
-/* ================= 작품 페이지 탭: 투표, 팀, 토론, 정보 (VS 한판은 하단 메뉴로) ================= */
-var TTABS=[['vote','🗳️','배역'],['team','👥','팀'],['talk','💬','토론'],['fan','🖼️','팬 콘텐츠'],['info','🎬','정보']];
+/* ================= 판 페이지 탭: 배역 투표, 팀, 이야기, 작품 정보. 첫 화면 네 칸(live_root.js rtTpTiles)과 이름이 같아야 함 (VS 한판은 하단 메뉴로) ================= */
+var TTABS=[['vote','🗳️','배역 투표'],['team','👥','팀'],['talk','💬','이야기'],['info','🎬','작품 정보']];
 var TTAB='vote',TTAB_NEXT=null,TF={f:'all',sort:'hot'};
 (function setupTopicTabs(){const tv=$('#topicView');if(!tv||$('#tTabs'))return;const th=tv.querySelector('.th');
  const nav=document.createElement('nav');nav.id='tTabs';nav.className='ttabs';nav.setAttribute('aria-label','작품 메뉴');
  nav.innerHTML=TTABS.map(([k,ic,l])=>`<button data-act="ttab" data-k="${k}" class="${k===TTAB?'on':''}"><span aria-hidden="true">${ic}</span>${l}<i id="tt_${k}"></i></button>`).join('');
  th.after(nav);
  const pane=k=>{const d=document.createElement('div');d.className='tpane';d.dataset.k=k;return d};
- const P=Object.fromEntries(TTABS.map(([k])=>[k,pane(k)]));let at=nav;for(const k of ['vote','team','talk','fan','info']){at.after(P[k]);at=P[k]}
+ const P=Object.fromEntries(TTABS.map(([k])=>[k,pane(k)]));let at=nav;for(const k of ['vote','team','talk','info']){at.after(P[k]);at=P[k]}
  const mv=(k,el)=>{if(el)P[k].appendChild(el)};
  mv('vote',$('#cTitle')&&$('#cTitle').parentElement);mv('vote',$('#chart')&&$('#chart').parentElement);
  const rh=[...tv.querySelectorAll('.sh h2')].find(h=>h.textContent.trim()==='배역 보드');mv('vote',rh&&rh.parentElement);mv('vote',$('#roles'));
  mv('team',$('#talkBox'));mv('team',$('#sideTop'));
  const vh=document.createElement('div');vh.id='vsHere';vh.className='vshere';P.vote.appendChild(vh);
  const fd=document.createElement('section');fd.id='tFeed';fd.className='tfeed';P.talk.appendChild(fd);
- const fa=document.createElement('section');fa.id='faBox';fa.className='fabox';P.fan.appendChild(fa);
+ const fa=document.createElement('section');fa.id='faBox';fa.className='fabox';P.talk.appendChild(fa);/* 12/23: 팬 콘텐츠(팬 포스터, SNS 글)는 이야기 칸 아래쪽 */
  for(const id of ['tWork','tStats','tWatch','poster'])mv('info',$('#'+id));
  setTTab('vote')})();
-function setTTab(k,f){TTAB=k;if(f!==undefined)TF.f=f;document.querySelectorAll('#tTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
- document.querySelectorAll('.tpane').forEach(p=>p.classList.toggle('on',p.dataset.k===k));if(k==='talk')renderTFeed();if(k==='fan'&&typeof faLoad==='function')faLoad(SEL);}
+function setTTab(k,f){const fan=k==='fan';if(fan)k='talk';TTAB=k;if(f!==undefined)TF.f=f;document.querySelectorAll('#tTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ document.querySelectorAll('.tpane').forEach(p=>p.classList.toggle('on',p.dataset.k===k));if(k==='talk'){renderTFeed();if(typeof faLoad==='function')faLoad(SEL);if(fan)setTimeout(()=>{const b=$('#faBox');if(b)b.scrollIntoView({block:'start'})},80)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ttab"]');if(!b)return;e.preventDefault();setTTab(b.dataset.k,b.dataset.f);
- const nav=$('#tTabs');if(nav&&b.closest('.tpane'))nav.scrollIntoView({behavior:'smooth',block:'start'});try{track('topic_tab',{t:SEL,m:{k:b.dataset.k}})}catch(err){}});
+ const nav=$('#tTabs');if(nav&&b.closest('.tpane')&&b.dataset.k!=='fan')nav.scrollIntoView({behavior:'smooth',block:'start'});try{track('topic_tab',{t:SEL,m:{k:b.dataset.k}})}catch(err){}});
 /* #작품/talk 주소(카드의 토론방 버튼, 알림)는 토론 탭을 바로 엶 (12/1) */
 /* 12/1 QA: #작품/talk 주소로 새로 들어오거나 새로고침해도 토론 탭이 열리게(첫 라우팅 전에 #작품으로 바꿔 두고 나중에 탭 전환) */
 (function(){const m=/^(.+)\/(talk|feed)$/.exec(decodeURIComponent(location.hash.slice(1)));if(!m)return;const id=m[1],t0=Date.now();history.replaceState(null,'','#'+encodeURIComponent(id));
@@ -45,7 +45,7 @@ function renderTFeed(){const box=$('#tFeed');if(!box||!D)return;const all=D.comm
   <div class="tf-a"><button class="lk${liked?' on':''}" data-act="likec" data-id="${c.id}" ${c.mine?'disabled':''} aria-label="공감">♥ ${fmt(c.up)}</button>${re?'':`<button data-act="tf-re" data-id="${c.id}">답글${kids(c.id).length?` ${kids(c.id).length}`:''}</button>`}${c.mine?`<button data-act="tdel" data-id="${c.id}">삭제</button>`:`<button class="meh" data-act="tf-meh" data-id="${c.id}">별로예요</button>`}</div>
   ${re?'':`<div class="tf-rf" id="tfr${c.id}" hidden><input type="text" maxlength="500" placeholder="답글 쓰기" aria-label="답글"><button class="b sm" data-act="tf-post" data-parent="${c.id}">등록</button></div>`}</div>`};
  const tagOpts=`<option value="">작품 전체 이야기</option>${myC?`<option value="c${myC.ckey}">내 캐스팅 팀 이야기</option>`:''}${roles.map(r=>`<option value="r${r.id}">${esc(chS(r.ch||''))} 역 이야기</option>`).join('')}`;
- box.innerHTML=`<div class="sh"><h2>토론</h2></div>
+ box.innerHTML=`<div class="sh"><h2>이야기</h2></div>
  <div class="tf-form"><textarea id="tfNew" maxlength="500" rows="2" placeholder="이 캐스팅에 대한 생각. 근거를 들면 공감을 더 받아요"></textarea><div class="tf-row"><select id="tfTag" aria-label="글 주제">${tagOpts}</select><button class="b sm buy" data-act="tf-post">글 쓰기</button></div></div>
  <div class="tf-chips" role="tablist">${chips.map(([k,l])=>`<button class="${TF.f===k?'on':''}" data-act="tf-f" data-k="${k}">${esc(l)}</button>`).join('')}</div>
  <div class="tf-sort"><button class="${TF.sort==='hot'?'on':''}" data-act="tf-s" data-k="hot">공감순</button><button class="${TF.sort==='new'?'on':''}" data-act="tf-s" data-k="new">최신순</button><span>${top.length}개</span></div>

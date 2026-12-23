@@ -1,7 +1,7 @@
 /* ===== 12/20 시안 21: 모든 첫 화면을 배우 페이지 문법으로 + 길 잃지 않는 규칙 (David 승인) =====
    1) 캐스팅 탭, 탐색 탭 첫 화면(#rtRoot): 큰 그림 + 이름 + 지금 한 줄 + 네 칸. 하단 탭(캐스팅, 탐색)을 누르면 언제나 이 화면.
       칸을 누르면 그 화면(덱, VS, 촉, 리그 / 작품, 배우, 배역, 찾기). 처음 온 사람의 첫 리포트 한 길(op-lock, fst-play) 동안은 쓰지 않음
-   2) 판 페이지: 첫 화면은 포스터 머리 + 지금 한 줄 + 네 칸(배역 투표, 결과, 이야기, 작품 정보). 칸을 누르면 머리는 접히고 탭 줄
+   2) 판 페이지: 첫 화면은 포스터 머리 + 지금 한 줄 + 네 칸(배역 투표, 팀, 이야기, 작품 정보, 탭 줄과 같은 이름). 칸을 누르면 머리는 접히고 탭 줄
    3) 작품 상세 시트: 첫 화면은 머리 + 네 칸(출연진, 평점, 소개, 이 작품 판). 칸을 누르면 그 칸만, 위 탭 줄
    4) 경로 칩(#cvBack): "‹ 탐색 › 도깨비"처럼 지나온 길(최대 3칸). 어느 칸이든 누르면 그 단계로. 쌓인 길이 없으면 그 탭 첫 화면으로
    되돌리기: RT_ON=false */
@@ -94,9 +94,9 @@ document.addEventListener('click',e=>{const cb=e.target.closest('#cvBack');if(!c
 function rtTpOn(){return RT_ON&&typeof curView==='function'&&curView()==='topic'&&!rtLocked()&&!!document.getElementById('tTabs')}
 function rtTpTiles(){const t=typeof topic==='function'&&topic(),dk=(typeof DECK!=='undefined'&&DECK||[]).find(x=>x.id===(t&&t.id));const R=(dk&&dk.roles)||[];
  const ended=!!t&&typeof isOpen==='function'&&!isOpen(t);const mine=R.filter(r=>r.mine).length,talkN=(typeof TALK!=='undefined'&&TALK&&(TALK.posts||TALK.list||[]).length)||0;
- const L=[{k:'vote',t:ended?'배역과 후보':'배역 투표',ic:'vote',act:'rt-tp',a:ended?'투표가 끝났어요':R.length?`${R.length}배역 중 ${mine}개 고름`:'배역마다 한 표',b:ended?'후보와 득표':mine<R.length||!R.length?'남은 배역 고르기':'모두 골랐어요',on:!ended&&(!R.length||mine<R.length)},
-  {k:'team',t:'결과',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교',on:ended},{k:'talk',t:'이 판 이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'이야기 보고 남기기',b:'배역, 팀 이야기'},
-  {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}];if(ended){const x=L.splice(1,1)[0];L.unshift(x)}return L}
+ const L=[{k:'vote',t:'배역 투표',ic:'vote',act:'rt-tp',a:ended?'투표가 끝났어요':R.length?`${R.length}배역 중 ${mine}개 고름`:'배역마다 한 표',b:ended?'후보와 득표':mine<R.length||!R.length?'남은 배역 고르기':'모두 골랐어요',on:!ended&&(!R.length||mine<R.length)},
+  {k:'team',t:'팀',ic:'res',act:'rt-tp',a:'팀 순위',b:'내 캐스팅과 비교',on:ended},{k:'talk',t:'이야기',ic:'talk',act:'rt-tp',a:talkN?`글 ${talkN}개`:'이야기 보고 남기기',b:'배역, 팀 이야기'},
+  {k:'info',t:'작품 정보',ic:'info',act:'rt-tp',a:'원작, 출연진, 영상',b:'볼 수 있는 곳'}];return L}
 function rtTpLines(){const tx=id=>{const e=document.getElementById(id);return e?e.textContent.trim():''};const L=[];
  const ck=[tx('tClockL'),tx('tClock')].filter(Boolean).join(' '),vt=tx('tVotes');if(ck||vt)L.push([ck,vt].filter(Boolean).join(', '));const f=tx('tFact');if(f)L.push(f);const ie=document.getElementById('tInfo');if(ie){const c=ie.cloneNode(true);c.querySelectorAll('button,[data-act]').forEach(x=>x.remove());const i=c.textContent.replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();if(i)L.push(i)}return L.length?L:['배역마다 한 표, 다른 팬들의 선택은 고른 뒤에']}
 /* 12/22: 판 머리(.th) 바로 아래 칸들의 순서는 여기 한 곳에서만 정함. 칸마다 "머리 바로 다음"을 차지하려 하면 타이머끼리 자리를 뺏어 위아래가 계속 바뀜 */

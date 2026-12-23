@@ -21,13 +21,13 @@ function d4Act(s){const p=d4Pid(s);return '#a/'+encodeURIComponent(s.mine.name+(
 /* 이 배역 후보 득표(게스트 체험 표 포함). 공동 순위는 같은 수로 */
 function d4Rank(s){if(s.g)return {cs:s.cs||[],tot:s.tot,m:s.m,few:s.tot<(typeof LOWN!=='undefined'?LOWN:5)};const cs=(s.r.cands||[]).map(c=>({id:c.id,name:c.name,keep:c.keep,v:+c.votes||0}));let m=cs.find(c=>c.id===s.mine.id);if(!m){m={id:s.mine.id,name:s.mine.name,v:0};cs.push(m)}m.v=Math.max(m.v,+s.mine.votes||0);m.me=true;
  cs.sort((a,b)=>b.v-a.v||(b.me?1:0)-(a.me?1:0));const tot=cs.reduce((a,c)=>a+c.v,0);cs.forEach(c=>c.k=1+cs.filter(x=>x.v>c.v).length);return {cs,tot,m,few:tot<(typeof LOWN!=='undefined'?LOWN:5)}}
-/* 다른 사람 표가 있는 배역만 1위와 견줌 */
-function d4Sum(t,S){const o=S.filter(s=>s.tot>=2),n=o.filter(s=>s.rank===1).length;return {k:S.length,n:t.roles.length,o:o.length,same:n,unk:S.some(s=>s.unk)}}
+/* 표가 5표 이상 모인 배역만 1위와 견줌(12/23, 적을 때 순위 감추기) */
+function d4Sum(t,S){const o=S.filter(s=>s.tot>=LOWN),n=o.filter(s=>s.rank===1).length;return {k:S.length,n:t.roles.length,o:o.length,same:n,first:S.every(s=>s.tot<2),unk:S.some(s=>s.unk)}}
 function d4Line(t,S){const x=d4Sum(t,S);if(!x.k)return '아직 고른 배역이 없어요. 한 배역만 골라도 비교가 열려요';const a=x.k===x.n?'내 캐스팅 완성. ':`${x.n}역 중 ${x.k}역을 골랐어요. `;
- if(x.unk)return a.trim();if(!x.o)return a+'지금은 내가 첫 표예요';if(x.o===1)return a+(x.same?'모두의 1위와 같은 선택이에요':'모두의 1위와는 다른 선택이에요');
+ if(x.unk)return a.trim();if(!x.o)return a+(x.first?'지금은 내가 첫 표예요':'다른 팬들의 표가 모이는 중이에요');if(x.o===1)return a+(x.same?'모두의 1위와 같은 선택이에요':'모두의 1위와는 다른 선택이에요');
  return a+(x.same===x.o?`<b>${x.o}역 모두</b> 모두의 1위와 같아요`:x.same?`<b>${x.o}역 중 ${x.same}역</b>이 모두의 1위와 같아요`:'모두와 다른, 나만의 캐스팅이에요')}
 function d4Sub(t,S,k){const x=d4Sum(t,S);if(k==='me')return !x.k?'아직 비어 있어요':x.k===x.n?`${x.k}역 모두 골랐어요`:`${x.n}역 중 ${x.k}역 골랐어요`;
- if(k==='all')return !x.k?'고르면 열려요':x.unk?'배역별 순위 보기':!x.o?'내가 첫 표예요':x.same?`1위와 같은 배역 ${x.same}개`:'1위와 다른 선택';
+ if(k==='all')return !x.k?'고르면 열려요':x.unk?'배역별 순위 보기':!x.o?(x.first?'내가 첫 표예요':'표가 모이는 중'):x.same?`1위와 같은 배역 ${x.same}개`:'1위와 다른 선택';
  if(k==='talk'){const a=D4.tk[t.id],b=(D4.nw[t.id]||[]).length;return !a||a.err?'왜 이 배우일까':a.n?`한마디 ${fmt(a.n)}개${b?`, 소식 ${b}개`:''}`:b?`소식 ${b}개`:'아직 한마디 없음'}
  const m=D4.nx[d4Key(t,S)];return m&&m.actor?`${dnS(m.actor.name)}의 다른 배역`:m&&m.role?'닮은 배역 더':'이어서 고를 판'}
 function d4Tile(t,r,S,i){const s=S.find(x=>x.r===r);if(!s)return `<button type="button" class="d4-t no" data-act="d4-pick" data-i="${i}" aria-label="${esc(chS(r.ch))} 역 고르기"><b>고르기</b><small>${esc(chS(r.ch))} 역</small></button>`;
@@ -51,8 +51,8 @@ function d4All(t,S){if(!S.length)return `<div class="d4-em"><h2>한 배역만 �
  if(s.unk)return `${chips}<div class="d4-em sm"><p>${D4[d4PkKey(s)]===1?'다른 팬들의 선택을 모으고 있어요':'지금은 순위를 불러오지 못했어요. 배역을 다시 눌러 주세요'}</p></div>${bt}`;
  const {cs,tot,m,few}=d4Rank(s),nm=esc(dnS(m.name));
  const L=cs.slice(0,4);if(!L.includes(m)){L.pop();L.push(m)}const mx=Math.max(1,cs[0].v),w=m.v-1,top=cs[0];
- const h=tot<2?`${nm}, 이 배역의 첫 표예요`:m.k===1?(cs[1]&&cs[1].v===m.v?`${nm}, 지금 공동 1위예요`:`모두의 1위도 ${nm}${jj(dnS(m.name),'이에요','예요').slice(dnS(m.name).length)}`):w>0?`${nm}에게 함께 표를 준 팬 ${fmt(w)}명`:`${nm}, 내가 가장 먼저 알아봤어요`;
- const R=L.map(c=>{const u=hcImg(c.name);return `<div class="d4-r${c.me?' me':''}"><span class="d4-bg"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(dnS(c.name)[0])}</span><span class="d4-rt"><span><b>${c.v&&c.k?c.k+'위 ':''}${esc(dnS(c.name))}</b>${c.me?'<em>내 픽</em>':''}</span><i><u style="width:${Math.round(c.v/mx*100)}%"></u></i></span><strong>${few?`${c.v}<small>표</small>`:`${Math.round(c.v/Math.max(1,tot)*100)}<small>%</small>`}</strong></div>`}).join('');
+ const h=tot<2?`${nm}, 이 배역의 첫 표예요`:m.k===1&&!few?(cs[1]&&cs[1].v===m.v?`${nm}, 지금 공동 1위예요`:`모두의 1위도 ${nm}${jj(dnS(m.name),'이에요','예요').slice(dnS(m.name).length)}`):w>0?`${nm}에게 함께 표를 준 팬 ${fmt(w)}명`:`${nm}, 내가 가장 먼저 알아봤어요`;
+ const R=L.map(c=>{const u=hcImg(c.name);return `<div class="d4-r${c.me?' me':''}"><span class="d4-bg"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(dnS(c.name)[0])}</span><span class="d4-rt"><span><b>${c.v&&c.k&&!few?c.k+'위 ':''}${esc(dnS(c.name))}</b>${c.me?'<em>내 픽</em>':''}</span><i><u style="width:${Math.round(c.v/mx*100)}%"></u></i></span><strong>${few?`${c.v}<small>표</small>`:`${Math.round(c.v/Math.max(1,tot)*100)}<small>%</small>`}</strong></div>`}).join('');
  return `${chips}
  <h2 class="d4-h">${h}</h2><div class="d4-rs">${R}</div>${!s.g&&!s.mine.keep&&cs.length>4?`<button type="button" class="ds-link d4-more" data-act="ia-rank" data-rid="${s.r.id}">후보 ${cs.filter(c=>!c.keep).length}명 모두 보기, 지금까지 ${fmt(tot)}표</button>`:''}
  ${S.length>1?`<section class="d4-same" hidden><span></span><b></b></section>`:''}

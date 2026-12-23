@@ -20,7 +20,7 @@ function hcClose(t){const x=roundLeft(t),m=x.match(/D-\d+/);return m?m[0]:/오�
 function hcRailItems(t,r){const it=[],n=(t.news||[])[0],q=HCQ[t.id];
  it.push({tg:'마감',tx:`${chS(r.ch)} 역 투표 ${roundLeft(t)}`,href:'#'+t.id});
  if(n&&n.u)it.push({tg:'뉴스',tx:String(n.t||'').replace(/\s-\s[^-]+$/,''),href:goURL(t.id,'news','news',n.u),ext:1});
- if(q)it.push({tg:'토론',tx:`"${q.body}" 공감 ${q.up}`,href:'#'+t.id});
+ if(q)it.push({tg:'이야기',tx:`"${q.body}" 공감 ${q.up}`,href:'#'+t.id});
  it.push({tg:'VS',tx:`${chS(r.ch)} 역 1:1 대결이 열려 있어요`,href:'#vs'});
  const now=Date.now(),bio=(TOPICS||[]).find(x=>x.cat==='bio'&&!x.closed_at&&(!x.opens_at||Date.parse(x.opens_at)<=now)&&Date.parse(x.closes_at)>now&&x.id!==t.id);
  if(bio){const br=(bio.roles||[])[0];it.splice(1,0,{tg:'실화',tx:`${bio.title}${br?`, ${chS(br.ch)} 역은 누구?`:''}`,href:'#'+bio.id})}
@@ -29,7 +29,7 @@ function hcRail(t,r){const it=hcRailItems(t,r),x=it[HC.ri%it.length];return `<a 
 function hcTf(i,n){let off=i-HC.sel;if(off>n/2)off-=n;if(off<-n/2)off+=n;const on=i===HC.sel;
  return {on,off,tf:on?(HC.voted?'translateY(4px) scale(1.06)':'translateY(-10px) scale(1)'):`rotate(${off*9}deg) translateY(${Math.abs(off)*3}px) scale(.9)`,z:20-Math.abs(off)}}
 function hcHint(r,cs){const c=cs[HC.sel];if(HC.voted)return c.keep?'원작 그대로, 대체 불가에 한 표를 던졌어요':`${esc(dispName(c.name))}에게 한 표를 던졌어요`;if(r.mine)return '이 배역은 이미 투표했어요. 다음 배역으로 넘어가요';return ''}
-function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTxt(c.name):'';if(ag)parts.push(ag);if(r.mine&&tot)parts.push(`득표 ${Math.round((c.votes||0)/tot*100)}%`);
+function hcSub(c,r,tot){const parts=[];const ag=typeof ageTxt==='function'?ageTxt(c.name):'';if(ag)parts.push(ag);if(r.mine&&tot)parts.push(tot<LOWN?`${c.votes||0}표`:`득표 ${Math.round((c.votes||0)/tot*100)}%`);
  const rc=c.blurb&&c.blurb.recent?`최근작 《${c.blurb.recent.t}》`:'';if(rc)parts.push(rc);return parts.join(', ')}
 async function hcLoadQuote(tid){if(tid in HCQ||fqOn())return;HCQ[tid]=null;try{const {data}=await sb.from('v_thread').select('body,up').eq('topic_id',tid).order('up',{ascending:false}).limit(1);const q=data&&data[0];if(q&&q.up>0){HCQ[tid]=q;const t=curTopic();if(t&&t.id===tid){const d=$('#hcDock');if(d)d.innerHTML=hcQuote(t)}}}catch(e){}}
 function hcQuote(t){const q=HCQ[t.id];return q?`<a class="hc-quote" href="#${esc(t.id)}"><span class="lb">공감 1위</span><p>${esc(q.body)}</p><b class="hrt">♥ ${q.up}</b></a>`:''}
@@ -130,7 +130,7 @@ ${ty?`<div class="mp-type"><span class="tg">${esc(ty.tag)}</span><p>${esc(ty.say
  const same=s.tot>0&&s.rank===1,u=hcImg(s.mine.name);return `<div class="mr${same?' same':''}"><span class="ph" data-n="${esc(s.mine.name)}" data-p="${+(s.mine.pid||s.mine.person_id||0)||''}"${u?` style="background-image:url('${esc(u)}')"`:''}></span><div class="tx"><span class="ch">${esc(SLOT[r.slot]||'')} ${esc(chS(r.ch))}${r.orig?`<em>원작 ${esc(r.orig)}</em>`:''}</span><b>${dispHTML(s.mine.name)}${s.mine.keep?' <em class="kp2">대체 불가</em>':''}</b><small>${!s.tot?'아직 전체 표가 없어요':same?'전체 1위와 같은 선택':`전체 1위 ${esc(dnS(s.top.name))} ${Math.round(s.topShare*100)}%`}</small></div><span class="pc"><b>${s.tot?Math.round(s.share*100)+'%':'첫 표'}</b><small>${s.tot?`${s.rank}위 / ${s.n}명`:''}</small></span></div>`}).join('')}</div>
 ${ll.length?`<div class="mp-links"><b>원작과의 연결고리</b>${ll.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
 <div class="mp-n">${S.some(s=>s.tot)?`배역별 총 ${S.map(s=>s.tot).join(', ')}표 기준`:''}</div>
-${S.length&&S.length===t.roles.length?`<div class="fa-cta"><b>내 캐스팅으로 포스터를 만들었다면</b><p>직접 만든 팬 포스터를 올리고 공감을 나눠 보세요.</p><div class="fa-cta-b"><button class="hb main" data-act="fa-up" data-tid="${esc(t.id)}">팬 포스터 올리기</button><button class="hb" data-act="fa-see" data-tid="${esc(t.id)}">다른 팬 포스터 보기</button></div></div>`:''}<div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>결과와 토론방</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}
+${S.length&&S.length===t.roles.length?`<div class="fa-cta"><b>내 캐스팅으로 포스터를 만들었다면</b><p>직접 만든 팬 포스터를 올리고 공감을 나눠 보세요.</p><div class="fa-cta-b"><button class="hb main" data-act="fa-up" data-tid="${esc(t.id)}">팬 포스터 올리기</button><button class="hb" data-act="fa-see" data-tid="${esc(t.id)}">다른 팬 포스터 보기</button></div></div>`:''}<div class="hc-rel hot" id="hcRel">${hcRelLocal(t,S)}</div><div class="hc-go"><a class="hb gt" href="#${esc(t.id)}/talk"><span>💬</span>이야기</a><button class="hb gn" data-act="dk-nexttopic">다음 작품<span>›</span></button></div></div>`;hcRelServer(t);hcRelRoles(t)}
 const _hcRender2=renderDeck;
 renderDeck=function(){const box=$('#deck'),t=DECKV&&curTopic();if(box&&t&&DECK.length&&DR>=t.roles.length){cardLeave();return renderDoneC(box,t)}return _hcRender2()};
 

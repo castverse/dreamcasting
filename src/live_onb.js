@@ -91,9 +91,9 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
  let rows=((pk&&pk.top)||[]).map(x=>({name:x.name,v:+x.v+(x.name===me?1:0)}));if(!rows.some(x=>x.name===me))rows.push({name:me,v:mine});
  rows=rows.sort((a,b)=>b.v-a.v).slice(0,4);const mx=Math.max(1,...rows.map(x=>x.v));
  const ph=nm=>{const u=IMG['p:'+nm];return u?` style="background-image:url('${esc(u)}')"`:` data-i="${esc((nm||'?').slice(0,1))}"`};
- const dn=pkDonut(mine/tot,few?`${mine}/${tot}`:`${pct(mine)}%`);
+ const dn=few?pkDonut(tot/LOWN,`${tot}표`):pkDonut(mine/tot,`${pct(mine)}%`);
  const same=mine0?`나와 같은 선택 <b class="ds-num">${fmt(mine0)}</b>${mine0>=1?'명':''}`:tot0?'이 배우는 내가 첫 표':'';
- const msg=tot0===0?'이 배역의 첫 표예요':rows[0]&&(rows[0].name===me||rows[0].v===mine)?'지금 1위와 같은 표':`지금 1위 ${esc(dnS?dnS(rows[0].name):rows[0].name)}`;
+ const msg=tot0===0?'이 배역의 첫 표예요':few?`${LOWN}표가 모이면 순위가 열려요`:rows[0]&&(rows[0].name===me||rows[0].v===mine)?'지금 1위와 같은 표':`지금 1위 ${esc(dnS?dnS(rows[0].name):rows[0].name)}`;
  const tid=t&&t.id;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.setAttribute('role','dialog');el.setAttribute('aria-label',`${r.ch} 역 결과`);
  el.innerHTML=`<div class="peek-in pk2" data-act="pk2" data-noprs>

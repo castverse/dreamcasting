@@ -1,0 +1,5 @@
+/* @load 20261223-2130 캐스팅 첫 화면 맨 위 내 픽 결과 한 줄(live_mypick.js) */
+#rtRoot .c4-my{position:absolute;left:16px;right:16px;top:calc(66px + env(safe-area-inset-top,0px));z-index:3;overflow:hidden}
+#rtRoot.my .c4-hero.k0{top:calc(136px + env(safe-area-inset-top,0px))!important;height:calc(100% - 462px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}
+.mp-f{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ds-line2) center 15%/cover no-repeat}
+.nt-r .mp-f{width:48px;height:48px}

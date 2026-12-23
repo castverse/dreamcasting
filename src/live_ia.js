@@ -59,7 +59,7 @@ function iaPaint(hc,t,x){const nb=hc.querySelector('.ia-next .ia-nb');if(!nb)ret
  if(x&&x.actor){const a=x.actor,u=typeof hcImg==='function'?hcImg(a.name):'';C.push(iaCard('actor','이 배우 다른 배역도',esc(dnS(a.name)),`${esc(iaTitle(a.tid))} ${esc(chS(a.ch||''))} 역`,iaHref(a.tid),u||iaPo(a.tid)))}
  if(x&&x.role){const r=x.role,why=r.rtype?`${esc(chS(r.like||''))}${jj(chS(r.like||''),'과','와').slice(chS(r.like||'').length)} 같은 결`:(r.tag?`${esc(chS(r.like||''))}처럼 '${esc(r.tag)}'`:'');C.push(iaCard('role','닮은 배역 더',`${esc(chS(r.ch||''))} 역`,`${esc(iaTitle(r.tid))}${why?'<br>'+why:''}`,iaHref(r.tid),iaPo(r.tid)))}
  if(x&&x.work){const w=x.work;C.push(iaCard('work','비슷한 작품 판',esc(iaTitle(w.tid)||chS(w.ch||'')),w.gen?`${esc(w.gen)} 장르`:'같은 종류의 판',iaHref(w.tid),iaPo(w.tid)))}
- C.push(iaCard('talk','이 판 이야기','왜 이 배우일까','다른 팬들의 이유와 토론',`href="#${esc(t.id)}/talk"`,''));
+ C.push(iaCard('talk','이 판 이야기','왜 이 배우일까','다른 팬들의 이유와 이야기',`href="#${esc(t.id)}/talk"`,''));
  nb.innerHTML=C.join('');nb.classList.toggle('n3',C.length===3);nb.classList.toggle('n2',C.length<=2);
  try{track('ia_next_view',{t:t.id,m:{k:C.length,a:!!(x&&x.actor),r:!!(x&&x.role),w:!!(x&&x.work)}})}catch(e){}}
 function iaNext(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.ia-next'))return;const at=hc.querySelector('.mp-type')||hc.querySelector('.mp-tt');if(!at)return;
@@ -88,7 +88,7 @@ function iaRankSheet(t,r){const s=hcRoleStat(r);if(!s)return;const G=!(typeof US
  if(G&&s.mine){const m=cs.find(c=>c.id===s.mine.id);if(m&&m.votes<(+s.mine.votes||0))m.votes=+s.mine.votes||0}
  cs.sort((a,b)=>b.votes-a.votes);const tot=cs.reduce((a,c)=>a+c.votes,0),few=tot<(typeof LOWN!=='undefined'?LOWN:5);
  const L=cs.map((c,i)=>{const me=s.mine&&c.id===s.mine.id,u=typeof hcImg==='function'?hcImg(c.name):'',p=tot?Math.round(c.votes/tot*100):0;
-  return `<div class="ia-rk${me?' me':''}"><span class="n">${i+1}</span><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(dnS(c.name))}</b>${me?'<em>내 픽</em>':''}<i style="--p:${p}%"></i></span><span class="v">${few?c.votes+'표':p+'%'}</span></div>`}).join('');
+  return `<div class="ia-rk${me?' me':''}"><span class="n">${few?'':i+1}</span><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(dnS(c.name))}</b>${me?'<em>내 픽</em>':''}<i style="--p:${p}%"></i></span><span class="v">${few?c.votes+'표':p+'%'}</span></div>`}).join('');
  dSheet(`${esc(chS(r.ch))} 역 후보 전체`,`<p class="ia-rk-h">《${esc(t.title)}》 ${tot?`지금까지 ${fmt(tot)}표`:'아직 표가 없어요'}</p>${L}`);try{track('ia_rank',{t:t.id,r:r.id})}catch(e){}}
 async function iaWhy(t,rid,k){const r=t.roles.find(x=>x.id===rid),s=r&&hcRoleStat(r);if(!s)return;const ph=(IA_WHY.find(x=>x[0]===k)||[])[1];if(!ph)return;
  const prev=iaWhyGet(rid);try{localStorage.setItem('dc_whyr_'+rid,k)}catch(e){}
@@ -102,7 +102,7 @@ const IATP={};
 async function iaTalkPv(hc,t){const c=hc.querySelector('.ia-c.ia-talk');if(!c)return;
  if(!IATP[t.id])IATP[t.id]=sb.from('v_thread').select('body,up',{count:'exact'}).eq('topic_id',t.id).is('parent_id',null).eq('hidden',false).order('up',{ascending:false}).limit(1).then(r=>({n:r.count||0,q:(r.data||[])[0]||null})).catch(()=>({n:0,q:null}));
  const x=await IATP[t.id];const b=c.querySelector('b'),sm=c.querySelector('small');if(!b||!sm)return;
- if(x.n){b.textContent=`이야기 ${fmt(x.n)}개`;sm.textContent=x.q&&x.q.body?`"${String(x.q.body).slice(0,40)}"`:'다른 팬들의 이유와 토론'}else{b.textContent='아직 이야기 없음';sm.textContent='왜 이 배우인지 먼저 남겨 보세요'}}
+ if(x.n){b.textContent=`이야기 ${fmt(x.n)}개`;sm.textContent=x.q&&x.q.body?`"${String(x.q.body).slice(0,40)}"`:'다른 팬들의 이유와 이야기'}else{b.textContent='아직 이야기 없음';sm.textContent='왜 이 배우인지 먼저 남겨 보세요'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ia-why"]');if(b){e.preventDefault();e.stopPropagation();const t=typeof curTopic==='function'&&curTopic();if(t)iaWhy(t,+b.dataset.rid,b.dataset.k);return}
  const m=e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();const t=typeof curTopic==='function'&&curTopic();const r=t&&t.roles.find(x=>x.id===+m.dataset.rid);if(r)iaRankSheet(t,r)}},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=e.target.closest&&e.target.closest('[data-act="ia-rank"]');if(m){e.preventDefault();m.click()}},true);

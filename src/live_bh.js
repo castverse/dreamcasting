@@ -15,7 +15,8 @@ function bhTick(){if(!BH_ON)return;const now=performance.now();
  if(!r||!cs||!cs.length||HC.voted){BH.last=now;return}
  if(BH.k!==HC.key||BH.rid!==+r.id)bhStart(r,cs);
  const dt=Math.min(1000,now-BH.last);BH.last=now;if(document.hidden)return;BH.vis+=dt;
- const c=cs[HC.sel];if(!c)return;const id=+c.id;
+ if(HC.sel<0){BH.l0=-1;return}/* 12/23: 고르기 전 돌아가는 동안은 아무도 고른 상태가 아님 */
+ const c=cs[HC.sel];if(!c)return;const id=+c.id;if(BH.l0===-1&&!BH.first)BH.first=BH.vis;
  if(BH.cur&&BH.cur!==id){if(!BH.first)BH.first=BH.vis;if(BH.seen.has(id))BH.revisit++;if(BH.conf)BH.flip++}
  if(!BH.l0)BH.l0=id;BH.cur=id;BH.seen.add(id);BH.dwell[id]=(BH.dwell[id]||0)+dt;BH.conf=HC.confirm?1:BH.conf&&BH.cur===id?BH.conf:0}
 function bhDone(rid,cid,skip){if(!BH_ON||+rid!==BH.rid||!BH.t0)return;

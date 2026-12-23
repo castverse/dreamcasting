@@ -547,7 +547,7 @@ function dnaWaysAgain(){try{AG.fromDna=false;AG.st=0}catch(e){}if(!DNA.steps||!D
    덱은 가운데 카드(HC.sel)가 바뀔 때마다, VS는 첫 탭 쪽이 바뀔 때마다, 촉은 고른 쪽이 바뀔 때마다, 드림팀은 자리 바꾸기(seatLog.swaps)로 셈 */
 DNA.bh=DNA.bh||{};
 function dnaBhStart(k){DNA.bt={k,t0:Date.now(),seen:new Set(),flip:0,last:null};dnaBhTick()}
-function dnaBhTick(){const b=DNA.bt;if(!b)return;try{if(b.k[0]==='r'&&typeof HC!=='undefined'){if(b.last!=null&&HC.sel!==b.last)b.flip++;b.last=HC.sel;b.seen.add(HC.sel)}
+function dnaBhTick(){const b=DNA.bt;if(!b)return;try{if(b.k[0]==='r'&&typeof HC!=='undefined'){if(b.last!=null&&HC.sel!==b.last)b.flip++;b.last=HC.sel;if(HC.sel>=0)b.seen.add(HC.sel)}
   if(b.k[0]==='v'){const h=document.querySelector('#duel .hi,#duel [class*="hi "]');const w=h?(h.className.match(/\b(a|b|l|r|left|right)\b/)||[''])[0]||h.className:null;if(w&&b.last!=null&&w!==b.last)b.flip++;if(w)b.last=w}}catch(e){}
  clearTimeout(DNA.btT);DNA.btT=setTimeout(dnaBhTick,200)}
 function dnaBhEnd(k,x){const b=DNA.bt;if(!b||b.k!==k)return;clearTimeout(DNA.btT);const ms=Math.min(120000,Date.now()-b.t0);

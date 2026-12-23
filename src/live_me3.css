@@ -86,3 +86,19 @@ html.me3home #m3Grid{grid-template-rows:1fr 1fr auto}
 .m3-t.m3-w{grid-column:1/-1}
 /* 12/22: 짧은 휴대폰에서 칸 아래 설명이 잘리던 것 */
 @media (max-height:700px){.m3-t{padding:9px 12px}.m3-t>b{font-size:14px;line-height:1.25}.m3-t>small{line-height:1.25}.m3-big{font-size:21px;padding-bottom:2px}.m3-ph{padding-bottom:3px}.m3-ph i{width:26px;height:35px}}
+
+/* 12/23: 글자 없는 '전체 보기' 버튼이 빈 알약으로 보이던 것 */
+html.me3on .pg.m3pg>#m3More[hidden]{display:none!important}
+/* 12/23: 게스트도 칸 안은 맨 위부터(가운데 정렬이라 머리가 화면 중간에 떴음) */
+html.me3on .pg.melogin.m3pg:not([data-m3k="home"]){justify-content:flex-start;padding-top:0}
+/* 12/23: 최애가 아직 없을 때 */
+#m3FavE{padding:18px 16px;text-align:center}
+#m3FavE h3{margin:0;font-size:18px;font-weight:900;color:var(--ds-ink)}
+#m3FavE p{margin:6px 0 14px;font-size:13px;color:var(--ds-mute)}
+.m3-fr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.m3-fr button{padding:0;border:0;background:none;color:var(--ds-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-width:0}
+.m3-fr i{display:block;aspect-ratio:3/4;border-radius:12px;background:var(--ds-s3) center 22%/cover no-repeat;margin-bottom:6px}
+.m3-fr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3-fw{margin-top:4px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--ds-mute);font:inherit;font-size:13px;cursor:pointer}
+/* 12/23: 위 머리 바탕을 나 탭 바탕과 같게(검은 네모로 보였음) */
+html.me3on:not(.nosoft) .pg.m3pg:not([data-m3k="home"])>#m3Top{background:var(--sf)}

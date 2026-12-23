@@ -17,6 +17,8 @@
 #cvBack span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.cvbk #cvBack{display:inline-flex}
 body.cvbk:not(.ap2on) main.wrap{padding-top:48px}
+/* 12/23: 배우 페이지에서 뒤로 버튼은 하나만. 첫 화면은 온 곳 이름이 있는 경로 칩, 칸 안은 '배우 첫 화면으로' */
+body.cvbk.ap2on .ap2-hero .ap2-back,body.ap2on:has(.ap2-sub:not([hidden])) #cvBack{display:none!important}
 /* 4. 덱 버튼 줄: 둥근 + / 주 버튼(누구로 캐스팅) / 둥근 › */
 .hc-bar.v2{grid-template-columns:52px 1fr 52px;align-items:center}
 .hc-bar.v2 .hb.rd{width:52px;height:52px;border-radius:26px;padding:0;background:transparent!important;border:1.5px solid #46464c!important;color:#ECE7DC!important;box-shadow:none!important}

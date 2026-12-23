@@ -21,7 +21,7 @@ function m3Sec(el){const id=el.id||'',c=el.classList;
  if(id==='svCard')return 'fix';if(c.contains('ml-hero')||c.contains('ml-ics'))return 'none';
  if(c.contains('c2me')||id==='ntLine'||id==='meNew'||id==='m3Grid'||id==='m3Top'||id==='m3Ai')return 'fix';
  if(c.contains('b')&&el.tagName==='BUTTON')return 'fix';
- if(id==='meFav'||id==='meMgr'||c.contains('me-cal'))return 'fav';
+ if(id==='meFav'||id==='m3FavE'||id==='meMgr'||c.contains('me-cal'))return 'fav';
  if(id==='meCk'||id==='meAd'||id==='s3Lg'||c.contains('adc'))return 'game';
  if(id==='meDuo'||id==='m2Ai'||id==='meAgent'||id==='meTasteImp')return 'ai';
  if(id==='m3AiMg'||id==='svMine'||id==='invBox'||c.contains('acct-out')||c.contains('sv-card'))return 'set';
@@ -65,16 +65,24 @@ function m3Fit(pg){if(M3.k!=='home'){pg.style.height='';return}
  const h=Math.max(420,innerHeight-top-bot);if(pg.style.height!==h+'px')pg.style.height=h+'px'}
 function m3Go(k){const was=M3.k;M3.k=k;try{sessionStorage.setItem('dc_me3k',k)}catch(e){}
  const pg=m3Pg();if(pg){pg.dataset.m3k=k;m3Top(pg);m3Ai(pg);m3Fit(pg);pg.classList.remove('m3-in','m3-all');void pg.offsetWidth;if(k!=='home'&&was==='home')pg.classList.add('m3-in')}
- document.documentElement.classList.toggle('me3home',k==='home');scrollTo(0,0);
+ document.documentElement.classList.toggle('me3home',k==='home');scrollTo(0,0);if(k==='fav')m3Tick();
  if((k==='ai'||k==='set'&&!AIMENU_ON)&&typeof m2Load==='function')m2Load().then(()=>{const p=document.querySelector('.pg.user');if(p){p.querySelector('#m3Ai')&&(p.querySelector('#m3Ai')._h='');m3Ai(p)}});
  try{track('me3_go',{m:{k,from:was}})}catch(e){}}
+/* 12/23: 최애가 하나도 없으면 빈 화면 대신 고르는 칸. 고르면 내 최애(#meFav)가 대신함 */
+function m3FavE(pg){let b=pg.querySelector('#m3FavE');const need=M3.k==='fav'&&!pg.querySelector('#meFav')&&!favAll().length;if(!need){if(b)b.remove();return}
+ if(!b){pg.insertAdjacentHTML('beforeend','<section id="m3FavE" class="ds-card"></section>');b=pg.querySelector('#m3FavE');if(!FS.sug)fsSug().then(()=>{const p=m3Pg();p&&m3FavE(p)})}
+ const L=(FS.sug||[]).filter(x=>IMG['p:'+x.name]).slice(0,3);
+ const h=`<h3>첫 최애를 정해 볼까요?</h3><p>소식과 새 배역을 여기로 모아 드려요</p><div class="m3-fr">${L.length?L.map(x=>`<button data-act="m3fav" data-k="a" data-ref="${+(x.pid||x.id)}" data-l="${esc(x.name)}"><i${fsPh(x.name)}></i><b>${esc(dnS(x.name))}</b></button>`).join(''):'<span><i></i></span>'.repeat(3)}</div><button class="ds-btn wide" data-act="m3favq" data-k="a">배우 찾기</button><button class="m3-fw" data-act="m3favq" data-k="w">작품으로 고를게요 ›</button>`;
+ if(b._h!==h){b.innerHTML=h;b._h=h}}
+function m3FavQ(k){const a=k==='a';fbOpen({k:'me_fav_'+k,t:a?'최애 배우 찾기':'최애 작품 찾기',ph:'배우, 배역, 작품 이름',hint:`<p class="fb-e">${a?'이름이 생각나지 않으면 맡았던 배역이나 작품으로 찾아 보세요':'지금 투표가 열린 작품이 나와요'}</p>`,
+ run:async q=>{const L=await fbFind(q,a?'a':'t');return L.length?fbGrid(L,x=>fbCard(x,`data-act="m3fav" data-k="${k}" data-ref="${esc(x.id)}" data-l="${esc(x.n)}"`,a?0:1)):''}})}
 function m3Tick(){if(!ME3_ON)return;const pg=m3Pg();const H=document.documentElement;
  if(!pg||!m3Own(pg)){H.classList.remove('me3on','me3home');return}
  if(location.hash!==M3.hash){M3.hash=location.hash;M3.k='home'}/* 다른 화면에서 들어오면 첫 화면부터 */
  H.classList.remove('me2on');H.classList.add('me3on');H.classList.toggle('me3home',M3.k==='home');
  pg.classList.add('m3pg');delete pg.dataset.m2t;pg.removeAttribute('data-metab');pg.dataset.m3k=M3.k;
  if(!AIMENU_ON&&M3.k==='ai'&&!m3HasAi()){m3Go('set');return}/* 연결을 끊으면 AI 권유 대신 설정으로 */
- m3AiMg(pg);m3Tag(pg);m3Grid(pg);m3Top(pg);m3Ai(pg);m3Fit(pg);m3Cut(pg)}
+ m3AiMg(pg);m3FavE(pg);m3Tag(pg);m3Grid(pg);m3Top(pg);m3Ai(pg);m3Fit(pg);m3Cut(pg)}
 if(ME3_ON){setInterval(m3Tick,400);addEventListener('resize',()=>{const pg=m3Pg();pg&&m3Fit(pg)})}
 /* 칸 화면은 보이는 카드 앞 세 장만(설정과 AI 칸은 모두). 나머지는 '전체 보기'로 펼침 */
 function m3Cut(pg){const k=M3.k;let n=0,more=0;const lim=(k==='set'||k==='ai'||k==='home')?99:3;
@@ -86,6 +94,10 @@ function m3Cut(pg){const k=M3.k;let n=0,more=0;const lim=(k==='set'||k==='ai'||k
 /* 클릭: 칸 열기, 톱니 시트의 "계정과 초대", 예전 "친구 초대"(meset inv) */
 addEventListener('click',e=>{if(!ME3_ON||!document.documentElement.classList.contains('me3on'))return;
  const mo=e.target.closest('[data-act="m3more"]');if(mo){e.preventDefault();const pg=m3Pg();pg&&pg.classList.add('m3-all');try{track('me3_more',{m:{k:M3.k}})}catch(x){}return}
+ const fv=e.target.closest('[data-act="m3fav"]');if(fv){e.preventDefault();e.stopPropagation();fbClose();favAdd(fv.dataset.k,fv.dataset.ref,fv.dataset.l);toast('내 최애에 담았어요');try{track('me3_fav',{m:{k:fv.dataset.k}})}catch(x){}ancHub();m3Tick();return}
+ const fq=e.target.closest('[data-act="m3favq"]');if(fq){e.preventDefault();e.stopPropagation();m3FavQ(fq.dataset.k);return}
+ /* 12/23: 칸 안에서 나 탭을 다시 누르면 나 탭 첫 화면으로(캐스팅, 아카이브 탭과 같게) */
+ const tb=e.target.closest('#tabbar a');if(tb&&M3.k!=='home'&&m3Pg()&&tb===[...document.querySelectorAll('#tabbar a')].pop()){e.preventDefault();e.stopPropagation();m3Go('home');return}
  const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();const k=g.dataset.k;if(m3Guest(m3Pg())&&(k==='game'||k==='ai')){try{track('me3_go',{m:{k,guest:1}})}catch(x){}hashGo(k==='game'?'pm':'agent');return}m3Go(k);return}
  const s=e.target.closest('[data-act="meset"][data-k="inv"],[data-act="m3set"]');if(s){e.preventDefault();e.stopPropagation();try{dSheetClose()}catch(x){}m3Go('set');return}
  const n=e.target.closest('[data-act="meset"][data-k="taste"]');if(n){try{dSheetClose()}catch(x){}m3Go('cast')}},true);

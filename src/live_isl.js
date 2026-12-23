@@ -12,8 +12,10 @@ function abkMark(r){if(!r||!r.dataset.pid)return;const sub=r.querySelector('.ap2
 function abkOff(){try{sessionStorage.removeItem('dc_abk')}catch(e){}abkPaint()}
 function abkHere(I){if(document.body.classList.contains('ap2on'))return true;try{if(typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='a'&&+PAGE.pid===+I.pid)return true}catch(e){}return false}
 function abkBlocked(){return !!document.querySelector('#gate,#onb,#fstart:not([hidden]),#shLand')}
+/* 12/23: 맨 위가 제목이나 뒤로 버튼인 화면(작품 제안, CF 캐스팅, 시즌, AI 안내 등)은 섬 자리를 비워 두고 그 아래부터 시작. 판은 사진 위에 뜨고, 탭 첫 화면은 예전 그대로 */
+function abkPad(){try{const h=ui2Hash();return !UI2_ROOT.test(h)&&curView()!=='topic'&&!/^(u|w|role)\//.test(h)&&!document.body.classList.contains('ap2on')}catch(e){return false}}
 function abkPaint(){const I=abkGet(),show=!!(I&&Date.now()-I.at<ABK_TTL&&!abkHere(I)&&!abkBlocked());
- document.body.classList.toggle('abk-on',show);
+ document.body.classList.toggle('abk-on',show);document.body.classList.toggle('abk-pad',show&&abkPad());
  if(!show){if(ABK.el){ABK.el.remove();ABK.el=null;clearInterval(ABK.tm)}return}
  const h=location.hash||'',key=I.pid+'|'+I.at;if(h!==ABK.h){ABK.h=h;ABK.exp=Date.now()+4000}
  /* 화면에 들어온 뒤 4초는 이름까지 펼쳐 보여 주고, 그 뒤엔 얼굴 원 하나로 접어 화면을 가리지 않음 */

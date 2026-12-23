@@ -103,7 +103,7 @@ begin
   update feat_page k set txt = r.content, at = now() from net._http_response r where r.id = k.rid and r.status_code = 200 and length(r.content) > 3000;
   insert into work_award(work_id, qid, year, person_id, label)
   with l as (select f.title pg, f.award, x.l, x.o from feat_page f cross join lateral regexp_split_to_table(f.txt, E'\n') with ordinality x(l, o)),
-  g as (select *, substring(l from '((?:19|20)\d\d)년\)? *(?:제\d+회|=+)') y0, case when l ~ '^; *(TV|텔레비전)' then 'tv' when l ~ '^; *영화' then 'movie' when l ~ '^;' then 'x' end s0 from l),
+  g as (select *, substring(l from '((?:19|20)\d\d)년\)? *(?:제\d+회|=+)') y0, case when l ~ '^; *(TV|텔레비전|방송)' then 'tv' when l ~ '^; *영화' then 'movie' when l ~ '^;' then 'x' end s0 from l),
   h as (select *, count(y0) over (partition by pg order by o) gy, count(s0) over (partition by pg order by o) gs from g),
   k as (select *, max(y0) over (partition by pg, gy)::int y, coalesce(max(s0) over (partition by pg, gs), 'movie') s from h),
   c as (select award, y, s, trim(regexp_replace(split_part(substr(l, 2), '||', 1), '<[^>]*>|\[\[|\]\]', '', 'g')) cat, l from k where y is not null and s <> 'x' and l ~ '^\|[^-}}+]' and l ~ '\|\|'),

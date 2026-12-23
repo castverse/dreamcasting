@@ -1,5 +1,6 @@
 -- 410 내 도감 책등의 포스터 조각과 천 색(12/22 David, 시안 32 B안)
 -- poster_face: 포스터마다 가장 또렷한 얼굴 자리(x, y 가운데, w 폭, 모두 포스터 비율), 천 색 c, 비율 r(가로/세로). tools/poster_face.py가 채움
+-- 12/22 서버 반영. 판에 쓰는 포스터 333장은 바로 넣었고, 원작 DB의 나머지는 매일 도는 poster_pick.py run이 채움
 create table if not exists public.poster_face(path text primary key, x real, y real, w real, c text, r real, at timestamptz not null default now());
 alter table public.poster_face enable row level security;
 revoke all on public.poster_face from anon, authenticated;

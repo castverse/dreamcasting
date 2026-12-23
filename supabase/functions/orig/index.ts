@@ -52,7 +52,7 @@ async function wdNative(id: number, lang: "zh" | "ja"): Promise<string | null> {
   } catch { /* 없음 */ }
   return null;
 }
-type Person = { id: number; tmdb_id: number | null; name_en: string | null; region: string | null; hand?: string };
+type Person = { id: number; tmdb_id: number | null; name_en: string | null; region: string | null; hand?: string; kr?: boolean };
 async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   let id = pp?.tmdb_id || CTXID[n] || null;
   // 영문 이름이 확인된 사람(441)은 한글 검색의 첫 사람을 쓰지 않음: 넬리가 Nelly Furtado로 잡히던 문제. 정확히 같은 영문 이름이 없으면 번호와 사진 없이 이름만
@@ -85,9 +85,9 @@ async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   else if (d?.name && !HANGUL.test(d.name)) o = d.name;
   if ((ja || sinic) && id && (!o || !(HAN.test(o) || JA.test(o)))) o = (await wdNative(id, sinic ? "zh" : "ja")) || o;
   if (o) o = o.replace(/\s+/g, " ").trim();
-  if (o && (HANGUL.test(o) || pp?.region === "kr" || (!pp?.region && /Korea/i.test(d?.place_of_birth || "") && !sinic))) o = null;
+  if (o && (HANGUL.test(o) || pp?.region === "kr" || pp?.kr || (!pp?.region && /Korea/i.test(d?.place_of_birth || "") && !sinic))) o = null;
   if (pp?.hand && !sinic && !ja) o = pp.hand;
-  return { o: o || latin, p, id };
+  return { o: o || (pp?.kr ? null : latin), p, id };
 }
 async function koOf(en: string): Promise<string | null> {
   const s = await tm("/search/person", { query: en });
@@ -152,6 +152,12 @@ Deno.serve(async (req) => {
       if (ids.length) {
         const hs = await (await rest(`arc_en_name?select=person_id,en&src=eq.hand&person_id=in.(${ids.join(",")})`)).json();
         for (const h of Array.isArray(hs) ? hs : []) for (const p of Object.values(P)) if (p.id === h.person_id) p.hand = h.en;
+      }
+      // 나라가 비어 있지만 배우 도감의 ㄱ~ㅎ에 있는 사람(김재범, 추수현)은 한국 배우로 보고 한글 그대로
+      const nr = [...new Set(Object.values(P).filter((p) => p.id && !p.region && !p.hand).map((p) => p.id))];
+      if (nr.length) {
+        const xs = await (await rest(`arc_ppl_x?select=person_id,ini&person_id=in.(${nr.join(",")})`)).json();
+        for (const x of Array.isArray(xs) ? xs : []) if (/[ㄱ-ㅎ]/.test(x.ini || "")) for (const p of Object.values(P)) if (p.id === x.person_id) p.kr = true;
       }
       const rows: { k: string; url: string; updated_at: string }[] = [];
       for (let i = 0; i < need.length; i += 6) {

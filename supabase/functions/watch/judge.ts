@@ -7,7 +7,7 @@ export type Out = { id: number | string; keep: boolean; kind: string; why: strin
 
 const NO: Record<string, string> = {
   game: "게임 화면, 게임 홍보 이야기", noactor: "배우와 배역을 잇는 내용이 없음", ai: "실제 배우 없는 AI, 코스프레 영상", clip: "이미 나온 작품의 예고편, 장면, 줄거리, 리뷰",
-  other: "이 작품 이야기가 아님", alike: "게임이나 장면이 배우, 영화를 닮았다는 이야기", news: "캐스팅과 상관없는 소식, 잡담", meme: "밈, 농담",
+  other: "이 작품 이야기가 아님", alike: "게임이나 장면이 배우, 영화를 닮았다는 이야기", news: "캐스팅과 상관없는 소식, 잡담", meme: "밈, 농담", voice: "성우, 더빙 캐스팅",
 };
 const YES = ["fan_cast", "rumor", "synchro"];
 
@@ -30,6 +30,7 @@ const prompt = (rows: Item[]) => `너는 가상 캐스팅 서비스의 운영자
  - noactor: 실사화나 제작 소식이지만 배우 실명이 없음
  - other: 이 작품 이야기가 아님
  - meme: 밈, 농담
+ - voice: 성우나 더빙 캐스팅(재더빙, "대원 버전", "투니버스 버전", 이름이 성우들인 가상 캐스팅)
  - news: 그 밖의 소식, 배우 근황, 상품, 잡담
 애매하면 거른다.
 
@@ -38,7 +39,7 @@ const prompt = (rows: Item[]) => `너는 가상 캐스팅 서비스의 운영자
 - 작품 블리치(만화): "블리치 촬영현장 실사화 오리히메 셀카" → ai. "블리치 실사판 이치고 역에 후쿠시 소타 확정" → rumor.
 - 작품 《재혼 황후》: "신민아X주지훈 웹툰 실사화 캐스팅 공개" → rumor. "재혼 황후 시청률 1위" → clip. "재혼 황후 가상 캐스팅.jpg"(배우 이름 안 보임) → cast_post.
 
-답은 JSON 하나: {"r":[{"n":번호,"t":"그 게시물 제목의 첫 12글자를 그대로","s":이 작품 이야기면 true 아니면 false,"k":"fan_cast|rumor|synchro|cast_post|game|alike|ai|clip|noactor|other|meme|news","a":["글에 적힌 표기 그대로의 배우 이름"],"w":"그렇게 본 이유 한 문장(한국어 40자 안팎)"}]}
+답은 JSON 하나: {"r":[{"n":번호,"t":"그 게시물 제목의 첫 12글자를 그대로","s":이 작품 이야기면 true 아니면 false,"k":"fan_cast|rumor|synchro|cast_post|game|alike|ai|clip|noactor|other|meme|voice|news","a":["글에 적힌 표기 그대로의 배우 이름"],"w":"그렇게 본 이유 한 문장(한국어 40자 안팎)"}]}
 모든 번호에 답해. 이유(w)는 반드시 그 번호 게시물의 내용만 보고 쓰고, 코드(k)와 뜻이 맞아야 해.
 
 ${rows.map((x, i) => `[${i + 1}] 작품: ${x.ctx.title} (${[x.ctx.kind, x.ctx.year, x.ctx.orig].filter(Boolean).join(", ")})${x.ctx.roles ? ` / 배역: ${x.ctx.roles}` : ""}${x.ctx.cast ? ` / 원작 출연: ${x.ctx.cast}` : ""}

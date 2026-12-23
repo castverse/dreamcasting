@@ -18,7 +18,7 @@ SCENES = [
 ACT = {"market": "[data-act=flmkt]", "news": ".nw-it,[data-act=nwopen]"}
 
 # 배경 사진과 img 모두: 실제로 그려진 사진 자리를 계산하고 얼굴 상자를 화면 좌표로 바꿔 보이는 비율을 잼
-JS = r"""async (URLKEY)=>{const [SB,KEY]=URLKEY;const path=u=>{const m=/image\.tmdb\.org\/t\/p\/\w+\/([\w-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/\S+\/(\d+\.(?:jpg|png))/.exec(u||'');return v&&'tvm_'+v[1]};
+JS = r"""async (URLKEY)=>{const [SB,KEY]=URLKEY;const path=u=>{const m=/image\.tmdb\.org\/t\/p\/\w+\/([\w-]+\.(?:jpg|png))/.exec(u||'');if(m)return m[1];const v=/static\.tvmaze\.com\/\S+\/(\d+\.(?:jpg|png))/.exec(u||'');if(v)return'tvm_'+v[1];const w=/(?:upload|thumb)\.wikimedia\.org\/[^?#]*\/([^/?#]+)\.(jpg|png)(?:[?#]|$)/.exec(u||'');return w&&'wm_'+w[1].replace(/[^A-Za-z0-9_-]/g,'').slice(-30)+'.'+w[2]};
  const els=[];for(const e of document.querySelectorAll('body *')){const im=e.tagName==='IMG',u=im?e.currentSrc||e.src:getComputedStyle(e).backgroundImage;const p=path(u);if(!p)continue;const r=e.getBoundingClientRect();
   if(r.width<44||r.height<44||r.right<4||r.left>innerWidth-4||r.bottom<4||r.top>innerHeight-4)continue;let o=1,x=e;while(x&&x!==document.body){const c=getComputedStyle(x);o*=+c.opacity;if(c.visibility==='hidden'||c.display==='none')o=0;x=x.parentElement}if(o<.3)continue;els.push([e,p,u,im])}
  const ps=[...new Set(els.map(x=>x[1]))];let F={};if(ps.length)F=await (await fetch(SB+'/rest/v1/rpc/face_get',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({paths:ps})})).json();

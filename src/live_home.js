@@ -12,7 +12,9 @@ function hcShuf(a,seed){const o=a.slice();let x=seed||1;for(let i=o.length-1;i>0
 function hcCands(r){const a=r.cands||[],k=a.filter(c=>c.keep),b=a.filter(c=>!c.keep).slice(0,10-k.length);let who='';try{who=(typeof USER!=='undefined'&&USER&&USER.id)||localStorage.getItem('dcSid')||''}catch(e){}
  const day=new Date(Date.now()+9*36e5).toISOString().slice(0,10),sd=hcSeed(who+'|'+r.id+'|'+day+(r._re?'|re':''));return [...hcShuf(b,sd),...k]}
 /* 큰 사진 자리는 TMDB 원본 해상도로(작은 썸네일은 그대로 둬 데이터를 아낌) */
-function hiRes(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/original/'):u}
+/* 12/23 첫 방문 용량: 처음부터 원본(한 장에 1MB 넘는 것도 있음)을 받지 않고 w780에서 시작. 더 큰 사진이 필요한 칸은 live_photo.js pfSized가 칸 크기 x 기기 배율을 재서 올림. 화면 폭 전체로 까는 사진만 hiResO */
+function hiRes(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+|original)\//,'/t/p/w780/'):u}
+function hiResO(u){return u?String(u).replace(/\/t\/p\/(?:w\d+|h\d+)\//,'/t/p/original/'):u}
 function hcImg(n){const a=AMF[n];return hiRes(a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:(IMG['p:'+n]||''))}
 function hcClose(t){const x=roundLeft(t),m=x.match(/D-\d+/);return m?m[0]:/오늘/.test(x)?'D-0':x}
 function hcRailItems(t,r){const it=[],n=(t.news||[])[0],q=HCQ[t.id];

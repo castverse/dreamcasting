@@ -48,6 +48,7 @@
 .c2rs button{flex:none;border:0;background:none;color:#8A8A8A;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;padding:0;cursor:pointer}
 .c2rs .av{position:relative;width:58px;height:58px;border-radius:50%;background:#1A1A1A center 20%/cover;box-shadow:0 0 0 2px #222}
 .c2rs .av:not([style]){background:#1A1A1A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23444'%3E%3Ccircle cx='12' cy='9' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0z'/%3E%3C/svg%3E") center/60% no-repeat}
+.c2rs .av.act{height:77px;border-radius:10px}/* 12/23: 확정된 배역은 모두 같은 3:4 사진 칸 */
 .c2rs button.on .av{box-shadow:0 0 0 2px #0A0A0A,0 0 0 4px var(--lime)}.c2rs button.on b{color:#fff}
 .c2rs button.v .av::after{content:'✓';position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--lime);color:#0A0A0A;font:900 11px/18px sans-serif;text-align:center}
 .c2rs b{font-size:11px;font-weight:800;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}

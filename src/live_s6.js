@@ -68,7 +68,7 @@ async function rpRender(n){const box=$('#rpView');if(!box)return;box.innerHTML='
  <div class="sn-sum rp-sum"><div><b>${fmt(+r.votes)}</b><span>시즌 표</span></div><div><b>${fmt(+r.voters)}</b><span>참여한 감독</span></div><div><b>${fmt(+r.duels)}</b><span>1:1 대결</span></div><div><b>${fmt(+r.new_fans)}</b><span>새 팬</span></div></div>
  ${story.join('')||'<p class="hb-e">시즌 판에 표가 3개 넘게 모인 배역이 생기면 이야기가 생겨요</p>'}
  ${roles.length?`<section class="hb-sec"><header><div><h3>배역별 1위</h3><p>배역 전체 표가 많은 순. 막대는 그 배역 안에서 1위가 가져간 몫</p></div></header><ol class="rp-rl">${roles.map(x=>`<li><a href="#${esc(x.tid)}"><span><small>《${nm(x.title)}》 ${nm(x.ch)} 역</small><b>${s6Nm(x.name)}</b></span><span class="rp-b"><i style="width:${Math.max(2,+x.share||0)}%"></i></span><em>${+x.share||0}%<small>${fmt(Math.round((+x.share||0)*(+x.tot||0)/100))}/${fmt(+x.tot||0)}표</small></em></a></li>`).join('')}</ol></section>`:''}
- ${(r.board||[]).length?`<section class="hb-sec"><header><div><h3>안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${r.board.map((x,i)=>`<li><b class="num">${i+1}</b><a href="#u/${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
+ ${(r.board||[]).length?`<section class="hb-sec"><header><div><h3>안목 순위</h3><p>적중 수, 같으면 많이 고른 순</p></div></header><ol class="hb-lead">${r.board.map((x,i)=>`<li><b class="num">${i+1}</b><a${x.priv?'':` href="#u/${encodeURIComponent(x.nickname)}"`}>${esc(x.nickname)}</a><small>${+x.picked}개 중 ${+x.hits}개 적중</small></li>`).join('')}</ol></section>`:''}
  <nav class="rp-nav">${no>1?`<a class="hb-line" href="#report/${no-1}">지난 리포트</a>`:''}${cur&&no<+cur.no?`<a class="hb-line" href="#report/${no+1}">다음 리포트</a>`:''}<a class="hb-line" href="#season${no>=1?'/'+no:''}">시즌 ${no>=1?no:''} 결과 보기</a></nav>`}
 /* 시즌 화면 아래에 리포트 링크 */
 (function(){const f=snRender;snRender=async function(n){const r=await f.apply(this,arguments);try{const box=$('#snView');if(!box||curView()!=='season'||box.querySelector('.rp-lnk'))return r;const h=box.querySelector('.ac-hd h2');const m=h&&/시즌 (\d+)/.exec(h.textContent);if(!m)return r;
@@ -118,7 +118,7 @@ tfPost=async function(parent){if(needLogin())return;const inp=parent?document.qu
 let MYFOL=null;
 async function myFolLoad(){if(!USER)return null;try{MYFOL=new Set(await rpc('my_following')||[])}catch(e){}return MYFOL}
 (function(){const f=renderRank;renderRank=function(){f.apply(this,arguments);const b=$('#rank');if(!b)return;
- const put=()=>{b.querySelectorAll('a.c2rr').forEach(a=>{const nick=(a.querySelector('.nm b')||{}).textContent;if(!nick||(PROF&&nick===PROF.nickname)||a.parentElement.classList.contains('s6rw'))return;
+ const put=()=>{b.querySelectorAll('a.c2rr[href]').forEach(a=>{const nick=(a.querySelector('.nm b')||{}).textContent;if(!nick||(PROF&&nick===PROF.nickname)||a.parentElement.classList.contains('s6rw'))return;
   const on=MYFOL&&MYFOL.has(nick);const w=document.createElement('div');w.className='s6rw';a.replaceWith(w);w.appendChild(a);
   w.insertAdjacentHTML('beforeend',`<button class="b sm${on?'':' buy'}" data-act="s3follow" data-short="1" data-n="${esc(nick)}" aria-pressed="${!!on}">${on?'팔로잉':'팔로우'}</button>`)})};
  if(!USER)return;if(MYFOL)put();else myFolLoad().then(put)}})();

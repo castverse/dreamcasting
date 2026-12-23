@@ -1,0 +1,37 @@
+/* @load 20261223-0800 나 탭 네 칸의 새 카드(12/23 David, 시안 42번 A안) */
+/* 12/20 뒤로 숨어 있던 카드(감독 등급, 캐스팅 DNA, 적중 기록, 친구 리그, 따르는 안목, 최애 배우)를 칸에 맞춰 다시 보임 */
+html.me3on .pg.m3pg #meDir,html.me3on .pg.m3pg #meMgr{display:block}
+html.me3on .pg.m3pg[data-m3k="ad"] [data-m3]:not([data-m3="ad"]):not([data-m3="wrap"]):not([data-m3="fix"]){display:none!important}
+/* 설정, 알림, 업적은 톱니 시트와 위 카드에 있어 목록에서 뺌 */
+html.me3on .pg.m3pg .dindex :is([data-k="bell"],[data-k="set"],[data-k="badge"]){display:none}
+/* 다음 기회 */
+.m4-f{display:block;flex:none;width:60px;aspect-ratio:3/4;border-radius:var(--ds-r-s);background:var(--ds-s3) center 22%/cover no-repeat}
+.m4-nx{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.m4-nx span{flex:1;min-width:0}.m4-nx b,.m4-nx small{display:block}
+.m4-nx b{margin:3px 0;font-size:17px;line-height:1.35;color:var(--ds-ink)}.m4-nx small{font-size:12px;line-height:1.5;color:var(--ds-mute)}
+#m4Ad .ds-btn.sec{height:44px;margin-top:12px}
+#m4Ad .me-c>header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#m4Ad .me-c>header .ds-link{min-height:32px}
+#m4Ad .adr{background:var(--ds-s3)}
+.m4-pt{margin:0 0 4px;font-size:13px;color:var(--ds-info)}.m4-pt b{margin-right:2px;font-size:28px;line-height:1.1}
+/* 내 리그 팀 */
+.m4-tm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.m4-tm .m4-f{width:100%}.m4-tm small{display:block;margin-top:5px;font-size:11px;text-align:center;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m4-no{background:var(--ds-s1);box-shadow:var(--ds-well)}
+/* 첫 화면 칸 */
+.m4-mini{display:-webkit-box;width:100%;box-sizing:border-box;margin-top:auto;padding:9px 10px;border-radius:var(--ds-r-s);font-size:12px;font-weight:700;line-height:1.35;color:#fff;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.m4-tl{font-size:13px;font-weight:700;color:var(--ds-info)}
+.m4-ph i{width:25px;height:33px;border-radius:6px}
+.m4-ph+.m3-big{margin-top:0}
+/* 팬 캘린더 줄 */
+.mc-ls{list-style:none;margin:10px 0 0;padding:0}
+.mc-ls li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0}
+.mc-ls a{flex:1;min-width:0;display:flex;align-items:center;gap:11px;color:var(--ds-ink);text-decoration:none}
+.mc-ls .m4-f{width:36px;border-radius:8px}
+.mc-ls a>span{min-width:0}.mc-ls b,.mc-ls small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-ls b{font-size:14px}.mc-ls small{font-size:12px;color:var(--ds-mute)}
+@media (max-height:700px){.m4-mini{padding:6px 8px;font-size:11px;-webkit-line-clamp:1}.m4-tl{font-size:12px}.m4-ph i{width:21px;height:28px}.m4-ph{padding-bottom:2px}}
+/* 팬 캘린더도 다른 카드와 같은 상자로 */
+html.me3on .pg.m3pg .me-cal{background:var(--ds-s2);box-shadow:var(--ds-raise)}
+/* 광고판 창을 열면 뒤로 칩이 창 안의 뒤로 버튼을 가리던 것 */
+html.adcon-lock #cvBack{display:none!important}

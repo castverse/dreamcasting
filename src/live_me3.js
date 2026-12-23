@@ -1,13 +1,13 @@
 /* ================= 12/20 David 승인 시안 20-1, 20-2: 나 탭 한 화면 + 네 칸 =================
    첫 화면(home): 명함(.c2me) + 새로 온 것 한 줄(#meNew) + 2x2 네 칸(#m3Grid). 스크롤 없음
-   칸을 누르면 그 칸 화면(cast, fav, game, ai): 위 섬(얼굴, 닉네임, 누르면 첫 화면) + 네 칸 전환 줄(#m3Top) + 그 칸의 기존 카드만
+   칸을 누르면 그 칸 화면(cast, fav, ad, game, ai): 위 섬(얼굴, 닉네임, 누르면 첫 화면) + 네 칸 전환 줄(#m3Top) + 그 칸의 기존 카드만
    설정은 톱니 시트 하나로(12/23, live_set1.js). 예전 설정 칸(set)은 열지 않음
    기존 칸은 옮기지 않음(다른 타이머가 자리를 맞추므로). data-m3 꼬리표와 CSS로만 보이고 숨김. live_me2(12/15 서브 탭)는 이 모드에서 쉼
    되돌리기 ME3_ON=false 또는 ?me3=0 */
 const ME3_ON=(()=>{try{const q=new URLSearchParams(location.search).get('me3');if(q==='0')localStorage.setItem('dc_me3off','1');if(q==='1')localStorage.removeItem('dc_me3off');return localStorage.getItem('dc_me3off')!=='1'}catch(e){return true}})();
 const M3={k:'home',hash:'',at:0};
 const M3_AI=['ai','AI','연결, 취향, 브리핑'];
-const M3_T=[['cast','내 캐스팅','성향, 기록, 이어서 고르기'],['fav','내 최애','배우, 작품, 팬 캘린더'],['game','내 게임','촉, 리그, 팬 광고판'],...(AIMENU_ON?[M3_AI]:[])];
+const M3_T=[['cast','내 캐스팅','취향, 기록, 이어서 고르기'],['fav','내 최애','배우, 작품, 팬 캘린더'],['ad','내 광고판','최애에게 거는 하루 광고'],['game','촉과 리그','적중률과 내 팀'],...(AIMENU_ON?[M3_AI]:[])];
 /* 12/22 David: AI 칸 숨김(live_agent.js AIMENU_ON). 이미 AI를 연결한 사람은 설정 칸의 "연결된 AI 관리"로 예전 AI 칸을 열어 연결을 끊거나 취향을 확인함(약관: 언제든 연결을 끊을 수 있음) */
 const m3HasAi=()=>typeof AG!=='undefined'&&Array.isArray(AG.list)&&AG.list.some(a=>a.provider!=='house')/* 오래 쉰 AI도 다시 이어질 수 있어 connected는 보지 않음. 끊은 AI는 my_agents가 뺌 */;
 function m3AiMg(pg){let b=pg.querySelector('#m3AiMg');const on=!AIMENU_ON&&m3HasAi();if(!on){if(b)b.remove();return}
@@ -22,7 +22,8 @@ function m3Sec(el){const id=el.id||'',c=el.classList;
  if(c.contains('c2me')||id==='ntLine'||id==='meNew'||id==='m3Grid'||id==='m3Top'||id==='m3Ai')return 'fix';
  if(c.contains('b')&&el.tagName==='BUTTON')return 'fix';
  if(id==='meFav'||id==='m3FavE'||id==='meMgr'||c.contains('me-cal'))return 'fav';
- if(id==='meCk'||id==='meAd'||id==='s3Lg'||c.contains('adc'))return 'game';
+ if(id==='m4Ad')return 'ad';
+ if(id==='meCk'||id==='m4Lg'||id==='s3Lg'||id==='s3Eyes')return 'game';
  if(id==='meDuo'||id==='m2Ai'||id==='meAgent'||id==='meTasteImp')return 'ai';
  if(id==='m3AiMg'||id==='svMine'||id==='invBox'||c.contains('acct-out')||c.contains('sv-card'))return 'set';
  if(id==='meId'||id==='meDir')return 'wrap';
@@ -40,16 +41,16 @@ function m3Tile(k,pg){
   return '<span class="m3-ph">'+ims.map(i=>{const u=i.tagName==='IMG'?i.currentSrc||i.src:(i.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||'';return `<i style="background-image:url('${String(u).replace(/'/g,'%27')}')"></i>`}).join('')+'</span>'}
  if(k==='game'&&m3Guest(pg))return '<span class="m3-big m3-e">촉, 리그 해 보기</span>';
  if(k==='ai'&&m3Guest(pg))return '<span class="m3-big m3-e">내 AI 연결</span>';
- if(k==='game'){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk'));return r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m3-big m3-e">촉 걸어 보기</span>'}
+ if(k==='ad')return m4AdTile(pg);if(k==='game')return m4GameTile(pg);
  if(k==='ai'){let st='none';try{st=m2AiState().st}catch(e){}const L={none:'연결 전',taste:'취향 받기',pend:'확인할 취향',done:'브리핑'};return `<span class="m3-big${st==='none'?' m3-e':''}">${L[st]||'연결됨'}</span>`}
  return ''}
-const M3_IC={game:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg>',ai:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>'};
+const M3_IC={ad:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 15v5M16 15v5M7 9.5h10"/></svg>',game:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg>',ai:'<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/></svg>'};
 function m3Bg(k,pg){
  if(k==='fav'){const f=pg.querySelector('#meFav');const i=f&&[...f.querySelectorAll('img,[style*="background-image"]')][0];if(!i)return '';return i.tagName==='IMG'?(i.currentSrc||i.src):((i.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1]||'')}
  if(k==='cast'){try{const L=(typeof TOPICS!=='undefined'&&TOPICS||[]).filter(t=>typeof hubPoster==='function'&&hubPoster(t));if(!L.length)return '';const d=new Date().getDate();const t=[...L].sort((a,b)=>c2Heat(b)-c2Heat(a))[d%Math.min(5,L.length)];return String(hubPoster(t)).replace(/\/w(92|154|185)\//,'/w342/')}catch(e){return ''}}
  return ''}
 function m3Grid(pg){let g=pg.querySelector('#m3Grid');
- const html=M3_T.map(([k,l,s],i)=>{const bg=m3Bg(k,pg);return `<button class="m3-t ds-card${bg?' m3-has':''}${M3_T.length%2&&i===M3_T.length-1?' m3-w':''}" data-act="m3go" data-k="${k}">${bg?`<i class="m3-bg" style="background-image:url('${String(bg).replace(/'/g,'%27')}')"></i>`:''}${M3_IC[k]?`<i class="m3-ic">${M3_IC[k]}</i>`:''}<b>${l}</b>${k==='fav'&&bg?'':m3Tile(k,pg)}<small>${s}</small></button>`}).join('')+(GATE_RST_LINK&&m3Guest(pg)?'<button class="m3-rst" data-act="cvreset">이 기기 기록 지우기 (QA용, 처음 온 게스트로 다시)</button>':'');
+ const html=M3_T.map(([k,l,s],i)=>{const bg=m3Bg(k,pg);return `<button class="m3-t ds-card${bg?' m3-has':''}${M3_T.length%2&&i===M3_T.length-1?' m3-w':''}" data-act="m3go" data-k="${k}">${bg?`<i class="m3-bg" style="background-image:url('${String(bg).replace(/'/g,'%27')}')"></i>`:''}${M3_IC[k]?`<i class="m3-ic">${M3_IC[k]}</i>`:''}<b>${l}</b>${k==='fav'&&bg?'':m3Tile(k,pg)}<small>${m4Sub(k,pg,s)}</small></button>`}).join('')+(GATE_RST_LINK&&m3Guest(pg)?'<button class="m3-rst" data-act="cvreset">이 기기 기록 지우기 (QA용, 처음 온 게스트로 다시)</button>':'');
  if(!g){pg.insertAdjacentHTML('beforeend',`<nav id="m3Grid" class="m3-grid" aria-label="나 탭 칸">${html}</nav>`);return}
  if(g._h!==html){g.innerHTML=html;g._h=html}}
 function m3Top(pg){let t=pg.querySelector('#m3Top');const av=pg.querySelector('.c2me .c2av');const nm=(pg.querySelector('.c2me h1')||{}).textContent||(m3Guest(pg)?'게스트':'');
@@ -98,4 +99,4 @@ addEventListener('click',e=>{if(!ME3_ON||!document.documentElement.classList.con
  const fq=e.target.closest('[data-act="m3favq"]');if(fq){e.preventDefault();e.stopPropagation();m3FavQ(fq.dataset.k);return}
  /* 12/23: 칸 안에서 나 탭을 다시 누르면 나 탭 첫 화면으로(캐스팅, 아카이브 탭과 같게) */
  const tb=e.target.closest('#tabbar a');if(tb&&M3.k!=='home'&&m3Pg()&&tb===[...document.querySelectorAll('#tabbar a')].pop()){e.preventDefault();e.stopPropagation();m3Go('home');return}
- const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();const k=g.dataset.k;if(m3Guest(m3Pg())&&(k==='game'||k==='ai')){try{track('me3_go',{m:{k,guest:1}})}catch(x){}hashGo(k==='game'?'pm':'agent');return}m3Go(k);return}},true);
+ const g=e.target.closest('[data-act="m3go"]');if(g){e.preventDefault();e.stopPropagation();const k=g.dataset.k;if(m3Guest(m3Pg())&&(k==='ad'||k==='game'||k==='ai')){try{track('me3_go',{m:{k,guest:1}})}catch(x){}if(k==='ad')m4Guest();else hashGo(k==='game'?'pm':'agent');return}m3Go(k);return}},true);

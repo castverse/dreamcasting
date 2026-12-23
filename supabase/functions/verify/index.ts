@@ -32,17 +32,25 @@ function rss(x: string): It[] {
     return { title: g("title").replace(/\s+-\s+[^-]+$/, "").trim(), url, source: g("source") || g("News:Source"), srcUrl: (m[1].match(/<source[^>]*url="([^"]+)"/) || [])[1] || "", pub: t && !isNaN(+t) ? t.toISOString() : null, desc: g("description").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 400) };
   });
 }
-async function search(q: string, from: string, to?: string | null): Promise<{ ok: boolean; err: string; items: It[] }> {
+const rssGet = async (u: string) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(12000) }); const t = await r.text(); if (!r.ok || !/<rss|<channel/.test(t)) throw new Error("rss " + r.status); return rss(t); };
+// 구글 뉴스는 요청이 몰리면 잠시 막으므로 한 번에 하나씩, 건마다 한 번만 묻고, 막히면 이번 실행에서는 더 묻지 않음
+let gq: Promise<unknown> = Promise.resolve(), gStop = 0;
+function google(q: string): Promise<It[]> {
+  const p = gq.then(async () => {
+    if (Date.now() < gStop) throw new Error("구글 뉴스 쉬는 중");
+    try { return await rssGet(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=ko&gl=KR&ceid=KR:ko`); }
+    catch (e) { gStop = Date.now() + 10 * 6e4; throw e; } finally { await new Promise((r) => setTimeout(r, 1200)); }
+  });
+  gq = p.catch(() => {}); return p;
+}
+// ok: 빙 검색이 됐는지. wide: 기간을 정해 찾는 구글 뉴스까지 됐는지("소식이 없었다"는 판단은 wide일 때만 믿음)
+async function search(qs: string[], from: string, to?: string | null): Promise<{ ok: boolean; wide: boolean; items: It[] }> {
   const day = (t: number) => new Date(t).toISOString().slice(0, 10);
   const range = ` after:${day(+new Date(from) - 2 * 864e5)}` + (to && +new Date(to) < Date.now() ? ` before:${day(+new Date(to) + 2 * 864e5)}` : "");
-  const one = async (u: string) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(12000) }); const t = await r.text(); if (!r.ok || !/<rss|<channel/.test(t)) throw new Error("rss " + r.status); return rss(t); };
-  const rs = await Promise.allSettled([
-    one(`https://news.google.com/rss/search?q=${encodeURIComponent(q + range)}&hl=ko&gl=KR&ceid=KR:ko`),
-    one(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=ko-KR&cc=KR`),
-  ]);
-  // 검색이 제대로 됐는지는 기간을 지정할 수 있는 구글 뉴스 기준. 막히면 "근거 없음"으로 정산하지 않음
-  const e = rs[0].status === "rejected" ? String((rs[0].reason as Error)?.message || rs[0].reason).slice(0, 80) : "";
-  return { ok: !e, err: e, items: rs.flatMap((r) => r.status === "fulfilled" ? r.value : []) };
+  const g = google(qs[0] + range).then((x) => ({ x, ok: true }), () => ({ x: [] as It[], ok: false }));
+  const b = await Promise.allSettled(qs.map((q) => rssGet(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=ko-KR&cc=KR`)));
+  const gr = await g;
+  return { ok: b.some((r) => r.status === "fulfilled") || gr.ok, wide: gr.ok, items: [...gr.x, ...b.flatMap((r) => r.status === "fulfilled" ? r.value : [])] };
 }
 // ---- 2) 본문
 async function realUrl(u: string): Promise<string> { // 구글 뉴스 주소를 원문 주소로
@@ -142,10 +150,9 @@ export function decide(c: Case, S: Src[]): { verdict: "yes" | "no" | "wait"; why
 
 async function run(c: Case, dbg: boolean) {
   const keys = c.kind === "cast" ? [c.name!, c.work!] : [...(c.q!.match(/[『《'"「]([^』》'"」]+)[』》'"」]/g) || []).map((x) => x.slice(1, -1)), ...((c.nq || "").match(/"([^"]+)"/g) || []).map((x) => x.replace(/"/g, ""))];
-  const qs = c.kind === "cast" ? [`"${c.work}" ${c.name}`, `${c.name} "${c.work}" 출연 확정`, ...(c.ch ? [`"${c.work}" ${c.name} ${c.ch}`] : [])] : [c.nq || c.q!, ...(keys[0] ? [`"${keys[0]}"`] : [])];
-  let ok = true, err = ""; const got: It[] = [];
-  for (const r of await Promise.all(qs.map((q) => search(q, c.from, c.to)))) { if (!r.ok) { ok = false; err = "뉴스 검색 실패 " + r.err; } got.push(...r.items); }
-
+  const qs = c.kind === "cast" ? [`"${c.work}" ${c.name}`, `${c.name} "${c.work}" 출연 확정`, ...(c.ch ? [`"${c.work}" ${c.name} ${c.ch}`] : []), `${c.name} ${c.work}`] : [c.nq || c.q!, ...(keys[0] ? [`"${keys[0]}"`] : [])];
+  let ok = true, err = "";
+  const sr = await search(qs, c.from, c.to), got = sr.items; if (!sr.ok) { ok = false; err = "뉴스 검색 실패"; }
   const seen = new Set([...(c.seen || [])]), tk = new Set<string>(); const lo = +new Date(c.from) - 864e5, hi = c.to ? +new Date(c.to) : Infinity;
   const cand: (It & { o: { id: string; tier: string } })[] = [];
   for (const x of got) {
@@ -181,7 +188,7 @@ async function run(c: Case, dbg: boolean) {
   if (oldY.length && src.some((s) => s.full && (s.verdict === "yes" || s.verdict === "no"))) await Promise.all(oldY.map(async (p) => { const t = await body(p.url, keys); const h = reps.find((r) => !t || same(r.sh, shingles(t))); if (h) for (const s of src) if (s.grp === h.g) s.grp = p.grp; }));
   const all = [...prev, ...src.map(({ sh: _s, ...s }) => s)] as Src[];
   const d = decide(c, all);
-  return { key: c.key, ok, err, found: got.length, read: src.length, ...d, src: src.map(({ sh: _s, ...s }) => s), ...(dbg ? { cand: cand.length, bodies: full.filter((x) => x.text).length, undec: full.filter((x) => /news\.google/.test(x.url)).length } : {}) };
+  return { key: c.key, ok, wide: ok && sr.wide, err, found: got.length, read: src.length, ...d, src: src.map(({ sh: _s, ...s }) => s), ...(dbg ? { cand: cand.length, bodies: full.filter((x) => x.text).length, undec: full.filter((x) => /news\.google/.test(x.url)).length } : {}) };
 }
 
 Deno.serve(async (req) => {
@@ -189,7 +196,6 @@ Deno.serve(async (req) => {
   const k = req.headers.get("x-buddy-key") || "", au = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
   if (au !== SR) { const s = await (await fetch(`${SB}/rest/v1/ops_secret?select=v&k=eq.buddy_wake`, { headers: H })).json().catch(() => []); if (!k || !s?.[0]?.v || s[0].v !== k) return j({ error: "forbidden" }, 403); }
   const b = await req.json().catch(() => ({})) as { keys?: string[]; dry?: boolean; test?: Case[]; n?: number };
-  if ((b as any).probe) return j({ url: await realUrl(String((b as any).probe)), page: await fetch(String((b as any).probe), { headers: UA }).then(async (r) => [r.status, r.url, (await r.text()).slice(0, 300)]).catch((e) => String(e)) });
   try {
     const cs: Case[] = b.test?.length ? b.test.slice(0, 8) : (await rpc("verify_todo", { p_keys: b.keys || null, p_n: Math.min(8, b.n || 6) })) || [];
     const out = await Promise.all(cs.map((c) => run(c, !!(b.dry || b.test)).catch((e) => ({ key: c.key, ok: false, err: String(e?.message || e).slice(0, 200), verdict: "wait", why: "확인 실패", src: [] }))));

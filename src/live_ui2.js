@@ -9,7 +9,7 @@ const UI2={st:[],busy:false,hapAt:0};
 const UI2_ROOT=/^(|cast|vs|pm|league|explore|actors|types|mydex|find|talk|me|start)$/;
 function ui2Hash(){return decodeURIComponent((location.hash||'').slice(1))}
 function ui2Name(h){h=h||'';const R={'':'캐스팅',cast:'캐스팅',vs:'VS 한판',pm:'촉',league:'리그',explore:'아카이브',actors:'배우',types:'배역',talk:'이야기',me:'나',props:'작품 제안',agent:'AI 연결'};
- if(h in R)return R[h];if(/^a\//.test(h))return h.slice(2).replace(/\s*\(.*$/,'');if(/^pm\//.test(h))return '촉';if(/^cf\//.test(h))return '상상 CF';if(/^hit\//.test(h))return '적중';
+ if(h in R)return R[h];if(/^a\//.test(h))return h.slice(2).replace(/~\d+$/,'').replace(/\s*\(.*$/,'');if(/^pm\//.test(h))return '촉';if(/^cf\//.test(h))return '상상 CF';if(/^hit\//.test(h))return '적중';
  const t=[...document.querySelectorAll('main.wrap h1, .th h1, #page h1')].find(e=>e.offsetParent!==null);const s=t&&t.textContent.trim();return s?(s.length>12?s.slice(0,12)+'…':s):'이전 화면'}
 function ui2Save(){try{sessionStorage.setItem('dc_ui2st',JSON.stringify(UI2.st.slice(-20)))}catch(e){}}
 try{UI2.st=JSON.parse(sessionStorage.getItem('dc_ui2st')||'[]')||[]}catch(e){UI2.st=[]}

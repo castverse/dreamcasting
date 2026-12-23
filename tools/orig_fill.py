@@ -1,4 +1,4 @@
-# 외국 배우 원어 이름 전수 채우기와 점검(12/11). people 중 한글 이름이고 region이 kr이 아닌 배우 전부를 Edge Function orig로 계산해 tmdb_cache orig:에 채우고 못 찾은 수를 출력
+# 외국 배우 원어 이름 전수 채우기와 점검(12/11). people 중 한글 이름이고 region이 kr이 아닌(비어 있는 사람도) 배우 전부를 Edge Function orig로 계산해 tmdb_cache orig:에 채우고 못 찾은 수를 출력
 # 사용: python3 -I tools/orig_fill.py (anon 키는 /tmp/anon 파일)
 import json,urllib.request,re,sys,time
 anon=open('/tmp/anon').read().strip();B="https://dnzcvbidppzaogtmwamc.supabase.co"
@@ -6,7 +6,7 @@ def get(p):
     rq=urllib.request.Request(B+p,headers={"apikey":anon,"Authorization":"Bearer "+anon});return json.loads(urllib.request.urlopen(rq,timeout=60).read())
 names=set()
 for off in range(0,20000,1000):
-    r=get(f"/rest/v1/people?select=name,region&region=not.in.(kr)&order=id&offset={off}&limit=1000")
+    r=get(f"/rest/v1/people?select=name,region&or=(region.is.null,region.neq.kr)&order=id&offset={off}&limit=1000")
     if not r:break
     for x in r:
         if x['name'] and re.search('[가-힣]',x['name']): names.add(x['name'])

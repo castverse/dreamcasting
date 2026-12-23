@@ -79,7 +79,7 @@ async function ancWatch(b){const tid=SEL;const P=ancMyPicks(tid);let sid='';try{
 function ancPaintW(force){const v=typeof curView==='function'?curView():'';const th=document.querySelector('#topicView .th');if(v!=='topic'||!th||!SEL){return}
  const t=(TOPICS||[]).find(x=>x.id===SEL);if(!t)return;const A=ancGet(),fav=favAll(),isFav=fav.some(x=>x.k==='w'&&x.ref===SEL);
  let box=document.getElementById('ancW');if(!(A&&A.k==='w'&&A.ref===SEL)&&!isFav){if(box)box.remove();return}
- if(box&&box.dataset.t===SEL&&!force&&box.previousElementSibling===th)return;if(!box){box=document.createElement('section');box.id='ancW';box.className='anc'}box.dataset.t=SEL;if(box.previousElementSibling!==th)th.after(box);
+ if(box&&box.dataset.t===SEL&&!force&&box.parentNode)return;if(!box){box=document.createElement('section');box.id='ancW';box.className='anc'}box.dataset.t=SEL;if(!box.parentNode)th.after(box);tpHeadOrder();
  let ww=false,why='';try{ww=!!localStorage.getItem('dc_ww_'+SEL);why=localStorage.getItem('dc_why_'+SEL)||''}catch(e){}
  const sib=ancSibs(t),voted=Object.keys(ancMyPicks(SEL)).length;
  const favA=fav.filter(x=>x.k==='a');let cross='';if(favA.length&&typeof D!=='undefined'&&D&&D.tid===SEL){const H=[];for(const r of (D.roles||[]))for(const c of ((D.cands&&D.cands[r.id])||[])){const nm=c.name||c.cand_name||'';const f=favA.find(x=>x.label===nm);if(f&&H.length<2)H.push({r,c,nm})}
@@ -92,7 +92,9 @@ function ancPaintW(force){const v=typeof curView==='function'?curView():'';const
   ${voted&&!why?`<div class="anc-why"><small>이번 배역, 왜 끌렸나요?</small>${WHY.map(w=>`<button data-act="anc-why" data-r="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
   ${cross}</div>`}
 /* ---- 다른 화면 맨 위: 앵커로 돌아가기 ---- */
-function ancBack(){const A=ancGet();const v=typeof curView==='function'?curView():'';let host=null,isAnc=false;
+/* 12/22 David: "‹ 장나라 페이지로" 줄은 끔. 어디서 왔는지와 상관없이 처음 고른 최애로 가는 버튼이 모든 판에 떠서 버그처럼 보였음. 돌아가기는 경로 칩(#cvBack)과 배우 섬(.abk)이 맡음 */
+const ANC_BACK_ON=false;
+function ancBack(){if(!ANC_BACK_ON)return;const A=ancGet();const v=typeof curView==='function'?curView():'';let host=null,isAnc=false;
  if(v==='page'){host=document.querySelector('#page .pg');isAnc=!!(A&&A.k==='a'&&PAGE&&PAGE.kind==='a'&&+PAGE.pid===+A.ref)}else if(v==='topic'){host=document.getElementById('topicView');isAnc=!!(A&&A.k==='w'&&SEL===A.ref)}
  const at=host&&(host.querySelector(':scope > .ahero')||host.querySelector(':scope > .th')||host.querySelector('.th'));
  document.querySelectorAll('.anc-back').forEach(e=>{if(!host||!host.contains(e)||isAnc||!A||(at&&e.previousElementSibling!==at))e.remove()});if(!A||!host||isAnc||host.matches('.pg.user,.pg.melogin'))return;if(host.querySelector('.anc-back'))return;

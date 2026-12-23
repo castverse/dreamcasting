@@ -58,6 +58,10 @@ async function one(rows: Item[], deadline: number): Promise<Out[]> {
     const t = flat(String(r.t || "")).slice(0, 6); if (!t || !flat(x.title).includes(t)) continue; // 번호가 밀려 다른 게시물의 답을 적은 경우. 답이 없는 것으로 보고 다시 물음
     const w = String(r.w || "").slice(0, 80), src = flat(`${x.title} ${x.tags} ${x.desc} ${x.label || ""}`);
     const a = (Array.isArray(r.a) ? r.a : []).map(String).filter((n) => n.trim().length > 1 && src.includes(flat(n))).slice(0, 6); // 글에 정말 적힌 이름만
+    // 제목에 이 작품 이름과 "가상 캐스팅"이 함께 있으면 AI가 흔들려도 남김(성우, 밈, 배우 없는 AI만 거름)
+    if (/가상\s*캐스팅/.test(x.title) && flat(x.title).includes(flat(x.ctx.title)) && !["voice", "meme", "ai"].includes(k)) {
+      out.push({ id: x.id, keep: true, kind: "fan_cast", why: a.length ? `${a.slice(0, 3).join(", ")}: 이 작품의 가상 캐스팅` : "제목이 이 작품의 캐스팅 글. 배우 이름은 원문에서 확인", actors: a }); continue;
+    }
     if (r.s === false && !NO[k]) { out.push({ id: x.id, keep: false, kind: "", why: `${NO.other}. ${w}`, actors: [] }); continue; }
     if (YES.includes(k) && a.length) out.push({ id: x.id, keep: true, kind: k, why: `${a.slice(0, 3).join(", ")}: ${w}`, actors: a });
     // 제목이 가상 캐스팅 글이면 검색 결과에 이름이 안 보여도 남기고, 이름은 원문에서 확인하라고 적음

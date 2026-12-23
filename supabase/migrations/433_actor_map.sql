@@ -139,3 +139,7 @@ end $$;
 revoke execute on function public._amap_works(bigint[]), public.amap_build(), public.amap_src(int, int), public.amap_put(jsonb), public.amap_kick(int), public._amap_i(int, int) from public, anon, authenticated;
 grant execute on function public.amap_src(int, int), public.amap_put(jsonb) to service_role;
 grant execute on function public.amap_view(bigint, int, int), public.amap_pair(bigint, bigint) to anon, authenticated;
+
+-- 매주 화요일 관계를 다시 계산하고, 자리는 1분에 24명씩 새로 만듦(약 70분, 할 일이 없으면 세기만 함)
+select cron.schedule('dc-amap-build', '52 10 * * 2', 'select public.amap_build()');
+select cron.schedule('dc-amap-kick', '* * * * *', 'select public.amap_kick(3)');

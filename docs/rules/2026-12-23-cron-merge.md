@@ -40,7 +40,7 @@
 
 ## 서버 밖
 - Claude 예약: 초안 손질은 주 1회(목 아침 KST), 밤 에이전트는 끔, 사진 얼굴 위치는 그대로
-- 서버 응답 감시는 GitHub Actions(.github/workflows/uptime.yml, 매시 49분, 실패하면 메일)
+- 서버 응답 감시는 GitHub Actions(.github/workflows/uptime.yml, 15분마다 요청(GitHub가 자주 건너뜀), 실패하면 메일)
 - 결정함 브리핑 이슈의 매일 댓글은 멈춤. 그 작업이 함께 하던 risk A/B 이슈의 48시간 뒤 기본안 자동 적용도 멈춤(답이 없으면 기다림). decide.yml의 댓글 명령은 그대로
 
 ## 되돌리기

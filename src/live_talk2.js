@@ -43,7 +43,9 @@ async function tk2Mine(){if(!TK2_MINE)return;const sig=tk2Sig();if(sig===TK2.sig
 function tk2Why(x){if(!x.cand)return '';const w=IA_WHY.find(([,l])=>String(x.body||'').endsWith(', '+l));return w&&String(x.body).length<=w[1].length+2+Math.max(String(x.cand).length,40)?w[1]:''}
 /* 12/22 David: 왼쪽 위 태그는 모든 카드에서 글 종류 하나만. 작품, 배역, 배우는 제목 위 한 줄에 늘 이 순서로 */
 const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐스팅 소식',press:'제작 소식',shoot:'제작 소식',release:'공개 소식',award:'수상 소식',variety:'예능 소식',incident:'사건 사고'};
-function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
+/* 12/24 David: 지인 초대 전 채우는 글은 운영팀 이름을 밝히고 팬 이야기라고 부르지 않음(docs/rules/2026-12-24-ops-posts.md) */
+const TK2_OPS='캐스트버스 운영팀',tk2Ops=x=>x.nick===TK2_OPS;
+function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?'운영팀 질문':tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
 function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title]}
 /* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
 function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}
@@ -133,7 +135,7 @@ function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal(
 async function tk2Data(){
  /* 12/23: 이야기, 소식, 내 표, 내 최애를 한꺼번에 받음(예전에는 차례로) */
  const mine=tk2Mine(),fav=tk2Fav();
- await Promise.all([(async()=>{if(!IATK.d||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:20})||[];IATK.lim=20;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
+ await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:40})||[];IATK.lim=40;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
  TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */})(),(async()=>{
  if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}})()]);
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */
@@ -158,10 +160,10 @@ function tk2Group(L){const tm=x=>{const v=Date.parse(x.pub||'');return isNaN(v)?
 function tk2Names(c){return [...new Set((c.g||[c.x]).flatMap(y=>y.names||[]))]}
 /* 보는 동안 숨긴 카드는 정해진 순서에서 빼기만 하고(다른 카드가 뒤섞이지 않게), 다음에 들어올 때부터 빼고 순서를 정함 */
 function tk2List(){return tk2List0().filter(c=>!tk2Hid(c,TKH.s))}
-function tk2List0(){const T=(IATK.d||[]).map(x=>({k:'t',x})),N=tk2Group(tk2NewsAll()).filter(c=>!tk2Hid(c,TKH.h0));const F=TK2.fav||{a:[],w:[]};
+function tk2List0(){const T0=(IATK.d||[]).map(x=>({k:'t',x})),T=[...T0.filter(c=>!tk2Ops(c.x)),...T0.filter(c=>tk2Ops(c.x))],/* 사람이 쓴 글이 늘 운영팀 글보다 앞 */N=tk2Group(tk2NewsAll()).filter(c=>!tk2Hid(c,TKH.h0));const F=TK2.fav||{a:[],w:[]};
  const hasA=s=>F.a.some(n=>n&&String(s||'').includes(n)),hasW=s=>F.w.some(n=>n&&String(s||'').includes(n));
  /* 팬 이야기(12/22 David: 소식 칸 대신): 사람들이 남긴 글만. 내가 고른 배역과 배우, 직접 쓴 글, 이유만 고른 글 순. 끝에는 내 글을 남기는 카드 */
- if(TK2.f==='fan'){const g=c=>c.w?0:tk2Why(c.x)?2:1;return [...tk2Space(tk2All(T,[]).filter(c=>c.k==='t').sort((a,b)=>g(a)-g(b))),{k:'e',x:{id:'end'}}]}
+ if(TK2.f==='fan'){const g=c=>c.w?0:tk2Ops(c.x)?3:tk2Why(c.x)?2:1;return [...tk2Space(tk2All(T,[]).filter(c=>c.k==='t').sort((a,b)=>g(a)-g(b))),{k:'e',x:{id:'end'}}]}
  if(TK2.f==='fav'){const seen=new Set();const ft=T.filter(c=>!tk2Hid(c,TKH.h0)).filter(({x})=>hasA(x.cand)||hasA(x.body)||hasW(x.title)).filter(({x})=>{if(seen.has(x.tid))return false;seen.add(x.tid);return true});
   const fn=N.filter(c=>tk2Names(c).some(n=>F.a.includes(n))||(c.g||[c.x]).some(y=>hasW(y.title)));const out=[];let a=0,b=0;while(a<fn.length||b<ft.length){if(a<fn.length)out.push(fn[a++]);if(b<ft.length)out.push(ft[b++])}const sp=tk2Space(out);if(TK2_FIND&&sp.length)sp.push({k:'s',x:{id:'find'}});return sp}
  if(TK2_MINE)return tk2All(T,N);
@@ -177,7 +179,7 @@ function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHT
   <nav class="tk2-side">${pan}</nav></article>`;
  if(k==='t'){const why=tk2Why(x),nk=x.nick||'익명';
   return `<article class="tk2-c" data-act="tk2card" data-i="${i}" data-k="t" data-go="#${esc(x.tid)}/talk">${top}
-  <div class="tk2-tx">${tk2Head(c)}${why?`<b>${esc(nk)} 님이 ${esc(jj(dnS(x.cand),'을','를'))} 골랐어요</b><small class="tk2-rs">${esc(why)}</small>`:`<b>${esc(x.body)}</b>`}<i>${why?'':esc(nk)+' 님, '}${tk2Ago(x.at)}${+x.up?`, 공감 ${fmt(+x.up)}`:''}${+x.replies?`, 답글 ${fmt(+x.replies)}`:''}</i>${my}</div>
+  <div class="tk2-tx">${tk2Head(c)}${why?`<b>${esc(nk)} 님이 ${esc(jj(dnS(x.cand),'을','를'))} 골랐어요</b><small class="tk2-rs">${esc(why)}</small>`:`<b>${esc(x.body)}</b>`}<i>${why?'':esc(nk)+(tk2Ops(x)?', ':' 님, ')}${tk2Ago(x.at)}${+x.up?`, 공감 ${fmt(+x.up)}`:''}${+x.replies?`, 답글 ${fmt(+x.replies)}`:''}</i>${my}</div>
   <nav class="tk2-side"><a href="#${esc(x.tid)}/talk" aria-label="이 이야기 열기"><span>${TK2_IC.talk}</span>${+x.replies?fmt(+x.replies):'답글'}</a>${pan}</nav></article>`}
  const src=tk2Src(x.source);/* 12/22 David: 언론사와 기사 수는 사진 위에 쓰지 않음(누르면 뜨는 창의 원문 목록에만) */
  return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${top}

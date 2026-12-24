@@ -101,7 +101,7 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
  try{const r=await rpc('invite_gate',{c,sid:(()=>{try{return localStorage.getItem('dcSid')||''}catch(x){return ''}})()});
   if(r&&r.ok){if(r.qa){try{localStorage.setItem(QA_KEY,c)}catch(x){}r.by='__qa'}gateMsg(r.qa?'QA 기기로 확인했어요. 다음부터는 왼쪽 위 로고만 누르면 돼요':`${r.by} 님의 초대 코드예요`,true);try{sessionStorage.removeItem('dc_onb_ss')}catch(e){}
    track('gate_pass',{m:{auto:!!auto}});setTimeout(()=>gateOkCode(c,r.by||''),auto?700:450)}
-  else{const w=r&&r.why;gateMsg(w==='used'?'이미 사용된 초대 링크예요. 초대한 분께 새 링크를 부탁해 주세요':w==='expired'?'기간이 지난 초대 코드예요':'쓸 수 없는 코드예요. 다시 확인해 주세요');
+  else{const w=r&&r.why;gateMsg(w==='used'?'이미 계정이 만들어진 초대 코드예요. 내 계정이면 아래에서 로그인해 주세요':w==='expired'?'기간이 지난 초대 코드예요':'쓸 수 없는 코드예요. 다시 확인해 주세요');
    if(w==='used'||w==='expired'){try{localStorage.removeItem('dcInvite')}catch(x){}}track('gate_fail',{m:{why:w||''}})}}
  catch(e){gateMsg('잠시 연결이 불안정해요. 다시 눌러 주세요')}
  finally{GATE.busy=false;if(b)b.disabled=false}}

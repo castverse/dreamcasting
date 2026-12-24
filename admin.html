@@ -84,7 +84,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="awList"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="invite"><h1>초대제</h1>
-<div class="sub">초대 코드를 리딤한 사람만 새 계정을 만들 수 있어요. 운영 코드는 여러 명이 쓸 수 있게 만들 수 있어요.</div>
+<div class="sub">코드 하나로 계정 하나를 만들 수 있어요. 여기서 만든 코드로 들어온 사람은 초대 링크를 10장 받아요.</div>
 <div class="card"><div id="invSt" class="i">불러오는 중</div>
  <div class="row2" style="margin-top:8px"><label>개수<input id="invN" type="number" value="5" min="1" max="200"></label><label>코드당 사용 횟수<input id="invU" type="number" value="1" min="1"></label><label>유효 기간(일, 비우면 무기한)<input id="invD" type="number" min="1"></label></div>
  <label>메모<input id="invMemo" placeholder="예: 베타 1차, 커뮤니티 A"></label>
@@ -281,7 +281,7 @@ document.addEventListener('click',async e=>{
 
 async function invLoad(){const {data,error}=await sb.rpc('invite_admin');if(error){$('#invSt').textContent=error.message;return}
  $('#invSt').innerHTML=`지금 초대제 <b>${data.only?'켜짐':'꺼짐'}</b>`;$('#invSt').dataset.on=data.only?1:0;
- $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> ${o.uses}/${o.max}회 사용${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+'까지':''}</div>`).join('')||'운영 코드가 없어요';
+ $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> 계정 ${o.uses}/${o.max}${o.dev&&!o.uses?', 링크를 열어 봄':''}${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+(new Date(o.exp)<new Date()?'에 끝남':'까지'):''} ${o.uses<o.max&&o.note!=='QA 입장'?`<button data-invcopy="${esc(o.code)}">링크 복사</button>`:''}</div>`).join('')||'운영 코드가 없어요';
  $('#invTree').innerHTML=(data.tree||[]).map(t=>`<div>${esc(t.who)} ← ${esc(t.by)} (${esc(t.code)}, ${kst(t.at)})</div>`).join('')||'아직 초대로 가입한 사람이 없어요'}
 async function viLoad(){const {data}=await sb.from('app_config').select('v').eq('k','vision').maybeSingle();const on=!!(data&&data.v&&data.v.on);$('#viSt').innerHTML=`AI 검수 <b>${on?'켜짐':'꺼짐'}</b>`;$('#viSt').dataset.on=on?1:0}
 async function viRun(body){const {data,error}=await sb.functions.invoke('vision',{body});if(error){alert(error.message);return}if(data&&data.skip){alert('AI 키가 아직 없어요. Supabase 비밀값에 GEMINI_API_KEY를 넣어 주세요');return}alert('판정 '+(data.fan??data.ext??0)+'건');faAdmLoad();exLoad()}
@@ -292,6 +292,7 @@ async function faAdmLoad(){const {data,error}=await sb.rpc('fanart_admin');if(er
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-invmake]')){const d=$('#invD').value;const {data,error}=await sb.rpc('invite_make',{n:+$('#invN').value||1,uses:+$('#invU').value||1,memo:$('#invMemo').value,days:d?+d:null});if(error){alert(error.message);return}
   try{await navigator.clipboard.writeText(data.join('\n'))}catch(x){}alert('코드를 만들었어요(클립보드에 복사):\n'+data.join('\n'));invLoad();return}
+ const ivc=e.target.closest('[data-invcopy]');if(ivc){try{await navigator.clipboard.writeText('캐스트버스 초대장이에요. 링크를 누르면 바로 시작돼요 https://castverse.app/?invite='+ivc.dataset.invcopy);ivc.textContent='복사했어요'}catch(x){alert('복사하지 못했어요')}return}
  if(e.target.closest('[data-invtoggle]')){const on=$('#invSt').dataset.on==='1';if(!confirm(on?'초대제를 끄면 누구나 가입할 수 있어요. 끌까요?':'초대제를 켤까요?'))return;const {error}=await sb.rpc('invite_set',{on_:!on});if(error){alert(error.message);return}invLoad();return}
  if(e.target.closest('[data-agmake]')){const titles=$('#agT').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20);if(!titles.length)return;$('#agR').textContent='만드는 중';const {data,error}=await sb.functions.invoke('autogen',{body:{titles,src:$('#agS').value,n:10}});if(error){$('#agR').textContent=error.message;return}
   $('#agR').innerHTML=`만든 초안 ${(data.made||[]).length}개${(data.made||[]).length?': '+data.made.map(x=>esc(x.title)).join(', '):''}${(data.skip||[]).length?'<br>건너뜀: '+data.skip.map(esc).join(', '):''}${!(data.made||[]).length&&!(data.skip||[]).length?'<br>제목이 작품 DB에 없거나 이미 판이 있어요':''}`;load();return}

@@ -10,12 +10,17 @@ const GA_ON=true;
 const GA={busy:null,last:null,acct:null,acctAt:0};
 function gaNoAcct(){return typeof USER==='undefined'||!USER||(typeof PROF==='undefined'||!PROF)&&!!USER.is_anonymous}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('button,a,[data-act]');if(el&&!el.closest('#gaSheet,#gaAsk,.sv-sh'))GA.last=el},true);
+/* 12/24 David: 게스트 계정도 초대 코드 하나에 하나(471). 입구에서 쓴 코드와 방문 번호를 함께 보냄. 코드가 없으면 입구를 다시 엶 */
+async function gaMember(){const ls=k=>{try{return localStorage.getItem(k)||null}catch(e){return null}};
+ try{const r=await rpc('save_member_start',{p_ver:typeof TERMS_VER!=='undefined'?TERMS_VER:'2026-12-16',p_code:ls('dcInvite'),p_sid:ls('dcSid')});try{localStorage.removeItem('dcInvite')}catch(e){}return r}
+ catch(e){if(/초대 코드/.test(String((e&&e.message)||e))){GA.noInv=true;try{localStorage.removeItem('dcInvite')}catch(x){}}throw e}}
+function gaInvGate(){GA.noInv=false;try{localStorage.removeItem(GATE.k);if(typeof svClose==='function')svClose();gateOpen();gateMsg('이 초대 코드로는 이미 다른 계정이 만들어졌어요. 그 계정으로 로그인하거나 새 초대 코드를 넣어 주세요')}catch(e){}}
 async function gaEnsure(from){if(!gaNoAcct())return true;if(GA.busy)return GA.busy;
  GA.busy=(async()=>{try{
    if(!USER){let tk=null;try{tk=typeof tsToken==='function'?await tsToken():null}catch(e){}
     const r=await sb.auth.signInAnonymously(tk?{options:{captchaToken:tk}}:undefined);if(r.error)throw r.error;
     for(let i=0;i<30&&!(typeof USER!=='undefined'&&USER);i++)await new Promise(ok=>setTimeout(ok,120))}
-   await rpc('save_member_start',{p_ver:typeof TERMS_VER!=='undefined'?TERMS_VER:'2026-12-16'});try{await refresh()}catch(e){}
+   await gaMember();try{await refresh()}catch(e){}
    for(let i=0;i<30&&!(typeof PROF!=='undefined'&&PROF);i++)await new Promise(ok=>setTimeout(ok,120));
    try{if(typeof pend==='function'&&pend().length&&typeof flushPending==='function')await flushPending()}catch(e){}
    try{if(typeof ANC!=='undefined'){ANC.favAt=0;ANC.pushed=false}if(typeof favLoad==='function')await favLoad()}catch(e){}
@@ -30,7 +35,7 @@ async function gaEnsure(from){if(!gaNoAcct())return true;if(GA.busy)return GA.bu
 function gaSel(el){if(!el||!el.dataset||!el.dataset.act)return '';let q=`[data-act="${el.dataset.act}"]`;for(const k of ['pid','id','k','t','r'])if(el.dataset[k]!=null)q+=`[data-${k}="${String(el.dataset[k]).replace(/"/g,'')}"]`;return q}
 function gaGo(from,fallback){const el=GA.last;toast('시작할게요');const sel=gaSel(el);
  const keep=[...document.querySelectorAll('textarea[id],input[id]:not([type=hidden]):not([type=checkbox]):not([type=radio])')].filter(x=>x.value).map(x=>[x.id,x.value]);
- gaEnsure(from).then(ok=>{if(!ok){if(fallback)fallback();return}
+ gaEnsure(from).then(ok=>{if(!ok){if(GA.noInv)gaInvGate();else if(fallback)fallback();return}
   const go=(n)=>{for(const [id,v] of keep){const x=document.getElementById(id);if(x&&!x.value)x.value=v}
    let b=el&&el.isConnected?el:null;if(!b&&sel)b=[...document.querySelectorAll(sel)].find(x=>x.offsetParent!==null)||document.querySelector(sel);
    if(b){b.click();return}if(n>0)setTimeout(()=>go(n-1),300);else toast('준비됐어요. 한 번 더 눌러 주세요')};
@@ -45,7 +50,7 @@ if(GA_ON){
   if(R&&R.me&&R.me.saved===false)h=h.replace(/<span>나는 [^<]*<\/span>/,'<span><button class="ga-lk" data-act="ga-acct" data-k="rank">계정을 받으면 순위에 올라가요</button></span>');return h}}
  /* 리그: 로그인하고 시작 대신 바로 내 팀 꾸리기 */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fllogin"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
-  b.disabled=true;gaEnsure('league').then(ok=>{b.disabled=false;if(!ok){toast('잠시 뒤 다시 해 주세요');return}try{flOpen()}catch(x){}setTimeout(()=>{const m=document.querySelector('[data-act="flmkt"]');if(m)m.click()},900)})},true);
+  b.disabled=true;gaEnsure('league').then(ok=>{b.disabled=false;if(!ok){if(GA.noInv)gaInvGate();else toast('잠시 뒤 다시 해 주세요');return}try{flOpen()}catch(x){}setTimeout(()=>{const m=document.querySelector('[data-act="flmkt"]');if(m)m.click()},900)})},true);
  new MutationObserver(()=>{const b=document.querySelector('[data-act="fllogin"]:not([data-ga])');if(!b)return;b.dataset.ga=1;b.textContent='내 팀 꾸리기';
   const p=b.parentNode&&b.parentNode.querySelector('.me-e');if(p&&/로그인/.test(p.textContent))p.textContent='배우 5명을 영입해 4주 동안 키우는 가상 매니지먼트 게임이에요. 지금 바로 내 팀을 꾸려 보세요'}).observe(document.documentElement,{childList:true,subtree:true});
 }

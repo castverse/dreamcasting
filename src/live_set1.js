@@ -16,7 +16,7 @@ function st1Main(){const an=st1Anon(),a=an?GA.acct:null,left=((ST1.inv&&ST1.inv.
  const vis=VIS_ON&&PROF&&typeof PROF.private==='boolean'&&visLinked()?st1Sw('eye','내 프로필 공개',PROF.private?'지금은 순위에 이름 대신 비공개 회원으로 나와요':'고른 배역과 적중 기록을 다른 사람이 볼 수 있어요','visCard','vis-sw',!PROF.private):'';
  const fb=ST1.fb&&ST1.fb.can?st1Sw('find','닉네임 검색 허용','켜면 검색에서 내 프로필을 찾을 수 있어요','st1Fb','st1-fb',!!ST1.fb.on):'';
  const rows=(a&&a.saved?st1Row('key',a.code?'게스트 코드':'계정 잇기','data-act="st1" data-k="code"','기록이 저장돼 있어요'):'')
-  +(ST1.inv&&ST1.inv.eligible!==false&&(ST1.inv.codes||[]).length?st1Row('gift','친구 초대','data-act="st1" data-k="inv"','',left?`${left}장 남음`:'다 썼어요'):'')
+  +(ST1.inv&&ST1.inv.eligible!==false&&(ST1.inv.codes||[]).length?st1Row('gift','친구 초대','data-act="st1" data-k="inv"','',left?`${left}장 남음`:'다 썼어요'):ST1.inv&&ST1.inv.eligible===false&&ST1.inv.can>0?st1Row('gift','친구 초대','data-act="st1" data-k="save"',`구글이나 카카오 계정으로 이으면 초대 링크 ${+ST1.inv.can}장을 받아요`):'')
   +(!AIMENU_ON&&m3HasAi()?st1Row('ai','연결된 AI 관리','data-act="st1" data-k="ai"'):'')
   +st1Row('bell','지난 알림','data-act="ntlist"')+st1Row('bug','오류 신고','data-act="bugOpen"');
  return save+me+(vis||fb?`<section class="st1-c">${vis}${fb}</section>`:'')+`<section class="st1-c">${rows}</section>
@@ -26,8 +26,8 @@ const st1On=()=>document.querySelector('#dSheet.in .st1');
 /* 늦게 온 값(저장 여부, 초대 장수, 검색 허용)을 받으면 열린 창만 다시 그림 */
 function st1Paint(){const b=st1On();if(!b||ST1.v!=='main')return;const h=st1Main();if(b._h!==h){b.innerHTML=h;b._h=h}}
 function st1Load(){const u=USER&&USER.id;if(ST1.uid!==u){ST1.uid=u;ST1.inv=null;ST1.fb=null}const ok=()=>USER&&USER.id===u;
- if(st1Anon())gaAcct(true).then(()=>ok()&&st1Paint());
- else{rpc('my_invites',{}).then(d=>{if(ok()){ST1.inv=d;st1Paint()}}).catch(()=>{});st1Fb()}
+ if(st1Anon())gaAcct(true).then(()=>ok()&&st1Paint());else st1Fb();
+ rpc('my_invites',{}).then(d=>{if(ok()){ST1.inv=d;st1Paint()}}).catch(()=>{});
  if(!AIMENU_ON)m2Load().then(()=>ok()&&st1Paint()).catch(()=>{})}
 function st1Fb(){const u=USER&&USER.id;rpc('findable_get').then(d=>{if(USER&&USER.id===u){ST1.fb=d;st1Paint()}}).catch(()=>{})}
 function st1Show(v,t,h){ST1.v=v;dSheet(t,`<div class="st1">${h}</div>`)}

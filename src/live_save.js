@@ -64,11 +64,11 @@ async function svCodeFlow(){if(SV.busy)return;SV.busy=true;track('save_way',{m:{
  try{step(1);if(!USER){let tk=null;try{tk=typeof tsToken==='function'?await tsToken():null}catch(e){}
    const r=await sb.auth.signInAnonymously(tk?{options:{captchaToken:tk}}:undefined);if(r.error)throw r.error;
    for(let i=0;i<20&&!(typeof USER!=='undefined'&&USER);i++)await new Promise(ok=>setTimeout(ok,150))}
-  step(2);await rpc('save_member_start',{p_ver:typeof TERMS_VER!=='undefined'?TERMS_VER:'2026-12-16'});try{await refresh()}catch(e){}
+  step(2);await gaMember();try{await refresh()}catch(e){}
   for(let i=0;i<20&&!(typeof PROF!=='undefined'&&PROF);i++)await new Promise(ok=>setTimeout(ok,150));
   step(3);try{if(pend().length)await flushPending()}catch(e){}try{ANC.favAt=0;ANC.pushed=false;await favLoad()}catch(e){}
   step(4);const c=await rpc('save_code_issue',{});step(5);track('save_done',{m:{w:'code'}});SV.busy=false;svTicket(c)}
- catch(e){SV.busy=false;const m=String((e&&(e.message||e.msg))||e||'');
+ catch(e){SV.busy=false;if(GA.noInv){try{if(USER&&!PROF&&USER.is_anonymous)await sb.auth.signOut()}catch(x){}gaInvGate();return}const m=String((e&&(e.message||e.msg))||e||'');
   const t=/captcha/i.test(m)?'자동 가입 확인에 실패했어요. 잠시 뒤 다시 해 주세요':/rate|limit/i.test(m)?'지금은 계정을 만들 수 없어요. 잠시 뒤 다시 해 주세요':(errMsg?errMsg(e):m)||'계정을 만들지 못했어요';
   const g=document.getElementById('svMsg');if(g)g.textContent=t;else toast(t);
   try{if(USER&&!PROF&&USER.is_anonymous)await sb.auth.signOut()}catch(x){}}}

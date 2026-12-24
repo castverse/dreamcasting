@@ -655,7 +655,10 @@ document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.vsf||!d.res||!d.aut
 /* ================= 초대제(11/28): 초대 코드를 리딤한 사람만 계정(닉네임)을 만들 수 있음 =================
    ?invite=코드 로 들어오면 저장해 두고, 닉네임 창에서 자동으로 채움. 추천 관계는 서버 invite_use에 기록 */
 const INV={st:null,code:''};
-(function(){try{const q=new URLSearchParams(location.search),c=q.get('invite');if(c){localStorage.setItem('dcInvite',c.toUpperCase().trim());q.delete('invite');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}INV.code=localStorage.getItem('dcInvite')||''}catch(e){}})();
+(function(){try{const q=new URLSearchParams(location.search),c=q.get('invite');
+ /* 12/24: 카카오톡 안 화면에서는 구글 로그인이 막히고 기록도 따로 남으므로 휴대폰 기본 브라우저로 엶. 열리지 않으면 그대로 이 화면에서 이어 감 */
+ if(c&&/KAKAOTALK/i.test(navigator.userAgent||''))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+ if(c){localStorage.setItem('dcInvite',c.toUpperCase().trim());q.delete('invite');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}INV.code=localStorage.getItem('dcInvite')||''}catch(e){}})();
 async function invSt(force){if(INV.st&&!force)return INV.st;try{INV.st=await rpc('invite_status',{})}catch(e){INV.st={only:false}}return INV.st}
 function invNeed(){const s=INV.st;return !!(s&&s.only&&USER&&!PROF&&!s.redeemed)}
 async function invPaint(){const m=$('#nickModal');if(!m||!m.classList.contains('on'))return;await invSt(true);let row=$('#invRow');
@@ -675,7 +678,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 (function(){const f=showPage;showPage=function(){const r=f.apply(this,arguments);try{if(typeof PAGE!=='undefined'&&PAGE&&PROF&&USER&&PAGE.nick===PROF.nickname)invMine()}catch(e){}return r}})();
 async function invMine(){let d;try{d=await rpc('my_invites',{})}catch(e){return}const pg=$('#page .pg')||$('#page');if(!pg||$('#invBox'))return;
  /* 12/14 David: 초대 코드는 구글/카카오 정회원만. 게스트 + AI 계정은 한 줄 안내와 구글로 잇기 */
- if(d&&d.eligible===false){pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">구글이나 카카오 계정으로 저장하면 친구에게 보낼 초대 링크 5장을 받아요.</p>${typeof budLinkGoogle==='function'&&USER&&USER.is_anonymous?'<button class="hb sm" data-act="inv-link">구글로 저장하기</button>':''}</section>`);const lb=document.querySelector('[data-act="inv-link"]');if(lb)lb.onclick=()=>{try{budLinkGoogle()}catch(x){}};return}
+ if(d&&!(d.codes||[]).length&&!(d.friends||[]).length&&!d.can)return;
+ if(d&&d.eligible===false){pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">구글이나 카카오 계정으로 저장하면 친구에게 보낼 초대 링크 ${+d.can||0}장을 받아요.</p>${typeof budLinkGoogle==='function'&&USER&&USER.is_anonymous?'<button class="hb sm" data-act="inv-link">구글로 저장하기</button>':''}</section>`);const lb=document.querySelector('[data-act="inv-link"]');if(lb)lb.onclick=()=>{try{budLinkGoogle()}catch(x){}};return}
  const url=c=>location.origin+location.pathname+'?invite='+c;
  pg.insertAdjacentHTML('beforeend',`<section class="inv-box" id="invBox"><h3>친구 초대</h3><p class="sub">링크 하나로 친구 한 명이 들어올 수 있어요. 한 번 쓰인 링크는 다시 쓸 수 없어요.</p>
  <div class="inv-codes">${(d.codes||[]).map(x=>`<div class="ic${x.used?' used':''}"><b>초대 링크 ${(d.codes||[]).indexOf(x)+1}</b>${x.used?'<span>사용됨</span>':`<button class="hb sm" data-act="inv-share" data-c="${esc(x.code)}">보내기</button>`}</div>`).join('')}</div>

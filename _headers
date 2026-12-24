@@ -1,0 +1,9 @@
+# Cloudflare 응답 머리말. 적지 않은 파일(index.html 등)은 열 때마다 새 버전인지 확인함
+/*
+  Access-Control-Allow-Origin: *
+/assets/app/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/brand/*
+  ! Cache-Control
+  Cache-Control: public, max-age=600

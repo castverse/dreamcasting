@@ -1,0 +1,11 @@
+# Cloudflare에 올리지 않는 것(화면이 쓰지 않는 원본, 도구, 문서). 새 폴더는 자동으로 올라감
+.*
+*.md
+CNAME
+wrangler.jsonc
+node_modules
+/docs/
+/design/
+/src/
+/supabase/
+/tools/

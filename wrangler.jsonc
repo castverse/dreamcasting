@@ -1,0 +1,13 @@
+{
+  // 화면 파일을 Cloudflare Workers 정적 파일로 올림(코드 실행 없음, 무료). 규칙: docs/rules/2026-12-24-cloudflare-hosting.md
+  // castverse.app 연결(route)은 일부러 여기 적지 않음: 적으면 되돌린 뒤에도 다음 배포가 다시 연결함
+  "name": "castverse",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

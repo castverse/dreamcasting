@@ -281,7 +281,7 @@ document.addEventListener('click',async e=>{
 
 async function invLoad(){const {data,error}=await sb.rpc('invite_admin');if(error){$('#invSt').textContent=error.message;return}
  $('#invSt').innerHTML=`지금 초대제 <b>${data.only?'켜짐':'꺼짐'}</b>`;$('#invSt').dataset.on=data.only?1:0;
- $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> 계정 ${o.uses}/${o.max}${o.dev&&!o.uses?', 링크를 열어 봄':''}${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+(new Date(o.exp)<new Date()?'에 끝남':'까지'):''} ${o.uses<o.max&&o.note!=='QA 입장'?`<button data-invcopy="${esc(o.code)}">링크 복사</button>`:''}</div>`).join('')||'운영 코드가 없어요';
+ $('#invOps').innerHTML=(data.ops||[]).map(o=>`<div><b style="font-family:monospace">${esc(o.code)}</b> ${o.note==='F&F'?`계정 ${o.uses}개, 계속 쓸 수 있음`:`계정 ${o.uses}/${o.max}`}${o.dev&&!o.uses?', 링크를 열어 봄':''}${o.note?', '+esc(o.note):''}${o.exp?', '+kst(o.exp)+(new Date(o.exp)<new Date()?'에 끝남':'까지'):''} ${(o.uses<o.max||o.note==='F&F')&&o.note!=='QA 입장'?`<button data-invcopy="${esc(o.code)}">링크 복사</button>`:''}</div>`).join('')||'운영 코드가 없어요';
  $('#invTree').innerHTML=(data.tree||[]).map(t=>`<div>${esc(t.who)} ← ${esc(t.by)} (${esc(t.code)}, ${kst(t.at)})</div>`).join('')||'아직 초대로 가입한 사람이 없어요'}
 async function viLoad(){const {data}=await sb.from('app_config').select('v').eq('k','vision').maybeSingle();const on=!!(data&&data.v&&data.v.on);$('#viSt').innerHTML=`AI 검수 <b>${on?'켜짐':'꺼짐'}</b>`;$('#viSt').dataset.on=on?1:0}
 async function viRun(body){const {data,error}=await sb.functions.invoke('vision',{body});if(error){alert(error.message);return}if(data&&data.skip){alert('AI 키가 아직 없어요. Supabase 비밀값에 GEMINI_API_KEY를 넣어 주세요');return}alert('판정 '+(data.fan??data.ext??0)+'건');faAdmLoad();exLoad()}

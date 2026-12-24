@@ -9,5 +9,7 @@
 - 올리지 않는 폴더는 .assetsignore(docs, design, src, supabase, tools, md 파일). 화면이 불러오는 파일을 이 폴더에 두면 GitHub에서는 열리고 Cloudflare에서는 404
 - `/privacy.html` 같은 주소는 `/privacy`로 한 번 넘어간 뒤 열림(?와 # 뒤는 유지). 캐시와 머리말은 _headers: assets/app의 해시 파일만 1년, index.html은 열 때마다 확인
 - SSL/TLS 모드는 Full. Full (strict)로 올리지 말 것: 프록시 뒤에서는 GitHub 쪽 인증서 갱신이 막힐 수 있어, 만료되면 되돌렸을 때 화면이 안 열림
+- www.castverse.app도 프록시를 켜고 Redirect Rule "Redirect from WWW to root"가 castverse.app으로 보냄(? 뒤도 유지)
+- docs, supabase, tools, design, .github, .claude, .gemini, *.md만 바뀐 푸시는 Cloudflare가 빌드하지 않음(Settings > Builds > Build watch paths, 무료 월 3,000분). 화면이 부르는 새 파일은 이 폴더 밖에 둘 것
 - 매시 감시(uptime.yml)가 공개 화면과 GitHub 사본이 같은지도 봄
 - 옮기기 직전 버전은 커밋 280f2a8(브랜치 claude/project-thread-dzio2i)와 프로젝트 파일 site-backup의 zip. 준비 파일을 넣기 전 버전은 ad1a94f zip

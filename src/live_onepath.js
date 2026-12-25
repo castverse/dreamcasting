@@ -3,17 +3,17 @@
    2) 그동안 다른 버튼(아래 탭, 위 칸 VS 촉 리그, 판 이름, 원작 칩, 배우 페이지 보기, 후보 올리기, 결과 시트의 다른 배역, 이 판 이야기, 공유, 자동 링크, 뒤로 칩)은
       모양 그대로 보이고 눌리지만 이동하지 않고 안내 한 줄만(opToast). 되는 것: 후보 카드, 캐스팅 버튼, 이 배역 건너뛰기, 다음 판, 리포트, 약관
    3) 리포트 전에는 덱 위 판 링 줄과 VS, 마감 배너를 숨김(12/20 David). 쉬어 가기 VS, 촉과 중간 저장 권유는 없앰
-   4) 리포트가 나오면 이 기기에 열림 기록(dc_unlocked), 다시 잠기지 않음. 로그인한 계정(익명 아님)은 잠기지 않음
+   4) 리포트가 나오면 이 기기에 열림 기록(dc_unlocked), 다시 잠기지 않음. 로그인한 사람도 처음이면 같은 길, 이미 쓰던 회원은 잠기지 않음(12/25 live_fsame.js)
    5) 리포트 끝 "이제 어디로" 네 갈래를 모두 열림 화면 한 장으로(다음 한 걸음 4칸, 저장 칸 한 번, 캐스팅 계속하기)
    6) 로그인, 저장은 두 곳에서만 물음(모두 열림 화면, 나 탭). 촉 첫 적중, 리그 완성, 리포트 뒤, 표 10개, 화제 판 끝, 7일 뒤 돌아옴 권유는 없앰
    7) 리포트 장마다 버튼까지 한 화면(dnsFit: 넘치면 가운데 내용만 줄임)
    되돌리기 OP_ON=false */
 const OP_ON=true;
 function opLocked(){if(!OP_ON)return false;try{if(localStorage.getItem('dc_unlocked'))return false;if(!localStorage.getItem('dc_lock'))return false}catch(e){return false}
- if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous)return false;return true}
+ /* 12/25 David: 로그인한 사람도 처음이면 같은 길(live_fsame.js). 이미 쓰던 회원과 확인 전에는 잠그지 않음 */if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous)return faNew();return true}
 function opUnlock(why){try{if(localStorage.getItem('dc_unlocked'))return;localStorage.setItem('dc_unlocked','1');localStorage.removeItem('dc_lock')}catch(e){}
  document.body.classList.remove('op-lock');track&&track('op_unlock',{m:{why:why||''}})}
-function opSync(){/* 로그인한 계정은 잠기지 않음: 남은 잠금 기록도 지움(12/21) */try{if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous&&localStorage.getItem('dc_lock'))opUnlock('account')}catch(e){}
+function opSync(){/* 이미 쓰던 회원은 잠기지 않음: 남은 잠금 기록도 지움(12/21, 12/25) */try{if(typeof USER!=='undefined'&&USER&&!USER.is_anonymous&&(!FA_ON||faSt()==='old')&&localStorage.getItem('dc_lock'))opUnlock('account')}catch(e){}
  const L=opLocked();document.body.classList.toggle('op-lock',L);return L}
 if(OP_ON){
  /* 첫 화면을 여는 순간 잠금 시작 */
@@ -33,7 +33,7 @@ if(OP_ON){
  try{const ga=gaAsk;gaAsk=function(k){if(k!=='open')return;return ga.apply(this,arguments)}}catch(e){}
 }
 /* 고르던 길 이어 가기(12/21): 표가 없으면 최애 고르기, 있으면 남겨 둔 길(dc_fst)의 덱, 6표가 찼으면 리포트로. 공유 주소로 연 화면은 그대로 둠 */
-function opTokWait(){return typeof enHasTok==='function'&&enHasTok()&&!(typeof USER!=='undefined'&&USER)}
+function opTokWait(){return faWait()||typeof enHasTok==='function'&&enHasTok()&&!(typeof USER!=='undefined'&&USER)}
 function opResume(){if(!opSync()||opTokWait()||typeof FST==='undefined'||FST.on||FST.busy||document.querySelector('#gate,#fstov,#dna,#shLand'))return;
  if(typeof enAtHome==='function'&&!enAtHome())return;
  const n=fstVotes();if(!n){fstOpen();return}
@@ -46,7 +46,8 @@ function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.
  t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?'지금은 이 배역부터 골라 볼까요?':'리포트를 준비하고 있어요'}</small></span>`;
  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
 const OP_OK='.card[data-hc],.ld2-b,[data-act="hc-go"],[data-act="ld-more"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="d4-pick"],[data-act="peek-x"],[data-act="pk2"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act="dk-retry"],[data-act^="fst-"]';
-const OP_ROOT='#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
+/* #cvHap: 아이폰 손끝 진동용 숨은 버튼(live_ui2.js). 빠져 있어 아이폰에서 카드를 누를 때마다 잠금 안내가 떴음(12/25) */
+const OP_ROOT='#cvHap,#nickModal,#loginModal,#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
 window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP_ROOT))return;
  const el=e.target.closest('a,button,[data-act],[role="button"],input,select');if(!el)return;if(el.id==='dkPeek'||el.matches(OP_OK))return;
  e.preventDefault();e.stopImmediatePropagation();

@@ -67,7 +67,7 @@ document.addEventListener('click',e=>{if(!RT_ON)return;const a=e.target.closest(
 addEventListener('hashchange',()=>{if(Date.now()-RT.keepAt<900)return;rtHide()});
 /* 앱을 열 때 캐스팅 첫 화면(세션마다 한 번, 공유 주소와 첫 리포트 한 길은 제외) */
 (function(){const h=decodeURIComponent(location.hash.slice(1));if(h!==''&&h!=='cast')return;let done=false;try{done=sessionStorage.getItem('dc_rt_boot')==='1'}catch(e){}if(done)return;
- let n=0;(function wait(){if(++n>40)return;if(document.querySelector('#gate'))return setTimeout(wait,500);if(typeof DECK==='undefined'||!DECK||!DECK.length)return setTimeout(wait,250);
+ let n=0;(function wait(){if(faWait())return setTimeout(wait,250);if(++n>40)return;if(document.querySelector('#gate'))return setTimeout(wait,500);if(typeof DECK==='undefined'||!DECK||!DECK.length)return setTimeout(wait,250);
   const hh=decodeURIComponent(location.hash.slice(1));if(hh!==''&&hh!=='cast')return;if(rtLocked())return;try{sessionStorage.setItem('dc_rt_boot','1')}catch(e){}rtShow('cast','boot')})()})();
 setInterval(()=>{if(RT.k&&rtLocked())rtHide()},1000);
 

@@ -1,0 +1,24 @@
+{
+  // 서버 응답 감시(10분마다 확인, 멈추면 메일). 화면 Worker "castverse"와 따로 돎. 규칙: docs/rules/2026-12-25-uptime-watch.md
+  "name": "castverse-watch",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-23",
+  // 같은 도메인의 다른 Worker가 보여 주는 castverse.app을 유저와 같은 길로 열어 보려면 필요
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "send_email": [{ "name": "MAIL", "destination_address": "castverse.app@gmail.com" }],
+  "durable_objects": { "bindings": [{ "name": "STATE", "class_name": "WatchState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WatchState"] }],
+  "vars": {
+    "SITE": "https://castverse.app",
+    "API": "https://dnzcvbidppzaogtmwamc.supabase.co",
+    // 화면이 쓰는 공개 키(비밀값 아님, src/live_body.html과 같음)
+    "PUBLIC_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE",
+    "MAIL_FROM": "watch@castverse.app",
+    "MAIL_TO": "castverse.app@gmail.com",
+    "RETRY_MS": "30000"
+  }
+}

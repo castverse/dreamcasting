@@ -19,41 +19,53 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
    1) 초대 코드(테스트 기간에만): 코드 입력 + 대기 명단 + "이미 계정이 있어요, 로그인하기"
    2) 로그인: 내 AI로 계속(12/22 숨김, live_agent.js AIMENU_ON), 구글, 카카오(같은 크기) + 코드를 통과한 사람에게만 "게스트로 둘러보기"
    초대 코드는 입장권. 통과하면 계정을 만들든 게스트로 둘러보든 자유. 완전 오픈 때는 1단계만 빼고 2단계가 첫 화면(게스트 줄은 그대로) */
-/* 12/25 David: 입구에서 무엇을 하는 앱인지부터. 초대 링크로 오면 바로 2단계라 두 단계에 같은 소개를 씀 */
-const GATE_T='이 배역, 나라면 누구?',GATE_S='<b>《더 글로리》를 할리우드에서 다시 찍는다면 박연진은?</b>드라마와 영화를 내 마음대로 다시 캐스팅해 보세요. 출연료는 안 들어요';
+/* 12/25 David: 입구에서 무엇을 하는 앱인지부터. 주요 기능을 유저가 얻는 것으로 쓴 글이 돌아감. 초대 링크로 오면 바로 2단계라 두 단계에 같이 씀
+   [기능 이름, 제목(320px에서 한 줄), 굵은 한 줄, 작은 한 줄] */
+const GATE_C=[
+ ['배역 투표','이 배역, 나라면 누구?','《더 글로리》를 할리우드가 다시 찍는다면 박연진은?','오늘의 캐스팅 감독은 나예요. 출연료는 상상으로 지급해요'],
+ ['취향 리포트','내 취향, 곧 들켜요','여섯 번만 고르면 내가 끌리는 배역이 보여요','착한 주인공 좋아하는 줄 알았는데 악역 전문일지도 몰라요'],
+ ['VS 한판','둘 다 좋은데 어떡해','3초면 끝나는 캐스팅 회의, 둘 중 한 명만 골라요','고르고 나면 다른 팬들의 속마음도 보여요'],
+ ['촉','내 그럴 줄 알았지','말로만 하던 그 촉, 결과 나오기 전에 걸어 둬요','맞히면 포인트가 쌓이고, 우길 증거도 남아요'],
+ ['리그','나도 이제 기획사 대표','아끼는 배우 다섯 명으로 내 팀을 꾸려요','배우가 사랑받을수록 내 팀 점수도 올라요'],
+ ['내 도감','내 안목, 책 한 권으로','내가 고른 캐스팅이 한 장씩 꽂혀요','먼저 알아본 배우가 뜨는 날, 조용히 펼쳐 보여 주세요']];
+const gateRotHTML=id=>`<div class="gt-rot no-xl" data-act="gt-rot"><div class="gt-sls">${GATE_C.map((c,i)=>`<div class="gt-sl${i?'':' on'}"${i?' aria-hidden="true"':''}><small>${c[0]}</small><h1${i||!id?'':` id="${id}"`}>${c[1]}</h1><b>${c[2]}</b><p>${c[3]}</p></div>`).join('')}</div><button type="button" class="gt-dots" aria-label="다음 소개 보기">${GATE_C.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</button></div>`;
+let GRI=0,GRT=0;
+function gateRot(n){const g=document.getElementById('gate');if(!g)return;GRI=n%GATE_C.length;g.querySelectorAll('.gt-rot').forEach(w=>{w.querySelectorAll('.gt-sl').forEach((e,i)=>{e.classList.toggle('on',i===GRI);if(i===GRI)e.removeAttribute('aria-hidden');else e.setAttribute('aria-hidden','true')});w.querySelectorAll('.gt-dots i').forEach((e,i)=>e.classList.toggle('on',i===GRI))})}
+/* 5초마다. 코드를 넣는 중이거나 다른 앱에 가 있으면 멈춤 */
+function gateRotOn(){clearInterval(GRT);GRT=setInterval(()=>{const g=document.getElementById('gate');if(!g){clearInterval(GRT);return}const a=document.activeElement;if(document.hidden||(a&&a.tagName==='INPUT'&&g.contains(a)))return;gateRot(GRI+1)},5000)}
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
  g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
   <button type="button" class="gt-qlogo" data-act="gt-qnew" aria-label="캐스트버스 로고"><img src="brand/icon-192.png" alt="" width="44" height="44"></button>
   <section class="gt-st" id="gtSt1">
-  <h1 id="gtH">${GATE_T}</h1>
-  <p class="gt-s gt-what no-xl">${GATE_S}</p>
+  ${gateRotHTML('gtH')}
   <form class="gt-f" autocomplete="off"><input id="gtIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}"><button id="gtGo" type="submit">초대 코드로 계속</button></form>
-  <p class="gt-m" id="gtMsg" aria-live="polite">초대 링크로 오면 코드가 미리 채워져 있어요</p>
-  <div class="gt-or"><span>초대 코드가 없나요?</span></div>
-  <form class="gt-wl" id="gtWl" autocomplete="on"><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요.</span></label><button class="gt-wlb2" type="submit">대기 명단에 올리기</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
-  <button type="button" class="gt-lnk" data-act="gt-have">이미 계정이 있어요, 로그인하기</button>
+  <p class="gt-m" id="gtMsg" aria-live="polite"></p>
+  <form class="gt-wl" id="gtWl" autocomplete="on" hidden><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요.</span></label><button class="gt-wlb2" type="submit">대기 명단에 올리기</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
+  <div class="gt-2"><button type="button" class="gt-lnk" data-act="gt-wl" id="gtWlT">초대 코드가 없어요</button><button type="button" class="gt-lnk" data-act="gt-have">이미 계정이 있어요</button></div>
   </section>
   <section class="gt-st" id="gtSt2" hidden>
   <button type="button" class="gt-back" data-act="gt-back">‹ 코드 다시 넣기</button>
   <p class="gt-chip" id="gtChip" hidden></p>
   <h1 id="gtH2" tabindex="-1">어떻게 이어 갈까요?</h1>
-  <p class="gt-s gt-what no-xl" id="gtWhat" hidden>${GATE_S}</p>
+  <div id="gtWhat" hidden>${gateRotHTML('')}</div>
   <p class="gt-s" id="gtHas" hidden>이 초대 코드로 만든 계정이 있어요. 처음에 쓴 것과 같은 방법으로 로그인하면 그대로 이어져요</p>
   <div class="gt-acc col"><button type="button" class="lg gt-b gt-guest" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button>${AIMENU_ON?'<button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button>':''}<button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
   </section>
-  <img class="gt-logo sm gt-foot" src="brand/icon-192.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
  </div>`;
- document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_view',{m:{pre:!!code}});
+ g.classList.add('one');document.body.appendChild(g);GRI=0;gateRotOn();g.addEventListener('click',e=>{if(e.target.closest('[data-act="gt-rot"]')){gateRot(GRI+1);gateRotOn()}});document.documentElement.classList.add('gt-on');track('gate_view',{m:{pre:!!code}});
  g.querySelector('form.gt-f').addEventListener('submit',e=>{e.preventDefault();gateTry()});
  g.querySelector('#gtWl').addEventListener('submit',e=>{e.preventDefault();gateWait()});
- g.addEventListener('click',e=>{const b=e.target.closest('[data-act="gt-have"],[data-act="gt-back"],[data-act="gt-guest"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
-  if(a==='gt-have'){gateStage2(null);try{track('gate_have',{})}catch(x){}}
+ g.addEventListener('click',e=>{const b=e.target.closest('[data-act="gt-have"],[data-act="gt-back"],[data-act="gt-guest"],[data-act="gt-wl"]');if(!b)return;e.preventDefault();const a=b.dataset.act;
+  if(a==='gt-wl')gateWl();
+  else if(a==='gt-have'){gateStage2(null);try{track('gate_have',{})}catch(x){}}
   else if(a==='gt-back'){gateStage1()}
   else{try{localStorage.setItem(GATE.k,sessionStorage.getItem('dc_gate_ok')||'guest');sessionStorage.removeItem('dc_gate_ok')}catch(x){}try{track('gate_guest',{})}catch(x){}gatePass()}});
  gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}
  let ok='';try{ok=sessionStorage.getItem('dc_gate_ok')||''}catch(e){}
  if(ok)gateStage2(sessionStorage.getItem('dc_gate_by')||'');else if(code.length>=4)gateTry(true)}
+/* 12/25 David: 스크롤 없이 한 화면. 대기 명단은 코드 칸 자리에 바꿔 넣음. on을 주면 그 상태로 */
+function gateWl(on){const g=document.getElementById('gate'),w=g&&g.querySelector('#gtWl'),f=g&&g.querySelector('form.gt-f'),t=g&&g.querySelector('#gtWlT');if(!w||!f||!t)return;const o=on===undefined?w.hidden:on;w.hidden=!o;f.hidden=o;g.querySelector('#gtMsg').hidden=o;t.textContent=o?'초대 코드 넣기':'초대 코드가 없어요'}
 /* 2단계(로그인). by가 null이면 "이미 계정이 있어요"로 온 사람: 초대 확인 표시와 게스트 줄 없음 */
 function gateStage2(by){const g=document.getElementById('gate');if(!g)return;const s1=g.querySelector('#gtSt1'),s2=g.querySelector('#gtSt2');if(!s2)return;
  s1.hidden=true;s2.hidden=false;const c=g.querySelector('#gtChip'),gu=g.querySelector('#gtGuest'),inv=by!==null;
@@ -61,7 +73,7 @@ function gateStage2(by){const g=document.getElementById('gate');if(!g)return;con
  g.querySelector('#gtSt2 .gt-back').textContent=inv?'‹ 코드 다시 넣기':'‹ 초대 코드 화면으로';
  /* 12/24 David: 첫 배치 코드는 계정이 생긴 뒤에도 입구를 지남(472). 그때는 새로 시작하는 버튼 대신 쓰던 계정으로 로그인하게 */
  let has=false;try{has=inv&&sessionStorage.getItem('dc_gate_has')==='1'}catch(e){}if(has){gu.hidden=true;c.hidden=true}
- s2.classList.toggle('have',has||!inv);g.querySelector('#gtH2').textContent=has?'쓰던 계정으로 로그인해 주세요':inv?GATE_T:'어떻게 이어 갈까요?';const wt=g.querySelector('#gtWhat');if(wt)wt.hidden=has||!inv;const hs=g.querySelector('#gtHas');if(hs)hs.hidden=!has;
+ s2.classList.toggle('have',has||!inv);g.querySelector('#gtH2').textContent=has?'쓰던 계정으로 로그인해 주세요':'어떻게 이어 갈까요?';g.querySelector('#gtH2').hidden=inv&&!has;const wt=g.querySelector('#gtWhat');if(wt)wt.hidden=has||!inv;const hs=g.querySelector('#gtHas');if(hs)hs.hidden=!has;
  g.scrollTop=0;try{g.querySelector('#gtH2').focus({preventScroll:true})}catch(e){}try{track('gate_login_view',{m:{inv:inv?1:0}})}catch(e){}}
 function gateStage1(){const g=document.getElementById('gate');if(!g)return;g.querySelector('#gtSt2').hidden=true;g.querySelector('#gtSt1').hidden=false;try{sessionStorage.removeItem('dc_gate_ok');sessionStorage.removeItem('dc_gate_by');sessionStorage.removeItem('dc_gate_has')}catch(e){}gateMsg('');g.scrollTop=0}
 /* 12/23 David: QA 기기에서만 입구 왼쪽 위 로고를 한 번 누르면 이 기기를 처음 온 사람으로 비우고(localStorage, sessionStorage, 새 방문 번호) 2단계(로그인)를 엶.
@@ -71,7 +83,7 @@ const QA_KEY='qa_entry';let GQN=false;
 document.addEventListener('click',async e=>{if(!e.target.closest('#gate [data-act="gt-qnew"]'))return;e.preventDefault();if(GQN)return;
  let c='';try{c=localStorage.getItem(QA_KEY)||''}catch(x){}if(!c)return;GQN=true;
  try{const r=await rpc('invite_gate',{c,sid:localStorage.getItem('dcSid')||''});
-  if(!r||!r.qa){if(r)try{localStorage.removeItem(QA_KEY)}catch(x){}toast('QA 입장 코드 기간이 끝났어요');return}
+  if(!r||!r.qa){/* 정말 끝난 코드일 때만 지움. 통신이 잠깐 끊긴 것까지 지우면 로고가 죽음 */const end=r&&(r.why==='expired'||r.why==='none');if(end)try{localStorage.removeItem(QA_KEY)}catch(x){}GQN=false;toast(end?'QA 입장 코드 기간이 끝났어요':'연결이 고르지 않아요. 한 번 더 눌러 주세요');return}
   try{track('gate_qa_new',{})}catch(x){}await new Promise(k=>setTimeout(k,120));
   try{localStorage.clear();localStorage.setItem(QA_KEY,c);localStorage.setItem('dcInvite',c)}catch(x){}try{sessionStorage.clear();sessionStorage.setItem('dc_gate_ok',c);sessionStorage.setItem('dc_gate_by','__qa')}catch(x){}
   try{window.stop()}catch(x){}location.replace(location.origin+location.pathname)}
@@ -178,8 +190,20 @@ body:has(#fstov) .wrap [style*="background-image"]{background-image:none!importa
 #gate .gt-dim{position:absolute;inset:0;height:100vh;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
 html:not(.nosk) body #gate{background:#0A0A0B!important}
+/* 한 화면: 글과 버튼이 차지하고 남는 높이를 포스터 창이 가짐(--gw). 2단계는 버튼이 셋이라 더 남겨 둠 */
+#gate.one{--gw:clamp(90px,min(80vw,calc(var(--appw,480px)*.8),calc(100vh - 412px)),400px)}#gate.one:has(#gtSt2:not([hidden])){--gw:clamp(90px,min(80vw,calc(var(--appw,480px)*.8),calc(100vh - 450px)),400px)}#gate.one:has(#gtWl:not([hidden])){--gw:clamp(90px,min(80vw,calc(var(--appw,480px)*.8),calc(100vh - 454px)),400px)}
+/* 큰 휴대폰은 남는 높이를 위아래로 나눔(--go) */
+#gate.one{--go:max(0px,calc((100vh - var(--gw) - 440px)*.42))}#gate.one .gt-ad .gta{width:var(--gw);top:calc(1.5vh + var(--go))}#gate.one .gt-in.gt-bk{padding:calc(var(--gw) + 3vh + var(--go)) 24px 20px}
+#gate .gt-f[hidden],#gate .gt-m[hidden]{display:none}#gate.one .gt-m:empty{display:none}
+#gate .gt-2{display:flex;gap:10px;width:100%}#gate .gt-2 .gt-lnk{flex:1;margin:0;padding:8px 6px;white-space:nowrap}
 #gate #gtSt2:not(.have) .gt-gst{display:none}
-#gate .gt-what{word-break:keep-all;text-wrap:balance}#gate .gt-what b{display:block;color:#F4F1E8;font-weight:700;margin-bottom:4px}
+#gate #gtWhat{width:100%}#gate #gtWhat[hidden],#gate #gtH2[hidden]{display:none}
+#gate .gt-rot{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}#gate .gt-sls{display:grid}
+#gate .gt-sl{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .35s,transform .35s,visibility 0s .35s;word-break:keep-all}#gate .gt-sl.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s .2s,transform .45s .2s,visibility 0s .2s}
+#gate .gt-sl small{display:block;font-size:12px;font-weight:700;color:rgba(244,241,232,.6)}#gate .gt-sl h1{margin:2px 0 8px;white-space:nowrap}
+#gate .gt-sl b{display:block;color:#F4F1E8;font-size:14px;line-height:1.45;font-weight:700;text-wrap:balance}#gate .gt-sl p{margin:3px 0 0;font-size:13px;line-height:1.45;color:rgba(244,241,232,.7);text-wrap:balance}
+#gate .gt-dots{display:flex;gap:6px;justify-content:center;width:100%;margin:0;padding:10px 0 2px;background:none!important;border:0;box-shadow:none!important;cursor:pointer}#gate .gt-dots i{width:6px;height:6px;border-radius:3px;background:rgba(244,241,232,.25);transition:width .3s}#gate .gt-dots i.on{width:16px;background:#F4F1E8}
+@media (prefers-reduced-motion:reduce){#gate .gt-sl,#gate .gt-sl.on{transition:none;transform:none}}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 #gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(255,122,26,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8),40vh) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(255,122,26,.2))}
 #gate .gt-cards{width:100%;text-align:left}#gate .gt-cards .dnc-wrap:first-child{width:86%;margin:0 auto;opacity:.92}

@@ -75,7 +75,7 @@ function slOut(why){const h=slHeld();document.getElementById('shLand')?.remove()
  if(SL.off){gatePass();return}
  try{track('share_gate',{r:SL.q&&SL.q.ro||null,m:{k:why,v:SL.done?1:0}});flushUx()}catch(e){}gateOpen();
  if(why==='closed')gateMsg('친구가 보낸 배역은 투표가 끝났어요. 다른 배역은 초대 코드로 볼 수 있어요');
- if(why==='wait'){const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
+ if(why==='wait'){gateWl(true);const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
 async function slStart(){const q=SL.q;if(!q.re){track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r,g:slHeld()?1:0}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */}if(!q.ro)return;
  let d=null,err=false;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r||null,p_cid:q.c||null})}catch(e){err=true}
  if(!d||!d.open||!(d.cands||[]).length){slOut(err?'fail':'closed');return}

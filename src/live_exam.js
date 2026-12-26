@@ -40,7 +40,7 @@ function exmGo(st){EXM.st=st;exmPaint()}
 function exmOpen(from){if(exmOn())return;exmFont();const o=document.createElement('div');o.id='exmOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','캐스팅 디렉터 자격시험');document.body.appendChild(o);document.documentElement.classList.add('exm-on');if(EXM.st==='grade')EXM.st='res';exmPaint();exmTrack('exam_open',{from})}
 function exmClose(why){clearTimeout(EXM.t);const o=document.getElementById('exmOv');if(o)o.remove();document.documentElement.classList.remove('exm-on');exFree();try{sessionStorage.removeItem(EXM_K)}catch(e){}exmTrack('exam_close',{why,st:EXM.st});
  EXM.st='cover';EXM.at=0;EXM.ans=[];EXM.nt=0;
- if(why==='wait'){EXM.wait=1;const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
+ if(why==='wait'){EXM.wait=1;gateWl(true);const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
 document.addEventListener('input',e=>{if(e.target.id==='exmNm'){EXM.name=e.target.value.slice(0,10);exmSave()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='exmNm'&&!e.isComposing){e.preventDefault();e.target.blur()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('#exmOv [data-exm]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.exm;

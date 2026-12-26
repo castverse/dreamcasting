@@ -34,7 +34,7 @@ function d4Tile(t,r,S,i){const s=S.find(x=>x.r===r);if(!s)return `<button type="
  const u=hcImg(s.mine.name);return `<a class="d4-t" href="${esc(d4Act(s))}" data-d4a="1" aria-label="${esc(dnS(s.mine.name))} 배우 페이지"><span class="d4-bg"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc(dnS(s.mine.name)[0])}</span><i class="d4-sh" aria-hidden="true"></i><span class="d4-nm"><b>${esc(dnS(s.mine.name))}</b><small>${esc(chS(r.ch))} 역</small></span></a>`}
 function d4Btns(main,round){return `<div class="d4-bt">${round||''}${main}</div>`}
 const d4Next='<button type="button" class="ds-btn" data-act="dk-nexttopic">다음 판 고르기</button>';
-function d4Root(t,S){const po=d4Po(t),ver=verLabel(t.cat)||'',lf=new Date(t.closes_at)-Date.now(),dd=t.closes_at&&lf>0?(lf<864e5?'오늘 마감':`${Math.ceil(lf/864e5)}일 남음`):'';
+function d4Root(t,S){const po=d4Po(t),ver=verLabel(t.cat)||'',lf=new Date(t.closes_at)-Date.now(),dd=t.closes_at&&lf>0?(uncLong(t.closes_at)?'발표 전까지':lf<864e5?'오늘 마감':`${Math.ceil(lf/864e5)}일 남음`):'';
  return `<header class="d4-top"><nav aria-label="지나온 길"><button type="button" data-act="d4-home">‹ 캐스팅</button><i aria-hidden="true">›</i><b>${esc(t.title)}</b></nav><span>${[esc(ver),dd].filter(Boolean).join(', ')}</span></header>
  <div class="d4-hero"><a class="d4-po" href="#${esc(t.id)}" aria-label="${esc(t.title)} 판 페이지">${po?`<img src="${esc(po)}" alt="${esc(t.title)} 원작 포스터">`:`<em>${esc(t.title)}</em>`}<span>원작</span></a><div class="d4-cast n${Math.min(6,t.roles.length)}">${t.roles.slice(0,6).map((r,i)=>d4Tile(t,r,S,i)).join('')}</div></div>
  <div class="d4-hd"><h1>${esc(t.title)}</h1><p>${d4Line(t,S)}</p></div>

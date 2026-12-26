@@ -121,6 +121,12 @@ Deno.serve(async (req) => {
     const tl = (b.titles || []).map((t) => String(t).replace(/["<>《》]/g, "").trim()).filter(Boolean).slice(0, 10);
     if (tl.length) { const tq = await Promise.all(tl.flatMap((t) => [news(`"${t}" 출연`, 365), news(`"${t}" 드라마`, 365)])); tq.forEach((a) => got.push(...a)); }
     const doLine = !tl.length && !b.only_comm && (b.lineup || new Date().getUTCHours() < 2);
+    // 배우 미정 판(topics.tags '배우 미정', 473): 제목으로 최근 며칠 기사만 먼저 읽음. 예전에 났다가 바뀐 출연 보도로 배역이 닫히지 않게 1년 치는 보지 않음
+    if (!tl.length && !b.only_comm) {
+      const ur = await rest(`topics?select=title&closed_at=is.null&tags=cs.${encodeURIComponent('{"배우 미정"}')}&closes_at=gt.${new Date().toISOString()}&order=created_at.desc&limit=20`);
+      const uw = ur.ok ? await ur.json() as { title: string }[] : [];
+      (await Promise.all(uw.map((x) => news(`"${x.title.replace(/["<>《》]/g, "")}" 캐스팅`, days)))).forEach((a) => got.push(...a));
+    }
     const nq = b.only_comm || tl.length ? [] : await Promise.all([...NEWS_Q.map((q) => news(q, days)), ...(doLine ? lineupQ().map((q) => news(q, Math.max(days, 14))) : [])]);
     nq.forEach((a) => got.push(...a));
     if (NID && !b.only_comm && !tl.length) {

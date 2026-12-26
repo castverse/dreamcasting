@@ -1,7 +1,7 @@
 /* ===== 12/20 David 결정: 첫 리포트까지 한 길 (시안 18, 캔버스 "캐스트버스 화면 개편 시안" 18번 묶음) =====
    1) 처음 온 게스트(첫 화면 fstOpen을 본 기기)는 첫 리포트가 나올 때까지 길이 하나: 하나 고르기, 배역 카드 6표, 표마다 결과 시트, 리포트 4장, 모두 열림
-   2) 그동안 다른 버튼(아래 탭, 위 칸 VS 촉 리그, 판 이름, 원작 칩, 배우 페이지 보기, 후보 올리기, 결과 시트의 다른 배역, 이 판 이야기, 공유, 자동 링크, 뒤로 칩)은
-      모양 그대로 보이고 눌리지만 이동하지 않고 안내 한 줄만(opToast). 되는 것: 후보 카드, 캐스팅 버튼, 이 배역 건너뛰기, 다음 판, 리포트, 약관
+   2) 그동안 다른 버튼(아래 탭, 위 칸 VS 촉 리그, 판 이름, 원작 칩, 배우 페이지 보기, 결과 시트의 다른 배역, 이 판 이야기, 공유, 자동 링크, 뒤로 칩)은
+      모양 그대로 보이고 눌리지만 이동하지 않고 안내 한 줄만(opToast). 되는 것: 후보 카드, 다른 배우 찾기(12/25), 캐스팅 버튼, 이 배역 건너뛰기, 다음 판, 리포트, 약관
    3) 리포트 전에는 덱 위 판 링 줄과 VS, 마감 배너를 숨김(12/20 David). 쉬어 가기 VS, 촉과 중간 저장 권유는 없앰
    4) 리포트가 나오면 이 기기에 열림 기록(dc_unlocked), 다시 잠기지 않음. 로그인한 사람도 처음이면 같은 길, 이미 쓰던 회원은 잠기지 않음(12/25 live_fsame.js)
    5) 리포트 끝 "이제 어디로" 네 갈래를 모두 열림 화면 한 장으로(다음 한 걸음 4칸, 저장 칸 한 번, 캐스팅 계속하기)
@@ -45,7 +45,7 @@ function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.
  const left=opLeft(),n=String(nm||'').replace(/\s+/g,' ').trim();
  t.innerHTML=`<span class="op-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="op-tx"><b>${n&&n.length<=14?esc(n)+', ':''}첫 리포트가 나오면 열려요</b><small>${left?'지금은 이 배역부터 골라 볼까요?':'리포트를 준비하고 있어요'}</small></span>`;
  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
-const OP_OK='.card[data-hc],.ld2-b,[data-act="hc-go"],[data-act="ld-more"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="d4-pick"],[data-act="peek-x"],[data-act="pk2"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act="dk-retry"],[data-act^="fst-"]';
+const OP_OK='.card[data-hc],[data-act="hc-add"],.ld2-b,[data-act="hc-go"],[data-act="ld-more"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="d4-pick"],[data-act="peek-x"],[data-act="pk2"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act="dk-retry"],[data-act^="fst-"]';
 /* #cvHap: 아이폰 손끝 진동용 숨은 버튼(live_ui2.js). 빠져 있어 아이폰에서 카드를 누를 때마다 잠금 안내가 떴음(12/25) */
 const OP_ROOT='#cvHap,#nickModal,#loginModal,#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
 window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP_ROOT))return;

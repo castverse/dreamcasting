@@ -1,0 +1,10 @@
+/* @load 20261226-0100 첫 방문을 쉽게(12/25 David): 첫 화면 한 줄 소개, "다른 배우 찾기" 버튼 글자 */
+.fst-what{margin:-6px 0 0;font-size:14px;line-height:1.45;color:var(--ds-mute);word-break:keep-all}
+@media (max-height:700px){.fst-what{font-size:13px;margin-top:-8px}}
+html body .hc .hc-bar.v2{grid-template-columns:auto minmax(0,1fr) 52px}
+html body .hc .hc-bar.v2 .hb.rd[data-act="hc-add"]{width:auto;padding:0 12px 0 10px;gap:6px}
+html body .hc .hc-bar.v2 .hb.rd[data-act="hc-add"] svg{width:18px;height:18px;flex:none}
+.hc-bar.v2 .hb.rd[data-act="hc-add"] span{font-size:12px;font-weight:800;line-height:1.25;text-align:left;white-space:nowrap}
+@media (max-width:345px){html body .hc .hc-bar.v2{grid-template-columns:auto minmax(0,1fr) 44px;gap:6px}html body .hc .hc-bar.v2 .hb.rd{width:44px}html body .hc .hc-bar.v2 .hb.rd[data-act="hc-add"]{padding:0 8px 0 6px;gap:4px}html body .hc .hc-bar.v2 .hb.main{font-size:14px;padding:0 6px}}
+/* 주 버튼 폭이 줄어든 만큼 긴 이름은 두 줄로 */
+html body .hc .hc-bar.v2 .hb.main[data-act="hc-go"],html body .hc .hc-bar.v2 .hb.main[data-act="hc-go"] *{white-space:normal;word-break:keep-all;text-overflow:clip;line-height:1.2}

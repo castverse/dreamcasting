@@ -87,17 +87,17 @@ function chemFight(box,d){const fight=box.querySelector('.vsf.chem .fight');if(!
    CF 캐스팅은 cf_duel_next, cf_duel_vote(159), 작품 광고는 상상 CF 보기 둘을 맞붙이고 고른 쪽을 cf_vote_set으로 작품 표에 더함 */
 const VSROT=['role','chem','cf','ad'],VSROT_L={role:'배역 대결',chem:'커플 대결',cf:'CF 캐스팅',ad:'작품 광고'};
 let VSAD_DONE=(()=>{try{return JSON.parse(localStorage.getItem('vsAdDone')||'[]')}catch(e){return[]}})();
-vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length];if(k==='role')return false;
- try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
+vsTrySpecial=async function(first){if(first)return false;VS_N++;const k=VSROT[VS_N%VSROT.length],ez=ezVs();if(k==='role'||(ez&&k==='cf'))return false;/* 첫 다섯 판은 유명한 작품과 배우로(live_easy.js) */
+ try{if(k==='chem'){const s=await rpc('vs_special',{k:'chem',prefer:SEL||null,skip:ez?[...VS_SKIP,'easy']:VS_SKIP}).catch(()=>null);
    if(s&&s.kind){const nn=[s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name];await duelImgs(nn);if(nn.some(n=>!hcImg(n)))return false;DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:'chem'}});return true}}
   if(k==='cf'){if(CFDU.q.length<2)await cfdFill();let d=null;for(let k=0;k<6&&CFDU.q.length;k++){const x=CFDU.q.shift();try{await loadNames([x.a.name,x.b.name])}catch(_){}if(cfdPh(x.a.name)&&cfdPh(x.b.name)){d=x;break}}if(CFDU.q.length<2)cfdFill();if(d){DUEL={kind:'cf',pk:'cf:'+d.cat+':'+d.a.id+':'+d.b.id,cf:d,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{m:{k:'cf',cat:d.cat}});return true}}
-  if(k==='ad'){const ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
+  if(k==='ad'){const F=ez?new Set((await ezWorks()||[]).map(x=>x.tid)):null,ws=(TOPICS||[]).filter(t=>t.work&&t.work.tmdb_id&&hubOpen(t)&&(!F||!F.size||F.has(t.id))).map(t=>({t,tg:`w:${t.work.media||(t.work.kind==='영화'?'movie':'tv')}:${+t.work.tmdb_id}`})).filter(x=>!VSAD_DONE.includes(x.tg));
    for(let i=0;i<4&&ws.length;i++){const x=ws.splice(Math.floor(Math.random()*ws.length),1)[0];const b=await rpc('cf_board',{tg:x.tg,dev:CFD}).catch(()=>null);
     if(!b||b.ok===false||b.mine){VSAD_DONE.push(x.tg);continue}const os=(b.opts||[]).filter(o=>!o.sponsor);if(os.length<2)continue;
     const o1=os.splice(Math.floor(Math.random()*os.length),1)[0],o2=os[Math.floor(Math.random()*os.length)];
     const cp=await rpc('cf_parody_get',{tg:x.tg}).catch(()=>({}))||{};DUEL={kind:'ad',pk:'ad:'+x.tg,t:x.t,tg:x.tg,a:o1,b:o2,cp,res:null,hi2:null,t0:performance.now()};track&&track('vs_special',{t:x.t.id,m:{k:'ad'}});return true}}}catch(e){console.error(e)}
  return false};
-(function(){const f=vsStreakHTML;vsStreakHTML=function(){const nx=VSROT_L[VSROT[(VS_N+1)%VSROT.length]];
+(function(){const f=vsStreakHTML;vsStreakHTML=function(){const k=VSROT[(VS_N+1)%VSROT.length],nx=VSROT_L[k==='cf'&&ezVs()?'role':k];
  return f.apply(this,arguments).replace(/<div class="vstk-s">[\s\S]*?<\/div>/,`<div class="vstk-s nx"><small>다음 판</small><span>${nx}</span></div>`)}})();
 (function(){const f=vsRenderSpecial;vsRenderSpecial=function(box){const d=DUEL;if(d&&(d.kind==='cf'||d.kind==='ad'))return xkRender(box,d);return f.apply(this,arguments)}})();
 function xkRender(box,d){const R=d.res,h=d.hi2,cls=k=>R?(R.pick===k?'win':'lose'):h?(h===k?'hi':'dim'):'idle';

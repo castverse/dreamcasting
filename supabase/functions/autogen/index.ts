@@ -101,6 +101,8 @@ Deno.serve(async (req) => {
         // 12/25 David: 최근 작품도 다시 캐스팅(473). 아직 나오지 않은 작품만 거름. 실화는 그대로 15년 넘은 원작만
         const yr = new Date().getFullYear(), wy = w.year || 9999;
         if (wy > yr) { skip.push(w.title + ": 아직 안 나온 작품"); continue; }
+        // ip_work에는 연도만 있어서 올해 작품은 TMDB 공개일로 한 번 더 봄
+        if (wy === yr) { const [kd, id] = key.split(":"), dt = await tmdb(`${kd}/${id}`); const day = dt?.release_date || dt?.first_air_date || ""; if (!day || day > new Date().toISOString().slice(0, 10)) { skip.push(w.title + ": 아직 안 나온 작품"); continue; } }
         if (b.bio && wy > yr - 15) { skip.push(w.title + ": 연도(실화는 원작 15년 넘은 작품만)"); continue; }
         if (b.bio) { const r = await bioDraft(w, b.dry); if (r.ok) { made.push(r.ok); seenTitle.add(w.title); } else skip.push(w.title + ": " + r.why); continue; }
         if (!kr && !us && !jp) { skip.push(w.title + ": 국가"); continue; }

@@ -35,7 +35,8 @@ async function igdb(ep: string, body: string) {
   const r = await fetch(`https://api.igdb.com/v4/${ep}`, { method: "POST", headers: { "Client-ID": CID, Authorization: `Bearer ${tok}`, "Content-Type": "text/plain" }, body });
   return r.ok ? await r.json() : [];
 }
-// 12/11 #48: 저장 전에 같은 작품의 최근 실사판(work.live)을 찾아 넣음. 12/25부터 최근 실사판이 있어도 판을 만듦(473)
+// 12/11 #48: 저장 전에 같은 작품의 최근 실사판(work.live)을 찾아 넣음. 12/25부터 이미 나온 실사판이 있어도 판을 만들고, 아직 안 나온 실사판이 있으면 만들지 않음(473)
+const notOut = (lv: { date?: string } | null) => !!lv?.date && lv.date > new Date().toISOString().slice(0, 10);
 async function liveOf(titles: string[]) {
   try { const r = await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ live: true, titles }), signal: AbortSignal.timeout(20000) }); return r.ok ? (await r.json()).live || null : null; } catch (_) { return null; }
 }
@@ -164,7 +165,7 @@ Deno.serve(async (req) => {
           work: { kind: "게임", title: g.name, cast: [] }, work_at: "2099-01-01T00:00:00Z", opens_at: "2099-01-01T00:00:00Z", season: 1,
           auto: { status: "pending", key, src: "trend", chars: src2, trend: (why[g.id] || []).slice(0, 4), igdb: g.url || null, at: new Date().toISOString() } };
         if (b.dry) { made.push({ tid, title, roles, why: why[g.id] || [] }); continue; }
-        const lv1 = await liveOf([title, g.name]); if (lv1) (topic.work as Record<string, unknown>).live = lv1;
+        const lv1 = await liveOf([title, g.name]); if (notOut(lv1)) { skip.push(title + ": 아직 안 나온 실사판"); continue; } if (lv1) (topic.work as Record<string, unknown>).live = lv1;
         await up("game", [{ id: g.id, name: g.name, slug: g.slug || null, url: g.url || null, year: d ? d.getUTCFullYear() : null, rating_count: g.total_rating_count || 0, franchise: g.franchises?.[0]?.name || null, updated_at: new Date().toISOString() }], "id");
         await up("topics", [topic]);
         await up("roles", roles.map((r, pos) => ({ topic_id: tid, pos, ch: r.ch, orig: null, descr: "", stage: "dream", kind: "actor", slot: r.slot, gender: r.gender })));
@@ -212,7 +213,7 @@ Deno.serve(async (req) => {
           work: { kind: src, title, cast: [] }, work_at: "2099-01-01T00:00:00Z", opens_at: "2099-01-01T00:00:00Z", season: 1,
           auto: { status: "pending", key, src: q.hint ? "news" : "pop", news: q.hint ? { t: q.hint.title, u: q.hint.url, s: q.hint.source } : null, at: new Date().toISOString() } };
         if (b.dry) { made.push({ tid, title, cat, roles, actors: hintActors }); seenKey.add(key); continue; }
-        const lv2 = await liveOf([title]); if (lv2) (topic.work as Record<string, unknown>).live = lv2;
+        const lv2 = await liveOf([title]); if (notOut(lv2)) { skip.push(title + ": 아직 안 나온 실사판"); continue; } if (lv2) (topic.work as Record<string, unknown>).live = lv2;
         await up("topics", [topic]);
         const rs = await up("roles", roles.map((r, pos) => ({ topic_id: tid, pos, ch: r.ch, orig: null, descr: "", stage: "dream", kind: "actor", slot: r.slot, gender: r.gender })), "", true) as { id: number; slot: string }[];
         // 기사에 나온 배우는 첫 배역 후보로 먼저 넣음

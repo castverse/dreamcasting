@@ -1,0 +1,42 @@
+/* @load 20261226-0110 고른 순간 캐스팅 발표 장면. src/live_reveal.js */
+.pk2.rvl-in{gap:10px}
+.pk2.rvl-in .pk2-bars{display:none}
+.pk2.rvl-in.rvl-r .pk2-bars{display:flex}
+.pk2.rvl-in.rvl-r .rvl-pics,.pk2.rvl-in.rvl-r .rvl-bill{display:none}
+.pk2.rvl-in .pk2-ctx{text-align:center;word-break:keep-all;text-wrap:balance}
+.rvl{display:flex;flex-direction:column;gap:12px}
+/* 포스터(2:3)와 배우(3:4)를 같은 높이로 나란히 */
+.rvl-pics{--h:min(224px,29vh);height:var(--h);display:flex;justify-content:center;gap:10px}
+.rvl-po{flex:none;height:100%;aspect-ratio:2/3;border-radius:var(--ds-r-s);background:var(--ds-s3) center/cover no-repeat;box-shadow:var(--ds-raise)}
+.pk2-me.rvl-me{width:auto;height:100%;aspect-ratio:3/4;border-radius:var(--ds-r-s);animation:crIn .5s cubic-bezier(.2,.8,.2,1) both}
+.rvl-me em{font-size:20px;animation:crStamp .3s .45s cubic-bezier(.2,1.6,.4,1) both}
+/* 포스터 아래 출연자 명단 */
+.rvl-cd{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rvl-cd small{font-size:12px;color:var(--ds-mute)}
+.rvl-nm{position:relative;width:100%;font:400 25px/1.25 var(--ds-f-disp);color:var(--ds-info);word-break:keep-all}
+/* 제목 글꼴에 없는 글자(é 등)가 있는 이름은 본문 글꼴로 */
+.rvl-nm .lt{font:900 23px/1.35 var(--ds-f-body)}
+.rvl-nm .nmp{font:500 14px/1.3 var(--ds-f-body);color:var(--ds-mute);white-space:nowrap}
+.rvl-new{display:block;font-weight:400;animation:crUp .45s .75s cubic-bezier(.2,.8,.2,1) both}
+.rvl-old{position:absolute;inset:0;color:var(--ds-ink);animation:crOut .35s .5s ease-in both}
+.rvl.keep .rvl-new{animation-delay:.35s}
+.rvl-og{margin:0;font-size:12px;color:var(--ds-mute);animation:crFade .4s 1s both}
+.rvl-bill{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}
+.rvl-bill li{display:flex;gap:5px;align-items:baseline;font-size:12px;line-height:1.5;color:var(--ds-mute);white-space:nowrap}
+.rvl-bill b{font-weight:500;color:var(--ds-ink)}
+.rvl-bill .my b{font-weight:700;color:var(--ds-info)}
+.rvl-by{margin:6px 0 0;display:flex;gap:8px;align-items:baseline;font-size:13px;color:var(--ds-mute);animation:crUp .4s 1.05s cubic-bezier(.2,.8,.2,1) both}
+.rvl-by b{font-size:16px;font-weight:700;color:var(--ds-info)}
+.rvl-fan{margin:0;padding:9px 14px;border-radius:var(--ds-r-m);background:var(--ds-s1);box-shadow:var(--ds-well);display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;line-height:1.5;color:var(--ds-ink)}
+.rvl-fan b{color:var(--ds-info);font-weight:700}
+.rvl-rk{position:relative;flex:none}
+.rvl-rk::after{content:'';position:absolute;inset:-14px -12px}
+body.op-lock .rvl-rk{display:none}
+/* 로그인한 사람의 되돌리기 원은 장면 위에서도 눌림 */
+body:has(#dkPeek .rvl) .undobar.on{z-index:93}
+@keyframes crIn{from{opacity:0;transform:translateX(36px)}}
+@keyframes crStamp{from{opacity:0;transform:rotate(-6deg) scale(2.2)}}
+@keyframes crUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes crOut{to{opacity:0;transform:translateY(-16px)}}
+@keyframes crFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.rvl *{animation:none!important}.rvl-old{display:none}}

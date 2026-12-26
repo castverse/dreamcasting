@@ -84,7 +84,9 @@ async function deckPick(rid,cid){const t=curTopic(),r=curRole();if(!t||!r||r.id!
  if(r.mine){toast('이 배역은 이미 투표했어요');nextRole();return}
  if(!USER||!PROF){if(pend().filter(p=>p.rid!==rid).length<GUEST_MAX){await guestPick(t,r,cid);return}const a=pend().filter(p=>p.rid!==rid);a.push({tid:t.id,rid,cid,at:Date.now()});setPend(a);track('login_prompt',{t:t.id,r:rid,c:cid});openLoginSheet(true);renderDeck();return}
  /* 첫 여섯 표는 로그인한 사람도 게스트처럼 결과 시트로(12/25, live_fsame.js) */if(FA_ON&&FST.on&&cid>0){await faPick(t,r,cid);return}
- try{await castPick(rid,cid);castStamp();r.mine=cid;t.seen=true;try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}track('vote_done',{t:t.id,r:rid,c:cid,m:{pos:(()=>{try{return hcCands(r).findIndex(c=>+c.id===+cid)}catch(x){return null}})(),n:(r.cands||[]).length}});showUndo(rid,`${r.ch} 역 한 표 반영`);
+ try{const pk=await crAsk(r,cid);/* 내 표가 들어가기 전 집계(발표 장면, live_reveal.js) */await castPick(rid,cid);castStamp();r.mine=cid;t.seen=true;try{localStorage.setItem('dialVotes',(+localStorage.getItem('dialVotes')||0)+1)}catch(e){}track('vote_done',{t:t.id,r:rid,c:cid,m:{pos:(()=>{try{return hcCands(r).findIndex(c=>+c.id===+cid)}catch(x){return null}})(),n:(r.cands||[]).length}});showUndo(rid,`${r.ch} 역 한 표 반영`);
+  /* 12/26: 발표 장면을 띄우면 다음 배역은 그 시트가 닫힐 때(peek-x). 득표는 뒤에서 받아 같은 배역에 채움 */
+  if(crShow(t,r,cid,pk)){rpc('vote_deck',{lim:16}).then(L=>{const f=(L||[]).find(x=>x.id===t.id);if(!f)return;t.seen=f.seen;for(const q of f.roles||[]){const o=t.roles.find(x=>x.id===q.id&&!x._re);if(o&&q.mine)o.cands=q.cands}}).catch(()=>{});return}
   const card=$('#dkCard');if(card){card.classList.add('fly-r');await new Promise(o=>setTimeout(o,220))}
   // 결과 공개를 위해 덱을 새로 받아 득표를 채움
   const fresh=await rpc('vote_deck',{lim:16}).catch(()=>null);const ft=fresh&&fresh.find(x=>x.id===t.id);if(ft){Object.assign(t,{seen:ft.seen,roles:ft.roles})}

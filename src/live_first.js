@@ -23,9 +23,9 @@ async function fstOrig(L){await Promise.race([fstOrig1(L),new Promise(r=>setTime
 async function fstOrig1(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});L.forEach(x=>{if(O[x.rid])x.on=O[x.rid]});
  /* 12/23 배역 사진은 작품 속 모습(role_pic). 없는 배역은 판 포스터 그대로 두고 뒤로 */const RP=await rpc('role_pics',{p_rids:L.map(x=>+x.rid)}).catch(()=>null);if(RP){L.forEach(x=>{const r=RP[x.rid];if(r){x.img=rolePic({rp:r});x.op=1}});return}
  await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(o)x.on=o;if(u){x.img=u;x.op=1}})}catch(e){}}
-async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):await rpc('pick3_suggest',{p_kind:kind,p_lim:kind==='work'?12:6}))||[]}catch(e){}
+async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):kind==='work'&&await ezWorks()||await rpc('pick3_suggest',{p_kind:kind,p_lim:12}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
- if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(L.filter(x=>x.rid&&x.tid));
+ if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(await ezRoles(L.filter(x=>x.rid&&x.tid)));
  return kind==='role'?L:L.slice(0,2)}
 /* 화면에 놓을 두 장: 배역은 위 작품 칸과 같은 판, 위 배우 칸과 같은 사람이 겹치지 않게(12/21). 겹치지 않는 것이 모자라면 그대로 채움 */
 function fstShow(k){const L=FST.rec[k];if(k!=='role'||!L)return L;if(L._s)return L._s;/* 한 번 놓은 두 장은 바꾸지 않음 */const W=FST.rec.work||[],A=FST.rec.actor||[];if((!FST.rec.work||!FST.rec.actor)&&Date.now()-(FST.t0||0)<4000)return null;
@@ -37,7 +37,7 @@ function fstCard(kind,x){let img='',nm='',sub='',d='';
  return `<button class="fst-c${kind==='work'?' fst-w':''}" ${d} aria-label="${esc(typeof hcRo==='function'?hcRo(nm):nm)} 시작"><span class="fst-ph"${fstBg(img)}></span><span class="fst-bd"><b${nm.length>9?' class="fst-lg"':''}>${esc(nm)}</b>${sub?`<small class="${esc(x.cc||'')}">${esc(sub)}</small>`:''}</span></button>`}
 function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L&&!L.length)return '';return `<div class="fst-row"><span class="fst-lb">${lab}</span><div class="fst-g">${L?L.map(x=>fstCard(k,x)).join(''):'<span class="fst-wait"></span><span class="fst-wait"></span>'}</div></div>`};
  ov.innerHTML=`<div class="fs-in fst-in">${fstBar(fstVotes())}
- <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1></div>
+ <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1></div><p class="fst-what">드라마와 영화를 내 마음대로 다시 캐스팅하고, 다른 팬들은 누구를 골랐는지 보는 곳이에요</p>
  ${row('actor','배우')+row('work','작품')+row('role','배역')}
  <div class="fb-ft"><button class="fst-any" data-act="fst-any">아무거나 보여 주세요 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${fbMag('fst-search','배우, 작품, 배역 찾기')}</div></div>`}
 async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.t0=Date.now();fstPaint();track('fst_open',{});

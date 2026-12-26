@@ -1,0 +1,5 @@
+/* @load 20261226-0330 배우 미정 작품 칸. src/live_uncast.js */
+.unc{display:block;margin:0 0 22px;padding:0 0 22px;border-bottom:1px solid var(--ds-line2)}
+.unc h3,.unc-h{margin:0 0 4px;font:700 17px/1.4 var(--ds-f-body);color:var(--ds-info)}
+.unc-h{margin-bottom:12px;color:var(--ds-ink)}
+.unc p{margin:0 0 12px;font-size:13.5px;line-height:1.5;color:var(--ds-ink);word-break:keep-all}

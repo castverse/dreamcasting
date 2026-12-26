@@ -7,7 +7,7 @@ const ZM={n:0};
 /* 배우와 배역 페이지의 큰 사진 자리는 미리 알 수 있어(live_ap2.css .ap2-hero, live_arc.css .arc-hero) 페이지를 받는 동안 먼저 커짐 */
 function zmPre(k){const w=Math.min(innerWidth,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--appw'))||393),l=(innerWidth-w)/2;return k==='a'?{left:l,top:0,width:w,height:innerHeight*(innerHeight<=720?.56:.64)}:k==='r'?{left:l,top:0,width:w,height:innerHeight*.62}:null}
 /* 큰 사진이 놓일 자리. 아직 없으면 null */
-const ZM_TO={a:()=>document.querySelector('.ap2 .ap2-st.big'),r:()=>document.querySelector('#arc .arc-hero'),w:()=>document.querySelector('#wkModal.on #wkBox .wk-p'),t:()=>document.querySelector('#tdRow .td.cur .po')};
+const ZM_TO={a:()=>document.querySelector('.ap2 .ap2-st.big'),r:()=>document.querySelector('#arc .arc-hero'),w:()=>document.querySelector('#wkModal.on #wkBox .wk-p'),t:()=>document.querySelector(typeof TDROW_ON!=='undefined'&&!TDROW_ON?'#hcArc':'#tdRow .td.cur .po')/* 12/26: 판 줄을 뺀 뒤로는 후보 사진 칸으로 커짐 */};
 function zmSrc(el){let b=null,m=0;[el,...el.querySelectorAll('*')].forEach(x=>{const cs=getComputedStyle(x),u=x.tagName==='IMG'?x.currentSrc||x.src:(x.style&&x.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1];if(!u)return;const r=x.getBoundingClientRect(),s=r.width*r.height;if(s>m&&r.width>=70){m=s;b={u,r,x,rad:cs.borderRadius,pos:x.tagName==='IMG'?cs.objectPosition:'50% 20%'}}});return b}
 function zmWait(k){return k==='a'?/^#a\//.test(location.hash)&&/여는 중/.test((document.querySelector('#page')||{}).textContent||''):/^#role\//.test(location.hash)&&!document.querySelector('#arc .arc-e:not(.ld)')}
 function zmGo(kind,el,s0){if(!ZM_ON||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const s=s0||zmSrc(el);if(!s)return;const to=ZM_TO[kind],old=to();
@@ -17,7 +17,7 @@ function zmGo(kind,el,s0){if(!ZM_ON||matchMedia('(prefers-reduced-motion:reduce)
  const t0=performance.now(),pre=zmPre(kind);let g0=0;const off=()=>{if(z.dataset.off)return;z.dataset.off='1';z.classList.add('off');setTimeout(()=>z.remove(),260)},
   grow=(r,rad)=>{g0=g0||performance.now();z.classList.add('go');put(r,rad)};
  if(pre){void z.offsetWidth;grow(pre,'0px')}
- (function wait(){if(id!==ZM.n||!z.isConnected)return;const e=to();if(kind==='t'&&e){const w=e.closest('#tdRow');w.style.scrollBehavior='auto';hcTodoFocus();w.style.scrollBehavior=''}/* 판 줄이 그 판으로 다 밀린 자리로 보냄. 밀리기 전 자리를 재면 화면 밖으로 날아갔음 */const r=e&&(e!==old||kind==='t')&&e.isConnected?e.getBoundingClientRect():null,now=performance.now();
+ (function wait(){if(id!==ZM.n||!z.isConnected)return;const e=to();if(kind==='t'&&e){const w=e.closest('#tdRow');if(w){w.style.scrollBehavior='auto';hcTodoFocus();w.style.scrollBehavior=''}}/* 판 줄이 그 판으로 다 밀린 자리로 보냄. 밀리기 전 자리를 재면 화면 밖으로 날아갔음 */const r=e&&(e!==old||kind==='t')&&e.isConnected?e.getBoundingClientRect():null,now=performance.now();
   if(r&&r.width>20&&r.height>20){if(!pre){void z.offsetWidth;grow(r,getComputedStyle(e).borderRadius)}setTimeout(off,Math.max(0,520-(now-g0)));return}
   /* 12/22: 먼저 커진 사진은 느린 연결에서 페이지를 받는 동안 그대로 두고(빈 화면이 끼지 않게), 다른 곳으로 옮겼거나 못 받았다는 안내가 나오면 바로 거둠 */
   if(now-t0>(pre?9000:1600)||pre&&now-t0>700&&!zmWait(kind)){off();return}requestAnimationFrame(wait)})()}

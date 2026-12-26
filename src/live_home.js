@@ -25,7 +25,7 @@ function hcRailItems(t,r){const it=[],n=(t.news||[])[0],q=HCQ[t.id];
  const now=Date.now(),bio=(TOPICS||[]).find(x=>x.cat==='bio'&&!x.closed_at&&(!x.opens_at||Date.parse(x.opens_at)<=now)&&Date.parse(x.closes_at)>now&&x.id!==t.id);
  if(bio){const br=(bio.roles||[])[0];it.splice(1,0,{tg:'실화',tx:`${bio.title}${br?`, ${chS(br.ch)} 역은 누구?`:''}`,href:'#'+bio.id})}
  return it}
-function hcRail(t,r){const it=hcRailItems(t,r),x=it[HC.ri%it.length];return `<a class="hc-rail" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span class="dot"></span><span class="tg">${x.tg}</span><span class="tx">${esc(x.tx)}</span><span class="ar">›</span></a>`}
+function hcRail(t,r){if(!TDROW_ON)return '';/* 12/26: 마감, 실화, VS를 번갈아 알리던 한 줄도 판 줄과 함께 뺌 */const it=hcRailItems(t,r),x=it[HC.ri%it.length];return `<a class="hc-rail" href="${esc(x.href)}"${x.ext?' target="_blank" rel="noopener"':''}><span class="dot"></span><span class="tg">${x.tg}</span><span class="tx">${esc(x.tx)}</span><span class="ar">›</span></a>`}
 function hcTf(i,n){let off=i-HC.sel;if(off>n/2)off-=n;if(off<-n/2)off+=n;const on=i===HC.sel;
  return {on,off,tf:on?(HC.voted?'translateY(4px) scale(1.06)':'translateY(-10px) scale(1)'):`rotate(${off*9}deg) translateY(${Math.abs(off)*3}px) scale(.9)`,z:20-Math.abs(off)}}
 function hcHint(r,cs){const c=cs[HC.sel];if(HC.voted)return c.keep?'원작 그대로, 대체 불가에 한 표를 던졌어요':`${esc(dispName(c.name))}에게 한 표를 던졌어요`;if(r.mine)return '이 배역은 이미 투표했어요. 다음 배역으로 넘어가요';return ''}
@@ -152,8 +152,10 @@ async function hcRelServer(t){const x=await rpc('duel_next',{skip:[],prefer:t.id
  if(!box.querySelector('.hd'))box.insertAdjacentHTML('afterbegin',HC_RELHD);box.querySelector('.hd').insertAdjacentHTML('afterend',hcRelItem(di,DECK[di],why,x.ch))}
 
 /* ===== 광장 상단 할 일 줄(11/25): 육각 타일 대신 포스터 원. 투표 중인 판만 마감 순, 테두리 링은 내 진행률, 다 끝낸 판은 뒤로, 발표는 맨 끝 "결과" 하나로 ===== */
+/* 12/26 David: 어떤 판이 열려 있고 언제 닫히는지 늘어놓는 줄은 뺌(좋아하는 작품과 배우는 검색이나 판 고르기로 찾음). 되돌리기 TDROW_ON=true, docs/rules/2026-12-26-no-top-row.md */
+var TDROW_ON=false;
 const TD={show:8,end:true,busy:false};
-function todoRow(){const out=[],pd=pend();
+function todoRow(){if(!TDROW_ON)return '';const out=[],pd=pend();
  const items=DECK.map((d,i)=>{const rs=d.roles||[],n=rs.length,m=rs.filter(r=>r.mine||pd.some(p=>p.rid===r.id)).length;return {d,i,n,m,done:n&&m>=n,left:new Date(d.closes_at)-Date.now()}});
  items.sort((a,b)=>(a.done-b.done)||(a.left-b.left));
  let TDk=0;for(const x of items){if(++TDk>TD.show&&x.i!==DI)continue;const {d,i,n,m}=x,dd=Math.max(0,Math.ceil(x.left/864e5)),lab=x.left<864e5?'D-0':uncLong(d.closes_at)?'발표 전':'D-'+dd,fr=n?m/n:0,u=d.vposter||d.poster||'';

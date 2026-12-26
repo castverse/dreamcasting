@@ -119,3 +119,5 @@ body:has(.abk:not([hidden])) .d4-isl{max-width:calc(100% - 88px)}
 .d4-ws{display:grid;gap:10px;margin-top:14px}
 .d4-ws .ds-btn.on{border-color:var(--ds-cta)}
 @media (max-height:700px){.hc.d4{gap:10px}.d4-hd h1{font-size:26px}.d4-c{padding:9px 13px}.d4-c b{font-size:15px}.d4-rs{gap:8px}.d4-ty{padding:9px 12px}.d4-n{min-height:68px}.d4-n .d4-nt{padding:6px 14px;gap:2px}}
+/* 12/26: 판 줄을 뺀 뒤 약관 공지 줄이 배역 이름을 덮지 않게, 배역 투표에서는 띄우지 않음(VS 한판, 촉, 나 탭에서 보임) */
+body[data-view=deck]:has(#deck .hc) #tnBar{display:none!important}

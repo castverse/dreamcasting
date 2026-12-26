@@ -1,4 +1,4 @@
--- 473 최근 작품도 다시 캐스팅 (12/25 David 결정: "최근작도 다시 캐스팅하게 하자"). 250, 262, 308의 최근 원작 제외를 스위치로 끔
+-- 477 최근 작품도 다시 캐스팅 (12/25 David 결정: "최근작도 다시 캐스팅하게 하자"). 250, 262, 308의 최근 원작 제외를 스위치로 끔
 -- app_config recent_origin: block2y(2년 안에 나온 작품 막기), block_k2(리메이크는 15년 넘은 원작만), block_bio(실화는 15년 넘은 원작만, 그대로 켬)
 insert into public.app_config(k, v) values ('recent_origin', '{"block2y":false,"block_k2":false,"block_bio":true}'::jsonb)
 on conflict (k) do update set v = excluded.v;

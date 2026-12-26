@@ -35,7 +35,7 @@ async function igdb(ep: string, body: string) {
   const r = await fetch(`https://api.igdb.com/v4/${ep}`, { method: "POST", headers: { "Client-ID": CID, Authorization: `Bearer ${tok}`, "Content-Type": "text/plain" }, body });
   return r.ok ? await r.json() : [];
 }
-// 12/11 #48: 저장 전에 같은 작품의 최근 실사판(work.live)을 찾아 넣음. 12/25부터 이미 나온 실사판이 있어도 판을 만들고, 아직 안 나온 실사판이 있으면 만들지 않음(473)
+// 12/11 #48: 저장 전에 같은 작품의 최근 실사판(work.live)을 찾아 넣음. 12/25부터 이미 나온 실사판이 있어도 판을 만들고, 아직 안 나온 실사판이 있으면 만들지 않음(477)
 const notOut = (lv: { date?: string } | null) => !!lv?.date && lv.date > new Date().toISOString().slice(0, 10);
 async function liveOf(titles: string[]) {
   try { const r = await fetch(`${SB}/functions/v1/prior`, { method: "POST", headers: H, body: JSON.stringify({ live: true, titles }), signal: AbortSignal.timeout(20000) }); return r.ok ? (await r.json()).live || null : null; } catch (_) { return null; }

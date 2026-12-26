@@ -1,4 +1,4 @@
--- 474 재혼 황후를 다시 캐스팅하는 투표로 엶(12/25 David) + 넷플릭스 톱10의 최근 작품도 초안으로(473)
+-- 478 재혼 황후를 다시 캐스팅하는 투표로 엶(12/25 David) + 넷플릭스 톱10의 최근 작품도 초안으로(477)
 create or replace function public.ott_draft_todo()
  returns text[] language sql stable security definer set search_path to 'public'
 as $function$

@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
     const buzz = await (await fetch(`${SB}/rest/v1/rpc/buzz_cards`, { method: "POST", headers: H, body: JSON.stringify({ n: 30 }) })).json() as { key: string; kr: number | null; gl: number | null; tt: number | null }[];
     const sig = new Map(buzz.map((x) => [x.key, { kr: x.kr, gl: x.gl, tt: x.tt }]));
     const pop = await get(b.bio ? `ip_work?select=key&grp=cs.{biopic}&year=lte.${new Date().getFullYear() - 15}&order=pop.desc.nullslast&limit=300` : (b.jp ? `ip_work?select=key&grp=ov.{jp_tv,jp_film}&year=lte.${new Date().getFullYear()}&order=pop.desc.nullslast&limit=200` : `ip_work?select=key&grp=ov.{us_tv,netflix_tv,ott_tv,us_film,jp_tv,jp_film}&year=lte.${new Date().getFullYear()}&order=pop.desc.nullslast&limit=200`)) as { key: string }[];
-    // remake: 연도와 상관없이(12/25, 473) 최근 30일 유튜브 조회수가 큰 순(yt_signal). 모두 리메이크 2.0(k2), 후보 권역은 원작 권역
+    // remake: 연도와 상관없이(12/25, 477) 최근 30일 유튜브 조회수가 큰 순(yt_signal). 모두 리메이크 2.0(k2), 후보 권역은 원작 권역
     const ytv = new Map<string, number>(b.remake ? (await get("yt_signal?select=key,views30&views30=gt.50000&order=views30.desc&limit=150") as { key: string; views30: number }[]).map((x) => [x.key, x.views30]) : []);
     // titles: 운영자가 고른 작품 제목(유튜브 연말 결산, 바깥 트렌드 등)으로 바로 초안. 한글 제목이나 영어 원제가 ip_work에 있어야 함
     const tl = (b.titles || []).map((t) => `"${String(t).replace(/["()]/g, "")}"`).join(",");
@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
         if (made.length >= n) break;
         const w = byKey.get(key); if (!w || seenTitle.has(w.title)) continue;
         const kr = w.lang === "ko" && (w.countries || []).includes("KR"), us = w.lang === "en" && (w.countries || []).some((c) => c === "US" || c === "GB"), jp = w.lang === "ja" && (w.countries || []).includes("JP");
-        // 12/25 David: 최근 작품도 다시 캐스팅(473). 아직 나오지 않은 작품만 거름. 실화는 그대로 15년 넘은 원작만
+        // 12/25 David: 최근 작품도 다시 캐스팅(477). 아직 나오지 않은 작품만 거름. 실화는 그대로 15년 넘은 원작만
         const yr = new Date().getFullYear(), wy = w.year || 9999;
         if (wy > yr) { skip.push(w.title + ": 아직 안 나온 작품"); continue; }
         // ip_work에는 연도만 있어서 올해 작품은 TMDB 공개일로 한 번 더 봄

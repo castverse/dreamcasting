@@ -19,13 +19,15 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
    1) 초대 코드(테스트 기간에만): 코드 입력 + 대기 명단 + "이미 계정이 있어요, 로그인하기"
    2) 로그인: 내 AI로 계속(12/22 숨김, live_agent.js AIMENU_ON), 구글, 카카오(같은 크기) + 코드를 통과한 사람에게만 "게스트로 둘러보기"
    초대 코드는 입장권. 통과하면 계정을 만들든 게스트로 둘러보든 자유. 완전 오픈 때는 1단계만 빼고 2단계가 첫 화면(게스트 줄은 그대로) */
+/* 12/25 David: 입구에서 무엇을 하는 앱인지부터. 초대 링크로 오면 바로 2단계라 두 단계에 같은 소개를 씀 */
+const GATE_T='이 배역, 나라면 누구?',GATE_S='<b>《더 글로리》를 할리우드에서 다시 찍는다면 박연진은?</b>드라마와 영화를 내 마음대로 다시 캐스팅해 보세요. 출연료는 안 들어요';
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
  g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
   <button type="button" class="gt-qlogo" data-act="gt-qnew" aria-label="캐스트버스 로고"><img src="brand/icon-192.png" alt="" width="44" height="44"></button>
   <section class="gt-st" id="gtSt1">
-  <h1 id="gtH">캐스트버스에 오신 걸 환영해요</h1>
-  <p class="gt-s">지금은 초대받은 분만 들어올 수 있어요</p>
+  <h1 id="gtH">${GATE_T}</h1>
+  <p class="gt-s gt-what no-xl">${GATE_S}</p>
   <form class="gt-f" autocomplete="off"><input id="gtIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}"><button id="gtGo" type="submit">초대 코드로 계속</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite">초대 링크로 오면 코드가 미리 채워져 있어요</p>
   <div class="gt-or"><span>초대 코드가 없나요?</span></div>
@@ -36,6 +38,7 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   <button type="button" class="gt-back" data-act="gt-back">‹ 코드 다시 넣기</button>
   <p class="gt-chip" id="gtChip" hidden></p>
   <h1 id="gtH2" tabindex="-1">어떻게 이어 갈까요?</h1>
+  <p class="gt-s gt-what no-xl" id="gtWhat" hidden>${GATE_S}</p>
   <p class="gt-s" id="gtHas" hidden>이 초대 코드로 만든 계정이 있어요. 처음에 쓴 것과 같은 방법으로 로그인하면 그대로 이어져요</p>
   <div class="gt-acc col"><button type="button" class="lg gt-b gt-guest" data-act="gt-guest" id="gtGuest" hidden>게스트로 둘러보기</button>${AIMENU_ON?'<button class="lg gt-b gt-ai" data-act="gt-ai">내 AI로 계속</button>':''}<button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 계속</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 계속</button></div>
   </section>
@@ -58,7 +61,7 @@ function gateStage2(by){const g=document.getElementById('gate');if(!g)return;con
  g.querySelector('#gtSt2 .gt-back').textContent=inv?'‹ 코드 다시 넣기':'‹ 초대 코드 화면으로';
  /* 12/24 David: 첫 배치 코드는 계정이 생긴 뒤에도 입구를 지남(472). 그때는 새로 시작하는 버튼 대신 쓰던 계정으로 로그인하게 */
  let has=false;try{has=inv&&sessionStorage.getItem('dc_gate_has')==='1'}catch(e){}if(has){gu.hidden=true;c.hidden=true}
- g.querySelector('#gtH2').textContent=has?'쓰던 계정으로 로그인해 주세요':'어떻게 이어 갈까요?';const hs=g.querySelector('#gtHas');if(hs)hs.hidden=!has;
+ s2.classList.toggle('have',has||!inv);g.querySelector('#gtH2').textContent=has?'쓰던 계정으로 로그인해 주세요':inv?GATE_T:'어떻게 이어 갈까요?';const wt=g.querySelector('#gtWhat');if(wt)wt.hidden=has||!inv;const hs=g.querySelector('#gtHas');if(hs)hs.hidden=!has;
  g.scrollTop=0;try{g.querySelector('#gtH2').focus({preventScroll:true})}catch(e){}try{track('gate_login_view',{m:{inv:inv?1:0}})}catch(e){}}
 function gateStage1(){const g=document.getElementById('gate');if(!g)return;g.querySelector('#gtSt2').hidden=true;g.querySelector('#gtSt1').hidden=false;try{sessionStorage.removeItem('dc_gate_ok');sessionStorage.removeItem('dc_gate_by');sessionStorage.removeItem('dc_gate_has')}catch(e){}gateMsg('');g.scrollTop=0}
 /* 12/23 David: QA 기기에서만 입구 왼쪽 위 로고를 한 번 누르면 이 기기를 처음 온 사람으로 비우고(localStorage, sessionStorage, 새 방문 번호) 2단계(로그인)를 엶.
@@ -152,8 +155,8 @@ body:has(#fstov) .wrap [style*="background-image"]{background-image:none!importa
 #gate{position:fixed;inset:0;z-index:10000;background:#0A0A0B;color:#F4F1E8;overflow-y:auto;overflow-x:hidden;display:flex}
 #gate .oh-wall{opacity:0;transition:opacity 1.2s}#gate .oh-wall.on{opacity:.3}
 /* A안 로고 모핑 창(12/13 David): 창 모양은 SVG clipPath(objectBoundingBox) d 애니메이션, 포스터 벽은 3D로 기운 평면 */
-#gate .oh-wall.gt-ad{position:fixed;inset:0;}.oh-wall.gt-ad{display:block;gap:0;transform:none;filter:none;overflow:hidden;background:radial-gradient(ellipse 80% 55% at 50% 22%,#22201C 0%,#121110 60%,#0A0A0B 100%)}#gate .oh-wall.gt-ad.on,.oh-wall.gt-ad{opacity:1}
-  .gt-ad .gta{position:absolute;left:50%;top:1.5vh;width:min(80vw,calc(var(--appw,480px)*.8));aspect-ratio:1;transform:translateX(-50%)}
+/* 12/25: 창이 화면에 붙어 있으면 스크롤할 때 소개 글이 포스터 위로 올라와 안 읽힘. 글과 함께 움직이게 */#gate .oh-wall.gt-ad{position:absolute;inset:0;height:100vh}.oh-wall.gt-ad{display:block;gap:0;transform:none;filter:none;overflow:hidden;background:radial-gradient(ellipse 80% 55% at 50% 22%,#22201C 0%,#121110 60%,#0A0A0B 100%)}#gate .oh-wall.gt-ad.on,.oh-wall.gt-ad{opacity:1}
+  .gt-ad .gta{position:absolute;left:50%;top:1.5vh;width:min(80vw,calc(var(--appw,480px)*.8),40vh);aspect-ratio:1;transform:translateX(-50%)}
   .gt-ad .gta-out,  .gt-ad .gta-win{position:absolute;inset:-28%;perspective:900px;overflow:hidden}
   .gt-ad .gta-out{inset:-60% -40%;opacity:.16;filter:grayscale(1) blur(2px)}
 .gt-ad .gta-win{inset:0;background:#0E0D0C}
@@ -172,10 +175,13 @@ body:has(#fstov) .wrap [style*="background-image"]{background-image:none!importa
   .gt-ad .gta-rl{fill:none;stroke:rgba(255,122,26,.8);stroke-width:1.6px;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(255,122,26,.35))}
 .oh .oh-wall.gt-ad{inset:0}.oh .gt-ad .gta{top:7vh;width:min(68vw,calc(var(--appw,480px)*.68))}
 @media (prefers-reduced-motion:reduce){.gt-ad .gta-run{animation:none}}
-#gate .gt-dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
+#gate .gt-dim{position:absolute;inset:0;height:100vh;pointer-events:none;background:linear-gradient(180deg,rgba(10,10,11,.05) 0%,rgba(10,10,11,.35) 28%,rgba(10,10,11,.86) 52%,#0A0A0B 78%)}
 #gate .gt-in{position:relative;z-index:1}
+html:not(.nosk) body #gate{background:#0A0A0B!important}
+#gate #gtSt2:not(.have) .gt-gst{display:none}
+#gate .gt-what{word-break:keep-all;text-wrap:balance}#gate .gt-what b{display:block;color:#F4F1E8;font-weight:700;margin-bottom:4px}
 #gate .gt-in{margin:auto;width:100%;max-width:var(--appw,480px);padding:40px 24px 32px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(255,122,26,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8)) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(255,122,26,.2))}
+#gate .gt-logo{width:132px;height:132px;border-radius:30px;filter:drop-shadow(0 8px 28px rgba(255,122,26,.25))}#gate .gt-logo.sm{width:88px;height:88px;border-radius:22px}#gate .gt-in.gt-bk{margin:0 auto;padding-top:calc(min(80vw,calc(var(--appw,480px)*.8),40vh) + 4vh)}#gate .gt-logo.gt-foot{width:64px;height:64px;border-radius:16px;margin-top:10px;filter:drop-shadow(0 6px 18px rgba(255,122,26,.2))}
 #gate .gt-cards{width:100%;text-align:left}#gate .gt-cards .dnc-wrap:first-child{width:86%;margin:0 auto;opacity:.92}
 #gate .gt-up{margin:12px 0 0;font-size:13px;font-weight:700;color:#E9CF8C;text-align:center}
 #gate .gt-acc.col{flex-direction:column;margin-top:8px}

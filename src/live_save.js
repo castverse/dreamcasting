@@ -102,8 +102,8 @@ if(SV_ON&&SVLINK)setTimeout(()=>svRestore(SVLINK),900);
 
 /* ---- 입구 화면에도 이어 하기 ---- */
 if(SV_ON)new MutationObserver(()=>{const g=document.getElementById('gate');if(!g)return;
- g.querySelectorAll('[data-act="gt-have"],#gtSt2 .gt-acc').forEach(el=>{const nx=el.nextElementSibling;if(nx&&nx.dataset&&nx.dataset.act==='sv-restore')return;
-  el.insertAdjacentHTML('afterend','<button type="button" class="gt-lnk sv-glk" data-act="sv-restore">게스트 계정 로그인</button>')})}).observe(document.documentElement,{subtree:true,childList:true});
+ /* 12/25 David: 첫 화면에 따로 두지 않고 "이미 계정이 있어요, 로그인하기" 안의 방법 하나로. 초대로 처음 온 화면에는 안 보임(#gtSt2.have) */
+ const el=g.querySelector('#gtSt2 .gt-acc');if(el&&!el.querySelector('[data-act="sv-restore"]'))el.insertAdjacentHTML('beforeend','<button type="button" class="lg gt-b gt-gst" data-act="sv-restore">게스트 계정 로그인</button>')}).observe(document.documentElement,{subtree:true,childList:true});
 
 /* ---- 저장 권유 세 순간(한 번씩) ---- */
 function svMoment(k){if(!SV_ON||!svGuest()||svM(k)||document.getElementById('svSh')||document.getElementById('gate'))return;const c=svCnt();if(!c.n)return;svMSet(k);

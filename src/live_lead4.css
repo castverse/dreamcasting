@@ -1,0 +1,38 @@
+/* @load 20261226-1000 배역 투표: 왼쪽은 원작 배우, 오른쪽은 후보 셋과 "다른 배우 찾기". src/live_lead4.js */
+.hc:has(.hc-arc.ld4) .hc-og{display:none}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on){left:0;top:0;height:100%;display:block;filter:none;color:var(--ds-ink);text-align:left}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .ph{position:absolute;inset:0;height:min(100%,var(--l4b,100%));--fy:.36;--fs:.34;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.hc-arc.lead.ld4 .card[data-hc]:not(.on) .ph{max-height:var(--l4s,none)}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on).po .ph{background-size:cover;background-position:50% 30%}
+.hc-arc.lead.ld4 .card.ld4-o.gen:not(.on) .ph{height:100%;-webkit-mask-image:none;mask-image:none;background-size:contain;background-position:50% 45%;background-repeat:no-repeat}
+.hc-arc.lead.ld4 .card.ld4-o.gen:not(.on) .nm{display:none}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on)::after{content:'';display:block;position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 48%,rgba(0,0,0,.62) 72%,rgba(0,0,0,.9));background-origin:border-box;border:3px solid transparent;transition:border-color .25s;pointer-events:none}
+.hc-arc.lead.ld4 .card.ld4-o.ld2-s:not(.on)::after{border-color:var(--ds-cta)}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .nm{position:absolute;left:14px;right:10px;bottom:12px;padding:0;z-index:2}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .nm b{display:block;font-size:21px;line-height:1.2;letter-spacing:-.03em;font-weight:900;white-space:normal;word-break:keep-all;overflow:visible}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .nm .nmp{display:block;font-size:14px}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .nm small{display:block;margin-top:5px;font-size:12px;color:var(--ds-ink);opacity:.85;white-space:normal}
+.ld4-t{position:absolute;left:12px;top:12px;z-index:2;padding:4px 10px;border-radius:var(--ds-r-p);background:rgba(0,0,0,.62);color:var(--ds-info);font:700 13px/1.3 var(--ds-f-body)}
+.ld4-o.mm .ld4-t{color:var(--ds-mem)}
+/* 후보: 이름은 사진 아래. 고르면 주황 테두리, 나머지 후보는 흑백. 원작 사진은 늘 그대로 */
+.hc-arc.ld4 .card.ld2-s{z-index:2}
+.hc-arc.ld4 .card .ask{left:4px;right:4px;top:auto;bottom:44px;padding:7px 2px;border-radius:var(--ds-r-s)}
+.hc-arc.ld4 .card .ask b{font-size:12.5px;letter-spacing:-.03em}.hc-arc.ld4 .card .ask small{display:block;font-size:10.5px}
+.hc-arc.lead.ld4 .card.ld4-o:not(.on) .ask{left:14px;right:14px;bottom:96px}
+.hc-arc.ld4 .ld4-m{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;padding:4px;background:var(--ds-key);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);color:var(--ds-ink);font:700 13px/1.35 var(--ds-f-body);cursor:pointer}
+.hc-arc.ld4 .ld4-m svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hc-arc.ld4 .ld4-m.bz svg{animation:ld4Sp 1s linear infinite}
+@keyframes ld4Sp{to{rotate:360deg}}
+.hc-arc.lead.ld4.ld-in .ld4-o{animation:none}
+/* 투표 뒤: 고른 사진만 밝게 */
+.hc-arc.ld2.ld4.picked .card[data-hc].ld2-s,.hc-arc.lead.ld4.picked .ld4-o.ld2-s{filter:none}
+.hc-arc.ld2.ld4.picked .card.ld2-s::after{border-color:var(--ds-cta)}
+.hc-arc.lead.ld4.picked .ld4-o:not(.ld2-s){filter:brightness(.45)}
+.hc-arc.ld4.picked .ld4-m{opacity:.3}
+.hc-arc.ld4 .cast{scale:.62;transform-origin:0 100%}
+.hc-arc.ld4.ld2-sm .cast{scale:.5}
+/* 낮은 칸(작은 휴대폰) */
+.hc-arc.lead.ld4.ld2-sm .card.ld4-o:not(.on) .nm{left:10px;right:6px;bottom:8px}
+.hc-arc.lead.ld4.ld2-sm .card.ld4-o:not(.on) .nm b{font-size:16px}.hc-arc.lead.ld4.ld2-sm .card.ld4-o:not(.on) .nm .nmp{font-size:12px}
+.hc-arc.ld4.ld2-sm .ld4-m{gap:5px;font-size:12px}.hc-arc.ld4.ld2-sm .ld4-m svg{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.hc-arc.ld4 .ld4-m.bz svg{animation:none}}

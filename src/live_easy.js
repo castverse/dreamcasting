@@ -13,10 +13,10 @@ function ezVsN(){try{return +localStorage.getItem('dc_vsn')||0}catch(e){return 0
 function ezVs(){return ezVsN()<EZ_VS}
 {const f=renderDuel;renderDuel=function(){const d=DUEL;if(d&&d.res&&!d._ezn&&!window.__vsfx){d._ezn=1;try{localStorage.setItem('dc_vsn',Math.min(99,ezVsN()+1))}catch(e){}}return f.apply(this,arguments)}}
 /* 게스트가 직접 찾은 배우의 표에 붙일 사람 번호와 이름 */
-function ezPend(r,cid){const c=cid<0&&(r.cands||[]).find(x=>+x.id===+cid);return c?{pid:-cid,nm:c.name}:{}}
+function ezPend(r,cid){const c=cid<0&&(r.cands||[]).find(x=>+x.id===+cid);return c&&!c.keep/* 12/26: 대체 불가(번호가 -배역)는 사람이 아님 */?{pid:-cid,nm:c.name}:{}}
 {const f=openHcAdd;openHcAdd=function(rid){const r=curRole();if(!FST.on||!r||+r.id!==+rid)return f.apply(this,arguments);if(HC.voted||r.mine)return;
   try{track('hc_add_open',{t:curTopic().id,r:r.id,m:{fst:1}})}catch(x){}
-  fbOpen({k:'first_cand',t:`${chS(r.ch)} 역, 다른 배우 찾기`,ph:'배우, 배역, 작품 이름',
+  fbOpen({k:'first_cand',t:`${chS(r.ch)} 역, 이름으로 찾기`,ph:'배우, 배역, 작품 이름',
    run:async q=>fbGrid(await fbFind(q,'a'),x=>fbCard(x,`data-pid="${x.id}" data-n="${esc(x.n)}"`)),pick:c=>ezAdd(r,+c.dataset.pid,c.dataset.n)})}}
 async function ezAdd(r,pid,nm){let k=null;try{k=await rpc('cand_check',{p_rid:r.id,p_pid:pid})}catch(e){}
  if(!k){toast('지금은 확인하지 못했어요. 잠시 후 다시 해 주세요');return}if(!k.ok){toast(k.why);return}
@@ -27,10 +27,10 @@ async function ezAdd(r,pid,nm){let k=null;try{k=await rpc('cand_check',{p_rid:r.
  try{track('fst_cand',{t:curTopic().id,r:r.id,m:{pid,has:!!k.cid}})}catch(e){}}
 /* 로그인한 사람의 첫 여섯 표: 아직 후보가 아닌 배우는 후보로 올리면서 한 표 */
 {const f=deckPick;deckPick=async function(rid,cid){const r=curRole(),t=curTopic();if(!(cid<0)||!USER||!PROF||!r||+r.id!==+rid||r.mine||FVS.pk)return f.apply(this,arguments);
-  const c=(r.cands||[]).find(x=>+x.id===+cid);if(!c)return;FVS.pk=true;
+  const c=(r.cands||[]).find(x=>+x.id===+cid);if(!c)return;if(c.keep)return f.apply(this,arguments);/* 12/26: 대체 불가는 예전 길(cast_keep)로 */FVS.pk=true;
   try{const pk=await Promise.race([rpc('role_peek',{rid:r.id,cid}).catch(()=>null),new Promise(k=>setTimeout(()=>k(null),2000))]);
    const id=await rpc('add_candidate',{rid:r.id,nm:c.name,pitch:null,pid:-cid}),n=(r.cands||[]).length,pos=hcCands(r).indexOf(c);c.id=id;r.mine=id;t.seen=true;castStamp();
-   track('cand_add',{t:t.id,r:r.id,c:id,m:{from:'first',pid:-cid}});track('vote_done',{t:t.id,r:r.id,c:id,m:{pos,n,fst:1}});
+   track('cand_add',{t:t.id,r:r.id,c:id,m:{from:FST.on?'first':'deck_pool',pid:-cid}});track('vote_done',{t:t.id,r:r.id,c:id,m:{pos,n,fst:FST.on?1:0}});if(!FST.on)showUndo(r.id,`${r.ch} 역 한 표 반영`);
    if(curView()!=='deck'||document.body.classList.contains('rt-on')){const q=curRole();if(q&&q.id===r.id)nextRole();return}
    showPeek(r,c.name,pk,0,t)}
   catch(e){HC.voted=false;HC.confirm=false;toast(errMsg(e));renderDeck()}finally{FVS.pk=false}}}

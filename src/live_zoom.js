@@ -23,7 +23,7 @@ function zmGo(kind,el,s0){if(!ZM_ON||matchMedia('(prefers-reduced-motion:reduce)
   if(now-t0>(pre?9000:1600)||pre&&now-t0>700&&!zmWait(kind)){off();return}requestAnimationFrame(wait)})()}
 /* 이동을 막는 처리기(첫 리포트 전 잠금 등)가 먼저 돌도록 다음 순간에, 실제로 이동했을 때만 */
 document.addEventListener('click',e=>{if(!ZM_ON||e.button||e.metaKey||e.ctrlKey||e.shiftKey||document.body.classList.contains('op-lock'))return;const q=s=>e.target.closest(s);let k='',el=null;
- if(el=q('[data-act="arc-w"],[data-act="wk-open"]'))k='w';else if(el=q('a[href^="#a/"]')){k='a';if(el.classList.contains('hc-fan'))el=document.querySelector('#hcArc .card.on')||el}
+ if(el=q('[data-act="arc-w"],[data-act="wk-open"]'))k='w';else if(el=q('a[href^="#a/"]')){k='a';if(el.classList.contains('hc-fan'))el=document.querySelector('#hcArc .card.ld2-s,#hcArc .card.on')||el}
  else if(el=q('a[href^="#role/"]'))k='r';
  if(k&&el)zmGo(k,el)},true);
 /* 캐스팅 첫 화면은 누르는 순간 스스로 닫히므로 손을 대는 때 포스터 자리를 적어 두고, 닫힌 것을 본 뒤 이어감 */

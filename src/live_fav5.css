@@ -1,0 +1,71 @@
+/* @load 20261226-0830 내 최애 다섯 화면 미리보기(live_fav5.js) */
+#rtRoot.f5{overflow:hidden}
+.f5-sc{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:0}
+.f5-sc::-webkit-scrollbar,.f5-top::-webkit-scrollbar,.f5-rs::-webkit-scrollbar,.f5-st::-webkit-scrollbar{display:none}
+.f5-s{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always;padding:0 0 calc(104px + env(safe-area-inset-bottom));overflow:hidden}
+.f5-h{position:relative;flex:1 1 0;min-height:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 55px),0 100%)}
+.f5-h img,.f5-h .f5-no{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.f5-h img.pic{object-position:50% 20%}
+.f5-no{background:var(--ds-s3)}
+/* 포스터는 제목 글자가 사선에 잘려 보이지 않게 아래를 어둡게 */
+.f5-h:has(>img.po)::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 52%,rgba(0,0,0,.92) 92%)}
+.f5-s.in .f5-h{animation:f5In .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes f5In{from{clip-path:polygon(100% 0,100% 0,100% 100%,60% 100%)}}
+.f5-po{position:relative;height:0;z-index:2}
+.f5-po img,.f5-po .f5-no{position:absolute;right:24px;bottom:-14px;width:84px;height:126px;object-fit:cover;border-radius:6px}
+.f5-t{padding:10px 24px 0;flex:none}
+.f5-t h2{margin:0;font-family:var(--ds-f-body);font-weight:700;font-size:32px;line-height:1.24;letter-spacing:-.03em;color:var(--ds-info);word-break:keep-all;text-wrap:balance}
+.f5-t h2.sm{font-size:25px;line-height:1.32;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.f5-t p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--ds-mute);word-break:keep-all}
+.f5-n{font-family:var(--ds-f-num);font-weight:400;font-size:1.25em}
+.f5-w{display:block;border:0;background:none;padding:8px 0;margin:-8px 0;min-height:44px;font:500 15px var(--ds-f-body);color:var(--ds-ink);text-align:left;cursor:pointer}
+.f5-w+.f5-w{margin-top:0}
+.f5-bs{display:flex;flex-wrap:wrap;gap:10px;padding:16px 24px 0;flex:none}
+.f5-b{flex:1 1 40%;min-height:54px;padding:0 14px;border:0;border-radius:var(--ds-r-p);background:var(--ds-key);box-shadow:var(--ds-key-up);color:var(--ds-ink);font:700 16px var(--ds-f-body);letter-spacing:-.02em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.f5-b:active{box-shadow:var(--ds-key-dn);background:var(--ds-key-in)}
+.f5-l{flex:1 1 40%;min-height:44px;margin:-4px 0;border:0;background:none;color:var(--ds-mute);font:500 14px var(--ds-f-body);cursor:pointer}
+.f5-s.q .f5-b{flex-basis:100%;min-height:48px}
+.f5-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:20px;padding:calc(10px + env(safe-area-inset-top)) 24px 26px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.36) 58%,rgba(0,0,0,0))}
+.f5-top button{flex:none;min-height:44px;min-width:24px;padding:0;border:0;background:none;font:500 17px var(--ds-f-body);color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(0,0,0,.6);cursor:pointer}
+.f5-top button.on,.f5-top b{font:700 17px var(--ds-f-body);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.f5-top .pl{font-size:24px;min-width:44px;margin-left:-10px}
+.f5-top.v{justify-content:space-between}
+.f5-top.v b{flex:1 1 0;min-width:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f5-top .f5-ad{padding:0 14px;min-height:36px;border-radius:var(--ds-r-p);background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+.f5-dt{position:absolute;right:8px;top:38%;z-index:4;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.f5-dt i{width:4px;height:10px;border-radius:2px;background:rgba(255,255,255,.45);box-shadow:0 0 3px rgba(0,0,0,.6);transition:height .2s,background .2s}
+.f5-dt i.on{height:22px;background:var(--ds-info)}
+.f5-rs{flex:none;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:0 24px;position:relative;z-index:2}
+.f5-rs button{flex:none;min-height:44px;padding:0;border:0;background:none;font:500 15px var(--ds-f-body);color:var(--ds-mute);cursor:pointer}
+.f5-rs button.on{font-weight:700;color:var(--ds-info)}
+.f5-st{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px}
+.f5-st button{flex:none;width:78px;padding:0;border:0;background:none;color:var(--ds-mute);cursor:pointer}
+.f5-st img,.f5-st .f5-no{width:78px;height:117px;object-fit:cover;border-radius:6px;display:block}
+.f5-st small{display:block;margin-top:4px;font:500 12px var(--ds-f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 사선으로 만나는 얼굴들 */
+.f5-co{position:absolute;inset:0}
+.f5-co>*{inset:auto!important}
+.f5-co.n1>*{inset:0!important}
+.f5-co.n2>*{top:0!important;width:62%!important;height:100%!important}
+.f5-co.n2>:nth-child(1){left:0!important;clip-path:polygon(0 0,96% 0,64% 100%,0 100%)}
+.f5-co.n2>:nth-child(2){right:0!important;clip-path:polygon(36% 0,100% 0,100% 100%,4% 100%)}
+.f5-co.n3>*,.f5-co.n4>*{width:49.4%!important}
+.f5-co.n3>:nth-child(1){left:0!important;top:0!important;height:100%!important}
+.f5-co.n3>:nth-child(2),.f5-co.n4>:nth-child(2){right:0!important;top:0!important;height:52%!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%)}
+.f5-co.n3>:nth-child(3),.f5-co.n4>:nth-child(4){right:0!important;bottom:0!important;height:52%!important;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%)}
+.f5-co.n4>:nth-child(1){left:0!important;top:0!important;height:54%!important;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),0 100%)}
+.f5-co.n4>:nth-child(3){left:0!important;bottom:0!important;height:50%!important;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%)}
+.f5-s.e{justify-content:flex-end}
+.f5-fd{display:flex;flex-direction:column;gap:12px;min-height:52vh}
+.f5-fl{flex:1;overflow-y:auto;max-height:46vh}
+.f5-fl p{margin:12px 0;color:var(--ds-mute);font-size:14px}
+.f5-fl button{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:6px 0;border:0;background:none;color:var(--ds-ink);text-align:left;cursor:pointer}
+.f5-fl img,.f5-fl .f5-no{width:54px;height:72px;object-fit:cover;object-position:50% 0;border-radius:var(--ds-r-s);flex:none}
+.f5-fl b{font:700 16px var(--ds-f-body)}
+#f5Q{width:100%;box-sizing:border-box;height:52px;padding:0 20px;border:0;border-radius:var(--ds-r-p);background:var(--ds-s1);box-shadow:var(--ds-well);color:var(--ds-ink);font:500 16px var(--ds-f-body)}
+/* 주소창이 있는 휴대폰 화면: 글을 한 줄로 줄이고 그만큼 얼굴에 자리를 줌(얼굴이 잘리지 않게) */
+@media (max-height:740px){.f5-t h2{font-size:25px}.f5-t h2 br{display:none}.f5-t h2.sm{font-size:21px;-webkit-line-clamp:2}.f5-t{padding-top:2px}.f5-t p{margin-top:4px}.f5-bs{padding-top:8px}.f5-b{min-height:48px}.f5-s{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+.f5-s.q .f5-b{flex:1 1 28%;min-height:52px;padding:0 6px;font-size:14px;line-height:1.25;word-break:keep-all}.f5-s[data-s=deep] .f5-w{display:inline-block;margin-right:14px}.f5-s[data-s=deep] .f5-w:nth-child(n+3){display:none}
+.f5-st button,.f5-st img,.f5-st .f5-no{width:56px}.f5-st img,.f5-st .f5-no{height:84px}.f5-po img,.f5-po .f5-no{width:64px;height:96px;bottom:-6px}}
+@media (max-height:640px){.f5-s{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.f5-l{min-height:36px}.f5-bs{row-gap:4px}}
+@media (prefers-reduced-motion:reduce){.f5-s.in .f5-h{animation:none}}

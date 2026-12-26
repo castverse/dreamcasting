@@ -99,7 +99,7 @@ function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||h
 /* 12/6: 사이트 글 속 작품명《…》과 배우 이름에 자동 링크. 이미 버튼, 링크, 입력칸 안에 있는 글은 건드리지 않음
    배우: 화면에 사진을 불러온 배우 이름(IMG p:, AMF)을 사전으로 씀 → #a/이름. 작품: 누르면 work_search로 같은 제목의 판(#판) 또는 작품 상세(openWork)로 */
 const XL={done:new WeakSet(),re:null,n:-1,busy:false,t:0};
-const XL_SKIP='[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header,h1,h2,h3,.rt-cta,.rt-hd,.ahero';
+const XL_SKIP='.f5,[data-act],a,button,input,textarea,select,label,script,style,svg,code,canvas,[contenteditable],[role=button],.xl,.no-xl,.tabbar,#tabbar,nav,.cr-roll,.dsh header,h1,h2,h3,.rt-cta,.rt-hd,.ahero';
 /* 12/6: 배우 이름이 흔한 낱말과 같으면(주연, 태양 등) 글 속 낱말에 배우 링크를 걸지 않음. 서버 news_names(188)와 같은 목록 */
 const XL_WORD=new Set(['주연','지수','지표','점수','조연','태양','감독','하늘','사랑','우주','바다','소유','보아','가인','신인','대상','수상','배우','가수','작가','은하','한결','나라','다정','하나','진심','미소','기적','이유','영웅','공유','나나','별','비','주인공','악역','서브','승리','우승','최고','기대','희망','행복','소원','진실','눈물']);
 function xlNames(){const s=new Set();for(const k in IMG){if(k.startsWith('p:')&&IMG[k]){const n=k.slice(2).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}}if(typeof AMF==='object')for(const k in AMF){const n=String(k).replace(/\s*\(.*\)$/,'').trim();if(n.length>=2&&n.length<=24)s.add(n)}for(const w of XL_WORD)s.delete(w);return [...s]}

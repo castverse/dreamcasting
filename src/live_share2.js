@@ -67,14 +67,16 @@ const SL_K='dc_sl';/* 새로고침해도 그 배역을 이어 감(입구를 지�
  let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);else slOut('fail');return}slStart()};setTimeout(go,300)})();
 /* 입구가 부름(live_gate.js): 친구가 보낸 배역이 있으면 입구 대신 이 화면 자리를 잡음 */
 function slHold(){if(!SL.q||!SL.q.ro)return false;try{sessionStorage.setItem(SL_K,JSON.stringify(SL.q))}catch(e){}
- const g=document.createElement('div');g.id='gate';g.className='sl-hold';g.innerHTML='<p class="sl-wait" role="status">친구가 보낸 배역을 여는 중이에요</p>';document.body.appendChild(g);document.documentElement.classList.add('gt-on');
+ const g=document.createElement('div');g.id='gate';g.className='sl-hold';g.innerHTML=`<p class="sl-wait" role="status">${slSns()?'배역을':'친구가 보낸 배역을'} 여는 중이에요</p>`;document.body.appendChild(g);document.documentElement.classList.add('gt-on');
  /* 서버가 느려도 빈 화면에 갇히지 않게 */setTimeout(()=>{if(slHeld()&&!SL.d)slOut('slow')},12000);return true}
+/* 12/27: 공식 계정이 SNS 댓글에 단 배역 링크(?s=sns-th, sns-x, sns-ig&ro=배역). 친구가 보낸 것이 아니므로 문구만 다름. 규칙은 docs/rules/2026-12-27-sns-comment-link.md */
+const slSns=()=>!!SL.q&&/^sns-/.test(SL.q.s||'');
 function slHeld(){return document.querySelector('#gate.sl-hold')}
 /* 화면을 접음. 입구를 지나지 않은 기기면 초대 코드 화면으로(why: 닫기, 코드, 대기 명단, 끝난 배역) */
 function slOut(why){const h=slHeld();document.getElementById('shLand')?.remove();try{sessionStorage.removeItem(SL_K)}catch(e){}if(!h)return;h.remove();document.documentElement.classList.remove('gt-on');
  if(SL.off){gatePass();return}
  try{track('share_gate',{r:SL.q&&SL.q.ro||null,m:{k:why,v:SL.done?1:0}});flushUx()}catch(e){}gateOpen();
- if(why==='closed')gateMsg('친구가 보낸 배역은 투표가 끝났어요. 다른 배역은 초대 코드로 볼 수 있어요');
+ if(why==='closed')gateMsg((slSns()?'이':'친구가 보낸')+' 배역은 투표가 끝났어요. 다른 배역은 초대 코드로 볼 수 있어요');
  if(why==='wait'){gateWl(true);const i=document.getElementById('gtWlE');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}}}
 async function slStart(){const q=SL.q;if(!q.re){track('share_land',{r:q.ro||null,c:q.c||null,m:{s:q.s,r:q.r,g:slHeld()?1:0}});try{flushUx()}catch(e){}/* share_answer가 이 기록을 확인하므로 바로 보냄 */}if(!q.ro)return;
  let d=null,err=false;try{d=await rpc('share_land',{p_rid:q.ro,p_ref:q.r||null,p_cid:q.c||null})}catch(e){err=true}
@@ -88,13 +90,13 @@ async function slStart(){const q=SL.q;if(!q.re){track('share_land',{r:q.ro||null
  /* 이 기기에서 이미 고른 배역이면 결과부터 */
  const mine=!USER&&typeof pend==='function'&&pend().find(x=>+x.rid===+d.rid&&d.cands.some(c=>+c.id===+x.cid));if(mine){SL.done=+mine.cid;slBox();slResult(+mine.cid)}else slRender()}
 const slWho=()=>SL.q.r?esc(SL.q.r)+'님':'친구';
-function slBox(){let el=document.getElementById('shLand');if(!el){el=document.createElement('div');el.id='shLand';el.className='sl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','친구가 보낸 배역');const g=slHeld();if(g)g.textContent='';(g||document.body).appendChild(el);el.onclick=slClick}
+function slBox(){let el=document.getElementById('shLand');if(!el){el=document.createElement('div');el.id='shLand';el.className='sl';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',slSns()?'배역 하나 캐스팅':'친구가 보낸 배역');const g=slHeld();if(g)g.textContent='';(g||document.body).appendChild(el);el.onclick=slClick}
  if(!slHeld())try{sessionStorage.setItem('dc_onb_ss','1');document.getElementById('onb')?.remove()}catch(e){}/* 한 장 화면이 열렸을 때만 로그인 첫 화면을 건너뜀(리뷰 반영) */return el}
 const slHead=()=>'<header><b>CASTVERSE</b><button data-act="slx">닫기</button></header>';
 function slRender(){const d=SL.d,q=SL.q;if(!d)return;const el=slBox();
  const pk=d.cands.find(c=>+c.id===(+d.pick||q.c)),nk=slWho(),is=q.r?'은':'는',ty=q.dn&&typeof RT16!=='undefined'&&RT16[q.dn],ttl=`《${esc(d.title)}》 ${esc(chS(d.ch||''))} 역`;
  /* 리포트 공유로 온 사람에게는 친구가 고른 배우를 고른 뒤에 알려 줌 */
- const h=ty?`${nk}${q.r?'이':'가'} 끌리는 유형은 <em>${esc(ty)}</em>.<br>${ttl}, 당신이라면?`:pk?`${nk}${is} ${ttl}에 <em>${esc(jj(dnS(pk.name),'을','를'))}</em> 골랐어요. 당신은?`:`${nk}${q.r?'이':'가'} ${ttl} 캐스팅을 보냈어요. 당신이라면 누구?`;
+ const h=slSns()?`${ttl},<br>당신이라면 누구?`:ty?`${nk}${q.r?'이':'가'} 끌리는 유형은 <em>${esc(ty)}</em>.<br>${ttl}, 당신이라면?`:pk?`${nk}${is} ${ttl}에 <em>${esc(jj(dnS(pk.name),'을','를'))}</em> 골랐어요. 당신은?`:`${nk}${q.r?'이':'가'} ${ttl} 캐스팅을 보냈어요. 당신이라면 누구?`;
  const ver=verLabel(d.cat)||'',n=Math.ceil(d.cands.length/4),L=d.cands.slice(SL.pg*4,SL.pg*4+4);
  el.innerHTML=`<div class="sl-in" data-act="slin">${slHead()}<p class="sl-v">${ver?esc(ver)+' 캐스팅, ':''}지금 다시 만든다면</p><h2>${h}</h2>
  <div class="sl-g">${L.map(c=>{const u=hcImg(c.name);return `<button class="sl-c" data-act="slpick" data-c="${+c.id}"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><b>${esc(dnS(c.name))}</b></button>`}).join('')}</div>
@@ -121,8 +123,8 @@ async function slResult(cid){const d=SL.d,q=SL.q,me=d.cands.find(c=>+c.id===cid)
  el.innerHTML=`<div class="sl-in sl-res" data-act="slin">${slHead()}
  <div class="sl-me"><span class="sl-ph"${u?` style="background-image:url('${esc(u)}')"`:''}></span><i>CAST!</i></div><h2 class="sl-r" tabindex="-1">${msg}</h2>
  ${pk?`<div class="peek-bars sl-bars"><small>${tot>1?`모두의 선택, 지금까지 ${fmt(tot)}표`:'이 배역의 첫 표예요'}</small>${rows.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}</span><i style="--p:${pc(x.v)}%"></i><b>${few?fmt(x.v)+'표':pc(x.v)+'%'}</b></div>`).join('')}</div>`:''}
- ${g?'<p class="sl-n sl-end">친구 덕분에 이 배역 하나는 열려 있었어요.<br>나머지 캐스팅은 초대받은 분부터 시작해요</p><button class="ds-btn wide" data-act="slcode">초대 코드로 계속 캐스팅하기</button>':'<button class="ds-btn wide" data-act="slgo">나도 캐스팅하기</button>'}
- <button class="ds-btn wide sec" data-act="slfwd">다른 친구에게 물어보기</button>
+ ${g?`<p class="sl-n sl-end">${slSns()?'이 배역은 누구나 고를 수 있게 열어 두었어요':'친구 덕분에 이 배역 하나는 열려 있었어요'}.<br>나머지 캐스팅은 초대받은 분부터 시작해요</p><button class="ds-btn wide" data-act="slcode">초대 코드로 계속 캐스팅하기</button>`:'<button class="ds-btn wide" data-act="slgo">나도 캐스팅하기</button>'}
+ <button class="ds-btn wide sec" data-act="slfwd">${slSns()?'친구에게':'다른 친구에게'} 물어보기</button>
  ${g?'<button class="ds-link sl-wl" data-act="slwait">코드가 없어요, 대기 명단에 올리기</button>':''}</div>`;
  try{el.querySelector('.sl-r').focus({preventScroll:true})}catch(e){}track('share_result',{t:d.tid,r:d.rid,c:cid,m:{s:q.s,g:g?1:0}});try{flushUx()}catch(e){}}
 

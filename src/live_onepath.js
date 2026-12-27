@@ -47,7 +47,7 @@ function opToast(nm){let t=document.getElementById('opToast');if(!t){t=document.
  t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2800)}
 const OP_OK='.card[data-hc],[data-act="hc-add"],.ld2-b,[data-act="ld4-o"],[data-act="ld4-more"],[data-act="hc-go"],[data-act="ld-more"],[data-act="dk-skip"],[data-act="dk-nexttopic"],[data-act="d4-pick"],[data-act="peek-x"],[data-act="pk2"],[data-act="tnx"],a[href$=".html"],[data-act="cvreset"],[data-act="dk-retry"],[data-act^="fst-"]';
 /* #cvHap: 아이폰 손끝 진동용 숨은 버튼(live_ui2.js). 빠져 있어 아이폰에서 카드를 누를 때마다 잠금 안내가 떴음(12/25) */
-const OP_ROOT='#cvHap,#nickModal,#loginModal,#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
+const OP_ROOT='#dtM,#cvHap,#nickModal,#loginModal,#shLand,#shSheet,#fstov,#fbSh,#dna,#gate,#gaSheet,#svSh,#opToast,#bootCv,.ga-ask';
 window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP_ROOT))return;
  const el=e.target.closest('a,button,[data-act],[role="button"],input,select');if(!el)return;if(el.id==='dkPeek'||el.matches(OP_OK))return;
  e.preventDefault();e.stopImmediatePropagation();

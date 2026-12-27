@@ -11,9 +11,10 @@ if(window.BK){
  const try_=(f,d)=>{try{return f()}catch(e){return d}};
  /* ---- 화면 속 칸 ---- */
  function bkV(){return {rt:try_(()=>RT.k||'',''),me:try_(()=>PAGE&&/^(u|me)$/.test(PAGE.kind)&&document.documentElement.classList.contains('me3on')&&M3.hash===location.hash&&M3.k!=='home'?M3.k:'',''),
-  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'','')}}
+  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'','')}}
  const same=(a,b)=>JSON.stringify(a||{})===JSON.stringify(b||{});
  function bkSet(v,o){v=v||{};const c=bkV();
+  if((v.dt||'')!==c.dt)try_(()=>dtFav(!!v.dt));/* 데스크탑 내 최애(live_desk.js) */
   if(v.wp!==c.wp&&try_(()=>wpOn(),false)){WP.panel=v.wp||null;wpPaint()}
   if(v.tp!==c.tp&&try_(()=>rtTpOn(),false)){if(v.tp){setTTab(v.tp);RT.tp.panel=true}else RT.tp.panel=false;rtTpPaint();scrollTo(0,0)}
   if(v.ap!==c.ap&&try_(()=>!!ap2R(),false)){if(v.ap)ap2Open(v.ap,true);else if(c.ap)ap2Home()}

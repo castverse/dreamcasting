@@ -3,6 +3,8 @@ import pathlib,os
 root=pathlib.Path(__file__).resolve().parent.parent
 idx=(root/'index.html').read_text()
 head=idx[:idx.index('<style>')] if '<style>' in idx else idx[:idx.index('<link rel="stylesheet" href="assets/app/')]
+import re as _re
+head=_re.sub(r'<script id="cvLoad">.*?</script>\n?','',head,flags=_re.S)  # 아래에서 src/head_load.js로 다시 넣음
 base=(root/'src/live_base.css')
 if not base.exists(): base.write_text(idx[idx.index('<style>')+7:idx.index('/* 확장: 큰 배우 사진')] if '/* 확장: 큰 배우 사진' in idx else '')
 css='\n'.join((root/f'src/{n}').read_text() for n in ['live_base.css','live_ext.css','live_v2.css','live_deck.css','live_nav.css','live_app.css','live_c2.css','live_hub.css','live_s1.css','live_s2.css','live_s3.css','live_s4.css','live_s5.css','live_s6.css','live_s7.css','live_feed.css','live_cf.css','live_brand.css','live_agent.css','live_aihint.css','live_pick.css','live_debate.css','live_buddy.css','live_taste.css','live_share2.css','live_fstart.css','live_anchor.css','live_seed.css', 'live_entry.css', 'live_me2.css','live_ap2.css','live_rate.css','live_isl.css','live_hot.css','live_nocasti.css','live_dna9.css','live_save.css','live_lounge.css','live_fsend.css','live_soft.css','live_gacct.css','live_first.css','live_ui2.css','live_adbid.css','live_peek.css','live_vsf2.css','live_ds.css','live_ckf2.css','live_flf2.css','live_onepath.css','live_me3.css','live_talk2.css','live_fit.css','live_root.css','live_done4.css'])
@@ -84,5 +86,5 @@ for f in ad.glob('app.*'):
     if f.name not in keep:f.unlink()
 (ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
 body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
-(root/'index.html').write_text(head+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+'<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+body+'\n</body>\n</html>\n')
+(root/'index.html').write_text(head+'<script id="cvLoad">'+mini((root/'src/head_load.js').read_text(),'js').strip()+'</script>\n'+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+'<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+body+'\n</body>\n</html>\n')
 print('built')

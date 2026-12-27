@@ -89,13 +89,16 @@ function showMeLogin(){PAGE={kind:'me'};const ic=(d,l)=>`<span class="ml-i"><svg
  <button class="lg g big" data-act="google"><span class="gdot"></span>구글로 시작하기</button></div>`);renderTabbar();track('login_prompt',{m:{at:'me'}})}
 /* 화면을 옮기면 열려 있던 로그인 창은 닫음 */
 addEventListener('hashchange',()=>{const m=$('#loginModal');if(m)m.classList.remove('on');const s=$('#loginSheet');if(s)s.classList.remove('on')});
-/* 12/11 David: 앱처럼 동작. 브라우저 뒤로, 앞으로 가기로 화면이 바뀌지 않고 버튼을 눌렀을 때만 이동.
-   화면 이동은 기록을 쌓지 않는 바꾸기(location.replace)로만 하고, 뒤로 가기를 누르면 지금 화면에 그대로 머묾 */
+/* 12/27 David: 브라우저 뒤로, 앞으로 가기를 풀었음(12/11의 '움직이지 않음'을 바꿈). 기록을 쌓는 일은 live_back.js가 맡음. BK_ON=false 또는 ?back=0이면 예전처럼 제자리 */
+const BK_ON=true;window.BK=null;
+try{const m=/[?&]back=([01])/.exec(location.search);if(m)localStorage.setItem('dc_back',m[1])}catch(e){}
+if(BK_ON){let off=false;try{off=localStorage.getItem('dc_back')==='0'}catch(e){}if(!off)window.BK={}}
 function hashGo(v){v=String(v==null?'':v);const h=v?(v[0]==='#'?v:'#'+v):'';if((location.hash||'')===h||(h==='#'&&!location.hash))return;
- if(!h||h==='#'){const old=location.href;history.replaceState(null,'',location.pathname+location.search);try{dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}))}catch(e){dispatchEvent(new Event('hashchange'))}return}
+ if(!h||h==='#'){const old=location.href;if(window.BK&&BK.home)BK.home();else history.replaceState(null,'',location.pathname+location.search);try{dispatchEvent(new HashChangeEvent('hashchange',{oldURL:old,newURL:location.href}))}catch(e){dispatchEvent(new Event('hashchange'))}return}
+ if(window.BK&&BK.nav){BK.nav(h);return}
  location.replace(h)}
 setTimeout(()=>document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href^="#"]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const h=a.getAttribute('href');if(h==='#'&&a.dataset.act)return;e.preventDefault();hashGo(h==='#'?'':h)}),0);/* 다른 처리기 뒤에 붙도록 */
-(function(){let LAST=location.href;try{history.replaceState({cvb:1},'',location.href);history.pushState({cvt:1},'',location.href)}catch(e){}
+if(!window.BK)(function(){let LAST=location.href;try{history.replaceState({cvb:1},'',location.href);history.pushState({cvt:1},'',location.href)}catch(e){}
  addEventListener('hashchange',()=>{LAST=location.href});
  addEventListener('popstate',e=>{if(!(e.state&&e.state.cvb)){LAST=location.href;return}/* 바꾸기 이동도 popstate가 오므로 덫 아래 칸(cvb)으로 돌아온 경우만 뒤로 가기로 봄 *//* 뒤로 가기: 마지막 화면 주소로 되돌리고 다시 덫을 놓음 */
   try{history.replaceState({cvb:1},'',LAST);history.pushState({cvt:1},'',LAST)}catch(_){}})})();

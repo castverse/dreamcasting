@@ -14,6 +14,8 @@
 - 사진 연출(12/2 결정, 시안 "드림캐스팅 사진과 포스터 연출 시안"): src/live_photo.js가 모든 TMDB 사진을 맡음. 배우 사진은 img_face(얼굴 위치)로 눈높이 40%에 맞춰 자르고 이목구비 전체가 칸 안에, 동그란 사람 사진 칸은 3:4로, 표시 크기 x 기기 배율보다 작은 TMDB 크기는 쓰지 않음, 사진 아래색을 --tc로 넘겨 카드 바탕(.pf-card)에 이어 칠함. 칸 비율로 얼굴 위치를 바꾸려면 CSS 변수 --fx, --fy(앵커), --fs(얼굴 크기 비율). 포스터 없는 판은 c2GenPoster 글자 포스터. 새 배우 사진 얼굴 위치는 tools/face_batch.py로 검출해 face_put으로 넣음(토큰은 ops_secret에만)
 - 디자인은 모바일이 기본. 데스크탑도 가운데 앱 폭(src/live_app.css의 --appw)으로 같은 화면을 보여줌. tools/build.py가 480px 이상 max-width 규칙은 항상 적용하고 min-width(데스크탑 전용) 규칙은 빼므로, 새 CSS는 모바일 기준으로만 작성
 
+- **브라우저 뒤로 가기(12/27 David)**: 이제 이전 화면으로 움직임. 이 문서의 12/11 "앱처럼 이동"과 docs/rules의 "기록을 쌓지 않음"은 docs/rules/2026-12-27-browser-back.md로 바뀜
+
 ## 여러 작업 세션이 함께 작업할 때 (12/1 결정)
 - **시작 전에(12/21 David)**: `git fetch origin main`으로 최신을 받고 `python3 tools/work.py rules`(CLAUDE.md 뒤에 생긴 규칙 파일 목록, 건드릴 화면과 관련된 것을 읽음), 코드나 서버를 고치면 `python3 tools/work.py start "하는 일" --files ... --db ...`로 다른 채팅과 겹치는지 확인. 배포까지 끝나면 `done`. 자세한 것은 docs/rules/2026-12-21-parallel-work.md
 - **새 규칙은 이 파일 끝에 덧붙이지 않고** docs/rules/YYYY-MM-DD-주제.md로 작업마다 하나씩. 새 src 파일은 tools/build.py 목록에 넣지 않고 첫 줄에 `/* @load 20261222-0930 설명 */`

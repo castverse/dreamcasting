@@ -17,7 +17,7 @@ function wpMeta(d){const k=d.media==='movie'?'영화':'드라마',g=(d.genres||[
 const wpAni=d=>(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g));
 const wpCast=d=>wpAni(d)?[]:(d.cast||[]);
 /* 12/28 David: 좁은 카드라 한자나 가나 이름은 한글 읽기만("三吉彩花 (미요시 아야카)"가 "三吉彩花 …"로 잘렸음). 읽기를 모르면 그대로 */
-function wpNm(n){const m=nmTag(n)?null:/^[\u3005\u3040-\u30ff\u4e00-\u9fff].*\(([가-힣 ]+)\)$/.exec(dispName(n));if(m)return m[1].trim();/* 읽기가 없는 이름은 orig {ko}가 배우 사전, TMDB, 위키데이터에서 찾아 줌 */const s=dnS(n);if(/^[\u3005\u3040-\u30ff\u4e00-\u9fff]/.test(s)&&!/[가-힣]/.test(s)&&s===n){if(KOR[n])return KOR[n];if(!(n in KOR))koQueue(n)}return s}
+function wpNm(n){const m=nmTag(n)?null:/^[\u3005\u3040-\u30ff\u4e00-\u9fff].*\(([가-힣 ]+)\)$/.exec(dispName(n));if(m)return m[1].trim();/* 읽기가 없는 이름은 orig {ko}가 배우 사전, TMDB, 위키데이터에서 찾아 줌 */const s=dnS(n);if(/^[\u3005\u3040-\u30ff\u4e00-\u9fff]/.test(n||'')&&!/[가-힣]/.test(n)){if(KOR[n])return KOR[n];if(!(n in KOR))koQueue(n)}return s}
 function wpPerson(d,c){const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=chS(wkChName(d,c)||''),n=wpNm(c.name);
  return `<a class="wkp-p" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}" data-act="wk-go"><span class="ph"${wpBg(u)}>${u?'':`<i aria-hidden="true">${esc(n[0]||'')}</i>`}</span><span class="wkp-cap"><b>${esc(n)}</b>${ch?`<small>${esc(ch)} 역</small>`:''}</span></a>`}
 function wpWork(x){const[m,id]=String(x.k).split(':'),n=(x.n||[]).map(wpNm);return `<button type="button" class="wkp-w" data-act="wk-open" data-m="${esc(m)}" data-id="${+id}" aria-label="${esc(x.t)}, ${esc(n.join(', '))}"><span class="wkp-po nc-keep"${wpBg(arcPo(x.p))}></span><b>${esc(x.t)}</b><small>${esc(n.slice(0,2).join(', '))}${n.length>2?` 외 ${n.length-2}명`:''}</small></button>`}

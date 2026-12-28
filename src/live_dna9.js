@@ -11,7 +11,8 @@ function dn9Log(){try{return JSON.parse(localStorage.getItem('dc_vlog')||'[]')}c
 /* 12/21: 첫 리포트를 못 받은 기기(잠김)는 기록이 있어도 다시 시도 */
 function dn9Lk(){return typeof opLocked==='function'&&opLocked()}
 function dn9Seen(){try{return !!localStorage.getItem('dc_dna9')&&!dn9Lk()}catch(e){return true}}
-function dn9Busy(){if(document.hidden)return true;return [...document.querySelectorAll('#dna,#dn9,#gate,#onb,.hot-ov,.fs-ov,#fstart,#dSheet.in,#dkPeek')].some(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')}
+/* 12/28: 데스크탑의 고른 뒤 화면(DT.a)에서는 "리포트 보기"를 누를 때까지 기다림. 그 화면은 #dkPeek를 숨겨 두고 그려서, 안 보인다고 여기고 리포트를 먼저 띄웠음 */
+function dn9Busy(){if(document.hidden||typeof DT!=='undefined'&&DT.on&&DT.a)return true;return [...document.querySelectorAll('#dna,#dn9,#gate,#onb,.hot-ov,.fs-ov,#fstart,#dSheet.in,#dkPeek')].some(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')}
 let DN9_T=null;
 async function dn9Check(){if(!DNA9_ON||dn9Seen())return;const L=dn9Log();if(L.length<DNA9_N)return;
  /* 못 받아서 둘러보기를 고른 사람에게 표마다 다시 띄우지 않음. 새로 들어올 때(새 세션) 다시 시도 */

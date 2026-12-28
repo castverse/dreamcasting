@@ -46,3 +46,5 @@ const crAsk=(r,cid)=>CR_ON?Promise.race([rpc('role_peek',{rid:r.id,cid}).catch((
 function crShow(t,r,cid,pk){if(!CR_ON||curView()!=='deck'||document.body.classList.contains('rt-on'))return false;const c=(r.cands||[]).find(x=>+x.id===+cid);if(!c)return false;showPeek(r,c.name,pk,0,t);return true}
 /* 장면이 떠 있을 때 되돌리기를 누르면 장면을 닫고 같은 배역을 고르기 전으로 */
 window.addEventListener('click',e=>{if(!e.target.closest('[data-act="undoVote"]'))return;const p=document.querySelector('#dkPeek');if(p&&p.querySelector('.rvl')){p.remove();HC.key=''}},true);
+/* 12/28 David 캡처: 데스크탑에서 VS 한판 위에 앞서 고른 배역의 결과 시트가 남아 있었음. 배역 투표를 떠나면 시트도 닫음 */
+addEventListener('hashchange',()=>setTimeout(()=>{const p=document.getElementById('dkPeek');if(p&&curView()!=='deck')p.remove()},0));

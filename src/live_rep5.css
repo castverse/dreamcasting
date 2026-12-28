@@ -150,3 +150,12 @@ body.r5-open .tabbar a:nth-of-type(3){animation-delay:1.1s}body.r5-open .tabbar 
 @media (prefers-reduced-motion:reduce){.r5-a,.r5-c>i,body.r5-open .tabbar a{animation:none!important}.r5-o,.r5-oth button{transition:none}}
 /* 12/22: 낮은 화면에서 제목이 배우 얼굴을 덮었음. 두 얼굴을 글 위쪽 칸에 맞춤 */
 @media (max-height:700px){.r5-art.vs{bottom:38%;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.r5-art.vs .ph:first-child{inset:0 44% 0 0;clip-path:polygon(0 0,100% 0,78.6% 100%,0 100%)}.r5-art.vs .ph:nth-child(2){inset:0 0 0 44%;clip-path:polygon(21.4% 0,100% 0,100% 100%,0 100%)}.r5-art.vs~div p{display:none}.r5-art.vs~div h2{margin-bottom:9px}}
+/* 12/28 David: 넓은 창에서 칸이 가로로 길어 배우 얼굴이 눈과 이마에서 잘렸음. 데스크탑은 글을 왼쪽, 사진을 오른쪽 세로 칸에(칸이 늘 세로로 길어 얼굴 전체가 들어감) */
+html.dt .r5-big::after{background:linear-gradient(90deg,var(--ds-s1) 38%,transparent 52%)}
+html.dt .r5-big>div{width:40%;padding:0 0 24px 24px}
+html.dt .r5-art{left:40%!important;bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.dt .r5-art.grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+html.dt .r5-art.grid .ph{grid-row:1!important}
+html.dt .r5-art.grid .ph:nth-child(4){display:none}
+html.dt .r5-art.grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.dt .r5-art.grid.n1,html.dt .r5-art.one{left:auto!important;width:min(60%,54vh)}

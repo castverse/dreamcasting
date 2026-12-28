@@ -103,9 +103,9 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
    <div class="pk2-sum">${dn}<div><b class="pk2-nm">${dispHTML(me)}</b>${same?`<span class="ds-sub">${same}</span>`:''}<span class="ds-sub">${msg}</span></div></div></div>
   <ul class="pk2-bars">${rows.map(x=>`<li class="${x.name===me?'me':''}"><span class="pk2-th"${ph(x.name)}></span><span class="pk2-n">${esc(dnS?dnS(x.name):x.name)}</span><i style="--p:${Math.round(x.v/mx*100)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></li>`).join('')}</ul>
   ${tot0?`<p class="ds-sub pk2-tot">지금까지 ${fmt(tot)}표</p>`:''}
-  <div class="pk2-side"><button class="ds-btn sec sm" data-act="pk2-actor" data-n="${esc(me)}">${esc(dnS?dnS(me):me)} 다른 배역</button><button class="ds-btn sec sm" data-act="pk2-talk" data-t="${esc(tid||'')}">이 판 이야기</button></div>
+  <div class="pk2-side"><button class="ds-btn sec sm" data-act="pk2-actor" data-n="${esc(me)}">${esc(dnS?dnS(me):me)} 다른 배역</button><button class="ds-btn sec sm" data-act="pk2-talk" data-t="${esc(tid||'')}">이 작품 이야기</button></div>
   <button class="ds-btn wide" data-act="peek-x">다음 배역 ›</button>
-  ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">이 판 내 캐스팅 공유${gs.rows.length>1?` (${gs.rows.length}배역)`:''}</button>`:''}</div>`;
+  ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">이 작품 내 캐스팅 공유${gs.rows.length>1?` (${gs.rows.length}배역)`:''}</button>`:''}</div>`;
  el.addEventListener('click',e=>{if(e.target===el){el.remove();nextRole()}});
  document.body.appendChild(el);
  /* 12/22: 덱에 없던 후보(1위 등)는 사진을 받은 적이 없어 글자 칸으로 나왔음 */

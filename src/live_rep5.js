@@ -104,7 +104,7 @@ function r5Art(s){if(s.k==='vs'||s.k==='pm'){const [a,b]=r5Pair();return `<span 
  return `<span class="r5-art star"><span class="ph"${r5Bg(P&&P.name)}></span><i></i><i></i><i></i><i></i></span>`}
 function r5Copy(s){const m={vs:['VS 한판','둘 중 하나, 3초 승부가 맞는 감독이에요','한판 붙기','VS 한판','data-act="op-go" data-v="vs"'],pm:['촉','남들이 누구를 골랐는지, 이번엔 먼저 맞혀 봐요','촉 걸기','촉 하나','data-act="op-go" data-v="pm"'],lg:['리그','원석을 먼저 알아보는 안목, 내 팀에 써 봐요','원석 모시기','내 팀 꾸리기','data-act="op-go" data-v="league"']};
  if(s.k==='a')return [dnS(s.x.n),`이 배우를 기다리는 배역이 ${s.n>=10?'10개 이상':s.n+'개'} 있어요`,'배우 만나러 가기','배우 만나기',`data-act="fst-go" data-k="a" data-v="${esc(s.x.n)}"`];
- if(s.k==='rem')return [s.title,`이 판에 아직 못 고른 배역이 ${s.n}개 있어요`,'이어서 고르기','남은 배역',`data-act="r5-rem" data-t="${esc(s.tid)}" data-r="${s.rid}"`];return m[s.k]||m.vs}
+ if(s.k==='rem')return [s.title,`이 작품에 아직 못 고른 배역이 ${s.n}개 있어요`,'이어서 고르기','남은 배역',`data-act="r5-rem" data-t="${esc(s.tid)}" data-r="${s.rid}"`];return m[s.k]||m.vs}
 const R5_IC={vs:'<path d="M4 5l5 14 3-8M20 5l-5 14"/>',pm:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/>',league:'<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200-5.600-3.100L6.400 20l1.200-6.200L3 9.500l6.300-.8z"/>',explore:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>',talk:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>'};
 const r5Svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 /* 방금 고른 판 가운데 내일까지 끝나는 판 수(한국 날짜) */

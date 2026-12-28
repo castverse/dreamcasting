@@ -40,7 +40,10 @@ function fstPaint(){const ov=fstEl();const row=(k,lab)=>{const L=fstShow(k);if(L
  <div class="fst-h"><h1>누구부터 캐스팅해 볼까요?</h1></div><p class="fst-what">드라마와 영화를 내 마음대로 다시 캐스팅하고, 다른 팬들은 누구를 골랐는지 보는 곳이에요</p>
  ${row('actor','배우')+row('work','작품')+row('role','배역')}
  <div class="fb-ft"><button class="fst-any" data-act="fst-any">아무거나 보여 주세요 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>${fbMag('fst-search','배우, 작품, 배역 찾기')}</div></div>`}
-async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.t0=Date.now();fstPaint();track('fst_open',{});
+/* 12/28 David: 첫 화면인데 "리포트까지 6 / 6"으로 꽉 차 있었음. 로그인해서 고르다 로그아웃한 브라우저에는 그 계정의 표 기록(dc_vlog)이 남아, 새 게스트가 한 표만 내도 남의 표로 리포트가 나왔음.
+   이 화면을 처음 열 때는 이 기기의 게스트 표(pend)만 셈. 그 표만으로 여섯 개가 넘어도 0부터. 계정의 표는 서버에 있음 */
+function fstFresh(){try{if(localStorage.getItem('dc_first_seen')||typeof USER!=='undefined'&&USER&&!USER.is_anonymous)return;const g=new Set(pend().map(x=>+x.rid)),L=dn9Log().filter(x=>g.has(+x.r));localStorage.setItem('dc_vlog',JSON.stringify(L.length<FST_N?L:[]))}catch(e){}}
+async function fstOpen(){if(!FIRST_ON||document.getElementById('gate'))return false;fstFresh();try{localStorage.setItem('dc_first_seen','1')}catch(e){}FST.t0=Date.now();fstPaint();track('fst_open',{});
  /* 12/21: 칸마다 받는 대로 그림(한 칸이 늦어도 나머지는 바로). 이미 골라서 덱을 받는 중이면 건드리지 않음 */
  const again=()=>{if(document.getElementById('fstov')&&!FST.busy)fstPaint()};
  setTimeout(again,4100);/* 배우나 작품 칸이 늦어도 배역 칸은 4초 뒤 그림 */

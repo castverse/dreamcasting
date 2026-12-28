@@ -11,15 +11,17 @@ if(window.BK){
  const try_=(f,d)=>{try{return f()}catch(e){return d}};
  /* ---- 화면 속 칸 ---- */
  function bkV(){return {rt:try_(()=>RT.k||'',''),me:try_(()=>PAGE&&/^(u|me)$/.test(PAGE.kind)&&document.documentElement.classList.contains('me3on')&&M3.hash===location.hash&&M3.k!=='home'?M3.k:'',''),
-  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'','')}}
+  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'',''),fv:try_(()=>(DT.fav||RT.k==='fav')&&F5.back&&F5.cur&&f5Id(F5.back)!==f5Id(F5.cur)?f5Id(F5.cur):'','')}}
  const same=(a,b)=>JSON.stringify(a||{})===JSON.stringify(b||{});
  function bkSet(v,o){v=v||{};const c=bkV();
   if((v.dt||'')!==c.dt)try_(()=>dtFav(!!v.dt));/* 데스크탑 내 최애(live_desk.js) */
+  if((v.fv||'')!==c.fv&&(v.dt||v.rt==='fav'))try_(()=>{const y=F5.nm[v.fv];if(y)f5Open(y,null,{});else if(F5.back)f5Click({dataset:{f5:'back'}})});/* 내 최애에서 옆으로 갔다가 돌아오기 */
   if(v.wp!==c.wp&&try_(()=>wpOn(),false)){WP.panel=v.wp||null;wpPaint()}
   if(v.tp!==c.tp&&try_(()=>rtTpOn(),false)){if(v.tp){setTTab(v.tp);RT.tp.panel=true}else RT.tp.panel=false;rtTpPaint();scrollTo(0,0)}
   if(v.ap!==c.ap&&try_(()=>!!ap2R(),false)){if(v.ap)ap2Open(v.ap,true);else if(c.ap)ap2Home()}
   if(v.me!==c.me&&try_(()=>/^(u|me)$/.test(PAGE.kind)&&!!m3Pg(),false)){M3.hash=location.hash;m3Go(v.me||'home')}
-  if(v.rt!==c.rt){if(!v.rt)rtHide();else if(v.rt==='fav'){try_(()=>f5Show('back'))}else rtShow(v.rt,'back')}}
+  if(v.rt!==c.rt){if(!v.rt)rtHide();else if(v.rt==='fav'){try_(()=>f5Show('back'))}else rtShow(v.rt,'back')}
+ }
  /* ---- 시트: 열려 있으면 뒤로 가기는 시트만 닫음 ---- */
  const q=s=>document.querySelector(s);
  const SH=[['#ytSheet',()=>ytClose()],['#mos',()=>mosClose()],['#dSheet.in',()=>dSheetClose()],['#fbSh',()=>fbClose()],['#adCon',()=>adClose()],['#fireSheet.on',()=>fireClose()],['#svSh',()=>{if(!SV.busy)svClose()}],

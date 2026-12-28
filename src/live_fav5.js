@@ -1,7 +1,8 @@
-/* @load 20261226-0830 내 최애 다섯 화면 미리보기(12/26 David, 시안 49번, docs/rules/2026-12-26-fav-five.md)
+/* @load 20261226-0830 내 최애 다섯 화면(12/26 David, 시안 49번, docs/rules/2026-12-26-fav-five.md)
    최애가 배우든 작품이든 같은 순서: 지금(소식), 상상(배역 하나), 함께(다른 팬), 깊이(배역들), 간직(내 기록), 그 뒤에 가끔 닮은 최애 하나
-   스위치: ?fav=1로 켜고 ?fav=0으로 끔(기기에 기억). 꺼져 있으면 지금 화면에서 바뀌는 것이 없음 */
-const F5={on:(()=>{try{const q=new URLSearchParams(location.search).get('fav');if(q==='1')localStorage.setItem('dc_f5','1');if(q==='0')localStorage.removeItem('dc_f5');return localStorage.getItem('dc_f5')==='1'}catch(e){return false}})(),
+   12/27 David: 데스크탑과 휴대폰 모두에게 엶. 끄기 ?fav=0(기기에 기억), 다시 켜기 ?fav=1, 모두 끄기 F5_ON=false. 데스크탑 모양은 live_desk.js dtFavHTML */
+var F5_ON=true;
+const F5={on:(()=>{try{const q=new URLSearchParams(location.search).get('fav');if(q==='1')localStorage.setItem('dc_f5','1');if(q==='0')localStorage.setItem('dc_f5','0');return F5_ON&&localStorage.getItem('dc_f5')!=='0'}catch(e){return F5_ON}})(),nm:{},
  cur:null,home:null,st:{},pos:{},ph:{},raw:0,q:0};
 const f5El=()=>RT.k==='fav'?document.querySelector('#rtRoot.f5'):null;
 const f5Id=x=>x?x.k+':'+x.ref:'';
@@ -94,7 +95,7 @@ function f5Dots(){const el=f5El();if(!el||!F5.cur)return;const a=f5At(),L=[...el
  const k=f5Id(F5.cur)+a;if(F5.seen!==k){F5.seen=k;try{track('fav5_view',{m:{k:F5.cur.k,s:a}})}catch(e){}}}
 function f5Go(s){const sc=document.querySelector('#rtRoot .f5-sc'),t=sc&&sc.querySelector(`[data-s="${s}"]`);if(t)sc.scrollTo({top:t.offsetTop,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 async function f5Open(x,to,side){if(side){if(!F5.back||f5Id(F5.back)===f5Id(x))F5.back=F5.cur}else{F5.back=null;F5.home=x}
- F5.cur=x;f5Paint(to);const s=await f5Load(x);if(side&&side.rp&&s.d){const i=(s.d.roles||[]).findIndex(r=>r.rp==side.rp);if(i>=0)s.f=i;const j=(s.d.today||[]).findIndex(r=>r.rp==side.rp);if(to==='if'&&j>=0)s.r=j}
+ F5.cur=x;F5.nm[f5Id(x)]=x;f5Paint(to);const s=await f5Load(x);if(side&&side.rp&&s.d){const i=(s.d.roles||[]).findIndex(r=>r.rp==side.rp);if(i>=0)s.f=i;const j=(s.d.today||[]).findIndex(r=>r.rp==side.rp);if(to==='if'&&j>=0)s.r=j}
  if(F5.cur===x)f5Paint(to||F5.pos[f5Id(x)]||f5First(s))}
 function f5Show(why){if(!F5.on||rtLocked())return false;if(typeof arcHide==='function')arcHide();let el=document.getElementById('rtRoot');if(!el){document.body.insertAdjacentHTML('beforeend','<section id="rtRoot"></section>');el=document.getElementById('rtRoot')}
  el.className='f5';el.dataset.k='fav';el.setAttribute('aria-label','내 최애');el._lines=[];el._h='';el.innerHTML='';RT.k='fav';clearInterval(RT.tk);document.documentElement.classList.add('rt-on');document.body.classList.add('rt-on');

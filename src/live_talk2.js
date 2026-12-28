@@ -46,11 +46,11 @@ const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐�
 /* 12/24 David: 지인 초대 전 채우는 글은 운영팀 이름을 밝히고 팬 이야기라고 부르지 않음(docs/rules/2026-12-24-ops-posts.md) */
 const TK2_OPS='캐스트버스 운영팀',tk2Ops=x=>x.nick===TK2_OPS;
 function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?'운영팀 질문':tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
-function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title]}
+function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title].filter(Boolean)}
 /* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
 function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}
 function tk2Line(c){const x=c.x,w=tk2Works(c).slice(0,1).map(t=>`《${t}》${c.k!=='n'&&nwVer({id:x.tid})?' '+nwVer({id:x.tid}):''}`)[0]||'',r=c.k!=='n'&&x.ch?chS(x.ch)+' 역':'';
- const N=c.k==='n'?tk2Names(c):[c.k==='m'?x.nm:x.cand].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
+ const N=c.k==='n'?tk2Names(c):[c.k==='m'?x.nm:x.cand||x.person].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
 const tk2Head=c=>{const l=tk2Line(c);return l?`<small class="tk2-ln">${esc(l)}</small>`:''};
 /* 같은 작품이 연달아 나오지 않게: 앞 두 장과 겹치면 뒤에서 겹치지 않는 카드를 당겨 오고, 끝에 몰리면 앞쪽 빈틈에 끼움. 기사는 제목 속 작은따옴표 이름도 봄(보여 주지는 않음) */
 function tk2Keys(c){const n=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),K=tk2Works(c);if(c.k==='n')(c.g||[c.x]).forEach(y=>{for(const m of String(y.title||'').matchAll(/['\u2018〈《]([^'\u2018\u2019〈〉《》]{2,20})['\u2019〉》]/g))K.push(m[1])});return new Set(K.map(n).filter(Boolean))}
@@ -135,13 +135,13 @@ function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal(
 async function tk2Data(){
  /* 12/23: 이야기, 소식, 내 표, 내 최애를 한꺼번에 받음(예전에는 차례로) */
  const mine=tk2Mine(),fav=tk2Fav();
- await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{IATK.d=await rpc('talk_feed',{lim:40})||[];IATK.lim=40;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
+ await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{/* 12/28 포럼(483): 배우 팬 토론 글과 내 좋아요까지. 서버가 예전이면 talk_feed */IATK.d=await (typeof FO_ON!=='undefined'&&FO_ON?rpc('forum_feed',{lim:80}).catch(()=>rpc('talk_feed',{lim:40})):rpc('talk_feed',{lim:40}))||[];IATK.lim=80;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
  TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */})(),(async()=>{
  if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}})()]);
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */
  try{const L=tk2NewsAll().filter(x=>!x.thumb),nm=[];for(let k=0;k<(TK2_GRP?4:1);k++)L.forEach(x=>{const n=(x.names||[])[k];if(n&&!(('p:'+n) in IMG)&&!nm.includes(n))nm.push(n)});if(nm.length&&typeof loadNames==='function')await loadNames(nm)}catch(e){}
  await mine;/* 고른 배우 사진: 이야기 카드와 내 배역 카드 */
- try{const nm=[...new Set([...TK2.me.map(v=>v.nm),...TK2.mt.map(x=>x.cand),...(IATK.d||[]).map(x=>x.cand)].filter(n=>n&&!(('p:'+n) in IMG)))];if(nm.length)await loadNames(nm)}catch(e){}
+ try{const nm=[...new Set([...TK2.me.map(v=>v.nm),...TK2.mt.map(x=>x.cand),...(IATK.d||[]).flatMap(x=>[x.cand,x.person])].filter(n=>n&&!(('p:'+n) in IMG)))];if(nm.length)await loadNames(nm)}catch(e){}
  await fav}
 async function tk2Fav(){if(Date.now()-TK2.favAt>120e3){TK2.favAt=Date.now();const L=typeof favAll==='function'?favAll():[];let a=L.filter(x=>x.k==='a').map(x=>x.label),w=L.filter(x=>x.k!=='a').map(x=>x.label);
   if(typeof USER!=='undefined'&&USER){try{TK2.fan=((await rpc('my_fan_actors',{}))||[]).map(x=>x.name);a=a.concat(TK2.fan)}catch(e){}}
@@ -198,7 +198,7 @@ function tk2WkPo(c){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\
 /* 열리지 않는 사진(지워졌거나 막힌 기사 사진)은 기억해 두고 다음 후보로 */
 function tk2Probe(L){for(const {ph:u} of L)if(u&&!TK2.seen.has(u)){TK2.seen.add(u);const go=n=>{const im=new Image();im.onerror=()=>{/* 잠깐 끊긴 것과 구분: 1.5초 뒤 한 번 더, 오프라인이면 나중에 다시 */if(navigator.onLine===false){TK2.seen.delete(u);return}if(n)TK2.bad.add(u);else setTimeout(()=>go(1),1500)};im.src=u};go(0)}}
 function tk2Photos(L){let prev='';const ok=u=>u&&!TK2.bad.has(u);for(const c of L){if(c.k==='s'||c.k==='e')continue;let cand,wp='';
-  if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&c.x.cand;cand=[n?c2Ph(n):'',tk2Po(c.x)].filter(ok);if(!cand.length)cand=[wp=tk2WkPo(c)].filter(ok)}
+  if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&(c.x.cand||c.x.person);cand=[n?c2Ph(n):'',tk2Po(c.x)].filter(ok);if(!cand.length)cand=[wp=tk2WkPo(c)].filter(ok)}
   else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok))}
   /* 바로 앞 장과 같은 사진은 피하되, 그것뿐이면 비워 두지 않고 씀 */c.ph=cand.find(p=>p!==prev)||cand[0]||'';/* 포스터는 얼굴을 당겨 자르지 않고 전체(live_photo.js PF_SKIP .tk2-po) */c.po=!!c.ph&&(c.ph===tk2Po(c.x)||c.ph===wp);prev=c.ph}
  return L}
@@ -222,8 +222,8 @@ function tk2Fit(){const w=document.getElementById('tk2');if(!w)return;const pg=w
  const r=tb&&tb.getBoundingClientRect();const bot=r&&r.height?Math.max(innerHeight-r.top,r.height)+26:108;const top=pg.getBoundingClientRect().top;const below=(w.querySelector('.tk2-cnt').offsetHeight||0)+(w.querySelector('.tk2-w').offsetHeight||0)+(w.querySelector('.tk2-w').hidden?8:16);
  const h=Math.max(260,Math.round(innerHeight-top-bot-below));if(pg.style.height!==h+'px')pg.style.height=h+'px'}
 function tk2NewsGo(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(!x)return null;const t=(x.topics||[]).find(t=>t&&(TOPICS||[]).some(o=>o.id===t.id));if(t)return {h:t.id+'/talk',l:nwVer(t)?`《${t.title}》 ${nwVer(t)}에 이야기 남기기`:'이 작품 판에 이야기 남기기'};const ns=x.names||[],n=ns.find(n=>TK2.me.some(v=>v.nm===n))||ns.find(n=>((TK2.fav||{}).a||[]).includes(n))||ns[0];if(n)return {h:'a/'+encodeURIComponent(n),l:jj(n,'이','가')+' 나온 소식, 팬들과 이야기하기'};return null}
-function tk2News(id){const x=tk2NewsAll().find(y=>String(y.id)===String(id));if(!x||typeof nwSheet!=='function')return;nwSheet(x);
- const c=tk2Group(tk2NewsAll()).find(c=>c.x===x);if(!c||c.g.length<2)return;const pan=document.querySelector('.nw-sheet .nw-pan');if(!pan)return;
+function tk2News(id,cc){const x=(cc&&cc.x)||tk2NewsAll().find(y=>String(y.id)===String(id));if(!x||typeof nwSheet!=='function')return;nwSheet(x);
+ const c=cc||tk2Group(tk2NewsAll()).find(c=>c.x===x);if(!c||!c.g||c.g.length<2)return;const pan=document.querySelector('.nw-sheet .nw-pan');if(!pan)return;
  /* 묶인 기사는 언론사별 원문(반드시 go 경유, 클릭 기록) */
  const gu=y=>`${SB_URL}/functions/v1/go?p=news&k=news&u=${encodeURIComponent(y.url)}&s=${encodeURIComponent(SID)}&pg=talk`;
  const o=pan.querySelector('.nw-orig');const h=`<div class="nw-acts tk2-srcs"><small>언론사별 원문 ${fmt(c.g.length)}건</small>${c.g.filter(y=>y.url).map(y=>`<a class="tk2-sl" href="${esc(gu(y))}" target="_blank" rel="noopener"><b>${esc(tk2Src(y.source)||'외부 사이트')}</b><span>${esc(y.title)}</span></a>`).join('')}</div>`;

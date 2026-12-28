@@ -11,9 +11,10 @@ if(window.BK){
  const try_=(f,d)=>{try{return f()}catch(e){return d}};
  /* ---- 화면 속 칸 ---- */
  function bkV(){return {rt:try_(()=>RT.k||'',''),me:try_(()=>PAGE&&/^(u|me)$/.test(PAGE.kind)&&document.documentElement.classList.contains('me3on')&&M3.hash===location.hash&&M3.k!=='home'?M3.k:'',''),
-  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'',''),fv:try_(()=>(DT.fav||RT.k==='fav')&&F5.back&&F5.cur&&f5Id(F5.back)!==f5Id(F5.cur)?f5Id(F5.cur):'','')}}
+  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'',''),fo:try_(()=>FO.on==='talk'&&FO.flt?JSON.stringify(FO.flt):'',''),fv:try_(()=>(DT.fav||RT.k==='fav')&&F5.back&&F5.cur&&f5Id(F5.back)!==f5Id(F5.cur)?f5Id(F5.cur):'','')}}
  const same=(a,b)=>JSON.stringify(a||{})===JSON.stringify(b||{});
  function bkSet(v,o){v=v||{};const c=bkV();
+  if((v.fo||'')!==c.fo)try_(()=>{if(FO.on==='talk')foFlt(v.fo?JSON.parse(v.fo):null);else if(v.fo)FO.next={flt:JSON.parse(v.fo)}});/* 이야기 주제 거르기(live_forum.js) */
   if((v.dt||'')!==c.dt)try_(()=>dtFav(!!v.dt));/* 데스크탑 내 최애(live_desk.js) */
   if((v.fv||'')!==c.fv&&(v.dt||v.rt==='fav'))try_(()=>{const y=F5.nm[v.fv];if(y)f5Open(y,null,{});else if(F5.back)f5Click({dataset:{f5:'back'}})});/* 내 최애에서 옆으로 갔다가 돌아오기 */
   if(v.wp!==c.wp&&try_(()=>wpOn(),false)){WP.panel=v.wp||null;wpPaint()}
@@ -24,7 +25,7 @@ if(window.BK){
  }
  /* ---- 시트: 열려 있으면 뒤로 가기는 시트만 닫음 ---- */
  const q=s=>document.querySelector(s);
- const SH=[['#ytSheet',()=>ytClose()],['#mos',()=>mosClose()],['#dSheet.in',()=>dSheetClose()],['#fbSh',()=>fbClose()],['#adCon',()=>adClose()],['#fireSheet.on',()=>fireClose()],['#svSh',()=>{if(!SV.busy)svClose()}],
+ const SH=[['#fbSh',()=>fbClose()],['#fo .fo-comp:not([hidden])',()=>foShut()],['#fo article.cur.op',()=>foOpen(0)],['#ytSheet',()=>ytClose()],['#mos',()=>mosClose()],['#dSheet.in',()=>dSheetClose()],['#adCon',()=>adClose()],['#fireSheet.on',()=>fireClose()],['#svSh',()=>{if(!SV.busy)svClose()}],
   ['#gaSheet',()=>q('#gaSheet .ga-bg').click()],['.modal.on:not(#wkModal):not(#nickModal)',e=>e.classList.remove('on')],['#loginSheet.on',e=>e.classList.remove('on')],['.s1sh.on',e=>{e.classList.remove('on');document.body.style.overflow=''}],['.nw-sheet',e=>e.remove()],['.wsheet',e=>e.remove()]];
  const shOpen=()=>SH.some(x=>q(x[0]));
  function shClose(){for(const [s,f] of SH){const e=q(s);if(e){try_(()=>f(e));return true}}return false}

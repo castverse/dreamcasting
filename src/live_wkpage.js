@@ -1,5 +1,5 @@
 /* @load 20261222-2320 작품 페이지(12/22 David A안, 시안 26). live_wkpage.css와 함께
-   작품을 누르면 작은 창 대신 한 페이지로: 단체 포스터, 별점, 출연진, 다시 만난 작품, 주 버튼. 스크롤은 '모두 보기' 칸에서만.
+   작품을 누르면 작은 창 대신 한 페이지로: 단체 포스터, 별점, 출연진, 함께 나온 다른 작품, 주 버튼. 스크롤은 '모두 보기' 칸에서만.
    껍데기(#wkModal, #wkBox, 주소 #w/tv:1)와 내용(wdetail, 별점, 좋아요, 볼 수 있는 곳, 뒷이야기)은 그대로 쓰고, 네 칸을 그리던 rtWkPaint만 바꿈.
    되돌리기 WP_ON=false(예전 작은 창과 네 칸). 규칙은 docs/rules/2026-12-22-work-page.md */
 const WP_ON=true;
@@ -16,10 +16,12 @@ function wpClass(){const on=wpOn(),was=document.documentElement.classList.contai
 function wpMeta(d){const k=d.media==='movie'?'영화':'드라마',g=(d.genres||[]).filter(x=>x!==k&&!/[A-Za-z&]/.test(x)).slice(0,2);const y=d._sn&&d._sn.y||d.year;return [`${y?y+'년 ':''}${k}`,...g,d.votes>=20?`TMDB ${d.rating}`:''].filter(Boolean).join(', ')}
 const wpAni=d=>(d.genres||[]).some(g=>/애니메이션|Animation/i.test(g));
 const wpCast=d=>wpAni(d)?[]:(d.cast||[]);
-function wpPerson(d,c){const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=chS(wkChName(d,c)||''),n=dnS(c.name);
+/* 12/28 David: 좁은 카드라 한자나 가나 이름은 한글 읽기만("三吉彩花 (미요시 아야카)"가 "三吉彩花 …"로 잘렸음). 읽기를 모르면 그대로 */
+function wpNm(n){const m=nmTag(n)?null:/^[\u3005\u3040-\u30ff\u4e00-\u9fff].*\(([가-힣 ]+)\)$/.exec(dispName(n));return m?m[1].trim():dnS(n)}
+function wpPerson(d,c){const u=c.photo?(typeof ckSz==='function'?ckSz(c.photo,'h632'):c.photo):'',ch=chS(wkChName(d,c)||''),n=wpNm(c.name);
  return `<a class="wkp-p" href="#a/${encodeURIComponent(c.name)}${c.pid?'~'+(+c.pid):''}" data-act="wk-go"><span class="ph"${wpBg(u)}>${u?'':`<i aria-hidden="true">${esc(n[0]||'')}</i>`}</span><span class="wkp-cap"><b>${esc(n)}</b>${ch?`<small>${esc(ch)} 역</small>`:''}</span></a>`}
-function wpWork(x){const[m,id]=String(x.k).split(':'),n=(x.n||[]).map(dnS);return `<button type="button" class="wkp-w" data-act="wk-open" data-m="${esc(m)}" data-id="${+id}" aria-label="${esc(x.t)}, ${esc(n.join(', '))}"><span class="wkp-po nc-keep"${wpBg(arcPo(x.p))}></span><b>${esc(x.t)}</b><small>${esc(n.slice(0,2).join(', '))}${n.length>2?` 외 ${n.length-2}명`:''}</small></button>`}
-/* 다시 만난 작품: 이 작품 출연진 두 명 이상이 함께 나온 다른 작품(work_reunion). 서버에 없거나 비면 칸을 내지 않음 */
+function wpWork(x){const[m,id]=String(x.k).split(':'),n=(x.n||[]).map(wpNm);return `<button type="button" class="wkp-w" data-act="wk-open" data-m="${esc(m)}" data-id="${+id}" aria-label="${esc(x.t)}, ${esc(n.join(', '))}"><span class="wkp-po nc-keep"${wpBg(arcPo(x.p))}></span><b>${esc(x.t)}</b><small>${esc(n.slice(0,2).join(', '))}${n.length>2?` 외 ${n.length-2}명`:''}</small></button>`}
+/* 함께 나온 다른 작품: 이 작품 출연진 두 명 이상이 함께 나온 다른 작품(work_reunion). 서버에 없거나 비면 칸을 내지 않음 */
 function wpReq(k){const c=WP.re=WP.re||{};if(!c[k])c[k]={v:null,p:rpc('work_reunion',{p_key:k,p_lim:12}).then(r=>Array.isArray(r)?r:[]).catch(()=>null).then(r=>{const x=c[k];if(!x)return;x.bad=!r;x.v=r||[];if(WK&&WK.media+':'+(+WK.id)===k)wpPaint()})};return c[k].v}
 function wpRe(d){return wpAni(d)?[]:wpReq(d.media+':'+(+d.id))}
 function wpOpenTopics(d){return (d.topics||[]).filter(t=>typeof hubOpen!=='function'||hubOpen(rtTopicOf(t.id)||t))}
@@ -31,16 +33,16 @@ function wpSoon(d){if(d.year&&+d.year<NOW_Y-1)return;const k=d.media+':'+(+d.id)
 function wpRate(d){const ws=WSC[d.media+':'+d.id]||{},soon=d._sn||d.year&&+d.year>NOW_Y;
  return `<div class="wkp-rt"><div class="wkp-st">${soon?`<span class="wkp-rl">${d._sn?esc(d._sn.line):'아직 공개 전이에요'}</span>`:`<span class="wkp-rl">내 별점${+ws.n>=RT_MIN?`<small>모두 ★${rsStar(ws.avg).toFixed(1)}</small>`:''}</span>${rsInput('work',ws.my,`${d.title} 작품 평점`)}`}</div>${loveBar({m:d.media,id:d.id,title:d.title,y:d.year,p:/^https:\/\/image\.tmdb\.org\/t\/p\//.test(d.poster||'')?d.poster:''},'work')}</div>`}
 /* 배우 페이지에서 온 작품이면 그 배우의 연기 별점도 남길 수 있음(live_rate.js 카드 그대로) */
-function wpActor(d){const f=PAGE&&PAGE.kind==='a'&&!WP.real?workFw(d).fw:null;return f&&document.querySelector('#wkBox .wk-rate .rs-in[data-rs="perf"]')?dnS(PAGE.name||''):''}
+function wpActor(d){const f=PAGE&&PAGE.kind==='a'&&!WP.real?workFw(d).fw:null;return f&&document.querySelector('#wkBox .wk-rate .rs-in[data-rs="perf"]')?wpNm(PAGE.name||''):''}
 function wpHero(d){const w=[...new Set((d.watch||[]).map(x=>x.name))].slice(0,2),a=wpActor(d);
  return `<div class="wkp-hero nc-keep"${wpBg(rtImg(d.poster||WP.pre||d.backdrop))}><i class="wkp-fade" aria-hidden="true"></i>${wpBackHTML()}<button type="button" class="wkp-sh" data-act="wk-share" aria-label="이 작품 공유">${wpSvg('share')}</button>
  <div class="wkp-tt" data-act="wkp-pn" data-k="about"><h1>${esc(d.title)}</h1><p class="wkp-mt">${esc(wpMeta(d))}</p>${d.overview?`<button type="button" class="wkp-ov${w.length||a?' one':''}" data-act="wkp-pn" data-k="about" aria-label="소개 모두 보기">${esc(d.overview)}</button>`:''}${a?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="rate">${esc(a)} 님의 연기에도 별점 남기기 ›</button>`:w.length?`<button type="button" class="wkp-ln" data-act="wkp-pn" data-k="about">${esc(w.join(', '))}에서 볼 수 있어요 ›</button>`:''}</div></div>`}
 const wpH2=(t,k)=>`<div class="wkp-h"><h2>${t}</h2><button type="button" data-act="wkp-pn" data-k="${k}">모두 보기 ›</button></div>`;
 function wpRootHTML(d){const C=wpCast(d),R=wpRe(d),n=C.length,two=R&&!R.length&&n>=6,show=C.slice(0,two?6:3);
- return `<div class="wkp-s wkp-root${n?'':' nocast'}${two?' two':''}${R&&!R.length?' nore':''}">${wpHero(d)}${wpRate(d)}${n?`${wpH2('출연진','cast')}<div class="wkp-g3" style="--n:${Math.min(3,n)}">${show.map(c=>wpPerson(d,c)).join('')}</div>`:''}${R&&!R.length?'':`${wpH2('다시 만난 작품','re')}<div class="wkp-g4">${R?R.slice(0,4).map(wpWork).join(''):'<span class="wkp-w"><span class="wkp-po nc-keep"></span><b>&nbsp;</b><small>&nbsp;</small></span>'.repeat(4)}</div>`}${wpBtns(d)}<p class="wkp-src">작품 정보와 사진: TMDB</p></div>`}
-function wpTabs(d){const C=wpCast(d),R=wpRe(d)||[],T=[];if(C.length)T.push(['cast',`출연진 ${C.length}`]);T.push(['about','소개']);if(R.length)T.push(['re','다시 만난 작품']);if(wpActor(d))T.push(['rate','연기 별점']);return T}
+ return `<div class="wkp-s wkp-root${n?'':' nocast'}${two?' two':''}${R&&!R.length?' nore':''}">${wpHero(d)}${wpRate(d)}${n?`${wpH2('출연진','cast')}<div class="wkp-g3" style="--n:${Math.min(3,n)}">${show.map(c=>wpPerson(d,c)).join('')}</div>`:''}${R&&!R.length?'':`${wpH2('이 배우들이 함께 나온 다른 작품','re')}<div class="wkp-g4">${R?R.slice(0,4).map(wpWork).join(''):'<span class="wkp-w"><span class="wkp-po nc-keep"></span><b>&nbsp;</b><small>&nbsp;</small></span>'.repeat(4)}</div>`}${wpBtns(d)}<p class="wkp-src">작품 정보와 사진: TMDB</p></div>`}
+function wpTabs(d){const C=wpCast(d),R=wpRe(d)||[],T=[];if(C.length)T.push(['cast',`출연진 ${C.length}`]);T.push(['about','소개']);if(R.length)T.push(['re','함께 나온 작품']);if(wpActor(d))T.push(['rate','연기 별점']);return T}
 function wpPanelHTML(d,k){return `<div class="wkp-s wkp-pn"><div class="wkp-top"><button type="button" class="wkp-isl" data-act="wkp-pn" data-k=""><i class="nc-keep"${wpBg(d.poster||'')}></i><span><b>${esc(d.title)}</b><small>‹ 첫 화면으로</small></span></button><nav class="ds-seg" aria-label="작품 칸">${wpTabs(d).map(([x,t])=>`<button type="button" data-act="wkp-pn" data-k="${x}"${x===k?' class="on" aria-current="true"':''}>${esc(t)}</button>`).join('')}</nav></div>
- ${k==='cast'?`<div class="wkp-g3 all">${wpCast(d).map(c=>wpPerson(d,c)).join('')}</div>`:k==='re'?`<p class="wkp-no">이 작품 배우가 두 명 이상 다시 만난 작품이에요</p><div class="wkp-g3 re">${(wpRe(d)||[]).map(wpWork).join('')}</div>`:k==='about'?`<p class="wkp-mt">${esc(wpMeta(d))}</p>${d.overview?`<p class="wkp-full">${esc(d.overview)}</p>`:'<p class="wkp-full">아직 한국어 소개가 없어요.</p>'}`:''}</div>`}
+ ${k==='cast'?`<div class="wkp-g3 all">${wpCast(d).map(c=>wpPerson(d,c)).join('')}</div>`:k==='re'?`<p class="wkp-no">이 작품 배우가 두 명 이상 함께 나온 작품이에요</p><div class="wkp-g3 re">${(wpRe(d)||[]).map(wpWork).join('')}</div>`:k==='about'?`<p class="wkp-mt">${esc(wpMeta(d))}</p>${d.overview?`<p class="wkp-full">${esc(d.overview)}</p>`:'<p class="wkp-full">아직 한국어 소개가 없어요.</p>'}`:''}</div>`}
 function wpPaint(){const box=document.getElementById('wkBox');if(!box||!wpOn())return;wpClass();const d=WK;
  if(!d||!box.querySelector('.wk-top')){/* 불러오는 중이거나 실패: 돌아가는 길은 늘 있음 */if(!box.querySelector('.wkp-back')){box.insertAdjacentHTML('afterbegin',`<div class="wkp-ld"><div class="wkp-hero nc-keep"${wpBg(rtImg(WP.pre))}><i class="wkp-fade" aria-hidden="true"></i>${wpBackHTML()}</div></div>`)}
   const x=box.querySelector(':scope>[data-act="wk-close"]');if(x&&!box.dataset.fail){box.dataset.fail='1';x.remove();const p=box.querySelector(':scope>p.dl');if(p&&!/[가-힣]/.test(p.textContent))p.textContent='이 작품 정보를 찾지 못했어요. 잠시 뒤 다시 열어 보거나 작품 도감에서 찾아 주세요.'}return}

@@ -10,6 +10,9 @@ html.dt-full :is(.ap2,#arc,#rtRoot){visibility:hidden!important}
 #dt .s8-ct{position:absolute;left:0;top:calc(var(--q)*44);color:#111;width:calc(var(--q)*210)}
 #dt .s8-ct>*{display:block}
 #dt .s8-ct b{font-weight:900;letter-spacing:-.05em;line-height:1.1;font-size:clamp(calc(var(--q)*20),calc(var(--q)*150/var(--n,4)),calc(var(--q)*42));transform:translateX(calc(var(--sx)*.92 + var(--q)*20))}
+/* 긴 배역 이름은 낱말에서 줄을 바꾸고, 다른 칸이 열려 좁아지면 글자를 줄임 */
+#dt .s8-ct:not(.g) b{max-width:calc(var(--q)*172);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#dt .s8.opn .s8-ct b{max-width:calc(var(--q)*98);font-size:clamp(calc(var(--q)*17),calc(var(--q)*96/var(--n,4)),calc(var(--q)*36))}
 #dt .s8-ct small{margin-top:calc(var(--q)*14);font-size:max(12px,calc(var(--q)*16));font-weight:700;line-height:1.5;transform:translateX(calc(var(--sx)*.8 + var(--q)*20));max-width:calc(var(--q)*190)}
 #dt .s8-p.in>.s8-op .s8-h{font-size:calc(var(--q)*54)}
 #dt .s8-ps{display:flex;margin-top:calc(var(--q)*24)}

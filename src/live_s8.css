@@ -1,6 +1,6 @@
 /* @load 20261228-0700 사선 칸(src/live_s8.js, 시안 52번). 크기는 --q(1440x860 창에서 1px)로만 */
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM>.s8{--q:min(.06944cqw,.12563cqh);position:absolute;inset:0;overflow:hidden;background:#000}
-html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM .s8-p{position:absolute;top:0;height:100%;display:block;overflow:hidden;background:var(--ds-s1);text-align:left;color:#fff;transition:left .62s cubic-bezier(.2,.9,.2,1),width .62s cubic-bezier(.2,.9,.2,1)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM .s8-p{position:absolute;top:0;height:100%;display:block;overflow:hidden;overflow:clip;background:var(--ds-s1);text-align:left;color:#fff;transition:left .62s cubic-bezier(.2,.9,.2,1),width .62s cubic-bezier(.2,.9,.2,1)}
 .s8{--sx:calc(100cqh*.1405)}
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM .s8-p{clip-path:polygon(var(--sx) 0,100% 0,calc(100% - var(--sx)) 100%,0 100%)}
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM .s8-p.o{background:var(--ds-cta);color:#111}

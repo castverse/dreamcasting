@@ -3,7 +3,7 @@
    - html.dt-wide: 위쪽 메뉴 아래로 창 폭을 다 씀. --appw는 창 폭, --dth는 위쪽 메뉴 높이, --dw와 --dhh는 메뉴 아래 남는 폭과 높이(배율을 걷어 낸 px)
    - html.dt-cov: 입구, 첫 선택, 리포트처럼 전체를 덮는 화면(메뉴 없음) */
 var DT2={k:''};
-function dt2Wide(v){const H=document.documentElement,w=v==='col',c=v==='off',W=innerWidth,h=64/(DT.k||1),k=[v,Math.round(W),Math.round(innerHeight)].join();
+function dt2Wide(v){const H=document.documentElement,w=v==='col',c=v==='off',W=innerWidth,h=(DT.hh||64)/(DT.k||1),k=[v,h,Math.round(W),Math.round(innerHeight)].join();
  if(DT2.k===k)return;DT2.k=k;H.classList.toggle('dt-wide',w);H.classList.toggle('dt-cov',c);const s=H.style;
  if(w||c)s.setProperty('--appw',W+'px');else s.removeProperty('--appw');s.setProperty('--dth',(w?h:0)+'px');s.setProperty('--dw',W+'px');s.setProperty('--dhh',innerHeight-(w?h:0)+'px');
  /* 사진과 칸 높이를 화면 크기로 재는 코드들이 다시 재게 */if(DT2.r)return;DT2.r=1;setTimeout(()=>{DT2.r=0;dispatchEvent(new Event('resize'))},60)}
@@ -14,6 +14,6 @@ const dt2On=()=>DT.on&&document.documentElement.classList.contains('dt-wide');
 {const f=vsBarFit;vsBarFit=function(){if(dt2On()&&curView()==='vs')return;return f.apply(this,arguments)}}
 {const f=vsUndoAt;vsUndoAt=function(){f.apply(this,arguments);const el=document.getElementById('vsUndo'),b=dt2On()&&document.querySelector('#duel .vsf-bar');if(!el||!b||el.hidden)return;const r=b.getBoundingClientRect();el.style.left=Math.round(r.left)+'px';el.style.top=Math.round(r.top-el.offsetHeight-12)+'px'}}
 /* 사진 높이: 휴대폰은 남는 자리를 재서 키우지만, 데스크탑은 언제나 메뉴 아래 전체 */
-{const f=vsFitH;vsFitH=function(){return dt2On()?Math.round(innerHeight-64/(DT.k||1)):f.apply(this,arguments)}}
+{const f=vsFitH;vsFitH=function(){return dt2On()?Math.round(innerHeight-(DT.hh||64)/(DT.k||1)):f.apply(this,arguments)}}
 /* 촉: 사진 칸은 메뉴 아래 전체(CSS가 높이를 정함), 질문 글자는 정해진 크기 */
 {const f=c3Fit;c3Fit=function(root){if(!dt2On())return f.apply(this,arguments);root.querySelector('h1').style.fontSize='';const s=root.querySelector('.c3-st');s.style.height='';root.classList.remove('stk')}}

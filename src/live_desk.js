@@ -3,10 +3,12 @@
    위쪽 메뉴는 모든 화면에, 창 전체를 쓰는 화면은 배역 질문, 고른 뒤, 작품, 내 최애 넷. 나머지는 가운데 앱 폭 그대로.
    표를 내는 길은 새로 만들지 않고 덱의 것(hcTap, ezAdd, nextRole)을 그대로 부름. 끄기 ?dt=0(기기에 기억), 켜기 ?dt=1, 모두 끄기 DT_ON=false */
 var DT_ON=true;
-const DT={on:false,fav:false,a:null,v:'',sig:'',q:'',hits:null,hi:0,rp:{},th:{},said:{},W:0,H:0,k:1,add:null};
+const DT={on:false,fav:false,a:null,v:'',sig:'',q:'',hits:null,hi:0,rp:{},th:{},said:{},W:0,H:0,k:1,hh:64,add:null};
 const dtOff=(()=>{try{const q=/[?&]dt=([01])/.exec(location.search);if(q)localStorage.setItem('dc_dt',q[1]);return localStorage.getItem('dc_dt')==='0'}catch(e){return false}})();
 const dtTouch=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches);
 const dtEl=()=>document.getElementById('dt');
+/* 사선 칸 화면(live_s8.js)이 자기 화면을 더하는 곳: S8V[이름]={h(),key()} */
+const S8V={};
 const dtTry=(f,d)=>{try{return f()}catch(e){return d}};
 /* 배율(live_scale.js)을 걷어 낸 실제 창 크기 */
 /* 창이 좁거나 낮으면(폭 900, 높이 560 아래) 데스크탑 화면을 통째로 줄여 그림. DT.k = 화면 배율 / 줄인 비율, DT.W와 DT.H는 줄이기 전 크기(항상 900x560 이상) */
@@ -23,6 +25,7 @@ function dtView(){
  const v=curView();
  if(v==='deck'){if(DT.a)return 'after';if(!DECK.length)return deckErr?'col':'load';const t=curTopic(),r=curRole();if(!t)return 'col';
   if(r)return 'ask';return opLocked()?'load':'work'}
+ /* 처음 여는 동안: 주소가 다른 화면인데 기본 판이 잠깐 그려져 있으면 보여 주지 않음 */if(v==='topic'&&performance.now()<12000&&/^#(vs|pm|league|cast|talk|me|explore|find|actors)?$/.test(location.hash))return 'load';
  if(v==='topic'&&dtTry(()=>rtTpOn(),false)&&!document.body.classList.contains('tp-pn')&&topic())return 'work';
  return 'col'}
 
@@ -47,10 +50,12 @@ const dtNm=n=>dnS(n);
 /* ---------- 위쪽 메뉴 ---------- */
 const DT_SUB=[['cast','배역 투표'],['vs','VS 한판'],['pm','촉'],['league','리그']];
 function dtOnTab(){if(DT.v==='fav')return 'fav';if(RT.k==='exp'||document.body.classList.contains('arc-on')||document.body.classList.contains('ap2on')||dtTry(()=>wpOn(),false))return 'explore';const o=document.querySelector('#tabbar a.on'),oh=o&&o.getAttribute('href');if(oh==='#talk'||location.hash==='#talk')return 'talk';if(oh==='#me'||location.hash==='#me')return 'me';if(RT.k==='cast'||['deck','topic','vs','pm','league','cf'].includes(curView()))return 'cast';return dtTry(()=>rtTabRoot().h,'cast')}
+/* 위쪽 메뉴 두 줄(12/28 David: 최상위와 하위의 위계가 보이게). 첫 줄 64px은 다섯 메뉴가 늘 같은 자리, 둘째 줄 44px은 캐스팅일 때만. 메뉴 높이는 DT.hh, CSS는 --hh(#dt 안)와 --dth */
+const dtHasSub=()=>dtOnTab()==='cast'&&!opLocked();
 function dtHead(){const h=dtEl().querySelector('.dt-hd'),on=dtOnTab(),full=dtEl().classList.contains('full'),b=(k,n)=>`<button type="button" data-dt-m="${k}"${on===k?' class="on" aria-current="page"':''}>${n}</button>`;
- const cv=RT.k?'':curView(),so=full?'cast':cv==='deck'?'cast':cv,sub=on==='cast'&&!opLocked()?`<nav class="dt-sub" aria-label="캐스팅 놀이">${DT_SUB.map(([k,n])=>`<button type="button" data-dt-m="s-${k}"${k===so?' class="on" aria-current="page"':''}>${n}</button>`).join('')}</nav>`:'';
- const l=`<button type="button" class="dt-logo" data-dt-m="cast" aria-label="캐스트버스 첫 화면">CASTVERSE</button><nav class="dt-nav" aria-label="주 메뉴">${b('fav','내 최애')}${b('cast','캐스팅')}${b('me','나')}</nav>${sub}<nav class="dt-nav dt-nx" aria-label="더 보기">${b('explore','아카이브')}${b('talk','이야기')}</nav>`;
- const L=h.querySelector('.dt-l');if(L._h!==l){L._h=l;L.innerHTML=l}}
+ const cv=RT.k?'':curView(),so=full?'cast':cv==='deck'?'cast':cv,sub=dtHasSub()?`<nav class="dt-sub" aria-label="캐스팅 놀이">${DT_SUB.map(([k,n])=>`<button type="button" data-dt-m="s-${k}"${k===so?' class="on" aria-current="page"':''}>${n}</button>`).join('')}</nav>`:'';
+ const l=`<button type="button" class="dt-logo" data-dt-m="cast" aria-label="캐스트버스 첫 화면">CASTVERSE</button><nav class="dt-nav" aria-label="주 메뉴">${b('fav','내 최애')}<span class="dt-cw${sub?' dt-ov':''}">${b('cast','캐스팅<i aria-hidden="true"></i>')}${sub}</span>${b('me','나')}${b('explore','아카이브')}${b('talk','이야기')}</nav>`;
+ h.classList.toggle('two',!!sub);const L=h.querySelector('.dt-l');if(L._h!==l){L._h=l;L.innerHTML=l}}
 const dtTab=(m,h)=>{const a=m==='me'?[...document.querySelectorAll('#tabbar a')].pop():document.querySelector(`#tabbar a[href="#${h}"]`);if(a)a.click();else rtOpenHash(h)};
 function dtMenu(k){dtFav(false);if(k==='fav'){dtFav(true);return}try{track('dt_menu',{m:{k}})}catch(e){}
  if(k==='cast'||k==='s-cast'){dtCast();return}if(k[1]==='-'){DT.a=null;rtOpenHash(k.slice(2));return}DT.a=null;dtTab(k,k)}
@@ -58,7 +63,7 @@ function dtCast(){rtHide();if(curView()!=='deck'){DT.a=null;rtOpenHash('cast')}e
 
 /* ---------- 1. 배역 질문 ---------- */
 function dtAsk(t,r){const ver=verLabel(t.cat)||'',ch=chS(r.ch),cs=hcCands(r),pg=ld4Page(ld4Ord(r,cs)),ki=cs.findIndex(c=>c.keep),mem=r.orig&&memOf(r.orig,r.orig_pid),lk=opLocked();
- const O=dtOrig(r),W=DT.W*.56,H=DT.H-64,T=(TOPICS||[]).find(x=>x.id===t.id)||t,po=O.u?'':(ld4Big(t,r,ki>=0).u||''),cw=(DT.W*.44-92)/3,hot=HC.confirm||HC.voted?HC.sel:-1,bz=LD4.busy===HC.key;
+ const O=dtOrig(r),W=DT.W*.56,H=DT.H-DT.hh,T=(TOPICS||[]).find(x=>x.id===t.id)||t,po=O.u?'':(ld4Big(t,r,ki>=0).u||''),cw=(DT.W*.44-92)/3,hot=HC.confirm||HC.voted?HC.sel:-1,bz=LD4.busy===HC.key;
  const left=`<div class="dt-org${O.u?'':' po'}">${O.u?dtImg(O.u,W,H,`원작 ${ch}, ${dtNm(r.orig)}`):`<img class="nc-keep" src="${esc(po)}" alt="${esc(t.title)} 그림" draggable="false">`}</div>
   <div class="dt-on"><p>${mem?'배우가 남긴 배역':'원작'} ${esc(ch)}</p><h2 style="${dtFs(r.orig?dtNm(r.orig):t.title)}">${esc(r.orig?dtNm(r.orig):t.title)}</h2>${ki>=0&&!mem?`<button type="button" class="dt-keep" data-dt="keep" data-i="${ki}">원작 그대로가 좋아요</button>`:''}${dtCredit(O.c)}</div>`;
  const n=lk?`<p class="dt-left">첫 리포트까지 ${Math.max(1,opLeft())}표 남았어요</p>`:'';
@@ -81,7 +86,7 @@ function dtSame(t,r){const k='q'+r.id;if(DT.th[k]===undefined){DT.th[k]=null;sb.
  return DT.th[k]}
 /* 세로로 긴 창(노트북 화면 나눠 보기): 옆 칸을 아래로 내려 얼굴 둘이 잘리지 않게 */
 const dtTall=()=>DT.W<DT.H*1.05;
-function dtAfter(){const {t,r,me,keep}=DT.a,ver=verLabel(t.cat)||'',ch=chS(r.ch),O=dtOrig(r),tl=dtTall(),A=DT.W-(tl?0:DT.W<1180?320:380),H=DT.H-64-(tl?330:0),u=hcImg(me),lk=opLocked(),mem=r.orig&&memOf(r.orig,r.orig_pid),L=(dtSame(t,r)||[]).filter(x=>!x.mine).slice(0,5),said=DT.said[r.id];
+function dtAfter(){const {t,r,me,keep}=DT.a,ver=verLabel(t.cat)||'',ch=chS(r.ch),O=dtOrig(r),tl=dtTall(),A=DT.W-(tl?0:DT.W<1180?320:380),H=DT.H-DT.hh-(tl?330:0),u=hcImg(me),lk=opLocked(),mem=r.orig&&memOf(r.orig,r.orig_pid),L=(dtSame(t,r)||[]).filter(x=>!x.mine).slice(0,5),said=DT.said[r.id];
  const po=O.u?'':(ld4Big(t,r,false).u||''),nm=dtNm(me),left=opLocked()?Math.max(0,opLeft()):0;
  const pics=keep?`<div class="dt-one">${dtImg(O.u||u,A,H,nm)}</div><div class="dt-on"><p>원작 그대로, ${esc(ch)}</p><h2 style="${dtFs(nm)}">${esc(nm)}</h2>${dtCredit(O.c)}</div>`
   :`<div class="dt-b">${u?dtImg(u,A*.55,H,nm,0,1):`<i>${esc(nm[0])}</i>`}</div><div class="dt-ln"></div><div class="dt-a${O.u?'':' po'}">${O.u?dtImg(O.u,A*.56,H,`원작 ${ch}, ${dtNm(r.orig)}`):`<img class="nc-keep" src="${esc(po)}" alt="" draggable="false">`}</div>
@@ -105,7 +110,7 @@ function dtWkData(){if(curView()==='deck'){const t=curTopic();return {t,deck:tru
  const t=topic(),d=D&&D.tid===t.id?D:null,P=pend(),R=(d?d.roles:t.roles||[]).filter(r=>!isOpt(r));
  return {t,open:isOpen(t),R:R.map(r=>{const v=d&&d.myVote[r.id],p=P.find(x=>+x.rid===+r.id),id=v?v.candidate_id:p&&p.cid,c=id&&d&&(d.cands[r.id]||[]).find(x=>+x.candidate_id===+id||+x.id===+id);return {r,cast:isSync(r),me:c?{name:c.name}:p&&p.nm?{name:p.nm}:id<0?{name:r.orig,keep:1}:null}})}}
 const dtPo=t=>{const T=(TOPICS||[]).find(x=>x.id===t.id)||t;return String(hubPoster(T)||t.vposter||t.poster||c2GenPoster(T)).replace(/\/t\/p\/w\d+\//,'/t/p/w780/')};
-function dtWork(){const X=dtWkData(),t=X.t,ver=verLabel(t.cat)||'',n=X.R.length,W=Math.max(200,(DT.W-Math.max(340,DT.W*.28))/Math.min(n,Math.max(2,Math.floor(DT.W*.72/230)))),H=(DT.H-64)/2,ld=X.R.flatMap(x=>[x.r.orig,x.cast?x.r.actor:x.me&&x.me.name]).filter(y=>y&&!c2Ph(y)),lk=ld.join();
+function dtWork(){const X=dtWkData(),t=X.t,ver=verLabel(t.cat)||'',n=X.R.length,W=Math.max(200,(DT.W-Math.max(340,DT.W*.28))/Math.min(n,Math.max(2,Math.floor(DT.W*.72/230)))),H=(DT.H-DT.hh)/2,ld=X.R.flatMap(x=>[x.r.orig,x.cast?x.r.actor:x.me&&x.me.name]).filter(y=>y&&!c2Ph(y)),lk=ld.join();
  if(lk&&!DT.th[lk]){DT.th[lk]=1;loadNames(ld).then(()=>dtPaint()).catch(()=>{})}
  const left=X.open?X.R.filter(x=>!x.me&&!x.cast).length:0,done=X.open&&n&&!left;
  const col=X.R.map(x=>{const r=x.r,O=dtOrig(r),nm=x.me&&dtNm(x.me.name),un=x.cast?r.actor:x.me&&x.me.name,u=un&&c2Ph(un),po=O.u?'':dtPo(t),rp=/^data:/.test(po)?'':po,go=X.open&&!x.cast;
@@ -145,7 +150,7 @@ function dtFavHTML(){const x=F5.cur,L=f5List(),bk=F5.back&&x&&f5Id(F5.back)!==f5
   R+=dtDeep(x,d,s);
   if(!d.died||M.length)R+=dtRow('간직',M.length?(a?`맡긴 배역 ${M.length}개`:`내가 고른 배역 ${M.length}개`):'첫 배역을 고르면 여기에 모여요',M.length?(a?esc(M.slice(0,4).map(m=>`${m.t}의 ${f5Ch(m)}`).join(', ')):f5Pairs(M.slice(0,4))):'',a?dtB('fpage','배우 페이지'):dtB('fwork','작품 정보'),'keep');
   if(f5NearOk(x,d)){const q=d.near;R+=dtRow('가끔',`${esc(jj(nm,'을','를'))} 좋아하면 ${esc(a?f5Nm(q.name):q.t)}도 잠깐`,a?'맡아 온 배역의 결이 비슷해요':'같은 결의 작품이에요',dtF('side','만나 볼래요',{k:x.k,ref:a?q.id:q.key,l:a?q.name:q.t,to:'if'})+dtF('later','다음에요'),'near')}}
- return `<section class="dt-fp"><i class="dt-fo"></i><div class="dt-fi${a?'':' po'}">${u?dtImg(u,DT.W*.5,DT.H-64,x.label):''}</div>${tabs}<div class="dt-on"><p>${bk?(a?'이어진 배우':'이어진 작품'):'내 최애'}</p><h1 style="${dtFs(nm)}">${esc(nm)}</h1></div></section><ul class="dt-fr">${R}</ul>`}
+ return `<section class="dt-fp"><i class="dt-fo"></i><div class="dt-fi${a?'':' po'}">${u?dtImg(u,DT.W*.5,DT.H-DT.hh,x.label):''}</div>${tabs}<div class="dt-on"><p>${bk?(a?'이어진 배우':'이어진 작품'):'내 최애'}</p><h1 style="${dtFs(nm)}">${esc(nm)}</h1></div></section><ul class="dt-fr">${R}</ul>`}
 async function dtFavAct(a,b){const x=F5.cur,s=x&&f5S(x),d=s&&s.d;
  if(a==='f5'){const k=b.dataset.f5;DT.at=k==='side'?b.dataset.to||'':'';await f5Click(b);dtPaint();if(k==='side'||k==='pair'){DT.at=b.dataset.to||'if';dtPaint();const e=dtEl().querySelector('.dt-fr .at');if(e)e.scrollIntoView({block:'nearest'})}return}
  if(a==='fsel'){const y=f5List()[+b.dataset.i];if(y)dtFavGo(y);return}if(a==='fadd'){DT.add=1;f5Find(null);return}if(!d)return;
@@ -161,10 +166,10 @@ function dtPaint(){if(!DT.on)return;const el=dtEl();if(!el)return;
  /* 방금 고른 배역을 기억해 두고, 다음을 누를 때까지 고른 뒤 화면을 지킴 */
  if(curView()!=='deck')DT.a=null;else if(!DT.a&&!RT.k){const t=curTopic(),r=curRole();if(t&&r&&!r._re&&rolePicked(r)){const c=crMine(r);if(c)DT.a={t,r,me:c.name||r.orig,cid:+c.id||0,keep:!!c.keep||c.name===r.orig}}}
  const v=dtView(),full=v!=='off'&&v!=='col';DT.v=v;document.documentElement.classList.toggle('dt-full',full);el.hidden=v==='off';el.classList.toggle('full',full);
- el.style.zoom=Math.abs(DT.k-1)>.001?1/DT.k:'';el.classList.toggle('sm',DT.W<1180);el.classList.toggle('tall',dtTall());dt2Wide(v);if(v==='off')return;dtHead();
+ el.style.zoom=Math.abs(DT.k-1)>.001?1/DT.k:'';el.classList.toggle('sm',DT.W<1180);el.classList.toggle('tall',dtTall());DT.hh=v!=='off'&&dtHasSub()?108:64;el.style.setProperty('--hh',DT.hh+'px');dt2Wide(v);if(v==='off')return;dtHead();
  const m=document.getElementById('dtM');m.hidden=!full;if(!full){if(DT.sig){DT.sig='';m.innerHTML=''}return}
- let h='';try{h=v==='ask'?dtAsk(curTopic(),curRole()):v==='after'?dtAfter():v==='work'?dtWork():v==='fav'?dtFavHTML():'<p class="dt-ld" role="status">다음 배역을 준비하고 있어요</p>'}catch(e){console.warn('desk',e);DT.err=String(e);document.documentElement.classList.remove('dt-full');el.classList.remove('full');m.hidden=true;return}
- if(DT.sig===h)return;const key=v+'|'+(v==='ask'?curRole().id:v==='after'?DT.a.r.id:v==='work'?dtWkData().t.id:v==='fav'?f5Id(F5.cur):''),same=m.dataset.k===key,f=document.activeElement,fi=same&&f&&m.contains(f)&&f.id,sq=same&&document.getElementById('dtSay')?document.getElementById('dtSay').value:'',sc=m.querySelector('.dt-wr,.dt-s,.dt-fr'),sx=same&&sc?[sc.scrollLeft,sc.scrollTop]:null,fd=same&&f&&m.contains(f)&&f.dataset.dt?`[data-dt="${f.dataset.dt}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
+ let h='';try{h=v==='ask'?dtAsk(curTopic(),curRole()):v==='after'?dtAfter():v==='work'?dtWork():v==='fav'?dtFavHTML():S8V[v]&&S8V[v].h?S8V[v].h():'<p class="dt-ld" role="status">다음 배역을 준비하고 있어요</p>'}catch(e){console.warn('desk',e);DT.err=String(e);document.documentElement.classList.remove('dt-full');el.classList.remove('full');m.hidden=true;return}
+ if(DT.sig===h)return;const key=v+'|'+(v==='ask'?curRole().id:v==='after'?DT.a.r.id:v==='work'?dtWkData().t.id:v==='fav'?f5Id(F5.cur):S8V[v]&&S8V[v].key?S8V[v].key():''),same=m.dataset.k===key,f=document.activeElement,fi=same&&f&&m.contains(f)&&f.id,sq=same&&document.getElementById('dtSay')?document.getElementById('dtSay').value:'',sc=m.querySelector('.dt-wr,.dt-s,.dt-fr'),sx=same&&sc?[sc.scrollLeft,sc.scrollTop]:null,fd=same&&f&&m.contains(f)&&f.dataset.dt?`[data-dt="${f.dataset.dt}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
  if(!same){DT.q='';DT.hits=null;dtQn++}DT.sig=h;m.className='dt-m v-'+v+(same?'':' in');m.dataset.k=key;m.innerHTML=h;
  const q=document.getElementById('dtQ');if(q&&DT.q){q.value=DT.q;dtHits()}const y=document.getElementById('dtSay');if(y&&sq)y.value=sq;const s2=m.querySelector('.dt-wr,.dt-s,.dt-fr');if(sx&&s2){s2.scrollLeft=sx[0];s2.scrollTop=sx[1]}
  const g=fi?document.getElementById(fi):fd?m.querySelector(fd):null;if(g){g.focus({preventScroll:true});if(g.setSelectionRange&&g.value)g.setSelectionRange(g.value.length,g.value.length)}}

@@ -1,7 +1,8 @@
 /* @load 20261222-2330 내 도감 = 소장 선반(12/22 David, 시안 28 C안). 규칙은 docs/rules/2026-12-22-my-shelf.md
-   내가 캐스팅한 작품이 책등으로 꽂히고, 누르면 표지로 돌아 나오며 그 작품에서 캐스팅한 배역이 아래에 섬. 예전 화면은 live_arc.js arcMinePaint. 되돌리기 SHF_ON=false */
+   내가 캐스팅한 작품이 책등으로 꽂히고, 누르면 표지로 돌아 나오며 그 작품에서 캐스팅한 배역이 아래 서랍에 섬. 예전 화면은 live_arc.js arcMinePaint. 되돌리기 SHF_ON=false
+   층 책장(12/28 David "가로로 계속 늘리지 말고 서랍층을 추가하면 어떨까?"): 한 층에 들어가는 만큼만 꽂고 나머지는 아래층으로. 책 꽂기와 빼기는 live_shelf_pick.js, 데스크탑 사선 책장은 live_shelf_desk.js */
 const SHF_ON=true;
-const SHF={k:null,L:[],f:null,h:0,w:50};
+const SHF={k:null,L:[],f:null,h:0,w:50,n:7};
 /* 서버가 shelf를 주지 않으면(함수 반영 전) 작품만 꽂음 */
 function shfList(d){return (d.shelf||(d.works||[]).map(x=>({k:x.k,t:x.t,p:x.p,y:'',s:x.s,r:[]}))).map(x=>({...x,r:x.r||[]}))}
 const shfT=t=>String(t||'').replace(/\s*[:(].*$/,'').trim()||String(t||'');
@@ -30,30 +31,49 @@ function shfRole(r,no){const nm=chS(r.ch||'');
  if(no)return `<span class="shf-r no"><span class="shf-er end"></span><b>${esc(nm)}</b><small>끝난 배역</small></span>`;
  const hit=r.h!=null;
  return `<a class="shf-r" href="#role/${+r.id}"><span class="shf-ar"><i class="ph"${arcBg(arcFace(r.n,r.p))}></i>${hit?shfSeal('s'):''}</span><b>${esc(nm)}</b><small${hit?' class="hit"':r.f>0?' class="fan"':''}>${hit?(r.h>0?`발표 ${+r.h}일 전`:'발표 직전'):r.f>0?`함께한 팬 ${+r.f}명`:'&nbsp;'}</small></a>`}
+const shfPk=()=>typeof SHP_ON!=='undefined'&&SHP_ON;
 function shfNow(x){const q=x.q||[],mine=x.r.concat(q.filter(r=>r.w)),op=shfOpen(x),end=q.filter(r=>!r.o&&!r.w),n=mine.length,all=n+op.length+end.length;
  const km=/^(movie|tv):(\d+)$/.exec(x.k||''),go=km?`data-act="arc-w" data-m="${km[1]}" data-id="${km[2]}"`:x.tid?`data-act="arc-go" data-h="${esc(x.tid)}"`:'';
- const say=!n?(x.s?'별점을 남긴 작품이에요':'캐스팅한 작품이에요'):!x.q?`배역 ${n}개를 캐스팅했어요`:n<all?`배역 ${all}개 중 ${n}개 캐스팅`:n>1?`배역 ${n}개를 모두 캐스팅했어요`:'배역을 캐스팅했어요';
- return `<div class="shf-now${n?'':' star'}"><div class="shf-tx"><button type="button" class="shf-tt" ${go||'disabled'}><b>${esc(x.t)}</b><span>${say}${x.s?` <em class="ds-num">★ ${(x.s/20).toFixed(1)}</em>`:''}</span></button>${op.length?`<button type="button" class="ds-btn shf-more" data-act="shf-cast" data-tid="${esc(op[0].g||'')}" data-id="${+op[0].id}">남은 ${op.length}개 고르기</button>`:go?`<button type="button" class="shf-lk" ${go}>작품 보기 ›</button>`:''}</div>${n?`<div class="shf-rs">${mine.map(r=>shfRole(r)).join('')}${op.concat(end).map(r=>shfRole(r,true)).join('')}</div>`:''}</div>`}
+ const say=!n?(x.s?'별점을 남긴 작품이에요':x.me?'직접 꽂은 작품이에요':'캐스팅한 작품이에요'):!x.q?`배역 ${n}개를 캐스팅했어요`:n<all?`배역 ${all}개 중 ${n}개 캐스팅`:n>1?`배역 ${n}개를 모두 캐스팅했어요`:'배역을 캐스팅했어요';
+ return `<div class="shf-now${n?'':' star'}"><div class="shf-tx"><button type="button" class="shf-tt" ${go||'disabled'}><b>${esc(x.t)}</b><span>${say}${x.s?` <em class="ds-num">★ ${(x.s/20).toFixed(1)}</em>`:''}</span></button>${op.length?`<button type="button" class="ds-btn shf-more" data-act="shf-cast" data-tid="${esc(op[0].g||'')}" data-id="${+op[0].id}">남은 ${op.length}개 고르기</button>`:''}</div>${n?`<div class="shf-rs">${mine.map(r=>shfRole(r)).join('')}${op.concat(end).map(r=>shfRole(r,true)).join('')}</div>`:''}<div class="shf-ft">${go?`<button type="button" class="lk" ${go}>작품 보기</button>`:''}${shfPk()?`<button type="button" class="lk" data-act="shp-off" data-k="${esc(x.k)}">책장에서 빼기</button>`:''}</div></div>`}
 /* 맨 아래 요약 줄: 누르면 그 책만 모아 봄. 없는 것은 0으로 적지 않음 */
 function shfSum(){const S=f=>SHF.L.reduce((a,x)=>a+f(x),0),h=S(x=>x.r.filter(r=>r.h!=null).length),f=S(x=>x.r.reduce((a,r)=>a+(+r.f||0),0)),l=S(x=>shfOpen(x).length);
  const b=(k,ic,t,n)=>n?`<button type="button" data-act="shf-f" data-k="${k}" aria-pressed="${SHF.f===k}">${ic}${t}<b class="ds-num">${n}</b></button>`:'';
  const hint=h||f?'':`<p>${shfSeal('m')}<i class="shf-rb"></i><span>적중하거나 함께한 팬이<br>생기면 책에 표시돼요</span></p>`;
  return `<div class="shf-sum">${hint}${b('hit',shfSeal('m'),'적중',h)}${b('fan','<i class="shf-rb"></i>','함께한 팬',f)}${b('left','<i class="shf-em"></i>','남은 배역',l)}</div>`}
-function shfHTML(d){if(SHF.f&&!shfView().length)SHF.f=null;const L=shfView(),cur=L.find(x=>x.k===SHF.k)||L[0],cast=L.every(x=>x.r.length);
- if(!cur)return `<header class="shf-hd"><h1>내 선반 <b class="ds-num">0</b><small> 편</small></h1></header><div class="shf-row none"><span class="shf-e big"><b>첫 작품이<br>꽂힐 자리</b></span>${'<span class="shf-e"></span>'.repeat(3)}</div><i class="shf-bd" aria-hidden="true"></i><div class="shf-now none"><p>캐스팅한 작품이 여기에 꽂혀요</p><button type="button" class="ds-btn wide" data-act="shf-go">첫 배역 캐스팅하기</button></div>`;
- SHF.k=cur.k;
- return `<header class="shf-hd"><h1>${SHF.f?SHF_F[SHF.f][0]:cast?'내가 캐스팅한 작품':'내가 만난 작품'} <b class="ds-num">${L.length}</b><small> 편</small></h1>${SHF.f?'<button type="button" data-act="shf-f" data-k="">전체 보기</button>':d.pn?`<button type="button" data-act="arc-all" data-k="people">배우 ${d.pn}명 ›</button>`:''}</header><div class="shf-row">${L.map((x,i)=>shfBook(x,x===cur,i)).join('')}${L.length<4?'<span class="shf-e" aria-hidden="true"></span>'.repeat(4-L.length):''}</div><i class="shf-bd" aria-hidden="true"></i>${shfNow(cur)}${shfSum()}`}
-/* 선반 높이를 재서 책 높이(--bh)와 책등 폭(--sw)을 정함. 펼친 표지는 포스터 비율 그대로라 어느 기기에서도 잘리지 않음 */
-function shfFit(){const r=document.querySelector('#arc .shf-row');if(!r)return;const h=r.clientHeight-22,w=r.clientWidth;if(!h||!w)return;const H=Math.min(h-22,Math.round((w-40)*.58*1.5));if(H!==SHF.h||!r.style.getPropertyValue('--bh')){SHF.h=H;const n=Math.max(4,shfView().length)-1;SHF.w=Math.round(Math.min(62,Math.max(50,(w-28-H*.63-32)/n-1)));r.style.setProperty('--bh',H+'px');r.style.setProperty('--sw',SHF.w+'px');r.classList.toggle('low',H<240)}}
-function shfSee(sm){const r=document.querySelector('#arc .shf-row'),b=r&&r.querySelector('.on');if(!b)return;const w=Math.round(SHF.h*.63+32),bs=[...r.querySelectorAll('.shf-b')],i=bs.indexOf(b),x=Math.max(0,i*(SHF.w+1)-Math.max(0,(r.clientWidth-w-28)/2));if(sm&&!matchMedia('(prefers-reduced-motion:reduce)').matches)r.scrollTo({left:x,behavior:'smooth'});else r.scrollLeft=x}
-function shfPick(k){const x=SHF.L.find(v=>v.k===k),r=document.querySelector('#arc .shf-row');if(!x||!r)return;if(SHF.k===k){const o=document.querySelector('#arc .shf-tt');if(o)o.click();return}
- SHF.k=k;r.querySelectorAll('.shf-b').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const n=document.querySelector('#arc .shf-now');if(n)n.outerHTML=shfNow(x);shfNames(x);shfSee(true);try{track('shelf_pick',{m:{k}})}catch(e){}}
+/* 제목이 책등보다 길면 다 들어갈 때까지 글자를 줄임(8px까지) */
+function shfTtFit(e){const L=[...e.querySelectorAll('.shf-sp>b')].map(b=>[b,b.scrollHeight,b.clientHeight]).filter(x=>x[2]&&x[1]>x[2]+1).map(([b,s,c])=>[b,Math.max(8,parseFloat(getComputedStyle(b).fontSize)*c/s*.98)]);L.forEach(([b,z])=>{b.style.fontSize=z.toFixed(1)+'px'})}
+const shfPlus='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+function shfHead(d){const L=shfView(),pk=shfPk();
+ if(!SHF.L.length)return `<header class="shf-hd"><h1>내 책장 <b class="ds-num">0</b><small> 편</small></h1>${pk&&shpAll().length?'<button type="button" class="lk" data-act="shp-sheet">책 정리</button>':''}</header>`;
+ return `<header class="shf-hd"><h1>${SHF.f?SHF_F[SHF.f][0]:'내 책장'} <b class="ds-num">${L.length}</b><small> 편</small></h1>${SHF.f?'<button type="button" class="lk" data-act="shf-f" data-k="">전체 보기</button>':(d.pn?`<button type="button" class="lk" data-act="arc-all" data-k="people">배우 ${d.pn}명</button>`:'')+(pk?'<button type="button" class="lk" data-act="shp-sheet">책 정리</button>':'')}</header>`}
+/* 책장 칸을 재서 책 높이(--bh), 한 층 권수, 책등 폭을 정함. 두 층 반쯤 보여 아래에 더 있는 것이 드러나게 */
+function shfGeo(){const c=document.querySelector('#arc .shf-sc'),W=(c&&c.clientWidth)||393,A=(c&&c.clientHeight)||520,big=W>600,bh=Math.round(Math.max(150,Math.min(big?250:216,A/2.5-30))),n=Math.max(4,Math.floor((W-27)/(big?56:51))),sw=Math.min(big?66:60,(W-28)/n-1);
+ return {W,A,bh,n,sw:Math.floor(sw*10)/10,fh:bh+30}}
+/* 펼친 책이 있는 층은 나머지 책이 좁아져 한 층 안에 다 들어감 */
+function shfSw(r,G,on){const n=r.querySelectorAll('.shf-b,.shf-e').length,q=on&&(Math.min(1,+on.style.getPropertyValue('--r')||2/3)*.94*G.bh+13);const w=on?Math.max(20,Math.min(G.sw,(G.W-29-q-n)/(n-1+.342))):G.sw;r.style.setProperty('--sw',w.toFixed(1)+'px');r.classList.toggle('sq',w<40)}
+const shfDwHTML=x=>`<div class="shf-dw">${shfNow(x)}</div>`;
+function shfFill(){const c=document.querySelector('#arc .shf-sc');if(!c)return;const G=shfGeo(),L=shfView(),cur=L.find(x=>x.k===SHF.k)||L[0],pk=shfPk();SHF.h=G.bh;SHF.n=G.n;SHF.w=G.sw;SHF.G=G;SHF.k=cur?cur.k:SHF.k;c.style.setProperty('--bh',G.bh+'px');
+ const add=pk&&!SHF.f?`<button type="button" class="shf-e add" data-act="shp-find" aria-label="작품 꽂기">${shfPlus}<b>작품 꽂기</b></button>`:'';
+ const B=L.map((x,i)=>shfBook(x,x===cur,i));if(!L.length)B.push('<span class="shf-e big"><b>첫 작품이<br>꽂힐 자리</b></span>');if(add)B.push(add);
+ const R=[];for(let i=0;i<B.length;i+=G.n)R.push(B.slice(i,i+G.n));const low=G.bh<240?' low':'';
+ const used=R.length*G.fh+(cur?236:0);for(let h=used;h+G.fh*.4<G.A;h+=G.fh)R.push([]);
+ c.innerHTML=R.map(b=>`<section class="shf-fr"><div class="shf-row${low}">${b.join('')}</div><i class="shf-bd" aria-hidden="true"></i></section>`).join('')
+  +(L.length?'':`<div class="shf-now none"><button type="button" class="ds-btn wide" data-act="shf-go">첫 배역 캐스팅하기</button></div>`);
+ c.querySelectorAll('.shf-row').forEach(r=>{const on=r.querySelector('.shf-b.on');shfSw(r,G,on);if(on)r.parentNode.insertAdjacentHTML('beforeend',shfDwHTML(cur))});shfTtFit(c);if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(c.isConnected)shfTtFit(c)});if(cur)shfNames(cur)}
+function shfFit(){const c=document.querySelector('#arc .shf-sc');if(!c||!c.clientWidth)return;const G=shfGeo(),o=SHF.G;if(o&&o.W===G.W&&o.A===G.A)return;const t=c.scrollTop;shfFill();c.scrollTop=t}
+/* 펼친 책과 서랍이 함께 보이게 */
+function shfSee(sm){const c=document.querySelector('#arc .shf-sc'),b=c&&c.querySelector('.shf-b.on'),f=b&&b.closest('.shf-fr');if(!f)return;const t=Math.min(f.offsetTop,Math.max(c.scrollTop,f.offsetTop+f.offsetHeight-c.clientHeight));if(Math.abs(t-c.scrollTop)<2)return;c.scrollTo({top:t,behavior:sm&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
+function shfPick(k){const x=SHF.L.find(v=>v.k===k),c=document.querySelector('#arc .shf-sc');if(!x||!c)return;if(SHF.k===k){const o=c.querySelector('.shf-tt');if(o)o.click();return}
+ const nb=[...c.querySelectorAll('.shf-b')].find(b=>b.dataset.k===k),f=nb&&nb.closest('.shf-fr');if(!f)return;SHF.k=k;const y=f.offsetTop-c.scrollTop,G=SHF.G,dw=c.querySelector('.shf-dw');
+ c.querySelectorAll('.shf-b.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false');const r=b.parentNode;if(r!==nb.parentNode)shfSw(r,G,null)});nb.classList.add('on');nb.setAttribute('aria-pressed','true');shfSw(nb.parentNode,G,nb);
+ if(dw)dw.remove();f.insertAdjacentHTML('beforeend',shfDwHTML(x));c.scrollTop=f.offsetTop-y;shfNames(x);shfSee(true);try{track('shelf_pick',{m:{k}})}catch(e){}}
 /* 사진이 없는 배우는 이름으로 한 번 더 찾음 */
-function shfNames(x){const L=x.r.filter(r=>r.n&&!arcFace(r.n,r.p)).map(r=>r.n);if(!L.length||x._nm||typeof loadNames!=='function')return;x._nm=1;loadNames(L).then(()=>{const n=document.querySelector('#arc .shf-now');if(n&&SHF.k===x.k&&ARC.v==='mine')n.outerHTML=shfNow(x)}).catch(()=>{})}
-function shfDraw(e,d,keep){const old=e.querySelector('.shf-row'),sl=old&&!keep?old.scrollLeft:null;SHF.L=shfList(d);if(!SHF.L.some(x=>x.k===SHF.k))SHF.k=SHF.L.length?SHF.L[0].k:null;
- e.innerHTML=arcSearch()+arcSegHTML('mydex')+`<main class="shf">${shfHTML(d)}</main>`;SHF.h=0;shfFit();if(sl!=null)e.querySelector('.shf-row').scrollLeft=sl;else shfSee(false);const c=SHF.L.find(x=>x.k===SHF.k);if(c)shfNames(c)}
+function shfNames(x){const L=x.r.filter(r=>r.n&&!arcFace(r.n,r.p)).map(r=>r.n);if(!L.length||x._nm||typeof loadNames!=='function')return;x._nm=1;loadNames(L).then(()=>{const n=document.querySelector('#arc .shf-dw');if(n&&SHF.k===x.k&&ARC.v==='mine')n.innerHTML=shfNow(x)}).catch(()=>{})}
+function shfDraw(e,d,top){const old=e.querySelector('.shf-sc'),st=old&&!top?old.scrollTop:0;SHF.L=shfList(d);if(SHF.f&&!shfView().length)SHF.f=null;const V=shfView();if(!V.some(x=>x.k===SHF.k))SHF.k=V.length?V[0].k:null;
+ e.innerHTML=arcSearch()+arcSegHTML('mydex')+`<main class="shf">${shfHead(d)}<div class="shf-sc"></div>${SHF.L.length?shfSum():''}</main>`;shfFill();const c=e.querySelector('.shf-sc');if(old)c.scrollTop=st;else shfSee(false)}
 if(SHF_ON&&typeof arcMinePaint==='function'){
- arcMinePaint=async function(e,s){ARC.pk=null;if(ARC.mine)shfDraw(e,ARC.mine);else e.innerHTML=arcSearch()+arcSegHTML('mydex')+'<main class="shf"><p class="arc-e ld">선반을 꺼내는 중</p></main>';
+ arcMinePaint=async function(e,s){ARC.pk=null;if(ARC.mine)shfDraw(e,ARC.mine);else e.innerHTML=arcSearch()+arcSegHTML('mydex')+'<main class="shf"><p class="arc-e ld">책장을 여는 중</p></main>';
   const was=ARC.mine&&JSON.stringify(ARC.mine);let d=null;try{d=await arcMine(true)}catch(x){}if(s!==ARC.seq)return;if(!d){if(!was)e.innerHTML=arcSearch()+arcSegHTML('mydex')+`<main class="shf">${arcFail()}</main>`;return}
   if(JSON.stringify(d)!==was)shfDraw(e,d)};
  addEventListener('resize',()=>{if(ARC.v==='mine')shfFit()});

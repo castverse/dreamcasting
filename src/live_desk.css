@@ -20,12 +20,25 @@ html.dt-full .modal{z-index:900}
 #dt.full .dt-hd{background:#000}
 #dt .dt-l{display:flex;align-items:center;gap:32px;pointer-events:auto;min-width:0}
 #dt .dt-logo{font:400 26px var(--ds-f-num);letter-spacing:.01em;height:64px}
-#dt .dt-nav,#dt .dt-sub{display:flex;gap:26px}
-#dt .dt-nav button,#dt .dt-sub button{height:64px;font-weight:700}
-#dt .dt-nav button:hover,#dt .dt-sub button:hover{opacity:.75}
-#dt .dt-nav .on{font-weight:900;box-shadow:inset 0 -4px 0 #fff}
-#dt .dt-sub{gap:20px;padding-left:26px;font-size:15px;color:rgba(255,255,255,.62);border-left:1px solid rgba(255,255,255,.2);height:24px;align-items:center}
-#dt .dt-sub .on{color:#fff}
+#dt .dt-nav{display:flex;gap:30px}
+#dt .dt-nav button{display:flex;align-items:center}
+#dt .dt-nav>button,#dt .dt-cw>button{height:64px;font-size:18px;font-weight:700;color:rgba(255,255,255,.72)}
+#dt .dt-nav button:hover{color:#fff}
+#dt .dt-nav>.on,#dt .dt-cw>.on{font-weight:900;color:#fff}
+#dt .dt-nav>.on,#dt .dt-cw:not(.dt-ov)>.on{box-shadow:inset 0 -4px 0 #fff}
+/* 캐스팅만 하위 메뉴가 있음: 작은 화살표, 열리면 탭이 아래 띠와 한 덩어리로 이어짐(양옆 8도 사선) */
+#dt .dt-cw{position:relative;display:block}
+#dt .dt-cw>button{position:relative;z-index:1;gap:7px}
+#dt .dt-cw>button i{width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#dt .dt-cw.dt-ov>button i{margin-top:4px;transform:rotate(225deg)}
+#dt .dt-cw.dt-ov::before{content:"";position:absolute;inset:10px -20px 0;background:var(--ds-s3);clip-path:polygon(7.6px 0,100% 0,calc(100% - 7.6px) 100%,0 100%)}
+#dt .dt-hd.two::before{content:"";position:absolute;left:0;right:0;top:64px;height:44px;background:var(--ds-s3)}
+#dt .dt-sub{position:absolute;left:0;top:64px;height:44px;display:flex;align-items:center}
+#dt .dt-sub button{position:relative;height:44px;font-size:15px;font-weight:500;color:rgba(255,255,255,.72)}
+#dt .dt-sub button+button{margin-left:32px}
+#dt .dt-sub button+button::before{content:"";position:absolute;left:-17px;top:15px;width:1px;height:14px;background:rgba(255,255,255,.3);transform:skewX(-8deg)}
+#dt .dt-sub .on{color:#fff;font-weight:900}
+#dt .dt-sub .on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ds-cta)}
 #dt .dt-sr{pointer-events:auto;display:flex;align-items:center;gap:10px;flex:0 1 300px;min-width:52px;height:44px;padding:0 14px;background:var(--ds-s3);margin:0}
 #dt .dt-sr svg{flex:none}
 #dt .dt-sr input{flex:1;min-width:0;height:44px;outline:0;font-size:16px}
@@ -37,12 +50,10 @@ html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #dtSay{background:#fff!important;color
 #dt .dt-sr input::placeholder{color:rgba(255,255,255,.7);opacity:1}
 #dt.sm .dt-hd{padding:0 20px;gap:16px}
 #dt.sm .dt-l{gap:20px}
-#dt.sm .dt-nav{gap:18px}
-#dt.sm .dt-sub{gap:14px;padding-left:16px}
 /* 나머지 화면(html.dt-wide, live_desk2.css): 위쪽 메뉴만 얹음 */
 #dt:not(.full) .dt-hd{background:#000;pointer-events:auto}
 /* 큰 화면 공통 */
-#dt .dt-m{position:absolute;inset:64px 0 0;overflow:hidden;container-type:size}
+#dt .dt-m{position:absolute;inset:var(--hh,64px) 0 0;overflow:hidden;container-type:size}
 #dt .dt-m img{width:100%;height:100%;object-fit:cover}
 #dt .dt-ph{display:block;overflow:hidden;background:var(--ds-s3)}
 #dt .dt-ph i,#dt .dt-b i{display:grid;place-items:center;height:100%;font-style:normal;font-size:40px;font-weight:900}
@@ -200,12 +211,11 @@ html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #dtSay{background:#fff!important;color
 #dt .dt-rl .on{font-weight:900;color:#fff;box-shadow:inset 0 -2px 0 #fff}
 #dt .dt-fr li.at{box-shadow:inset 4px 0 0 #fff;padding-left:20px}
 #dt .dt-fl .on:not([aria-current]){box-shadow:none}
-#dt .dt-nx button{font-weight:500;color:rgba(255,255,255,.72)}
-#dt .dt-nx .on{color:#fff}
 /* 좁은 창: 메뉴가 검색칸에 가려지지 않게 검색칸이 줄어듦 */
 #dt.sm .dt-l{flex:none;gap:20px}
-#dt.sm .dt-nav{gap:16px}
-#dt.sm .dt-sub{gap:14px;padding-left:16px}
+#dt.sm .dt-nav{gap:22px}
+#dt.sm .dt-nav>button,#dt.sm .dt-cw>button{font-size:17px}
+#dt.sm .dt-cw.dt-ov::before{inset:10px -12px 0}
 /* 12/28 세로로 긴 창: 고른 뒤 화면의 옆 칸은 사진 아래 두 단으로 */
 #dt.tall .dt-pr{right:0;bottom:330px}
 #dt.tall .dt-s{top:auto;left:0;width:auto;height:330px;padding:22px 28px;columns:2;column-gap:36px;box-sizing:border-box;overflow:auto}

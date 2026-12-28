@@ -202,3 +202,11 @@ html.dt-cov:not(#_#_#_) .fst-g{grid-template-columns:1fr;gap:18px}
 html.dt-cov:not(#_#_#_) .fst-c .fst-ph{--fh:calc((var(--dhh) - 390px)/2 - 62px);height:var(--fh)!important;width:min(100%,calc(var(--fh)*2/3))!important;max-height:none!important;align-self:flex-start}
 html.dt-cov:not(#_#_#_) .fst-c .fst-bd{text-align:left;align-items:flex-start}
 }
+/* 12/28 낮은 창(메뉴 두 줄): VS 왼쪽 글이 아래 버튼과 겹치지 않게 간격과 작은 사진을 줄임 */
+@media (max-height:800px){
+html.dt-wide:not(#_#_#_) #duel>.vsf{padding-top:22px!important}
+html.dt-wide:not(#_#_#_) #duel>.vsf .vh-w{margin-bottom:8px}
+html.dt-wide:not(#_#_#_) #duel>.vsf .vh-ph{width:63px;height:84px;margin-bottom:10px}
+html.dt-wide:not(#_#_#_) #duel>.vsf .vs-who{margin-top:14px}
+html.dt-wide:not(#_#_#_) #duel>.vsf .vstk{margin-top:10px!important;min-height:0;height:auto}
+}

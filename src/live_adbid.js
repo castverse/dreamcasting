@@ -1,8 +1,7 @@
 /* ===== 12/19 David: 팬 광고판 (DB 373, 374, 시안 캔버스 16번, 문서 point-ad-auction-2026-12-19.md)
    - 팬이 번 포인트로 광고 자리(자리 x 날짜)를 봉인 입찰. 마감은 게재 전날 21:00 KST, 낙찰가는 2등 +1P, 낙찰 포인트는 소각
    - 팬 광고는 장사가 아니라 '광고인 척하는 놀이'. 꼬리표는 '팬 광고판'과 "광고 아님, 진심임", 낸 사람 닉네임과 등급을 늘 함께
-   - 자리 세 곳: 배우 페이지 응원하기 칸 맨 위(actor), 판 페이지 머리 아래(topic), 캐스팅 결과 화면 "다음엔" 아래(result, 판 종류별)
-   - 빈 자리는 상상 CF 결과 카드, 그것도 없으면 "오디션 중" 카드. 첫 세션(body.fst-play)과 고르는 화면에는 광고 없음
+   - 자리 세 곳: 배우 페이지 응원하기 칸 맨 위(actor), 판 페이지 머리 아래(topic), 캐스팅 결과 화면 "다음엔" 아래아래(result, 판 종류별). 데스크탑은 다 고른 작품 화면 왼쪽 아래(adMountDesk)   - 빈 자리는 상상 CF 결과 카드, 그것도 없으면 "오디션 중" 카드. 첫 세션(body.fst-play)과 고르는 화면에는 광고 없음
    - 사진은 네 가지만: 공식 SNS 게시물 링크, 작품 포스터, 직접 그린 팬아트(실사 합성 금지), 실루엣
    - 검수: AI(vision {ads:true}) 뒤 관리자 승인(admin.html 팬 광고 탭). 신고 3건이면 숨김
    - 되돌리기: AD_ON=false (서버 스위치는 app_config ad_board) */
@@ -45,8 +44,14 @@ async function adServe(el,k,key){if(adOff()||!key)return;el._ad=[k,key];const pv
  let d=null;try{d=await rpc('ad_serve',{p_kind:k,p_key:String(key)})}catch(e){d=null}
  if(el.dataset.ad!==id)return;if(!d){el.innerHTML=pv?adPvHTML(pv):'';el.hidden=!pv;return}
  el.hidden=false;el.innerHTML=d.t==='fan'?(pv?(d.run===pv.run?adFanHTML(d)+adPvBar(pv):adPvHTML(pv)):adFanHTML(d)):pv?adPvHTML(pv):d.t==='cf'?adCfHTML(d,k,key):adEmptyHTML(d,k,key);
- if(d.t==='fan'&&!AD.seen.has(d.run)){AD.seen.add(d.run);rpc('ad_hit',{p_run:d.run,p_tap:false}).catch(()=>{})}
- track('ad_view',{m:{k,t:d.t}})}
+ adWatch(el,id,k,d)}
+/* 노출은 광고가 실제로 눈에 보일 때만 한 번(12/28 David). 숨은 화면에 붙은 자리, 다른 화면이 덮은 자리는 세지 않음 */
+const AD_IO=typeof IntersectionObserver==='function'?new IntersectionObserver(L=>L.forEach(x=>{const s=x.target;clearInterval(s._vt);s._vt=0;if(x.isIntersecting&&s._vw)s._vt=setInterval(()=>adSeen(s),500)}),{threshold:.5}):null;
+function adWatch(el,id,k,d){el._vw={id,k,t:d.t,run:d.run};if(AD_IO){AD_IO.unobserve(el);AD_IO.observe(el)}}
+function adSeen(s){const w=s._vw,end=()=>{clearInterval(s._vt);s._vt=0;s._vw=null;AD_IO.unobserve(s)};if(!w||!s.isConnected||s.dataset.ad!==w.id){end();return}
+ if(document.hidden)return;const b=s.firstElementChild,r=b&&b.getBoundingClientRect(),e=r&&r.width&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!e||!s.contains(e))return;end();
+ if(w.t==='fan'&&!AD.seen.has(w.run)){AD.seen.add(w.run);rpc('ad_hit',{p_run:w.run,p_tap:false}).catch(()=>{})}
+ track('ad_view',{m:{k:w.k,t:w.t}})}
 function adSlotEl(cls){const s=document.createElement('div');s.className='adslot '+cls;s.hidden=true;return s}
 
 /* 만든 광고를 누르면 실제 자리로(12/22 David). 걸려 있으면 진짜 광고를, 아니면 그 자리에 나만 보는 미리보기를 보여 줌. 서버에 쓰지 않고 이 화면에서만(AD.pv) */
@@ -71,7 +76,7 @@ async function adSee(id){const r=adRows().find(x=>x.id===id),c=r&&r.c,w=c&&adWhe
    adClose();rtHide();hashGo('#a/'+encodeURIComponent(n)+'~'+w.key);sel='.ap2-pn[data-t="cheer"]>.adslot';open=()=>{if(PAGE&&String(PAGE.pid)===String(w.key)&&ap2R()&&(AP2.tab!=='cheer'||ap2R().querySelector('.ap2-sub').hidden))ap2Open('cheer',true)}}
   else if(w.k==='topic'){if(!TOPICS.some(t=>t.id===w.key)){fail();return}adClose();rtHide();hashGo('#'+w.key);sel='#topicView>.adslot.as-t';open=()=>{if(!PAGE&&SEL===w.key&&curView()==='topic'&&!RT.tp.panel){setTTab('vote');RT.tp.tid=SEL;RT.tp.panel=true;rtTpPaint()}}}
   else{if(!DECK.length)await loadDeck();const t=DECK.find(d=>d.cat===w.key&&firstOpenRole(d)>=d.roles.length)||fsHot().find(x=>x.cat===w.key);if(!t){fail();return}
-   adClose();rtHide();await goDeck(t.id,null,null,'ad');sel='.d4-ad';open=()=>{const c=curTopic();if(DECKV&&c&&c.id===t.id&&!document.querySelector('.d4-ad')){DR=c.roles.length;renderDeck();D4.pane='next';d4Paint()}}}}
+   adClose();rtHide();await goDeck(t.id,null,null,'ad');sel=adDt()?'#dtM .dt-ad':'.d4-ad';open=()=>{const c=curTopic();if(adDt()){if(c&&c.id===t.id&&DR<c.roles.length){DR=c.roles.length;renderDeck()}adMountDesk();return}if(DECKV&&c&&c.id===t.id&&!document.querySelector('.d4-ad')){DR=c.roles.length;renderDeck();D4.pane='next';d4Paint()}}}}
  catch(e){fail();return}
  for(let i=0;i<60&&AD.pv===pv;i++){open();const s=document.querySelector(sel);if(s&&s.offsetHeight&&s._ad&&String(s._ad[1])===String(w.key)){adRe();pv.ok=1;await z(60);s.scrollIntoView({block:'center'});s.classList.remove('adc-look');void s.offsetWidth;s.classList.add('adc-look');return}await z(150)}
  if(AD.pv===pv)fail()}
@@ -87,7 +92,13 @@ function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))retu
 function adMountResult(){if(adOff())return;document.querySelectorAll('.hc .ia-next').forEach(nx=>{const hc=nx.closest('.hc');if(!hc)return;let cat=null;
  try{const t=(typeof curTopic==='function'&&curTopic())||TOPICS.find(x=>x.id===SEL);cat=t&&t.cat}catch(e){}if(!cat)return;
  let s=nx.nextElementSibling;if(!s||!s.classList.contains('as-r')){s=adSlotEl('as-r');nx.insertAdjacentElement('afterend',s)}adServe(s,'result',cat)})}
-if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+/* 데스크탑 결과 화면(12/28 David): 배역을 다 고른 작품 화면(live_desk.js dtWork)이 휴대폰 결과 화면을 덮으므로 왼쪽 글 묶음 맨 아래에 따로 붙임.
+   화면이 다시 그려져도 같은 자리를 다시 붙여 광고가 깜빡이지 않음. 덜 고른 작품에는 내 광고를 보러 왔을 때(AD.pv)만 */
+const adDt=()=>typeof DT!=='undefined'&&DT.on;
+function adMountDesk(){if(!adDt())return;const w=document.querySelector('#dtM.v-work .dt-wt'),t=w&&curView()==='deck'&&curTopic();if(!t||!t.cat)return;
+ const on=!adOff()&&(!!w.querySelector('[data-dt="wnext"]')||!!(AD.pv&&AD.pv.k==='result'&&AD.pv.key===t.cat));let s=w.querySelector('.dt-ad');if(!on){if(s)s.remove();return}
+ if(!s){s=AD.dts||(AD.dts=adSlotEl('dt-ad'));w.appendChild(s)}adServe(s,'result',t.cat)}
+if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMountDesk();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
 
 /* 띠 누르기, 신고 */
 if(AD_ON)document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="adb-"]');if(!b)return;const a=b.dataset.act;

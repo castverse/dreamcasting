@@ -167,3 +167,7 @@ html.adcon-lock .toast{pointer-events:none;bottom:auto!important;top:calc(64px +
 .adb-pv button{flex:none;min-height:32px;border:0;border-radius:16px;padding:0 12px;background:var(--ds-s3);color:var(--ds-ink);font:inherit;font-weight:700;cursor:pointer}
 /* 화면 왼쪽 위에 떠 있는 배우 얼굴 원과 뒤로 줄이 판 칸 안의 광고 꼬리표를 가리지 않게 */
 body.tp-pn:is(.abk-on,.cvbk) #topicView>.adslot.as-t{margin-top:36px}
+/* 데스크탑 결과 화면: 왼쪽 글 묶음 맨 아래, 사진처럼 각지게(12/28) */
+#dt .dt-ad{margin:14px 0 0}#dt .dt-ad .adb{border-radius:0}#dt .dt-ad .adb-h,#dt .dt-ad .adb-f{font-size:12px}
+#dt .dt-ad :is(.adb-more,.adb-bid){margin-left:auto}#dt .dt-ad .adb-more{width:28px;min-height:22px;background:rgba(0,0,0,.25);text-align:center}
+#dt .dt-ad .adb-bid{background:#ffffff1f;padding:3px 8px}#dt .dt-ad .adb-pv button{min-height:32px;padding:0 12px;background:var(--ds-s3)}

@@ -213,9 +213,8 @@ html.dt .adp-m .adb{min-height:104px;padding:14px 18px;box-shadow:0 0 0 5px var(
 html.dt .adp-m .adb-t{font-size:26px}html.dt .adp-m :is(.adb-h,.adb-f){font-size:18px}html.dt .adp-m :is(.adb-tag,.adb-tr,.adb-oc){font-size:17px}
 .wm-hd{position:absolute;z-index:1;left:0;right:0;top:0;height:64px;padding:0 32px;display:flex;align-items:center;gap:30px;background:#000;font-size:20px;color:var(--ds-mute)}
 .wm-hd b{margin-right:8px;font:400 32px var(--ds-f-num);color:var(--ds-ink)}.wm-hd .on{color:var(--ds-ink);font-weight:700}.wm-hd i{margin-left:auto;width:300px;height:44px;background:var(--ds-s3)}
-.wm-ph,.wm-po,.wm-rl span{background:var(--ds-s3) center 18%/cover no-repeat}
-.wm-ph{position:absolute;left:0;top:64px;bottom:0;width:748px;clip-path:polygon(0 0,100% 0,calc(100% - 117px) 100%,0 100%)}
-.wm-rt{position:absolute;left:780px;right:40px;top:96px}.wm-md{position:absolute;left:310px;width:820px;top:110px}
+.wm-s8 .p0,.wm-s8 .p3>span,.wm-po,.wm-rl span{background:var(--ds-s3) center 18%/cover no-repeat}
+.wm-md{position:absolute;left:310px;width:820px;top:110px}
 .wm-n{display:block;font-size:46px;line-height:1.2;letter-spacing:-.04em}
 .wm-tb{display:flex;gap:10px;margin:22px 0}.wm-tb span{flex:1;height:50px;border-radius:13px;background:var(--ds-s3);line-height:50px;text-align:center;font-size:20px}.wm-tb .on{background:var(--ds-s1);color:var(--ds-cta);font-weight:700}
 .wm-bx{margin-top:18px;padding:26px;border-radius:16px;background:var(--ds-s2)}.wm-bx i{display:block;width:88%;height:18px;border-radius:9px;background:var(--ds-line)}.wm-bx i+i{width:56%;margin-top:14px}
@@ -226,3 +225,16 @@ html.dt .adp-m .adb-t{font-size:26px}html.dt .adp-m :is(.adb-h,.adb-f){font-size
 .wm-rl span{position:absolute;left:0;right:0}.wm-rl span:first-child{top:0;height:462px;clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%)}.wm-rl span+span{bottom:0;height:410px;clip-path:polygon(0 44px,100% 0,100% 100%,0 100%)}
 .wm-rl b{position:absolute;left:18px;right:8px;bottom:50px;font-size:34px;line-height:1.2;letter-spacing:-.04em;text-shadow:0 2px 12px #000}.wm-rl span+span b{bottom:20px}
 @media (prefers-reduced-motion:reduce){html.dt .adp-c .adp-f{transition:none}}
+/* 데스크탑 배우 페이지의 넓어진 응원하기 칸(12/28 사선 칸): 광고도 8도로 기울이고 글자는 똑바로 */
+#dt .s8-fl>.dt-s8{max-width:none;margin-top:calc(var(--q)*18)}#dt .s8-fl>.dt-s8[hidden]{display:none}
+#dt .dt-s8 .adb{transform:skewX(-8deg)}#dt .dt-s8 .adb>*:not(.adb-wv){transform:skewX(8deg)}#dt .dt-s8 .adb-t{white-space:normal}
+#dt .s8-fl.adc-tg .s8-dd{font-size:calc(var(--q)*70)}#dt .s8-fl.adc-tg>.dt-s8{margin-top:calc(var(--q)*12)}
+/* 그 화면의 작은 그림 */
+.wm-s8{position:absolute;inset:64px 0 0}.wm-s8>div{position:absolute;top:0;bottom:0;clip-path:polygon(117px 0,100% 0,calc(100% - 117px) 100%,0 100%);background-color:var(--ds-s1)}
+.wm-s8 .p0{left:-117px;width:512px}.wm-s8 .p0::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#000c)}.wm-s8 .p0 b{position:absolute;z-index:1;left:145px;bottom:90px;font-size:64px}
+.wm-s8 .p1{left:283px;width:245px}.wm-s8 .p2{left:416px;width:245px;background:var(--ds-cta);color:#000}.wm-s8 .p3{left:550px;width:752px}.wm-s8 .p4{left:1190px;width:367px}
+.wm-s8 em{position:absolute;left:48px;top:640px;font-size:25px;font-style:normal;font-weight:700}
+.wm-s8 .p3>span{position:absolute;inset:0 0 40%}.wm-s8 .p3>span::after{content:"";position:absolute;inset:45% 0 -2px;background:linear-gradient(transparent,var(--ds-s1) 92%)}
+.wm-s8 :is(.l0,.l1,.l2,.l3){position:absolute}.wm-s8 .l0{left:82px;top:440px;font-size:20px}.wm-s8 .l1{left:70px;top:462px;font-size:96px;line-height:1.2}
+.wm-s8 .l2{left:54px;top:600px;display:flex;gap:14px}.wm-s8 .l2 i{padding:0 26px;border-radius:9px;background:var(--ds-s3);font-size:20px;font-style:normal;font-weight:700;line-height:54px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.wm-s8 .l2 .m{background:var(--ds-cta);color:#000}
+.wm-s8 .l3{left:36px;top:676px;width:590px}.wm-s8 .l3 .adb{border-radius:0;transform:skewX(-8deg)}.wm-s8 .l3 .adb>*:not(.adb-wv){transform:skewX(8deg)}

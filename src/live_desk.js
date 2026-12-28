@@ -7,6 +7,8 @@ const DT={on:false,fav:false,a:null,v:'',sig:'',q:'',hits:null,hi:0,rp:{},th:{},
 const dtOff=(()=>{try{const q=/[?&]dt=([01])/.exec(location.search);if(q)localStorage.setItem('dc_dt',q[1]);return localStorage.getItem('dc_dt')==='0'}catch(e){return false}})();
 const dtTouch=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches);
 const dtEl=()=>document.getElementById('dt');
+/* 사선 칸 화면(live_s8.js)이 자기 화면을 더하는 곳: S8V[이름]={h(),key()} */
+const S8V={};
 const dtTry=(f,d)=>{try{return f()}catch(e){return d}};
 /* 배율(live_scale.js)을 걷어 낸 실제 창 크기 */
 /* 창이 좁거나 낮으면(폭 900, 높이 560 아래) 데스크탑 화면을 통째로 줄여 그림. DT.k = 화면 배율 / 줄인 비율, DT.W와 DT.H는 줄이기 전 크기(항상 900x560 이상) */
@@ -166,8 +168,8 @@ function dtPaint(){if(!DT.on)return;const el=dtEl();if(!el)return;
  const v=dtView(),full=v!=='off'&&v!=='col';DT.v=v;document.documentElement.classList.toggle('dt-full',full);el.hidden=v==='off';el.classList.toggle('full',full);
  el.style.zoom=Math.abs(DT.k-1)>.001?1/DT.k:'';el.classList.toggle('sm',DT.W<1180);el.classList.toggle('tall',dtTall());DT.hh=v!=='off'&&dtHasSub()?108:64;el.style.setProperty('--hh',DT.hh+'px');dt2Wide(v);if(v==='off')return;dtHead();
  const m=document.getElementById('dtM');m.hidden=!full;if(!full){if(DT.sig){DT.sig='';m.innerHTML=''}return}
- let h='';try{h=v==='ask'?dtAsk(curTopic(),curRole()):v==='after'?dtAfter():v==='work'?dtWork():v==='fav'?dtFavHTML():'<p class="dt-ld" role="status">다음 배역을 준비하고 있어요</p>'}catch(e){console.warn('desk',e);DT.err=String(e);document.documentElement.classList.remove('dt-full');el.classList.remove('full');m.hidden=true;return}
- if(DT.sig===h)return;const key=v+'|'+(v==='ask'?curRole().id:v==='after'?DT.a.r.id:v==='work'?dtWkData().t.id:v==='fav'?f5Id(F5.cur):''),same=m.dataset.k===key,f=document.activeElement,fi=same&&f&&m.contains(f)&&f.id,sq=same&&document.getElementById('dtSay')?document.getElementById('dtSay').value:'',sc=m.querySelector('.dt-wr,.dt-s,.dt-fr'),sx=same&&sc?[sc.scrollLeft,sc.scrollTop]:null,fd=same&&f&&m.contains(f)&&f.dataset.dt?`[data-dt="${f.dataset.dt}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
+ let h='';try{h=v==='ask'?dtAsk(curTopic(),curRole()):v==='after'?dtAfter():v==='work'?dtWork():v==='fav'?dtFavHTML():S8V[v]&&S8V[v].h?S8V[v].h():'<p class="dt-ld" role="status">다음 배역을 준비하고 있어요</p>'}catch(e){console.warn('desk',e);DT.err=String(e);document.documentElement.classList.remove('dt-full');el.classList.remove('full');m.hidden=true;return}
+ if(DT.sig===h)return;const key=v+'|'+(v==='ask'?curRole().id:v==='after'?DT.a.r.id:v==='work'?dtWkData().t.id:v==='fav'?f5Id(F5.cur):S8V[v]&&S8V[v].key?S8V[v].key():''),same=m.dataset.k===key,f=document.activeElement,fi=same&&f&&m.contains(f)&&f.id,sq=same&&document.getElementById('dtSay')?document.getElementById('dtSay').value:'',sc=m.querySelector('.dt-wr,.dt-s,.dt-fr'),sx=same&&sc?[sc.scrollLeft,sc.scrollTop]:null,fd=same&&f&&m.contains(f)&&f.dataset.dt?`[data-dt="${f.dataset.dt}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
  if(!same){DT.q='';DT.hits=null;dtQn++}DT.sig=h;m.className='dt-m v-'+v+(same?'':' in');m.dataset.k=key;m.innerHTML=h;
  const q=document.getElementById('dtQ');if(q&&DT.q){q.value=DT.q;dtHits()}const y=document.getElementById('dtSay');if(y&&sq)y.value=sq;const s2=m.querySelector('.dt-wr,.dt-s,.dt-fr');if(sx&&s2){s2.scrollLeft=sx[0];s2.scrollTop=sx[1]}
  const g=fi?document.getElementById(fi):fd?m.querySelector(fd):null;if(g){g.focus({preventScroll:true});if(g.setSelectionRange&&g.value)g.setSelectionRange(g.value.length,g.value.length)}}

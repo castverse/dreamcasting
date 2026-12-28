@@ -40,15 +40,15 @@ async function loadCtx(ctx: { media: string; id: number }[]) {
 }
 const JA = /[぀-ヿ]/;
 const UA = { "User-Agent": "CastverseBot/1.0 (https://castverse.app; castverse.app@gmail.com)" };
-async function wdNative(id: number, lang: "zh" | "ja"): Promise<string | null> {
+async function wdNative(id: number, lang: "zh" | "ja" | "ko"): Promise<string | null> {
   try {
     const s = await (await fetch(`https://www.wikidata.org/w/api.php?action=query&list=search&srsearch=haswbstatement:P4985=${id}&srlimit=2&format=json`, { headers: UA })).json();
     const hits = (s?.query?.search || []) as { title: string }[];
     if (hits.length !== 1) return null;
-    const q = hits[0].title, ls = lang === "zh" ? "zh-hant|zh-hk|zh-tw|zh|zh-hans|zh-cn" : "ja";
+    const q = hits[0].title, ls = lang === "zh" ? "zh-hant|zh-hk|zh-tw|zh|zh-hans|zh-cn" : lang;
     const e = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=labels&languages=${ls}&format=json`, { headers: UA })).json();
     const L = e?.entities?.[q]?.labels || {};
-    for (const k of ls.split("|")) { const v = String(L[k]?.value || "").trim(); if (v && !HANGUL.test(v) && (HAN.test(v) || JA.test(v))) return v; }
+    for (const k of ls.split("|")) { const v = String(L[k]?.value || "").trim(); if (lang === "ko") { if (HANGUL.test(v)) return v; continue; } if (v && !HANGUL.test(v) && (HAN.test(v) || JA.test(v))) return v; }
   } catch { /* 없음 */ }
   return null;
 }
@@ -89,6 +89,32 @@ async function resolve(n: string, pp: Person | undefined): Promise<Out> {
   if (pp?.hand && !sinic && !ja) o = pp.hand;
   return { o: o || (pp?.kr ? null : latin), p, id };
 }
+// 12/28 David: 한자나 가나만 있는 배우 이름의 한글 읽기(작품 페이지). 같은 글자 이름이 많아 누구인지 하나로 정해질 때만 찾고, 지어내지 않음
+// 사람 정하기: 작품 출연진 표(ip_cast), 없으면 TMDB 검색에서 원어 이름이 똑같은 배우가 한 명일 때. 읽기: 배우 사전, TMDB 한국어 이름, 위키데이터, TMDB 별칭 순서
+const CJK = /^[々぀-ヿ一-鿿]/;
+const koClean = (x: unknown) => { const t = String(x || "").replace(/\s*[(（].*$/, "").replace(/\s+/g, " ").trim(); return /^[가-힣][가-힣 ]*$/.test(t) && t.length > 1 ? t : null; };
+async function koRead(n: string): Promise<string | null> {
+  const c = await (await rest(`ip_cast?select=tmdb_person&name=eq.${encodeURIComponent(n)}&limit=200`)).json();
+  let ids = [...new Set((Array.isArray(c) ? c : []).map((x: { tmdb_person: number }) => x.tmdb_person))] as number[];
+  if (!ids.length) {
+    const s = await tm("/search/person", { query: n });
+    const L = ((s?.results || []) as { id: number; name: string; original_name?: string; known_for_department?: string }[]).filter((x) => x.name === n || x.original_name === n);
+    const act = L.filter((x) => x.known_for_department === "Acting");
+    ids = (act.length ? act : L).map((x) => x.id);
+  }
+  if (ids.length !== 1) return null;
+  const id = ids[0];
+  const pp = await (await rest(`people?select=name&tmdb_id=eq.${id}&merged_into=is.null&limit=1`)).json();
+  const a = koClean(Array.isArray(pp) ? pp[0]?.name : null);
+  if (a) return a;
+  const d = await tm(`/person/${id}`, { append_to_response: "translations" });
+  const b = koClean(((d?.translations?.translations || []) as { iso_639_1: string; data?: { name?: string } }[]).find((t) => t.iso_639_1 === "ko")?.data?.name);
+  if (b) return b;
+  const w = koClean(await wdNative(id, "ko"));
+  if (w) return w;
+  const k = [...new Set(((d?.also_known_as || []) as string[]).map(koClean).filter(Boolean))];
+  return k[0] || null;
+}
 async function koOf(en: string): Promise<string | null> {
   const s = await tm("/search/person", { query: en });
   const L = (s?.results || []) as { id: number; name: string; known_for_department?: string }[];
@@ -117,7 +143,7 @@ Deno.serve(async (req) => {
       const c = await (await rest(`tmdb_cache?select=k,url&updated_at=gte.${since}&k=in.(${ens.map((k) => `"ko:${k.replace(/"/g, "")}"`).join(",")})`)).json();
       for (const x of Array.isArray(c) ? c : []) res[x.k.slice(3)] = x.url || null;
       const need = ens.filter((e) => !(e in res)), rows: { k: string; url: string; updated_at: string }[] = [];
-      for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(async (e) => { const k = await koOf(e); res[e] = k; rows.push({ k: "ko:" + e, url: k || "", updated_at: new Date().toISOString() }); }));
+      for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(async (e) => { const k = await (CJK.test(e) ? koRead(e) : koOf(e)); res[e] = k; rows.push({ k: "ko:" + e, url: k || "", updated_at: new Date().toISOString() }); }));
       if (rows.length) await rest("tmdb_cache?on_conflict=k", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
       return new Response(JSON.stringify(res), { headers: { ...CORS, "Content-Type": "application/json" } });
     }

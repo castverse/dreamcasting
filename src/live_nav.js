@@ -70,7 +70,7 @@ function dnS(n){const d=dispName(n);if(d===n&&nmTag(n))return nmBase(n);return /
 /* 12/11 David: 외국 배우는 원어(영문) 먼저 + 한글 병기. 원작 배우처럼 영문만 있는 이름은 orig {ko}로 한글 표기를 받아 괄호에 */
 var KOR={},KOQ=new Set(),KOT=0;
 function koQueue(n){KOR[n]=null;KOQ.add(n);clearTimeout(KOT);KOT=setTimeout(koFlush,250)}
-async function koFlush(){const L=[...KOQ];KOQ.clear();let ch=false;for(let i=0;i<L.length;i+=40){try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({ko:L.slice(i,i+40)})});if(!r.ok)continue;const d=await r.json();for(const k in d)if(d[k]){KOR[k]=d[k];ch=true}}catch(e){}}if(ch&&typeof render==='function')try{render()}catch(e){}}
+async function koFlush(){const L=[...KOQ];KOQ.clear();let ch=false;for(let i=0;i<L.length;i+=40){try{const r=await fetch(SB_URL+'/functions/v1/orig',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({ko:L.slice(i,i+40)})});if(!r.ok)continue;const d=await r.json();for(const k in d)if(d[k]){KOR[k]=d[k];ch=true}}catch(e){}}if(ch){if(typeof render==='function')try{render()}catch(e){}if(typeof wpPaint==='function')try{wpPaint()}catch(e){}}}
 /* 이름이 같은 배우는 "김민재 (염력)"처럼 덧말로 나눠 둠(괄호 앞에 빈칸. 빈칸 없는 "이호비(리하오페이)"는 읽는 법이라 덧말이 아님). nmBase는 덧말을 뗀 이름, nmWho는 뉴스와 수상처럼 이름 글자로 찾는 곳용(덧말이 있으면 다른 사람 것이 붙지 않게 빈 값) */
 const nmBase=n=>String(n||'').replace(/\s*\([^()]*\)$/,''),nmTag=n=>/^[^()]*[^()\s] \([^()]+\)$/.test(String(n||'')),nmWho=n=>nmTag(n)?'':nmBase(n);
 function dispName(n){if(n&&NM[n])return NM[n];const o=n&&ORIG[n];if(o&&o!==n)return `${String(o).trim()} (${nmBase(n)})`;

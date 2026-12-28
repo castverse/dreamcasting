@@ -114,5 +114,6 @@ html.dt-wide:not(#_#_) body[data-view=league] .tn-bar{--pw:clamp(516px,calc(var(
 /* 12/28 세로로 긴 창: 지역 고르기가 오른쪽에서 잘리지 않게 줄 간격을 좁힘 */
 @media (max-aspect-ratio:1/1){
 #flBox.dlg .dlg-tb{gap:4px}
+#flBox.dlg .dlg-mk{width:556px}
 html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-tb .dlg-b{padding:0 8px;font-size:14px}
 }

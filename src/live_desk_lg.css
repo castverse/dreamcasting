@@ -1,0 +1,113 @@
+/* @load 20261228-0610 데스크탑 리그(src/live_desk_lg.js, 시안 51번 A안). 규칙은 모두 #flBox.dlg 안에서만. 경계와 사진과 버튼은 같은 8도 */
+#flBox.dlg{position:fixed;left:0;right:0;top:var(--dth);bottom:0;margin:0;padding:0;display:flex;background:#000;color:var(--ds-ink);font-family:var(--ds-f-body);overflow:hidden;word-break:keep-all}
+#flBox.dlg :is(h2,p,ul){margin:0;padding:0}
+#flBox.dlg .num{font-family:var(--ds-f-num);font-weight:400;font-style:normal;color:var(--ds-info)}
+/* 버튼: 글자는 바로, 바탕만 기울임(글자가 바뀌어도 모양이 그대로) */
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-b{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;flex:none;height:44px;min-height:0;padding:0 18px;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ds-ink);font:700 15px/1.2 var(--ds-f-body);white-space:nowrap;text-decoration:none;cursor:pointer;transform:none}
+#flBox.dlg .dlg-b::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--ds-key);box-shadow:var(--ds-key-up);transform:skewX(-8deg);transition:background .2s,box-shadow .13s,transform .13s}
+#flBox.dlg .dlg-b:hover::before{background:var(--ds-line2)}
+#flBox.dlg .dlg-b:is(:active,[aria-pressed=true])::before{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);transform:skewX(-8deg) translateY(2px)}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-b[aria-pressed=true]{color:var(--ds-cta-on,var(--ds-cta))}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-b.m{color:#111;font-weight:900}
+#flBox.dlg .dlg-b.m::before{background:var(--ds-cta);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--ds-cta-edge)}
+#flBox.dlg .dlg-b.m:active::before{box-shadow:inset 0 3px 7px rgba(0,0,0,.4),0 1px 0 var(--ds-cta-edge);transform:skewX(-8deg) translateY(3px)}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-b.off{color:var(--ds-mute);cursor:default;opacity:1}
+#flBox.dlg .dlg-b.off::before{background:none;box-shadow:none}
+#flBox.dlg .dlg-b.ic{width:52px;height:52px;padding:0}
+#flBox.dlg svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#flBox.dlg .dlg-b svg,#flBox.dlg .dlg-f svg{width:24px;height:24px;flex:none}
+#flBox.dlg :is(button,a,select,input):focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* 사진: 8도 평행사변형. 높이가 폭의 4/3이면 기울기는 폭의 18.7% */
+#flBox.dlg .dlg-ph{position:relative;display:block;aspect-ratio:3/4;background:var(--ds-s3);clip-path:polygon(18.7% 0,100% 0,81.3% 100%,0 100%);overflow:hidden}
+#flBox.dlg .dlg-ph>*{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-shadow:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:40px;color:var(--ds-mute);background-color:var(--ds-s2);background-size:cover;background-position:50% 20%}
+/* 왼쪽 */
+#flBox.dlg .dlg-st{flex:1;min-width:0;position:relative;container-type:size}
+#flBox.dlg .dlg-hd{position:absolute;left:32px;top:22px;max-width:min(230px,38cqw);z-index:2;font-size:15px;line-height:1.5;color:var(--ds-mute)}
+#flBox.dlg .dlg-hd h2{font:900 clamp(32px,7cqw,44px)/1.2 var(--ds-f-body);letter-spacing:-.06em;color:var(--ds-ink)}
+#flBox.dlg .dlg-bud{margin-top:10px!important;color:var(--ds-ink)}
+#flBox.dlg .dlg-bud .num{display:block;font-size:clamp(40px,7cqh,58px);line-height:1.1}
+#flBox.dlg .dlg-ru{position:absolute;z-index:2;top:24px;left:calc(50% + 7cqh + min(9.2cqh,12cqw) + 28px);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#flBox.dlg .dlg-side{position:absolute;left:32px;bottom:28px;display:flex;flex-direction:column;gap:12px;z-index:2}
+#flBox.dlg .dlg-star{--h:min(24.5cqh,32cqw);position:absolute;inset:0}
+#flBox.dlg .dlg-star>svg{position:absolute;inset:0;width:100%;height:100%;transform:skewX(-4.6deg);transform-origin:50% 100%;color:var(--ds-line2)}
+#flBox.dlg .dlg-star>svg :is(path,line){vector-effect:non-scaling-stroke;stroke-width:1.5}
+#flBox.dlg .dlg-star>svg line{stroke:var(--ds-tier);stroke-width:3}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-seat{position:absolute;width:calc(var(--h)*.75);height:auto;transform:translateX(-50%);padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ds-ink);display:block;text-align:center;font:inherit;cursor:pointer}
+#flBox.dlg .dlg-seat.on::before{content:"";position:absolute;left:-6px;right:-6px;top:-4px;height:calc(var(--h) + 8px);background:#fff;clip-path:polygon(18.7% 0,100% 0,81.3% 100%,0 100%)}
+#flBox.dlg .dlg-seat.no .dlg-ph{background:var(--ds-key)}
+#flBox.dlg .dlg-seat.no .dlg-ph>i{background:none;color:var(--ds-ink)}
+#flBox.dlg .dlg-seat:hover .dlg-ph{filter:brightness(1.12)}
+#flBox.dlg .dlg-seat.gh .dlg-ph>*{opacity:.55;filter:grayscale(1)!important}
+#flBox.dlg .dlg-seat>b{position:relative;display:block;width:max-content;max-width:calc(100% + 34px);margin:4px 50% 0;transform:translateX(-50%);padding:0 8px;background:#000;font-size:18px;font-weight:900;line-height:26px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flBox.dlg .dlg-seat>small{position:absolute;left:50%;top:calc(100% - 1px);width:max-content;transform:translateX(-50%);padding:0 6px;background:#000;font-size:14px;line-height:18px;color:var(--ds-mute)}
+#flBox.dlg .dlg-seat em{font-style:normal;font-weight:700;color:var(--ds-tier)}
+#flBox.dlg .fl-mid{position:absolute;left:calc(50% + 4cqh);top:52%;width:min(24cqh,30cqw);transform:translate(-50%,-50%);z-index:0;padding:14px 0;background:radial-gradient(closest-side,#000 72%,transparent);font-size:14px;color:var(--ds-mute);display:flex;flex-direction:column;align-items:center;gap:0}
+#flBox.dlg .fl-mid>b{font:400 clamp(38px,6.6cqh,54px)/1.1 var(--ds-f-num);color:var(--ds-info);text-shadow:none}
+#flBox.dlg .fl-mid :is(small,.fl-mid-d,.fl-mid-d b){font-size:14px;line-height:20px;margin:0}
+#flBox.dlg .fl-mid svg{display:block;width:100%;height:7cqh;margin:6px 0 2px;overflow:visible}
+#flBox.dlg .fl-mid polyline{vector-effect:non-scaling-stroke}
+#flBox.dlg .fl-mid polyline.me{stroke:var(--ds-cta)}#flBox.dlg .fl-mid polyline.bm{stroke:var(--ds-mute);stroke-dasharray:3 3;stroke-width:1.4}#flBox.dlg .fl-mid circle.me{fill:var(--ds-cta);stroke:none}
+#flBox.dlg .fl-mid-l{display:none}
+/* 오른쪽 */
+#flBox.dlg .dlg-mk{flex:none;position:relative;width:clamp(516px,calc(var(--dw)*.4),600px);margin-left:-20px;container-type:size;z-index:3}
+#flBox.dlg .dlg-pn{--T:14.05cqh;position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 28px 22px 0;background:var(--ds-s2);clip-path:polygon(var(--T) 0,100% 0,100% 100%,0 100%)}
+#flBox.dlg .dlg-pn>h2{font:900 30px/1.25 var(--ds-f-body);letter-spacing:-.05em}
+#flBox.dlg .dlg-hint{font-size:16px;line-height:24px;min-height:24px;color:var(--ds-ink)}
+#flBox.dlg .dlg-tb{display:flex;gap:9px;margin-top:10px}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-tb .dlg-b{padding:0 14px}
+#flBox.dlg .dlg-tb label.dlg-b{margin-left:auto!important}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg select{height:44px;border:0!important;background:none!important;box-shadow:none!important;color:var(--ds-ink);font:700 15px var(--ds-f-body);padding:0;outline-offset:-2px;cursor:pointer}
+#flBox.dlg select option{background:var(--ds-s3);color:var(--ds-ink)}
+#flBox.dlg .dlg-l{flex:1;min-height:0;margin:10px -28px 14px 0;padding:0 28px 0 0;overflow-y:auto;list-style:none;scrollbar-width:none}
+#flBox.dlg .dlg-l::-webkit-scrollbar{display:none}
+#flBox.dlg .dlg-l li{display:flex;align-items:center;gap:12px;height:132px;box-sizing:border-box;margin-right:-28px;padding:10px 28px 10px max(30px,min(calc(var(--T) + 24px - var(--lt,150px)*.1405),calc(var(--T) + 24px - (var(--lt,150px) + var(--y) - var(--s,0px))*.1405)))}
+#flBox.dlg .dlg-l li:hover{background:var(--ds-s3)}
+#flBox.dlg .dlg-l li.e{height:auto;padding:24px 28px 24px 120px;font-size:16px;color:var(--ds-mute)}
+#flBox.dlg .dlg-l li.e:hover{background:none}
+#flBox.dlg .dlg-l a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+#flBox.dlg .dlg-l .dlg-ph{flex:none;height:112px;width:84px}
+#flBox.dlg .dlg-l .t{flex:1;min-width:0}
+#flBox.dlg .dlg-l .t>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#flBox.dlg .dlg-l .t b{font-size:20px;font-weight:900;line-height:28px;letter-spacing:-.04em}
+#flBox.dlg .dlg-l small{font-size:14px;line-height:21px;color:var(--ds-mute)}
+#flBox.dlg .dlg-l .why{color:var(--ds-info)}
+#flBox.dlg .dlg-l .c{flex:none;text-align:right}
+#flBox.dlg .dlg-l .c>*{display:block;white-space:nowrap}
+#flBox.dlg .dlg-l .c small{font-size:13px;line-height:18px}
+#flBox.dlg .dlg-l .c .num{position:relative;font-size:28px;line-height:1.15}
+#flBox.dlg .dlg-l .fl-tr{position:static;font:700 12px var(--ds-f-body);margin-left:3px;vertical-align:middle}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-l .dlg-b{width:80px;padding:0}
+#flBox.dlg .dlg-f{position:relative;isolation:isolate;flex:none;display:flex;align-items:center;gap:10px;height:52px;margin-left:40px;padding:0 18px;color:var(--ds-mute)}
+#flBox.dlg .dlg-f::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--ds-key-in);box-shadow:var(--ds-key-dn);transform:skewX(-8deg)}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg #dlgQ{flex:1;min-width:0;height:52px;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ds-ink);font:500 16px var(--ds-f-body);outline:0;appearance:none}
+#flBox.dlg .dlg-f:focus-within::before{outline:3px solid #fff}
+/* 오른쪽, 배우 설명 */
+#flBox.dlg .dlg-big{flex:1 1 0;min-height:0;position:relative;margin:-20px -28px 0 0;overflow:hidden}
+#flBox.dlg .dlg-big .ph{position:absolute;inset:0 0 0 auto;width:min(100%,var(--bw,100%));height:100%;clip-path:polygon(calc(var(--bw,0px)*.1124) 0,100% 0,100% 100%,0 100%);aspect-ratio:auto;border-radius:0;background-size:cover;background-position:50% 18%;display:flex;align-items:center;justify-content:center}
+#flBox.dlg .dlg-big h2{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 12px calc(var(--T)*.75 + 20px);color:#fff;text-shadow:0 0 14px #000,0 1px 3px #000;font:900 clamp(30px,5.4cqh,44px)/1.15 var(--ds-f-body);letter-spacing:-.05em}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-b.bk{position:absolute;right:28px;top:18px;z-index:2}
+#flBox.dlg .dlg-lo{flex:none;display:flex;flex-direction:column;gap:10px;padding-top:14px}
+#flBox.dlg .dlg-lo>div:empty{display:none}
+#flBox.dlg .dlg-i{display:flex;align-items:flex-end;gap:24px}
+#flBox.dlg .fl-ss-t{margin:0;display:flex;gap:22px}
+#flBox.dlg .fl-ss-t>div{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:0}
+#flBox.dlg .fl-ss-t dt{font-size:14px;line-height:20px;color:var(--ds-mute)}
+#flBox.dlg .fl-ss-t dd{font:400 28px/1.15 var(--ds-f-num);color:var(--ds-info);white-space:nowrap}
+#flBox.dlg .fl-ss-t dd em{display:none}
+#flBox.dlg .fl-wk{flex:1;height:76px;min-height:0;max-width:200px;margin-left:auto}
+#flBox.dlg :is(.fl-wk,.fl-rp)[hidden]{display:none}
+#flBox.dlg .fl-tw,#flBox.dlg p.fl-bo,#flBox.dlg .fl-bon{margin:0;text-align:left;font-size:15px;line-height:22px}
+#flBox.dlg .fl-bon{color:var(--ds-mute);margin-top:8px}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg button.fl-bo{position:relative;isolation:isolate;width:auto;height:44px;margin:0;padding:0 20px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--ds-ink)!important;font:700 15px var(--ds-f-body)}
+#flBox.dlg button.fl-bo::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:var(--ds-key);box-shadow:var(--ds-key-up);transform:skewX(-8deg)}
+#flBox.dlg .fl-rp{margin:0}
+#flBox.dlg .fl-rp .op{font-size:14px}
+#flBox.dlg .fl-rp p{font-size:15px;line-height:22px}
+#flBox.dlg .fl-ss-l{margin:0}
+#flBox.dlg .fl-ss-l li{font-size:15px}
+#flBox.dlg .fl-ss-l em{font-size:14px;width:62px}
+#flBox.dlg .dlg-ac{display:flex;gap:12px}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-ac .dlg-b{flex:1;height:50px;font-size:16px}
+/* 약관 공지 줄은 비어 있는 맨 위 자리 오른쪽, 버튼 아래 */
+html.dt-wide:not(#_#_) body[data-view=league] .tn-bar{--pw:clamp(516px,calc(var(--dw)*.4),600px);left:calc((var(--dw) - var(--pw) + 20px)/2 + var(--dhh)*.07 + min(var(--dhh)*.092,(var(--dw) - var(--pw))*.12) + 28px)!important;top:calc(var(--dth) + 140px)!important;bottom:auto!important;width:min(300px,calc((var(--dw) - var(--pw))*.5 - 50px))}
+#flBox.dlg .dlg-big .ph::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,rgba(0,0,0,.75))}

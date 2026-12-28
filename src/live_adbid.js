@@ -93,6 +93,8 @@ const adBand=()=>adDt()&&document.querySelector('#dtM>.s8.act>.s8-p.in[data-p="3
 function adMountBand(){const f=adBand();if(!f||adOff()||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;let s=f.querySelector(':scope>.dt-s8');
  if(!s){s=AD.ds8||(AD.ds8=adSlotEl('dt-ad dt-s8'));f.appendChild(s)}adServe(s,'actor',PAGE.pid);const P=f.closest('.s8-p');s.style.width=Math.max(240,Math.min(590*s8U(),parseFloat(P.style.width)-s8S()-46*s8U()))+'px';const k=[f.offsetTop,s.style.width,s.offsetHeight,s.dataset.ad].join();if(s._k===k&&s._f===f)return;
  const ov=()=>{s8Slant(f);return f.offsetTop+f.offsetHeight-s8Hh()+12};f._y=f._y||f.dataset.y;f.dataset.y=f._y;f.classList.remove('adc-tg');if(ov()>0){f.classList.add('adc-tg');const o=ov();if(o>0){f.dataset.y=f._y-o*796/s8Hh();s8Slant(f)}}s._f=f;s._k=[f.offsetTop,s.style.width,s.offsetHeight,s.dataset.ad].join()}
+/* 칸은 클래스만 바뀌며 넓어져서 아래 감시(칸 추가)가 모를 수 있으므로 누른 뒤에도 한 번 붙임 */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dtM [data-s8]'))setTimeout(()=>{try{adMountBand()}catch(e){}},30)});
 /* 작품 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;
  let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}

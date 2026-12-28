@@ -116,5 +116,7 @@ if(DLG_ON){
  document.addEventListener('mouseover',e=>{if(!dlgOn())return;const li=e.target.closest&&e.target.closest('#flBox.dlg .dlg-l li[data-pid]');dlgHover(li?+li.dataset.pid:0)});
  document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('dlg-l'))return;t.style.setProperty('--s',t.scrollTop+'px');if(t.scrollTop+t.clientHeight>t.scrollHeight-600)dlgMore()},{capture:true,passive:true});
  /* 창을 줄이거나 넓혀 휴대폰 배치와 데스크탑 배치가 바뀌면 다시 그림 */
- addEventListener('resize',()=>requestAnimationFrame(()=>{if(curView()!=='league')return;if(dlgOn()!==!!dlgEl('.dlg-pn')||!document.querySelector('#flBox'))flPaint();else if(dlgOn())dlgEdge()}));
+ /* 데스크탑인지는 live_desk.js가 창 크기를 다시 잰 뒤에 바뀌므로 잠깐 뒤에 한 번 더 봄 */
+ let rz=0;const chk=()=>{if(curView()!=='league')return;if(dlgOn()!==!!dlgEl('.dlg-pn')||!document.querySelector('#flBox'))flPaint();else if(dlgOn())dlgEdge()};
+ addEventListener('resize',()=>{requestAnimationFrame(chk);clearTimeout(rz);rz=setTimeout(chk,260)});
  addEventListener('dc:auth',()=>{DLG.seat=[];DLG.d=null;DLG.det=0;DLG.sw=0;DLG.sel=-1;if(dlgOn())flPaint()})}

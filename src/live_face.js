@@ -22,7 +22,7 @@ function vfBox(W,H,f,side){const g=f&&f[8]>0&&f[5]>0?f:VF_DEF,ar=(f&&f[0]&&f[1])
 function vfUrl(n){const a=AMF[n];return a&&a.p?'https://image.tmdb.org/t/p/w500'+a.p:(IMG['p:'+n]||'')}
 /* 사진 칸 하나를 채움: 가운데 사진 + 양옆에 뒤집은 같은 사진 */
 function vfFill(el,W,H,side,u0){const p=pfPath(u0),f=p&&PF.f[p],key=[p||u0,W,H,f?1:0].join('|');if(el.dataset.vf===key)return;
- const b=vfBox(W,H,f,side),u=pfSized(hiRes(u0),b.w*Math.min(devicePixelRatio||1,3),f&&f[0]||0);el.dataset.vf=key;el.classList.add('vf');
+ const b=vfBox(W,H,f,side),u=pfSized(hiRes(u0),b.w*Math.min(devicePixelRatio||1,3),f&&f[0]||0);el.dataset.vf=key;el.classList.add('vf');el.classList.toggle('vf-sh',b.y+b.h<H-1);
  const px=v=>v.toFixed(1)+'px',i=(c,x)=>`<span class="${c}" style="left:${px(x)};top:${px(b.y)};width:${px(b.w)};height:${px(b.h)};background-image:url('${esc(u)}')"></span>`;
  el.style.setProperty('--vx1',px(b.x1-b.x));el.style.setProperty('--vx2',px(b.t2));el.style.setProperty('--vy2',px(b.u2));el.style.setProperty('--vz',b.z.toFixed(4));
  el.innerHTML=i('vf-m',b.x-b.w+1)+i('vf-m',b.x+b.w-1)+i('vf-c',b.x)}

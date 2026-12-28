@@ -193,3 +193,12 @@ html.dt-wide:not(#_#_) #duel .c3-scn .c3-w b{font-size:52px}
 html.dt-wide:not(#_#_) #duel .c3-scn .c3-w em,html.dt-wide:not(#_#_) #duel .c3-scn .c3-w small{font-size:18px}
 html.dt-wide:not(#_#_) #duel .ck3.mine{max-width:900px;margin:0 auto}
 html.dt-wide:not(#_#_) #duel .ck3:not(.mine) .c3-st{border:0!important;box-shadow:none!important;border-radius:0!important}
+/* 12/28 세로로 긴 창(노트북 화면 나눠 보기): VS 사진이 칸 바닥까지 닿지 않을 때 끝이 뚝 잘리지 않고 검정에 스며듦(얼굴 크기는 그대로) */
+html.dt-wide #duel .vf-sh>span{-webkit-mask-image:linear-gradient(#000 74%,transparent);mask-image:linear-gradient(#000 74%,transparent)}
+/* 12/28 세로로 긴 창: 첫 선택은 칸마다 두 장을 위아래로 놓아 이름이 잘리지 않게 */
+@media (max-aspect-ratio:1/1){
+html.dt-cov:not(#_#_#_) .fst-in{gap:14px 24px;padding:28px 28px!important}
+html.dt-cov:not(#_#_#_) .fst-g{grid-template-columns:1fr;gap:18px}
+html.dt-cov:not(#_#_#_) .fst-c .fst-ph{--fh:calc((var(--dhh) - 390px)/2 - 62px);height:var(--fh)!important;width:min(100%,calc(var(--fh)*2/3))!important;max-height:none!important;align-self:flex-start}
+html.dt-cov:not(#_#_#_) .fst-c .fst-bd{text-align:left;align-items:flex-start}
+}

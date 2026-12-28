@@ -206,3 +206,8 @@ html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #dtSay{background:#fff!important;color
 #dt.sm .dt-l{flex:none;gap:20px}
 #dt.sm .dt-nav{gap:16px}
 #dt.sm .dt-sub{gap:14px;padding-left:16px}
+/* 12/28 세로로 긴 창: 고른 뒤 화면의 옆 칸은 사진 아래 두 단으로 */
+#dt.tall .dt-pr{right:0;bottom:330px}
+#dt.tall .dt-s{top:auto;left:0;width:auto;height:330px;padding:22px 28px;columns:2;column-gap:36px;box-sizing:border-box;overflow:auto}
+#dt.tall .dt-s h2{break-before:column;margin-top:0}
+#dt.tall .v-after .dt-on h2{font-size:min(clamp(28px,5cqw,60px),calc((48cqw - 60px)/var(--n)))}

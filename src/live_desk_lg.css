@@ -111,3 +111,8 @@ html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-ac .dlg-b{flex:1;height:50px;
 /* 약관 공지 줄은 비어 있는 맨 위 자리 오른쪽, 버튼 아래 */
 html.dt-wide:not(#_#_) body[data-view=league] .tn-bar{--pw:clamp(516px,calc(var(--dw)*.4),600px);left:calc((var(--dw) - var(--pw) + 20px)/2 + var(--dhh)*.07 + min(var(--dhh)*.092,(var(--dw) - var(--pw))*.12) + 28px)!important;top:calc(var(--dth) + 140px)!important;bottom:auto!important;width:min(300px,calc((var(--dw) - var(--pw))*.5 - 50px))}
 #flBox.dlg .dlg-big .ph::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+/* 12/28 세로로 긴 창: 지역 고르기가 오른쪽에서 잘리지 않게 줄 간격을 좁힘 */
+@media (max-aspect-ratio:1/1){
+#flBox.dlg .dlg-tb{gap:4px}
+html:not(#_#_):not(#_#_):not(#_#_) #flBox.dlg .dlg-tb .dlg-b{padding:0 8px;font-size:14px}
+}

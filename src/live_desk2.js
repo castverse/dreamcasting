@@ -7,6 +7,8 @@ function dt2Wide(v){const H=document.documentElement,w=v==='col',c=v==='off',W=i
  if(DT2.k===k)return;DT2.k=k;H.classList.toggle('dt-wide',w);H.classList.toggle('dt-cov',c);const s=H.style;
  if(w||c)s.setProperty('--appw',W+'px');else s.removeProperty('--appw');s.setProperty('--dth',(w?h:0)+'px');s.setProperty('--dw',W+'px');s.setProperty('--dhh',innerHeight-(w?h:0)+'px');
  /* 사진과 칸 높이를 화면 크기로 재는 코드들이 다시 재게 */if(DT2.r)return;DT2.r=1;setTimeout(()=>{DT2.r=0;dispatchEvent(new Event('resize'))},60)}
+/* 창이 휴대폰 폭으로 줄거나 데스크탑이 꺼지면 넓은 자리를 모두 거둠 */
+function dt2Off(){const H=document.documentElement;DT2.k='';H.classList.remove('dt-wide','dt-cov');for(const p of ['--appw','--dth','--dw','--dhh'])H.style.removeProperty(p);setTimeout(()=>dispatchEvent(new Event('resize')),60)}
 /* VS 한판: 사진 칸은 메뉴 아래 끝까지라 버튼 줄에 맞춰 줄이지 않음. 되돌리기는 왼쪽 버튼 줄 바로 위 */
 const dt2On=()=>DT.on&&document.documentElement.classList.contains('dt-wide');
 {const f=vsBarFit;vsBarFit=function(){if(dt2On()&&curView()==='vs')return;return f.apply(this,arguments)}}

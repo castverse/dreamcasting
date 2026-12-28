@@ -1,5 +1,5 @@
 /* @load 20261228-0010 데스크탑 화면(12/27 David: "데스크탑 버전을 반영해줘", 시안 50번 사진 안, docs/rules/2026-12-28-desktop.md)
-   창 폭 900px 이상인 PC 브라우저에서만 켜짐. 휴대폰과 태블릿 화면은 그대로.
+   마우스를 쓰는 PC 브라우저에서만(창 폭 600px 이상, 좁으면 통째로 줄여 보임) 켜짐. 휴대폰과 태블릿 화면은 그대로.
    위쪽 메뉴는 모든 화면에, 창 전체를 쓰는 화면은 배역 질문, 고른 뒤, 작품, 내 최애 넷. 나머지는 가운데 앱 폭 그대로.
    표를 내는 길은 새로 만들지 않고 덱의 것(hcTap, ezAdd, nextRole)을 그대로 부름. 끄기 ?dt=0(기기에 기억), 켜기 ?dt=1, 모두 끄기 DT_ON=false */
 var DT_ON=true;
@@ -9,7 +9,9 @@ const dtTouch=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse
 const dtEl=()=>document.getElementById('dt');
 const dtTry=(f,d)=>{try{return f()}catch(e){return d}};
 /* 배율(live_scale.js)을 걷어 낸 실제 창 크기 */
-function dtSize(){const k=+document.documentElement.dataset.k||1;DT.k=k;DT.W=Math.round(innerWidth*k);DT.H=Math.round(innerHeight*k);return DT_ON&&!dtOff&&!dtTouch&&DT.W>=900&&DT.H>=520}
+/* 창이 좁거나 낮으면(폭 900, 높이 560 아래) 데스크탑 화면을 통째로 줄여 그림. DT.k = 화면 배율 / 줄인 비율, DT.W와 DT.H는 줄이기 전 크기(항상 900x560 이상) */
+const DT_W0=900,DT_H0=560,DT_MINW=600,DT_MINH=400;
+function dtSize(){const k0=+document.documentElement.dataset.k||1,rw=innerWidth*k0,rh=innerHeight*k0,sc=Math.max(.6,Math.min(1,rw/DT_W0,rh/DT_H0)),k=k0/sc;DT.k=k;DT.W=Math.round(innerWidth*k);DT.H=Math.round(innerHeight*k);return DT_ON&&!dtOff&&!dtTouch&&rw>=DT_MINW&&rh>=DT_MINH}
 
 /* ---------- 지금 보여 줄 화면 ---------- */
 const DT_COVER='#gate,#onb,#fstov,#dna,#fstBr,#hotov,.hot-ov,#dn9,.exm-on #exmOv';
@@ -77,7 +79,9 @@ function dtPick(i){if(HC.voted||curRole()&&rolePicked(curRole()))return;HC.sel=i
 /* ---------- 2. 고른 뒤 ---------- */
 function dtSame(t,r){const k='q'+r.id;if(DT.th[k]===undefined){DT.th[k]=null;sb.from('v_thread').select('id,body,nickname,mine,cand_name').eq('role_id',r.id).is('parent_id',null).eq('hidden',false).order('up',{ascending:false}).order('created_at',{ascending:false}).limit(8).then(async q=>{const L=(q.data||[]).filter(x=>x.cand_name&&x.body);await loadNames([...new Set(L.map(x=>x.cand_name))]).catch(()=>{});DT.th[k]=L;dtPaint()},()=>{DT.th[k]=[];dtPaint()})}
  return DT.th[k]}
-function dtAfter(){const {t,r,me,keep}=DT.a,ver=verLabel(t.cat)||'',ch=chS(r.ch),O=dtOrig(r),A=DT.W-380,H=DT.H-64,u=hcImg(me),lk=opLocked(),mem=r.orig&&memOf(r.orig,r.orig_pid),L=(dtSame(t,r)||[]).filter(x=>!x.mine).slice(0,5),said=DT.said[r.id];
+/* 세로로 긴 창(노트북 화면 나눠 보기): 옆 칸을 아래로 내려 얼굴 둘이 잘리지 않게 */
+const dtTall=()=>DT.W<DT.H*1.05;
+function dtAfter(){const {t,r,me,keep}=DT.a,ver=verLabel(t.cat)||'',ch=chS(r.ch),O=dtOrig(r),tl=dtTall(),A=DT.W-(tl?0:DT.W<1180?320:380),H=DT.H-64-(tl?330:0),u=hcImg(me),lk=opLocked(),mem=r.orig&&memOf(r.orig,r.orig_pid),L=(dtSame(t,r)||[]).filter(x=>!x.mine).slice(0,5),said=DT.said[r.id];
  const po=O.u?'':(ld4Big(t,r,false).u||''),nm=dtNm(me),left=opLocked()?Math.max(0,opLeft()):0;
  const pics=keep?`<div class="dt-one">${dtImg(O.u||u,A,H,nm)}</div><div class="dt-on"><p>원작 그대로, ${esc(ch)}</p><h2 style="${dtFs(nm)}">${esc(nm)}</h2>${dtCredit(O.c)}</div>`
   :`<div class="dt-b">${u?dtImg(u,A*.55,H,nm,0,1):`<i>${esc(nm[0])}</i>`}</div><div class="dt-ln"></div><div class="dt-a${O.u?'':' po'}">${O.u?dtImg(O.u,A*.56,H,`원작 ${ch}, ${dtNm(r.orig)}`):`<img class="nc-keep" src="${esc(po)}" alt="" draggable="false">`}</div>
@@ -157,7 +161,7 @@ function dtPaint(){if(!DT.on)return;const el=dtEl();if(!el)return;
  /* 방금 고른 배역을 기억해 두고, 다음을 누를 때까지 고른 뒤 화면을 지킴 */
  if(curView()!=='deck')DT.a=null;else if(!DT.a&&!RT.k){const t=curTopic(),r=curRole();if(t&&r&&!r._re&&rolePicked(r)){const c=crMine(r);if(c)DT.a={t,r,me:c.name||r.orig,cid:+c.id||0,keep:!!c.keep||c.name===r.orig}}}
  const v=dtView(),full=v!=='off'&&v!=='col';DT.v=v;document.documentElement.classList.toggle('dt-full',full);el.hidden=v==='off';el.classList.toggle('full',full);
- el.style.zoom=DT.k>1?1/DT.k:'';el.classList.toggle('sm',DT.W<1180);dt2Wide(v);if(v==='off')return;dtHead();
+ el.style.zoom=Math.abs(DT.k-1)>.001?1/DT.k:'';el.classList.toggle('sm',DT.W<1180);el.classList.toggle('tall',dtTall());dt2Wide(v);if(v==='off')return;dtHead();
  const m=document.getElementById('dtM');m.hidden=!full;if(!full){if(DT.sig){DT.sig='';m.innerHTML=''}return}
  let h='';try{h=v==='ask'?dtAsk(curTopic(),curRole()):v==='after'?dtAfter():v==='work'?dtWork():v==='fav'?dtFavHTML():'<p class="dt-ld" role="status">다음 배역을 준비하고 있어요</p>'}catch(e){console.warn('desk',e);DT.err=String(e);document.documentElement.classList.remove('dt-full');el.classList.remove('full');m.hidden=true;return}
  if(DT.sig===h)return;const key=v+'|'+(v==='ask'?curRole().id:v==='after'?DT.a.r.id:v==='work'?dtWkData().t.id:v==='fav'?f5Id(F5.cur):''),same=m.dataset.k===key,f=document.activeElement,fi=same&&f&&m.contains(f)&&f.id,sq=same&&document.getElementById('dtSay')?document.getElementById('dtSay').value:'',sc=m.querySelector('.dt-wr,.dt-s,.dt-fr'),sx=same&&sc?[sc.scrollLeft,sc.scrollTop]:null,fd=same&&f&&m.contains(f)&&f.dataset.dt?`[data-dt="${f.dataset.dt}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
@@ -166,7 +170,7 @@ function dtPaint(){if(!DT.on)return;const el=dtEl();if(!el)return;
  const g=fi?document.getElementById(fi):fd?m.querySelector(fd):null;if(g){g.focus({preventScroll:true});if(g.setSelectionRange&&g.value)g.setSelectionRange(g.value.length,g.value.length)}}
 function dtFit(){const on=dtSize();if(on!==DT.on){DT.on=on;document.documentElement.classList.toggle('dt',on);let el=dtEl();if(on&&!el){document.body.insertAdjacentHTML('beforeend','<div id="dt" class="no-xl" hidden><header class="dt-hd"><div class="dt-l"></div><form class="dt-sr" role="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" id="dtS" placeholder="작품, 배역, 배우" aria-label="작품, 배역, 배우 찾기" autocomplete="off"></form></header><main id="dtM" hidden></main></div>');dtBind();
    /* 굵은 글자(900)는 데스크탑에서만 받음 */const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@900&display=swap';document.head.appendChild(f)}
-  if(!on){document.documentElement.classList.remove('dt-full');if(el)el.hidden=true;DT.fav=false;DT.a=null;DT.sig=''}}
+  if(!on){document.documentElement.classList.remove('dt-full');typeof dt2Off==='function'&&dt2Off();if(el)el.hidden=true;DT.fav=false;DT.a=null;DT.sig=''}}
  if(on)dtPaint()}
 /* 위쪽 찾기: 앱 전체 검색 화면으로 넘기고 적은 말을 그대로 넣음 */
 function dtSearch(q){dtFav(false);DT.a=null;fndGo();if(!q)return;let n=0;(function w(){const i=document.getElementById('arcQ');if(i&&i.offsetParent!==null){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));return}if(++n<30)setTimeout(w,100)})()}

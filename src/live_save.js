@@ -24,17 +24,17 @@ if(SV_ON){const f=navItems;navItems=function(){const a=f.apply(this,arguments);t
 function svCardHTML(){const k=svCnt(),st=(n,l)=>`<span><b>${n}</b><small>${l}</small></span>`;
  return `<section id="svCard" class="sv-card"><small class="sv-k">내 기록</small>
  <h2>${k.n?'이 기기에만 저장돼 있어요':'고른 기록이 이 기기에 쌓여요'}</h2>
- <p>${k.n?'브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 게스트 계정을 받으면 어디서든 이어 할 수 있어요.':'배역을 고르고 팬이 되면 여기에 모여요. 게스트 계정을 받으면 다른 기기에서도 이어 할 수 있어요.'}</p>
+ <p>${k.n?'브라우저 기록을 지우거나 기기를 바꾸면 사라질 수 있어요. 계정을 연동하면 어디서든 이어 할 수 있어요.':'배역을 고르고 팬이 되면 여기에 모여요. 계정을 연동하면 다른 기기에서도 이어 할 수 있어요.'}</p>
  <div class="sv-st">${st(k.v,'배역 표')}${st(k.f,'최애')}${st(k.c,'응원')}</div>
- <button class="sv-go" data-act="sv-open">게스트 계정 받기</button>
- <button class="sv-lk" data-act="sv-restore">게스트 계정 로그인</button></section>`}
+ <button class="sv-go" data-act="sv-open">계정 연동하기</button>
+ <span class="sv-lks"><button class="sv-lk" data-act="ga-login">로그인</button><button class="sv-lk" data-act="ga-set">설정</button></span></section>`}
 function svMount(){if(!SV_ON)return;const pg=document.querySelector('#page .pg.melogin');
  if(pg&&svGuest()){const old=pg.querySelector('#svCard');const h=svCardHTML();if(!old){pg.insertAdjacentHTML('afterbegin',h);pg.classList.add('sv-on');track('save_view',{m:{n:svCnt().n}})}
   else if(old.outerHTML!==h)old.outerHTML=h}
  const up=document.querySelector('#page .pg.user');
  if(up&&svSaved()&&typeof PAGE!=='undefined'&&PAGE&&PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname&&!up.querySelector('#svMine')){
   const at=up.querySelector('#meNew')||up.firstElementChild;const w=document.createElement('section');w.id='svMine';w.className='sv-card sv-mine';
-  w.innerHTML=`<small class="sv-k">게스트 계정</small><h2>기록이 계정에 저장돼 있어요</h2><p>다른 기기에서는 나 탭의 "게스트 계정 로그인"에 게스트 코드를 넣으면 같은 기록이 열려요. 코드를 잃어버렸으면 새로 만들어요. 새 코드를 만들면 예전 코드는 쓸 수 없어요.</p>
+  w.innerHTML=`<small class="sv-k">게스트 계정</small><h2>기록이 계정에 저장돼 있어요</h2><p>다른 기기에서는 나 탭에서 "로그인"을 누르고 게스트 코드를 넣으면 같은 기록이 열려요. 코드를 잃어버렸으면 새로 만들어요. 새 코드를 만들면 예전 코드는 쓸 수 없어요.</p>
   <button class="sv-go" data-act="sv-newcode">새 게스트 코드 받기</button><button class="sv-lk" data-act="budlinksheet">구글로 이어서 더 안전하게</button>`;
   if(at&&at.parentNode===up)at.insertAdjacentElement('afterend',w);else up.prepend(w)}}
 if(SV_ON){new MutationObserver(()=>{if(document.querySelector('#page .pg.melogin:not(:has(#svCard))')||(svSaved()&&document.querySelector('#page .pg.user:not(:has(#svMine))')))svMount()}).observe(document.documentElement,{subtree:true,childList:true});
@@ -49,7 +49,7 @@ function svClose(){const d=document.getElementById('svSh');if(!d)return;d.remove
 /* ---- 저장 방법 네 가지(12/22 내 AI는 숨김, live_agent.js AIMENU_ON, docs/rules/2026-12-22-agent-ask-off.md. 이미 AI로 저장한 사람은 svRestore의 6자리 코드나 #open 링크로 돌아옴) ---- */
 function svOpen(from){if(!svGuest()){if(svSaved())return svNewCode();toast('이미 계정에 저장되고 있어요');return}
  const k=svCnt(),kk=typeof KKO!=='undefined'&&KKO.on,w=(a,t,s,ic)=>`<button class="sv-way" data-act="${a}"><i aria-hidden="true">${ic}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><em aria-hidden="true">›</em></button>`;
- svSheet(`<small class="sv-k">계정 받기</small><h2>${from==='need'?'이 기능은 계정이 있으면 열려요':k.v?`지금까지 고른 ${k.v}배역,<br>어떤 계정에 담을까요?`:'어떤 계정으로 할까요?'}</h2>${from==='need'?'<p>이메일 없이 게스트 계정만 받아도 돼요.</p>':''}
+ svSheet(`<small class="sv-k">계정 연동</small><h2>${from==='need'?'이 기능은 계정이 있으면 열려요':k.v?`지금까지 고른 ${k.v}배역,<br>어떤 계정에 담을까요?`:'어떤 계정으로 연동할까요?'}</h2>${from==='need'?'<p>이메일 없이 게스트 계정만 받아도 돼요.</p>':''}
  <div class="sv-ways">${w('sv-code','게스트 계정 받기','이메일 없이, 게스트 코드 하나로 로그인해요','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg>')}
  ${w('sv-g','구글 계정으로','','<svg viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>')}
  ${kk?w('sv-k2','카카오 계정으로','','<svg viewBox="0 0 24 24"><path fill="#FEE500" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>'):''}
@@ -109,7 +109,7 @@ if(SV_ON)new MutationObserver(()=>{const g=document.getElementById('gate');if(!g
 function svMoment(k){if(!SV_ON||!svGuest()||svM(k)||document.getElementById('svSh')||document.getElementById('gate'))return;const c=svCnt();if(!c.n)return;svMSet(k);
  const t=k==='back'?'다시 오셨네요. 이 기기의 기록, 계정에 담아 둘까요?':`지금까지 고른 ${c.v||c.n}${c.v?'배역':'개'}, 계정에 담아 둘까요?`;
  const d=svSheet(`<small class="sv-k">게스트 계정</small><h2>${t}</h2><p>기기를 바꿔도 이어 할 수 있어요. 이메일 없이 바로 받아요.</p>
- <div class="sv-acts"><button class="sv-go" data-act="sv-open">게스트 계정 받기</button><button class="sv-b2" data-act="sv-later">나중에</button></div>`,'sv-mo');track('save_moment',{m:{k,n:c.n}})}
+ <div class="sv-acts"><button class="sv-go" data-act="sv-open">계정 연동하기</button><button class="sv-b2" data-act="sv-later">나중에</button></div>`,'sv-mo');track('save_moment',{m:{k,n:c.n}})}
 if(SV_ON){const tr=track;track=function(k,o){const r=tr.apply(this,arguments);try{if(svGuest()){
   if(k==='hot_done')setTimeout(()=>svMoment('hot'),1800);
   else if((k==='guest_vote'||k==='vote_done')&&pend().length>=10)setTimeout(()=>svMoment('v10'),1500)}}catch(e){}return r};

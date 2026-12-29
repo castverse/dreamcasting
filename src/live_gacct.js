@@ -61,18 +61,18 @@ async function gaAcct(force){if(gaNoAcct())return null;if(!force&&GA.acct&&Date.
 setInterval(async()=>{if(!GA_ON||document.hidden)return;const s=document.getElementById('svMine');if(!s||s.dataset.ga)return;s.dataset.ga=1;
  const a=await gaAcct();if(!a||a.saved)return;
  s.innerHTML=`<small class="sv-k">내 기록</small><h2>지금은 이 기기에만 있어요</h2><p>게스트 계정을 받아 두면 다른 기기에서도, 기록을 지운 뒤에도 그대로 이어져요. 촉 순위와 리그 순위에도 올라가요.</p>
- <button class="sv-go" data-act="ga-acct" data-k="me">게스트 계정 받기</button>`},1500);
+ <button class="sv-go" data-act="ga-acct" data-k="me">계정 연동하기</button>`},1500);
 /* ---- 로그인 한 곳: 계정 시트 ---- */
 function gaAccount(from){const old=document.getElementById('gaSheet');if(old)old.remove();
  const w=document.createElement('div');w.id='gaSheet';w.className='ga-sh';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','계정 받기와 로그인');
- const it=(a,t,s,c)=>`<button class="ga-w${c?' '+c:''}" data-act="${a}"><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
+ const lg=from==='login',it=(a,t,s,c)=>`<button class="ga-w${c?' '+c:''}" data-act="${a}"><b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
  w.innerHTML=`<div class="ga-bg" data-act="ga-x"></div><div class="ga-in"><span class="ga-hd" aria-hidden="true"></span>
-  <h2>어떤 계정으로 할까요?</h2><p class="ga-s">지금까지 고른 표, 촉, 리그 팀이 그대로 옮겨져요</p>
-  ${it('ga-code','게스트 계정 받기','이메일 없이, 게스트 코드 하나로 로그인해요','main')}
-  ${it('ga-google','구글 계정으로','')}
+  <h2>${lg?'어떤 계정으로 로그인할까요?':'어떤 계정으로 연동할까요?'}</h2>${lg?'':'<p class="ga-s">지금까지 고른 표, 촉, 리그 팀이 그대로 옮겨져요</p>'}
+  ${lg?'':it('ga-code','게스트 계정 받기','이메일 없이, 게스트 코드 하나로 로그인해요','main')}
+  ${it('ga-google','구글 계정으로','',lg?'main':'')}
   ${typeof KKO!=='undefined'&&KKO.on?it('ga-kakao','카카오 계정으로','','kko'):''}
   ${AIMENU_ON?it('ga-ai','내 AI로','이메일 없이 내 AI 앱이 열쇠가 돼요','ai'):''}
-  <p class="ga-or">이미 게스트 계정이 있나요?</p>
+  ${lg?'':'<p class="ga-or">이미 게스트 계정이 있나요?</p>'}
   ${it('ga-restore','게스트 계정 로그인','받아 둔 게스트 코드를 넣어요')}
   <button class="ga-lk" data-act="ga-x">닫기</button></div>`;
  document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));track('ga_account',{m:{from:from||''}})}
@@ -89,6 +89,7 @@ setInterval(()=>{if(!GA_ON||document.hidden||gaNoAcct())return;
  try{const M=typeof PM!=='undefined'&&PM.mine;if(M&&(M.bets||[]).some(b=>b.result==='win'))gaAsk('pm_win','촉을 맞혔어요','받은 포인트와 적중 기록을 다른 기기에서도 지키려면 게스트 계정을 받아 두세요. 촉 순위에도 올라가요')}catch(e){}
  try{if(typeof FLG!=='undefined'&&FLG&&(FLG.picks||[]).length>=5)gaAsk('fl_full','내 팀을 다 꾸렸어요','게스트 계정을 받으면 리그 순위에 올라가고 다른 기기에서도 내 팀을 이어 꾸려요')}catch(e){}},5000);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="ga-"]');if(!b)return;const a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();
+ if(a==='ga-login'){gaAccount('login');return}if(a==='ga-set'){st1Open();return}
  if(a==='ga-acct'){gaAccount(b.dataset.k||'');return}
  if(a==='ga-x'){gaClose('gaSheet');return}
  if(a==='ga-yes'){const k=(document.getElementById('gaAsk')||{}).dataset;track('ga_yes',{m:{k:k&&k.k}});gaClose('gaAsk');setTimeout(()=>gaAccount('ask'),200);return}

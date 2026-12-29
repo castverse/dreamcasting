@@ -96,6 +96,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div class="sub">신고되었거나 숨겨진 포스터, 검수 대기 포스터, 최근 3일 포스터예요. 신고 3건이면 자동으로 숨겨져요.</div>
 <div class="card"><div id="viSt" class="i">AI 검수 상태 확인 중</div><div class="act wrap" style="margin-top:8px"><button data-vitoggle>AI 검수 켜기/끄기</button><button data-virun>대기 포스터 지금 검수</button><button data-viext>바깥 후보 썸네일 판정</button></div><div class="i" style="margin-top:6px">켜면 새 팬 포스터는 AI가 먼저 보고 공개, 비공개, 운영자 확인으로 나눠요. 키(GEMINI_API_KEY 또는 ANTHROPIC_API_KEY)를 Supabase 비밀값에 넣은 뒤 켜 주세요.</div></div>
 <div id="faAdm"><div class="msg">불러오는 중</div></div>
+<h1 style="margin-top:22px">이야기에 붙인 사진, PDF, 링크</h1><div class="sub">확인이 필요한 것, 숨긴 것, 최근 3일 것이에요. 확인이 필요한 것은 공개를 눌러야 다른 사람에게 보여요.</div>
+<div id="foAdm"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="ext"><h1>바깥 화제 링크</h1>
 <div class="sub">"이 작품을 드라마나 영화로 만든다면 이 배우가 이 배역"이라는 영상과 글, 실사화 캐스팅 소식만 매일 모아요.<br>게임 영상, 배우 이름 없는 AI 실사화, 예고편과 리뷰는 자동으로 거절함에 이유와 함께 들어가고, 거기서 되살릴 수 있어요.<br>원작자 게시물만 승인해 주세요. 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 붙어요.</div>
@@ -285,6 +287,11 @@ async function invLoad(){const {data,error}=await sb.rpc('invite_admin');if(erro
  $('#invTree').innerHTML=(data.tree||[]).map(t=>`<div>${esc(t.who)} ← ${esc(t.by)} (${esc(t.code)}, ${kst(t.at)})</div>`).join('')||'아직 초대로 가입한 사람이 없어요'}
 async function viLoad(){const {data}=await sb.from('app_config').select('v').eq('k','vision').maybeSingle();const on=!!(data&&data.v&&data.v.on);$('#viSt').innerHTML=`AI 검수 <b>${on?'켜짐':'꺼짐'}</b>`;$('#viSt').dataset.on=on?1:0}
 async function viRun(body){const {data,error}=await sb.functions.invoke('vision',{body});if(error){alert(error.message);return}if(data&&data.skip){alert('AI 키가 아직 없어요. Supabase 비밀값에 GEMINI_API_KEY를 넣어 주세요');return}alert('판정 '+(data.fan??data.ext??0)+'건');faAdmLoad();exLoad()}
+async function foAdmLoad(){const {data,error}=await sb.rpc('forum_att_admin'),L=data||[];if(error){$('#foAdm').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
+ const S={},ps=L.filter(a=>a.path).map(a=>a.path);if(ps.length){const {data:g}=await sb.storage.from('forumin').createSignedUrls(ps,3600);(g||[]).forEach(x=>{if(x.signedUrl)S[x.path]=x.signedUrl})}
+ const N={live:'공개',hidden:'숨김',review:'확인 필요',wait:'검사 대기'};
+ $('#foAdm').innerHTML=L.map(a=>`<div class="card"><div class="bk">${a.kind==='img'&&S[a.path]?`<img src="${esc(S[a.path])}" alt="" style="width:120px;height:auto;border-radius:6px">`:''}<div><div><span class="st ${a.st==='live'?'open':''}">${N[a.st]||esc(a.st)}</span><b>${esc(a.title||'팬 이야기')}</b></div><div class="i">${esc(a.nick||'')}${a.ai?', AI로 만든 그림':''}</div><div class="i">${esc(a.body||'')}</div>${a.kind==='pdf'&&S[a.path]?`<a href="${esc(S[a.path])}" target="_blank" rel="noopener">${esc(a.name||'PDF 열기')}</a>`:''}${a.url?`<div class="i">${esc(a.url)}</div>`:''}${a.vision?`<div class="i">AI 판정: ${esc(a.vision.verdict||'')}${(a.vision.why||[]).length?' ('+esc([].concat(a.vision.why).join(', '))+')':''}</div>`:''}</div></div>
+ <div class="act wrap"><button data-foa="live" data-id="${a.id}">공개</button><button data-foa="hidden" data-id="${a.id}">숨김</button></div></div>`).join('')||'<div class="msg">확인할 것이 없어요.</div>'}
 async function faAdmLoad(){const {data,error}=await sb.rpc('fanart_admin');if(error){$('#faAdm').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
  const u=p=>SB_URL+'/storage/v1/object/public/fanart/'+String(p).split('/').map(encodeURIComponent).join('/');
  $('#faAdm').innerHTML=(data||[]).length?data.map(a=>`<div class="card"><div class="bk"><img src="${esc(u(a.path))}" alt="" style="width:90px;height:auto;border-radius:6px"><div><div><span class="st ${a.status==='live'?'open':''}">${a.status==='live'?'공개':a.status==='hidden'?'숨김':a.status==='pending'?'검수 대기':a.status}</span><b>${esc(a.title)}</b></div><div class="i">${esc(a.nick||'')}, ♥ ${a.likes}, 신고 ${a.reports}${a.ai?', AI':''}</div>${a.cap?`<div class="i">${esc(a.cap)}</div>`:''}${a.vision?`<div class="i">AI 판정: <b>${a.vision.verdict==='ok'?'공개':a.vision.verdict==='block'?'비공개':'운영자 확인'}</b>${(a.vision.why||[]).length?' ('+a.vision.why.map(esc).join(', ')+')':''}${a.vision.note?', '+esc(a.vision.note):''}</div>`:''}${(a.why||[]).length?`<div class="i">신고 이유: ${a.why.map(esc).join(' / ')}</div>`:''}</div></div>
@@ -299,6 +306,7 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-vitoggle]')){const on=$('#viSt').dataset.on==='1';if(!confirm(on?'AI 검수를 끌까요? 새 포스터가 바로 공개돼요':'AI 검수를 켤까요? 새 포스터는 검수 뒤 공개돼요'))return;const {error}=await sb.rpc('vision_toggle',{onoff:!on});if(error){alert(error.message);return}viLoad();return}
  if(e.target.closest('[data-virun]')){viRun({});return}
  if(e.target.closest('[data-viext]')){viRun({ext:true});return}
+ const fo=e.target.closest('[data-foa]');if(fo){const {error}=await sb.rpc('forum_att_admin_set',{p_id:+fo.dataset.id,p_st:fo.dataset.foa});if(error){alert(error.message);return}await sb.functions.invoke('vision',{body:{forum:true}});foAdmLoad();return}
  const f=e.target.closest('[data-fa]');if(f){if(f.dataset.fa==='removed'&&!confirm('이 포스터를 삭제할까요?'))return;const {error}=await sb.rpc('fanart_admin_set',{aid:+f.dataset.id,st:f.dataset.fa});if(error){alert(error.message);return}faAdmLoad()}
 });
 const EXK={edit:'배우 연기 편집',fan_cast:'가상 캐스팅',rumor:'실사화, 캐스팅 소식',synchro:'원작 비교, 싱크로',roundup:'여러 작품 중 이 판 구간'};
@@ -484,7 +492,7 @@ document.addEventListener('change',async e=>{const b=e.target.closest('[data-cb]
 
 /* 구글에서 돌아온 주소(#access_token)는 로그인 처리가 읽은 뒤에 탭 주소로 바꿈. 먼저 바꾸면 로그인이 사라짐 */
 const admStart=()=>{tab(ADM_TAB.slice(1).replace(/[^a-z]/g,'')||'bi');if(!document.querySelector('.pane.on'))tab('bi');if(ADM_TAB==='#cfr')setTimeout(cfrLoad,800);if(ADM_TAB==='#cost')setTimeout(costLoad,800);if(ADM_TAB==='#fad')fadLoad();};if(ADM_BACK)sb.auth.initialize().finally(admStart);else admStart();
-sb.auth.getSession().then(({data:{session}})=>{if(session){snsLoad();if(ADM_TAB!=='#fad')fadCount();biLoad();exLoad();awLoad();evLoad();bkLoad();csLoad();invLoad();faAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 눌러 주세요</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
+sb.auth.getSession().then(({data:{session}})=>{if(session){snsLoad();if(ADM_TAB!=='#fad')fadCount();biLoad();exLoad();awLoad();evLoad();bkLoad();csLoad();invLoad();faAdmLoad();foAdmLoad();viLoad()}else{$('#bi').innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 눌러 주세요</div>';$('#evList').innerHTML='';$('#bkList').innerHTML=''}});
 }
 
 /* 12/3 작품 제안판 → 판 초안 */

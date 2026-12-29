@@ -71,9 +71,11 @@ async function adSee(id){const r=adRows().find(x=>x.id===id),c=r&&r.c,w=c&&adWhe
  const pv=AD.pv={k:w.k,key:w.key,d:c,note:w.note,run:w.run||0};track('ad_see',{m:{k:w.k,live:w.run?1:0}});
  const fail=()=>{if(AD.pv===pv)AD.pv=null;toast('광고 자리를 열지 못했어요. 잠시 후 다시 눌러 주세요')};
  /* 배우와 판은 그 칸을 열고, 결과 화면은 그 종류의 판(다 고른 판 먼저) 결과에서 "다음" 칸을 엶. 표는 건드리지 않음 */
- let open,sel;
+ let open,sel,nb=0;
  try{if(w.k==='actor'){let n=w.n;if(!n){const {data}=await sb.from('people').select('name').eq('id',+w.key).maybeSingle();n=data&&data.name}if(!n){fail();return}
-   adClose();rtHide();hashGo('#a/'+encodeURIComponent(n)+'~'+w.key);sel='.ap2-pn[data-t="cheer"]>.adslot';open=()=>{if(PAGE&&String(PAGE.pid)===String(w.key)&&ap2R()&&(AP2.tab!=='cheer'||ap2R().querySelector('.ap2-sub').hidden))ap2Open('cheer',true)}}
+   adClose();rtHide();hashGo('#a/'+encodeURIComponent(n)+'~'+w.key);sel='.ap2-pn[data-t="cheer"]>.adslot';open=()=>{if(!PAGE||String(PAGE.pid)!==String(w.key))return;const sb=ap2R()&&ap2R().querySelector('.ap2-sub');
+    /* 데스크탑은 넓어진 응원하기 칸. 새 화면이 그려질 때까지 잠깐 기다리고, 이미 칸 안을 보고 있으면 그 화면의 자리로 */
+    if(adDt()&&S8.on&&!PAGE.died&&!(sb&&!sb.hidden)&&nb++<25){sel='#dtM .dt-s8';if(document.querySelector('#dtM>.s8.act')){if(!adBand()){S8V.act.go(3);dtPaint()}adMountBand()}return}sel='.ap2-pn[data-t="cheer"]>.adslot';if(PAGE&&String(PAGE.pid)===String(w.key)&&ap2R()&&(AP2.tab!=='cheer'||ap2R().querySelector('.ap2-sub').hidden))ap2Open('cheer',true)}}
   else if(w.k==='topic'){if(!TOPICS.some(t=>t.id===w.key)){fail();return}adClose();rtHide();hashGo('#'+w.key);sel='#topicView>.adslot.as-t';open=()=>{if(!PAGE&&SEL===w.key&&curView()==='topic'&&!RT.tp.panel){setTTab('vote');RT.tp.tid=SEL;RT.tp.panel=true;rtTpPaint()}}}
   else{if(!DECK.length)await loadDeck();const t=DECK.find(d=>d.cat===w.key&&firstOpenRole(d)>=d.roles.length)||fsHot().find(x=>x.cat===w.key);if(!t){fail();return}
    adClose();rtHide();await goDeck(t.id,null,null,'ad');sel=adDt()?'#dtM .dt-ad':'.d4-ad';open=()=>{const c=curTopic();if(adDt()){if(c&&c.id===t.id&&DR<c.roles.length){DR=c.roles.length;renderDeck()}adMountDesk();return}if(DECKV&&c&&c.id===t.id&&!document.querySelector('.d4-ad')){DR=c.roles.length;renderDeck();D4.pane='next';d4Paint()}}}}
@@ -85,6 +87,14 @@ addEventListener('hashchange',()=>{if(AD.pv&&AD.pv.ok){AD.pv=null;adRe()}});
 /* 배우 페이지: 응원하기 칸 맨 위 */
 function adMountActor(){if(adOff()||typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;const pn=document.querySelector('.ap2-pn[data-t="cheer"]');if(!pn)return;
  let s=pn.querySelector(':scope>.adslot.as-a');if(!s){s=adSlotEl('as-a');pn.prepend(s)}adServe(s,'actor',PAGE.pid)}
+/* 데스크탑 배우 페이지(12/28 사선 칸, live_s8b.js): 응원하기 칸이 넓어지면 버튼 바로 아래. 소식과 기념일로 들어간 화면의 자리는 위 adMountActor 그대로.
+   줄 자리는 s8Slant가 사선을 따라 놓고, 칸 아래로 넘치면 날짜 글자를 줄이고(.adc-tg), 그래도 넘치면 묶음을 그만큼 올림 */
+const adBand=()=>adDt()&&document.querySelector('#dtM>.s8.act>.s8-p.in[data-p="3"] .s8-fl');
+function adMountBand(){const f=adBand();if(!f||adOff()||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;let s=f.querySelector(':scope>.dt-s8');
+ if(!s){s=AD.ds8||(AD.ds8=adSlotEl('dt-ad dt-s8'));f.appendChild(s)}adServe(s,'actor',PAGE.pid);const P=f.closest('.s8-p');s.style.width=Math.max(240,Math.min(590*s8U(),parseFloat(P.style.width)-s8S()-46*s8U()))+'px';const k=[f.offsetTop,s.style.width,s.offsetHeight,s.dataset.ad].join();if(s._k===k&&s._f===f)return;
+ const ov=()=>{s8Slant(f);return f.offsetTop+f.offsetHeight-s8Hh()+12};f._y=f._y||f.dataset.y;f.dataset.y=f._y;f.classList.remove('adc-tg');if(ov()>0){f.classList.add('adc-tg');const o=ov();if(o>0){f.dataset.y=f._y-o*796/s8Hh();s8Slant(f)}}s._f=f;s._k=[f.offsetTop,s.style.width,s.offsetHeight,s.dataset.ad].join()}
+/* 칸은 클래스만 바뀌며 넓어져서 아래 감시(칸 추가)가 모를 수 있으므로 누른 뒤에도 한 번 붙임 */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dtM [data-s8]'))setTimeout(()=>{try{adMountBand()}catch(e){}},30)});
 /* 작품 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;
  let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}
@@ -98,7 +108,7 @@ const adDt=()=>typeof DT!=='undefined'&&DT.on;
 function adMountDesk(){if(!adDt())return;const w=document.querySelector('#dtM.v-work .dt-wt'),t=w&&curView()==='deck'&&curTopic();if(!t||!t.cat)return;
  const on=!adOff()&&(!!w.querySelector('[data-dt="wnext"]')||!!(AD.pv&&AD.pv.k==='result'&&AD.pv.key===t.cat));let s=w.querySelector('.dt-ad');if(!on){if(s)s.remove();return}
  if(!s){s=AD.dts||(AD.dts=adSlotEl('dt-ad'));w.appendChild(s)}adServe(s,'result',t.cat)}
-if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMountDesk();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMountDesk();adMountBand();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
 
 /* 띠 누르기, 신고 */
 if(AD_ON)document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="adb-"]');if(!b)return;const a=b.dataset.act;
@@ -218,9 +228,9 @@ function adMini(k){if(adDt())return adMiniDt(k);const p=adPvKey(k),ad=(txt,occ,b
  if(k==='topic'){const u=adImg(k,p.key),c=AD.tp[p.key]||{r:['','',''],c:['','']};return `<div class="am-in">${ad('다시 봐도 최고예요','응원',3)}<div class="am-hd"><span${arcBg(u)}></span><b>${esc(p.n||'작품 이름')}</b></div>${tabs(['배역 투표','팀','이야기','작품 정보'],'배역 투표','p')}<b class="am-n">${esc(c.r[0]||'배역')}</b><div class="am-c">${c.c.map(n=>`<span${arcBg(n?arcFace(n,''):'')}><b>${esc(n?dnS(n):'')}</b></span>`).join('')}</div></div>${tb}`}
  const L=fsHot().filter(t=>!p.key||t.cat===p.key).slice(0,3);return `<div class="am-in r">${tabs(['내 선택','모두의 선택','이야기','다음'],'다음','s')}${['이 배우의 다른 배역','닮은 배역','비슷한 작품'].map((h,i)=>`<div class="am-r"><span${L[i]?arcBg(arcPo(fsPo(L[i]))):''}></span><p><small>${h}</small><b>${esc(L[i]?`《${L[i].title}》`:'')}</b></p></div>`).join('')}${ad('오늘도 즐겁게 캐스팅해요','응원',2)}<div class="am-go">다음 판 고르기</div></div>${tb}`}
 /* 데스크탑에서 보는 중이면(12/28 David) 데스크탑 화면을 1440 x 900으로 그려 줄임. 띠가 걸리는 곳은 실제 데스크탑 화면과 같게(docs/rules/2026-12-28-ad-desktop.md). ad 넣을 띠 */
-const AD_WHERE={actor:'배우 페이지에서 응원하기를 누르면 맨 위에 나와요',topic:'작품 페이지의 이야기와 작품 정보 맨 위에 나와요',result:'배역을 다 고른 화면의 왼쪽 아래에 나와요'};
+const AD_WHERE={actor:'배우 페이지에서 응원하기를 누르면 나와요',topic:'작품 페이지의 이야기와 작품 정보 맨 위에 나와요',result:'배역을 다 고른 화면의 왼쪽 아래에 나와요'};
 function adMiniDt(k,ad){const p=adPvKey(k),nm=n=>esc(n?dnS(n):''),hd=on=>`<div class="wm-hd"><b>CASTVERSE</b>${['내 최애','캐스팅','나','아카이브','이야기'].map(x=>`<span${x===on?' class="on"':''}>${x}</span>`).join('')}<i></i></div>`,tabs=(L,on)=>`<div class="wm-tb">${L.map(x=>`<span${x===on?' class="on"':''}>${x}</span>`).join('')}</div>`,ln='<div class="wm-bx"><i></i><i></i></div>';
- if(k==='actor')return `${hd('아카이브')}<div class="wm-ph"${arcBg(adImg(k,p.key,p.n))}></div><div class="wm-rt"><b class="wm-n">${nm(p.n)||'배우 이름'}</b>${tabs(['알아보기','캐스팅','응원하기','팬 라운지'],'응원하기')}${ad||adDemo('오래오래 좋아할게요',1,'silhouette')}${ln}${ln}${ln}</div>`;
+ if(k==='actor')return `${hd('아카이브')}<div class="wm-s8"><div class="p0"${arcBg(adImg(k,p.key,p.n))}><b class="wm-n">${nm(p.n)||'배우 이름'}</b></div><div class="p1"><em>알아보기</em></div><div class="p2"><em>캐스팅</em></div><div class="p3"><span${arcBg(adImg(k,p.key,p.n))}></span><div class="l0">오늘의 응원</div><b class="l1">응원</b><div class="l2"><i class="m">오늘의 응원 보내기</i><i>소식과 기념일</i></div><div class="l3">${ad||adDemo('오래오래 좋아할게요',1,'silhouette')}</div></div><div class="p4"><em>팬 라운지</em></div></div>`;
  if(k==='topic')return `${hd('캐스팅')}<div class="wm-md">${ad||adDemo('다시 봐도 최고예요',3)}<div class="wm-tt"><span${arcBg(adImg(k,p.key))}></span><b>${esc(p.n||'작품 이름')}</b></div>${tabs(['배역 투표','팀','이야기','작품 정보'],'이야기')}${ln}${ln}${ln}</div>`;
  const t=adResT(p.key),c=t&&AD.tp['r:'+t.id],R=(c&&c.length?c:[{},{},{},{}]);
  return `${hd('캐스팅')}<div class="wm-po"${t?arcBg(arcPo(fsPo(t))):''}></div><div class="wm-wt"><b class="wm-n">${esc(t?t.title:'작품 이름')}</b><p>모든 배역을 채웠어요</p><u>다음 작품 고르기</u><u>친구에게 물어보기</u>${ad||adDemo('오늘도 즐겁게 캐스팅해요',2)}</div><div class="wm-rl">${R.map(x=>`<div><span${arcBg(x.o?arcFace(x.o,''):'')}><b>${nm(x.o)}</b></span><span${arcBg(x.c?arcFace(x.c,''):'')}><b>${x.c?'대신<br>'+nm(x.c):''}</b></span></div>`).join('')}</div>`}

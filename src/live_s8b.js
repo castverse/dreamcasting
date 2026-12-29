@@ -26,7 +26,7 @@ function s8Act(){const pg=document.querySelector('.pg.actor'),nm=dnS(PAGE.name),
    `<div class="s8-bt">${W.length?s8B('필모 전체','film'):''}${s8B(died?'더 보기':'수상과 동료 배우','sub','',{k:T[0][0]})}</div>`])});
  /* 캐스팅 */
  let cast;if(died)cast=s8P(2,{c:'key',l:lab(1),ba:ph[1]?s8Ph(ph[1],{h:.73,at:.4,w:300,c:'cv'}):'',cl:ft(lab(1),'')});
- else{const mine=r0&&!r&&r0.mine;cast=s8P(2,{c:'o key',l:lab(1),cl:r0?`<span class="s8-ct"><b style="${dtFs(ch)}">${esc(ch)}</b><small>《${esc(r0.title)}》<br>${mine?`내 한 표는 ${esc(mineNm(r0.mine))}`:'배역 후보예요'}</small></span>${ft(lab(1),r?'한 표 주기':'다음 배역 기다리기')}`:`<span class="s8-ct g"><b>어떤<br>배역이<br>좋을까요?</b></span>${ft(lab(1),'배역 찾아 주기')}`,
+ else{const mine=r0&&!r&&r0.mine;cast=s8P(2,{c:'o key',l:lab(1),cl:r0?`<span class="s8-ct"><b style="--n:${Math.max(2,...ch.split(/\s+/).map(x=>[...x].length))}">${esc(ch)}</b><small>《${esc(r0.title)}》<br>${mine?`내 한 표는 ${esc(mineNm(r0.mine))}`:'배역 후보예요'}</small></span>${ft(lab(1),r?'한 표 주기':'다음 배역 기다리기')}`:`<span class="s8-ct g"><b>어떤<br>배역이<br>좋을까요?</b></span>${ft(lab(1),'배역 찾아 주기')}`,
    op:r?s8Fl(90,520,[`<p class="s8-k2">《${esc(r.title)}》</p>`,`<h2 class="s8-hx" style="${dtFs(ch+'이')}">${esc(jj(ch,'이','가'))}<br>${esc(nm)}${jj(nm,'이라면','라면').slice(nm.length)}?</h2>`,`<div class="s8-bt">${s8B(`${nm}에게 한 표`,'vote','k big',{rid:+r.role_id,tid:r.topic_id,cid:+r.cid})}</div>`,`<div class="s8-lk">${s8L('다른 후보와 비교하기','cmp',{rid:+r.role_id,tid:r.topic_id})}${s8L('어울릴 배역 더 찾기','sub',{k:'cast'})}</div>`])
     :s8Fl(90,520,[r0?`<p class="s8-k2">지금 후보인 배역은 모두 골랐어요</p>`:'<p class="s8-k2">지금 후보인 배역이 없어요</p>',`<h2 class="s8-hx" style="--n:6">다음엔<br>어떤 배역이<br>좋을까요?</h2>`,`<div class="s8-bt">${s8B('어울릴 배역 찾기','sub','k big',{k:'cast'})}</div>`])})}
  /* 응원하기 */

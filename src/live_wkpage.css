@@ -56,6 +56,7 @@ body.wkp-on #cvBack,body.wkp-on .abk,body.wkp-on #tnBar{display:none!important}
 .wkp-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.86))}
 .wkp-cap b,.wkp-cap small,.wkp-w b,.wkp-w small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wkp-cap b{font-size:15px;line-height:20px}
+.wkp-g3.all .wkp-cap b{white-space:normal;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}/* 모두 보기에서는 긴 이름(우에하라 타카코, Daniel Henney)을 두 줄로 */
 .wkp-cap small{font-size:12px;line-height:16px;opacity:.85}
 .wkp-w{display:block;min-width:0;padding:0;border:0;background:none;color:var(--ds-ink);font:inherit;text-align:left;cursor:pointer}
 .wkp-po{display:block;height:clamp(60px,10.5dvh,110px);border-radius:var(--ds-r-s);background:var(--ds-s3) 50% 22%/cover no-repeat}

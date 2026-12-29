@@ -46,7 +46,7 @@ S8A.mbk=b=>{SHF.k=b.dataset.k};S8A.mpg=b=>{const y=shfList(ARC.mine)[+b.dataset.
 S8A.mcast=b=>goDeck(b.dataset.tid,+b.dataset.id,null,'shelf');S8A.mwk=b=>openWork(b.dataset.m,+b.dataset.id);
 S8V.arc.h=()=>{const o=s8ArcI(),F=[s8Works1,s8Actors,s8Roles1,s8Mine1];return s8Wrap('arc a'+o,S8_ARC.map(([,l],i)=>s8P(i+1,{c:'key',l,cl:s8Tl(l),op:i+1===o?F[i]():''})).join(''))};
 
-if(S8.on){const f=dtView;dtView=function(){const v=f.apply(this,arguments);return v==='col'&&!RT.k&&document.body.classList.contains('arc-on')&&dtTry(s8ArcI,0)?'arc':v};
+if(S8.on){const f=dtView;dtView=function(){const v=f.apply(this,arguments);return v==='col'&&!RT.k&&!dtTry(()=>wpOn(),false)&&document.body.classList.contains('arc-on')&&dtTry(s8ArcI,0)?'arc':v};
  for(const n of ['arcPaint','wcDraw']){const g=eval(n),h=function(){const r=g.apply(this,arguments);if(DT.on){if(n==='wcDraw'&&DT.v==='arc'&&document.getElementById('s8Rl'))s8RailSoon();else setTimeout(()=>dtTry(dtPaint),0)}return r};if(n==='arcPaint')arcPaint=h;else wcDraw=h}
  {const g=arcMine;arcMine=function(){const p=g.apply(this,arguments);if(DT.on&&DT.v==='arc')Promise.resolve(p).then(()=>dtTry(dtPaint)).catch(()=>{});return p}}
  addEventListener('hashchange',()=>{if(arcHash()!=='types')S8R.list=''});

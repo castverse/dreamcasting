@@ -103,7 +103,7 @@ async function person(id: number, token: string) {
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
   if (!bio) { const e = await tm(`/person/${row.tmdb_id}`, { language: "en-US" }, token); bio = e?.biography || ""; }
-  const bioEn = bio && enOnly(bio) ? bio.slice(0, 3000) : "";
+  const bioEn = bio && enOnly(bio) ? bio.replace(/\u00a0/g, " ").slice(0, 3000) : "";
   const seen = new Set<string>();
   const all = (d.combined_credits?.cast || [])
     .filter((x: Record<string, unknown>) => !((x.genre_ids as number[]) || []).some((g) => SKIP.includes(g)))
@@ -178,11 +178,12 @@ ${en}`;
   try {
     const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
     const o = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string; t?: [string, string][] };
+    const nen = nz(en);
     let k0 = String(o.k || "").replace(/役/g, "역").replace(/\u00a0/g, " ");
     // 한글 작품명은 영어 제목의 짝이 맞을 때만. 아니면 원문 이름으로 되돌리고, 되돌릴 짝이 없으면 쓰지 않음
     for (const m of new Set([...k0.matchAll(/《([^》]+)》/g)].map((x) => x[1]))) {
-      if (!/[가-힣]/.test(m)) continue;
-      const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && en.includes(String(x[0])));
+      if (!/[가-힣]/.test(m) || [...pair].some(([e, t]) => nz(t) === nz(m) && e && nen.includes(e))) continue;
+      const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && nz(String(x[0])) && nen.includes(nz(String(x[0]))));
       if (!e) return "";
       const ko = pair.get(nz(String(e[0]))), to = ko || String(e[0]);
       if (nz(to) !== nz(m)) k0 = k0.split(`《${m}》`).join(`《${to}》`);

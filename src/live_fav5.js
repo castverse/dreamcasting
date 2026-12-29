@@ -25,13 +25,13 @@ async function f5Load(x,force){const s=f5S(x);if(s.d&&!force)return s;if(s.p)ret
  return s.p=(async()=>{try{const d=await rpc('fan_home',{p_k:x.k,p_ref:String(x.ref),p_sid:SID||null});s.d=d||null;s.err=!d;
   if(d){const nw=await rpc('news_feed',{lim:8,k:null,who:d.who||[]}).catch(()=>[]);s.nw=(nw||[]).filter(n=>n.kind!=='incident');
    const T=d.today||[];s.r=0;const nm=[...(d.who||[]),...T.slice(0,2).flatMap(r=>(r.cands||[]).slice(0,4).map(c=>c.name)),...(d.mine||[]).map(m=>m.name),...((d.others||[]).flat()).map(m=>m&&m.name),x.k==='a'&&d.near?d.near.name:''].filter(Boolean);
-   await loadNames([...new Set(nm)]).catch(()=>{});if(x.k==='a'&&!d.died)f5Photos(x,d)}}
+   await loadNames([...new Set(nm)]).catch(()=>{});if(F6_ON)f6Load(x,d).catch(()=>{});else if(x.k==='a'&&!d.died)f5Photos(x,d)}}
   catch(e){s.err=true}s.p=null;return s})()}
 /* 같은 배우의 다른 사진: 화면마다 다른 얼굴로. 대표 사진 먼저, TMDB 인물 사진(pimg)의 세로 사진 다음 */
 async function f5Photos(x,d){const id=d.roles&&d.roles[0]&&d.roles[0].rp;if(!id||F5.ph[x.ref])return;F5.ph[x.ref]=[];
  try{const r=await sb.functions.invoke('pimg',{body:{ids:[+id]}}),L=(r.data&&r.data[String(id)])||[],m=pfPath(c2Ph(d.label));
   F5.ph[x.ref]=L.filter(p=>p.p&&p.h>=900&&p.h>p.w&&p.p!==m).slice(0,2).map(p=>'https://image.tmdb.org/t/p/h632'+p.p);if(F5.ph[x.ref].length)f5Paint()}catch(e){}}
-function f5Face(x,d,i){const L=[c2Ph(d.label),...(F5.ph[x.ref]||[])].filter(Boolean);return L[i%Math.max(1,L.length)]||''}
+function f5Face(x,d,i){const o=F6_ON&&F6.ph[String(x.ref)],L=[o&&o.m?f6U('/'+o.m):c2Ph(d.label),...(o?o.P.map(p=>f6U(p)):F5.ph[x.ref]||[])].filter(Boolean);return L[i%Math.max(1,L.length)]||''}
 
 /* ---------- 화면 하나씩 ---------- */
 function f5Sec(k,hero,h,p,b,ex){return `<section class="f5-s" data-s="${k}"><div class="f5-h">${hero}</div>${ex||''}<div class="f5-t"><h2${String(h).replace(/<[^>]+>/g,'').length>24?' class="sm"':''}>${h}</h2>${p?`<p>${p}</p>`:''}</div><div class="f5-bs">${b||''}</div></section>`}
@@ -42,14 +42,16 @@ function f5News(x,d,s){const n=s.nw&&s.nw[s.n%s.nw.length];if(!n)return '';const
  return f5Sec('now',f5Img(x.k==='w'?c2Ph(who):f5Face(x,d,0),'',dnS(who)),esc(n.title),esc([x.k==='w'?f5Nm(who):'',n.source||'',n.pub?tk2Ago(n.pub):''].filter(Boolean).join(', ')),f5Btn('소식 보기','news')+(s.nw.length>1?f5Btn('다른 소식','newsnx'):''))}
 function f5If(x,d,s){if(d.died)return '';const T=d.today||[],r=T[s.r],done=!r||!Object.keys(r).length;
  const back=s.last?f5Lk('방금 답 바꾸기','redo'):'';
- if(done){const m=(d.mine||[]).length;return f5Sec('if',x.k==='a'?f5Img(f5Face(x,d,1),'',d.label):f5Img(f5Po(d.po),'po',d.label),T.length?'오늘 배역은 <br>모두 골랐어요':'맡길 배역을 <br>찾는 중이에요',T.length?(x.k==='a'?'내일 새 배역이 와요':'배역마다 언제든 다시 고를 수 있어요'):'다른 최애를 먼저 볼까요?',(m?f5Btn(x.k==='a'?'맡긴 배역 보기':`내가 만든 ${d.label} 보기`,'to',{to:'keep'}):'')+back)}
+ if(done){const m=(d.mine||[]).length;return f5Sec('if',x.k==='a'?f5Img(f5Face(x,d,1),'',d.label):f5Img(f5Po(d.po),'po',d.label),T.length?'오늘 배역은 <br>모두 골랐어요':'맡길 배역을 <br>찾는 중이에요',T.length?(x.k==='a'?'내일 새 배역이 와요':'배역마다 언제든 다시 고를 수 있어요'):'어울릴 배역을 찾으면 여기에 올려 드려요. 그동안 캐스팅에서 배역을 골라 보세요.',(T.length?'':f5Btn('캐스팅하러 가기','f6go'))+(m?f5Btn(x.k==='a'?'맡긴 배역 보기':`내가 만든 ${d.label} 보기`,'to',{to:'keep'}):'')+back)}
  const ch=f5Ch(r);
  if(x.k==='a')return f5Sec('if',f5Img(f5Face(x,d,1),'',d.label),`${esc(jj(ch,'이','가'))} <br>${esc(jj(f5Nm(d.label),'이었다면','였다면'))}?`,`<button type="button" class="f5-w" data-f5="side" data-k="w" data-ref="${esc(r.key)}" data-l="${esc(r.t)}">《${esc(r.t)}》 보러 가기 ›</button>`,f5Btn('어울려요','yes')+f5Btn('글쎄요','no')+back,`<div class="f5-po">${f5Img(f5Po(r.po,'w342'),'',r.t)}</div>`);
  const C=r.cands||[],c=s.pick&&s.pick.rp===r.rp?s.pick:C[(s.c[r.rp]||0)%Math.max(1,C.length)];if(!c)return '';
  return f5Sec('if',f5Img(c2Ph(c.name),'',dnS(c.name)),`${esc(jj(ch,'이','가'))} <br>${esc(jj(f5Nm(c.name),'이었다면','였다면'))}?`,r.op?`<button type="button" class="f5-w" data-f5="side" data-k="a" data-ref="${r.op}" data-l="${esc(r.o)}">원작에서는 ${esc(f5Nm(r.o))} ›</button>`:`원작에서는 ${esc(r.o)}`,f5Btn('어울려요','yes')+f5Btn('다른 배우','nope')+f5Lk('직접 찾기','find')+back)}
-function f5With(x,d,s){if(d.died)return '';const O=d.others||[],me=(d.mine||[]).length||s.ans,face=()=>x.k==='a'?f5Img(f5Face(x,d,2),'',d.label):f5Img(f5Po(d.po),'po',d.label);
- if(!me)return f5Sec('with',face(),'다른 팬은 <br>어떻게 골랐을까요?','내가 먼저 한 번 고르면 보여 드려요',f5Btn('먼저 골라 보기','to',{to:'if'}));
- if(!O.length)return f5Sec('with',face(),`${esc(jj(f5Nm(d.label),'을','를'))} <br>가장 먼저 상상한 팬`,'다음 팬이 고르면 여기에서 만나요',f5Btn(x.k==='a'?'배역 더 맡기기':'배역 더 고르기','to',{to:'if'}));
+function f5With(x,d,s){if(d.died)return '';const V=s.f6v||[],w=V.length&&V[s.f6i%V.length];
+ if(w){const c=f6Cmp(w);return f5Sec('with',f5Img(c2Ph(w.nm),'',dnS(w.nm)),c.h,c.p,(V.length>1?f5Btn('다른 배역 비교','f6nx'):'')+((s.f6o||[]).length?f5Btn('다른 배역 고르기','f6go'):''))}
+ const O=d.others||[],me=(d.mine||[]).length||s.ans,face=()=>x.k==='a'?f5Img(f5Face(x,d,2),'',d.label):f5Img(f5Po(d.po),'po',d.label);
+ if(!me)return f5Sec('with',face(),'다른 팬은 <br>어떻게 골랐을까요?',f6Ask(x,d),f5Btn('캐스팅하러 가기','f6go'));
+ if(!O.length)return f5Sec('with',face(),`${esc(jj(f5Nm(d.label),'을','를'))} <br>가장 먼저 상상한 팬`,'아직 비교할 다른 팬이 없어요. '+f6Ask(x,d),f5Btn('캐스팅하러 가기','f6go'));
  const o=O[s.o%O.length],nx=O.length>1?f5Btn('다른 팬 보기','onx'):'';
  if(x.k==='a')return f5Sec('with',f5Img(o.pic||f5Po(o.po),o.pic?'':'po',o.t),`다른 팬은 <br>${esc(jj(f5Ch(o),'을','를'))} 맡겼어요`,`《${esc(o.t)}》`,f5Btn('나도 맡기기','me2')+nx);
  return f5Sec('with',f5Collage(o),`다른 팬이 만든 <br>${esc(d.label)}`,f5Pairs(o.slice(0,5)),nx||f5Btn('나도 이어서 만들기','to',{to:'if'}))}
@@ -66,7 +68,7 @@ function f5Deep(x,d,s){const R=(d.roles||[]).slice(0,12);if(!R.length)return '';
  return y?f5Sec('deep',two,`${esc(f5Nm(o.o))}, ${esc(jj(onm,'이','가'))} <br>또 만난 작품이 있어요`,`《${esc(y.t)}》`,f5Btn('작품 보기','work',{key:y.key})+again,row)
   :f5Sec('deep',two,`${esc(jj(f5Ch(o),'과','와'))} ${esc(ch)}, <br>새로 짝지어 봐요`,'두 사람이 함께 나온 작품은 아직 이것뿐이에요',f5Btn('새 짝 찾기',Q?'pair':'side',Q?{rp:o.rp}:{k:'w',ref:r.key,l:r.t,rp:o.rp,to:'if'})+again,row)}
 function f5Keep(x,d,s){const M=d.mine||[];if(d.died&&!M.length)return '';const n=M.length;
- if(!n)return f5Sec('keep',x.k==='a'?f5Img(f5Face(x,d,0),'',d.label):f5Img(f5Po(d.po),'po',d.label),x.k==='a'?`${esc(f5Nm(d.label))}에게 맡긴 배역이 <br>여기 모여요`:`내가 만든 <br>${esc(d.label)}, 첫 배역부터`,'',f5Btn('첫 배역 고르기','to',{to:'if'}));
+ if(!n)return f5Sec('keep',x.k==='a'?f5Img(f5Face(x,d,0),'',d.label):f5Img(f5Po(d.po),'po',d.label),x.k==='a'?`${esc(f5Nm(d.label))}에게 맡긴 배역이 <br>여기 모여요`:`내가 만든 <br>${esc(d.label)}, 첫 배역부터`,'상상 화면에서 배역을 고르면 여기에 차곡차곡 모여요',f5Btn('첫 배역 고르기','to',{to:'if'}));
  if(x.k==='w')return f5Sec('keep',f5Collage(M),`내가 만든 ${esc(d.label)}, <br>${F5_N[Math.min(5,n)]} 명이 모였어요`,f5Pairs(M),f5Btn((d.today||[]).some(r=>!M.some(m=>m.rp===r.rp))?'남은 배역 고르기':'다시 고르기','more'));
  return f5Sec('keep',f5Img(f5Face(x,d,0),'',d.label),`${esc(f5Nm(d.label))}에게 맡긴 <br>배역 <b class="f5-n">${n}</b>개`,`<span class="f5-st">${M.slice(0,8).map(m=>`<button type="button" data-f5="work" data-key="${esc(m.key)}" aria-label="${esc(m.t)}">${f5Img(f5Po(m.po,'w342'),'',m.t)}<small>${esc(f5Ch(m))}</small></button>`).join('')}</span>`,(d.today||[])[s.r]?f5Btn('배역 더 맡기기','to',{to:'if'}):'')}
 /* 닮은 최애는 다섯 화면을 다 본 뒤 가끔 하나만: 내 답이 하나라도 있을 때, 다음에요를 누르면 7일 쉼 */
@@ -117,6 +119,7 @@ async function f5Click(b,e){const a=b.dataset.f5,x=F5.cur,s=x&&f5S(x),d=s&&s.d;
  if(a==='addcur'){f5Add(x);toast(`${f5Nm(x.label)}, 내 최애에 담았어요`);F5.back=null;F5.home=x;f5Paint(f5At());return}
  if(!d)return;
  if(a==='to'){if(b.dataset.to==='if'&&!d.today[s.r]&&x.k==='w'){f5Click({dataset:{f5:'more'}});return}f5Go(b.dataset.to);return}
+ if(a==='f6go'){f6Go(x,'m');return}if(a==='f6nx'){s.f6i++;f5Paint();return}
  if(a==='news'){const n=s.nw[s.n%s.nw.length];nwSheet(n);return}if(a==='newsnx'){s.n++;f5Paint();return}
  if(a==='yes'||a==='no'){f5Answer(a==='yes');return}
  if(a==='nope'){const r=d.today[s.r];s.pick=null;s.c[r.rp]=(s.c[r.rp]||0)+1;const n=(r.cands||[]).length;loadNames((r.cands||[]).map(c=>c.name)).then(()=>{if(F5.cur===x)f5Paint()}).catch(()=>{});if(n&&s.c[r.rp]%n===0)toast('처음 배우부터 다시 보여 드려요');f5Paint();return}
@@ -131,7 +134,7 @@ async function f5Click(b,e){const a=b.dataset.f5,x=F5.cur,s=x&&f5S(x),d=s&&s.d;
  if(a==='pair'){const i=d.today.findIndex(r=>r.rp==b.dataset.rp);s.r=i<0?0:i;f5Paint();f5Go('if');return}
  if(a==='more'){const i=d.today.findIndex(r=>!d.mine.some(m=>m.rp===r.rp));s.r=i<0?0:i;s.last=null;const r=d.today[s.r];if(r)await loadNames((r.cands||[]).map(c=>c.name)).catch(()=>{});f5Paint();f5Go('if');return}
  if(a==='work'){const [m,id]=b.dataset.key.split(':');openWork(m,+id);return}
- if(a==='page'){rtOpenHash('a/'+d.label+'~'+d.ref);return}
+ if(a==='page'){if(typeof DT!=='undefined'&&DT.on)DT.fav=false;rtOpenHash('a/'+d.label+'~'+d.ref);return}
  if(a==='addrole'){f5Add({k:'a',ref:b.dataset.ref,label:b.dataset.l});toast(`${f5Nm(b.dataset.l)}, 내 최애에 담았어요`);f5Paint();return}
  if(a==='later'){try{const o=JSON.parse(localStorage.getItem('dc_f5no')||'{}');o[f5Id(x)]=Date.now();localStorage.setItem('dc_f5no',JSON.stringify(o))}catch(z){}f5Go('keep');setTimeout(()=>f5Paint(),500);return}
  if(a==='side'){const y={k:b.dataset.k,ref:String(b.dataset.ref),label:b.dataset.l};const own=f5List().find(z=>z.k===y.k&&(z.ref===y.ref));try{track('fav5_side',{m:{f:x.k,t:y.k,s:f5At()}})}catch(z){}

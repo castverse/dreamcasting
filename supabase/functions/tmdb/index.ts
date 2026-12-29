@@ -78,12 +78,14 @@ async function personPhoto(q: string, us: { id: number; en: string } | undefined
   let same = all.filter((r) => nz(r.name) === qq || nz(r.original_name) === qq);
   if (!same.length) {
     const top = await Promise.all(all.slice(0, 3).map((r) => person(+(r.id as number), token)));
+    if (top.some((x) => !x)) return null; // 요청이 몰려 못 받은 것을 "없음"으로 저장하지 않음
     same = top.filter((x) => x && (x.also_known_as || []).some((a: string) => nz(a) === qq));
   }
   same = same.filter((r) => r.profile_path);
   // 우리가 아는 사람인데 번호가 없을 때: 같은 이름이 여럿이거나 두 글자 이하 이름(2PM 우영과 에이티즈 우영)이면 영문 이름까지 같은 한 사람만
   if (us && same.length && (same.length > 1 || qq.length <= 2)) {
     const full = await Promise.all(same.slice(0, 6).map((r) => person(+(r.id as number), token))), en = nz(us.en);
+    if (full.some((x) => !x)) return null;
     same = en ? full.filter((x) => x && [x.name, x.original_name, ...(x.also_known_as || [])].some((a: string) => nz(a) === en)) : [];
     if (same.length !== 1) return "";
   }

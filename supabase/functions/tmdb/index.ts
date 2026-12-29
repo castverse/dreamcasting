@@ -80,15 +80,14 @@ async function personPhoto(q: string, us: { id: number; en: string } | undefined
     const top = await Promise.all(all.slice(0, 3).map((r) => person(+(r.id as number), token)));
     same = top.filter((x) => x && (x.also_known_as || []).some((a: string) => nz(a) === qq));
   }
-  // 우리가 아는 사람인데 번호가 없으면 영문 이름까지 같은 사람만(2PM 우영과 에이티즈 우영). 그래도 둘 이상이면 고르지 않음
-  if (us) {
-    if (us.en && nz(us.en) !== qq) {
-      const full = await Promise.all(same.slice(0, 5).map((r) => person(+(r.id as number), token))), en = nz(us.en);
-      same = full.filter((x) => x && [x.name, x.original_name, ...(x.also_known_as || [])].some((a: string) => nz(a) === en));
-    }
-    if (same.length > 1) return "";
+  same = same.filter((r) => r.profile_path);
+  // 우리가 아는 사람인데 번호가 없을 때: 같은 이름이 여럿이거나 두 글자 이하 이름(2PM 우영과 에이티즈 우영)이면 영문 이름까지 같은 한 사람만
+  if (us && same.length && (same.length > 1 || qq.length <= 2)) {
+    const full = await Promise.all(same.slice(0, 6).map((r) => person(+(r.id as number), token))), en = nz(us.en);
+    same = en ? full.filter((x) => x && [x.name, x.original_name, ...(x.also_known_as || [])].some((a: string) => nz(a) === en)) : [];
+    if (same.length !== 1) return "";
   }
-  same = same.filter((r) => r.profile_path).sort((a, z) => act(z) - act(a));
+  same = same.sort((a, z) => act(z) - act(a));
   return img(same[0]?.profile_path);
 }
 async function tmdb(path: string, q: string, token: string) {

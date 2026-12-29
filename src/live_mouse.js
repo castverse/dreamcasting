@@ -1,5 +1,5 @@
-/* @load 20261229-0600 데스크탑 마우스 반응 네 가지(12/28 PT David "응": 시안 55번의 1, 2, 3, 7번을 보통 세기로). 마우스가 있는 데스크탑 화면(html.dt)에서만.
-   1 배역 투표의 사선이 마우스 쪽을 넓혀 줌  2 솟은 버튼이 다가가면 떠오름(내 최애 칸도)  3 배우 페이지 큰 사진을 좌우로 움직여 넘겨 봄  4 팬 광고판에서 광고를 들고 다니다 자리에 붙임
+/* @load 20261229-0800 데스크탑 마우스 반응 네 가지(12/28 PT David "응": 시안 55번의 1, 2, 3, 7번을 보통 세기로). 마우스가 있는 데스크탑 화면(html.dt)에서만.
+   1 배역 투표, VS 한판, 촉의 사선이 마우스 쪽을 넓혀 줌  2 솟은 버튼이 다가가면 떠오름(내 최애 칸도)  3 배우 페이지 큰 사진을 좌우로 움직여 넘겨 봄  4 팬 광고판에서 광고를 들고 다니다 자리에 붙임
    다른 화면 파일은 고치지 않고 그려진 자리만 읽어 움직임. 그림은 requestAnimationFrame 하나로, 움직일 것이 없으면 멈춤. 스크롤하는 동안은 쉼.
    움직임 줄이기 설정이면 사진 넘기기만 바로 바뀌고 나머지는 쉼. 규칙은 docs/rules/2026-12-29-mouse.md. 끄기 ?ms=0(기기에 기억), 모두 끄기 MS_ON=false */
 var MS_ON=true;
@@ -8,7 +8,7 @@ const msGo=()=>{if(!MS.raf){MS.t=performance.now();MS.raf=requestAnimationFrame(
 const msTo=(v,t,r,dt)=>{const n=v+(t-v)*(1-Math.exp(-dt*r));return Math.abs(t-n)<.02?t:n};
 const msCl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function msTick(now){MS.raf=0;const dt=Math.min(.05,Math.max(.001,(now-MS.t)/1000));MS.t=now;let go=false;const still=now<MS.sc;
- for(const f of [msVote,msBtn,msAct,msAdv])try{if(f(dt,still,now))go=true}catch(e){if(!MS.er){MS.er=e;console.warn('ms',e)}}
+ for(const f of [msVote,msCk,msBtn,msAct,msAdv])try{if(f(dt,still,now))go=true}catch(e){if(!MS.er){MS.er=e;console.warn('ms',e)}}
  if((go||still)&&!document.hidden)msGo()}
 
 /* ---------- 1. 배역 투표: 칸 사이의 선이 마우스에서 멀어지는 쪽으로 물러나 마우스 쪽 칸이 넓어짐. 큰 후보를 정하는 일은 live_s8a.js 그대로 ---------- */
@@ -24,6 +24,20 @@ function msVote(dt){const m=document.getElementById('dtM'),R=DT.on&&DT.v==='ask'
  if(mv){const c=v.c;s8aPut(v.og,-H*T,c[0]+H*T,0,H);for(let i=0;i<n;i++){const b=R['r'+i],x=c[i]+3;s8aPut(v.E[i],x,i<n-1?c[i+1]-c[i]-3:b[0]+b[1]-x,b[2],b[3]);if(v.N[i])v.N[i].style.translate=(c[i]-B[i]).toFixed(1)+'px 0'}
   const s=c[0]-B[0];s8aPut(v.or,c[0]+3,W-c[0]+H*T,ph,H-ph);v.q.style.translate=s.toFixed(1)+'px 0';const q1=v.q.querySelector('.s8-q1');if(q1)q1.style.scale=s>1?msCl(1-s/Math.max(200,v.q.offsetWidth),.86,1).toFixed(3):''}
  if(!on&&!mv&&v.a===0){msVoteOff();return false}return true}
+
+/* ---------- 1-2. VS 한판(상상 CF 두 배우 포함)과 촉: 고르기 전에 마우스가 사진 위에 있으면 저절로 오가던 사선이 멈추고 마우스 쪽이 넓어짐. 가운데에서는 반반.
+   폭은 저절로 오갈 때(24~76)보다 좁은 안쪽에서만 움직이므로 얼굴 맞춤은 그대로 ---------- */
+/* 사진 무대 안에서 마우스가 어느 쪽인지 -1(왼쪽 끝)~1(오른쪽 끝). 무대의 왼쪽 변과 가운데 선이 모두 기울어 있어 높이만큼 되돌려 잼 */
+function msSide(f){if(!MS.in||!MS.el||!MS.el.closest||!MS.el.closest('#duel'))return null;const r=f.getBoundingClientRect(),y=MS.y-r.top,W=r.width,S=r.height*S8_T;if(y<0||y>r.height||!W)return null;const x=MS.x-r.left+S*(y/r.height-.5);if(MS.x-r.left<S*(1-y/r.height)||x>W+S/2)return null;return msCl((x/W-.5)*2,-1,1)}
+const MSX={w:0,p:0,t:0,f:null};
+function msVsS(f,s){const n=performance.now(),dt=Math.min(.05,Math.max(.001,(n-MSX.t)/1000));MSX.t=n;if(MSX.f!==f){MSX.f=f;MSX.w=0;MSX.p=0}
+ const q=u6St()&&f.classList.contains('vsxr')&&!f.querySelector(':scope>:is(.hi,.win,.lose)')?msSide(f):null;if(f.querySelector(':scope>:is(.hi,.win,.lose)')){MSX.w=0;f.parentNode.style.removeProperty('--u6xn');return s}
+ if(q!==null){if(!MSX.w)MSX.p=(50-s)/36;MSX.p=msTo(MSX.p,Math.abs(q)<.08?0:msCl(q*1.25,-1,1),9,dt)}MSX.w=msTo(MSX.w,q!==null?1:0,q!==null?9:4,dt);
+ if(MSX.w)VSX.s=s=s+(50-MSX.p*15-s)*MSX.w;
+ /* 오른쪽 배우 이름은 늘 자기 사진 위에 있게 선을 따라 옮김 */const v=f.parentNode;if(MSX.w)v.style.setProperty('--u6xn',(.45+((s-U6.k)/100-.45)*MSX.w).toFixed(4));else if(v.style.getPropertyValue('--u6xn'))v.style.removeProperty('--u6xn');return s}
+/* 촉은 자기 그리기(c3Upd)가 C3.sway(-1~1이 저절로 오가는 폭)를 읽음. 여덟 칸으로 나눠 바뀔 때만 다시 그리고, 사이는 CSS가 이어 줌 */
+function msCk(dt,still,now){const root=DT.on&&!s8Calm()&&VSMODE==='pm'&&typeof C3!=='undefined'&&u6St()?document.querySelector('#duel .ck3:not(.mine)'):null,m=root&&!C3.sel?c3Cur():null,st=m&&+m.id===C3.id&&(c3Type(m)==='duel'||root.classList.contains('stk'))?root.querySelector('.c3-st'):null,q=st?msSide(st):null;
+ if(q===null){if(root)root.classList.remove('ms');return false}root.classList.add('ms');C3.nt=Date.now()+1500;const v=Math.abs(q)<.08?0:Math.round(msCl(-q*1.25,-1,1)*8)/8*1.7;if(v!==C3.sway){C3.sway=v;c3Upd(root,m)}return true}
 
 /* ---------- 2. 솟은 버튼: 다가갈수록 떠오르고, 누르면 원래 자리로 내려가 눌림(눌린 모양은 각 화면의 CSS 그대로) ---------- */
 const MSB=new WeakMap();
@@ -87,5 +101,6 @@ if(MS.on){
  document.addEventListener('focusin',()=>{if(document.getElementById('adCon')){MS.kb=true;if(DT.on)msGo()}});
  addEventListener('resize',()=>{MS.bt=0;msAdOff();if(DT.on)msGo()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DT.on)msGo()});
+ {const f=vsxApply;vsxApply=function(pr,s){try{s=msVsS(pr,s)}catch(e){}return f(pr,s)}}
  {const f=dtPaint;dtPaint=function(){f.apply(this,arguments);if(DT.on&&DT.v==='act')dtTry(msActTk)}}
 }

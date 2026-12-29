@@ -46,6 +46,9 @@ body.arc-on #iaSeg,body.arc-on #tnBar,body.rt-on #tnBar{display:none!important}
 .arc-h4{margin:18px 0 10px;font:700 14px var(--ds-f-body);color:var(--ds-info)}
 .arc-ch{display:flex;flex-wrap:wrap;gap:8px}
 .arc-ch .ds-chip{height:44px;padding:0 16px;font-size:14px}
+.arc-fs .arc-fl{margin:18px 0 10px;font-size:14px;font-weight:700;color:var(--ds-mute)}
+.arc-fs .arc-fl:first-child{margin-top:0}
+.arc-fs .arc-fgo{width:100%;margin-top:22px}
 .arc-mp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .arc-mp button{position:relative;padding:0 0 4px;border:1px solid transparent;border-radius:var(--ds-r-s);background:none;color:var(--ds-ink);font:inherit;text-align:center;cursor:pointer;min-width:0}
 .arc-mp button.on{border-color:var(--ds-cta)}

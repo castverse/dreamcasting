@@ -19,10 +19,10 @@ function wcSeg(c,i){let a=0,z=c.S.length-1;while(a<z){const m=(a+z+1)>>1;if(c.S[
 const wcItem=(c,i)=>{const s=wcSeg(c,i);return s.it[i-s.b]};
 /* i번째 작품이 든 쪽(60편)을 받아 제자리에 넣음 */
 function wcNeed(c,i){if(i<0||i>=c.T)return null;const s=wcSeg(c,i),p=Math.floor((i-s.b)/WC_P);if(s.pg[p])return s.pg[p];return s.pg[p]=rpc('arc_works',{p_year:s.y,p_genre:c.g||null,p_lim:WC_P,p_off:p*WC_P}).then(d=>{if(!d)throw 0;(d.items||[]).forEach((x,j)=>{if(p*WC_P+j<s.n)s.it[p*WC_P+j]=x});if(WC.c===c&&WC.i>=0)wcDraw(true)}).catch(e=>{setTimeout(()=>{delete s.pg[p]},4000);throw e})}
-async function wcOpen(){if(YU.on)yuDrop();const s=ARC.seq,g=ARC.gen;ARC.pk=null;WC.c=null;WC.i=-1;WC.th.clear();wcStop();clearTimeout(WC.st);const live=()=>s===ARC.seq&&ARC.v==='works'&&ARC.gen===g,B=()=>document.querySelector('#arc .wcv');
+async function wcOpen(){if(YU.on)yuDrop();const s=ARC.seq,g=arcF();ARC.pk=null;WC.c=null;WC.i=-1;WC.th.clear();wcStop();clearTimeout(WC.st);const live=()=>s===ARC.seq&&ARC.v==='works'&&arcF()===g,B=()=>document.querySelector('#arc .wcv');
  if(!ARC.mine)arcMine().then(()=>{if(live())wcDraw(true)}).catch(()=>{});
  let c=null;try{c=await wcGet(g)}catch(e){if(live()&&B())B().innerHTML=arcFail();return}if(!live()||!B())return;
- if(!c.T){B().innerHTML='<p class="arc-e">이 장르 작품이 아직 없어요<button type="button" class="ds-btn sec sm" data-act="wc-all">장르 전체 보기</button></p>';return}
+ if(!c.T){B().innerHTML='<p class="arc-e">이 조건에 맞는 작품이 아직 없어요<button type="button" class="ds-btn sec sm" data-act="wc-all">모든 작품 보기</button></p>';return}
  /* 고른 장르의 작품이 없는 해면 가장 가까운 해로 */
  const y=c.S.reduce((a,x)=>Math.abs(x.y-ARC.year)<Math.abs(a.y-ARC.year)?x:a,c.S[c.S.length-1]),at=y.b+Math.min(y.n-1,y.y===ARC.year&&ARC.pos['w'+y.y+g]||0);
  try{await wcNeed(c,at)}catch(e){if(live()&&B())B().innerHTML=arcFail();return}if(!live()||!B())return;
@@ -74,11 +74,11 @@ function wcDrag(st){let g=null;WC.dg=0;
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=Date.now();if(Math.abs(d)<8||n-(WC.wh||0)<260)return;WC.wh=n;wcTo(WC.i+(d>0?1:-1))},{passive:false})}
 if(WC_ON&&ARC_ON){
  const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];
-  e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+wcShell(WC_SK)+wcDial(ARC.meta.years,ARC.year);arcCenter(false);wcOpen()};
+  e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',arcFName()],1)+wcShell(WC_SK)+wcDial(ARC.meta.years,ARC.year);arcCenter(false);wcOpen()};
  const ap=arcPaint;arcPaint=async function(){if(ARC.v!=='works'||ARC.meta)return ap.apply(this,arguments);const e=arcEl(),s=++ARC.seq;e.innerHTML=arcSearch()+arcSegHTML('explore')+'<header class="arc-hd"><h1>도감을 펼치는 중</h1></header>'+wcShell(WC_SK);let M=null;try{M=await arcMeta()}catch(x){}if(s!==ARC.seq)return;if(!M){e.querySelector('.wcv').innerHTML=arcFail();return}arcList(e)};
  /* 연도를 고르면 화면을 다시 그리지 않고 같은 줄에서 그 해의 첫 작품으로 */
- const pk=arcPick;arcPick=function(k){const c=WC.c,s=ARC.v==='works'&&c&&c.g===ARC.gen&&wcQ('.wc-sp')&&c.S.find(x=>x.y===+k);if(!s)return pk.apply(this,arguments);try{track('arc_dial',{m:{v:'works',k}})}catch(e){}wcTo(s.b)};
+ const pk=arcPick;arcPick=function(k){const c=WC.c,s=ARC.v==='works'&&c&&c.g===arcF()&&wcQ('.wc-sp')&&c.S.find(x=>x.y===+k);if(!s)return pk.apply(this,arguments);try{track('arc_dial',{m:{v:'works',k}})}catch(e){}wcTo(s.b)};
  /* 밀고 난 손가락이 작품 페이지를 열지 않게 */
  addEventListener('click',e=>{if(WC.sup&&Date.now()-WC.sup<350&&e.target.closest&&e.target.closest('.wc-st')){WC.sup=0;e.preventDefault();e.stopImmediatePropagation()}},true);
- document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="wc-"]');if(!b)return;e.preventDefault();if(b.dataset.act==='wc-to')wcTo(+b.dataset.i);else if(b.dataset.act==='wc-all'){ARC.gen='';arcSave();arcPaint()}});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="wc-"]');if(!b)return;e.preventDefault();if(b.dataset.act==='wc-to')wcTo(+b.dataset.i);else if(b.dataset.act==='wc-all'){ARC.gen='';ARC.reg='';arcSave();arcPaint()}});
  document.addEventListener('keydown',e=>{if(ARC.v!=='works'||!/^Arrow(Left|Right)$/.test(e.key)||!wcQ('.wc-st')||!document.activeElement||document.activeElement!==document.body&&!document.activeElement.closest('.wcv')||document.querySelector('#wkModal.on,#dSheet.on'))return;e.preventDefault();wcTo(WC.i+(e.key==='ArrowRight'?1:-1))})}

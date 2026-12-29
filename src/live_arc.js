@@ -2,7 +2,7 @@
    투표, 마감, 득표, 순위가 없는 찾아보는 곳. 첫 화면(오늘의 도감, live_root.js), 작품(연도와 장르), 배우(이름 첫 글자), 배역(16 유형), 배역 페이지(#role/번호), 내 도감(#mydex), 찾기(#find).
    자료는 arc_* 읽기 함수(380). 열린 판 목록은 캐스팅의 "판 고르기" 시트로 옮김(live_cast4.js). 되돌리기는 이 작업 커밋을 되돌림(첫 화면과 작품 페이지가 함께 바뀌어 스위치만으로는 다 돌아가지 않음) */
 const ARC_ON=true;
-const ARC={v:null,k:'',meta:null,mine:null,mineAt:0,today:undefined,year:0,gen:'',ini:'ㄱ',sort:'name',type:'WDMG',q:'',find:null,role:null,L:{},pos:{},seq:0};
+const ARC={v:null,k:'',meta:null,mine:null,mineAt:0,today:undefined,year:0,gen:'',reg:'',ini:'ㄱ',sort:'name',type:'WDMG',q:'',find:null,role:null,L:{},pos:{},seq:0};
 const ARC_SEG=[['explore','작품'],['actors','배우'],['types','배역'],['mydex','내 도감']];
 /* 이름순(12/22 David, B안): ㄱ~ㅎ에는 한국 배우만, 외국 배우는 영문 이름으로 A~Z에. 보이는 큰 이름과 자리가 늘 같게 */
 /* 배우 정렬(12/22 David): 인기 순서는 쓰지 않음. 최근 작품순과 내 취향순은 첫 글자 없이 전체로도 봄 */
@@ -45,11 +45,20 @@ function arcSearch(){return `<a class="arc-q" href="#find" role="search">${arcIc
 function arcSegHTML(k){return `<nav class="ds-seg arc-seg" aria-label="도감 칸">${ARC_SEG.map(([h,n])=>`<button type="button" data-act="arc-go" data-h="${h}" class="${h===k?'on':''}"${h===k?' aria-current="page"':''}>${n}</button>`).join('')}</nav>`}
 function arcHead(t,n,b,ic){return `<header class="arc-hd"><h1>${esc(t)} <small id="arcN">${n||''}</small></h1>${b?`<button type="button" class="ds-btn sec sm" data-act="${b[0]}">${ic?arcIc(ARC_P.sort,15):''}${esc(b[1])}</button>`:''}</header>`}
 function arcDial(L,cur,lab){return `<nav class="arc-dial" aria-label="${lab}">${L.map(([k,n])=>`<button type="button" data-act="arc-dial" data-k="${esc(k)}" class="${String(k)===String(cur)?'on':''}"${String(k)===String(cur)?' aria-current="true"':''}>${esc(n)}</button>`).join('')}</nav>`}
+/* 작품 도감 거르기: 장르와 권역(12/29 David). 서버에는 '장르|권역' 한 낱말로 보냄(484) */
+const ARC_REG=[['kr','한국'],['cn','중국'],['jp','일본'],['en','영미권'],['etc','기타']];
+const arcF=(g=ARC.gen,r=ARC.reg)=>r?g+'|'+r:g;
+const arcFName=()=>[(ARC_REG.find(x=>x[0]===ARC.reg)||[])[1],ARC.gen].filter(Boolean).join(', ')||'장르와 권역';
+/* 고르는 동안 창은 그대로 두고, 아래 버튼을 눌러야 도감이 바뀜 */
+function arcFSheet(){const S={g:ARC.gen,r:ARC.reg,q:0},ch=(k,L)=>`<div class="arc-ch" role="group" aria-label="${k==='g'?'장르':'권역'}">${L.map(([v,n])=>`<button type="button" class="ds-chip" data-act="arc-f1" data-f="${k}" data-k="${esc(v)}">${esc(n)}</button>`).join('')}</div>`;ARC.fs=S;
+ dSheet('장르와 권역',`<div class="arc-fs"><p class="arc-fl">권역</p>${ch('r',[['','전체'],...ARC_REG])}<p class="arc-fl">장르</p>${ch('g',[['','전체'],...ARC_GEN.map(g=>[g,g])])}<button type="button" class="ds-btn arc-fgo" data-act="arc-g1">작품 보기</button></div>`);arcFDraw()}
+async function arcFDraw(){const S=ARC.fs,b=document.querySelector('#dSheet .arc-fgo');if(!S||!b)return;const q=++S.q;document.querySelectorAll('#dSheet .arc-fs .ds-chip').forEach(x=>{const on=S[x.dataset.f]===x.dataset.k;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+ b.disabled=false;b.textContent='작품 보기';let n=null;try{const c=await wcGet(arcF(S.g,S.r));n=c.T}catch(e){}if(q!==S.q||!b.isConnected||n==null)return;b.textContent=n?`작품 ${fmt(n)}편 보기`:'이 조건에 맞는 작품이 아직 없어요';b.disabled=!n}
 /* ---------- 화면 ---------- */
 function arcEl(){let e=document.getElementById('arc');if(!e){document.body.insertAdjacentHTML('beforeend','<section id="arc" aria-label="아카이브" hidden></section>');e=document.getElementById('arc');e.addEventListener('scroll',arcMore,true)}return e}
 function arcShow(p){if(typeof rtLocked==='function'&&rtLocked()&&document.body.classList.contains('op-lock'))return;arcKeep();ARC.v=p.v;ARC.id=p.id||0;const e=arcEl();e.hidden=false;e.dataset.v=p.v;document.documentElement.classList.add('arc-on');document.body.classList.add('arc-on');document.body.classList.toggle('arc-ls',p.v!=='role');arcPaint();try{track('arc_view',{m:{v:p.v,id:p.id||undefined}})}catch(x){}}
 function arcHide(){if(!ARC.v)return;arcKeep();ARC.v=null;ARC.seq++;const e=document.getElementById('arc');if(e){e.hidden=true;e.innerHTML=''}document.documentElement.classList.remove('arc-on');document.body.classList.remove('arc-on','arc-ls')}
-function arcKey(){return ({works:'w'+ARC.year+ARC.gen,people:'p'+ARC.ini+'|'+ARC.sort,roles:'r'+ARC.type,mine:'m',find:'f'+ARC.q,role:'d'+ARC.id})[ARC.v]||''}
+function arcKey(){return ({works:'w'+ARC.year+arcF(),people:'p'+ARC.ini+'|'+ARC.sort,roles:'r'+ARC.type,mine:'m',find:'f'+ARC.q,role:'d'+ARC.id})[ARC.v]||''}
 function arcKeep(){const g=document.querySelector('#arc .arc-g,#arc .arc-sc');if(g&&ARC.pk)ARC.pos[ARC.pk]=g.scrollTop}
 async function arcPaint(){const e=arcEl(),s=++ARC.seq,v=ARC.v;
  if(v==='role')return arcRolePaint(e,s);if(v==='mine')return arcMinePaint(e,s);if(v==='find')return arcFindPaint(e,s);
@@ -57,14 +66,14 @@ async function arcPaint(){const e=arcEl(),s=++ARC.seq,v=ARC.v;
  arcList(e)}
 const arcFail=()=>'<p class="arc-e">자료를 불러오지 못했어요<button type="button" class="ds-btn sec sm" data-act="arc-re">다시 불러오기</button></p>';
 function arcList(e){const M=ARC.meta,v=ARC.v;let h='';
- if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',ARC.gen||'장르 전체'],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
+ if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',arcFName()],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
  else if(v==='people'){const I=ARC_INI.filter(i=>M.inis[i]);if(ARC.sort!=='name')I.unshift('all');if(!I.includes(ARC.ini))ARC.ini=I[0];h=arcSearch()+arcSegHTML('actors')+arcHead(ARC.ini==='all'?'모든 배우':`${ARC.ini}${/[A-LO-Zㄹ]/.test(ARC.ini)?'로':'으로'} 시작하는 배우`,'',['arc-sort',ARC_SORT.find(x=>x[0]===ARC.sort)[1]],1)+`<p class="arc-tl" id="arcNote" hidden>좋아하는 배우를 최애로 담거나 배역을 캐스팅하면, 이 순서가 내 취향에 맞춰져요.</p><div class="arc-g">${arcSkel(9,'a')}</div>`+arcDial(I.map(i=>[i,i==='all'?'전체':i]),ARC.ini,'이름 첫 글자 고르기')}
  else{const T=Object.keys(RT16).filter(c=>M.types[c]);if(!T.includes(ARC.type))ARC.type=T[0];h=arcSearch()+arcSegHTML('types')+arcHead(RT16[ARC.type],'',['arc-map','지도로 보기'],1)+`<p class="arc-tl">${esc(arcTypeLine(ARC.type))}</p><div class="arc-g two">${arcSkel(4,'r')}</div>`+arcDial(T.map(c=>[c,RT16[c]]),ARC.type,'배역 유형 고르기')}
  e.innerHTML=h;arcCenter(false);arcFill()}
 function arcCenter(sm){const d=document.querySelector('#arc .arc-dial'),o=d&&d.querySelector('.on');if(!o)return;ARC.dialAt=Date.now();const x=o.offsetLeft-d.clientWidth/2+o.offsetWidth/2;if(sm&&!matchMedia('(prefers-reduced-motion:reduce)').matches)d.scrollTo({left:x,behavior:'smooth'});else d.scrollLeft=x}
 /* 내 취향순: 로그인하면 서버가 계정 기록으로, 게스트는 기기에 있는 최애와 체험 표를 넘김 */
 function arcMyArg(){if(ARC.sort!=='taste'||USER)return {};const g=arcGuest();return {p_fav:arcFavs('a').map(f=>+f.ref).filter(Boolean).slice(0,60),p_rids:g.map(p=>+p.rid),p_cids:g.map(p=>+p.cid)}}
-function arcCall(off){return ARC.v==='works'?rpc('arc_works',{p_year:ARC.year,p_genre:ARC.gen||null,p_lim:30,p_off:off}):ARC.v==='people'?rpc('arc_people',{p_ini:ARC.ini==='all'?'':ARC.ini,p_sort:ARC.sort,p_lim:30,p_off:off,...arcMyArg()}):rpc('arc_roles',{p_type:ARC.type,p_lim:24,p_off:off})}
+function arcCall(off){return ARC.v==='works'?rpc('arc_works',{p_year:ARC.year,p_genre:arcF()||null,p_lim:30,p_off:off}):ARC.v==='people'?rpc('arc_people',{p_ini:ARC.ini==='all'?'':ARC.ini,p_sort:ARC.sort,p_lim:30,p_off:off,...arcMyArg()}):rpc('arc_roles',{p_type:ARC.type,p_lim:24,p_off:off})}
 const arcItem=x=>ARC.v==='works'?arcWork(x):ARC.v==='people'?arcActor(x):arcRole(x);
 async function arcFill(){const k=arcKey(),s=ARC.seq,g=document.querySelector('#arc .arc-g');ARC.pk=k;if(!ARC.mine)arcMine().then(()=>{if(s===ARC.seq&&arcKey()===k&&ARC.v!=='roles'&&ARC.L[k])arcItems(k)}).catch(()=>{});
  let c=ARC.L[k];if(!c){try{const d=await arcCall(0);if(!d)throw 0;c={n:d.n,it:d.items||[],t:d.t};if(s!==ARC.seq&&k.endsWith('|taste'))return;/* 떠난 뒤 온 취향 목록은 남기지 않음(그사이 기록이 바뀔 수 있음) */ARC.L[k]=c}catch(e){if(s===ARC.seq&&arcKey()===k&&g.isConnected)g.innerHTML=arcFail();return}}
@@ -78,8 +87,8 @@ document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest
 ['touchend','touchcancel'].forEach(t=>document.addEventListener(t,()=>{if(ARC.down){ARC.down=0;const d=document.querySelector('#arc .arc-dial');clearTimeout(ARC.dt);if(d)ARC.dt=setTimeout(()=>arcSnap(d),260)}},{passive:true}));
 function arcPick(k){arcKeep();if(ARC.v==='works')ARC.year=+k;else if(ARC.v==='people')ARC.ini=k;else ARC.type=k;ARC.seq++;arcSave();try{track('arc_dial',{m:{v:ARC.v,k}})}catch(e){}
  const e=arcEl(),d=e.querySelector('.arc-dial'),sl=d?d.scrollLeft:0;arcList(e);const d2=e.querySelector('.arc-dial');if(d2){d2.scrollLeft=sl;arcCenter(true)}}
-function arcSave(){try{sessionStorage.setItem('dc_arc',JSON.stringify({y:ARC.year,g:ARC.gen,i:ARC.ini,s:ARC.sort,t:ARC.type}))}catch(e){}}
-(function(){try{const o=JSON.parse(sessionStorage.getItem('dc_arc')||'null');if(o){ARC.year=+o.y||0;ARC.gen=o.g||'';ARC.ini=o.i||'ㄱ';ARC.sort=ARC_SORT.some(x=>x[0]===o.s)?o.s:'name';ARC.type=o.t||'WDMG'}}catch(e){}})();
+function arcSave(){try{sessionStorage.setItem('dc_arc',JSON.stringify({y:ARC.year,g:ARC.gen,r:ARC.reg,i:ARC.ini,s:ARC.sort,t:ARC.type}))}catch(e){}}
+(function(){try{const o=JSON.parse(sessionStorage.getItem('dc_arc')||'null');if(o){ARC.year=+o.y||0;ARC.gen=o.g||'';ARC.reg=ARC_REG.some(x=>x[0]===o.r)?o.r:'';ARC.ini=o.i||'ㄱ';ARC.sort=ARC_SORT.some(x=>x[0]===o.s)?o.s:'name';ARC.type=o.t||'WDMG'}}catch(e){}})();
 /* ---------- 배역 페이지 ---------- */
 const ARC_RC={};
 async function arcRoleGet(id){if(ARC_RC[id])return ARC_RC[id];const d=await rpc('arc_role',{p_rid:id});if(d){const hp=x=>(x.rp===undefined?x.img:x.rp)?1:0;d.like.sort((a,b)=>hp(b)-hp(a));ARC_RC[id]=d}return d}
@@ -132,8 +141,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="arc-
  if(a==='arc-dial'){arcPick(b.dataset.k);return}
  if(a==='arc-sort'){dSheet('배우 순서',`<div class="arc-ch">${ARC_SORT.map(([k,n])=>`<button type="button" class="ds-chip${ARC.sort===k?' on':''}" data-act="arc-s1" data-k="${k}">${n}</button>`).join('')}</div>`);return}
  if(a==='arc-s1'){dSheetClose();if(ARC.sort===b.dataset.k)return;ARC.sort=b.dataset.k;try{track('arc_sort',{m:{k:ARC.sort}})}catch(x){}arcPick(ARC.sort==='name'?(ARC.ini==='all'?ARC.ini0||'ㄱ':ARC.ini):(ARC.ini0=ARC.ini,'all'));return}
- if(a==='arc-gen'){dSheet('장르',`<div class="arc-ch">${['',...ARC_GEN].map(g=>`<button type="button" class="ds-chip${ARC.gen===g?' on':''}" data-act="arc-g1" data-k="${esc(g)}">${g||'전체'}</button>`).join('')}</div>`);return}
- if(a==='arc-g1'){ARC.gen=b.dataset.k;dSheetClose();arcPick(ARC.year);return}
+ if(a==='arc-gen'){arcFSheet();return}
+ if(a==='arc-f1'){if(ARC.fs){ARC.fs[b.dataset.f]=b.dataset.k;arcFDraw()}return}
+ if(a==='arc-g1'){const S=ARC.fs;dSheetClose();if(!S||S.g===ARC.gen&&S.r===ARC.reg)return;ARC.gen=S.g;ARC.reg=S.r;try{track('arc_filter',{m:{g:S.g,r:S.r}})}catch(x){}arcPick(ARC.year);return}
  if(a==='arc-map'){arcMapSheet(ARC.type);return}
  if(a==='arc-type'){ARC.type=b.dataset.k;arcSave();go('types');return}
  if(a==='arc-r'){try{track('arc_role_tile',{r:ARC.id,m:{k:b.dataset.k}})}catch(x){}arcRoleSheet(b.dataset.k);return}

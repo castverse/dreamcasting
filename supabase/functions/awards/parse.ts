@@ -68,11 +68,11 @@ export function grid(tbl: string): Cell[][] {
   return out;
 }
 /** 시상식 이름으로 쓸 수 있는 소제목인지("영화", "국내", "2010년대" 같은 갈래 이름은 아님) */
-const evName = (h: string) => { h = h.replace(/\s*\(.*?\)\s*$/, "").trim(); return h && h.length < 40 && !/^(수상|후보|드라마|영화|연극|뮤지컬|예능|방송|TV|텔레비전|음악|가수|배우|연기|국내|해외|국제|한국|대한민국|기타|그 ?외|주요|시상식|영화제|연도|개인|그룹|솔로|단체|공동|훈장|표창|국가|정부|목록|상$|어워즈$|\d{4})/i.test(h) || /(어워즈|어워드|시상식|영화상|예술대상|연기대상|연예대상|영화제|대종상|평론가)/.test(h) && !/^(시상식|영화제|주요|기타|국내|해외)/.test(h) ? h : ""; };
+const evName = (h: string) => { h = h.replace(/\s*\(.*?\)\s*$/, "").trim(); return h && h.length < 40 && !/^(수상|후보|드라마|영화|연극|뮤지컬|예능|방송|TV|텔레비전|음악|가수|배우|연기|국내|해외|국제|한국|대한민국|기타|그 ?외|주요|시상식|영화제|연도|개인|그룹|솔로|단체|공동|훈장|표창|국가|정부|목록|상$|어워즈$|\d{4})/i.test(h) || /(어워즈|어워드|시상식|영화상|영화대상|뮤지컬대상|예술대상|연기대상|연예대상|영화제|대종상|평론가|협회상)/.test(h) && !/^(시상식|영화제|주요|기타|국내|해외)/.test(h) ? h : ""; };
 const works = (s: string) => [...s.matchAll(/[《〈「『]([^》〉」』]+)[》〉」』]/g)].map((m) => plain(m[1])).filter(Boolean);
 const tidy = (n: string) => n.replace(/\(\s*\)/g, "").replace(/\s+([,)])/g, "$1").replace(/(,\s*)+$/, "").replace(/\s+/g, " ").replace(/^[\s,:\-–—·*]+|[\s,:\-–—·]+$/g, "").trim();
 function add(out: Aw[], y: number, n: string, w: string[]) {
-  n = tidy(n); if (n.length < 3 || n.length > 90 || !/[가-힣A-Za-z]/.test(n) || NOT_AW.test(n)) return;
+  n = tidy(n.replace(/^[A-Z]?\s*\|\s*/, "").replace(/\s*\|.*$/, "")).replace(/^(\S+) \1(?=[가-힣\s])/, "$1"); if (n.length < 3 || n.length > 90 || !/[가-힣A-Za-z]/.test(n) || NOT_AW.test(n)) return;
   const wk = [...new Set(w.map(tidy).filter((x) => x && x.length < 60 && !/^[-–—]+$/.test(x)))].slice(0, 4).join(" / ");
   if (!out.some((a) => a.y === y && a.n === n && a.w === wk)) out.push({ y, n, w: wk });
 }
@@ -82,10 +82,10 @@ function fromTable(tbl: string, head: string, out: Aw[], ev0 = "") {
     const T = Array.from(R, (c) => (c ? plain(c.t) : ""));
     // 한 칸이 줄 전체를 차지하면 그 아래 줄들의 시상식 이름
     if (R.length > 2 && R.every((c) => c === R[0])) { evR = evName(T[0]); continue; }
-    if (R.filter((c) => c && c.h).length >= 2 || (!ok && T.some((t) => /^(연도|년도|해|날짜|시상 ?연도)$/.test(t)))) {
+    if (R.filter((c) => c && c.h).length >= 2 || (!ok && T.some((t) => /^(연도|연고|년도|해|날짜|시상 ?연도)$/.test(t)))) {
       const i = (re: RegExp) => T.findIndex((t) => re.test(t.replace(/\s/g, "")));
-      if (i(/^(연도|년도|해|날짜|시상연도|수상연도|수상년도|시상일|수상일|일자|년)$/) < 0) { ok = false; continue; }
-      cy = i(/^(연도|년도|해|날짜|시상연도|수상연도|수상년도|시상일|수상일|일자|년)$/);
+      if (i(/^(연도|연고|년도|해|날짜|시상연도|수상연도|수상년도|시상일|수상일|일자|년)$/) < 0) { ok = false; continue; }
+      cy = i(/^(연도|연고|년도|해|날짜|시상연도|수상연도|수상년도|시상일|수상일|일자|년)$/);
       ce = i(/^(시상식|시상식명|시상|주최|행사|행사명|시상식이름|영화제|영화제\/시상식|시상식\/영화제|시상단체|대회|기관|수여기관|시상기관|시상식및영화제)$/);
       cw = i(/작품|노래|곡$/); cr = i(/^(결과|비고\/결과|수상여부|수상결과)$/);
       cc = T.map((t, k) => (/^(부문|수상부문|시상부문|후보부문|상|상이름|상명|내용|항목|분야|수상내역|수상내용|수상명|수상)/.test(t.replace(/\s/g, "")) && k !== ce && k !== cy && k !== cr && k !== cw ? k : -1)).filter((k) => k >= 0);
@@ -98,7 +98,8 @@ function fromTable(tbl: string, head: string, out: Aw[], ev0 = "") {
     const same = (a: number, b: number) => a >= 0 && b >= 0 && R[a] === R[b];
     const ev = ce >= 0 ? T[ce] || "" : evR || ev0, cat = cc.filter((k) => !same(k, ce)).map((k) => T[k] || "").filter(Boolean).join(" ");
     const wt = cw >= 0 && !same(cw, ce) ? T[cw] || "" : "", q = works(wt);
-    add(out, y, [ev, cat.replace(/[《〈「『][^》〉」』]*[》〉」』]/g, "")].filter(Boolean).join(" "), q.length ? q : wt.split(/,\s*|\s\/\s/));
+    // 한 칸에 "* " 목록으로 여러 상이 든 표는 하나씩 나눔
+    for (const one of cat.split(/(?:^|\s)\*\s+/).map((x) => x.trim()).filter((x, i, A) => x || A.length === 1)) add(out, y, [ev, one.replace(/[《〈「『][^》〉」』]*[》〉」』]/g, "")].filter(Boolean).join(" "), q.length ? q : wt.split(/,\s*|\s\/\s/));
   }
 }
 function fromList(body: string, head: string, out: Aw[], ev0 = "") {

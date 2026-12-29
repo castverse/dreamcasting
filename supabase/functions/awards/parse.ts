@@ -141,9 +141,9 @@ export function parseAwards(src0: string, whole = false): Aw[] {
   }
   return out.sort((a, b) => b.y - a.y);
 }
-/** 수상 목록이 따로 있는 문서 이름({{본문|이병헌의 수상 및 후보 목록}}) */
-export function subPages(src: string): string[] {
-  return [...new Set(sections(src).flatMap((s) => [...s.body.matchAll(/\{\{\s*(?:본문|참고|주 문서|main|더 보기|상세|상세 내용)\s*\|([^{}]+)\}\}/gi)].flatMap((m) => m[1].split("|"))).map((x) => x.split("#")[0].trim()).filter((x) => /수상/.test(x) && !/=/.test(x)))].slice(0, 2);
+/** 수상 목록이 따로 있는 문서 이름. 본인 이름이 든 문서만(방탄소년단의 수상 목록 같은 그룹 문서는 뺌)({{본문|이병헌의 수상 및 후보 목록}}) */
+export function subPages(src: string, name = ""): string[] {
+  return [...new Set(sections(src).flatMap((s) => [...s.body.matchAll(/\{\{\s*(?:본문|참고|주 문서|main|더 보기|상세|상세 내용)\s*\|([^{}]+)\}\}/gi)].flatMap((m) => m[1].split("|"))).map((x) => x.split("#")[0].trim()).filter((x) => /수상/.test(x) && !/=/.test(x) && x.replace(/\s/g, "").includes(name.replace(/\s/g, ""))))].slice(0, 2);
 }
 /** 이름만 같은 문서가 아닌지: 태어난 해와 배우 분류가 맞아야 함(위키데이터로 이어지지 않은 사람에게만 씀) */
 export const isActor = (src: string, birth: number) => !!birth && new RegExp(`\\[\\[분류:\\s*${birth}년 (출생|태어남)`).test(src) && /\[\[분류:[^\]]*배우/.test(src);

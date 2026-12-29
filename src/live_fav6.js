@@ -14,11 +14,19 @@ function f6Sig(p){if(F6.sg[p])return F6.sg[p];return F6.sg[p]=new Promise(ok=>{c
  im.onload=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=c.height=F6_N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,F6_N,F6_N);const d=x.getImageData(0,0,F6_N,F6_N).data,g=[];let col=0;for(let i=0;i<d.length;i+=4){g.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);col+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])}ok({g,col:col/g.length})}catch(e){ok(null)}};im.src=f6U(p,'w300')})}
 function f6Same(a,b){if(!a||!b)return false;let best=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){let n=0,A=0,B=0,AA=0,BB=0,AB=0;for(let y=Math.max(0,dy);y<Math.min(F6_N,F6_N+dy);y++)for(let x=Math.max(0,dx);x<Math.min(F6_N,F6_N+dx);x++){const p=a.g[y*F6_N+x],q=b.g[(y-dy)*F6_N+x-dx];n++;A+=p;B+=q;AA+=p*p;BB+=q*q;AB+=p*q}
   const v=(AB-A*B/n)/Math.sqrt(Math.max(1e-6,(AA-A*A/n)*(BB-B*B/n)));if(v>best)best=v}return best>.86}
+/* 장면 사진이 포스터와 같은 그림인지: 장면의 가운데를 크기를 바꿔 가며 포스터 위에서 찾음 */
+function f6Gray(p,w,h,cut){return new Promise(ok=>{const im=new Image(),t=setTimeout(()=>ok(null),6000);im.crossOrigin='anonymous';im.onerror=()=>{clearTimeout(t);ok(null)};im.onload=()=>{clearTimeout(t);try{const mk=(W,H)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true}),k=cut||[0,0,1,1];x.drawImage(im,im.naturalWidth*k[0],im.naturalHeight*k[1],im.naturalWidth*k[2],im.naturalHeight*k[3],0,0,W,H);const d=x.getImageData(0,0,W,H).data,g=[];for(let i=0;i<d.length;i+=4)g.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11);return g};ok(w?mk(w,h):{mk,r:im.naturalWidth*(cut||[0,0,1])[2]/(im.naturalHeight*(cut||[0,0,1,1])[3])})}catch(e){ok(null)}};im.src=f6U(p,'w300')})}
+async function f6InPo(po,p,H=90){const W=60,P=await f6Gray(po,W,H),T=await f6Gray(p,0,0,[.3,.2,.4,.6]);if(!P||!T)return 0;let best=0;
+ for(let w=14;w<=48;w+=2){const h=Math.round(w/T.r);if(h>H||h<8)continue;const f=T.mk(w,h),t=[];for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2)t.push(f[j*w+i]);const m=t.length,mt=t.reduce((a,b)=>a+b)/m;let vt=0;for(const v of t)vt+=(v-mt)**2;if(vt<m*80)continue;
+  for(let y=0;y+h<=H;y+=1)for(let x=0;x+w<=W;x+=1){let s=0,ss=0,c=0,q=0;for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){const v=P[(y+j)*W+x+i];s+=v;ss+=v*v;c+=v*(t[q++]-mt)}const va=ss-s*s/m;if(va<m*80)continue;const r=c/Math.sqrt(va*vt);if(r>best)best=r}}return best}
 async function f6Uniq(L,seed,n){const S=await Promise.all([...seed,...L].map(f6Sig)),keep=S.slice(0,seed.length),out=[];L.forEach((p,i)=>{const s=S[seed.length+i];if(out.length>=n||keep.some(k=>f6Same(k,s)))return;if(s)keep.push(s);out.push(p)});return out}
 /* 작품 하나의 장면 사진 */
 function f6Still(key){if(!/^(tv|movie):\d+$/.test(key||''))return Promise.resolve([]);if(F6.st[key])return F6.st[key].p;const o=F6.st[key]={L:null};
  return o.p=(async()=>{const c=f6Get('s'+key);if(c)return o.L=c;const d=await f6Fn('tmdb',{imgs:key});if(!d||!d.backdrops)return o.L=[];
-  const L=d.backdrops.filter(b=>b.p&&!b.l&&b.w>=1280&&b.w>b.h).slice(0,8);const u=await f6Uniq(L.map(b=>b.p),[],6);o.L=u;f6Set('s'+key,u);return u})().catch(()=>o.L=[])}
+  const L=d.backdrops.filter(b=>b.p&&!b.l&&b.w>=1280&&b.w>b.h).slice(0,8);let u=await f6Uniq(L.map(b=>b.p),[],8);
+  /* 크게 잘라 다시 올린 같은 장면도 뺌 */const v=[];for(const p of u){let same=0;for(const q of v){const r=Math.max(await f6InPo(q,p,34),await f6InPo(p,q,34));if(window.__f6dbg)console.log('po pair',q,p,r.toFixed(2));if(r>.9){same=1;break}await new Promise(z=>setTimeout(z,0))}if(!same)v.push(p);if(v.length>5)break}u=v;o.L=u;f6Set('s'+key,u);return u})().catch(()=>o.L=[])}
+/* 작품 최애: 왼쪽 포스터와 같은 그림인 장면은 뺌 */
+async function f6PoCut(d,L){const k=d.key||(d.roles&&d.roles[0]||{}).key,po=(/\/[^/]+\.jpg$/.exec(d.po||'')||[])[0];if(!po||!L||L.length<4)return;const c=f6Get('c'+k+po);let bad=c;if(!bad){bad=[];for(const p of L){const r=await f6InPo(po,p);if(window.__f6dbg)console.log('po',p,r.toFixed(2));if(r>.88)bad.push(p);await new Promise(z=>setTimeout(z,0))}f6Set('c'+k+po,bad)}F6.st[k].L=L.filter(p=>!bad.includes(p))}
 /* 배우의 인물 사진: 왼쪽 큰 사진(m)과 나머지(P) */
 async function f6Port(x,d){const id=String(x.ref);if(F6.ph[id])return F6.ph[id];const m=pfPath(c2Ph(d.label)),pid=d.roles&&d.roles[0]&&d.roles[0].rp,c=f6Get('p'+id);if(c&&c.src===m)return F6.ph[id]=c;
  const r=pid?await f6Fn('pimg',{ids:[+pid]}):null,A=(r&&r[String(pid)])||[],big=A.filter(p=>p.p&&p.w>=F6.MINW&&p.h>p.w).map(p=>p.p.replace(/^\//,'')),me=A.find(p=>p.p==='/'+m);
@@ -30,7 +38,7 @@ function f6Wide(u){if(!u)return false;if(u in F6.w)return F6.w[u]>=F6.MINW;F6.w[
  const im=new Image();im.onload=()=>{F6.w[u]=im.naturalWidth;f6Set('w'+u,im.naturalWidth);if(im.naturalWidth>=F6.MINW)f6Paint()};im.src=u.replace(/\/t\/p\/(w|h)\d+\//,'/t/p/original/');return false}
 function f6Paint(){try{if(DT.on){if(DT.v==='fav')dtPaint()}else f5Paint()}catch(e){}}
 async function f6Load(x,d){if(!F6_ON)return;const s=f5S(x),R=f6Lead3(d).map(r=>r.key),T=(d.today||[]).slice(s.r,s.r+2).map(r=>r&&r.key);
- const J=x.k==='a'?[f6Port(x,d),...[...new Set([...R,...T])].map(f6Still)]:[f6Still(d.key||(d.roles&&d.roles[0]||{}).key)];
+ const J=x.k==='a'?[f6Port(x,d),...[...new Set([...R,...T])].map(f6Still)]:[f6Still(d.key||(d.roles&&d.roles[0]||{}).key).then(L=>f6PoCut(d,L))];
  await Promise.all(J);s.f6=1;f6Paint();f6Mine(x,d)}
 /* 주연으로 나온 최근 작품부터 네 편 */
 const f6Lead3=d=>[...(d.roles||[])].filter(r=>r.key).sort((a,b)=>(+a.ord>1)-(+b.ord>1)||(+b.y||0)-(+a.y||0)).filter((r,i,L)=>L.findIndex(y=>y.key===r.key)===i).slice(0,4);
@@ -44,7 +52,7 @@ function f6Pics(x,s,d){const a=x.k==='a',O=F6.ph[String(x.ref)]||{m:'',P:[]},use
   for(const id of ['with','keep'])if(!out[id])for(const y of R){if(out[id]=still(y.key,y.t))break}
   /* 소식 칸은 그 배우가 확실히 나오는 사진만: 다른 인물 사진, 배역 사진, 주연작 포스터. 장면 사진은 누가 찍혔는지 알 수 없어 다른 배우 얼굴이 소식에 붙을 수 있음 */
   const Z=[...O.P.map(p=>({u:f6U(p),t:'',w:'프로필'})),...R.map(pic).filter(Boolean),...R.filter(y=>y.po&&f6Wide(f6U(y.po))).map(y=>({u:f6U(y.po,'w1280'),t:y.t,w:'포스터'}))];out.now=Z.length?Z[s.n%Z.length]:null}
- else{const k=d.key||(R[0]||{}).key,t=d.label;out.left=f5Po(d.po);/* 첫 장은 왼쪽 포스터와 같은 그림일 때가 많아 넉넉하면 뺌 */const st=F6.st[k];if(st&&st.L&&st.L.length>3)used.add(st.L[0]);out.keep=still(k,t);out['with']=still(k,t);out.deep=fr&&pic(fr)||still(k,t);const L=((st||{}).L||[]).filter(p=>!used.has(p));out.now=L.length?{u:f6U(L[s.n%L.length],'w1280'),t,land:1}:null}
+ else{const k=d.key||(R[0]||{}).key,t=d.label;out.left=f5Po(d.po);const st=F6.st[k];out.keep=still(k,t);out['with']=still(k,t);out.deep=fr&&pic(fr)||still(k,t);const L=((st||{}).L||[]).filter(p=>!used.has(p));out.now=L.length?{u:f6U(L[s.n%L.length],'w1280'),t,land:1}:null}
  return out}
 
 /* ---------- 함께: 진짜 캐스팅으로 갔다가 돌아와 비교 ---------- */

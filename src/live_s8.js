@@ -67,7 +67,7 @@ function s8Fav(F){const x=F5.cur;if(!x)return F();const s=f5S(x),d=s.d||{},a=x.k
  const G=F6_ON&&s.d?f6Pics(x,s,s.d):null;
  const nav=((h.match(/<nav class="dt-fl"[\s\S]*?<\/nav>/)||[''])[0]).replace('dt-fl','s8-fv'),u=G?G.left:s.d?(a?f5Face(x,d,0):f5Po(d.po)):a?c2Ph(x.label):'',M=d.mine||[],bk=/aria-label="온 길"/.test(nav);
  const p0=s8P(0,{c:'z',l:nm,ba:(u?s8Ph(u,{al:x.label,w:470,at:a?.38:.45}):'')+'<i class="s8-sh" aria-hidden="true"></i>',nk:1,op:s8Fl(0,350,[`<p class="s8-k">${bk?(a?'이어진 배우':'이어진 작품'):'내 최애'}</p>`,`<h1 class="s8-n1" style="${dtFs(nm)}">${esc(nm)}</h1>`,nav],'',22)});
- const pn=L.map((y,i)=>{const g=G&&G[y.id],im=g?g.u:G&&(a&&y.id!=='near'||y.id==='now')?'':s8FavIm(y.id,x,s,d),keep=y.id==='keep',deep=y.id==='deep';let top='';
+ const pn=L.map((y,i)=>{const g=G&&G[y.id],im=g?g.u:G&&y.id!=='near'&&(a||y.id!=='if')?'':s8FavIm(y.id,x,s,d),keep=y.id==='keep',deep=y.id==='deep';let top='';
   if(keep&&M.length){const n=Math.min(8,M.length),rw=n>4?2:1;top=`<div class="s8-kp r${rw}">${M.slice(0,8).map(m=>`<span><img class="nc-keep" src="${esc(a?f5Po(m.po,'w500'):c2Ph(m.name))}" alt="" loading="lazy">${''}</span>`).join('')}</div>`}
   else if(im)top=s8Ph(im,{h:.58,w:g&&g.land?1100:680,at:.42,c:'tp',al:g&&g.t?`《${g.t}》 ${g.w||'장면'}`:'',fb:g?'':s8FavFb(y.id,s,d),land:g&&g.land,pst:g&&g.w==='포스터'})+(g&&g.t?`<small class="s8-cp">《${esc(g.t)}》${g.w?' '+g.w:''}</small>`:'');
   const bt=s8Re(y.b),sub=s8Re(y.p);

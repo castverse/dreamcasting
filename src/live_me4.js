@@ -14,7 +14,7 @@ const m4Days=()=>((M4.fd&&M4.fd.days)||[]).filter(m4AdDay);
 const m4Bid=x=>`data-act="m4bid" data-pid="${+x.pid}" data-n="${esc(x.name)}" data-d="${esc(x.date||'')}"`;
 function m4Next(){const x=m4Days().find(d=>d.kind==='birthday')||m4Days()[0];
  if(x){const e=adDayLb(new Date(Date.parse(x.date+'T00:00:00Z')-864e5).toISOString().slice(0,10)),l=adDayLb(x.date);
-  return `<div class="m4-nx"><i class="m4-f"${fsPh(x.name)}></i><span><small>다음 기회, ${fdDD(x)}</small><b>${esc(dnS(x.name))} ${fdLab(x)}</b><small>${l.m}월 ${l.d}일, 입찰은 ${e.m}월 ${e.d}일 밤 9시까지</small></span></div><button class="ds-btn wide" ${m4Bid(x)}>이날 광고 걸기</button><button class="ds-btn sec wide" data-act="m4bid">다른 자리 고르기</button>`}
+  return `<div class="m4-nx"><i class="m4-f"${fsPh(x.name)}></i><span><small>다음 기회, ${fdDD(x)}</small><b>${esc(f5Nm(x.name))} ${fdLab(x)}</b><small>${l.m}월 ${l.d}일, 입찰은 ${e.m}월 ${e.d}일 밤 9시까지</small></span></div><button class="ds-btn wide" ${m4Bid(x)}>이날 광고 걸기</button><button class="ds-btn sec wide" data-act="m4bid">다른 자리 고르기</button>`}
  return `<div class="m4-nx"><span><b>최애에게 하루 광고를 선물해요</b><small>배우 페이지는 하루 ${AD_SLOT.actor[1]}P부터, 떨어지면 전부 돌려받아요</small></span></div><button class="ds-btn wide" data-act="m4bid">새 광고 걸기</button>`}
 function m4AdHTML(){const m=AD.me;if(!m)return '<div class="me-c"><p class="me-e">불러오는 중</p></div>';if(!m.on)return '<div class="me-c"><p class="me-e">팬 광고판은 곧 열려요</p></div>';
  const L=adRows(),S=L.slice(0,3);
@@ -24,7 +24,7 @@ function m4AdHTML(){const m=AD.me;if(!m)return '<div class="me-c"><p class="me-e
 /* ---------- 내 리그 팀 ---------- */
 function m4LgHTML(){const f=M4.lg,P=(f&&f.picks)||[];
  if(!P.length)return `<header><h3>내 리그 팀</h3></header><p class="me-e">배우 5명을 모아 4주 동안 함께 키워요</p><button class="b mck-go" data-act="m4lg">내 팀 꾸리기</button>`;
- return `<header><h3>내 리그 팀</h3><small>${f.rank&&+f.teams>=LOWN?`${fmt(+f.teams||0)}팀 중 ${+f.rank}위`:'순위 집계 전'}, ${fmt(+f.total||0)}점</small></header><div class="m4-tm">${P.slice(0,5).map(x=>`<span><i class="m4-f"${fsPh(x.name)}></i><small>${esc(dnS(x.name))}</small></span>`).join('')}${'<span><i class="m4-f m4-no"></i><small>빈자리</small></span>'.repeat(Math.max(0,5-P.length))}</div><button class="b mck-go" data-act="m4lg">리그로 가기</button>`}
+ return `<header><h3>내 리그 팀</h3><small>${f.rank&&+f.teams>=LOWN?`${fmt(+f.teams||0)}팀 중 ${+f.rank}위`:'순위 집계 전'}, ${fmt(+f.total||0)}점</small></header><div class="m4-tm">${P.slice(0,5).map(x=>`<span><i class="m4-f"${fsPh(x.name)}></i><small>${esc(f5Nm(x.name))}</small></span>`).join('')}${'<span><i class="m4-f m4-no"></i><small>빈자리</small></span>'.repeat(Math.max(0,5-P.length))}</div><button class="b mck-go" data-act="m4lg">리그로 가기</button>`}
 /* ---------- 첫 화면 칸 ---------- */
 function m4AdTile(pg){const r=m4MyAd(pg);if(!r)return '<span class="m4-tl">첫 광고 걸기</span>';const n=adRows().filter(x=>x.g===0).length;return `<span class="m4-tl">${n>1?`${r.s} 외 ${n-1}개`:r.s}</span>`}
 function m4GameTile(pg){const r=m3Num(/(\d+)\s*%/,pg.querySelector('#meCk'));return r?`<span class="m3-big">${r}<small>% 적중</small></span>`:'<span class="m4-tl">촉 걸어 보기</span>'}
@@ -65,7 +65,7 @@ function m4Scene(k,pg){try{return k==='ad'?m4Board(pg):k==='game'?m4Pair(pg):k==
 /* 칸 아래 한 줄 */
 function m4Sub(k,pg,s){if(m3Guest(pg))return s;if(k==='game'&&M4.lg&&M4.lg.rank&&+M4.lg.teams>=LOWN&&(M4.lg.picks||[]).length)return `리그 ${fmt(+M4.lg.teams||0)}팀 중 ${+M4.lg.rank}위`;
  if(k==='fav'){const n=((M4.fd&&M4.fd.days)||[]).filter(d=>d.kind==='birthday').length;if(n)return `다가오는 생일 ${n}개`}
- if(k==='ad'&&AD.me&&AD.me.on){const x=m4Days().find(d=>d.kind==='birthday');if(x)return `${esc(dnS(x.name))} 생일 ${fdDD(x)}`}return s}
+ if(k==='ad'&&AD.me&&AD.me.on){const x=m4Days().find(d=>d.kind==='birthday');if(x)return `${esc(f5Nm(x.name))} 생일 ${fdDD(x)}`}return s}
 /* ---------- 붙이기: 자리는 처음 한 번만, 내용은 달라졌을 때만 ---------- */
 (function(){if(!ME3_ON)return;const f=m3Tag;m3Tag=function(pg){
   if(USER&&PROF&&!m3Guest(pg)){m4Load();

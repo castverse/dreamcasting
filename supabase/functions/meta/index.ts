@@ -190,6 +190,8 @@ ${en}`;
       if (nz(to) !== nz(m)) k0 = k0.split(`《${m}》`).join(`《${to}》`);
     }
     if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(k0) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(en)) cut((x) => /[\u3040-\u30ff\u4e00-\u9fff]/.test(x));
+    // 12/29: 옮기지 말라고 해도 섞여 나오는 사생활 문장(교제, 결혼, 이혼, 종교, 가족의 병)은 뺌. 작품 제목과 배역 설명은 그대로
+    cut((x) => { const y = x.replace(/《[^》]*》/g, ""); return /교제|열애|연인 사이|결혼했|결혼해|결혼을|결혼 후|이혼|재혼|약혼|임신|백혈병|투병|기독교인|신자|이 아들은|이 딸은/.test(y) && !/역(을|으로)|연기해|동성애자 /.test(y); });
     const k = k0.replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
     return k.length >= 10 && k.length <= 1200 && (k.match(/[가-힣]/g) || []).length > k.length * .3 ? k : "";
   } catch (_) { return ""; }

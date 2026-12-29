@@ -1,5 +1,6 @@
 import { opsDeny } from "../_shared/ops_guard.ts";
 import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
+import { atTitle } from "./attitle.ts";
 // 12/6 David 요청: 이야기 탭 "지금 소식". 열린 판 작품, 후보 배우, 팬이 많은 배우 이름으로 바깥 뉴스와 유튜브 영상을 모아 news_item에 넣음(183)
 // 모으는 것: 캐스팅 확정, 고사, 배우 교체와 하차, 제작발표회, 촬영, 공개, 수상, 예능과 유튜브에서 한 작품 이야기, 배우 사건 사고
 // 출처: 빙 뉴스 RSS와 Google 뉴스 RSS(키 없음), 유튜브 검색(YOUTUBE_API_KEY, 한 번에 2회만. watch, yt 함수와 하루 할당량 1만을 나눠 씀)
@@ -294,9 +295,10 @@ Deno.serve(async (req) => {
 화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
 출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
 그리고 종류를 하나 골라: ${KINDS}
-JSON 배열로만 답해: [{"i":번호,"s":"요약","k":"종류"}]
+t에는 그 항목 제목의 앞 12글자를 그대로 옮겨 적고, 바로 그 항목의 요약만 s에 써. 다른 항목의 내용을 섞지 마.
+JSON 배열로만 답해: [{"i":번호,"t":"제목 앞 12글자","s":"요약","k":"종류"}]
 ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.source}] ${x.title}${x.desc ? " / " + x.desc.slice(0, 200) : ""}`).join("\n")}`;
-        try { const t = await ai(prompt); const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()); for (const o of a) sum[+o.i] = { s: o.s, k: o.k }; } catch (_) { /* 요약 없이 제목만 */ }
+        try { const t = await ai(prompt); const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()); for (const o of a) { const at = atTitle(part.map((x) => x.title), +o.i - i, o.t); if (at >= 0) sum[i + at] = { s: o.s, k: o.k }; } } catch (_) { /* 요약 없이 제목만 */ }
       }
     }
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);

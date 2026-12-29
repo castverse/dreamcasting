@@ -44,3 +44,14 @@ export function parseWho(t: string): Map<number, unknown> {
   if (Array.isArray(a)) for (const o of a) if (o && o.r) m.set(+o.i, o.r);
   return m;
 }
+
+// 요약이 그 제목의 기사 내용인지(12/29: AI가 여러 요약의 번호를 한 칸 밀어 적어 어벤져스 기사에 추영우 요약이 붙었음). 다른 기사의 요약이면 지우고 제목만으로 배우를 확인
+export const samePrompt = (xs: Item[]) => `아래는 연예 소식의 제목과 요약 짝이야. 요약이 그 제목의 기사를 줄인 글인지, 실수로 다른 기사의 요약이 붙은 것인지 가려.
+- same true: 같은 작품, 인물, 사건을 다룸. 요약이 제목에 없는 내용을 더해도 되고, 작품 여러 편을 묶은 기사에서 그중 한 편만 다뤄도 됨. 별명("아이언맨")이나 본명, 활동명 차이도 같은 것으로 봐
+- same false: 제목과 요약의 주제가 서로 다른 기사임이 분명함. 같은 배우가 나와도 사건이 전혀 다르면 false(예: 가요제 진행 기사에 잡지 화보 요약)
+애매하면 true. 모든 번호를 답해. JSON 배열로만: [{"i":번호,"about":"제목의 주제 10자 안팎","sum":"요약의 주제 10자 안팎","same":true|false}]
+${xs.map((x, i) => `${i}. 제목: ${x.title}\n요약: ${x.summary}`).join("\n\n")}`;
+export function parseDiff(t: string): Set<number> {
+  const s = t.indexOf("["), e = t.lastIndexOf("]"), a = JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t);
+  return new Set(Array.isArray(a) ? a.filter((o) => o && o.same === false).map((o) => +o.i) : []);
+}

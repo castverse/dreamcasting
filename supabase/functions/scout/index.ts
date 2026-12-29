@@ -1,5 +1,6 @@
 import { opsDeny } from "../_shared/ops_guard.ts";
 import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
+import { atTitle } from "./attitle.ts";
 // 12/8 David: "기존 DB가 아니라 뉴스나 커뮤니티 동향을 지속적으로 모니터링". 판이 없는 작품도 실사화 신호를 먼저 잡음
 // 1) 넓은 검색어로 뉴스를 모음(출연 검토, 물망, 낙점, 드라마화 확정, 판권, 실사화). 빙 뉴스 RSS, 실패하면 구글 뉴스 RSS. NAVER_CLIENT_ID/SECRET 비밀값이 있으면 네이버 뉴스 검색도
 // 2) 커뮤니티: 네이버 검색 키가 있으면 카페와 블로그에서 "드라마화 됐으면", "가상캐스팅" 같은 글을 모아 원작 인기 신호로, 감시 중인 작품의 언급 수도 셈
@@ -92,7 +93,7 @@ async function ai(prompt: string): Promise<string> {
   if (!GEM_KEY && !ANT_KEY) return "";
   return (await callAi(prompt, { feature: "scout", primary: GEM_KEY ? "gemini" : "claude", json: true, temperature: 0, timeoutMs: 100000, maxTokens: 6000 })).text;
 }
-type Row = { i: number; work: string; src_medium?: string; src_title?: string; stage: string; name?: string; ch?: string; platform?: string; sum?: string };
+type Row = { i: number; t?: string; work: string; src_medium?: string; src_title?: string; stage: string; name?: string; ch?: string; platform?: string; sum?: string };
 async function extract(xs: It[]): Promise<Row[]> {
   const prompt = `다음은 한국 연예 기사와 커뮤니티 글 제목, 요약이야. 각 글에서 "앞으로 드라마나 영화로 만들어질(또는 만들어지길 바라는) 작품" 신호를 뽑아.
 - work: 드라마나 영화의 제목(따옴표, 가제 표시 빼고). 제목이 없으면 그 글은 넣지 마. 이미 방송 중이거나 공개된 작품의 시청률, 리뷰, 인터뷰는 넣지 마
@@ -104,7 +105,8 @@ async function extract(xs: It[]): Promise<Row[]> {
 - ch: 기사에 나온 배역 이름. 없으면 빈칸. 지어내지 마
 - platform: 방송사나 OTT(예: MBC, 넷플릭스). 없으면 빈칸
 - sum: 이 글의 핵심을 한 문장으로(존댓말 해요체, 50자 안)
-확실하지 않거나 해당 없으면 넣지 마. JSON 배열로만 답해: [{"i":번호,"work":"","src_medium":"","src_title":"","stage":"","name":"","ch":"","platform":"","sum":""}]
+확실하지 않거나 해당 없으면 넣지 마. t에는 그 기사 제목의 앞 12글자를 그대로 옮겨 적고, 바로 그 기사의 내용만 써.
+JSON 배열로만 답해: [{"i":번호,"t":"제목 앞 12글자","work":"","src_medium":"","src_title":"","stage":"","name":"","ch":"","platform":"","sum":""}]
 ${xs.map((x, i) => `${i}. [${x.kind === "comm" ? "커뮤니티" : "기사"}] ${x.title} / ${x.desc}`).join("\n")}`;
   const t = await ai(prompt);
   try { const a = JSON.parse(t.slice(t.indexOf("["), t.lastIndexOf("]") + 1)); return Array.isArray(a) ? a : []; } catch (_) { return []; }
@@ -153,7 +155,7 @@ Deno.serve(async (req) => {
     const rows: (Row & { it: It })[] = [];
     const parts: It[][] = []; for (let i = 0; i < list.length; i += 30) parts.push(list.slice(i, i + 30));
     const outs = await Promise.all(parts.map((p) => extract(p).catch(() => [] as Row[])));
-    outs.forEach((a, k) => { for (const o of a) { const it = parts[k][+o.i]; if (it && o.work && o.stage) rows.push({ ...o, it }); } });
+    outs.forEach((a, k) => { for (const o of a) { const it = parts[k][atTitle(parts[k].map((x) => x.title), +o.i, o.t)]; if (it && o.work && o.stage) rows.push({ ...o, it }); } });
     if (b.dry) return j({ fetched: got.length, fresh: list.length, rows: rows.slice(0, 60).map((r) => ({ work: r.work, src: r.src_medium, stage: r.stage, name: r.name, ch: r.ch, t: r.it.title })) });
     // 4) 출연 기사는 news_item에도(지금 소식, 관리자 원문 링크)
     const castRows = rows.filter((r) => r.name && ["rumor", "confirmed", "declined"].includes(r.stage) && r.it.kind === "news");

@@ -24,3 +24,8 @@
 ## 되돌리기
 supabase/migrations/down/493. 바꾸기 전 소식은 backup.news_item_20261229_*, 배우 사진은 backup.tmdb_cache_20261229_*와 backup.photo_sweep_1229(바꾼 537개의 옛 주소)
 기기에 저장된 배우 사진은 이레마다, 또는 live_body.html의 tmdbImgAt v를 올리면 새로 받음
+
+## 다른 기사의 요약이 붙는 문제 (같은 날 찾음)
+- 어벤져스 매출 기사에 추영우 가요제 요약이 붙어 추영우 사진이 나왔음. AI가 여러 기사를 한꺼번에 줄이면서 번호를 한 칸 밀어 적은 것
+- newsfeed와 scout는 AI가 제목 앞 12글자를 함께 옮겨 적게 하고, 그 제목이 맞는 기사에만 붙임(attitle.ts, 두 폴더에 같은 파일). 맞는 제목이 없으면 버림. 여러 기사를 한 번에 묻는 새 AI 호출도 이 방식을 쓸 것
+- newswho는 배우를 확인하기 전에 요약이 제목과 같은 기사인지 먼저 보고, 다르면 요약을 지우고 제목만으로 확인. 요약만 따로 훑기: newswho {sums:[id들], dry:true}

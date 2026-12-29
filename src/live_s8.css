@@ -56,3 +56,11 @@ html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-ro button.on{color:#fff;box-shadow
 #dt .s8-kp span{height:calc(var(--q)*181);width:calc(var(--q)*146);clip-path:polygon(17.4% 0,100% 0,82.6% 100%,0 100%);margin-right:calc(var(--q)*-18);background:var(--ds-s3)}
 #dt .s8-kp.r1 span{height:calc(var(--q)*300);width:calc(var(--q)*200);clip-path:polygon(21% 0,100% 0,79% 100%,0 100%);margin-right:calc(var(--q)*-36)}
 #dt .s8-kp img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+/* 12/29 David: 내 최애 제목은 20~25% 작게, 세 줄까지. 사진 아래에 작품 이름 */
+#dt .s8.fav .s8-p>.s8-op .s8-h{font-size:max(20px,calc(var(--q)*42));line-height:1.24}
+#dt .s8.fav .s8-p>.s8-op .s8-h.sm{font-size:max(19px,calc(var(--q)*40));line-height:1.28}
+#dt .s8.fav .s8-h{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;padding-bottom:.08em}
+#dt .s8.fav .s8-s{line-height:1.5}
+#dt .s8.fav .s8-bt{margin-top:calc(var(--q)*20)}
+#dt .s8.fav .s8-cp{position:absolute;z-index:4;left:calc(var(--sx)*(1 - var(--cy,.5)) + 18px);top:calc(var(--ph) + 6px);font-size:12px;color:rgba(255,255,255,.62);white-space:nowrap}
+#dt .s8.fav .s8-p:not(.in)>.s8-cp{visibility:hidden}

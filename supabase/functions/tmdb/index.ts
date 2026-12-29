@@ -53,10 +53,10 @@ async function cachePut(rows: { k: string; url: string }[]) {
 // 12/29 David(소식 카드에 배우가 아닌 "호사카 유지" 교수 사진): 이름 일부만 같은 첫 결과를 쓰지 않음. 규칙 docs/rules/2026-12-29-news-photo.md
 // 우리 사전(people)에 TMDB 번호가 있으면 그 사람 사진만. 없으면 이름(다른 표기 포함)이 정확히 같은 사람만, 사전에 번호 없이 있는 이름은 같은 이름이 한 명일 때만. 아니면 사진 없음
 async function peopleIds(names: string[]) {
-  const m = new Map<string, number>(); if (!names.length) return m;
+  const m = new Map<string, { id: number; en: string }>(); if (!names.length) return m;
   const l = names.map((k) => `"${k.replace(/["\\]/g, "")}"`).join(",");
-  const r = await fetch(`${SB}/rest/v1/people?select=name,tmdb_id&merged_into=is.null&name=in.(${encodeURIComponent(l)})&order=pop.desc.nullslast`, { headers: { apikey: SR, Authorization: `Bearer ${SR}` } });
-  if (r.ok) for (const x of await r.json() as { name: string; tmdb_id: number | null }[]) if (!m.get(x.name)) m.set(x.name, x.tmdb_id || 0);
+  const r = await fetch(`${SB}/rest/v1/people?select=name,name_en,tmdb_id&merged_into=is.null&name=in.(${encodeURIComponent(l)})&order=pop.desc.nullslast`, { headers: { apikey: SR, Authorization: `Bearer ${SR}` } });
+  if (r.ok) for (const x of await r.json() as { name: string; name_en: string | null; tmdb_id: number | null }[]) if (!m.get(x.name)?.id) m.set(x.name, { id: x.tmdb_id || 0, en: x.name_en || "" });
   return m;
 }
 async function person(id: number, token: string) {
@@ -68,9 +68,9 @@ async function person(id: number, token: string) {
   return r.ok ? await r.json() : null;
 }
 // null은 이번에 확인하지 못함(저장하지 않고 다음에 다시), ""은 맞는 사람이 없음
-async function personPhoto(q: string, id: number | undefined, token: string): Promise<string | null> {
+async function personPhoto(q: string, us: { id: number; en: string } | undefined, token: string): Promise<string | null> {
   const img = (p: unknown) => p ? `https://image.tmdb.org/t/p/w342${p}` : "";
-  if (id) { const d = await person(id, token); return d ? img(d.profile_path) : null; }
+  if (us?.id) { const d = await person(us.id, token); return d ? img(d.profile_path) : null; }
   const d = await tmdb("/search/person", q, token); if (!d) return null;
   const nz = (v: unknown) => String(v || "").normalize("NFKC").toLowerCase().replace(/[\s:\-'".,!?]/g, ""), qq = nz(q);
   const act = (r: Record<string, unknown>) => r.known_for_department === "Acting" ? 1 : 0;
@@ -80,7 +80,14 @@ async function personPhoto(q: string, id: number | undefined, token: string): Pr
     const top = await Promise.all(all.slice(0, 3).map((r) => person(+(r.id as number), token)));
     same = top.filter((x) => x && (x.also_known_as || []).some((a: string) => nz(a) === qq));
   }
-  if (id === 0 && same.length > 1) return "";
+  // 우리가 아는 사람인데 번호가 없으면 영문 이름까지 같은 사람만(2PM 우영과 에이티즈 우영). 그래도 둘 이상이면 고르지 않음
+  if (us) {
+    if (us.en && nz(us.en) !== qq) {
+      const full = await Promise.all(same.slice(0, 5).map((r) => person(+(r.id as number), token))), en = nz(us.en);
+      same = full.filter((x) => x && [x.name, x.original_name, ...(x.also_known_as || [])].some((a: string) => nz(a) === en));
+    }
+    if (same.length > 1) return "";
+  }
   same = same.filter((r) => r.profile_path).sort((a, z) => act(z) - act(a));
   return img(same[0]?.profile_path);
 }

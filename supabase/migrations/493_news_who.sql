@@ -21,6 +21,7 @@ create or replace function public._who_desc(p_n text) returns text language sql 
       case p.gender when 1 then '여성' when 2 then '남성' end, extract(year from p.birth)::int || '년생',
       case p.region when 'kr' then '한국' when 'jp' then '일본' when 'cn' then '중화권' when 'intl' then '영미권' end,
       case when p.acted then '배우' else nullif(array_to_string(p.kinds, '/'), '') end,
+      (select '소속 ' || string_agg(distinct a.name, ', ') from person_affil a where a.person_id = p.id and a.kind = 'group'),
       (select '출연작 ' || string_agg(x.t, ', ') from (select w->>'title' t from jsonb_array_elements(case when jsonb_typeof(p.profile->'works') = 'array' then p.profile->'works' else '[]'::jsonb end) w
          where w->>'nf' is null order by case when w->>'votes' ~ '^[0-9]+$' then (w->>'votes')::int else 0 end desc limit 5) x))
     from people p where p.name = p_n and p.merged_into is null order by p.tmdb_id is null, p.pop desc nulls last limit 1), '정보 없음')

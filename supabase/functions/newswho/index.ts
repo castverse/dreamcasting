@@ -1,5 +1,5 @@
 import { callAi } from "./ai.ts";
-import { type Item, parseWho, settle, whoPrompt } from "./who.ts";
+import { type Item, missing, parseWho, settle, whoPrompt } from "./who.ts";
 // 소식 속 배우 확인(12/29 David: 소식 사진에 규칙과 검수). news_item에 새로 들어온 이름은 확인 대기(names는 비어 있음)이고, 이 함수가 AI로 확인한 이름만 names에 들어감
 // verify_jwt 켬 + service role 또는 x-buddy-key만. body { n?: 최대 60, ids?: [], dry?: true }
 const __FN = "newswho", __of = globalThis.fetch.bind(globalThis), SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -24,7 +24,10 @@ Deno.serve(async (req) => {
     const errs: string[] = [], done: { id: number; res: unknown }[] = [];
     await Promise.all(parts.map(async (xs) => {
       try {
-        const m = parseWho((await callAi(whoPrompt(xs), { feature: "newswho", primary: "gemini", json: true, temperature: 0, maxTokens: 8000, timeoutMs: 80000, deadline: end })).text);
+        const ask = async (q: Item[]) => parseWho((await callAi(whoPrompt(q), { feature: "newswho", primary: "gemini", json: true, temperature: 0, maxTokens: 8000, timeoutMs: 60000, deadline: end })).text);
+        const m = await ask(xs), again = xs.map((_, i) => i).filter((i) => missing(xs[i], m.get(i)));
+        // 후보를 빠뜨린 답은 그 소식만 모아 한 번 더. 실패하면 처음 답을 씀
+        if (again.length && Date.now() < end - 40000) { try { const m2 = await ask(again.map((i) => xs[i])); again.forEach((i, k) => { if (m2.has(k) && !missing(xs[i], m2.get(k))) m.set(i, m2.get(k)); }); } catch (_) { /* 처음 답 */ } }
         // 답에서 통째로 빠진 소식은 저장하지 않고 다음에 다시
         xs.forEach((x, i) => { if (m.has(i)) done.push({ id: x.id, res: settle(x, m.get(i)) }); });
       } catch (e) { errs.push(String(e).slice(0, 160)); }

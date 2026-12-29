@@ -26,7 +26,7 @@ if(window.BK){
  }
  /* ---- 시트: 열려 있으면 뒤로 가기는 시트만 닫음 ---- */
  const q=s=>document.querySelector(s);
- const SH=[['#fbSh',()=>fbClose()],['#fo .fo-comp:not([hidden])',()=>foShut()],['#fo article.cur.op',()=>foOpen(0)],['#ytSheet',()=>ytClose()],['#mos',()=>mosClose()],['#dSheet.in',()=>dSheetClose()],['#adCon',()=>adClose()],['#fireSheet.on',()=>fireClose()],['#svSh',()=>{if(!SV.busy)svClose()}],
+ const SH=[['#csSh.on',()=>csClose()],['#fbSh',()=>fbClose()],['#fo .fo-comp:not([hidden])',()=>foShut()],['#fo article.cur.op',()=>foOpen(0)],['#ytSheet',()=>ytClose()],['#mos',()=>mosClose()],['#dSheet.in',()=>dSheetClose()],['#adCon',()=>adClose()],['#fireSheet.on',()=>fireClose()],['#svSh',()=>{if(!SV.busy)svClose()}],
   ['#gaSheet',()=>q('#gaSheet .ga-bg').click()],['.modal.on:not(#wkModal):not(#nickModal)',e=>e.classList.remove('on')],['#loginSheet.on',e=>e.classList.remove('on')],['.s1sh.on',e=>{e.classList.remove('on');document.body.style.overflow=''}],['.nw-sheet',e=>e.remove()],['.wsheet',e=>e.remove()]];
  const shOpen=()=>SH.some(x=>q(x[0]));
  function shClose(){for(const [s,f] of SH){const e=q(s);if(e){try_(()=>f(e));return true}}return false}

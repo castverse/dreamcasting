@@ -1,0 +1,61 @@
+/* @load 20261229-0700 완성한 캐스팅 공유(src/live_castshare.js, 시안 54번 A안) */
+#csSh{color:var(--ds-ink);font-family:var(--ds-f-body);word-break:keep-all;letter-spacing:-.02em}
+#csSh *{box-sizing:border-box}
+#csSh .cs-in{display:flex;flex-direction:column;gap:12px}
+#csSh header{display:flex;align-items:center;justify-content:space-between;margin:0}
+#csSh h2{margin:0;font:900 24px/1.25 var(--ds-f-body);letter-spacing:-.04em;color:var(--ds-ink)}
+#csSh .cs-x{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:var(--ds-key);color:var(--ds-ink);display:grid;place-items:center;cursor:pointer}
+#csSh .cs-pv{display:flex;flex-direction:column;align-items:center;gap:12px}
+#csSh .cs-im{height:var(--ph,min(326px,34vh));aspect-ratio:4/5;display:grid;place-items:center;background:var(--ds-s3);font-size:13px;color:var(--ds-mute);text-align:center;overflow:hidden}
+#csSh.cs-9 .cs-im{aspect-ratio:9/16}
+#csSh .cs-im img{display:block;width:100%;height:100%;object-fit:contain}
+#csSh .cs-sg{display:flex;gap:4px;width:100%}
+#csSh .cs-sg button{flex:1;height:44px;border:0;border-radius:14px;background:var(--ds-key);color:var(--ds-ink);font:700 15px var(--ds-f-body);cursor:pointer}
+#csSh .cs-sg button[aria-pressed="true"]{background:var(--ds-info);color:#111}
+#csSh .cs-ls{display:flex;flex-direction:column;gap:8px}
+#csSh .cs-r{width:100%;min-height:60px;padding:9px 18px;border:0;border-radius:18px;background:var(--ds-key);color:var(--ds-ink);display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;cursor:pointer}
+#csSh .cs-r>span{flex:1 1 0;min-width:0}
+#csSh .cs-r b{display:block;font:900 17px/1.3 var(--ds-f-body)}
+#csSh .cs-r small{display:block;margin-top:2px;font:500 13px/1.4 var(--ds-f-body);opacity:.82}
+#csSh .cs-r svg{flex:none}
+#csSh .cs-r.on{background:var(--ds-cta);color:#000}
+#csSh .cs-r.on small{opacity:1}
+#csSh .cs-ms{margin:0;font-size:14px;line-height:1.5;font-weight:700;color:var(--ds-info)}
+#csSh .cs-ms:empty{display:none}
+#csSh .cs-ms a{color:inherit;text-underline-offset:4px}
+#csSh .cs-tx{display:none}
+/* 휴대폰 결과 화면의 버튼 두 개 */
+.d4 .cs-bt{flex-direction:column;gap:9px}
+.d4 .cs-bt .ds-btn{flex:none;width:100%;gap:8px}
+.d4 .cs-bt .cs-sec{background:var(--ds-key);color:var(--ds-ink);box-shadow:var(--ds-key-up)}
+.cs-am{margin:0;font-size:14px;line-height:1.45;font-weight:700;color:var(--ds-info)}
+/* 노트북: 왼쪽 작품 칸은 그대로, 오른쪽 배역 자리에 올리기 화면 */
+#dt .dt-wt .cs-ab{display:flex;align-items:center;justify-content:center;gap:8px}
+#dt .dt-wt .cs-of{background:var(--ds-s3);color:#fff}
+#dt .dt-wt .cs-am{margin-top:8px;font-size:15px;color:var(--ds-info)}
+#csSh.dk{position:absolute;width:auto!important;max-width:none!important;left:calc(max(340px,28%) + 8px);top:var(--hh,64px);right:0;bottom:0;z-index:4;pointer-events:auto;background:var(--ds-s1);container-type:size;overflow:hidden}
+#csSh.dk .cs-in{--ph:min(calc(100cqh - 132px),calc(56cqw - 60px));height:100%;padding:28px 40px;display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:0 40px;align-content:start}
+#csSh.dk header{grid-area:1/2;align-items:flex-start;margin-bottom:18px}
+#csSh.dk h2{padding:4px 0 0;font-size:clamp(26px,3.4cqw,38px)}
+#csSh.dk .cs-pv{grid-area:1/1/3/2;align-self:start}
+#csSh.dk .cs-im{width:calc(var(--ph)*.8)}
+#csSh.dk.cs-9 .cs-im{height:var(--ph);width:calc(var(--ph)*.5625)}
+#csSh.dk .cs-ls{grid-area:2/2;min-height:0;overflow-y:auto;scrollbar-width:none}
+html.dt:not(#_#_):not(#_#_) #csSh.dk .cs-x{width:44px;height:44px;min-height:44px;border-radius:0!important}
+#csSh.dk .cs-x,#csSh.dk .cs-sg button,#csSh.dk .cs-r{border-radius:0;background:var(--ds-s3);color:#fff}
+#csSh.dk .cs-sg button[aria-pressed="true"]{background:var(--ds-info);color:#111}
+#csSh.dk .cs-r{flex:none;min-height:72px}
+#csSh.dk .cs-r.on{background:var(--ds-cta);color:#000}
+#csSh.dk .cs-r:hover,#csSh.dk .cs-x:hover{filter:brightness(1.15)}
+#csSh.dk .cs-r b{font-size:18px}
+#csSh.dk .cs-r small{font-size:14px}
+#csSh.dk .cs-tx{display:block;margin-top:8px;padding-top:14px;box-shadow:inset 0 1px 0 var(--ds-line2)}
+#csSh.dk .cs-tx small{font-size:14px;font-weight:700;color:var(--ds-ink);opacity:.8}
+#csSh.dk .cs-tx p{margin:4px 0 0;font-size:16px;line-height:1.55}
+/* 세로로 긴 창: 이미지 아래에 받는 곳 */
+#dt.tall #csSh.dk .cs-in{--ph:min(calc(100cqh - 560px),calc(100cqw - 64px));display:flex;flex-direction:column;gap:16px;padding:20px 32px}
+#dt.tall #csSh.dk header{margin:0;align-items:center}
+#dt.tall #csSh.dk .cs-pv{align-self:stretch}
+#dt.tall #csSh.dk .cs-ls{flex:1}
+/* 낮은 창: 글 미리 보기를 뺌 */
+@container (max-height:560px){#csSh.dk .cs-tx{display:none!important}#csSh.dk .cs-in{padding:18px 28px;gap:0 28px}#csSh.dk .cs-r{min-height:58px}#csSh.dk header{margin-bottom:8px}}

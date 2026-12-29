@@ -103,7 +103,7 @@ async function dtSay(){const a=DT.a,i=document.getElementById('dtSay'),v=i&&i.va
 /* 친구에게: 질문 한 줄과 그 배역이 바로 열리는 주소를 복사 */
 async function dtAskFriend(t,r){const base=location.origin+location.pathname.replace(/index\.html$/,''),url=shRefUrl(base+'#'+t.id,'ask',r?{rid:r.id}:null),ver=verLabel(t.cat)||'',ch=r&&chS(r.ch);
  const s=`${t.title}${ver?' '+ver:''}, ${r?`${jj(ch,'은','는')} 누가 어울릴까?`:'너라면 누구를 캐스팅할래?'}\n${url}`;let ok=true;try{await navigator.clipboard.writeText(s)}catch(e){ok=false}
- try{track('share_done',{t:t.id,r:r?r.id:null,m:{s:'ask',via:'copy'}})}catch(e){}if(ok)toast('질문과 주소를 복사했어요. 친구와의 대화창에 붙여 넣어 주세요');else dSheet('친구에게 물어보기',`<p class="dt-url">${esc(s).replace('\n','<br>')}</p>`)}
+ try{track('share_done',{t:t.id,r:r?r.id:null,m:{s:'ask',via:'copy'}})}catch(e){}if(ok)toast('질문을 복사했어요. 카카오톡이나 DM 대화창에 붙여 넣어 보세요');else dSheet('친구에게 물어보기',`<p class="dt-url">${esc(s).replace('\n','<br>')}</p>`)}
 
 /* ---------- 3. 작품 ---------- */
 function dtWkData(){if(curView()==='deck'){const t=curTopic();return {t,deck:true,open:true,R:t.roles.filter(r=>!r._re).map(r=>({r,me:crMine(r)}))}}
@@ -117,10 +117,10 @@ function dtWork(){const X=dtWkData(),t=X.t,ver=verLabel(t.cat)||'',n=X.R.length,
   return `<li><button type="button" class="dt-t${u?' me':''}${!go&&!u&&!x.cast?' off':''}" data-dt="${go?'role':'orig'}" data-r="${r.id}" data-n="${esc(r.orig||'')}" data-p="${+r.orig_pid||''}" aria-label="${esc(chS(r.ch))}, 원작 ${esc(r.orig?dtNm(r.orig):t.title)}, ${nm?'내가 고른 배우 '+esc(nm):go?'대신 누구?':'투표가 끝났어요'}">
    <span class="dt-lo">${u?dtImg(u,W,H,'',.4):''}</span><span class="dt-li"></span><span class="dt-up">${O.u?dtImg(O.u,W,H+48,'',.4):rp?`<img class="nc-keep" src="${esc(rp)}" alt="">`:''}</span>
    <span class="dt-x">${r.orig?`<small>${esc(chS(r.ch))}</small>`:''}<b style="${dtFs(r.orig?dtNm(r.orig):chS(r.ch))}">${esc(r.orig?dtNm(r.orig):chS(r.ch))}</b></span><span class="dt-y"><b style="${dtFs(nm||(x.cast||!X.open?'투표 끝':'누구?'))}">${x.cast?(r.actor?'캐스팅<br>'+esc(dtNm(r.actor)):'캐스팅<br>확정'):nm?(x.me.keep||nm===dtNm(r.orig||'')?'원작<br>그대로':'대신<br>'+esc(nm)):go?'대신<br>누구?':'투표가<br>끝났어요'}</b></span></button></li>`}).join('');
- const say=done?'모든 배역을 채웠어요. 내 캐스팅이 완성됐어요.':X.open?'주황 자리가 아직 빈 배역이에요. 하나씩 채우면 내 캐스팅이 완성돼요.':'투표가 끝난 작품이에요. 이야기는 계속 볼 수 있어요.',next=X.open&&X.R.find(x=>!x.me&&!x.cast);
+ const say=done?'내 캐스팅이 완성됐어요.':X.open?'주황 자리가 아직 빈 배역이에요. 하나씩 채우면 내 캐스팅이 완성돼요.':'투표가 끝난 작품이에요. 이야기는 계속 볼 수 있어요.',next=X.open&&X.R.find(x=>!x.me&&!x.cast);
  return `<section class="dt-wl">${/^data:/.test(dtPo(t))?'':`<img class="nc-keep" src="${esc(dtPo(t))}" alt="${esc(t.title)} 포스터" draggable="false">`}<div class="dt-wt"><h1 style="${dtFs(t.title)}">${esc(t.title)}</h1><p class="v">${ver==='리메이크판'?'지금 다시 만든다면':ver&&/판$/.test(ver)?`${esc(ver.replace('실사판','실사').replace(/판$/,''))}${ver==='실사판'?'로 만든다면':'에서 다시 만든다면'}`:esc(ver)}</p><p>${say}</p>
-  ${done&&X.deck?'<button type="button" class="dt-b2" data-dt="wnext">다음 작품 고르기</button>':next?`<button type="button" class="dt-b1" data-dt="role" data-r="${next.r.id}">빈 배역 채우기</button>`:''}${X.open?'<button type="button" class="dt-b2" data-dt="wask">이 배역들로 친구에게 물어보기</button>':''}
-  <nav class="dt-lk" aria-label="이 작품 더 보기">${X.deck?'<button type="button" data-dt="wtp">작품 페이지</button>':[['talk','이야기'],['info','작품 정보']].map(([k,l])=>`<button type="button" data-dt="tab" data-k="${k}">${l}</button>`).join('')}</nav></div></section><ul class="dt-wr" tabindex="0" aria-label="배역">${col}</ul>`}
+  ${CS_ON?(done?'':next?`<button type="button" class="dt-b1" data-dt="role" data-r="${next.r.id}">빈 배역 채우기</button>`:'')+(X.open?csWorkBtns(X,done):''):done&&X.deck?'<button type="button" class="dt-b2" data-dt="wnext">다음 작품 고르기</button>':next?`<button type="button" class="dt-b1" data-dt="role" data-r="${next.r.id}">빈 배역 채우기</button>`:''}${!CS_ON&&X.open?'<button type="button" class="dt-b2" data-dt="wask">이 배역들로 친구에게 물어보기</button>':''}
+  <nav class="dt-lk" aria-label="이 작품 더 보기">${CS_ON&&done&&X.deck?'<button type="button" data-dt="wnext">다음 작품 고르기</button>':''}${X.deck?'<button type="button" data-dt="wtp">작품 페이지</button>':[['talk','이야기'],['info','작품 정보']].map(([k,l])=>`<button type="button" data-dt="tab" data-k="${k}">${l}</button>`).join('')}</nav></div></section><ul class="dt-wr" tabindex="0" aria-label="배역">${col}</ul>`}
 
 /* ---------- 4. 내 최애 ---------- */
 function dtFav(on){if(DT.fav===on){if(on)dtPaint();return}DT.fav=on;if(on){rtHide();if(!F5.cur){const L=f5List();F5.home=F5.cur=L[0]||null}F5.back=null;try{track('root_view',{m:{k:'fav',why:'desk'}})}catch(e){}if(F5.cur)dtFavGo(F5.cur)}dtPaint()}
@@ -191,7 +191,7 @@ function dtBind(){const el=dtEl();
   else if(a==='go')dtGo();else if(a==='undo')dtUndo();else if(a==='ask')dtAskFriend(DT.a.t,DT.a.r);
   else if(a==='role'){const id=+b.dataset.r,w=dtWkData();if(w.deck){DR=w.t.roles.findIndex(x=>+x.id===id);HC.key='';renderDeck()}else goDeck(w.t.id,id,null,'desk')}
   else if(a==='orig'){if(b.dataset.n)rtOpenHash('a/'+b.dataset.n+(b.dataset.p?'~'+b.dataset.p:''))}
-  else if(a==='wnext')nextTopic();else if(a==='wask')dtAskFriend(dtWkData().t,null);else if(a==='wtp')rtOpenHash(t.id);
+  else if(a==='wnext')nextTopic();else if(a==='wask'){const w=dtWkData();if(CS_ON)csAsk(w.t,w.R[0]&&w.R[0].r);else dtAskFriend(w.t,null)}else if(a==='csup'){if(csOpenNow())csClose();else csOpen(csFromWork(dtWkData()))}else if(a==='wtp')rtOpenHash(t.id);
   else if(a==='tab'){setTTab(b.dataset.k);RT.tp.panel=true;rtTpPaint();scrollTo(0,0)}
   else if(a[0]==='f')dtFavAct(a,b);
   dtPaint()});

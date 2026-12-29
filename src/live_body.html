@@ -126,7 +126,7 @@ const grade=p=>{let g=0;GRADES.forEach((x,i)=>{if((p||0)>=x[0])g=i});return g};
 const isSync=r=>r.stage==='cast'||r.stage==='airing';
 
 let GUEST=+(localStorage.getItem('guestDuels')||0)||0,STREAK=0;let USER=null,PROF=null,TOPICS=[],CAT='wn',SEL=null,SROLE=0,EXPC=new Set(),FEED=[],LEAD=[],D=null,DUEL=null,POSTER=null,PSTYLE='melo',shareText='',busy=false;
-let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}')}catch(e){}
+let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}');/* 12/29: 서버에서 바로잡은 배우 사진이 이 기기에도 닿게 이레마다(그리고 v가 바뀌면) 배우 사진만 새로 받음 */const v=1,a=String(localStorage.getItem('tmdbImgAt')||'').split(':');if(+a[0]!==v||Date.now()-(+a[1]||0)>7*864e5){for(const k in IMG)if(k.startsWith('p:'))delete IMG[k];localStorage.setItem('tmdbImg2',JSON.stringify(IMG));localStorage.setItem('tmdbImgAt',v+':'+Date.now())}}catch(e){}
 
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 /* 12/23: 서버가 바쁘거나 연결이 끊겼을 때의 영어 원문(statement timeout 등)을 화면에 내지 않음. 코드(code)는 그대로 둠 */

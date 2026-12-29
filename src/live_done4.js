@@ -57,7 +57,7 @@ function d4All(t,S){if(!S.length)return `<div class="d4-em"><h2>한 배역만 �
  <h2 class="d4-h">${h}</h2><div class="d4-rs">${R}</div>${!s.g&&!s.mine.keep&&cs.length>4?`<button type="button" class="ds-link d4-more" data-act="ia-rank" data-rid="${s.r.id}">후보 ${cs.filter(c=>!c.keep).length}명 모두 보기, 지금까지 ${fmt(tot)}표</button>`:''}
  ${S.length>1?`<section class="d4-same" hidden><span></span><b></b></section>`:''}
  ${bt}`}
-function d4Talk(t){const a=D4.tk[t.id],N=D4.nw[t.id]||[],P=a&&a.q||[],x=N[0],av=x?(x.names||[]).map(n=>[n,typeof c2Ph==='function'?c2Ph(n):'']).filter(y=>y[1]).slice(0,3):[];
+function d4Talk(t){const a=D4.tk[t.id],N=D4.nw[t.id]||[],P=a&&a.q||[],x=N[0],av=x?(x.pic||[]).filter(n=>(x.names||[]).includes(n)).map(n=>[n,typeof c2Ph==='function'?c2Ph(n):'']).filter(y=>y[1]).slice(0,3):[];
  const post=c=>`<article class="d4-po2"><p>${esc(c.body)}</p><div><span>${esc(c.nickname||'익명')}${c.cand_name?`, ${esc(dnS(c.cand_name))} 지지`:c.role_ch?`, ${esc(chS(c.role_ch))} 역`:''}</span>${c.mine?`<span>공감 ${fmt(+c.up||0)}</span>`:`<button type="button" class="ds-chip${D4.liked.has(+c.id)?' on':''}" data-act="d4-like" data-id="${c.id}">공감 ${fmt(+c.up||0)}</button>`}</div></article>`;
  return `<div class="d4-tk"><div class="d4-sec"><h2>이 판의 한마디</h2>${a&&a.n?`<a href="#${esc(t.id)}/talk" data-d4w="1">${fmt(a.n)}개 모두 보기</a>`:''}</div>
  ${!a?'<div class="d4-ld"></div>':P.length?`<div class="d4-pl">${P.slice(0,x?2:4).map(post).join('')}</div>`:`<div class="d4-em sm"><p>${a.err?'한마디를 지금은 불러오지 못했어요':'아직 한마디가 없어요. 왜 이 배우인지 먼저 남겨 볼까요?'}</p></div>`}

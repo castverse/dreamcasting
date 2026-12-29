@@ -50,7 +50,7 @@ function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y
 /* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
 function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}
 function tk2Line(c){const x=c.x,w=tk2Works(c).slice(0,1).map(t=>`《${t}》${c.k!=='n'&&nwVer({id:x.tid})?' '+nwVer({id:x.tid}):''}`)[0]||'',r=c.k!=='n'&&x.ch?chS(x.ch)+' 역':'';
- const N=c.k==='n'?tk2Names(c):[c.k==='m'?x.nm:x.cand||x.person].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
+ const N=c.k==='n'?tk2Who(c):[c.k==='m'?x.nm:x.cand||x.person].filter(Boolean),n=N.slice(0,3).map(dnS).join(', ')+(N.length>3?` 외 ${N.length-3}명`:'');return [[w,r].filter(Boolean).join(' '),n].filter(Boolean).join(', ')}
 const tk2Head=c=>{const l=tk2Line(c);return l?`<small class="tk2-ln">${esc(l)}</small>`:''};
 /* 같은 작품이 연달아 나오지 않게: 앞 두 장과 겹치면 뒤에서 겹치지 않는 카드를 당겨 오고, 끝에 몰리면 앞쪽 빈틈에 끼움. 기사는 제목 속 작은따옴표 이름도 봄(보여 주지는 않음) */
 function tk2Keys(c){const n=t=>String(t||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase(),K=tk2Works(c);if(c.k==='n')(c.g||[c.x]).forEach(y=>{for(const m of String(y.title||'').matchAll(/['\u2018〈《]([^'\u2018\u2019〈〉《》]{2,20})['\u2019〉》]/g))K.push(m[1])});return new Set(K.map(n).filter(Boolean))}
@@ -158,6 +158,10 @@ function tk2Group(L){const tm=x=>{const v=Date.parse(x.pub||'');return isNaN(v)?
   const n={k:'n',x,g:[x]};G.push(n);if(key)open[key]=n}
  return G}
 function tk2Names(c){return [...new Set((c.g||[c.x]).flatMap(y=>y.names||[]))]}
+/* 12/29 David(《어벤져스: 둠스데이》 흥행 소식에 엉뚱한 사람 사진): 카드에 보이는 제목의 소식에 나온 배우만 이름과 사진으로. 묶음 속 다른 기사에만 나온 배우는 내가 고른 배우나 내 최애일 때만. pic은 서버가 확인한 그 소식의 주인공. 규칙 docs/rules/2026-12-29-news-photo.md */
+const tk2My=n=>TK2.me.some(v=>v.nm===n)||((TK2.fav||{}).a||[]).includes(n);
+function tk2Who(c){const L=c.x.names||[];return [...new Set([...(TK2_MINE&&c.x.kind!=='incident'?tk2Names(c).filter(tk2My):[]),...L])]}
+function tk2Pic(c){const P=x=>(x.pic||[]).filter(n=>(x.names||[]).includes(n)),G=c.g||[c.x],a=P(c.x),all=[...new Set(G.flatMap(P))];return {a:[...new Set([...(TK2_MINE&&c.x.kind!=='incident'?all.filter(tk2My):[]),...a])].slice(0,4),b:all.filter(n=>!a.includes(n)).slice(0,4)}}
 /* 보는 동안 숨긴 카드는 정해진 순서에서 빼기만 하고(다른 카드가 뒤섞이지 않게), 다음에 들어올 때부터 빼고 순서를 정함 */
 function tk2List(){return tk2List0().filter(c=>!tk2Hid(c,TKH.s))}
 function tk2List0(){const T0=(IATK.d||[]).map(x=>({k:'t',x})),T=[...T0.filter(c=>!tk2Ops(c.x)),...T0.filter(c=>tk2Ops(c.x))],/* 사람이 쓴 글이 늘 운영팀 글보다 앞 */N=tk2Group(tk2NewsAll()).filter(c=>!tk2Hid(c,TKH.h0));const F=TK2.fav||{a:[],w:[]};
@@ -185,9 +189,7 @@ function tk2Card(c,i){if(c.k==='s')return tk2SHTML(i);if(c.k==='e')return tk2EHT
  return `<article class="tk2-c tk2-n" data-act="tk2card" data-i="${i}" data-k="n" data-id="${x.id}">${top}
   <div class="tk2-tx">${tk2Head(c)}<b>${esc(x.title)}</b><i>${esc(src)}${x.pub?`, ${tk2Ago(x.pub)}`:''}</i>${my}</div>
   <nav class="tk2-side"><button data-act="tk2nw" data-id="${x.id}" aria-label="소식 보기"><span>${TK2_IC.news}</span>보기</button></nav></article>`}
-/* 사진: 바로 앞 카드와 같은 사진이 이어지지 않게. 대표 기사 사진, 묶음 속 다른 기사 사진, 나온 배우 사진(c2Ph) 순 */
-/* 기사 사진이 없을 때 배우 사진은 내가 고른 배우나 내 최애부터(사건 사고는 기사 순서 그대로) */
-function tk2MyFirst(c){const L=tk2Names(c);if(!TK2_MINE||c.x.kind==='incident')return L;const my=n=>TK2.me.some(v=>v.nm===n)||((TK2.fav||{}).a||[]).includes(n);return [...L.filter(my),...L.filter(n=>!my(n))]}
+/* 사진: 바로 앞 카드와 같은 사진이 이어지지 않게. 대표 기사 사진, 묶음 속 다른 기사 사진, 그 소식의 주인공 배우(내가 고른 배우와 내 최애 먼저), 작품 포스터, 묶음 속 다른 기사의 주인공 순 */
 function tk2Po(x){return x.poster?String(x.poster).replace(/\/w(92|154|185|342)\//,'/w500/'):''}
 /* 12/23 David(《듄: 파트 3》 소식의 그림이 비어 있음): 기사 사진도 배우 사진도 없으면 그 작품 포스터. 열린 판, 제목에 이름이 든 판, 제목이 정확히 같은 TMDB 작품(c3Po, 이 기기에 7일) 순. 찾는 중이면 다음 그리기 때 채워짐 */
 function tk2WkPo(c){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),T=(TOPICS||[]).filter(t=>hubPoster(t)),G=c.g||[c.x],ttl=G.map(y=>n(y.title)).join('|');
@@ -199,7 +201,7 @@ function tk2WkPo(c){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\
 function tk2Probe(L){for(const {ph:u} of L)if(u&&!TK2.seen.has(u)){TK2.seen.add(u);const go=n=>{const im=new Image();im.onerror=()=>{/* 잠깐 끊긴 것과 구분: 1.5초 뒤 한 번 더, 오프라인이면 나중에 다시 */if(navigator.onLine===false){TK2.seen.delete(u);return}if(n)TK2.bad.add(u);else setTimeout(()=>go(1),1500)};im.src=u};go(0)}}
 function tk2Photos(L){let prev='';const ok=u=>u&&!TK2.bad.has(u);for(const c of L){if(c.k==='s'||c.k==='e')continue;let cand,wp='';
   if(c.k!=='n'){/* 배우를 고른 글은 그 배우 사진, 없거나 바로 앞과 같으면 포스터 */const n=c.k==='m'?c.x.nm:TK2_MINE&&(c.x.cand||c.x.person);cand=[n?c2Ph(n):'',tk2Po(c.x)].filter(ok);if(!cand.length)cand=[wp=tk2WkPo(c)].filter(ok)}
-  else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2MyFirst(c).slice(0,4).map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok))}
+  else{const G=c.g||[c.x];cand=[...new Set([c.x.thumb,...G.map(y=>y.thumb),...tk2Pic(c).a.map(n=>c2Ph(n))])].filter(ok);if(!cand.some(p=>p!==prev))cand.push(...[wp=tk2WkPo(c)].filter(ok));if(!cand.some(p=>p!==prev))cand.push(...tk2Pic(c).b.map(n=>c2Ph(n)).filter(ok))}
   /* 바로 앞 장과 같은 사진은 피하되, 그것뿐이면 비워 두지 않고 씀 */c.ph=cand.find(p=>p!==prev)||cand[0]||'';/* 포스터는 얼굴을 당겨 자르지 않고 전체(live_photo.js PF_SKIP .tk2-po) */c.po=!!c.ph&&(c.ph===tk2Po(c.x)||c.ph===wp);prev=c.ph}
  return L}
 function tk2Paint(){const hub=document.getElementById('hub');if(!hub)return;/* 카드를 미는 동안에는 다시 그리지 않음 */if(TKH.g&&TKH.g.on){if(TKH.g.c.isConnected)return;TKH.g=null}let w=document.getElementById('tk2');

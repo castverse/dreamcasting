@@ -60,7 +60,7 @@ begin
   perform op_check();
   return (select jsonb_build_object('need', (select count(*) from news_item i where not i.hidden and i.pub > now() - interval '30 days' and _news_need(i.names_ck)),
     'wait', (select count(*) from news_item i where i.names_ck->>'st' = 'wait'),
-    'rows', coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'title', n.title, 'source', n.source, 'url', n.url, 'pub', n.pub, 'summary', n.summary, 'thumb', n.thumb, 'hidden', n.hidden, 'ck', n.names_ck,
+    'rows', coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'title', n.title, 'source', n.source, 'url', n.url, 'pub', n.pub, 'summary', n.summary, 'thumb', n.thumb, 'names', n.names, 'hidden', n.hidden, 'ck', n.names_ck,
       'poster', (select t.work->>'poster' from topics t where t.id = any(n.tids) limit 1),
       'ph', (select coalesce(jsonb_object_agg(c, jsonb_build_object('u', coalesce(nullif((select a.photo from actor_meta a where a.name = c limit 1), ''), (select k.url from tmdb_cache k where k.k = 'p:' || c), ''), 'd', _who_desc(c), 'off', exists (select 1 from photo_off o where o.name = c and o.on_))), '{}') from jsonb_array_elements_text(n.names_ck->'raw') c)
       ) order by n.pub desc), '[]'))

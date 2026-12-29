@@ -38,3 +38,10 @@ html:not(.nopress):not(#_#_):not(#_#_):not(#_#_) #fo .fo-wf .fo-lk input{backgro
 #fo .vb{display:flex;align-items:center;gap:8px}#fo .vb>:last-child{margin-left:auto}#fo .vb>small{padding:0 6px;font-size:14px;color:var(--ds-info);font-variant-numeric:tabular-nums;white-space:nowrap}#fo .vb>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 #fo .vt{display:flex}#fo .vt button{width:74px;height:46px;margin-right:-3px;padding:0;border:0;background:none;opacity:.45;cursor:pointer;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}#fo .vt button[aria-current]{opacity:1}#fo .vt img{display:block;width:100%;height:100%;object-fit:cover}#fo.mb .vt button{width:54px;height:40px}
 #fo.vwo.dk :is(.fo-phs,.fo-mi,.fo-tx,.fo-pk){visibility:hidden!important}#fo.vwo.vwn.dk .fo-cm{visibility:hidden!important}#fo.vwo.dk .fo-vw+*{z-index:8}
+/* 옆으로 넘기기 안내: 홈 안의 손잡이가 카드와 같은 쪽으로 움직임 */
+#fo .fo-sm:has(.fo-sw){align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:18px}#fo .fo-sw{display:inline-flex;align-items:center;height:44px;padding:0 4px;border-radius:12px;background:var(--ds-key-in);box-shadow:var(--ds-key-dn)}
+#fo .fo-sm .fo-sw button{display:flex;align-items:center;gap:4px;height:44px;padding:0 10px;color:var(--ds-ink);font-size:14px;font-weight:500;white-space:nowrap}#fo .fo-sw svg{color:var(--ds-info)}#fo .fo-sm .fo-sw.l button:first-child,#fo .fo-sm .fo-sw.g button:last-child{color:var(--ds-info)}
+#fo .fo-sw i{width:26px;height:30px;border-radius:7px;background:var(--ds-key);box-shadow:var(--ds-key-up);transform:translateX(calc(var(--k,0)*9px)) skewX(-8deg)}
+#fo .fo-hdl{display:flex;align-items:center;gap:8px;font-size:17px}#fo .fo-hdl.on{color:var(--ds-info)}#fo.mb .fo-hdl{font-size:15px;left:10px}#fo.mb .fo-hdl.r{left:auto;right:56px}
+#fo .fo-tg .lt{color:var(--ds-ink)}
+#fo.mb .fo-sm:has(.fo-sw){margin-top:10px;flex-wrap:nowrap}#fo.mb .fo-sw{height:40px}#fo.mb .fo-sm .fo-sw button{height:40px;padding:0 8px;font-size:13px}

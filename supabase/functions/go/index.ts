@@ -1,6 +1,6 @@
 // 바깥 링크 이동 + 클릭 기록 Edge Function (JWT 검증 끔: 일반 링크로 열리기 때문. 대신 허용된 주소로만 보냄)
 // GET /functions/v1/go?t=작품id&p=파트너id&k=종류&u=이동할주소&pl=노출자리id&s=브라우저id&pg=페이지(&nr=1이면 기록만)
-// 허용 주소: partners.domains에 등록된 도메인, 지금 소식 원문(news_item.url), 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 노출 자리(placements.url)
+// 허용 주소: partners.domains에 등록된 도메인, 지금 소식 원문(news_item.url), 그 작품의 공식 사이트(TMDB homepage), 주제 링크(topics.links), 이야기에 붙인 링크(forum_att, p=forum), 노출 자리(placements.url)
 // partners.utm이 켜진 곳은 utm_source=castverse 등을 붙여 보냄(제작사, 플랫폼이 우리 유입을 직접 확인할 수 있게)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
@@ -28,11 +28,13 @@ Deno.serve(async (req) => {
     ((t.links || []) as { url: string }[]).some((l) => hostOf(l.url) === host);
   // 12/6: 이야기 탭 "지금 소식"에 실린 기사, 영상 원문(news_item.url)도 허용
   const okNews = !ok && (await get(`news_item?select=id&url=eq.${encodeURIComponent(raw)}&limit=1`)).length > 0;
-  if (!ok && !okNews) return Response.redirect(HOME, 302);
+  // 491: 이야기에 유저가 붙인 링크(글이 살아 있을 때만). 출처 표시(utm)는 붙이지 않음
+  const okForum = !ok && !okNews && pid === "forum" && await fetch(`${SB}/rest/v1/rpc/forum_link_ok`, { method: "POST", headers: H, body: JSON.stringify({ p_url: raw }) }).then((r) => r.ok ? r.json() : false).catch(() => false) === true;
+  if (!ok && !okNews && !okForum) return Response.redirect(HOME, 302);
   const named = (partners as { id: string; utm: boolean }[]).find((p) => p.id === pid);
   // 시청처 버튼은 TMDB 시청 페이지로 가더라도 클릭은 그 플랫폼(p) 몫으로 기록
-  const partner = named || byDomain || { id: "official", utm: !okNews };
-  const utm = byDomain ? byDomain.utm : partner.utm;
+  const partner = named || byDomain || { id: "official", utm: !okNews && !okForum };
+  const utm = pid === "forum" ? false : byDomain ? byDomain.utm : partner.utm;
   if (utm && !to.searchParams.has("utm_source")) {
     to.searchParams.set("utm_source", "castverse");
     to.searchParams.set("utm_medium", pl && pl.sponsored ? "sponsored" : "referral");

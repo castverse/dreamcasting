@@ -45,6 +45,7 @@ function srLay(R){const pre=R._g;s8aLay(R);const box=R.querySelector('#srL');if(
  const W=DT.W,H=s8Hh(),T=S8_T,ST=s8aStack(),nar=W<1240,ln=y=>(H-y)*T,bh=Math.round(ST?H*.23:nar?Math.max(214,H*.24):Math.max(196,H*.235)),ph=H-bh,o=Math.round(W*(ST?.44:nar?.325:.32)),rest=W-o,h1=Math.round(ph*.57),A=[],end=H*T,sm=L.map((_,i)=>i).filter(i=>i!==h),m=sm.length;
  if(n){if(ST){A[h]=[o+3,rest+end,0,h1-3];sm.forEach((i,k)=>{const w=W/m;A[i]=[k?k*w+3:-end,w+(k?0:end)+(k===m-1?end:0)-3,h1,ph-h1-3]})}
   else if(!m)A[h]=[o+3,Math.min(rest*.58,620)-3,0,ph-3];
+  else if(m>1&&W<ph*(m===2?1.7:1.4)){/* 세로로 긴 창: 작은 칸을 한 줄로 쌓아 얼굴이 사선에 잘리지 않게 */const big=Math.round(rest*.5),rh=ph/m;A[h]=[o+3,big-3,0,ph-3];sm.forEach((i,k)=>{const y=Math.round(k*rh);A[i]=[o+big+3,rest-big+end-3,y,Math.round((k+1)*rh)-y-3]})}
   else{const g2=ph>=430&&m>2,c=g2?2:m,big=Math.round(rest*(m===1?.52:g2?.45:m===2?.42:.4)),cw=(rest-big)/c,rh=g2?Math.round(ph/2):ph;A[h]=[o+3,big-3,0,ph-3];
    sm.forEach((i,k)=>{const r=g2?k/2|0:0,q=g2?k%2:k,lone=g2&&k===m-1&&m%2,e2=q===c-1||lone;A[i]=[o+big+q*cw+3,cw*(lone?2:1)+(e2?end:0)-3,r*rh,rh-3]})}}
  L.forEach((x,i)=>{const a=A[i],on=i===h,e=box.querySelector(`.srt[data-id="${x.id}"]`),t=box.querySelector(`.srn[data-id="${x.id}"]`);if(!e||!a)return;s8aPut(e,...a);R['r'+(100+i)]=a;e.classList.toggle('hot',on);e.setAttribute('aria-selected',on);

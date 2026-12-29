@@ -103,3 +103,5 @@ html.srx #fbR .fb-g:not(.sd-fb)>.fb-c.po>.ph{box-sizing:border-box;border:3px so
 #dt .srf .arc-c.w .cap2,html.srx #arcFr .arc-c.w .cap2,#dt .srf .sall-r *,html.srx #arcFr .sall-r *,html.srx .sr-tc *{text-align:left}
 body #dt .srf .arc-c.a.memp,html.srx body #arc .arc-c.a.memp{outline:0}
 #dt .srf .arc-c.a.memp b,html.srx #arcFr .arc-c.a.memp b{color:var(--ds-mem)}
+/* 입력칸에 초점이 가도 무대가 옆으로 밀리지 않게 */
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM>.s8.vs1{overflow:clip}

@@ -1,4 +1,4 @@
--- 492 소식 속 배우 확인과 사진 검수(12/29 David: 《어벤져스: 둠스데이》 "2위 유지" 기사에 호사카 유지 교수 사진)
+-- 493 소식 속 배우 확인과 사진 검수(12/29 David: 《어벤져스: 둠스데이》 "2위 유지" 기사에 호사카 유지 교수 사진)
 -- 글자만 같아서 뽑힌 이름은 확인 대기로 두고(names는 비움), Edge Function newswho가 확인한 이름만 names에 넣음. 운영자가 고친 소식(lock)은 다시 바꾸지 않음
 -- names_ck: {st: wait|done, raw: 처음 뽑힌 이름, r: [{n, v, main, q, why}], main: 사진에 쓸 이름, at, tries, lock}
 alter table news_item add column if not exists names_ck jsonb;
@@ -52,7 +52,7 @@ begin
 end $f$;
 
 -- 운영자 검수
-create table if not exists photo_off (name text primary key, old_url text, old_at timestamptz, at timestamptz not null default now());
+create table if not exists photo_off (name text primary key, old_url text, old_at timestamptz, on_ boolean not null default true, at timestamptz not null default now());
 alter table photo_off enable row level security;
 create or replace function public.admin_news_who(p_f text default 'need', p_lim integer default 40, p_q text default null) returns jsonb language plpgsql stable security definer set search_path to 'public' as $f$
 begin
@@ -61,7 +61,7 @@ begin
     'wait', (select count(*) from news_item i where i.names_ck->>'st' = 'wait'),
     'rows', coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'title', n.title, 'source', n.source, 'url', n.url, 'pub', n.pub, 'summary', n.summary, 'thumb', n.thumb, 'hidden', n.hidden, 'ck', n.names_ck,
       'poster', (select t.work->>'poster' from topics t where t.id = any(n.tids) limit 1),
-      'ph', (select coalesce(jsonb_object_agg(c, jsonb_build_object('u', coalesce(nullif((select a.photo from actor_meta a where a.name = c limit 1), ''), (select k.url from tmdb_cache k where k.k = 'p:' || c), ''), 'd', _who_desc(c), 'off', exists (select 1 from photo_off o where o.name = c))), '{}') from jsonb_array_elements_text(n.names_ck->'raw') c)
+      'ph', (select coalesce(jsonb_object_agg(c, jsonb_build_object('u', coalesce(nullif((select a.photo from actor_meta a where a.name = c limit 1), ''), (select k.url from tmdb_cache k where k.k = 'p:' || c), ''), 'd', _who_desc(c), 'off', exists (select 1 from photo_off o where o.name = c and o.on_))), '{}') from jsonb_array_elements_text(n.names_ck->'raw') c)
       ) order by n.pub desc), '[]'))
     from (select * from news_item i where i.pub > now() - interval '30 days' and jsonb_array_length(i.names_ck->'raw') > 0
       and (coalesce(p_q, '') = '' or i.title ilike '%' || p_q || '%' or i.names_ck->'raw' ? p_q)
@@ -87,13 +87,13 @@ declare o photo_off;
 begin
   perform op_check();
   if exists (select 1 from actor_meta where name = p_name and coalesce(photo, '') <> '') then raise exception '따로 골라 둔 사진이라 여기서는 뺄 수 없어요'; end if;
-  if on_ then
-    insert into photo_off(name, old_url, old_at) select p_name, (select url from tmdb_cache where k = 'p:' || p_name), (select updated_at from tmdb_cache where k = 'p:' || p_name) on conflict (name) do nothing;
+  if admin_photo_off.on_ then
+    insert into photo_off(name, old_url, old_at) select p_name, (select url from tmdb_cache where k = 'p:' || p_name), (select updated_at from tmdb_cache where k = 'p:' || p_name) on conflict (name) do update set old_url = excluded.old_url, old_at = excluded.old_at, on_ = true, at = now() where not photo_off.on_;
     insert into tmdb_cache(k, url, updated_at) values ('p:' || p_name, '', '2099-01-01') on conflict (k) do update set url = '', updated_at = '2099-01-01';
   else
-    select * into o from photo_off where name = p_name; if not found then return; end if;
+    select * into o from photo_off f where f.name = p_name and f.on_; if not found then return; end if;
     update tmdb_cache set url = coalesce(o.old_url, ''), updated_at = coalesce(o.old_at, '2000-01-01') where k = 'p:' || p_name;
-    delete from photo_off where name = p_name;
+    update photo_off f set on_ = false, at = now() where f.name = p_name;
   end if;
 end $f$;
 

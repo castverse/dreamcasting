@@ -1,0 +1,105 @@
+/* @load 20261229-0730 검색 화면(live_sr.js). 배우는 사선 사진, 작품은 네모 액자, 배역은 아치 */
+/* 1) 데스크탑 배역 투표: 후보 자리가 찾은 배우로 */
+#dt .s8.vs1.srq :is(.s8-c,.nm){opacity:0!important;pointer-events:none!important}
+#dt .s8.vs1 [data-e=f]:has(>.sr-nt)>.s8-lk:not(.sr-nt){display:none}
+#dt .sr-nt{flex-wrap:nowrap;white-space:nowrap;align-items:center;font-weight:700}
+#dt .srt{cursor:pointer;animation:srIn .32s ease both}
+#dt .srt .s8-im{filter:grayscale(1) brightness(.74)}
+#dt .srt:is(.hot,:hover) .s8-im{filter:none}
+#dt .srt:active .s8-im{filter:brightness(.8)}
+#dt :is(.srt.nw,.srt.nw .s8-im,.srn.nw){transition:none!important}
+#dt .srn{pointer-events:none;white-space:nowrap;text-align:left;animation:srIn .32s ease both}
+#dt .srn small{display:block;font-weight:700;font-size:14px;line-height:20px;letter-spacing:0}
+#dt :is(.srn,.sr-lt).gone{color:var(--ds-mem)}
+#dt .sro b{display:block;margin-bottom:22px;font-weight:900;font-size:clamp(26px,3cqw,44px);line-height:1.2;letter-spacing:-.045em;white-space:nowrap}
+#dt .sro .s8-b{margin-left:6px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt form.s8-f .s8-in input#dtQ.has{font-weight:900;font-size:24px;letter-spacing:-.03em}
+@keyframes srIn{from{opacity:0;translate:36px 0}}
+/* 2) 데스크탑 위쪽 전체 검색 */
+html.srx #dt.sr-f .dt-sr{flex:0 1 620px}
+html.srx #dt.sr-f .dt-sr input{font-weight:900;font-size:22px;letter-spacing:-.03em}
+html.srx #dt .dt-sr input::-webkit-search-cancel-button{display:none}
+#dt .srf{color:#fff}
+#dt .sr-ld{animation:srIn .32s ease both}
+#dt .sr-ld:not(.k-people){background:linear-gradient(98deg,var(--ds-line2),var(--ds-s2))!important}
+#dt .sr-lt{pointer-events:none}
+#dt .sr-lt h1{overflow-wrap:anywhere;word-break:keep-all}
+#dt .sr-lt p{margin-top:8px;font-weight:700;font-size:18px;line-height:1.4}
+#dt .sr-fr{position:absolute;box-sizing:border-box;border:4px solid var(--ds-s3);outline:1px solid rgba(255,255,255,.3);background:var(--ds-s3) center/cover no-repeat;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+#dt .sr-fr.r{border:0;outline:0;border-radius:50% 50% 0 0/38.9% 38.9% 0 0;box-shadow:inset 0 0 0 2px var(--ds-info),0 -2px 22px 3px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-info));background-position:50% 20%}
+#dt .sr-tb{position:absolute;z-index:6;display:flex;gap:4px;white-space:nowrap}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button{height:44px;padding:0 13px;border-radius:7px;font-weight:700;font-size:16px;color:rgba(255,255,255,.76);transform:skewX(-8deg)}
+#dt .sr-tb span{display:block;transform:skewX(8deg)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button:hover{color:#fff}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button.on{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
+#dt .sr-r{position:absolute;display:flex;animation:srIn .32s ease both}
+#dt .sr-r>h2{flex:none;width:112px;padding-top:4px;font-weight:900;font-size:21px;line-height:1.25;letter-spacing:-.04em;color:var(--ds-info)}
+#dt.sm .sr-r>h2{width:84px;font-size:17px}
+#dt .sr-r.tx>h2{padding-top:12px}
+#dt .sr-i{flex:1;min-width:0}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-i.arc-sg{display:flex;gap:20px;padding:0}
+#dt .sr-r[data-g=people] .sr-i.arc-sg{gap:0!important}
+#dt .sr-i>.arc-c{flex:none;width:var(--st);height:auto}
+#dt .sr-r[data-g=people] .arc-c{width:calc(var(--iw) + var(--sl));margin-right:calc(5px - var(--sl))}
+#dt .sr-r[data-g=people] .arc-c .ph{width:100%;height:var(--ih);aspect-ratio:auto;clip-path:polygon(var(--sl) 0,100% 0,calc(100% - var(--sl)) 100%,0 100%)}
+#dt .sr-r[data-g=people] .arc-c .cap{left:14px;right:calc(var(--sl) + 6px)}
+#dt .sr-r[data-g=roles] .arc-c .ph{width:var(--iw);height:var(--ih);margin:0 auto}
+#dt .sr-r[data-g=roles] .arc-c.r::before{width:var(--iw);left:calc((var(--st) - var(--iw))/2);right:auto}
+#dt .sr-r:is([data-g=works],[data-g=vote]) .arc-c .ph{width:var(--iw);height:var(--ih);aspect-ratio:auto}
+#dt .srf .arc-c.w>.fr-gw{display:none}
+#dt .srf .arc-c.w>.ph{transform:none;border-radius:0}
+#dt .srf .arc-c :is(.cap2,.cap) b{font:900 17px/1.3 var(--ds-f-body);letter-spacing:-.03em}
+#dt .srf .arc-c.w .cap2 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dt .srf .arc-c small{font-size:14px}
+#dt .srf :is(.arc-c,.sall-r){transition:translate .16s}
+#dt .srf .arc-c:is(:hover,.sr-on){translate:0 -5px}
+#dt .srf .arc-c.a .ph{filter:grayscale(1) brightness(.8);transition:filter .2s}
+#dt .srf .arc-c.a:is(:hover,.sr-on) .ph{filter:none}
+#dt .srf .arc-c:is(.w,.r).sr-on .ph{outline:3px solid #fff;outline-offset:3px}
+html.dt:not(.nosk):not(#_#_):not(#_#_):not(#_#_) #dt .srf .sall-r{display:flex;width:100%;min-height:54px;margin-bottom:8px;padding:2px 0;border-radius:0!important;background:none!important;box-shadow:none!important;color:#fff;text-align:left}
+#dt .srf .sall-r>i{display:none}
+#dt .srf .sall-r b{display:block;font-weight:700;font-size:18px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dt .srf .sall-r small{font-size:14px}
+#dt .srf .sall-r:is(:hover,.sr-on){translate:10px 0}
+#dt .srf .sall-r:is(:hover,.sr-on) b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#dt .sr-all{position:absolute;right:0;bottom:0;overflow:auto;padding:12px 30px 30px}
+#dt .sr-all .arc-sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px!important;padding:0}
+#dt .sr-all .arc-c.a .ph{aspect-ratio:3/4;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
+#dt .sr-ms{position:absolute}
+#dt .sr-ms h1{font-weight:900;font-size:clamp(40px,6cqw,84px);line-height:1.14;letter-spacing:-.05em}
+#dt .sr-ms p{margin-top:14px;font-size:20px}
+#dt .sr-bt{display:flex;flex-wrap:wrap;gap:16px;margin:30px 0 0 8px}
+/* 3) 휴대폰 전체 검색 */
+html.srx:not(.dt):not(.nosk) :is(#arc,#fbSh) .fb-bar input{border-radius:9px!important;font-weight:700}
+html.srx:not(.nosk) .fb-bar :is(.fb-l,.fb-m){border-radius:9px!important;transform:skewX(-8deg)}
+html.srx .fb-bar :is(.fb-l,.fb-m)>*{transform:skewX(8deg)}
+html.srx:not(.nosk) #arc .sall-ch{gap:9px;padding:0 20px}
+html.srx:not(.nosk) #arc .sall-ch .ds-chip{border-radius:8px!important;transform:skewX(-8deg)}
+html.srx:not(.nosk) #arc .sall-ch .ds-chip>span{display:block;transform:skewX(8deg)}
+html.srx #arcFr .sr-top.w>.ph{border-radius:0}
+html.srx #arcFr .sr-top.a>.ph{border-radius:0}
+html.srx .sr-top{position:relative;display:flex;align-items:center;gap:18px;width:calc(100% + 32px);height:230px;margin:2px -16px 22px;padding:0;border:0;background:none;color:var(--ds-ink);text-align:left;text-decoration:none}
+html.srx .sr-top>:is(.fr-gw,.arc-mk){display:none}
+html.srx .sr-top>.ph{position:relative;flex:none;display:block;width:215px;height:100%;background:var(--ds-s3) center 20%/cover no-repeat}
+html.srx .sr-top.a>.ph{clip-path:polygon(0 0,100% 0,calc(100% - 32px) 100%,0 100%)}
+html.srx .sr-top.w>.ph{width:150px;height:225px;margin-left:16px;box-sizing:border-box;border:3px solid var(--ds-s3);outline:1px solid rgba(255,255,255,.22)}
+html.srx .sr-top.r>.ph{width:172px;height:221px;margin-left:20px;border-radius:50% 50% 0 0/38.9% 38.9% 0 0;box-shadow:0 0 0 1.5px var(--ds-info),0 -2px 14px 2px color-mix(in srgb,var(--ds-tier) 80%,var(--ds-info))}
+html.srx .sr-tc{flex:1;min-width:0;padding-right:16px}
+html.srx .sr-tc b{display:block;font:400 34px/1.12 var(--ds-f-disp);overflow-wrap:anywhere;word-break:keep-all}
+html.srx .sr-tc small{display:block;margin-top:8px;font-size:14px;line-height:1.4;color:var(--ds-mute)}
+html.srx .sr-top.gone b{color:var(--ds-mem)}
+html.srx #arcFr .arc-sg:has(>.arc-c.a){gap:0;padding-right:0}
+html.srx #arcFr .arc-sg>.arc-c.a>.ph{aspect-ratio:3.36/4;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);width:112%}
+html.srx #arcFr .arc-sg>.arc-c.a:nth-child(3n)>.ph{aspect-ratio:3/4;width:100%;clip-path:polygon(13.4% 0,100% 0,100% 100%,0 100%)}
+html.srx #arcFr .arc-sg>.arc-c.w>.ph{border-radius:0}
+/* 고르기 창: 첫 결과가 크게 */
+html.srx #fbR>.fb-g:has(>.fb-c:not(.po)){gap:14px 4px}
+html.srx #fbR>.fb-g>.fb-c:first-child:not(.po,.sk){grid-column:span 2;grid-row:span 2;align-self:start;justify-content:start}
+html.srx #fbR>.fb-g>.fb-c:first-child:not(.po,.sk) b{font-size:22px;line-height:28px}
+html.srx #fbR .fb-g:not(.sd-fb)>.fb-c:not(.po)>.ph{border-radius:0;clip-path:polygon(11% 0,100% 0,89% 100%,0 100%)}
+html.srx #fbR .fb-g:not(.sd-fb)>.fb-c.po>.ph{box-sizing:border-box;border:3px solid var(--ds-s3);border-radius:0;outline:1px solid rgba(255,255,255,.22);outline-offset:-1px}
+@media(prefers-reduced-motion:reduce){#dt :is(.srt,.srn,.sr-ld,.sr-r){animation:none}#dt .srf *{transition:none!important}}
+/* 작은 설명은 이름과 같은 왼쪽 줄에, 별세한 배우 칸은 사선 모양을 지킴 */
+#dt .srf .arc-c.w .cap2,html.srx #arcFr .arc-c.w .cap2,#dt .srf .sall-r *,html.srx #arcFr .sall-r *,html.srx .sr-tc *{text-align:left}
+body #dt .srf .arc-c.a.memp,html.srx body #arc .arc-c.a.memp{outline:0}
+#dt .srf .arc-c.a.memp b,html.srx #arcFr .arc-c.a.memp b{color:var(--ds-mem)}

@@ -52,10 +52,11 @@ const SALL_R={people:arcActor,roles:arcRole,
  menu:x=>sallRow('menu',x.i,sallI(RT_IC[{cast:'vote',exp:'work',talk:'talk',me:'actor'}[SALL_M[x.i][3]]]),SALL_M[x.i][0],SALL_M[x.i][1])};
 const SALL_G=['people','works','roles','vote'];
 /* ---------- 화면 ---------- */
-function sallChips(){return `<nav class="sall-ch" aria-label="찾을 종류">${SALL_CH.map(([k,l])=>`<button type="button" class="ds-chip${SALL.f===k?' on':''}" data-act="sall-f" data-k="${k}" aria-pressed="${SALL.f===k}">${l}</button>`).join('')}</nav>`}
+function sallChips(){return `<nav class="sall-ch" aria-label="찾을 종류">${SALL_CH.map(([k,l])=>`<button type="button" class="ds-chip${SALL.f===k?' on':''}" data-act="sall-f" data-k="${k}" aria-pressed="${SALL.f===k}"><span>${l}</span></button>`).join('')}</nav>`}
 function sallHint(){const L=SALL_M.map((m,i)=>({i,g:m[3]})).filter(x=>x.g===SALL.ctx).slice(0,4);
  return `<section class="sall-s"><header><h2>바로 가기</h2></header><div class="sall-l">${L.map(SALL_R.menu).join('')}</div></section>`}
-function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d)return;const q=ARC.q,n=sallN(q),f=SALL.f;
+/* 묶음의 순서. 데스크탑 검색 화면(live_sr.js)도 같은 순서를 씀 */
+function sallOrd(d,q){const n=sallN(q);
  let O=(SALL_ORD[SALL.ctx]||SALL_ORD.exp).slice();
  const own=d.people.filter(x=>!x.cast).map(x=>[sallN(x.n),sallN(dispName(x.n))]);/* 출연진이 아니라 이름으로 찾은 배우 */
  const T=[...(SALL.late?[]:d.works),...d.vote].map(x=>String(x.t||'')),tt=T.map(sallN),en=!SALL.late&&d.works.length&&/^[\x20-\x7e]{3,}$/.test(q)&&/[a-z]/i.test(q)&&!own.length,/* 영어 제목으로 찾은 작품(서버는 한국어 제목만 돌려줌) */
@@ -67,6 +68,8 @@ function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d
  if(sim)O=O.filter(k=>k!=='people').concat('people');
  if(SALL.late||far)O=O.filter(k=>k!=='works').concat('works');
  if(d.menu.some(x=>x.ex))O=['menu',...O.filter(k=>k!=='menu')];
+ return {O,sim,tw,own}}
+function sallOut(){const b=document.getElementById('arcFr'),d=ARC.find;if(!b||!d)return;const q=ARC.q,f=SALL.f,{O,sim}=sallOrd(d,q);
  const nm=k=>k==='people'?(d.people.some(x=>x.cast)?'이 작품에 나온 배우':sim?'혹시 이 배우를 찾으셨나요?':'배우'):k==='vote'?'열린 투표':SALL_CH.find(c=>c[0]===k)[1];
  const sec=k=>{const L=d[k]||[];if(!L.length||(f!=='all'&&f!==k))return '';const m=f==='all'?3:99;
   return `<section class="sall-s" data-g="${k}"><header><h2>${nm(k)}</h2>${L.length>m?`<button type="button" class="ds-link" data-act="sall-f" data-k="${k}">${L.length}개 모두 보기</button>`:''}</header><div class="${SALL_G.includes(k)?'arc-sg':'sall-l'}">${L.slice(0,m).map((x,i)=>SALL_R[k](x,i)).join('')}</div></section>`};
@@ -104,7 +107,7 @@ if(SALL_ON&&ARC_ON){
  const g=fndGo;fndGo=function(){if(location.hash!=='#find'||RT.k){const i=RT.k?(RT.k==='exp'?1:0):navItems().findIndex(x=>x[3]);SALL.ctx=SALL_IX[i]||'exp';SALL.back={k:RT.k,h:decodeURIComponent(location.hash.slice(1)),st:UI2.st.slice()};SALL.f='all';try{sessionStorage.setItem('dc_sall',SALL.ctx)}catch(e){}}return g.apply(this,arguments)};
  const nv=navItems;navItems=function(){const L=nv.apply(this,arguments);if(location.hash!=='#find')return L;const c=SALL_IX.indexOf(SALL.ctx);return L.map((x,i)=>{x=x.slice();x[3]=i===c;return x})};
  const tb=renderTabbar;renderTabbar=function(){const r=tb.apply(this,arguments);const b=document.querySelector('#tabbar .fnd-b');if(b){b.classList.toggle('on',location.hash==='#find');b.setAttribute('aria-label','캐스트버스 전체에서 찾기')}return r};
- document.addEventListener('click',e=>{const b=e.target.closest('#arc [data-act^="sall-"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act,k=b.dataset.k;
+ document.addEventListener('click',e=>{const b=e.target.closest('#arc [data-act^="sall-"],#dt .srf [data-act^="sall-"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act,k=b.dataset.k;
   /* 돌아가기: 돋보기를 누른 화면으로. 주소로 바로 들어왔으면 켜진 탭의 첫 화면으로 */
   if(a==='sall-back'){const o=SALL.back||{},root={cast:'cast',exp:'explore',talk:'talk',me:'me'};SALL.back=null;/* 뒤로 칩의 지나온 길도 돋보기를 누르기 전으로 */UI2.busy=true;try{hashGo(o.h||root[SALL.ctx]||'cast')}finally{UI2.busy=false}UI2.st=o.st||[];ui2Save();if(o.k)setTimeout(()=>rtShow(o.k,'back'),80);return}
   if(a==='sall-re'){sallRun(ARC.q);return}

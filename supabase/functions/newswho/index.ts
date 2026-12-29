@@ -20,14 +20,17 @@ Deno.serve(async (req) => {
   try {
     const end = Date.now() + 130000;
     const L = await rpc("news_who_todo", { p_n: Math.min(60, Math.max(1, +(b.n || 36))), p_ids: Array.isArray(b.ids) ? b.ids.map(Number).slice(0, 60) : null }) as Item[];
-    const parts: Item[][] = []; for (let i = 0; i < L.length; i += 12) parts.push(L.slice(i, i + 12));
+    const parts: Item[][] = []; for (let i = 0; i < L.length; i += 6) parts.push(L.slice(i, i + 6));
     const errs: string[] = [], done: { id: number; res: unknown }[] = [];
     await Promise.all(parts.map(async (xs) => {
       try {
         const ask = async (q: Item[]) => parseWho((await callAi(whoPrompt(q), { feature: "newswho", primary: "gemini", json: true, temperature: 0, maxTokens: 8000, timeoutMs: 60000, deadline: end })).text);
-        const m = await ask(xs), again = xs.map((_, i) => i).filter((i) => missing(xs[i], m.get(i)));
-        // 후보를 빠뜨린 답은 그 소식만 모아 한 번 더. 실패하면 처음 답을 씀
-        if (again.length && Date.now() < end - 40000) { try { const m2 = await ask(again.map((i) => xs[i])); again.forEach((i, k) => { if (m2.has(k) && !missing(xs[i], m2.get(k))) m.set(i, m2.get(k)); }); } catch (_) { /* 처음 답 */ } }
+        const m = await ask(xs) as Map<number, any>;
+        // 후보를 빠뜨린 답은 그 소식의 빠진 후보만 모아 두 번까지 더 물어 합침. 실패하면 받은 답까지만 씀
+        for (let t = 0; t < 2 && Date.now() < end - 45000; t++) {
+          const again = xs.map((_, i) => i).filter((i) => missing(xs[i], m.get(i)).length); if (!again.length) break;
+          try { const m2 = await ask(again.map((i) => ({ ...xs[i], cands: missing(xs[i], m.get(i)) }))) as Map<number, any>; again.forEach((i, k) => { if (Array.isArray(m2.get(k))) m.set(i, [...(Array.isArray(m.get(i)) ? m.get(i) : []), ...m2.get(k)]); }); } catch (_) { break; }
+        }
         // 답에서 통째로 빠진 소식은 저장하지 않고 다음에 다시
         xs.forEach((x, i) => { if (m.has(i)) done.push({ id: x.id, res: settle(x, m.get(i)) }); });
       } catch (e) { errs.push(String(e).slice(0, 160)); }

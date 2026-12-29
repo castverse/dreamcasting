@@ -97,7 +97,7 @@ async function person(id: number, token: string) {
   if (!row) return { error: "not found", status: 404 };
   // 12/16: 한글 배역명 AI가 실패해 로마자로 남은 필모(kmiss)는 7일이 아니라 하루 뒤 다시 받음
   // 12/29 David(필모 전체 보기): 80편 넘는 필모가 잘려 있거나 소개가 영어로 남아 있으면 새로 받음(소개 옮기기에 실패한 bmiss는 하루 뒤)
-  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && enOnly(p0.bio) && !p0.bmiss) || (p0.bio_tr && p0.bio_tr < 3));
+  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && enOnly(p0.bio) && p0.bmiss !== 2) || (p0.bio_tr && p0.bio_tr < 3));
   if (row.profile && !old && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss || row.profile.bmiss ? 864e5 : PTTL)) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
@@ -137,7 +137,7 @@ async function person(id: number, token: string) {
   const bko = await bioP;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
   const profile = {
-    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 3, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
+    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 3, bio_n: bioEn.length } : bioEn ? { bmiss: 2 } : {}),
     photo: d.profile_path ? "https://image.tmdb.org/t/p/h632" + d.profile_path : "",
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
@@ -180,15 +180,16 @@ ${en}`;
     const o = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string; t?: [string, string][] };
     const nen = nz(en);
     let k0 = String(o.k || "").replace(/役/g, "역").replace(/\u00a0/g, " ");
-    // 한글 작품명은 영어 제목의 짝이 맞을 때만. 아니면 원문 이름으로 되돌리고, 되돌릴 짝이 없으면 쓰지 않음
+    // 한글 작품명은 영어 제목의 짝이 맞을 때만. 아니면 원문 이름으로 되돌리고, 되돌릴 짝이 없으면 그 문장만 뺌
+    const cut = (bad: (x: string) => boolean) => { k0 = k0.split(/(?<=[.!?])\s+(?=[^\s])/).filter((x) => !bad(x)).join(" "); };
     for (const m of new Set([...k0.matchAll(/《([^》]+)》/g)].map((x) => x[1]))) {
       if (!/[가-힣]/.test(m) || [...pair].some(([e, t]) => nz(t) === nz(m) && e && nen.includes(e))) continue;
       const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && nz(String(x[0])) && nen.includes(nz(String(x[0]))));
-      if (!e) return "";
+      if (!e) { cut((x) => x.includes(`《${m}》`)); continue; }
       const ko = pair.get(nz(String(e[0]))), to = ko || String(e[0]);
       if (nz(to) !== nz(m)) k0 = k0.split(`《${m}》`).join(`《${to}》`);
     }
-    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(k0) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(en)) return "";
+    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(k0) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(en)) cut((x) => /[\u3040-\u30ff\u4e00-\u9fff]/.test(x));
     const k = k0.replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
     return k.length >= 10 && k.length <= 1200 && (k.match(/[가-힣]/g) || []).length > k.length * .3 ? k : "";
   } catch (_) { return ""; }

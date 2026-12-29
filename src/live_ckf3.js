@@ -89,13 +89,16 @@ function c3Paint(box){const m=c3Cur();
  for(const x of nx)if(!c3Names(x).length){for(const k of ['a','b']){const u=c3Img(x,k);if(u&&!x['_i'+k]){x['_i'+k]=1;new Image().src=u}}}else if(!x._f){x._f=1;Promise.resolve(loadNames(c3Names(x))).catch(()=>{}).then(()=>vfFaces(c3Names(x))).then(()=>{for(const k of ['a','b']){const u=c3Img(x,k);if(u)new Image().src=u}
   if(C3.id===+x.id&&VSMODE==='pm'&&c3Root())c3Paint(box)}).catch(()=>{})}}
 /* ---------- 걸기와 되돌리기 ---------- */
+/* 12/29 David "이 질문이 왜 계속 나와?": 이 기기에서 이미 고른 촉(계정별). 목록을 다시 받거나 화면을 다시 그려도 다음 질문으로 나오지 않게 */
+const C3D=new Set(),c3Dk=id=>`${USER&&USER.id||''}:${+id}`;
 async function c3Send(it,keep){if(it.sent)return it.sent;clearTimeout(it.tm);if(C3.undo===it)C3.undo=null;const body={mid:it.m.id,side:it.k,stake:it.st};
  it.sent=(async()=>{try{let r;
    if(keep&&C3.tk){const x=await fetch(SB_URL+'/rest/v1/rpc/pm_bet_place',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+C3.tk},body:JSON.stringify(body)});r=await x.json();if(!x.ok)throw r}
    else r=await rpc('pm_bet_place',body);
    C3.q=C3.q.filter(x=>x!==it);if(PROF)PROF.points=r.points;if(C3.free&&r.free_left!=null)C3.free.left=r.free_left;CK.mineAt=0;if(PM.mine)PM.mine.bets=[{result:null},...(PM.mine.bets||[])];
    track&&track('pm_bet',{t:it.m.topic_id,r:it.m.role_id,m:{stake:it.st,k:it.m.kind,v2:1,v3:1,free:r.free?1:0}});return true}
-  catch(e){C3.q=C3.q.filter(x=>x!==it);toast(`방금 촉은 걸리지 않았어요. ${errMsg(e)}`);c3Back(it.m);return false}
+  catch(e){C3.q=C3.q.filter(x=>x!==it);/* 다른 기기에서 이미 고른 촉이면 다시 묻지 않음 */if(/이미 (예측|마감)/.test(e&&e.message||'')){toast(errMsg(e));return false}
+   C3D.delete(it.dk);toast(`방금 촉은 걸리지 않았어요. ${errMsg(e)}`);c3Back(it.m);return false}
   finally{const root=c3Root(),m=c3Cur();if(root&&m&&+m.id===C3.id)c3Upd(root,m)}})();return it.sent}
 function c3Flush(keep){return Promise.all(C3.q.map(x=>c3Send(x,keep)))}
 /* 목록에서 뺀 촉을 다시 넣음 */
@@ -107,7 +110,7 @@ async function c3Pick(k,box){const m=c3Cur();if(!m||C3.sel||C3.busy||+m.id!==C3.
  const p=c3Pts(),fr=p<10;if(fr&&!c3Free()){toast('포인트가 모자라요. 배역 두 번 고르면 10P가 모여요');track&&track('ck3_poor',{});return}
  for(const x of C3.q)c3Send(x);
  try{sb.auth.getSession().then(r=>{C3.tk=r&&r.data&&r.data.session&&r.data.session.access_token||null}).catch(()=>{})}catch(e){}
- const it={m,k,st:fr?10:c3Stake(),fr,t0:Date.now(),i:CK.i};it.tm=setTimeout(()=>c3Send(it),CK3_UNDO);
+ const it={m,k,st:fr?10:c3Stake(),fr,t0:Date.now(),i:CK.i,dk:c3Dk(m.id)};C3D.add(it.dk);it.tm=setTimeout(()=>c3Send(it),CK3_UNDO);
  C3.q.push(it);C3.undo=it;C3.sel=k;C3.st=it.st;C3.fr=fr;C3.sway=0;try{navigator.vibrate&&navigator.vibrate([12,40,24])}catch(x){}
  c3Upd(c3Root(),m);c3Root().querySelector('.c3-live').textContent=`${c3Nm(m,k)} 쪽으로 예측했어요`;
  clearTimeout(C3.t.next);C3.t.next=setTimeout(()=>c3Next(box),CK3_AUTO)}
@@ -115,7 +118,7 @@ async function c3Next(box){clearTimeout(C3.t.next);const was=C3.sel,s=ckSorted()
  if(was){PM.list=(PM.list||[]).filter(x=>+x.id!==C3.id);C3.sel=null;C3.fr=false;if(CK.i>=s.length-1)CK.i=0}else{CK.i=(CK.i+1)%Math.max(1,s.length);track&&track('ck3_skip',{m:{id:C3.id}})}
  C3.id=0;if(!ckSorted().length){await c3Flush();await pmLoad(true)}
  if(VSMODE==='pm'&&CK.v==='list'){ckPaint(box);const r=c3Root();if(r)r.classList.add('in')}}
-function c3Undo(box){const it=C3.undo;if(!it||it.sent)return;clearTimeout(it.tm);clearTimeout(C3.t.next);C3.q=C3.q.filter(x=>x!==it);C3.undo=null;C3.sel=null;C3.fr=false;c3Back(it.m);
+function c3Undo(box){const it=C3.undo;if(!it||it.sent)return;clearTimeout(it.tm);clearTimeout(C3.t.next);C3.q=C3.q.filter(x=>x!==it);C3D.delete(it.dk);C3.undo=null;C3.sel=null;C3.fr=false;c3Back(it.m);
  CK.i=Math.max(0,ckSorted().findIndex(x=>+x.id===+it.m.id));if(C3.id!==+it.m.id)C3.id=0;track&&track('ck3_undo',{m:{id:+it.m.id}});ckPaint(box)}
 async function c3FreeLoad(){try{C3.free=await rpc('pm_free_state',{})}catch(e){C3.free=null}}
 /* ---------- 내 촉, 지난 결과, 순위 ---------- */
@@ -138,13 +141,16 @@ async function c3Mine(box,tab){const n=C3.mn=(C3.mn||0)+1;await c3Flush();if(tab
  if(n!==C3.mn||VSMODE!=='pm')return;ckPaint(box);if(L.length)Promise.resolve(loadNames(L.slice(0,30))).then(()=>{if(n===C3.mn&&VSMODE==='pm'&&(CK.v==='mine'||CK.v==='rank'))ckPaint(box)}).catch(()=>{})}
 if(CK3_ON){
  try{const v=+localStorage.getItem('dc_ckst');if([10,30,50].includes(v))CK.stake=v}catch(e){}
+ {const f=ckList;ckList=function(){return f().filter(m=>!C3D.has(c3Dk(m.id))||C3.sel&&+m.id===C3.id)}}
+ {const f=pmLoad;pmLoad=async function(){const r=await f.apply(this,arguments);if(C3D.size&&PM.list)PM.list=PM.list.filter(m=>!C3D.has(c3Dk(m.id))||C3.sel&&+m.id===C3.id);return r}}
  const past=ckPaint;ckPaint=async function(box){if(VSMODE!=='pm'||!box)return;
   if(CK.v==='past'&&(PM.mine&&PM.mine.bets||[]).some(x=>+x.id===+CK.cur)){const b=PM.mine.bets.find(x=>+x.id===+CK.cur);clearInterval(CK.tick);box.innerHTML=`<div class="ck ck3p no-xl">${ckPastHTML(b)}</div>`;return}
   if(CK.v==='past')CK.v='mine';
   if(CK.v==='mine'||CK.v==='rank'){C3.id=0;clearInterval(CK.tick);box.innerHTML=c3MineHTML();return}
   if(CK.v==='det'){const i=ckSorted().findIndex(m=>+m.id===+CK.cur);if(i>=0&&!C3.sel)CK.i=i}
   CK.v='list';c3Paint(box)};
- {const f=pmRender;pmRender=async function(box){C3.sel=null;C3.id=0;clearTimeout(C3.t.next);await c3Flush();if(box&&VSMODE==='pm'&&PM.list)PM.done=null;const L=PROF?c3FreeLoad():Promise.resolve();
+ {const f=pmRender;pmRender=async function(box){/* 30초 새로 고침이 고른 직후나 되돌리기 6초를 끊지 않게 */if(box&&VSMODE==='pm'&&CK.v==='list'&&!PM.want&&(C3.sel||C3.undo)&&c3Root())return;
+   C3.sel=null;C3.id=0;clearTimeout(C3.t.next);await c3Flush();if(box&&VSMODE==='pm'&&PM.list)PM.done=null;const L=PROF?c3FreeLoad():Promise.resolve();
    ckHead=()=>'';await f.apply(this,arguments);await L;if(VSMODE==='pm'&&CK.v==='list'&&c3Root())ckPaint(box);if(VSMODE==='pm'&&(CK.v==='mine'||CK.v==='rank'))c3Mine(box,CK.v==='rank'?'rank':'live')}}
  window.addEventListener('click',e=>{if(VSMODE!=='pm')return;const b=e.target.closest&&e.target.closest('#duel [data-act^="c3"],#duel .ck3p [data-act="ckview"]');if(!b)return;const box=document.getElementById('duel'),a=b.dataset.act;e.preventDefault();e.stopImmediatePropagation();if(b.disabled)return;
   if(a==='c3pick')c3Pick(b.dataset.k,box);

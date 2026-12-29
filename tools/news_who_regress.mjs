@@ -17,5 +17,6 @@ ok(one(T("'실조찬' 배역 사강 공개", null, ["사강"], ["사강"]), [{ n
 ok(one(T("Chris Evans, 복귀", null, ["Chris Evans"]), [{ n: "chris evans", is: "actor", main: true, q: "Chris Evans, 복귀" }]).v === "yes", "영문 대소문자");
 ok(one(T("한효주 굴욕", null, ["한효주"]), [{ n: "한효주", is: "actor", main: false, q: "이어붙인 글" }]).v === "yes", "세 글자 이름은 옮긴 글이 조금 달라도 yes");
 ok(one(T("피라밋 주연 확정", null, ["강한나"]), [{ n: "강한나", is: "actor", main: true, q: "강한나" }]).v === "no", "글에 없는 이름은 붙이지 않음");
+ok(one(T("젠데이아 내한", null, ["젠데이아"]), [{ n: "젠데이아", is: "word", q: "젠데이아 내한" }]).v === "unsure", "긴 이름을 낱말이라고 하면 사람이 확인");
 ok(parseWho('```json\n[{"i":0,"r":[]},{"i":"2","r":[{"n":"a"}]}]\n```').size === 2, "답 해석");
 console.log(fail ? `${n}개 가운데 ${fail}개 실패` : `소식 속 배우 확인 ${n}개 통과`); process.exit(fail ? 1 : 0);

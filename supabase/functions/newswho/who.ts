@@ -29,6 +29,8 @@ export function settle(x: Item, ans: unknown): Who[] {
     if (!inText(x, n)) return { n, v: "no", main: false, q: "", why: "제목과 요약에 이름이 없음" };
     const o = L.find((a) => a && nz(a.n) === nz(n)), k = IS[String(o?.is)], q = cut(o?.q, 60);
     let v: Who["v"] = k ? k[0] : "unsure", why = k ? [k[1], cut(o?.why, 60)].filter(Boolean).join(": ") : "판정을 받지 못함";
+    // 세 글자 이상 이름을 낱말이라고 하면 잘못 본 것일 수 있어 운영자가 봄(젠데이아, 안보현)
+    if (v === "no" && nz(n).length >= 3 && (o?.is === "word" || o?.is === "part")) v = "unsure";
     if (v === "yes" && nz(n).length <= 2 && (!nz(q).includes(nz(n)) || !text.includes(nz(q)))) { v = "unsure"; why = "근거 글을 소식에서 찾지 못함"; }
     if (v === "yes" && chars.has(nz(n))) { v = "unsure"; why = "이 작품의 배역 이름과 같음"; }
     return { n, v, main: v === "yes" && o?.main === true, q, why };

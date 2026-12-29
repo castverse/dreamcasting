@@ -96,11 +96,14 @@ async function person(id: number, token: string) {
   const row = r.ok ? (await r.json())[0] : null;
   if (!row) return { error: "not found", status: 404 };
   // 12/16: 한글 배역명 AI가 실패해 로마자로 남은 필모(kmiss)는 7일이 아니라 하루 뒤 다시 받음
-  if (row.profile && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss ? 864e5 : PTTL)) return { profile: row.profile };
+  // 12/29 David(필모 전체 보기): 80편 넘는 필모가 잘려 있거나 소개가 영어로 남아 있으면 새로 받음(소개 옮기기에 실패한 bmiss는 하루 뒤)
+  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && !/[가-힣]/.test(p0.bio) && !p0.bmiss));
+  if (row.profile && !old && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss || row.profile.bmiss ? 864e5 : PTTL)) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
   if (!bio) { const e = await tm(`/person/${row.tmdb_id}`, { language: "en-US" }, token); bio = e?.biography || ""; }
+  const bioEn = bio && !/[가-힣]/.test(bio) ? bio.slice(0, 3000) : "";
   const seen = new Set<string>();
   const all = (d.combined_credits?.cast || [])
     .filter((x: Record<string, unknown>) => !((x.genre_ids as number[]) || []).some((g) => SKIP.includes(g)))
@@ -123,19 +126,23 @@ async function person(id: number, token: string) {
   for (const w of allW.slice(0, 45)) pick.set(w.type + w.id, w);
   for (const w of allW.slice().sort((a, b) => b.votes - a.votes).slice(0, 35)) pick.set(w.type + w.id, w);
   const works = [...pick.values()].sort(byYear);
+  // 12/29 David: 나머지 출연작도 모두 저장(필모 전체 보기). works는 다른 화면과 서버 함수가 많이 쓰므로 그대로 두고 more에 따로 둠
+  const more = allW.filter((w) => !pick.has(w.type + w.id));
   let kmiss = 0;
-  try { const [k1] = await Promise.all([koChars(works as unknown as KW[]), koChars(works as unknown as KW[], true)]); kmiss = k1 || 0; } catch (_) { kmiss = 1; /* 이름은 그대로 */ }
+  const bioP = bioEn ? bioKo(bioEn, row, allW) : Promise.resolve("");
+  try { const [k1] = await Promise.all([works, more].flatMap((L) => [koChars(L as unknown as KW[]), koChars(L as unknown as KW[], true)])).then(([a, , b]) => [(a || 0) + (b || 0)]); kmiss = k1 || 0; } catch (_) { kmiss = 1; /* 이름은 그대로 */ }
   const real = allW.filter((w) => !(w as unknown as { nf?: string }).nf && !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
   const nWorks = real.length, firstYear = yrs.length ? Math.min(...yrs) : null;
+  const bko = await bioP;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
   const profile = {
-    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bio.slice(0, 1200),
+    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 1, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
     photo: d.profile_path ? "https://image.tmdb.org/t/p/h632" + d.profile_path : "",
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
     instagram: d.external_ids?.instagram_id || "",
-    works, n_works: nWorks, first_year: firstYear, v: 6, ...(kmiss ? { kmiss } : {}), awards: aw || [], awards_ok: aw !== null,
+    works, more, n_works: nWorks, first_year: firstYear, v: 6, ...(kmiss ? { kmiss } : {}), awards: aw || row.profile?.awards || [], awards_ok: aw !== null,
   };
   await fetch(`${SB}/rest/v1/people?id=eq.${id}`, { method: "PATCH", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ profile, profile_at: new Date().toISOString() }) });
   if (d.birthday) await cput("bd:" + row.tmdb_id, d.birthday);
@@ -145,6 +152,27 @@ async function person(id: number, token: string) {
 // 12/6 David 요청: 한국 작품의 배역 이름은 한국어로. TMDB는 배역 이름을 로마자로 적은 경우가 많아(예: Kim Sook-hee)
 // 원어가 한국어(ol=ko)인 작품의 로마자 배역명을 AI로 한글 이름으로 바꾸고, 영어는 che에 남김. 결과는 tmdb_cache(chko:)에 영구 저장해 한 번만 부름
 type KW = { id: number; type: string; title: string; ch: string; che?: string; chk?: string; ol?: string };
+// 12/29: TMDB에 한국어 소개가 없는 배우의 영어 소개를 한국어로 옮김. 원문이 그대로면(글자 수) 다시 옮기지 않음. 실패하면 빈 문자열(하루 뒤 다시)
+async function bioKo(en: string, row: { name: string; profile?: { bio?: string; bio_tr?: number; bio_n?: number } }, ws: { title: string; votes: number }[]) {
+  const p = row.profile; if (p?.bio_tr && p.bio && p.bio_n === en.length) return p.bio;
+  if (!GEM_KEY && !ANT_KEY) return "";
+  const titles = ws.slice().sort((a, b) => b.votes - a.votes).slice(0, 60).map((w) => w.title).filter(Boolean).join(", ");
+  const prompt = `아래 영어 글은 배우 ${row.name}의 소개야. 한국어로 옮겨 줘.
+- 원문에 있는 사실만 써. 새 사실, 평가, 추측을 더하지 마.
+- 중요한 내용부터 3~6문장, 400자 안쪽. "~했어요", "~이에요" 말투.
+- 세상을 떠난 내용은 "별세했어요"로 적어. 원인이나 사생활, 논란은 옮기지 마.
+- 배우 이름은 "${row.name}"으로. 작품명은 아래 출연작 목록에 있으면 그 한국어 제목으로, 《 》로 묶어. 목록에 없거나 확실하지 않은 이름과 작품명은 원문 영어 그대로 둬.
+- 가운뎃점과 긴 줄표는 쓰지 마.
+출연작: ${titles}
+JSON으로만: {"k":"옮긴 글"}
+원문:
+${en}`;
+  try {
+    const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
+    const k = String((JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string }).k || "").replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
+    return k.length >= 10 && k.length <= 1200 && (k.match(/[가-힣]/g) || []).length > k.length * .3 ? k : "";
+  } catch (_) { return ""; }
+}
 async function koChars(ws: KW[], read = false) {
   const need = ws.filter((w) => (read ? w.ol !== "ko" : w.ol === "ko") && w.ch && !/[가-힣]/.test(w.ch) && /[A-Za-z]/.test(w.ch) && !/self|narrator|himself|herself|voice/i.test(w.ch));
   if (!need.length) return 0;
@@ -278,8 +306,8 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return j({ error: "json" }, 400, h); }
   try {
     if (typeof b.person === "number") {
-      const r = await person(b.person, token) as { error?: string; status?: number; profile?: { works?: { id: number; type: string; poster?: string }[] } };
-      const ws = r.profile?.works, pkey = (w: { id: number; type: string }) => `${w.type === "영화" ? "movie" : "tv"}:${w.id}`;
+      const r = await person(b.person, token) as { error?: string; status?: number; profile?: Record<"works" | "more", { id: number; type: string; poster?: string }[] | undefined> };
+      const ws = [...(r.profile?.works || []), ...(r.profile?.more || [])], pkey = (w: { id: number; type: string }) => `${w.type === "영화" ? "movie" : "tv"}:${w.id}`;
       if (ws?.length) { const pk = await posterPicks(ws.map(pkey)); for (const w of ws) w.poster = swapPoster(w.poster || "", pk.get(pkey(w))); }
       return j(r, r.status || 200, h);
     }

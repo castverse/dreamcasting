@@ -287,7 +287,8 @@ function foBox(){const el=foEl();if(FO.mb){const tb=document.getElementById('tab
 function foTick(){if(!FO_ON)return;const w=foWant(),h=document.documentElement;if(w&&!foEl())foMake();const el=foEl();if(!el)return;
  if(w!==FO.on){const was=FO.on;FO.on=w;FO.key='';FO.sk='';FO.open=0;FO.o=0;FO.re=null;FO.dg=null;foShut();foUn(false);foQ('.fo-ln').hidden=true;if(was==='talk'){FO.flt=null;FO.back=null;FO.ord=null;FO.fa={}}if(w){FO.L=[];FO.pos=FO.to=0}
   if(w==='talk'){const n=FO.next;if(n){FO.next=null;FO.flt=n.flt||null;FO.back=n.back||null;FO.goId=n.goId||null;FO.wr=n.write||null}}
-  el.hidden=!w;h.classList.toggle('fo-on',!!w);if(w){scrollTo(0,0);foRun()}}
+  if(w){scrollTo(0,0);foRun()}}
+ /* 이야기에서 작품을 열면 작품 화면(#w/)이 앞에. 돌아오면 보던 자리 그대로 */const pw=w&&h.classList.contains('wkp-on');if(el.hidden!==(!w||pw)){el.hidden=!w||pw;FO.dirty=1}h.classList.toggle('fo-on',!!w&&!pw);if(pw)return;
  h.classList.toggle('fo-fan',!w&&FO.fan&&curView()==='topic');const i=document.getElementById('dtS');if(i){const p=w?'작품, 배역, 배우, 이야기':'작품, 배역, 배우';if(i.placeholder!==p)i.placeholder=p}
  if(!w)return;const mb=foMb();if(mb!==FO.mb){FO.mb=mb;FO.key='';el.classList.toggle('mb',mb);el.classList.toggle('dk',!mb)}foBox();
  /* 배우 페이지에서 왔으면 얼굴 섬 대신 위 줄의 돌아가기 버튼 */if(w==='talk'&&!FO.back&&ABK.el){const I=abkGet();if(I)FO.back={h:'a/'+encodeURIComponent(I.nm),label:dnS(I.nm)}}

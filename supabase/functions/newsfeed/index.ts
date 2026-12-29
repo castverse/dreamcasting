@@ -54,8 +54,9 @@ function items(x: string) {
   });
 }
 // 서버(Supabase)에서는 Google 뉴스 RSS가 503을 줄 때가 많아 빙 뉴스 RSS(최신순)를 먼저 씀. 빙은 OR 묶음을 못 읽어 간단한 검색어(bq)로. 4일 지난 기사는 버림
-async function rss(q: string, bq: string) {
-  const fresh = (a: ReturnType<typeof items>) => a.filter((x) => !x.pub || Date.now() - new Date(x.pub).getTime() < 4 * 864e5);
+// 12/29 David: 최애로 담은 배우(F)는 30일 치를 찾음(기본 4일)
+async function rss(q: string, bq: string, days = 4) {
+  const fresh = (a: ReturnType<typeof items>) => a.filter((x) => !x.pub || Date.now() - new Date(x.pub).getTime() < days * 864e5);
   try {
     const r = await fetch(`https://www.bing.com/news/search?q=${encodeURIComponent(bq)}&format=rss&setlang=ko-KR&cc=KR&qft=sortbydate%3d%221%22`, { headers: { "User-Agent": "Mozilla/5.0 (compatible; dreamcasting)", "Accept-Language": "ko-KR,ko" } });
     const x = await r.text(); const a = items(x);
@@ -63,7 +64,7 @@ async function rss(q: string, bq: string) {
     if (a.length) return fresh(a);
   } catch (e) { if (DBG.length < 3) DBG.push("b err " + String(e).slice(0, 100)); }
   try {
-    const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + " when:3d")}&hl=ko&gl=KR&ceid=KR:ko`, { headers: { "User-Agent": "Mozilla/5.0 (compatible; dreamcasting)", "Accept-Language": "ko-KR,ko" } });
+    const r = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q + ` when:${days === 4 ? 3 : days}d`)}&hl=ko&gl=KR&ceid=KR:ko`, { headers: { "User-Agent": "Mozilla/5.0 (compatible; dreamcasting)", "Accept-Language": "ko-KR,ko" } });
     const x = await r.text(); const a = items(x);
     if (DBG.length < 4) DBG.push(`g ${r.status} ${x.length} ${a.length}`);
     return fresh(a);
@@ -235,14 +236,15 @@ Deno.serve(async (req) => {
     const tv = await (await rest("rpc/news_targets", { method: "POST", body: "{}" })).json().catch(() => null) as { topics?: string[]; people?: string[]; fans?: string[] } | null;
     const hotT = new Set(tv?.topics || []), T = shuffle(topics.filter((t) => hotT.size ? hotT.has(t.id) : true)).slice(0, n);
     const P = shuffle(tv?.people || []).slice(0, n), F = shuffle(tv?.fans || []).slice(0, Math.ceil(n / 2));
+    const FS = new Set(tv?.fans || []); // 최애(user_fav, fan_follows) 배우. 판과 이어지지 않은 소식(화보, 인터뷰)도 남김
     const names = [...new Set([...(tv?.people || []), ...(tv?.fans || [])])].filter((x) => x && x.length >= 2);
     const seen = new Set((await (await rest(`news_item?select=url&created_at=gt.${new Date(Date.now() - 20 * 864e5).toISOString()}&limit=5000`)).json() as { url: string }[]).map((x) => x.url));
-    const recentT = new Set((await (await rest(`news_item?select=title&created_at=gt.${new Date(Date.now() - 4 * 864e5).toISOString()}&limit=3000`)).json() as { title: string }[]).map((x) => x.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 18)));
+    const recentT = new Set((await (await rest(`news_item?select=title&created_at=gt.${new Date(Date.now() - 20 * 864e5).toISOString()}&limit=3000`)).json() as { title: string }[]).map((x) => x.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 18)));
     const recentB = (await (await rest(`news_item?select=title&created_at=gt.${new Date(Date.now() - 4 * 864e5).toISOString()}&limit=1000`)).json() as { title: string }[]).map((x) => x.title);
     const raw: { title: string; url: string; source: string; pub: string; desc: string; thumb?: string | null; media: string; q: string }[] = [];
     const WORK = "(캐스팅 OR 출연 OR 제작발표회 OR 촬영 OR 공개 OR 고사 OR 하차 OR 교체 OR 예능 OR 리메이크 OR 실사화)";
     for (const t of T) for (const it of await rss(`"${t.title}" ${WORK}`, `"${t.title}"`)) raw.push({ ...it, media: "news", q: t.title });
-    for (const p of [...P, ...F]) for (const it of await rss(`"${p}" (배우 OR 드라마 OR 영화 OR 예능 OR 캐스팅)`, `${p} 배우`)) raw.push({ ...it, media: "news", q: p });
+    for (const p of [...P, ...F]) for (const it of await rss(`"${p}" (배우 OR 드라마 OR 영화 OR 예능 OR 캐스팅)`, `${p} 배우`, FS.has(p) ? 30 : 4)) raw.push({ ...it, media: "news", q: p });
     for (const p of shuffle(F.length ? F : P).slice(0, ny)) for (const it of await ytSearch(`${p} 인터뷰 예능 작품`)) raw.push({ ...it, media: "yt", q: p });
     // 개봉 예정, 막 공개된 화제작: 인기 상위 12편 중 무작위 4편은 기사, 1편은 공식 예고편 영상
     const U = shuffle(await upcoming()).slice(0, 4);
@@ -267,7 +269,7 @@ Deno.serve(async (req) => {
       kind: kindOf(it.title + " " + (it.media === "yt" ? "유튜브" : "")),
       tids: topics.filter((t) => t.title.length >= 2 && hasWord(it.title, t.title)).map((t) => t.id).slice(0, 4),
       names: names.filter((p) => hasWord(it.title, p) || (it.media === "yt" && it.title.includes(p))).slice(0, 6),
-    })).filter((x) => x.kind !== "etc" || x.tids.length) as { url: string; title: string; source: string; pub: string; media: string; thumb: string | null; desc: string; kind: string; tids: string[]; names: string[]; lc?: unknown }[];
+    })).filter((x) => x.kind !== "etc" || x.tids.length || x.names.some((n) => FS.has(n))) as { url: string; title: string; source: string; pub: string; media: string; thumb: string | null; desc: string; kind: string; tids: string[]; names: string[]; lc?: unknown }[];
     // 12/10 이슈 #35: 판 연결 검증(link.ts decide)과 기사 적합성. AI가 싣지 않기로 한 기사는 버림. 판정과 근거는 news_item.link_check에
     {
       const [ctx, amb] = await Promise.all([linkCtx(items.flatMap((x) => x.tids)), ambSet()]);
@@ -277,7 +279,7 @@ Deno.serve(async (req) => {
         if (jd[i] && jd[i].keep === false) return;
         const r = decide(x.title, x.desc || "", x.tids, ctx, jd[i], amb);
         x.tids = r.tids; x.lc = r.check;
-        if (x.kind === "etc" && !x.tids.length) return;
+        if (x.kind === "etc" && !x.tids.length && !x.names.some((n) => FS.has(n))) return;
         keep.push(x);
       });
       items.length = 0; items.push(...keep);

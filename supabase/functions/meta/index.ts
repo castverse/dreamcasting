@@ -97,13 +97,13 @@ async function person(id: number, token: string) {
   if (!row) return { error: "not found", status: 404 };
   // 12/16: 한글 배역명 AI가 실패해 로마자로 남은 필모(kmiss)는 7일이 아니라 하루 뒤 다시 받음
   // 12/29 David(필모 전체 보기): 80편 넘는 필모가 잘려 있거나 소개가 영어로 남아 있으면 새로 받음(소개 옮기기에 실패한 bmiss는 하루 뒤)
-  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && !/[가-힣]/.test(p0.bio) && !p0.bmiss));
+  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && enOnly(p0.bio) && !p0.bmiss) || p0.bio_tr === 1);
   if (row.profile && !old && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss || row.profile.bmiss ? 864e5 : PTTL)) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
   let bio = d.biography || "";
   if (!bio) { const e = await tm(`/person/${row.tmdb_id}`, { language: "en-US" }, token); bio = e?.biography || ""; }
-  const bioEn = bio && !/[가-힣]/.test(bio) ? bio.slice(0, 3000) : "";
+  const bioEn = bio && enOnly(bio) ? bio.slice(0, 3000) : "";
   const seen = new Set<string>();
   const all = (d.combined_credits?.cast || [])
     .filter((x: Record<string, unknown>) => !((x.genre_ids as number[]) || []).some((g) => SKIP.includes(g)))
@@ -137,7 +137,7 @@ async function person(id: number, token: string) {
   const bko = await bioP;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
   const profile = {
-    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 1, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
+    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 2, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
     photo: d.profile_path ? "https://image.tmdb.org/t/p/h632" + d.profile_path : "",
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
@@ -153,23 +153,31 @@ async function person(id: number, token: string) {
 // 원어가 한국어(ol=ko)인 작품의 로마자 배역명을 AI로 한글 이름으로 바꾸고, 영어는 che에 남김. 결과는 tmdb_cache(chko:)에 영구 저장해 한 번만 부름
 type KW = { id: number; type: string; title: string; ch: string; che?: string; chk?: string; ol?: string };
 // 12/29: TMDB에 한국어 소개가 없는 배우의 영어 소개를 한국어로 옮김. 원문이 그대로면(글자 수) 다시 옮기지 않음. 실패하면 빈 문자열(하루 뒤 다시)
+// 한글이 이름 정도만 섞인 영어 글도 영어로 봄
+const enOnly = (t: string) => (t.match(/[가-힣]/g) || []).length < (t.match(/[A-Za-z가-힣]/g) || []).length * .25;
 async function bioKo(en: string, row: { name: string; profile?: { bio?: string; bio_tr?: number; bio_n?: number } }, ws: { title: string; votes: number }[]) {
-  const p = row.profile; if (p?.bio_tr && p.bio && p.bio_n === en.length) return p.bio;
+  const p = row.profile; if (p?.bio_tr === 2 && p.bio && p.bio_n === en.length) return p.bio;
   if (!GEM_KEY && !ANT_KEY) return "";
-  const titles = ws.slice().sort((a, b) => b.votes - a.votes).slice(0, 60).map((w) => w.title).filter(Boolean).join(", ");
+  const titles = ws.slice().sort((a, b) => b.votes - a.votes).slice(0, 120).map((w) => w.title).filter(Boolean).join(", ");
   const prompt = `아래 영어 글은 배우 ${row.name}의 소개야. 한국어로 옮겨 줘.
 - 원문에 있는 사실만 써. 새 사실, 평가, 추측을 더하지 마.
 - 중요한 내용부터 3~6문장, 400자 안쪽. "~했어요", "~이에요" 말투.
 - 세상을 떠난 내용은 "별세했어요"로 적어. 원인이나 사생활, 논란은 옮기지 마.
 - 배우 이름은 "${row.name}"으로. 작품명은 아래 출연작 목록에 있으면 그 한국어 제목으로, 《 》로 묶어. 목록에 없거나 확실하지 않은 이름과 작품명은 원문 영어 그대로 둬.
-- 가운뎃점과 긴 줄표는 쓰지 마.
+- 한자, 가운뎃점, 긴 줄표는 쓰지 마.
 출연작: ${titles}
-JSON으로만: {"k":"옮긴 글"}
+JSON으로만: {"k":"옮긴 글","t":[["원문 영어 작품명이나 방송명","옮긴 글에 쓴 이름"]]}
 원문:
 ${en}`;
   try {
     const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
-    const k = String((JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string }).k || "").replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
+    const o = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string; t?: [string, string][] };
+    const nz = (x: string) => x.replace(/[^가-힣A-Za-z0-9]/g, "").toLowerCase(), have = new Set(ws.map((w) => nz(w.title)));
+    let k0 = String(o.k || "").replace(/役/g, "역").replace(/\u00a0/g, " ");
+    // 우리 출연작 목록에 없는 한글 작품명은 지어낸 것일 수 있어 원문 이름으로 되돌림. 되돌릴 짝이 없으면 쓰지 않음
+    for (const m of [...k0.matchAll(/《([^》]+)》/g)].map((x) => x[1])) if (/[가-힣]/.test(m) && !have.has(nz(m))) { const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && en.includes(String(x[0]))); if (!e) return ""; k0 = k0.split(`《${m}》`).join(`《${e[0]}》`); }
+    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(k0) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(en)) return "";
+    const k = k0.replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
     return k.length >= 10 && k.length <= 1200 && (k.match(/[가-힣]/g) || []).length > k.length * .3 ? k : "";
   } catch (_) { return ""; }
 }

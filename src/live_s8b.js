@@ -11,7 +11,15 @@ S8V.act={key:()=>PAGE.pid,op:()=>S8.open[s8Key()]||0,ws(o){const c=[1,2,3],t=dtT
 /* 마지막 칸(팬 라운지)을 열 때는 앞 칸들이 좁아짐 */
 {const f=S8V.act.ws;S8V.act.ws=o=>o===4?[dtTall()?520:400,133.5,133.5,133.5,0]:f(o)}
 function s8Seen(){try{ap2R().querySelector('.ap2-tiles')}catch(e){}}
-function s8Works(){return (PAGE.works||[]).filter(w=>w&&w.title&&w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0)).sort((a,b)=>(+b.votes||0)-(+a.votes||0))}
+/* 12/29 David: 알아보기 포스터는 주연작과 최근작 먼저. 출연 순서(0, 1이 주연)는 영화는 필모(ord), 드라마는 actor_ords(492). docs/rules/2026-12-29-actor-poster.md */
+const S8O={};
+function s8Ords(){const id=PAGE.pid;if(!id)return {};if(!S8O[id]){const o=S8O[id]={v:null},done=v=>{if(!o.v)o.v=v||{}};rpc('actor_ords',{p_pid:+id}).then(done,()=>done());setTimeout(done,2500)}return S8O[id].v}
+function s8Works(){const O=s8Ords();if(!O)return [];const died=!!PAGE.died,
+  ordOf=w=>{const a=O[(w.type==='영화'?'movie:':'tv:')+w.id];return a!=null?+a:w.ord!=null?+w.ord:null},
+  /* 묶음: 최근 8년 주연작, 최근 4년 출연작, 예전 주연작, 나머지. 평가가 하나도 없는(아직 공개 전이거나 알려지지 않은) 작품은 뒤로. 평가가 두 개 이하인 작품은 올해와 지난해 것만 앞에 */
+  tier=w=>{const o=ordOf(w),ld=o!=null&&o<=1,ago=NOW_Y-(+w.year||0);if(!(+w.votes>0))return 4;if(+w.votes<3&&ago>1)return 3;return died?(ld?0:1):ld&&ago<=8?0:ago<=4&&(o==null||o<=7)?1:ld?2:3};
+  return (PAGE.works||[]).filter(w=>w&&w.title&&w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0))
+   .map(w=>({w,t:tier(w)})).sort((a,b)=>a.t-b.t||(died||a.t>2?0:(+b.w.year||0)-(+a.w.year||0))||(+b.w.votes||0)-(+a.w.votes||0)).map(x=>x.w)}
 const s8Pw=(u,s)=>String(u||'').replace(/\/t\/p\/w\d+\//,`/t/p/${s}/`);
 function s8Act(){const pg=document.querySelector('.pg.actor'),nm=dnS(PAGE.name),og=ORIG[PAGE.name],died=!!PAGE.died,T=ap2T(),ph=AP2.ph.length?AP2.ph:[PAGE.photo].filter(Boolean),fan=!!pg&&ap2Fan(pg),W=s8Works(),all=(PAGE.works||[]).filter(w=>w&&w.title),y0=Math.min(...all.map(w=>+w.year||9999)),R=ap2R();
  const st=pg?ap2Stats(pg):{},fn=ap2FanN(st),dd=ap2Dday(ap2Bd()),r=died?null:avNext(),op0=(PAGE.open||[]).filter(x=>x.open),r0=r||op0[0],ch=r0?chS(r0.ch||''):'',nw=(AP2.items||[]).find(x=>x.a==='acnw'),posts=((typeof FT!=='undefined'&&FT.posts)||[]).filter(x=>!x.parent_id).length,lab=i=>T[i][1];
@@ -22,7 +30,7 @@ function s8Act(){const pg=document.querySelector('.pg.actor'),nm=dnS(PAGE.name),
  /* 알아보기 */
  const po=W[0]?s8Pw(W[0].poster,'w780'):'',hall=s8P(1,{c:'key',l:lab(0),ba:po?s8Ph(po,{h:.73,at:.5,w:300,c:'cv'}):'',cl:ft(lab(0),all.length?`출연작 ${all.length}편`:'기록을 모으는 중'),op:s8Fl(40,500,[`<h2 class="s8-h">${esc(lab(0))}</h2>`,`<p class="s8-s">${all.length?`출연작 ${all.length}편${y0<9999?`, ${y0}년부터`:''}`:'출연작 기록을 아직 모으고 있어요'}</p>`,
    W.length?`<div class="s8-ps">${W.slice(0,3).map(w=>`<button type="button" data-act="wk-open" data-m="${w.type==='영화'?'movie':'tv'}" data-id="${+w.id}" data-i="${PAGE.works.indexOf(w)}" aria-label="${esc(w.title)} 자세히"><img class="nc-keep" src="${esc(s8Pw(w.poster,'w500'))}" alt="" draggable="false"></button>`).join('')}</div>`:'',
-   W.length?`<h3 class="s8-h3">${esc([...new Set(W.slice(0,3).map(w=>chS(crClean(w.ch||'')||'')).filter(Boolean))].join(', '))}</h3><p class="s8-s">대표 출연작에서 맡은 배역</p>`.replace(/^<h3 class="s8-h3"><\/h3><p.*$/,''):'',
+   W.length?`<h3 class="s8-h3">${esc([...new Set(W.slice(0,3).map(w=>chS(crClean(w.ch||'')||'')).filter(Boolean))].join(', '))}</h3><p class="s8-s">주요 출연작에서 맡은 배역</p>`.replace(/^<h3 class="s8-h3"><\/h3><p.*$/,''):'',
    `<div class="s8-bt">${W.length?s8B('필모 전체','film'):''}${s8B(died?'더 보기':'수상과 동료 배우','sub','',{k:T[0][0]})}</div>`])});
  /* 캐스팅 */
  let cast;if(died)cast=s8P(2,{c:'key',l:lab(1),ba:ph[1]?s8Ph(ph[1],{h:.73,at:.4,w:300,c:'cv'}):'',cl:ft(lab(1),'')});

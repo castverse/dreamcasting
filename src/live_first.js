@@ -23,9 +23,11 @@ async function fstOrig(L){await Promise.race([fstOrig1(L),new Promise(r=>setTime
 async function fstOrig1(L){try{const {data}=await sb.from('roles').select('id,orig').in('id',L.map(x=>+x.rid));const O={};(data||[]).forEach(r=>{if(r.orig)O[r.id]=r.orig});L.forEach(x=>{if(O[x.rid])x.on=O[x.rid]});
  /* 12/23 배역 사진은 작품 속 모습(role_pic). 없는 배역은 판 포스터 그대로 두고 뒤로 */const RP=await rpc('role_pics',{p_rids:L.map(x=>+x.rid)}).catch(()=>null);if(RP){L.forEach(x=>{const r=RP[x.rid];if(r){x.img=rolePic({rp:r});x.op=1}});return}
  await loadNames(Object.values(O));L.forEach(x=>{const o=O[x.rid],u=o&&c2Ph(o);if(o)x.on=o;if(u){x.img=u;x.op=1}})}catch(e){}}
-async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):kind==='work'&&await ezWorks()||await rpc('pick3_suggest',{p_kind:kind,p_lim:12}))||[]}catch(e){}
+/* 12/28 David: 첫 방문의 배역은 널리 알려진 최신 작품의 배역만(490 first_roles, 알려진 후보 넷이 함께 옴). 스위치가 꺼져 있으면 예전 방식 */
+async function fstRoles(){try{const L=await rpc('first_roles',{p_lim:12});return L&&L.length>1?L:null}catch(e){return null}}
+async function fstRec1(kind){let L=[];try{L=(kind==='actor'?await rpc('first_actors',{p_lim:8}):kind==='work'&&await ezWorks()||kind==='role'&&await fstRoles()||await rpc('pick3_suggest',{p_kind:kind,p_lim:12}))||[]}catch(e){}
  if(kind==='actor'){try{await loadNames(L.map(x=>x.name))}catch(e){}L=L.filter(x=>x.img||IMG['p:'+x.name])}
- if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(await ezRoles(L.filter(x=>x.rid&&x.tid)));
+ if(kind==='work')L=L.filter(x=>x.tid);if(kind==='role')L=await fstOrig(L[0]&&L[0].cands?L:await ezRoles(L.filter(x=>x.rid&&x.tid)));
  return kind==='role'?L:L.slice(0,2)}
 /* 화면에 놓을 두 장: 배역은 위 작품 칸과 같은 판, 위 배우 칸과 같은 사람이 겹치지 않게(12/21). 겹치지 않는 것이 모자라면 그대로 채움 */
 function fstShow(k){const L=FST.rec[k];if(k!=='role'||!L)return L;if(L._s)return L._s;/* 한 번 놓은 두 장은 바꾸지 않음 */const W=FST.rec.work||[],A=FST.rec.actor||[];if((!FST.rec.work||!FST.rec.actor)&&Date.now()-(FST.t0||0)<4000)return null;
@@ -72,7 +74,7 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
  /* 12/21: 서버가 한 번 실패하면 잠깐 뒤 한 번 더(실패를 "맞는 판 없음"으로 읽지 않게) */
  for(let i=0;i<2;i++){try{rows=await rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8})||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}
  FST.na=rows.filter(y=>y.why==='a').length;/* 고른 배우가 후보인 판 수(안내 문구용) */
- if(first&&first.rid)rows=[{tid:first.tid,rid:first.rid,why:'p',cands:null}].concat(rows.filter(x=>+x.rid!==+first.rid));
+ if(first&&first.rid)rows=[{tid:first.tid,rid:first.rid,why:'p',cands:first.cands||null}].concat(rows.filter(x=>+x.rid!==+first.rid));
  /* 12/21: 처음에 받아 둔 덱(24판)에 있는 판은 다시 받지 않음(판마다 vote_deck을 한 번씩 더 불러 가장 무거웠음). 10분 넘게 지났으면 새로 */
  let have=new Map();if(!USER&&Date.now()-FQ_T0<6e5&&window.__deckRaw){const g=await Promise.race([window.__deckRaw,new Promise(r=>setTimeout(r,2500))]);have=new Map((g||[]).map(t=>[t.id,t]))}
  const L=await Promise.all(rows.map(x=>(have.get(x.tid)||{roles:[]}).roles.some(r=>+r.id===+x.rid)?JSON.parse(JSON.stringify(have.get(x.tid)))/* 평소 덱과 같은 객체를 나눠 쓰지 않게 복사 */:rpc('vote_deck',{lim:1,want:x.tid}).then(d=>(d||[]).find(t=>t.id===x.tid)).catch(()=>null)));
@@ -95,7 +97,7 @@ async function fstGo(o,again,keep){if(FST.busy)return;FST.busy=true;const k=o.k,
  track(again?'fst_resume':k==='h'?'fst_any':'fst_pick',{m:{k,key:String(key).slice(0,20)}});
  const ov=fstEl();ov.innerHTML=`<div class="fs-in fs-c"><div class="fs-load"><p>${k==='h'?'요즘 화제 판':esc(nm)+(k==='a'?'의 자리':k==='w'?'의 빈자리':' 같은 결 배역')}${k==='h'?'을':'를'} 고르는 중이에요</p></div></div>`;
  try{if(!again&&k==='a'&&typeof favAdd==='function')favAdd('a',+key,nm);if(!again&&!o.near&&k==='w'&&typeof favAdd==='function')favAdd('w',key,nm)}catch(e){}
- const got=k==='r'&&dn9Log().some(x=>+x.r===+o.rid);let deck=[];try{deck=await fstDeck(k,key,k==='r'&&!got&&o.rid?{rid:+o.rid,tid:o.tid}:null)}catch(e){deck=[]}FST.busy=false;
+ const got=k==='r'&&dn9Log().some(x=>+x.r===+o.rid);let deck=[];try{deck=await fstDeck(k,key,k==='r'&&!got&&o.rid?{rid:+o.rid,tid:o.tid,cands:o.cands||((FST.rec.role||[]).find(x=>+x.rid===+o.rid)||{}).cands}:null)}catch(e){deck=[]}FST.busy=false;
  if(!deck.length){if(k!=='h'){toast(FST.err?'연결이 불안정해요. 요즘 화제 판부터 보여 드릴게요':'지금 열린 판에서 딱 맞는 자리를 찾지 못했어요. 화제 판으로 시작할게요');fstGo({k:'h'},true,FST.err);return}
   /* 화제 판도 못 받으면 평소 덱으로. 진행 막대와 6표 세기는 그대로 */
   FST.on=true;fstClose();document.body.classList.add('fst-play');fqNow('names');fstHud();fsToDeck();return}

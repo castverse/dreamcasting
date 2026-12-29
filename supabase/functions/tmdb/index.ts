@@ -50,6 +50,40 @@ async function cachePut(rows: { k: string; url: string }[]) {
     body: JSON.stringify(rows.map((x) => ({ ...x, updated_at: new Date().toISOString() }))),
   });
 }
+// 12/29 David(소식 카드에 배우가 아닌 "호사카 유지" 교수 사진): 이름 일부만 같은 첫 결과를 쓰지 않음. 규칙 docs/rules/2026-12-29-news-photo.md
+// 우리 사전(people)에 TMDB 번호가 있으면 그 사람 사진만. 없으면 이름(다른 표기 포함)이 정확히 같은 사람만, 사전에 번호 없이 있는 이름은 같은 이름이 한 명일 때만. 아니면 사진 없음
+async function peopleIds(names: string[]) {
+  const m = new Map<string, number>(); if (!names.length) return m;
+  const l = names.map((k) => `"${k.replace(/["\\]/g, "")}"`).join(",");
+  const r = await fetch(`${SB}/rest/v1/people?select=name,tmdb_id&merged_into=is.null&name=in.(${encodeURIComponent(l)})&order=pop.desc.nullslast`, { headers: { apikey: SR, Authorization: `Bearer ${SR}` } });
+  if (r.ok) for (const x of await r.json() as { name: string; tmdb_id: number | null }[]) if (!m.get(x.name)) m.set(x.name, x.tmdb_id || 0);
+  return m;
+}
+async function person(id: number, token: string) {
+  const u = new URL(`https://api.themoviedb.org/3/person/${id}`); u.searchParams.set("language", "ko-KR");
+  const h: Record<string, string> = { accept: "application/json" };
+  if (token.length > 60) h.Authorization = "Bearer " + token; else u.searchParams.set("api_key", token);
+  const r = await fetch(u, { headers: h });
+  if (r.status === 401) throw new Error("TMDB 401");
+  return r.ok ? await r.json() : null;
+}
+// null은 이번에 확인하지 못함(저장하지 않고 다음에 다시), ""은 맞는 사람이 없음
+async function personPhoto(q: string, id: number | undefined, token: string): Promise<string | null> {
+  const img = (p: unknown) => p ? `https://image.tmdb.org/t/p/w342${p}` : "";
+  if (id) { const d = await person(id, token); return d ? img(d.profile_path) : null; }
+  const d = await tmdb("/search/person", q, token); if (!d) return null;
+  const nz = (v: unknown) => String(v || "").normalize("NFKC").toLowerCase().replace(/[\s:\-'".,!?]/g, ""), qq = nz(q);
+  const act = (r: Record<string, unknown>) => r.known_for_department === "Acting" ? 1 : 0;
+  const all = (d.results || []) as Record<string, unknown>[];
+  let same = all.filter((r) => nz(r.name) === qq || nz(r.original_name) === qq);
+  if (!same.length) {
+    const top = await Promise.all(all.slice(0, 3).map((r) => person(+(r.id as number), token)));
+    same = top.filter((x) => x && (x.also_known_as || []).some((a: string) => nz(a) === qq));
+  }
+  if (id === 0 && same.length > 1) return "";
+  same = same.filter((r) => r.profile_path).sort((a, z) => act(z) - act(a));
+  return img(same[0]?.profile_path);
+}
 async function tmdb(path: string, q: string, token: string) {
   const u = new URL("https://api.themoviedb.org/3" + path);
   u.searchParams.set("query", q);
@@ -258,6 +292,7 @@ Deno.serve(async (req) => {
   if (works.length > 40) return j({ error: "too many" }, 400, h);
   const keys = [...names.map((n) => "p:" + n), ...titles.map((t) => "w:" + t), ...works.map((w) => "k:" + w)];
   const hit = await cacheGet(keys);
+  const ppl = await peopleIds(names.filter((n) => !hit.has("p:" + n)));
   const out = { p: {} as Record<string, string>, w: {} as Record<string, string>, k: {} as Record<string, string> }, fresh: { k: string; url: string }[] = [];
   try {
     await Promise.all(keys.map(async (k) => {
@@ -275,14 +310,15 @@ Deno.serve(async (req) => {
       }
       if (url === undefined) {
         const isP = k.startsWith("p:"), q = k.slice(2);
-        const d = await tmdb(isP ? "/search/person" : "/search/multi", q, token);
+        if (isP) { url = await personPhoto(q, ppl.get(q), token); if (url === null) url = ""; else fresh.push({ k, url }); out.p[q] = url; return; }
+        const d = await tmdb("/search/multi", q, token);
         if (d) {
           // 12/1 QA: 제목이 정확히 같은 결과를 먼저(예: BLUE LOCK이 다른 작품 포스터로 잡히던 문제), 없으면 첫 결과
           const nz = (v: unknown) => String(v || "").toLowerCase().replace(/[\s:\-'".,!?]/g, ""), qq = nz(q);
-          const ok = (r: Record<string, string>) => isP ? r.profile_path : r.poster_path && (r.media_type === "tv" || r.media_type === "movie");
+          const ok = (r: Record<string, string>) => r.poster_path && (r.media_type === "tv" || r.media_type === "movie");
           const rs = (d.results || []).filter(ok);
           const x = rs.find((r: Record<string, string>) => [r.name, r.title, r.original_name, r.original_title].some((t) => nz(t) === qq)) || rs[0];
-          url = x ? `https://image.tmdb.org/t/p/w342${isP ? x.profile_path : x.poster_path}` : "";
+          url = x ? `https://image.tmdb.org/t/p/w342${x.poster_path}` : "";
           fresh.push({ k, url });
         } else url = "";
       }

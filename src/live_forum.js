@@ -56,10 +56,11 @@ function foFace(f){if(!f)return '';if(f.k==='a')return c2Ph(f.n);const t=foTopic
 const foTitle=c=>c.k==='n'?tk2Line(c)||c.x.title:c.x.title||c.x.cand||c.x.person||'';
 function foList(){if(foFav2())return foRows();let L;
  if(foKey()){L=(FO.raw||[]).map(x=>({k:'t',x}));const f=String(TF.f||'');if(FO.on==='work'&&f[0]==='r')L=L.filter(c=>+c.x.rid===+f.slice(1));foImg(tk2Photos(L))}
- else{if(!TK2.rdy)return [];L=tk2List();foImg(tk2Photos(L))}
+ else{if(!TK2.rdy)return [];L=tk2List();if(!FO.flt)L=foLtIn(L);foImg(tk2Photos(L))}
  const s=foSort(),end=L.filter(c=>c.k==='e');
  if(s!=='맞춤순'){L=L.filter(c=>c.k==='t'||c.k==='n').map((c,i)=>({c,i})).sort((a,b)=>(a.c.x.fold?1:0)-(b.c.x.fold?1:0)||(s==='최신순'?foAt(b.c)-foAt(a.c):s==='추천순'?(+b.c.x.up||0)-(+a.c.x.up||0):foTitle(a.c).localeCompare(foTitle(b.c),'ko'))||a.i-b.i).map(o=>o.c).concat(end)}
  else{const g=c=>c.k==='e'?2:c.k==='t'&&c.x.fold?1:0;L=[0,1,2].flatMap(k=>L.filter(c=>g(c)===k))}
+ if(FO.on==='talk'&&!foKey())L=foLtOrd(L,s==='맞춤순');
  if(FO.on==='work'&&FO.raw)L.push({k:'p',x:{id:'fan',tid:SEL},ph:tk2Po({poster:hubPoster(foTopic(SEL)||{})}),po:true});
  return L.map(c=>({key:c.k+c.x.id,c:[c]}))}
 const foSortK=()=>foKey()?'f':'a',foSortL=()=>foKey()?FO_SORT.slice(1):FO_SORT;
@@ -89,8 +90,8 @@ function foMiniT(r,c){const x=c.x;if(r.f)return {a:r.f.k==='a'?dnS(r.f.n):`《${
 /* 이유 칩만 누른 글은 누가 누구를 골랐는지로 */
 function foTx(x){const w=!x.hd&&tk2Why(x),nk=x.nick||'익명';return x.hd?{h:x.hd,s:'',p:x.body}:w?{h:`${nk} 님이 ${jj(dnS(x.cand),'을','를')} 골랐어요`,s:w}:{h:x.body,s:''}}
 const foVote=(x,s)=>`<button type="button" class="fok${+x.my===1?' on':''}" data-act="fov" data-id="${x.id}" data-k="1" aria-pressed="${+x.my===1}"${x.mine?' disabled':''}>${foIc('up',s)}추천 <b>${fmt(+x.up||0)}</b></button>${x.mem?'':`<button type="button" class="fok dn${s?' ico':''}${+x.my===-1?' on':''}" data-act="fov" data-id="${x.id}" data-k="-1" aria-label="비추천" aria-pressed="${+x.my===-1}"${x.mine?' disabled':''}>${foIc('up',s)}${s?'':'비추천'}</button>`}`;
-const foSmall=(x,hide)=>`<span class="fo-sm">${hide?`<button type="button" data-act="fohide">숨기기</button>`:''}${!x?'':x.mine?`<button type="button" data-act="fodel" data-id="${x.id}">삭제</button>`:`<button type="button" data-act="forep" data-id="${x.id}">신고</button>`}</span>`;
-function foFull(r,c){const x=c.x,ln=foLn(c),hd=(t,cls)=>`<h2 class="fo-h${cls||''}">${esc(t)}</h2>`,LN=ln?`<div class="fo-tg">${ln}</div>`:'';
+const foSmall=(x,hide)=>`<span class="fo-sm">${hide&&foSwOn()?foSwH():hide?`<button type="button" data-act="fohide">숨기기</button>`:''}${!x?'':x.mine?`<button type="button" data-act="fodel" data-id="${x.id}">삭제</button>`:`<button type="button" data-act="forep" data-id="${x.id}">신고</button>`}</span>`;
+function foFull(r,c){const x=c.x,ln=foLn(c),hd=(t,cls)=>`<h2 class="fo-h${cls||''}">${esc(t)}</h2>`,LN=ln||c.lt?`<div class="fo-tg">${c.lt?'<span class="lt">다시 볼 이야기</span>':''}${ln}</div>`:'';
  if(c.k==='z')return hd('아직 새 소식이 없어요')+`<div class="fo-act"><button type="button" class="fok" data-act="foface">${r.f.k==='a'?'배우 페이지':'작품 페이지'} 보기</button>${r.f.k==='a'&&r.f.ref||foTopic(r.f.ref)?'<button type="button" class="fok" data-act="fow">이야기 쓰기</button>':''}</div>`;
  if(c.k==='f')return `<div class="fo-tg"><span>출연작 이야기</span></div>`.replace('출연작',r.f.k==='a'?'출연작':'작품')+hd(x.t)+`<div class="fo-act">${(x.l||[]).slice(0,3).map(l=>l.w?`<button type="button" class="fok" data-act="wk-open" data-m="${esc(l.w[0])}" data-id="${+l.w[1]}">《${esc(l.n||'')}》 보기</button>`:l.a?`<button type="button" class="fok" data-act="fot" data-k="q" data-id="${esc(l.a)}" data-n="${esc(l.a)}">${esc(dnS(l.n||l.a))} 이야기</button>`:'').join('')||'<button type="button" class="fok" data-act="foface">배우 페이지 보기</button>'.replace('배우',r.f.k==='a'?'배우':'작품')}</div>`;
  if(c.k==='s'){const F=foFavs(),sg=TK2.me.filter(v=>v.pid&&!F.some(f=>f.k==='a'&&(f.ref===String(v.pid)||f.n===v.nm))).filter((v,i,a)=>a.findIndex(o=>o.nm===v.nm)===i).slice(0,4);
@@ -118,8 +119,8 @@ function foBuild(keep){const el=foEl();if(!el||!FO.on)return;if(FO.dg&&FO.dg.on|
  const o=FO.L[foC(Math.round(FO.to),0,FO.L.length-1)],same=sk===FO.sk,H=new Map(FO.L.map(r=>[r.key,r]));FO.key=key;if(!same){FO.open=0;FO.re=null}FO.sk=sk;
  L.forEach(r=>{const p=same&&H.get(r.key);r.ht=0;if(p){const c=p.c[foNow(p)],i=r.c.findIndex(d=>d.k===c.k&&d.x.id===c.x.id);r.ht=i>=0?i:foC(foNow(p),0,r.c.length-1)}r.hp=r.ht});
  let i=FO.goId?L.findIndex(r=>r.c.some(c=>c.k+c.x.id===FO.goId)):-1;if(i>=0){const j=L[i].c.findIndex(c=>c.k+c.x.id===FO.goId);L[i].ht=L[i].hp=j;FO.goId=null}
- else{i=same&&o?L.findIndex(r=>r.key===o.key):0;if(i<0)i=foC(Math.round(FO.to),0,Math.max(0,L.length-1))}
- FO.L=L;FO.pos=FO.to=i;FO.ci=null;if(!same)FO.o=L[i]&&foOp(L[i].c[foNow(L[i])])?1:0;el.classList.toggle('f2',f2);el.classList.toggle('fwk',FO.on==='work');
+ else{i=same&&o&&!FO.stay?L.findIndex(r=>r.key===o.key):same&&FO.stay?-1:0;if(i<0)i=foC(Math.round(FO.to),0,Math.max(0,L.length-1))}
+ FO.stay=0;FO.L=L;FO.pos=FO.to=i;FO.ci=null;if(!same)FO.o=L[i]&&foOp(L[i].c[foNow(L[i])])?1:0;el.classList.toggle('f2',f2);el.classList.toggle('fwk',FO.on==='work');
  const st=foQ('.fo-st');
  if(!L.length||(L.length===1&&L[0].c[0].k==='p'&&FO.err)){FO.L=[];FO.A=[];FO.T=[];const er=foKey()?FO.err:TK2.err;st.innerHTML=`<div class="fo-em"><h2 class="fo-h">${wait?'불러오고 있어요':er?'이야기를 불러오지 못했어요':FO.flt?'아직 이야기가 없어요':TKH.s.size?'지금 올라온 이야기는 다 봤어요':'첫 이야기를 남겨 보세요'}</h2>${wait?'':er?'<button type="button" class="fok" data-act="fore">다시 불러오기</button>':''}</div>`;foQ('.fo-tk').innerHTML='';foPad();foQ('.fo-srt').textContent='';FO.dirty=1;return}
  st.innerHTML=L.map((r,i)=>`<article data-i="${i}" class="k-${r.c[0].k}"><div class="fo-phs">${r.c.map((c,j)=>`<div class="fo-ph${c.ph?'':' no'}${j?' nx':''}">${c.im?c.im.map((a,n)=>`<img alt="붙인 사진 ${n+1} 크게 보기" role="button" tabindex="0" data-fv="${n}" draggable="false">`).join(''):c.ph?`<img alt="" draggable="false">`:''}</div>`).join('')}</div>${r.c.length>1?`<button type="button" class="fo-pk" data-act="foh" data-k="+1" aria-label="다음 소식">${foIc('r',22)}</button><button type="button" class="fo-pk l" data-act="foh" data-k="-1" aria-label="이전 소식">${foIc('l',22)}</button>`:''}<button type="button" class="fo-mi" data-act="fogo" data-k="${i}"><small></small><span><em></em><b></b></span><i></i></button><div class="fo-tx">${r.f?'<div class="fo-hd"></div>':''}<div class="fo-fu"></div></div><div class="fo-cm"></div><div class="fo-pv"></div></article>`).join('');
@@ -178,12 +179,12 @@ function foPic(c){const p=pfPath(c.ph),f=p&&PF.f[p];return {ar:FO.ar[c.ph]||(f&&
 function foLay(){const st=foQ('.fo-st'),W=st.clientWidth,H=st.clientHeight,n=FO.L.length,mb=FO.mb;if(!W||!H||!n)return;const B=mb?58:72,o=FO.o,T0=B*foC(FO.pos,0,1),B1=B*foC(n-1-FO.pos,0,1),F=H-T0-B1,TAN=FO_TAN;
  const top=d=>d<=0?T0+d*B:d<=1?T0+d*F:T0+F+(d-1)*B;
  /* 데스크탑: 위아래 막대와 본문을 한 줄의 사선이 이어서 지나감 */
- const wd=W>1080,LT=wd?W*.355:W*.45,X0=foM(W*.49,LT,o)+H*TAN/2,X=y=>X0-y*TAN,BW=foM(wd?W*.27:Math.max(84,W*.13),wd?W*.66-LT:Math.max(84,W*.13),FO.vo||0),two=foFav2(),cc=FO.L[foC(Math.round(FO.pos),0,n-1)],ot=cc&&foOp(cc.c[foNow(cc)])?1:0,XT=foM(W*.49,LT,ot)+H*TAN/2;
+ const wd=W>=FO_WD,LT=wd?W*.34:W*.42,X0=foM(W*.49,LT,o)+H*TAN/2,X=y=>X0-y*TAN,BW=wd?W*.32:W*.2,two=foFav2(),cc=FO.L[foC(Math.round(FO.pos),0,n-1)],ot=cc&&foOp(cc.c[foNow(cc)])?1:0,XT=foM(W*.49,LT,ot)+H*TAN/2;
  const ci=foC(Math.round(FO.pos),0,n-1);if(ci!==FO.ci){FO.ci=ci;[ci-1,ci,ci+1].forEach(i=>foPaint(i));foQ('.fo-tk').setAttribute('aria-valuenow',ci+1);foPad();if(two){foFavMore(FO.L[ci].f);[ci,ci+1].forEach(i=>foFactLoad((FO.L[i]||{}).f))}}
  FO.A.forEach((a,i)=>{const d=i-FO.pos,E=a.$;a.classList.toggle('cur',i===ci);if(Math.abs(d)>2.02){if(a.style.display!=='none')a.style.display='none';return}a.style.display='';
   const r=FO.L[i],m=r.c.length,t=top(d),h=top(d+1)-t,full=1-foC(Math.abs(d),0,1);a.style.top=t+'px';a.style.height=h+'px';a.classList.toggle('op',i===ci&&o>.4);
   /* 옆 칸: 다음 소식은 오른쪽에, 지나온 소식은 왼쪽에 조금 보임 */
-  const hf=mb?full:1,PK=(mb?46:foC(W*.1,84,140))*hf*(1-o),PL=(mb?20:34)*hf*(1-o)*foC(r.hp,0,1),ex=mb?foEx(r.c[foNow(r)].x):0,HP=mb?foM(Math.max(F*.24,Math.min(F*.56,F-(two?292:262)-ex)),F*.3,o):h,sh=mb?h:H;
+  const hf=mb?full:1,PK=(mb?46:foC(W*.1,84,140))*hf*(1-o),PL=(mb?20:34)*hf*(1-o)*foC(r.hp,0,1),ex=mb?foEx(r.c[foNow(r)].x):0,HP=mb?foM(Math.max(F*.24,Math.min(F*.56,F-(two?292:270)-ex)),F*.3,o):h,sh=mb?h:H;
   const base=mb?foM(W*.68,W*.42*o,full):X0,right=mb?W+h*TAN+2:foM(W+H*TAN,X0+BW,o),nxr=mb?W+HP*TAN/2-PK:foM(W+H*TAN/2-PK,right,o),rest=foM(right,nxr,foC(m-1-r.hp,0,1)),bl=base+PL;
   const bd=e=>e<=-1?base:e<=0?foM(base,bl,e+1):e<=1?foM(bl,rest,e):e<=2?foM(rest,right,e-1):right;
   const y0=mb?0:t,y1=mb?foM(h,HP,full):h,sl=mb?W*TAN*full:0,yb=x=>y1-foC(x/W,-.3,1.2)*sl;
@@ -200,7 +201,7 @@ function foLay(){const st=foQ('.fo-st'),W=st.clientWidth,H=st.clientHeight,n=FO.
   if(i===ci&&full>.98){const av=mb?F-HP-14-8:F-56;if(mb)E.tx.style.top=HP+12+'px';else{const at=a.classList.contains('at'),tp=at?22:foC(F*.09,22,84),w=Math.round(Math.min(600,XT-(T0+F)*TAN-(at?50:64)));E.tx.style.width=w+'px';E.tx.style.top=tp+'px';foFit(a,Math.round(F-tp-16),w)}if(mb&&o<.02)foFit(a,av)}
   else if(mb)E.tx.style.top=HP+12+'px';
   E.pv.style.cssText=mb&&o*full>.02?`width:${W*.42-26}px;max-height:${F*.3-24}px;opacity:${o*full}`:'display:none';
-  E.cm.style.opacity=fo*o;E.cm.style.visibility=fo*o>.02?'':'hidden';if(!mb){E.cm.style.left=X(T0+F)+BW+(W>1080?36:28)+'px';E.cm.style.height=F+'px'}else E.cm.style.top=F*.3+2+'px'});
+  E.cm.style.opacity=fo*o;E.cm.style.visibility=fo*o>.02?'':'hidden';if(!mb){E.cm.style.left=X(T0+F)+BW+(W>=FO_WD?36:28)+'px';E.cm.style.height=F+'px'}else E.cm.style.top=F*.3+2+'px'});
  if(o>.02)foSlant(FO.A[ci]&&FO.A[ci].$.cm);foVwLay(W,H,X(H)+BW,wd);foRail()}
 function foRail(){const two=foFav2(),tk=foQ('.fo-tk'),n=FO.T.length;
  if(two){/* 최애 얼굴 필름: 많으면 보고 있는 최애를 가운데로 */const H=tk.clientHeight,b=FO.mb?46:62,big=FO.mb?26:34,h=Math.min(b,Math.max(34,(H-big)/Math.max(n,1))),all=h*n+big,off=all>H?foC(FO.pos*h+(h+big)/2-H/2,0,all-H):0;FO.T.forEach((t,i)=>{const w=foC(1-Math.abs(i-FO.pos),0,1);let y=i*h-off+(i>FO.pos?big*foC(i-FO.pos,0,1):0);t.style.cssText=`top:${y}px;height:${h+big*w-4}px`;t.classList.toggle('on',i===FO.ci)});return}
@@ -216,22 +217,22 @@ function foNudge(){if(FO.used||FO.ng||!foFav2()||foStill.matches||FO.L.length<2|
  (function run(q){if(!S[q])return;setTimeout(()=>{if(!ok()){k('r',0);k('d',0);FO.ng=0;if(!FO.used&&FO.L[i]===r){r.ht=Math.round(r.ht);FO.to=Math.round(FO.to)}return}S[q][1]();FO.dirty=1;run(q+1)},S[q][0])})(0)}
 function foUse(){if(FO.used)return;FO.used=true;try{if(foFav2())localStorage.setItem('dc_fo2d','1')}catch(e){}FO.L.forEach(r=>{r.ht=Math.round(r.ht)});FO.to=Math.round(FO.to)}
 /* ---------- 손과 휠과 자판 ---------- */
-function foHideGo(){const o=foCur();if(!o)return;const ks=tk2Ks(o.c);if(!ks.length)return;const id=o.c.k+o.c.x.id;tk2HideSet(ks,true);FO.un={ks,id};FO.open=0;foBuild(true);foUn(true);try{track('tk2_hide',{m:{k:o.c.k,id:o.c.x.id,f:TK2.f}})}catch(e){}}
-function foUn(on){const b=foQ('.fo-un');clearTimeout(FO.ut);if(b)b.hidden=!on;if(on)FO.ut=setTimeout(()=>foUn(false),6000);else FO.un=null}
+function foHideGo(){const o=foCur();if(!o)return;const ks=tk2Ks(o.c);if(!ks.length)return;const id=o.c.k+o.c.x.id;tk2HideSet(ks,true);foLtDel(ks);FO.un={ks,id};FO.open=0;foBuild(true);foUn(true);try{track('tk2_hide',{m:{k:o.c.k,id:o.c.x.id,f:TK2.f}})}catch(e){}}
+function foUn(on){const b=foQ('.fo-un');clearTimeout(FO.ut);if(b){b.hidden=!on;b.firstChild.textContent=FO.un&&FO.un.lt?'다음에 오면 맨 앞에 보여 줄게요':'이제 보이지 않아요'}if(on)FO.ut=setTimeout(()=>foUn(false),6000);else FO.un=null}
 const foCanHide=()=>FO.on==='talk'&&!FO.flt;
 function foBind(el){const st=foQ('.fo-st'),tk=foQ('.fo-tk'),W=FO.wh={a:0,x:0,lock:0,last:0};
- st.addEventListener('wheel',e=>{const c=e.target.closest('.fo-cl,.fo-h.sc,.fo-tx.scr');if(c&&c.scrollHeight>c.clientHeight+1)return;e.preventDefault();foUse();const two=foFav2(),k=e.deltaMode===1?30:1,side=two&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)),d=(side&&!e.deltaX?e.deltaY:side?e.deltaX:e.deltaY)*k,n=Date.now(),ab=Math.abs(d),dec=ab<W.last;W.last=ab;
+ st.addEventListener('wheel',e=>{const c=e.target.closest('.fo-cl,.fo-h.sc,.fo-tx.scr');if(c&&c.scrollHeight>c.clientHeight+1)return;e.preventDefault();foUse();const two=foFav2(),k=e.deltaMode===1?30:1;if(!two&&foSwWh(e,k))return;const side=two&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)),d=(side&&!e.deltaX?e.deltaY:side?e.deltaX:e.deltaY)*k,n=Date.now(),ab=Math.abs(d),dec=ab<W.last;W.last=ab;
   if(n<W.lock||(dec&&n<W.lock+700)||(!two&&Math.abs(e.deltaX)>Math.abs(e.deltaY)))return;if(W.side!==side)W.a=0;W.side=side;W.a+=d;clearTimeout(W.t);W.t=setTimeout(()=>{W.a=0},160);
   if(Math.abs(W.a)>28){const s=Math.sign(W.a);W.a=0;W.lock=n+430;if(side)foSide(foNow(FO.L[Math.round(FO.to)])+s);else foGo(Math.round(FO.to)+s)}},{passive:false});
  st.addEventListener('pointerdown',e=>{if(e.button||e.isPrimary===false||e.target.closest('.fo-cl>*,.fo-cf,textarea,input,.fo-h.sc,.fo-tx.scr')||!FO.L.length||(e.pointerType==='touch'&&e.clientX<16))return;const r=FO.L[FO.ci];if(!r)return;foUse();FO.dg={x:e.clientX,y:e.clientY,p:Math.round(FO.to),h:foNow(r),t:Date.now(),id:e.pointerId,on:'',r}});
  addEventListener('pointermove',e=>{const g=FO.dg;if(!g||e.pointerId!==g.id)return;if(e.pointerType==='mouse'&&!e.buttons){foEnd(e,true);return}const s=foS(),dx=(e.clientX-g.x)/s,dy=(e.clientY-g.y)/s;
   if(!g.on){if(Math.abs(dy)>7&&Math.abs(dy)>=Math.abs(dx))g.on='y';else if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.2){if(foFav2())g.on='x';else if(foCanHide()&&tk2Ks(g.r.c[0]).length)g.on='h';else{FO.dg=null;return}}else return;try{st.setPointerCapture(g.id)}catch(x){}}
   if(g.on==='y')FO.pos=foC(g.p-dy/(st.clientHeight*.75),-.12,FO.L.length-.88);else if(g.on==='x')g.r.hp=foC(g.h-dx/(st.clientWidth*.7),-.08,g.r.c.length-.92);
-  else{g.dx=dx;const a=FO.A[FO.ci],w=st.clientWidth;a.style.transform=`translateX(${dx}px)`;const l=foQ('.fo-un');let hd=foQ('.fo-hdl');if(!hd){st.insertAdjacentHTML('beforeend','<div class="fo-hdl"></div>');hd=foQ('.fo-hdl')}hd.className='fo-hdl'+(dx<0?' r':'')+(Math.abs(dx)>w*.33?' on':'');hd.textContent=Math.abs(dx)>w*.33?'놓으면 숨겨요':'관심 없어요'}
+  else{g.dx=dx;foSwMv(dx)}
   FO.dirty=1;foRun()});
  const foEnd=(e,cancel)=>{const g=FO.dg;if(!g||e.pointerId!==g.id)return;FO.dg=null;if(!g.on)return;FO.skip=Date.now();const step=(m,dt)=>!cancel&&(Math.abs(m)>.2||Math.abs(m/dt)>.0006)?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0,dt=Date.now()-g.t;
   if(g.on==='y')foGo(g.p+step(FO.pos-g.p,dt));else if(g.on==='x'){g.r.ht=g.h;foSide(g.h+foC(step(g.r.hp-g.h,dt),-1,1))}
-  else{const a=FO.A[FO.ci],dx=g.dx||0,w=st.clientWidth,go=!cancel&&(Math.abs(dx)>w*.33||(Math.abs(dx)>60&&Math.abs(dx)/dt>.6)),hd=foQ('.fo-hdl');if(hd)hd.remove();a.style.transition=foStill.matches?'none':'transform .2s ease-out';a.style.transform=go?`translateX(${dx<0?-110:110}%)`:'';setTimeout(()=>{a.style.transition='';a.style.transform='';if(go)foHideGo()},foStill.matches?0:210)}
+  else{const dx=g.dx||0,w=st.clientWidth;foSwEnd(!cancel&&(Math.abs(dx)>w*.33||(Math.abs(dx)>60&&Math.abs(dx)/dt>.6))?Math.sign(dx):0)}
   FO.dirty=1};
  addEventListener('pointerup',e=>foEnd(e,false));addEventListener('pointercancel',e=>foEnd(e,true));
  el.addEventListener('dragstart',e=>e.preventDefault());
@@ -298,13 +299,13 @@ function foActor(pid,n,write,tp){FO.next={flt:{k:'a',ref:String(pid),n},back:{h:
 function foBox(){const el=foEl();if(FO.mb){const tb=document.getElementById('tabbar'),r=tb&&tb.getBoundingClientRect(),s=foS(),b=r&&r.height&&r.top>innerHeight*.5?Math.round((innerHeight-r.top)/s)+8:12;if(el.style.bottom!==b+'px')el.style.bottom=b+'px'}else if(el.style.bottom)el.style.bottom=''}
 function foTick(){if(!FO_ON)return;const w=foWant(),h=document.documentElement;if(w&&!foEl())foMake();const el=foEl();if(!el)return;
  if(w!==FO.on){const was=FO.on;FO.on=w;FO.key='';FO.sk='';FO.open=0;FO.o=0;FO.re=null;FO.dg=null;foShut();foUn(false);foQ('.fo-ln').hidden=true;if(was==='talk'){FO.flt=null;FO.back=null;FO.ord=null;FO.fa={}}if(w){FO.L=[];FO.pos=FO.to=0}
-  if(w==='talk'){const n=FO.next;if(n){FO.next=null;FO.flt=n.flt||null;FO.back=n.back||null;FO.goId=n.goId||null;FO.wr=n.write||null}}
+  if(w==='talk'){foLtNew();const n=FO.next;if(n){FO.next=null;FO.flt=n.flt||null;FO.back=n.back||null;FO.goId=n.goId||null;FO.wr=n.write||null}}
   if(w){scrollTo(0,0);foRun()}}
  /* 이야기에서 작품을 열면 작품 화면(#w/)이 앞에. 돌아오면 보던 자리 그대로 */const pw=w&&h.classList.contains('wkp-on');if(el.hidden!==(!w||pw)){el.hidden=!w||pw;FO.dirty=1}h.classList.toggle('fo-on',!!w&&!pw);if(pw)return;
  h.classList.toggle('fo-fan',!w&&FO.fan&&curView()==='topic');const i=document.getElementById('dtS');if(i){const p=w?'작품, 배역, 배우, 이야기':'작품, 배역, 배우';if(i.placeholder!==p)i.placeholder=p}
  if(!w)return;const mb=foMb();if(mb!==FO.mb){FO.mb=mb;FO.key='';el.classList.toggle('mb',mb);el.classList.toggle('dk',!mb)}foBox();
  /* 배우 페이지에서 왔으면 얼굴 섬 대신 위 줄의 돌아가기 버튼 */if(w==='talk'&&!FO.back&&ABK.el){const I=abkGet();if(I)FO.back={h:'a/'+encodeURIComponent(I.nm),label:dnS(I.nm)}}
- if(foKey())foLoad();if(foFav2())foFavLoad();foBuild();if(Date.now()<(FO.until||0))FO.dirty=1;foRun();foNudge();
+ if(foKey())foLoad();if(foFav2())foFavLoad();{const v=!mb&&foQ('.fo-st').clientWidth>=FO_WD;if(v!==FO.wd){FO.wd=v;if(FO.L.length)foPaintAll()}}foBuild();foLtSeen();foSwHint();if(Date.now()<(FO.until||0))FO.dirty=1;foRun();foNudge();
  if(FO.wr&&(FO.raw||FO.err)){const x=FO.wr;FO.wr=null;foWrite(x)}}
 if(FO_ON){tk2Paint=function(){foTick()};tk2Idx=tk2Fit=function(){};
  {const f=applyView;applyView=function(){const r=f.apply(this,arguments);foTick();return r}}
@@ -326,7 +327,7 @@ async function foClick(a,b,d){const o=foCur(),x=o&&o.c.x;
  if(a==='fopad'){const r=FO.L[Math.round(FO.to)];if(d.k==='u'||d.k==='d')foGo(Math.round(FO.to)+(d.k==='u'?-1:1));else foSide(foNow(r)+(d.k==='l'?-1:1));foPad();return}
  if(foAtClick(a,b,d,x))return;if(a==='foc'){foOpen();return}if(a==='fow'){foWrite();return}if(a==='fowx'){foShut();return}
  if(a==='fowhy'){const v=TK2.me.find(v=>+v.r===+d.id);if(v)foWrite({why:v});return}
- if(a==='fohide'){foHideGo();return}if(a==='foun'){const u=FO.un;foUn(false);if(u){tk2HideSet(u.ks,false);TKH.h0=new Set(TKH.s);FO.goId=u.id;foBuild(true)}return}
+ if(a==='fohide'){foHideGo();return}if(a==='fosw'){foSwEnd(+d.k);return}if(a==='foun'){const u=FO.un;foUn(false);if(u){if(u.lt)foLtDel(u.ks);else tk2HideSet(u.ks,false);TKH.h0=new Set(TKH.s);FO.goId=u.id;foBuild(true)}return}
  if(a==='fonw'){tk2News(d.id,o&&o.c.k==='n'?o.c:null);return}if(a==='fofind'){tk2SFind();return}if(a==='fore'){FO.err=0;TK2.err=0;TK2_LD=0;IATK.at=0;foLoad(true);foBuild(true);return}
  if(a==='foface'){const f=o&&o.r.f;if(f)hashGo(f.k==='a'?'a/'+encodeURIComponent(f.n)+(f.ref?'~'+f.ref:''):f.ref);return}
  if(a==='fopg'){const f=FO.flt;if(f.k==='a')hashGo('a/'+encodeURIComponent(f.n)+'~'+f.ref);else hashGo(f.k==='w'?f.ref:((FO.raw||[])[0]||{}).tid||'talk');return}

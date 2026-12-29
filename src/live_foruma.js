@@ -2,7 +2,7 @@
 /* 12/29 David(시안 62번): 서버는 491(forum_post, forum_att). 원본은 비공개 상자(forumin)에 올리고, 자동 검사를 통과하면 공개 상자(forum)에 복사됨
    통과 전에는 올린 사람에게만 보임. 데스크탑은 글 카드에 댓글이 늘 열려 있음(내 최애의 가로 소식 줄은 제외) */
 Object.assign(FO,{v:null,vo:0,dr:{},lb:{},sg:{},ad:null});
-const foAuto=()=>!FO.mb&&!foFav2(),foOp=c=>!!c&&c.k==='t'&&(FO.open||foAuto())&&!(c.x.fold&&!FO.fold.has(c.x.id));
+const FO_WD=1180,foAuto=()=>!!FO.wd&&!FO.mb&&!foFav2(),foOp=c=>!!c&&c.k==='t'&&(FO.open||foAuto())&&!(c.x.fold&&!FO.fold.has(c.x.id));
 const foDr=id=>FO.dr[id]||(FO.dr[id]={im:[]}),foHas=A=>!!(A&&((A.im||[]).length||A.pdf||A.link));
 const foAk=x=>(x.att||[]).map(a=>a.id+(a.st||'')+(a.t?1:0)).join('.');
 const foOnlyAt=c=>c.att&&c.att.length&&(c.body==='사진'||c.body==='링크');
@@ -88,3 +88,31 @@ function foAtBind(el){const vw=foQ('.fo-vw'),box=t=>t.closest&&t.closest('.fo-co
 /* ---------- 광고: 작품 이야기 글 칸 맨 아래 한 자리만(휴대폰은 댓글 끝) ---------- */
 function foAdEl(){if(!FO.ad)FO.ad=adSlotEl('fo-ad');adServe(FO.ad,'topic',SEL);return FO.ad}
 function foAdPut(i,a,c){if(FO.mb||i!==FO.ci||FO.on!=='work'||typeof adServe!=='function')return;if(c.k!=='t'){if(FO.ad&&FO.ad.parentElement===a.$.tx)FO.ad.remove();return}const s=foAdEl();if(s.parentElement!==a.$.tx){a.$.tx.appendChild(s);a._fit=0}}
+
+/* ---------- 옆으로 넘기기(12/29 David): 오른쪽은 그만 보기, 왼쪽은 다음에 보기. 내 최애에서는 옆이 다음 소식이라 쓰지 않음 ----------
+   다음에 보기는 기기에(dc_fo_lt): 지금은 맨 뒤로, 다음에 들어오면 맨 앞에. 그때 보고 나면 목록에서 빠짐. 소식은 모으는 기간이 지나도 남게 내용을 함께 둠(30일, 40개) */
+const foSwOn=()=>foCanHide()&&!foFav2();
+const foSwH=()=>`<span class="fo-sw"><button type="button" data-act="fosw" data-k="-1" aria-label="다음에 보기">${foIc('l',17)}다음에 보기</button><i></i><button type="button" data-act="fosw" data-k="1" aria-label="그만 보기">그만 보기${foIc('r',17)}</button></span>`;
+const foLtGet=()=>{try{const L=JSON.parse(localStorage.getItem('dc_fo_lt')||'[]');return (Array.isArray(L)?L:[]).filter(o=>o&&Array.isArray(o.ks)&&o.at>Date.now()-2592e6)}catch(e){return []}};
+const foLtPut=L=>{try{localStorage.setItem('dc_fo_lt',JSON.stringify(L.slice(-40)))}catch(e){}};
+const foLtDel=ks=>{const L=foLtGet(),N=L.filter(o=>!o.ks.some(k=>ks.includes(k)));if(N.length!==L.length)foLtPut(N);FO.due=(FO.due||[]).filter(o=>!o.ks.some(k=>ks.includes(k)))};
+/* 들어온 순간에 이번에 앞에 둘 것을 정함: 다른 때 미뤄 둔 것만 */
+function foLtNew(){let v='';try{v=sessionStorage.getItem('dc_fo_v')||'';if(!v)sessionStorage.setItem('dc_fo_v',v=Math.random().toString(36).slice(2))}catch(e){}FO.vis=v;FO.due=foLtGet().filter(o=>o.v!==v||o.at<Date.now()-18e5)}
+const foLtHas=(c,D)=>{const k=tk2Ks(c);return D.some(o=>o.ks.some(x=>k.includes(x)))};
+function foLtIn(L){const D=FO.due||[];if(!D.length||TK2.f==='fan')return L;return D.filter(o=>o.x&&!L.some(c=>foLtHas(c,[o]))).map(o=>({k:'n',x:o.x})).filter(c=>!tk2Hid(c,TKH.s)).concat(L)}
+function foLtOrd(L,top){const D=FO.due||[],N=foLtGet().filter(o=>!D.some(d=>d.ks[0]===o.ks[0]));L.forEach(c=>{c.lt=foLtHas(c,D)});const z=c=>c.k==='e'?3:N.length&&foLtHas(c,N)?2:top&&c.lt?0:1;return [0,1,2,3].flatMap(k=>L.filter(c=>z(c)===k))}
+function foLtSeen(){const o=FO.on==='talk'&&!FO.flt&&foCur(),id=o&&o.c.lt?o.c.k+o.c.x.id:'';if(!id){FO.ls=null;return}if(!FO.ls||FO.ls.id!==id){FO.ls={id,t:Date.now()};return}if(FO.ls.t&&Date.now()-FO.ls.t>1500){FO.ls.t=0;const ks=tk2Ks(o.c);foLtPut(foLtGet().filter(o=>!o.ks.some(k=>ks.includes(k))))}}
+function foLater(){const o=foCur();if(!o)return;const ks=tk2Ks(o.c);if(!ks.length)return;const id=o.c.k+o.c.x.id;foLtDel(ks);foLtPut(foLtGet().concat({ks,id,at:Date.now(),v:FO.vis,x:o.c.k==='n'?o.c.x:undefined}));FO.un={ks,id,lt:1};FO.open=0;FO.stay=1;foBuild(true);FO.stay=0;foUn(true);try{track('fo_later',{m:{k:o.c.k,id:o.c.x.id,f:TK2.f}})}catch(e){}}
+/* 카드가 손을 따라 움직이고, 드러난 자리에 어느 쪽인지 적음 */
+function foSwMv(dx){const st=foQ('.fo-st'),a=FO.A[FO.ci],on=Math.abs(dx)>st.clientWidth*.33;if(!a)return;a.style.transition='';a.style.transform=dx?`translateX(${dx}px)`:'';let h=foQ('.fo-hdl');if(!dx){if(h)h.remove();foSwK(a,0);return}
+ if(!h){st.insertAdjacentHTML('beforeend','<div class="fo-hdl"></div>');h=foQ('.fo-hdl')}const k=dx<0?'r':'';if(h._k!==k){h._k=k;h.innerHTML=dx<0?foIc('l',24)+'<b>다음에 보기</b>':'<b>그만 보기</b>'+foIc('r',24)}h.className='fo-hdl '+k+(on?' on':'');foSwK(a,foC(dx/(st.clientWidth*.33),-1,1))}
+const foSwK=(a,v)=>{const s=a.querySelector('.fo-sw');if(!s)return;s.style.setProperty('--k',v);s.classList.toggle('l',v<-.25);s.classList.toggle('g',v>.25)};
+function foSwEnd(dir){const a=FO.A[FO.ci],h=foQ('.fo-hdl'),q=foStill.matches;if(h)h.remove();if(!a||FO.sg1)return;foSwK(a,dir);FO.sg1=1;a.style.transition=q?'none':'transform .2s ease-out';a.style.transform=dir?`translateX(${dir*110}%)`:'';
+ setTimeout(()=>{FO.sg1=0;a.style.transition='';a.style.transform='';if(dir>0)foHideGo();else if(dir<0)foLater();else foSwK(a,0)},q?0:210)}
+/* 트랙패드 두 손가락 넘기기. 한 번 넘긴 뒤 남은 미끄러짐은 손을 뗄 때까지 무시 */
+function foSwWh(e,k){const W=FO.wh,x=Math.abs(e.deltaX)>Math.abs(e.deltaY);if(!foSwOn()||(!x&&!W.hx&&!W.hl))return false;const o=foCur();if(!o||!tk2Ks(o.c).length||FO.sg1||(FO.dg&&FO.dg.on))return x;clearTimeout(W.ht);W.ht=setTimeout(()=>{const go=W.hl?null:0;W.hx=0;W.hl=0;if(go===0)foSwEnd(0)},140);
+ if(W.hl)return x;W.hx=(W.hx||0)-e.deltaX*k;foSwMv(W.hx);if(Math.abs(W.hx)>Math.min(foQ('.fo-st').clientWidth*.33,300)){const d=Math.sign(W.hx);W.hx=0;W.hl=1;foSwEnd(d)}return true}
+/* 처음 한 번: 카드를 양옆으로 살짝 움직여 두 방향을 보여 줌 */
+function foSwHint(){if(FO.sh||FO.used||!foSwOn()||foStill.matches||!FO.L.length||document.querySelector('#gate,#fbSh,.nw-sheet'))return;try{if(localStorage.getItem('dc_fo_sw'))return}catch(e){return}const o=foCur();if(!o||!tk2Ks(o.c).length)return;FO.sh=1;const t0=performance.now()+1100,w=FO.mb?74:150,a=FO.A[FO.ci];
+ const f=()=>{const p=(performance.now()-t0)/2600,ok=FO.on&&foSwOn()&&!FO.used&&FO.A[FO.ci]===a&&!FO.sg1;if(!ok||p>=1){if(!FO.sg1&&!(FO.dg&&FO.dg.on)&&!(FO.wh&&FO.wh.hx))foSwMv(0);if(p>=1)try{localStorage.setItem('dc_fo_sw','1')}catch(e){}else if(!FO.used)FO.sh=0;return}
+  if(p>0)foSwMv(p<.5?-w*Math.sin(p*2*Math.PI)**2||0:w*Math.sin((p-.5)*2*Math.PI)**2);requestAnimationFrame(f)};requestAnimationFrame(f)}

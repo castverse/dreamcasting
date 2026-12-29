@@ -5,7 +5,7 @@ var U6B_ON=true;
 const U6B={ro:{},rq:new Set(),pg:{},sel:'',p:0,cat:'',ge:'',sn:'',sh:''};
 const u6bOn=()=>U63&&U6B_ON&&S8.on&&DT.on;
 /* 앱의 짧은 클래스 이름과 겹치지 않게 m6_를 앞에 붙임(live_me6.js와 같은 방식). m6-, u6-, on은 그대로 */
-const u6C=h=>h.replace(/class="([^"]*)"/g,(m,c)=>`class="${c.split(' ').filter(Boolean).map(x=>/^(m6-|nc-|u6-|rs-|on$|tl$|tlove$|life$)/.test(x)?x:'m6_'+x).join(' ')}"`);
+const u6C=h=>h.replace(/class="([^"]*)"/g,(m,c)=>`class="${c.split(' ').filter(Boolean).map(x=>/^(m6-|nc-|u6-|rs-|on$|ph$|tl$|tlove$|life$)/.test(x)?x:'m6_'+x).join(' ')}"`);
 const u6At=(x,y,w,h,c='')=>`<div class="${c}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px${w?`;width:${w.toFixed(1)}px`:''}">${h}</div>`;
 /* 아래에서 잰 자리에 놓는 것 */
 const u6Ab=(x,b,h,c='')=>`<div class="${c}" data-ab="${b}" style="left:${x.toFixed(1)}px">${h}</div>`;

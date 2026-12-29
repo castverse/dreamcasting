@@ -33,13 +33,18 @@ function foNewsAdd(L){(L||[]).forEach(x=>{if(!FO.fn[x.id]){x.title=nwDec(x.title
 async function foFavLoad(){const a=foFavs().filter(x=>x.k==='a').map(x=>x.n),k=a.join();if(k===FO.fnK&&Date.now()-FO.fnAt<120e3)return;const nw=k!==FO.fnK;FO.fnK=k;FO.fnAt=Date.now();if(nw)FO.fnOk=false;
  try{const [d]=await Promise.all([a.length?rpc('news_feed',{lim:80,who:a.slice(0,30)}):[],a.length?loadNames(a.filter(n=>!(('p:'+n) in IMG))):0]);foNewsAdd(d)}catch(e){}FO.fnOk=true;foBuild()}
 async function foFavMore(f){if(!f||f.k!=='a'||FO.fa[f.n])return;FO.fa[f.n]=1;try{foNewsAdd(await rpc('news_feed',{lim:20,who:[f.n]}));foBuild()}catch(e){delete FO.fa[f.n]}}
+/* 12/29 David: 소식이 적은 최애는 출연작 이야기로 가로 줄을 이어 감(person_trivia, work_trivia 가운데 작품으로 이어지는 것만) */
+async function foFactLoad(f){const K=f&&f.k+f.ref;if(!f||!f.ref||(FO.fc=FO.fc||{})[K])return;const t=f.k==='a'?null:foTopic(f.ref),w=t&&t.work;if(f.k!=='a'&&!(w&&w.tmdb_id))return;FO.fc[K]=[];
+ try{const L=f.k==='a'?await rpc('person_trivia',{pid:+f.ref}):await rpc('work_trivia',{med:w.kind==='영화'?'movie':'tv',tid:+w.tmdb_id});FO.fc[K]=(L||[]).filter(x=>x.t&&(x.l||[]).some(l=>l.w)).slice(0,6);foBuild()}catch(e){delete FO.fc[K]}}
+function foFacts(f,n){if(n>=5)return [];return ((FO.fc||{})[f.k+f.ref]||[]).slice(0,6-n).map((x,i)=>{const w=(x.l||[]).find(l=>l.w),u=w&&typeof c3Po==='function'?c3Po(w.n):'',po=!!(u&&!u.startsWith('data:'));return {k:'f',x:{id:f.ref+'_'+i,...x},ph:po?u:foFace(f),po:po||f.k!=='a'}})}
 const foNm=s=>String(s||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
 function foRows(){const F=foFavs(),M=new Map();[...tk2NewsAll(),...Object.values(FO.fn)].forEach(x=>M.set(String(x.id),x));const N=[...M.values()],P=IATK.d||[];
  const R=F.map(f=>{const nw=f.k==='a'?N.filter(x=>(x.names||[]).includes(f.n)):N.filter(x=>(x.topics||[]).some(t=>t&&(t.id===f.ref||t.title===f.n))||tk2Lw(x).some(w=>foNm(w)===foNm(f.n))||(foNm(f.n).length>=4&&foNm(x.title).includes(foNm(f.n))));
   const keep=new Set(nwUniq(nw.slice().sort((a,b)=>(a.pub<b.pub?1:-1)).map(x=>({...x}))).map(x=>x.id));
   const pp=P.filter(x=>f.k==='a'?x.cand===f.n||x.person===f.n||(f.ref&&String(x.cpid||x.pid||'')===f.ref):x.tid===f.ref||x.title===f.n);
   const c=[...tk2Group(nw.filter(x=>keep.has(x.id)||tk2WkKey(x))),...pp.map(x=>({k:'t',x}))].filter(c=>!tk2Hid(c,TKH.s)).sort((a,b)=>foAt(b)-foAt(a)).slice(0,15);tk2Photos(c);
-  return {key:f.k+f.ref+f.n,f,n:c.length,c:c.length?c:[{k:'z',x:{id:'z'},ph:foFace(f),po:f.k!=='a'}]}});
+  const n=c.length;c.push(...foFacts(f,n));
+  return {key:f.k+f.ref+f.n,f,n,c:c.length?c:[{k:'z',x:{id:'z'},ph:foFace(f),po:f.k!=='a'}]}});
  /* 들어올 때 한 번 정한 순서를 지킴: 고정한 최애, 볼 것이 있는 최애, 나머지 */
  if(FO.fnOk&&!FO.ord)FO.ord=R.map((r,i)=>({r,i})).sort((a,b)=>(b.r.f.pin?1:0)-(a.r.f.pin?1:0)||(b.r.n?1:0)-(a.r.n?1:0)||a.i-b.i).map(o=>o.r.key);
  if(FO.ord){const at=k=>{const i=FO.ord.indexOf(k);return i<0?1e3:i};R.sort((a,b)=>at(a.key)-at(b.key))}
@@ -77,7 +82,7 @@ const foTag=(k,ref,n,t)=>`<button type="button" data-act="fot" data-k="${k}" dat
 /* 제목 위 한 줄: 작품, 배역, 배우. 누르면 그 주제의 이야기만 */
 function foLn(c){const x=c.x;if(c.k==='n')return [tk2Kind(c),tk2Line(c)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join(' ');const v=x.tid&&nwVer({id:x.tid}),who=x.cand||x.person,pid=x.cpid||x.pid,work=FO.on==='work';
  return [x.tid&&x.title&&!work?foTag('w',x.tid,x.title,`《${x.title}》${v?' '+v:''}`):'',x.rid&&x.ch?foTag('r',x.rid,x.ch,chS(x.ch)+' 역'):x.ch&&c.k!=='t'?`<span>${esc(chS(x.ch))} 역</span>`:'',who?(pid?foTag('a',pid,who,dnS(who)):`<span>${esc(dnS(who))}</span>`):''].filter(Boolean).join(' ')||(work?'<span>작품 전체 이야기</span>':'')}
-function foMiniT(r,c){const x=c.x;if(r.f)return {a:r.f.k==='a'?dnS(r.f.n):`《${r.f.n}》`,b:c.k==='z'?'아직 새 소식이 없어요':c.k==='n'?x.title:x.body,i:r.n?r.n+'개':''};
+function foMiniT(r,c){const x=c.x;if(r.f)return {a:r.f.k==='a'?dnS(r.f.n):`《${r.f.n}》`,b:c.k==='z'?'아직 새 소식이 없어요':c.k==='f'?x.t:c.k==='n'?x.title:x.body,i:r.n?r.n+'개':''};
  if(c.k==='s')return {a:'내 최애',b:'최애 더 담기',i:''};if(c.k==='e')return {a:'',b:'내 이야기 남기기',i:''};if(c.k==='p')return {a:'',b:'팬 포스터와 링크',i:''};
  if(c.k==='m')return {a:tk2Line(c),b:'왜 골랐는지 한 줄 남기기',i:''};if(c.k==='n')return {a:tk2Line(c)||tk2Kind(c),b:x.title,i:x.pub?tk2Ago(x.pub):''};
  return {a:tk2Line({k:'t',x:{...x,cand:x.cand||x.person}})||(x.title?`《${x.title}》`:''),b:foTx(x).h,i:`좋아요 ${fmt(+x.up||0)}, 댓글 ${fmt(+x.replies||0)}`}}
@@ -87,6 +92,7 @@ const foVote=(x,s)=>`<button type="button" class="fok${+x.my===1?' on':''}" data
 const foSmall=(x,hide)=>`<span class="fo-sm">${hide?`<button type="button" data-act="fohide">숨기기</button>`:''}${!x?'':x.mine?`<button type="button" data-act="fodel" data-id="${x.id}">삭제</button>`:`<button type="button" data-act="forep" data-id="${x.id}">신고</button>`}</span>`;
 function foFull(r,c){const x=c.x,ln=foLn(c),hd=(t,cls)=>`<h2 class="fo-h${cls||''}">${esc(t)}</h2>`,LN=ln?`<div class="fo-tg">${ln}</div>`:'';
  if(c.k==='z')return hd('아직 새 소식이 없어요')+`<div class="fo-act"><button type="button" class="fok" data-act="foface">${r.f.k==='a'?'배우 페이지':'작품 페이지'} 보기</button>${r.f.k==='a'&&r.f.ref||foTopic(r.f.ref)?'<button type="button" class="fok" data-act="fow">이야기 쓰기</button>':''}</div>`;
+ if(c.k==='f')return `<div class="fo-tg"><span>출연작 이야기</span></div>`.replace('출연작',r.f.k==='a'?'출연작':'작품')+hd(x.t)+`<div class="fo-act">${(x.l||[]).slice(0,3).map(l=>l.w?`<button type="button" class="fok" data-act="wk-open" data-m="${esc(l.w[0])}" data-id="${+l.w[1]}">《${esc(l.n||'')}》 보기</button>`:l.a?`<button type="button" class="fok" data-act="fot" data-k="q" data-id="${esc(l.a)}" data-n="${esc(l.a)}">${esc(dnS(l.n||l.a))} 이야기</button>`:'').join('')||'<button type="button" class="fok" data-act="foface">배우 페이지 보기</button>'.replace('배우',r.f.k==='a'?'배우':'작품')}</div>`;
  if(c.k==='s'){const F=foFavs(),sg=TK2.me.filter(v=>v.pid&&!F.some(f=>f.k==='a'&&(f.ref===String(v.pid)||f.n===v.nm))).filter((v,i,a)=>a.findIndex(o=>o.nm===v.nm)===i).slice(0,4);
   return hd(F.length?'최애를 더 담아 볼까요?':'좋아하는 배우나 작품이 있나요?')+`<div class="fo-act"><button type="button" class="fok" data-act="fofind">${foIc('plus',18)}배우나 작품 찾기</button></div>`+
   (sg.length?`<p class="fo-by">최근에 캐스팅한 배우</p><div class="fo-act">${sg.map(v=>`<button type="button" class="fok" data-tk2s="a" data-ref="${+v.pid}" data-l="${esc(v.nm)}">${foIc('plus',15)}${esc(dnS(v.nm))}</button>`).join('')}</div>`:'')+
@@ -162,7 +168,7 @@ function foLay(){const st=foQ('.fo-st'),W=st.clientWidth,H=st.clientHeight,n=FO.
  const top=d=>d<=0?T0+d*B:d<=1?T0+d*F:T0+F+(d-1)*B;
  /* 데스크탑: 위아래 막대와 본문을 한 줄의 사선이 이어서 지나감 */
  const X0=foM(W*.49+H*TAN/2,W*.33+H*TAN/2,o),X=y=>X0-y*TAN,BW=Math.max(90,W*.1),two=foFav2();
- const ci=foC(Math.round(FO.pos),0,n-1);if(ci!==FO.ci){FO.ci=ci;[ci-1,ci,ci+1].forEach(i=>foPaint(i));foQ('.fo-tk').setAttribute('aria-valuenow',ci+1);foPad();if(two)foFavMore(FO.L[ci].f)}
+ const ci=foC(Math.round(FO.pos),0,n-1);if(ci!==FO.ci){FO.ci=ci;[ci-1,ci,ci+1].forEach(i=>foPaint(i));foQ('.fo-tk').setAttribute('aria-valuenow',ci+1);foPad();if(two){foFavMore(FO.L[ci].f);[ci,ci+1].forEach(i=>foFactLoad((FO.L[i]||{}).f))}}
  FO.A.forEach((a,i)=>{const d=i-FO.pos,E=a.$;a.classList.toggle('cur',i===ci);if(Math.abs(d)>2.02){if(a.style.display!=='none')a.style.display='none';return}a.style.display='';
   const r=FO.L[i],m=r.c.length,t=top(d),h=top(d+1)-t,full=1-foC(Math.abs(d),0,1);a.style.top=t+'px';a.style.height=h+'px';a.classList.toggle('op',i===ci&&o>.4);
   /* 옆 칸: 다음 소식은 오른쪽에, 지나온 소식은 왼쪽에 조금 보임 */

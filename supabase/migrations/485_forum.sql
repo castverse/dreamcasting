@@ -1,18 +1,18 @@
--- 483 팬 이야기 포럼(12/28 David "a 안으로 하자. 나머지도 모두 추천안대로 작업해줘.", 시안 53번)
+-- 485 팬 이야기 포럼(12/28 David "a 안으로 하자. 나머지도 모두 추천안대로 작업해줘.", 시안 53번)
 -- 작품 글(thread_comments)과 배우 팬 토론(fan_posts)을 thread_comments 한 곳에 모음. 글에 붙인 작품, 배역, 배우가 곧 게시판.
 -- 예전 팬 토론 글은 지우지 않고 fan_posts_old에 그대로 두고, 복사본은 그 배우 팬에게만 보임(only_fan). fan_posts는 같은 모양의 뷰라 예전 함수와 화면이 그대로 돌아감.
--- 싫어요 숫자는 화면으로 내보내지 않음. 되돌리기: supabase/migrations/down/483_forum.down.sql
+-- 싫어요 숫자는 화면으로 내보내지 않음. 되돌리기: supabase/migrations/down/485_forum.down.sql
 -- 옮기는 동안 새 글이나 공감이 빠지지 않게 잠그고, 3초 안에 못 잠그면 그만둠
 set local lock_timeout = '3s';
 lock table public.fan_posts, public.fan_post_likes, public.thread_comments, public.thread_votes in share row exclusive mode;
 select public.backup_table('thread_comments'), public.backup_table('thread_votes'), public.backup_table('fan_posts'), public.backup_table('fan_post_likes');
 -- 되돌리기용: 바꾸기 직전 정의(다시 적용할 때는 처음 것을 그대로 둠)
-create table if not exists backup.fndefs_483(ord int, def text);
-insert into backup.fndefs_483 select * from (select 1 ord, 'create or replace view public.v_thread as ' || pg_get_viewdef('public.v_thread'::regclass) def
+create table if not exists backup.fndefs_485(ord int, def text);
+insert into backup.fndefs_485 select * from (select 1 ord, 'create or replace view public.v_thread as ' || pg_get_viewdef('public.v_thread'::regclass) def
   union all select 2, 'create or replace view public.v_fan_posts as ' || pg_get_viewdef('public.v_fan_posts'::regclass)
   union all select 3, pg_get_functiondef(p.oid) from pg_proc p where p.pronamespace = 'public'::regnamespace
-    and p.proname in ('_post_mem','post_report','admin_post_reports','user_page','find_more','talk_feed','vote_thread','post_fan','like_fan_post','post_talk','post_thread')) z where not exists (select 1 from backup.fndefs_483);
-revoke all on backup.fndefs_483 from public, anon, authenticated;
+    and p.proname in ('_post_mem','post_report','admin_post_reports','user_page','find_more','talk_feed','vote_thread','post_fan','like_fan_post','post_talk','post_thread')) z where not exists (select 1 from backup.fndefs_485);
+revoke all on backup.fndefs_485 from public, anon, authenticated;
 
 alter table public.thread_comments alter column topic_id drop not null;
 alter table public.thread_comments

@@ -1,4 +1,4 @@
--- 483 되돌리기. 아무 글도 지우지 않음. 그 사이 쓴 배우 글, 댓글, 좋아요, 지운 상태를 예전 표로 옮긴 뒤 예전 정의로 돌아감(예전 표는 280자까지라 긴 글은 앞부분만, 전체는 thread_comments에 남음)
+-- 485 되돌리기. 아무 글도 지우지 않음. 그 사이 쓴 배우 글, 댓글, 좋아요, 지운 상태를 예전 표로 옮긴 뒤 예전 정의로 돌아감(예전 표는 280자까지라 긴 글은 앞부분만, 전체는 thread_comments에 남음)
 set local lock_timeout = '3s';
 drop view if exists public.fan_posts;
 alter table public.fan_posts_old rename to fan_posts;
@@ -13,6 +13,6 @@ insert into public.fan_posts(id, person_id, user_id, body, likes, hidden, create
 insert into public.fan_post_likes(user_id, post_id) select v.user_id, c.old_fan_id from public.thread_votes v join public.thread_comments c on c.id = v.comment_id where v.v = 1 and c.old_fan_id is not null on conflict do nothing;
 -- 옮겨 온 복사본은 숨김(지운 상태는 위에서 fan_posts로 옮겨 둠)
 update public.thread_comments set deleted = true where only_fan;
--- 바꾼 함수와 뷰는 반영 직전 정의(backup.fndefs_483)로
-do $d$ declare r record; begin for r in select def from backup.fndefs_483 order by ord loop execute r.def; end loop; end $d$;
+-- 바꾼 함수와 뷰는 반영 직전 정의(backup.fndefs_485)로
+do $d$ declare r record; begin for r in select def from backup.fndefs_485 order by ord loop execute r.def; end loop; end $d$;
 drop function if exists public.forum_put(text, text, bigint, bigint, bigint, bigint, text), public.forum_feed(text, bigint, bigint, text, int), public.forum_comments(bigint), public.forum_topics(text, int), public._thread_in(), public._thread_mem(), public._forum_ok(bigint);

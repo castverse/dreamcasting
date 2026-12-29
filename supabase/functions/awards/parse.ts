@@ -102,11 +102,13 @@ function fromTable(tbl: string, head: string, out: Aw[], ev0 = "") {
     for (const one of cat.split(/(?:^|\s)\*\s+/).map((x) => x.trim()).filter((x, i, A) => x || A.length === 1)) add(out, y, [ev, one.replace(/[《〈「『][^》〉」』]*[》〉」』]/g, "")].filter(Boolean).join(" "), q.length ? q : wt.split(/,\s*|\s\/\s/));
   }
 }
-function fromList(body: string, head: string, out: Aw[], ev0 = "") {
-  let hy = 0;
+/** 시상식 이름을 작품처럼 《》로 묶은 문서가 있어 괄호를 벗김 */
+const unq = (t: string) => t.replace(/[《〈「『]([^》〉」』]*(?:예술대상|연기대상|연예대상|가요대상|예술상|영화상|영화대상|뮤지컬대상|시상식|영화제|가요제|가요대전|디스크|어워즈|어워드|Awards?|Festival|Choice)[^》〉」』]{0,12})[》〉」』]/gi, "$1");
+function fromList(body: string, head: string, out: Aw[], ev0 = "", hy0 = 0) {
+  let hy = hy0;
   for (const l of body.split("\n")) {
     const m = /^\s*([*:;#]+)\s*(.*)$/.exec(l); if (!m) { const h = /^\s*'''?\s*(19[4-9]\d|20[0-4]\d)\s*년?\s*'''?\s*$/.exec(l); if (h) hy = +h[1]; continue; }
-    const raw = m[2], t = plain(raw); if (!t) continue;
+    const raw = m[2], t = unq(plain(raw)); if (!t) continue;
     const only = /^(19[4-9]\d|20[0-4]\d)\s*년?\s*:?$/.exec(t); if (only) { hy = +only[1]; continue; }
     if (NOM.test(raw) || (/후보|노미/.test(head) && !WON.test(raw) && !/수상/.test(t))) continue;
     // 연도는 줄 맨 앞, 아니면 괄호 안, 아니면 바로 위 연도 줄
@@ -120,13 +122,13 @@ function fromList(body: string, head: string, out: Aw[], ev0 = "") {
 }
 /** 문서 하나에서 받은 상. whole이면 수상 목록 전용 문서라 전체를 읽음 */
 export function parseAwards(src0: string, whole = false): Aw[] {
-  const src = strip(src0), out: Aw[] = [], S = whole ? [{ head: "수상 및 후보", body: src }] : sections(src);
+  const src = strip(src0), out: Aw[] = [], S = whole ? [{ head: /'''[^'\n]*후보/.test(src) ? "수상 및 후보" : "수상", body: src }] : sections(src);
   for (const s of S) {
-    let rest = "", buf = "", d = 0, ev = "", head = s.head;
-    const flush = () => { fromList(rest, head, out, ev); rest = ""; };
+    let rest = "", buf = "", d = 0, ev = "", hy = 0; const head = s.head;
+    const flush = () => { fromList(rest, head, out, ev, hy); rest = ""; };
     for (const l0 of s.body.split("\n")) {
       const m = /^(=+)\s*(.*?)\s*\1\s*$/.exec(l0), l = m ? "\u0001" + plain(m[2]) : l0;
-      if (l[0] === "\u0001" && !d) { flush(); ev = evName(l.slice(1)); continue; }
+      if (l[0] === "\u0001" && !d) { flush(); ev = evName(l.slice(1)); hy = +(/^((?:19|20)\d\d)\s*년?$/.exec(l.slice(1).trim()) || [])[1] || 0; continue; }
       if (/^\s*:*\{\|/.test(l)) d++;
       if (d) buf += l + "\n"; else rest += l + "\n";
       if (d && /^\s*\|\}/.test(l) && --d === 0) { fromTable(buf, head, out, ev); buf = ""; }

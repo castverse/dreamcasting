@@ -49,6 +49,22 @@ async function personAwards(tp: number) {
   await cput(k, JSON.stringify(out));
   return out;
 }
+// 12/28: 한국 배우는 Wikidata에 상이 거의 없어 한국어 위키백과에서 읽어 둔 기록(award_hist, 함수 awards)을 기본으로 하고, 겹치는 Wikidata 기록과 기사는 뺌
+type HA = { n: string; y: string; m?: string; id?: number; wk?: string; src?: string };
+async function kowiki(tp: number): Promise<HA[]> {
+  const r = await fetch(`${SB}/rest/v1/people?select=id&tmdb_id=eq.${tp}&merged_into=is.null&order=id&limit=1`, { headers: H }), d = r.ok ? await r.json() as { id: number }[] : [];
+  if (!d.length) return [];
+  const q = await fetch(`${SB}/rest/v1/award_hist?select=label_ko,year,work&src=eq.kowiki&person_id=eq.${d[0].id}&order=year.desc,label_ko&limit=300`, { headers: H });
+  return (q.ok ? await q.json() as { label_ko: string; year: number; work: string | null }[] : []).map((x) => ({ n: x.label_ko, y: x.year ? String(x.year) : "", ...(x.work ? { wk: x.work.replace(/ \/ /g, "》, 《") } : {}), src: "kowiki" }));
+}
+const CER: [RegExp, string][] = [[/백상|Baeksang/i, "백상"], [/청룡|Blue Dragon/i, "청룡"], [/대종상|Grand Bell/i, "대종"], [/부일|Buil/i, "부일"], [/춘사|Chunsa/i, "춘사"], [/황금촬영/, "황금촬영"], [/영화평론가|영평/, "영평"], [/(KBS|MBC|SBS).*(연기|Drama)/i, "$방송연기"], [/(KBS|MBC|SBS).*연예/i, "$방송연예"], [/문화훈장|훈장|Order of/i, "훈장"], [/칸|Cannes/i, "칸"], [/베네치아|베니스|Venice/i, "베니스"], [/에미|Emmy/i, "에미"], [/배우 ?조합|Screen Actors/i, "조합"], [/골든 ?글로브|Golden Globe/i, "골든글로브"], [/아카데미|Academy Award/i, "아카데미"], [/아시안? 필름|Asian Film/i, "아시안필름"], [/아시아 태평양|Asia Pacific/i, "아태"]];
+/** 시상식을 한 낱말로. 못 알아보면 이름 첫 낱말(제 N회는 뺌) */
+const cer = (n: string) => { for (const [re, k] of CER) { const m = re.exec(n); if (m) return k[0] === "$" ? m[1].toUpperCase() + k : k; } return n.replace(/^제\s*\d+회\s*/, "").split(/\s+/)[0]; };
+function mergeKo(ko: HA[], etc: HA[]): HA[] {
+  if (!ko.length) return etc;
+  const at = new Set(ko.map((x) => x.y + "|" + cer(x.n))), any = new Set(ko.map((x) => cer(x.n)));
+  return [...etc.filter((x) => (x.y ? !at.has(x.y + "|" + cer(x.n)) : !any.has(cer(x.n)))), ...ko].sort((a, b) => (+b.y || 0) - (+a.y || 0));
+}
 async function workHonors(works: [string, number][]) {
   const res: Record<string, { n: string; y: string }[]> = {}, need: [string, number][] = [];
   const keys = works.map(([m, id]) => `honor:w:${m}:${id}`), since = new Date(Date.now() - TTL).toISOString(), hit: Record<string, string> = {};
@@ -85,7 +101,8 @@ Deno.serve(async (req) => {
   const tp = Number(b.person);
   const works = (Array.isArray(b.works) ? b.works : []).filter((x): x is [string, number] => Array.isArray(x) && (x[0] === "movie" || x[0] === "tv") && Number.isInteger(+x[1]) && +x[1] > 0).map((x) => [x[0], +x[1]] as [string, number]).slice(0, 120);
   try {
-    const [p, w] = await Promise.all([Number.isInteger(tp) && tp > 0 ? personAwards(tp) : Promise.resolve([]), workHonors(works)]);
+    const has = Number.isInteger(tp) && tp > 0;
+    const [p, w, ko] = await Promise.all([has ? personAwards(tp) : Promise.resolve([]), workHonors(works), has ? kowiki(tp).catch(() => []) : Promise.resolve([])]);
     // 12/6: 지금 소식이 모은 수상 기사(award_news, 189)를 Wikidata 기록 앞에 합침. 시상 직후 Wikidata에 아직 없는 상을 바로 보여 주려는 것
     const nm = typeof b.name === "string" ? b.name.replace(/\s*\(.*\)$/, "").trim().slice(0, 40) : "";
     let pn: { n: string; y: string; wk?: string; src: string }[] = [];
@@ -95,7 +112,7 @@ Deno.serve(async (req) => {
       const have = new Set((p || []).map((x: { y: string; n: string }) => x.y + "|" + x.n));
       pn = d.filter((x) => !have.has((x.year || "") + "|" + x.award)).map((x) => ({ n: x.award, y: x.year ? String(x.year) : "", ...(x.work ? { wk: x.work } : {}), src: "news" }));
     }
-    const pp = [...pn, ...(p || [])];
-    return out({ p: pp, w, p_ok: p !== null || pn.length > 0 });
+    const pp = mergeKo(ko, [...pn, ...(p || [])]);
+    return out({ p: pp, w, p_ok: p !== null || pp.length > 0 });
   } catch (e) { return out({ error: String(e) }, 500); }
 });

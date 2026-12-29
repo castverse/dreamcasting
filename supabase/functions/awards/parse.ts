@@ -72,6 +72,9 @@ const evName = (h: string) => { h = h.replace(/\s*\(.*?\)\s*$/, "").trim(); retu
 const works = (s: string) => [...s.matchAll(/[《〈「『]([^》〉」』]+)[》〉」』]/g)].map((m) => plain(m[1])).filter(Boolean);
 const tidy = (n: string) => n.replace(/\(\s*\)/g, "").replace(/\s+([,)])/g, "$1").replace(/(,\s*)+$/, "").replace(/\s+/g, " ").replace(/^[\s,:\-–—·*]+|[\s,:\-–—·]+$/g, "").trim();
 function add(out: Aw[], y: number, n: string, w: string[]) {
+  // 날짜만 있고 시상식 이름이 없는 줄(가수 문서의 "11월 13일 제6회 TOP 10")은 뺌
+  const md = /^\s*\d{1,2}\s*월\s*\d{1,2}\s*일\s*/; if (md.test(n)) { n = n.replace(md, ""); if (!/어워|시상식|대상|영화상|예술상|디스크|영화제|가요제|awards?/i.test(n)) return; }
+  n = n.replace(/\s*\[[^\]]*\]\s*$/, "");
   n = tidy(n.replace(/^[A-Z]?\s*\|\s*/, "").replace(/\s*\|.*$/, "")).replace(/^(\S+) \1(?=[가-힣\s])/, "$1"); if (n.length < 3 || n.length > 90 || !/[가-힣A-Za-z]/.test(n) || NOT_AW.test(n)) return;
   const wk = [...new Set(w.map(tidy).filter((x) => x && x.length < 60 && !/^[-–—]+$/.test(x)))].slice(0, 4).join(" / ");
   if (!out.some((a) => a.y === y && a.n === n && a.w === wk)) out.push({ y, n, w: wk });

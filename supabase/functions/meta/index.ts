@@ -97,7 +97,7 @@ async function person(id: number, token: string) {
   if (!row) return { error: "not found", status: 404 };
   // 12/16: 한글 배역명 AI가 실패해 로마자로 남은 필모(kmiss)는 7일이 아니라 하루 뒤 다시 받음
   // 12/29 David(필모 전체 보기): 80편 넘는 필모가 잘려 있거나 소개가 영어로 남아 있으면 새로 받음(소개 옮기기에 실패한 bmiss는 하루 뒤)
-  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && enOnly(p0.bio) && !p0.bmiss) || p0.bio_tr === 1);
+  const p0 = row.profile, old = p0 && ((!p0.more && (p0.works || []).length >= 60) || (p0.bio && enOnly(p0.bio) && !p0.bmiss) || (p0.bio_tr && p0.bio_tr < 3));
   if (row.profile && !old && row.profile.v === 6 && row.profile_at && Date.now() - Date.parse(row.profile_at) < (row.profile.kmiss || row.profile.bmiss ? 864e5 : PTTL)) return { profile: row.profile };
   const d = await tm(`/person/${row.tmdb_id}`, { language: "ko-KR", append_to_response: "combined_credits,external_ids" }, token);
   if (!d) return { error: "tmdb", status: 502 };
@@ -129,7 +129,7 @@ async function person(id: number, token: string) {
   // 12/29 David: 나머지 출연작도 모두 저장(필모 전체 보기). works는 다른 화면과 서버 함수가 많이 쓰므로 그대로 두고 more에 따로 둠
   const more = allW.filter((w) => !pick.has(w.type + w.id));
   let kmiss = 0;
-  const bioP = bioEn ? bioKo(bioEn, row, allW) : Promise.resolve("");
+  const bioP = bioEn ? bioKo(bioEn, row, allW, token) : Promise.resolve("");
   try { const [k1] = await Promise.all([works, more].flatMap((L) => [koChars(L as unknown as KW[]), koChars(L as unknown as KW[], true)])).then(([a, , b]) => [(a || 0) + (b || 0)]); kmiss = k1 || 0; } catch (_) { kmiss = 1; /* 이름은 그대로 */ }
   const real = allW.filter((w) => !(w as unknown as { nf?: string }).nf && !/self|narrator|himself|herself|\(voice\)|본인|내레이/i.test(w.ch || ""));
   const yrs = real.map((w) => +w.year).filter((y) => y > 1900);
@@ -137,7 +137,7 @@ async function person(id: number, token: string) {
   const bko = await bioP;
   const aw = await awards(row.tmdb_id, d.external_ids?.wikidata_id || "");
   const profile = {
-    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 2, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
+    birthday: d.birthday || "", place: d.place_of_birth || "", bio: bko || bio.slice(0, 1200), ...(bko ? { bio_tr: 3, bio_n: bioEn.length } : bioEn ? { bmiss: 1 } : {}),
     photo: d.profile_path ? "https://image.tmdb.org/t/p/h632" + d.profile_path : "",
     tmdb: `https://www.themoviedb.org/person/${row.tmdb_id}`,
     wikidata: d.external_ids?.wikidata_id ? `https://www.wikidata.org/wiki/${d.external_ids.wikidata_id}` : "",
@@ -155,27 +155,38 @@ type KW = { id: number; type: string; title: string; ch: string; che?: string; c
 // 12/29: TMDB에 한국어 소개가 없는 배우의 영어 소개를 한국어로 옮김. 원문이 그대로면(글자 수) 다시 옮기지 않음. 실패하면 빈 문자열(하루 뒤 다시)
 // 한글이 이름 정도만 섞인 영어 글도 영어로 봄
 const enOnly = (t: string) => (t.match(/[가-힣]/g) || []).length < (t.match(/[A-Za-z가-힣]/g) || []).length * .25;
-async function bioKo(en: string, row: { name: string; profile?: { bio?: string; bio_tr?: number; bio_n?: number } }, ws: { title: string; votes: number }[]) {
-  const p = row.profile; if (p?.bio_tr === 2 && p.bio && p.bio_n === en.length) return p.bio;
+async function bioKo(en: string, row: { name: string; tmdb_id: number; profile?: { bio?: string; bio_tr?: number; bio_n?: number } }, ws: { id: number; type: string; title: string; votes: number }[], token: string) {
+  const p = row.profile; if (p?.bio_tr === 3 && p.bio && p.bio_n === en.length) return p.bio;
   if (!GEM_KEY && !ANT_KEY) return "";
-  const titles = ws.slice().sort((a, b) => b.votes - a.votes).slice(0, 120).map((w) => w.title).filter(Boolean).join(", ");
+  // 영어 제목과 한국어 제목을 짝지어 줌(다른 작품 이름을 갖다 붙이지 않게)
+  const ce = await tm(`/person/${row.tmdb_id}/combined_credits`, { language: "en-US" }, token), et = new Map<string, string>();
+  for (const x of (ce?.cast || []) as Record<string, string | number>[]) et.set((x.media_type === "movie" ? "영화" : "드라마") + x.id, String(x.title || x.name || ""));
+  const nz = (x: string) => x.replace(/[^가-힣A-Za-z0-9]/g, "").toLowerCase(), pair = new Map<string, string>();
+  for (const w of ws) { const e = et.get(w.type + w.id); if (e) pair.set(nz(e), w.title); }
+  const titles = ws.slice().sort((a, b) => b.votes - a.votes).slice(0, 120).map((w) => `${et.get(w.type + w.id) || ""} = ${w.title}`).join("\n");
   const prompt = `아래 영어 글은 배우 ${row.name}의 소개야. 한국어로 옮겨 줘.
 - 원문에 있는 사실만 써. 새 사실, 평가, 추측을 더하지 마.
 - 중요한 내용부터 3~6문장, 400자 안쪽. "~했어요", "~이에요" 말투.
 - 세상을 떠난 내용은 "별세했어요"로 적어. 원인이나 사생활, 논란은 옮기지 마.
-- 배우 이름은 "${row.name}"으로. 작품명은 아래 출연작 목록에 있으면 그 한국어 제목으로, 《 》로 묶어. 목록에 없거나 확실하지 않은 이름과 작품명은 원문 영어 그대로 둬.
+- 배우 이름은 "${row.name}"으로. 작품명은 아래 출연작 목록(영어 제목 = 한국어 제목)에 있으면 그 한국어 제목으로, 《 》로 묶어. 목록에 없거나 확실하지 않은 이름과 작품명은 원문 영어 그대로 둬.
 - 한자, 가운뎃점, 긴 줄표는 쓰지 마.
-출연작: ${titles}
+출연작:
+${titles}
 JSON으로만: {"k":"옮긴 글","t":[["원문 영어 작품명이나 방송명","옮긴 글에 쓴 이름"]]}
 원문:
 ${en}`;
   try {
     const t = (await callAi(prompt, { feature: "meta", primary: GEM_KEY ? "gemini" : "claude", extraModelEnv: ["GEMINI_MODEL_LITE"], json: true, temperature: 0, timeoutMs: 40000, deadline: Date.now() + 60000 })).text;
     const o = JSON.parse(t.replace(/^```json|```$/g, "").trim()) as { k?: string; t?: [string, string][] };
-    const nz = (x: string) => x.replace(/[^가-힣A-Za-z0-9]/g, "").toLowerCase(), have = new Set(ws.map((w) => nz(w.title)));
     let k0 = String(o.k || "").replace(/役/g, "역").replace(/\u00a0/g, " ");
-    // 우리 출연작 목록에 없는 한글 작품명은 지어낸 것일 수 있어 원문 이름으로 되돌림. 되돌릴 짝이 없으면 쓰지 않음
-    for (const m of [...k0.matchAll(/《([^》]+)》/g)].map((x) => x[1])) if (/[가-힣]/.test(m) && !have.has(nz(m))) { const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && en.includes(String(x[0]))); if (!e) return ""; k0 = k0.split(`《${m}》`).join(`《${e[0]}》`); }
+    // 한글 작품명은 영어 제목의 짝이 맞을 때만. 아니면 원문 이름으로 되돌리고, 되돌릴 짝이 없으면 쓰지 않음
+    for (const m of new Set([...k0.matchAll(/《([^》]+)》/g)].map((x) => x[1]))) {
+      if (!/[가-힣]/.test(m)) continue;
+      const e = (o.t || []).find((x) => Array.isArray(x) && nz(String(x[1])) === nz(m) && en.includes(String(x[0])));
+      if (!e) return "";
+      const ko = pair.get(nz(String(e[0]))), to = ko || String(e[0]);
+      if (nz(to) !== nz(m)) k0 = k0.split(`《${m}》`).join(`《${to}》`);
+    }
     if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(k0) && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(en)) return "";
     const k = k0.replace(/\s*[·ㆍ]\s*/g, ", ").replace(/\s*[—–]\s*/g, ", ").trim();
     return k.length >= 10 && k.length <= 1200 && (k.match(/[가-힣]/g) || []).length > k.length * .3 ? k : "";

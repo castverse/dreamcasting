@@ -11,10 +11,11 @@ if(window.BK){
  const try_=(f,d)=>{try{return f()}catch(e){return d}};
  /* ---- 화면 속 칸 ---- */
  function bkV(){return {rt:try_(()=>RT.k||'',''),me:try_(()=>PAGE&&/^(u|me)$/.test(PAGE.kind)&&document.documentElement.classList.contains('me3on')&&M3.hash===location.hash&&M3.k!=='home'?M3.k:'',''),
-  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'',''),fo:try_(()=>FO.on==='talk'&&FO.flt?JSON.stringify(FO.flt):'',''),fv:try_(()=>(DT.fav||RT.k==='fav')&&F5.back&&F5.cur&&f5Id(F5.back)!==f5Id(F5.cur)?f5Id(F5.cur):'','')}}
+  ap:try_(()=>{const s=ap2R()&&ap2R().querySelector('.ap2-sub');return s&&!s.hidden?AP2.tab:''},''),wp:try_(()=>wpOn()?WP.panel||'':'',''),tp:try_(()=>document.body.classList.contains('tp-pn')?TTAB||'vote':'',''),dt:try_(()=>DT.fav?'fav':'',''),fm:try_(()=>FM.pid?String(FM.pid):'',''),fo:try_(()=>FO.on==='talk'&&FO.flt?JSON.stringify(FO.flt):'',''),fv:try_(()=>(DT.fav||RT.k==='fav')&&F5.back&&F5.cur&&f5Id(F5.back)!==f5Id(F5.cur)?f5Id(F5.cur):'','')}}
  const same=(a,b)=>JSON.stringify(a||{})===JSON.stringify(b||{});
  function bkSet(v,o){v=v||{};const c=bkV();
   if((v.fo||'')!==c.fo)try_(()=>{if(FO.on==='talk')foFlt(v.fo?JSON.parse(v.fo):null);else if(v.fo)FO.next={flt:JSON.parse(v.fo)}});/* 이야기 주제 거르기(live_forum.js) */
+  if((v.fm||'')!==c.fm)try_(()=>{if(v.fm)Object.assign(FM,{pid:+v.fm,k:'all',cur:'',top:0});else FM.pid=0;setTimeout(()=>try_(()=>dtPaint()),0)});/* 필모 전체 보기(live_film.js) */
   if((v.dt||'')!==c.dt)try_(()=>dtFav(!!v.dt));/* 데스크탑 내 최애(live_desk.js) */
   if((v.fv||'')!==c.fv&&(v.dt||v.rt==='fav'))try_(()=>{const y=F5.nm[v.fv];if(y)f5Open(y,null,{});else if(F5.back)f5Click({dataset:{f5:'back'}})});/* 내 최애에서 옆으로 갔다가 돌아오기 */
   if(v.wp!==c.wp&&try_(()=>wpOn(),false)){WP.panel=v.wp||null;wpPaint()}

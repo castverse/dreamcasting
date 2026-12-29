@@ -1,0 +1,49 @@
+/* @load 20261229-0600 필모 전체 보기, 데스크탑(src/live_film.js, 시안 61번 A안). --u는 자리를 놓을 때 정하는 배율 */
+#dt .fm-sh{position:absolute;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.88) 75%);pointer-events:none}
+#dt .s8.fm .fm-n{font-size:clamp(calc(var(--u)*30px),calc(var(--u)*290px/var(--n)),calc(var(--u)*68px))}
+#dt .s8.fm.mem .fm-n{font-family:var(--ds-f-doc);font-weight:800}
+#dt .s8.fm .s8-p .s8-s{font-size:max(13px,calc(var(--u)*17px));white-space:nowrap}
+#dt .s8.fm.mem .s8-p .s8-s{font-family:var(--ds-f-doc);color:var(--ds-mem)}
+#dt .s8.fm .s8-p .s8-s br{display:none}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8.fm .s8-b{height:max(40px,calc(var(--u)*46px));padding:0 max(14px,calc(var(--u)*19px));font-size:max(14px,calc(var(--u)*15px))}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8.fm .s8-b[hidden]{display:none}
+#dt .s8.fm .s8-bt{margin-top:max(12px,calc(var(--u)*18px));gap:max(8px,calc(var(--u)*12px))}
+#dt .fm-m{position:absolute;background:var(--ds-s1)}
+#dt .fm-po{position:absolute;z-index:3;background:var(--ds-s3) 50% 50%/cover no-repeat;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;text-align:center;font-weight:900;font-size:max(18px,calc(var(--u)*26px));line-height:1.3;color:var(--ds-ink);word-break:keep-all}
+#dt .fm-i{position:absolute;z-index:3;color:var(--ds-ink)}
+#dt .fm-i h2{margin:0;font-weight:900;font-size:max(17px,calc(var(--u)*24px));line-height:1.25;letter-spacing:-.03em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+#dt .fm-i p{margin:max(4px,calc(var(--u)*6px)) 0 0;font-size:max(13px,calc(var(--u)*15px));color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dt .fm-i p.aw{color:var(--ds-tier)}
+#dt .fm-i p:empty{display:none}
+#dt.tall .fm-i h2{display:none}
+#dt .fm-h{position:absolute;z-index:4;display:flex;align-items:baseline;gap:max(10px,calc(var(--u)*16px));white-space:nowrap;color:var(--ds-ink)}
+#dt .fm-h h2{margin:0;font-weight:900;letter-spacing:-.04em;line-height:1.2;font-size:max(28px,calc(var(--u)*44px))}
+#dt .fm-h b{font-size:max(15px,calc(var(--u)*17px));color:var(--ds-info)}
+#dt .fm-h span{font-size:max(13px,calc(var(--u)*15px));color:var(--ds-mute)}
+#dt :is(.fm-f,.fm-d){position:absolute;z-index:4;display:flex;gap:8px;padding:0 6px 10px;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8.fm .s8-b.fm-k{height:38px;padding:0 14px;font-size:14px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8.fm .fm-d .s8-b.fm-k{padding:0 10px}
+#dt :is(.fm-f,.fm-d).t1{gap:5px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8.fm .t1 .s8-b.fm-k{padding:0 7px;font-size:13px}
+#dt .fm-l{position:absolute;left:0;z-index:2;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ds-line2) transparent;padding-bottom:40px;box-sizing:border-box;pointer-events:none}
+#dt .fm-l>div{height:var(--rh);display:flex}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .fm-r{pointer-events:auto;flex:1;min-width:0;height:var(--rh);display:flex;align-items:center;gap:0;padding:0 22px 0 14px;box-sizing:border-box;text-align:left;background:none;border:0;border-radius:0;box-shadow:none;color:rgba(255,255,255,.72);clip-path:polygon(var(--rs) 0,100% 0,calc(100% - var(--rs)) 100%,0 100%);transition:background .15s,color .15s}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .fm-r.on{background:var(--ds-s2);color:#fff}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .fm-r:focus-visible{outline:0;background:var(--ds-s3)}
+#dt .fm-r em{flex:none;width:max(46px,calc(var(--u)*54px));font:400 max(14px,calc(var(--u)*18px))/1 var(--ds-f-num);color:rgba(255,255,255,.55)}
+#dt .fm-r.on em{color:var(--ds-info)}
+#dt .fm.mem .fm-r.on em{color:var(--ds-mem)}
+#dt .fm-r>span{flex:1;min-width:0;display:flex;align-items:center;gap:calc(var(--u)*18px)}
+#dt .fm-r b{flex:none;width:calc(var(--u)*236px);font-weight:900;letter-spacing:-.04em;line-height:1.25;font-size:max(20px,calc(var(--u)*31px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dt .fm-r small{min-width:0;font-size:max(14px,calc(var(--u)*17px));color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dt .fm-r.on small{color:var(--ds-ink)}
+#dt .two .fm-r>span{display:block}
+#dt .two .fm-r b{display:block;width:auto;font-size:max(20px,calc(var(--u)*29px));line-height:1.2}
+#dt .two .fm-r small{display:block;font-size:max(13px,calc(var(--u)*15px))}
+/* 소개는 접지 않고 바로(모든 화면) */
+.cr-bio{margin-top:14px;padding-top:14px;border-top:1px solid var(--ds-line)}
+.cr-bio>b{display:block;margin-bottom:6px;font-size:15px}
+.cr-bio .bio{margin:0;font-size:14px;line-height:1.7;word-break:keep-all}
+.cr-bio small{display:block;margin-top:8px;font-size:12px;color:var(--ds-mute)}
+/* 반쪽 창에서 생몰년이 잘리지 않게 */
+#dt.tall .s8.act.mem .s8-p[data-p="0"] .s8-s{font-size:max(12px,calc(var(--q)*15));letter-spacing:-.03em;white-space:nowrap}

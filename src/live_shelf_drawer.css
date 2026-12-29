@@ -1,0 +1,37 @@
+/* @load 20261229-0600 내 도감 데스크탑 책장 서랍(src/live_shelf_drawer.js) */
+#shd .shw,#shd .shw-dl{position:absolute;left:0;top:var(--hd);width:var(--gw);height:var(--hh);transform:skewX(-8deg);transform-origin:0 100%;pointer-events:none}
+#shd .shw{overflow:hidden;z-index:4}
+#shd .shw-dl{z-index:6}
+#shd.shw-on .shd-sc{padding-bottom:calc(var(--dh) + 20px)}
+#shd .shw-pit{position:absolute;left:0;right:0;bottom:var(--dk);height:calc(var(--dh) + 22px);box-sizing:border-box;border-top:12px solid transparent;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.85)) padding-box,url(../shelf/shelf.webp) 0 0/100% 12px no-repeat border-box,url(../shelf/back.webp) 0 0/100% 100% padding-box;box-shadow:0 -18px 26px rgba(0,0,0,.75);transform:translateY(calc(100% + var(--dk) + 20px));transition:transform .42s cubic-bezier(.2,.9,.2,1);pointer-events:auto}
+#shd.shw-on .shw-pit{transform:none}
+#shd .shw-in{--bh:var(--dh);--sw:52px;position:absolute;inset:6px var(--pd) 0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px 4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#shd .shw-in::-webkit-scrollbar{display:none}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shw-in .shd-b{height:var(--dh)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shw-in .shd-b:hover{transform:translateY(-4px)}
+#shd .shw-no{position:absolute;left:calc(var(--pd) + 8px);top:calc(var(--dh)*.4);margin:0;font-size:15px;color:var(--ds-ink);transform:skewX(8deg)}
+#shd .shw-fr{position:absolute;left:0;right:0;bottom:0;height:var(--dk);display:flex;align-items:center;gap:16px;box-sizing:border-box;padding:0 calc(var(--pd) + 10px) 0 var(--pd);background:linear-gradient(rgba(255,255,255,.12),transparent 6px),linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.6)),url(../shelf/shelf.webp) 0 0/100% 150px;box-shadow:0 -8px 14px rgba(0,0,0,.6);pointer-events:auto}
+#shd.shw-hot .shw-fr{box-shadow:inset 0 0 0 3px var(--ds-cta)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shw-fr .s8-b{flex:none;height:36px;min-height:0;padding:0 14px;font-size:14px;white-space:nowrap;transform:none}
+#shd .shw-t b{margin-left:4px;font:400 17px/1 var(--ds-f-num);letter-spacing:0}
+#shd .shw-say{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.3;color:var(--ds-ink);transform:skewX(8deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shd .shw-f{flex:none;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:240px;height:36px;padding:0 12px;border-radius:9px;background:var(--ds-key-in);box-shadow:var(--ds-key-dn);cursor:text}
+#shd .shw-f:focus-within{outline:2px solid var(--ds-info)}
+#shd .shw-f svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ds-mute);stroke-width:2;stroke-linecap:round;transform:skewX(8deg)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shw-f input{flex:1;min-width:0;height:34px;outline:0;font-size:16px;transform:skewX(8deg);-webkit-appearance:none;appearance:none}
+#shd .shw-f input::placeholder{color:var(--ds-mute);opacity:1}
+#shd .shw-f input::-webkit-search-cancel-button{display:none}
+/* 책 위에 뜨는 빼기 */
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shw-rm{position:absolute;z-index:5;top:-18px;height:24px;padding:0;border-radius:6px;background:var(--ds-key);box-shadow:var(--ds-key-up);font-size:12px;font-weight:700;color:var(--ds-ink);cursor:pointer}
+#shd .shw-rm span{display:block;transform:skewX(8deg)}
+#shd .shw-rm:active{background:var(--ds-key-in);box-shadow:var(--ds-key-dn)}
+/* 끌기 */
+#shd.shw-dg,#shd.shw-dg *{cursor:grabbing!important}
+#shd .shw-dl>.shd-b{position:absolute!important;left:0;top:0;transition:none!important;filter:drop-shadow(0 16px 12px rgba(0,0,0,.8))}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shd-sc .shd-b.shw-src{width:0;padding:0;overflow:hidden;opacity:0}
+#shd .shw-in .shw-src{opacity:.25}
+#shd .shd-b{transition:width .3s,margin .3s}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd.shw-dg .shd-sc .shd-b{transform:none;transition:width .25s,margin .25s}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shd-b.shw-gp{margin-left:var(--gp)}
+#shd .shw-ge{padding-right:var(--gp)}
+@media (prefers-reduced-motion:reduce){#shd .shw-pit{transition:none}}

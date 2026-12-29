@@ -9,7 +9,7 @@
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shd-hd .s8-b{height:40px;min-height:0;padding:0 16px;font-size:14px;white-space:nowrap}
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shd-f[aria-pressed=true]{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
 /* 책장 전체가 칸 경계와 같은 각도로 기울고, 안쪽 글자와 사진은 되돌림 */
-#shd .shd-sc{position:absolute;left:0;top:var(--hd);width:var(--gw);height:var(--hh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;transform:skewX(-8deg);transform-origin:0 100%;scrollbar-width:none;outline:0}
+#shd .shd-sc{position:absolute;left:0;top:var(--hd);width:var(--gw);height:var(--sh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;transform:skewX(-8deg);transform-origin:0 calc(100% + var(--dk));scrollbar-width:none;outline:0}
 #shd .shd-sc::-webkit-scrollbar{display:none}
 #shd .shd-fr{position:relative;height:calc(var(--bh) + 34px);background:linear-gradient(rgba(0,0,0,.78),transparent 42px),url(../shelf/back.webp) 0 0/100% 100%}
 #shd .shd-row{position:absolute;left:var(--pd);bottom:16px;height:var(--bh);display:flex;align-items:flex-end}

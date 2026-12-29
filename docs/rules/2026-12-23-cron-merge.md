@@ -25,7 +25,7 @@
 | dc-m-yt | 매일 19:10, 19:30 | yt-daily 2개 |
 | dc-m-pool | 일 16시 | pool-weekly, pool-names-weekly |
 | dc-m-fame | 매일 20:23, 20:28 | fl-fame-fetch, fl-fame-collect |
-| dc-m-pageviews | 매일 20시 | pageviews 2개 |
+| dc-m-pageviews | 매일 20시 | pageviews 2개 (12/28부터 배우 수상 기록 awards도 20:37에) |
 | dc-m-scores | 매일 19:43 | pop-cut-daily, vs-rate |
 | dc-m-health | 매일 15:47 | qa-daily, qa-gate, health-daily, 사망일 갱신 |
 

@@ -134,7 +134,7 @@ function credRoll(name,awards,works,prof){
   ${ws.length?`<span><b class="num">${(prof&&prof.n_works)||ws.length}</b><small>작품</small></span>`:`<span><b>연기 데뷔 전</b><small>연기 출연작</small></span>`}
   ${nHon?`<span class="gold"><i class="ic st">★</i><b class="num">${nHon}</b><small>수상한 출연작</small></span>`:(prof&&prof.first_year||y0)?`<span><b class="num">${prof&&prof.first_year||y0}</b><small>첫 작품</small></span>`:''}</div>
   <div class="cr-win" data-act="cr-toggle" role="region" aria-label="${disp} 필모그래피와 수상 크레딧, 눌러서 멈춤"><div class="cr-roll"><div class="cr-pg">${body}</div><div class="cr-pg" aria-hidden="true">${body}</div></div></div>
-  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 판이나 작품 상세로. 수상: Wikidata와 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
+  <p class="cr-src">누르면 멈춰요. 포스터와 작품명은 작품 상세로, 배역은 판이나 작품 상세로. 수상: 한국어 위키백과, Wikidata, 수상 보도, 출연작: TMDB${prof&&prof.tmdb?`, <a href="${esc(goURL('','tmdb','actor_tmdb',prof.tmdb))}" target="_blank" rel="noopener">TMDB 전체 필모</a>`:''}</p>
   ${prof&&prof.bio?`<details class="talk"><summary>소개</summary><p class="bio">${esc(prof.bio)}</p></details>`:''}</section>`}
 async function loadHonors(pid,prof){const tp=prof&&prof.tmdb&&(String(prof.tmdb).match(/person\/(\d+)/)||[])[1];const ws=(PAGE&&PAGE.works)||[];
  if(!tp&&!ws.length)return;

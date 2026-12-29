@@ -47,3 +47,12 @@ body.memon .tv .tv-l,body.memon .tv p a{border-color:var(--ds-mem-edge);text-dec
 /* 기억의 글: 규칙 한 줄과 신고 버튼 */
 .mem-rule{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--ds-mute)}
 .ft-a .ft-rp{margin-left:auto}
+/* 12/28 발자취는 옆으로 흐르지 않고 위에서 아래로(데스크탑에서 글자가 잘리고 빈 칸처럼 보였음). 넓은 화면은 활동 중인 배우도 같음 */
+html:not(#_#_):not(#_#_) .ap2.mem #trivia .tv-row,html.dt-wide:not(#_#_):not(#_#_) .ap2 #trivia .tv-row{display:block;flex:none;width:100%;overflow:visible;padding:0}
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2.mem #trivia .tv-c,html.dt-wide:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2 #trivia .tv-c{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:14px;row-gap:8px;align-items:start;max-width:none;width:auto;padding:14px 2px!important;border:0!important;border-bottom:1px solid var(--ds-line)!important}
+html:not(#_#_):not(#_#_) .ap2.mem #trivia .tv-c>*,html.dt-wide:not(#_#_):not(#_#_) .ap2 #trivia .tv-c>*{grid-column:2;margin:0}
+html:not(#_#_):not(#_#_) .ap2.mem #trivia .tv-c>.tv-i,html.dt-wide:not(#_#_):not(#_#_) .ap2 #trivia .tv-c>.tv-i{grid-column:1;grid-row:1/span 3}
+/* 칸 이름이 버튼에 꽉 차지 않게 글자 길이만큼 나눔 */
+html:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2.mem .ap2-tabs button{flex:1 1 auto;padding:0 8px!important}
+html.dt-wide:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2.mem .ap2-tabs{padding:6px 0!important}
+html.dt-wide:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2.mem .ap2-tabs button{font-size:15px!important;padding:0 14px!important}

@@ -1,0 +1,1 @@
+select cron.alter_job((select jobid from cron.job where jobname = 'dc-m-pageviews'), command := $c$select case when extract(minute from now()) >= 37 then public._cron_call('pageviews', '{"days":3}') when extract(dow from now() at time zone 'UTC') = 0 then public._cron_call('pageviews', '{"targets":true}') end$c$);

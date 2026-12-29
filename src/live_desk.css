@@ -22,6 +22,8 @@ html.dt-full .modal{z-index:900}
 #dt .dt-logo{font:400 26px var(--ds-f-num);letter-spacing:.01em;height:64px}
 #dt .dt-nav{display:flex;gap:30px}
 #dt .dt-nav button{display:flex;align-items:center}
+/* 12/29 David: 한 글자 탭 "나"도 다른 탭만큼 넓게 눌리게(글자 크기는 그대로) */
+#dt .dt-nav>button[data-dt-m=me]{min-width:3.1em;justify-content:center}
 #dt .dt-nav>button,#dt .dt-cw>button{height:64px;font-size:18px;font-weight:700;color:rgba(255,255,255,.72)}
 #dt .dt-nav button:hover{color:#fff}
 #dt .dt-nav>.on,#dt .dt-cw>.on{font-weight:900;color:#fff}

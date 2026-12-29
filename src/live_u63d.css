@@ -1,6 +1,6 @@
 /* @load 20261229-2200 데스크탑 통일 4: 제안판, 다른 사람 프로필, 상상 CF 판, 내 최애 빈 화면(src/live_u63d.js)과 배우 지도, 자격시험, 영입 시장의 버튼 모양 */
 #dt .u6-pg .m6-pf{margin:24px 0 0;width:292px}
-html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg #u6Pt{display:block;box-sizing:border-box;width:250px;height:52px;margin:0 0 18px 4px;padding:0 18px;border:0;border-radius:8px;background:var(--ds-key-in);box-shadow:var(--ds-key-dn),0 0 0 1.5px rgba(255,255,255,.2);transform:skewX(-8deg);color:var(--ds-ink);font:500 18px/1 var(--ds-f-body)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg #u6Pt{display:block;box-sizing:border-box;width:250px;height:52px;margin:0 0 18px 4px;padding:0 18px;border:0;border-radius:8px!important;background:var(--ds-key-in)!important;box-shadow:var(--ds-key-dn),0 0 0 1.5px rgba(255,255,255,.2)!important;transform:skewX(-8deg);color:var(--ds-ink);font:500 18px/1 var(--ds-f-body)}
 #dt .u6-pg #u6Pt:focus{outline:3px solid var(--ds-info);outline-offset:2px}
 #dt .u6-pg .m6-pk4{display:flex;flex-wrap:wrap;gap:10px 9px;margin:0 0 24px 3px}
 html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg .m6-pk4 .m6-b{height:42px;padding:0 14px;font-size:15px}

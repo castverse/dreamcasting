@@ -1,3 +1,4 @@
+import { atTitle } from "./attitle.ts";
 // 소식 속 배우 확인: 순수 함수만(tools/news_who_regress.mjs가 그대로 읽어 검사). 규칙 docs/rules/2026-12-29-news-photo.md
 export type Who = { n: string; v: "yes" | "no" | "unsure"; main: boolean; q: string; why: string };
 export type Item = { id: number; title: string; summary: string | null; works: string[]; chars: string[]; cands: { n: string; d: string }[] };
@@ -49,9 +50,10 @@ export function parseWho(t: string): Map<number, unknown> {
 export const samePrompt = (xs: Item[]) => `아래는 연예 소식의 제목과 요약 짝이야. 요약이 그 제목의 기사를 줄인 글인지, 실수로 다른 기사의 요약이 붙은 것인지 가려.
 - same true: 같은 작품, 인물, 사건을 다룸. 요약이 제목에 없는 내용을 더해도 되고, 작품 여러 편을 묶은 기사에서 그중 한 편만 다뤄도 됨. 별명("아이언맨")이나 본명, 활동명 차이도 같은 것으로 봐
 - same false: 제목과 요약의 주제가 서로 다른 기사임이 분명함. 같은 배우가 나와도 사건이 전혀 다르면 false(예: 가요제 진행 기사에 잡지 화보 요약)
-애매하면 true. 모든 번호를 답해. JSON 배열로만: [{"i":번호,"about":"제목의 주제 10자 안팎","sum":"요약의 주제 10자 안팎","same":true|false}]
+- 출연자가 여럿인 캐스팅 기사에서 그중 한 명만 요약한 것, 같은 작품의 같은 소식은 true
+애매하면 true. 모든 번호를 답하고 t에는 그 항목 제목의 앞 12글자를 그대로 옮겨 적어. JSON 배열로만: [{"i":번호,"t":"제목 앞 12글자","about":"제목의 주제 10자 안팎","sum":"요약의 주제 10자 안팎","same":true|false}]
 ${xs.map((x, i) => `${i}. 제목: ${x.title}\n요약: ${x.summary}`).join("\n\n")}`;
-export function parseDiff(t: string): Set<number> {
+export function parseDiff(t: string, titles: string[]): Set<number> {
   const s = t.indexOf("["), e = t.lastIndexOf("]"), a = JSON.parse(s >= 0 && e > s ? t.slice(s, e + 1) : t);
-  return new Set(Array.isArray(a) ? a.filter((o) => o && o.same === false).map((o) => +o.i) : []);
+  return new Set(Array.isArray(a) ? a.filter((o) => o && o.same === false).map((o) => atTitle(titles, +o.i, o.t)).filter((i) => i >= 0) : []);
 }

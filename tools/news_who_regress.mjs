@@ -21,10 +21,10 @@ ok(one(T("한효주 굴욕", null, ["한효주"]), [{ n: "한효주", is: "actor
 ok(one(T("피라밋 주연 확정", null, ["강한나"]), [{ n: "강한나", is: "actor", main: true, q: "강한나" }]).v === "no", "글에 없는 이름은 붙이지 않음");
 ok(one(T("젠데이아 내한", null, ["젠데이아"]), [{ n: "젠데이아", is: "word", q: "젠데이아 내한" }]).v === "unsure", "긴 이름을 낱말이라고 하면 사람이 확인");
 ok(parseWho('```json\n[{"i":0,"r":[]},{"i":"2","r":[{"n":"a"}]}]\n```').size === 2, "답 해석");
-ok([...parseDiff('[{"i":0,"same":true},{"i":1,"same":false},{"i":2}]')].join() === "1", "다른 기사의 요약만 고름");
+ok([...parseDiff('[{"i":0,"same":true},{"i":0,"t":"두번째 기사","same":false},{"i":2,"t":"모르는 글","same":false}]', ["첫번째 기사", "두번째 기사", "세번째 기사"])].join() === "1", "다른 기사의 요약만 고름");
 const TT = ["'어벤져스: 둠스데이', 매출 2조 넘겼다", "추영우, 첫 연말 가요제 MC 합격점", "추영우, 남자는 올핑크", "'어벤져스: 둠스데이', 2주 만에"];
 ok(atTitle(TT, 0, "추영우, 첫 연말 가요") === 1, "번호가 밀리면 제목을 따름");
 ok(atTitle(TT, 3, "'어벤져스: 둠스데이'") === 3 && atTitle(TT, 1, "'어벤져스: 둠스데이'") === -1, "앞부분이 같은 제목이 둘이면 번호가 맞을 때만");
 ok(atTitle(TT, 0, "") === -1 && atTitle(TT, 0, "다른 제목이에요") === -1, "제목이 안 맞으면 버림");
-ok(readFileSync("supabase/functions/newsfeed/attitle.ts", "utf8") === readFileSync("supabase/functions/scout/attitle.ts", "utf8"), "attitle.ts 복사본이 같음");
+ok(["scout", "newswho"].every((f) => readFileSync("supabase/functions/newsfeed/attitle.ts", "utf8") === readFileSync(`supabase/functions/${f}/attitle.ts`, "utf8")), "attitle.ts 복사본이 같음");
 console.log(fail ? `${n}개 가운데 ${fail}개 실패` : `소식 속 배우 확인 ${n}개 통과`); process.exit(fail ? 1 : 0);

@@ -16,7 +16,7 @@ async function rpc(f: string, a: Record<string, unknown>) {
 // 다른 기사의 요약이 붙은 소식 찾기. 실패하면 빈 묶음(요약을 그대로 둠)
 async function wrongSums(xs: Item[], end: number): Promise<Item[]> {
   const L = xs.filter((x) => x.summary), P: Item[][] = [], out: Item[] = []; for (let i = 0; i < L.length; i += 12) P.push(L.slice(i, i + 12));
-  await Promise.all(P.map(async (q) => { try { const d = parseDiff((await callAi(samePrompt(q), { feature: "newswho", primary: "gemini", json: true, temperature: 0, maxTokens: 6000, timeoutMs: 45000, deadline: end })).text); q.forEach((x, i) => { if (d.has(i)) out.push(x); }); } catch (_) { /* 요약을 그대로 둠 */ } }));
+  await Promise.all(P.map(async (q) => { try { const d = parseDiff((await callAi(samePrompt(q), { feature: "newswho", primary: "gemini", json: true, temperature: 0, maxTokens: 6000, timeoutMs: 45000, deadline: end })).text, q.map((x) => x.title)); q.forEach((x, i) => { if (d.has(i)) out.push(x); }); } catch (_) { /* 요약을 그대로 둠 */ } }));
   return out;
 }
 async function dropSums(ids: number[]) { if (ids.length) { const r = await fetch(`${SB}/rest/v1/news_item?id=in.(${ids.join(",")})`, { method: "PATCH", headers: H, body: JSON.stringify({ summary: null }) }); if (!r.ok) throw new Error((await r.text()).slice(0, 160)); } }

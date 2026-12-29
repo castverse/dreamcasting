@@ -96,3 +96,7 @@
 #duel .ck3p .ck-pkb .num{color:var(--ds-info)!important}#duel .ck3p .ck-pp:not(.won){filter:grayscale(1) brightness(.7)}#duel .ck3p .ck-mine{background:var(--ds-cta)!important}
 #duel .ck3p .ck-go{border-radius:var(--ds-r-p);display:flex;align-items:center;justify-content:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){#duel .ck3 *{animation-duration:.01s!important;transition:none!important}#duel .c3-un i{animation-duration:6s!important}}
+/* 질문 아래 줄: 예측한 사람 수와 배우, 작품 페이지로 가는 이름(12/29) */
+#duel .c3-pl{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:3px}#duel .c3-pl p{margin:0}#duel .c3-pl p:empty{display:none}
+#duel .c3-lk{display:flex;flex-wrap:wrap;gap:0 12px}#duel .c3-lk a{padding:3px 0;font-size:13px;line-height:20px;font-weight:700;color:var(--ds-ink);text-decoration:underline;text-decoration-color:var(--ds-line2);text-underline-offset:4px;white-space:nowrap}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #duel .c3-lk a{font-size:15px}

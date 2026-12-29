@@ -1,0 +1,13 @@
+/* @load 20261229-0700 누르면 그 페이지로(live_links.js) */
+/* 누르면 그 페이지로 가는 사진과 이름(live_links.js). 이름은 마우스를 올리면 밑줄, 사진은 손 모양만 */
+[data-lk]{cursor:pointer}
+[data-lk][role=link]:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+[data-lk][role=link]:focus-visible{outline:2px solid var(--ds-ink);outline-offset:4px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-n1[data-lk]::after,html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .dt-wt h1[data-lk]::after,html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-s[data-lk]::after,html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-n3[data-lk]::after{content:"›";margin-left:.18em;font-weight:700;opacity:.7}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-kp>span[data-lk]:hover img{filter:brightness(1.12)}
+/* 고르기 창(다른 배우 찾기 등)은 데스크탑에서 위 메뉴를 가리지 않고 적는 칸을 맨 위에 */
+html.dt:not(.adcon-lock) #fbSh:not(.fo-fs){top:calc(var(--dth) + 6px);bottom:40px;max-width:760px;padding:20px 0 0;border-radius:var(--ds-r-m);box-shadow:0 0 0 1px var(--ds-line2),0 0 0 200vmax rgba(0,0,0,.55)}
+html.dt:not(.adcon-lock) #fbSh:not(.fo-fs)>.fb-bar{position:static;order:-1;flex:none;margin:0 16px 16px}
+html.dt:not(.adcon-lock) #fbSh:not(.fo-fs) .fb-g{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+/* VS 공유는 고른 뒤에만(고르기 전에는 눌러도 할 일이 없음) */
+#duel>.vsf:not(:has(.win)) .xhd{visibility:hidden}

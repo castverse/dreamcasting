@@ -36,6 +36,8 @@ function c3Say(m,k){const a=k==='a';return m.kind==='nfin'?(a?'Top 10에 그대�
 function c3Scn(m){const who=!!c3Who(m)&&!(m.a&&m.a.img);
  return `<div class="c3-st c3-scn${who?' who':''}">${['a','b'].map(k=>{const y=c3Say(m,k);return `<button class="c3-s" data-act="c3pick" data-k="${k}" aria-label="${esc(c3Nm(m,k))} 쪽으로 예측"><span class="c3-f"><i class="c3-hg"${who?'':' data-vfu="1"'}></i></span><span class="c3-w"><b>${esc(c3Nm(m,k))}</b>${y?`<em>${esc(y)}</em>`:''}<small></small></span></button>`}).join('')}<span class="c3-pk" aria-hidden="true">PICK!</span></div>`}
 function c3Names(m){if(ckType(m)==='duel')return [m.a.name,m.b.name];const p=ckType(m)==='yn'&&c3Who(m);return p?[p]:[]}
+/* 질문 아래 작은 이름: 배우 페이지나 작품 페이지로. 사진은 예측 버튼이라 따로 둠(12/29) */
+function c3Lk(m){if(opLocked())return '';const w=/《([^》]+)》/.exec(m.kind==='role'||m.kind==='vs'?`《${m.title}》`:m.q||''),A=[...new Set(c3Names(m))].map(n=>`<a href="#a/${encodeURIComponent(n)}">${esc(dnS(n))} ›</a>`),W=[...new Set(ckType(m)==='work'?[m.a.name,m.b.name]:w?[w[1]]:[])].map(t=>`<a href="#" data-act="xl-w" class="xl-w" data-t="${esc(t)}">《${esc(t)}》 ›</a>`);return A.length+W.length?`<nav class="c3-lk" aria-label="배우와 작품 보기">${A.concat(W).slice(0,3).join('')}</nav>`:''}
 /* 같은 화면을 다시 만들어야 하는지: 모양과 그림이 있는 쪽 */
 function c3Sig(m){const t=c3Type(m);return t+(t==='duel'?(c3Img(m,'a')?1:0)+''+(c3Img(m,'b')?1:0):'')}
 const C3I={next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
@@ -43,7 +45,7 @@ function c3Wait(){return PM.mine?(PM.mine.bets||[]).filter(b=>!b.result).length+
 function c3HTML(m){const t=c3Type(m);
  const side=k=>`<button class="c3-s" data-act="c3pick" data-k="${k}" data-noprs aria-label="${esc(c3Nm(m,k))} 쪽으로 예측">${t==='yn'||t==='duel'&&!c3Img(m,k)?`<b class="c3-tx">${esc(c3Nm(m,k))}</b>`:'<span class="c3-ph" data-vfu="1"></span>'}</button>`;
  return `<div class="ck3 no-xl t-${t}"><div class="c3-top"><span class="c3-k">${esc(m.kind==='role'||m.kind==='vs'?(PMK[m.kind]||PMK.role).tag:ckSub(m))}</span><span class="c3-cd"></span><button class="c3-my" data-act="c3my">내 촉 <b></b></button><span class="c3-pt num" aria-label="내 포인트"></span></div>
- <div class="c3-q"><div><h1>${esc(c3Q(m))}</h1><p></p></div><button class="c3-r" data-act="c3rule" aria-label="결과가 정해지는 기준"><i>?</i></button></div>
+ <div class="c3-q"><div><h1>${esc(c3Q(m))}</h1><div class="c3-pl"><p></p>${c3Lk(m)}</div></div><button class="c3-r" data-act="c3rule" aria-label="결과가 정해지는 기준"><i>?</i></button></div>
  ${t==='scn'?c3Scn(m):`<div class="c3-st">${side('a')}${side('b')}<i class="c3-sl" aria-hidden="true"></i><i class="c3-sh" aria-hidden="true"></i><div class="c3-nm" aria-hidden="true">${['a','b'].map(k=>`<span data-k="${k}" data-act="c3pick">${t==='yn'||t==='duel'&&!c3Img(m,k)?'':`<b${c3Nm(m,k).length>11?' class="c3-lg"':''}>${esc(c3Nm(m,k))}</b>`}<small></small></span>`).join('')}</div><span class="c3-pk" aria-hidden="true">PICK!</span></div>`}
  <div class="c3-bar"></div><span class="c3-live" role="status"></span></div>`}
 /* 사진 자리: 배우는 vfBox, 작품은 액자. 고른 쪽은 칸 가운데로 */

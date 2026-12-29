@@ -57,7 +57,7 @@ function dtHead(){const h=dtEl().querySelector('.dt-hd'),on=dtOnTab(),full=dtEl(
  const l=`<button type="button" class="dt-logo" data-dt-m="cast" aria-label="캐스트버스 첫 화면">CASTVERSE</button><nav class="dt-nav" aria-label="주 메뉴">${b('fav','내 최애')}<span class="dt-cw${sub?' dt-ov':''}">${b('cast','캐스팅<i aria-hidden="true"></i>')}${sub}</span>${b('me','나')}${b('explore','아카이브')}${b('talk','이야기')}</nav>`;
  h.classList.toggle('two',!!sub);const L=h.querySelector('.dt-l');if(L._h!==l){L._h=l;L.innerHTML=l}}
 const dtTab=(m,h)=>{const a=m==='me'?[...document.querySelectorAll('#tabbar a')].pop():document.querySelector(`#tabbar a[href="#${h}"]`);if(a)a.click();else rtOpenHash(h)};
-function dtMenu(k){dtFav(false);if(k==='fav'){dtFav(true);return}try{track('dt_menu',{m:{k}})}catch(e){}
+function dtMenu(k){if(k==='fav'&&dtTry(()=>wpOn(),false)){WP.st=[];WP.panel=null;WK_NAV=null;hideWork()}dtFav(false);if(k==='fav'){dtFav(true);return}try{track('dt_menu',{m:{k}})}catch(e){}
  if(k==='cast'||k==='s-cast'){dtCast();return}if(k[1]==='-'){DT.a=null;rtOpenHash(k.slice(2));return}DT.a=null;dtTab(k,k)}
 function dtCast(){rtHide();if(curView()!=='deck'){DT.a=null;rtOpenHash('cast')}else if(k0()){DT.a=null;nextTopic()}dtPaint();function k0(){return !DT.a&&curTopic()&&!curRole()}}
 
@@ -130,6 +130,8 @@ const dtB=(a,t,m)=>`<button type="button" class="${m?'dt-b1':'dt-b4'}" data-dt="
 /* 휴대폰 다섯 화면과 같은 일을 하는 버튼(live_fav5.js f5Click). c가 있으면 글 속 링크: 작품, 배역, 배우로 옆으로 넓혀 가는 길 */
 const dtF=(a,t,o,c)=>`<button type="button" class="${c||'dt-b4'}" data-dt="f5" data-f5="${a}"${Object.entries(o||{}).filter(e=>e[1]!=null&&e[1]!=='').map(([k,v])=>` data-${k}="${esc(String(v))}"`).join('')}>${esc(t)}</button>`;
 const dtTo=(k,ref,l,t,s,rp)=>ref?dtF('side',t+' ›',{k,ref,l,to:s,rp},'dt-ls'):esc(t);
+/* 배역 옆 배우 이름은 그 배우로 가는 링크 */
+const dtPairs=(L,s)=>L.map(m=>`${esc(f5Ch(m))} ${dtTo('a',m.pid,m.name,f5Nm(m.name),s)}`).join(' ');
 /* 깊이: 배역 하나를 고르고, 무엇이 좋았는지 답하면 이어질 작품이나 배우 */
 function dtDeep(x,d,s){const R=(d.roles||[]).slice(0,6);if(!R.length)return '';const w=x.k==='w',r=(d.roles||[])[s.f]||R[0],ch=f5Ch(r),onm=f5Nm(r.o),v=s.v[r.key+r.rp],L=v&&v.l||[],y=L[0],re=dtF('relike','다르게 답하기',null,'dt-ls');
  const tabs=`<nav class="dt-rl" aria-label="배역 고르기">${R.map((z,i)=>dtF('role',f5Ch(z),{i},z===r?'on':'of')).join('')}</nav>`,lead=w?dtTo('a',r.op,r.o,onm,'deep'):dtTo('w',r.key,r.t,`《${r.t}》`,'deep',r.rp),row=(h,p,b)=>dtRow('깊이',h,tabs+(p?`<p>${p}</p>`:''),b,'deep');
@@ -146,9 +148,9 @@ function dtFavHTML(){const x=F5.cur,L=f5List(),bk=F5.back&&x&&f5Id(F5.back)!==f5
   if(!d.died){let r=T[s.r];if(r&&!Object.keys(r).length)r=null;const C=r&&r.cands||[],c=a?null:r&&(s.pick&&s.pick.rp===r.rp?s.pick:C[(s.c[r.rp]||0)%Math.max(1,C.length)]),redo=s.last?dtF('redo','방금 답 바꾸기',null,'dt-ls'):'';
    R+=r&&(a||c)?dtRow('상상',`${esc(jj(f5Nm(a?d.label:c.name),'이','가'))} ${esc(f5Ch(r))}${jj(f5Ch(r),'이라면','라면').slice(f5Ch(r).length)}?`,(a?dtTo('w',r.key,r.t,`《${r.t}》`,'if',r.rp)+' ':'')+(r.op?dtTo('a',r.op,r.o,`원작은 ${f5Nm(r.o)}`,'if'):`원작은 ${esc(f5Nm(r.o))}`)+(a?'':dtF('find','직접 찾기',null,'dt-ls'))+redo,dtB('fyes','어울려요',1)+dtB(a?'fno':'fnope',a?'글쎄요':'다른 배우'),'if'):dtRow('상상',T.length?'오늘 배역은 모두 골랐어요':'맡길 배역을 찾는 중이에요',(T.length?(a?'내일 새 배역이 와요 ':'배역마다 언제든 다시 고를 수 있어요 '):'')+redo,!a&&M.length?dtF('more','다시 고르기'):'','if');
    const O=d.others||[],o=O[s.o%Math.max(1,O.length)],nx=O.length>1?dtF('onx','다른 팬 보기'):'';
-   R+=!M.length&&!s.ans?dtRow('함께','다른 팬은 어떻게 골랐을까요?','먼저 한 번 고르면 보여 드려요','','with'):!o?dtRow('함께',`${esc(jj(nm,'을','를'))} 가장 먼저 상상한 팬이에요`,'다음 팬이 고르면 여기에서 만나요','','with'):a?dtRow('함께',`다른 팬은 ${esc(jj(f5Ch(o),'을','를'))} 맡겼어요`,`《${esc(o.t)}》`,dtF('me2','나도 맡기기')+nx,'with'):dtRow('함께',`다른 팬이 만든 ${esc(d.label)}`,f5Pairs(o.slice(0,4)),nx,'with')}
+   R+=!M.length&&!s.ans?dtRow('함께','다른 팬은 어떻게 골랐을까요?','먼저 한 번 고르면 보여 드려요','','with'):!o?dtRow('함께',`${esc(jj(nm,'을','를'))} 가장 먼저 상상한 팬이에요`,'다음 팬이 고르면 여기에서 만나요','','with'):a?dtRow('함께',`다른 팬은 ${esc(jj(f5Ch(o),'을','를'))} 맡겼어요`,dtTo('w',o.key,o.t,`《${o.t}》`,'with',o.rp),dtF('me2','나도 맡기기')+nx,'with'):dtRow('함께',`다른 팬이 만든 ${esc(d.label)}`,dtPairs(o.slice(0,4),'with'),nx,'with')}
   R+=dtDeep(x,d,s);
-  if(!d.died||M.length)R+=dtRow('간직',M.length?(a?`맡긴 배역 ${M.length}개`:`내가 고른 배역 ${M.length}개`):'첫 배역을 고르면 여기에 모여요',M.length?(a?esc(M.slice(0,4).map(m=>`${m.t}의 ${f5Ch(m)}`).join(', ')):f5Pairs(M.slice(0,4))):'',a?dtB('fpage','배우 페이지'):dtB('fwork','작품 정보'),'keep');
+  if(!d.died||M.length)R+=dtRow('간직',M.length?(a?`맡긴 배역 ${M.length}개`:`내가 고른 배역 ${M.length}개`):'첫 배역을 고르면 여기에 모여요',M.length?(a?esc(M.slice(0,4).map(m=>`${m.t}의 ${f5Ch(m)}`).join(', ')):dtPairs(M.slice(0,4),'if')):'',a?dtB('fpage','배우 페이지'):dtB('fwork','작품 정보'),'keep');
   if(f5NearOk(x,d)){const q=d.near;R+=dtRow('가끔',`${esc(jj(nm,'을','를'))} 좋아하면 ${esc(a?f5Nm(q.name):q.t)}도 잠깐`,a?'맡아 온 배역의 결이 비슷해요':'같은 결의 작품이에요',dtF('side','만나 볼래요',{k:x.k,ref:a?q.id:q.key,l:a?q.name:q.t,to:'if'})+dtF('later','다음에요'),'near')}}
  return `<section class="dt-fp"><i class="dt-fo"></i><div class="dt-fi${a?'':' po'}">${u?dtImg(u,DT.W*.5,DT.H-DT.hh,x.label):''}</div>${tabs}<div class="dt-on"><p>${bk?(a?'이어진 배우':'이어진 작품'):'내 최애'}</p><h1 style="${dtFs(nm)}">${esc(nm)}</h1></div></section><ul class="dt-fr">${R}</ul>`}
 async function dtFavAct(a,b){const x=F5.cur,s=x&&f5S(x),d=s&&s.d;

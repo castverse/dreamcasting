@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const doc = new Map<number, string>();
     for (const x of L) for (const t of cand(x)) { const c = src.get(t); if (c && (wd.has(x.id) || isActor(c, by(x)))) { doc.set(x.id, c); title.set(x.id, t); break; } }
     const subs = await pages([...doc.values()].flatMap(subPages)); if (!subs) return J({ error: "wikipedia sub" }, 502);
-    const res = L.map((x) => { const c = doc.get(x.id); if (!c) return { x, a: null }; const a = parseAwards(c); for (const s of subPages(c)) { const d = subs.get(s); if (d) for (const z of parseAwards(d, true)) if (!a.some((q) => q.y === z.y && q.n === z.n && q.w === z.w)) a.push(z); } return { x, a }; });
+    const res = L.map((x) => { const c = doc.get(x.id); if (!c) return { x, a: null }; let a = parseAwards(c); for (const s of subPages(c)) { const d = subs.get(s), z = d ? parseAwards(d, true) : []; if (z.length > a.length) a = z; } return { x, a }; });
     const sum = { people: L.length, wikidata: wd.size, doc: doc.size, with: res.filter((r) => r.a?.length).length, awards: res.reduce((s, r) => s + (r.a?.length || 0), 0) };
     if (b.dry) return J({ ...sum, res: res.map((r) => ({ id: r.x.id, name: r.x.name, t: title.get(r.x.id), sec: /\n=+[^=\n]*수상/.test(doc.get(r.x.id) || ""), a: r.a })) });
     // 새 줄을 넣고, 문서에서 사라진 옛 kowiki 줄만 지움. 한 건도 못 읽었으면 예전 기록을 그대로 둠

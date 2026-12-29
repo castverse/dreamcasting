@@ -1,0 +1,37 @@
+/* @load 20261229-2200 데스크탑 통일 4: 제안판, 다른 사람 프로필, 상상 CF 판, 내 최애 빈 화면(src/live_u63d.js)과 배우 지도, 자격시험, 영입 시장의 버튼 모양 */
+#dt .u6-pg .m6-pf{margin:24px 0 0;width:292px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg #u6Pt{display:block;box-sizing:border-box;width:250px;height:52px;margin:0 0 18px 4px;padding:0 18px;border:0;border-radius:8px;background:var(--ds-key-in);box-shadow:var(--ds-key-dn),0 0 0 1.5px rgba(255,255,255,.2);transform:skewX(-8deg);color:var(--ds-ink);font:500 18px/1 var(--ds-f-body)}
+#dt .u6-pg #u6Pt:focus{outline:3px solid var(--ds-info);outline-offset:2px}
+#dt .u6-pg .m6-pk4{display:flex;flex-wrap:wrap;gap:10px 9px;margin:0 0 24px 3px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg .m6-pk4 .m6-b{height:42px;padding:0 14px;font-size:15px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg .m6-b:not(.m)[aria-pressed=true]{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
+#dt .u6-pg .m6-ht{display:block;width:30px;height:30px;margin-top:4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round}#dt .u6-pg .m6_k .m6-ht{fill:currentColor}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg .m6-rp{display:block;width:max-content;margin-top:8px;padding:4px 0;border:0;min-height:0;background:none;box-shadow:none;color:inherit;opacity:.62;font:500 14px/1 var(--ds-f-body);cursor:pointer}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .u6-pg .m6-l.m6_pe .m6-rp{pointer-events:auto}
+#dt .u6-pg .m6-nu{display:flex;gap:30px;margin-top:26px}#dt .u6-pg .m6-nu b{display:block;font-size:60px;line-height:1.1}#dt .u6-pg .m6-nu small{font-size:15px;color:var(--ds-mute)}
+#dt .u6-pg .m6-fil{background:rgba(255,255,255,.09)!important;box-shadow:none!important;pointer-events:none!important}
+#dt .u6-pg .m6-sd :is(b,span,button){text-shadow:0 1px 6px #000}
+html.u63 .u6-cfs .cfx{display:block;margin:0;padding:0;border:0;background:none;box-shadow:none}
+html.u63 .u6-cfs :is(.cf-tape,.cf-k,.cf-in>h3,.cf-where,.cf-in>.sub,.cf-award,.cf-os,.cf-golink,.cf-ch h4){display:none}
+html.u63 .u6-cfs.cp :is(.cf-fanrow,.cf-padd,.cf-pf,.cf-in>.cf-note),html.u63 .u6-cfs.pr :is(.cf-ch,.cf-f,.cf-ad,.cf-empty,.cf-more){display:none}
+/* 배우 지도: 글은 바로 두고 바탕만 기울임 */
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc:has(.bmp-g,.adx-d) :is(.arc-seg button,.ds-btn,.adx-d button){position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border-radius:0!important}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc:has(.bmp-g,.adx-d) :is(.arc-seg button,.ds-btn,.adx-d button)::before{content:"";position:absolute;inset:0 3px;z-index:-1;border-radius:8px;transform:skewX(-8deg);background:var(--ds-key);box-shadow:var(--ds-key-up)}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc:has(.bmp-g,.adx-d) :is(.arc-seg,.adx-d) button.on::before{background:var(--ds-key-in);box-shadow:var(--ds-key-dn)}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc:has(.bmp-g,.adx-d) .bmp-cd{border-radius:9px;transform:skewX(-8deg)}html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc:has(.bmp-g,.adx-d) .bmp-cd>*{transform:skewX(8deg)}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #arc .adx-q i{border-radius:9px;transform:skewX(-8deg)}
+/* 자격시험: 종이는 그대로, 버튼만 */
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #exmOv .ds-btn:not(.round){position:relative;isolation:isolate;background:none!important;box-shadow:none!important;border:0}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #exmOv .ds-btn.wide{width:min(100%,420px);margin-inline:auto}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #exmOv .ds-btn:not(.round)::before{content:"";position:absolute;inset:0 4px;z-index:-1;border-radius:9px;transform:skewX(-8deg);background:var(--ds-key);box-shadow:var(--ds-key-up)}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #exmOv .ds-btn.wide::before{background:var(--ds-cta);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 var(--ds-cta-edge)}
+/* 배우 이어 보기: 오른쪽 사선 옆 칸 */
+html.u63.dt:not(.adcon-lock) #fbSh.u6-am:not(.fo-fs){--cl:calc((100vh - var(--dth,64px))*.1405);left:auto;right:0;top:var(--dth,64px);bottom:0;width:58%;max-width:none;transform:none;border-radius:0;padding:26px 30px 0 calc(var(--cl) + 26px);background:var(--ds-s1);clip-path:polygon(var(--cl) 0,100% 0,100% 100%,0 100%);box-shadow:none}
+html.u63.dt #fbSh.u6-am>.fb-bar{margin:0 0 20px!important}html.u63.dt #fbSh.u6-am>h2{margin:0 0 18px;font:900 34px/1.25 var(--ds-f-body);letter-spacing:-.04em}
+/* 업적 옆 칸, 최애 찾기 칸(적는 칸이 위), 영입 시장(줄마다 있는 버튼은 검정) */
+html.u63 .u6-bdg :is(.bdg,li,.badge,article,.bg,.bd){background:var(--ds-key)!important;border-color:var(--ds-line2)!important;box-shadow:none!important}
+html.u63 #dSheet .f5-fd{min-height:0;gap:20px}html.u63 #dSheet .f5-fd #f5Q{order:-1;border-radius:9px}
+html.u63:not(#_#_#_#_):not(#_#_#_#_):not(#_) #flSheet [data-act="fladd"]{color:var(--ds-ink)!important}
+html.u63:not(#_#_#_#_):not(#_#_#_#_):not(#_) #flSheet [data-act="fladd"]::before{background:var(--ds-key)!important;box-shadow:var(--ds-key-up)!important}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #flBox.dlg [data-act="dlgadd"].dlg-b.m{color:var(--ds-ink)}
+html.u63:not(#_#_#_#_):not(#_#_#_#_) #flBox.dlg [data-act="dlgadd"].dlg-b.m::before{background:var(--ds-key);box-shadow:var(--ds-key-up)}

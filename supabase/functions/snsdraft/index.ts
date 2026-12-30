@@ -90,7 +90,7 @@ ${VOICE}
   const ids: unknown[] = [], camp = "news-" + new Date().toISOString().slice(0, 10);
   for (const [i, g] of got.entries()) {
     const link = (s: string) => `https://castverse.app/?s=sns-${s}-{n}&ro=${g.r.id}#${g.c.id}`;
-    const one = { campaign: camp, seq: i + 1, title: `${g.c.title}, ${g.r.ch}`, topic_id: g.c.id, src: { news: g.n.id, url: g.n.url, title: g.n.title, source: g.n.source, pub: g.n.pub, why: g.why } };
+    const one = { campaign: camp, seq: i + 1, title: `${g.c.title}, ${g.r.ch}`, topic_id: g.c.id, src: { news: g.n.id, role: g.r.id, url: g.n.url, title: g.n.title, source: g.n.source, pub: g.n.pub, why: g.why } };
     const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}` }];
     if (i === 0) {
       rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}` });

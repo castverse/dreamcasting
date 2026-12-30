@@ -108,6 +108,8 @@ ${VOICE}
       const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), joke: tidy(it.joke), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
       let jokeErr = ""; const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || p.joke.length > 60) jokeErr = "joke: 12~45자로"; else if (!flat(p.threads).includes(flat(p.joke))) p.threads = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.threads}`;
+      // X는 한글이 두 글자로 세어지므로, 농담을 앞에 붙여도 길이가 남을 때만 붙임
+      if (!jokeErr && !flat(p.x).includes(flat(p.joke))) { const jx = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.x}`; if ([...jx].reduce((n, ch) => n + (ch > "\u10ff" ? 2 : 1), 0) <= 240) p.x = jx; }
       const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.hook + " " + p.ask, 60, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
       if (jokeErr) errs.push(jokeErr);

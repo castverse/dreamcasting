@@ -25,7 +25,7 @@ function s8Act(){const pg=document.querySelector('.pg.actor'),nm=dnS(PAGE.name),
  const st=pg?ap2Stats(pg):{},fn=ap2FanN(st),dd=ap2Dday(ap2Bd()),r=died?null:avNext(),op0=(PAGE.open||[]).filter(x=>x.open),r0=r||op0[0],ch=r0?chS(r0.ch||''):'',nw=(AP2.items||[]).find(x=>x.a==='acnw'),posts=((typeof FT!=='undefined'&&FT.posts)||[]).filter(x=>!x.parent_id).length,lab=i=>T[i][1];
  const sub=og&&og!==nm?og:'',life=died&&typeof memLife==='function'?memLife():'';
  const p0=s8P(0,{c:'z',l:nm+' 사진',nk:1,ba:(ph[0]?s8Ph(ph[0],{al:nm,w:560,at:.36}):'')+`<i class="s8-sh" aria-hidden="true"></i>`,op:s8Fl(0,440,[sub?`<p class="s8-k">${esc(sub)}</p>`:'',`<h1 class="s8-n1" style="${dtFs(nm)}">${esc(nm)}</h1>`,life?`<p class="s8-s">${life}</p>`:fn>=LOWN?`<p class="s8-s">팬 ${fmt(fn)}명이 응원해요</p>`:'',`<div class="s8-bt">${s8B(died?(fan?'기억하고 있어요':'기억하기'):fan?'팬이에요':'팬 되기','fan',fan?'':'','')
-   .replace('<button',`<button aria-pressed="${fan}"`)}</div>`],'',28)});
+   .replace('<button',`<button aria-pressed="${fan}"`)}${snsLinks('s8-sns')}</div>`],'',28)});
  const ft=(l,s)=>`<span class="s8-ft"><b>${esc(l)}</b><small>${esc(s)}</small></span>`;
  /* 알아보기 */
  const po=W[0]?s8Pw(W[0].poster,'w780'):'',hall=s8P(1,{c:'key',l:lab(0),ba:po?s8Ph(po,{h:.73,at:.5,w:300,c:'cv'}):'',cl:ft(lab(0),all.length?`출연작 ${all.length}편`:'기록을 모으는 중'),op:s8Fl(40,500,[`<h2 class="s8-h">${esc(lab(0))}</h2>`,`<p class="s8-s">${all.length?`출연작 ${all.length}편${y0<9999?`, ${y0}년부터`:''}`:'출연작 기록을 아직 모으고 있어요'}</p>`,

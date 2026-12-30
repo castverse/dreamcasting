@@ -47,7 +47,7 @@ function ap2Tiles(pg){const nm=dnS(PAGE.name),st=ap2Stats(pg),open=PAGE.open||[]
 function ap2HeroHTML(pg){const nm=PAGE.name,st=ap2Stats(pg),fan=ap2Fan(pg),disp=(typeof ORIG!=='undefined'&&ORIG[nm])||nm;
  return `<section class="ap2-hero">${ap2Stack('big')}<i class="ap2-fade" aria-hidden="true"></i>
  <button class="ap2-ib ap2-back" data-act="back" aria-label="뒤로">${ap2Ic('back',22)}</button>
- <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}<p class="ap2-sub2">${ap2FanN(st)>=LOWN?`팬 ${esc(st['팬'])}명이 이 배우를 응원해요`:ap2FanN(st)>(fan?1:0)?'팬이 모이는 중이에요':fan?'내가 첫 팬이에요':'첫 팬이 되어 주세요'}</p></div>
+ <div class="ap2-low"><div class="ap2-nm"><div><small>배우</small><h1>${esc(disp)}</h1>${disp!==nm?`<p class="ap2-sub2">${esc(nm)}</p>`:''}<p class="ap2-sub2">${ap2FanN(st)>=LOWN?`팬 ${esc(st['팬'])}명이 이 배우를 응원해요`:ap2FanN(st)>(fan?1:0)?'팬이 모이는 중이에요':fan?'내가 첫 팬이에요':'첫 팬이 되어 주세요'}</p>${snsLinks('ap2-sns')}</div>
   <button class="ap2-fan${fan?' on':''}" data-act="ap2-fan">${ap2Ic('heart',18)}${fan?'팬이에요':'팬 되기'}</button></div>
  <div class="ap2-tk" aria-live="polite"><button class="ap2-tki" data-act="ap2-tk"><em class="k-tv">알고 계셨나요</em><span>${esc(dnS(nm))} 님의 오늘 소식을 모으는 중이에요</span>${ap2Ic('arr',16)}</button></div>
  ${ap2Tiles(pg)}</div></section>`}

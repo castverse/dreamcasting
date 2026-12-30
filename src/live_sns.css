@@ -1,0 +1,14 @@
+/* @load 20261230-0900 배우 공식 SNS 링크(src/live_sns.js). 데스크탑은 팬 되기 버튼 옆, 휴대폰은 사진 오른쪽 위(이름을 가리지 않게) */
+.snsk{color:#fff;text-decoration:none}
+.snsk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap2-sns{display:inline-grid;place-items:center;width:44px;height:44px;margin:8px 8px 0 0;border-radius:var(--ds-r-m,12px);background:var(--ds-key);box-shadow:var(--ds-key-up)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-sns{display:inline-grid;place-items:center;width:max(42px,calc(var(--q)*54));height:max(42px,calc(var(--q)*54));border-radius:9px;background:var(--ds-key);box-shadow:var(--ds-key-up);transform:skewX(-8deg);transition:background .15s}
+#dt .s8-sns svg{width:max(20px,calc(var(--q)*25));height:max(20px,calc(var(--q)*25));transform:skewX(8deg)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-sns:hover{background:var(--ds-line2)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-sns:active{background:var(--ds-key-in);box-shadow:var(--ds-key-dn);transform:skewX(-8deg) translateY(2px)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .s8-sns:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.m66:not(#_#_):not(#_#_) #p6Act .p6-sn{position:absolute;top:8px;right:18px;z-index:9;display:flex;gap:10px}
+html.m66:not(#_#_):not(#_#_):not(#_#_) #p6Act .p6-sns{width:44px;height:44px}
+#p6Act .p6-sns svg{transform:skewX(8deg)}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt.tall .s8-sns{width:38px}
+#dt.tall .s8-bt:has(.s8-sns){gap:7px}

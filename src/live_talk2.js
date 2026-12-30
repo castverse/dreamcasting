@@ -135,7 +135,7 @@ function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal(
 async function tk2Data(){
  /* 12/23: 이야기, 소식, 내 표, 내 최애를 한꺼번에 받음(예전에는 차례로) */
  const mine=tk2Mine(),fav=tk2Fav();
- await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{/* 12/28 포럼(483): 배우 팬 토론 글과 내 좋아요까지. 서버가 예전이면 talk_feed */IATK.d=await (typeof FO_ON!=='undefined'&&FO_ON?rpc('forum_feed',{lim:80}).catch(()=>rpc('talk_feed',{lim:40})):rpc('talk_feed',{lim:40}))||[];IATK.lim=80;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
+ await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{/* 12/28 포럼(483): 배우 팬 토론 글과 내 좋아요까지. 서버가 예전이면 talk_feed */IATK.d=await (typeof FO_ON!=='undefined'&&FO_ON?rpc('forum_feed',{lim:120}).catch(()=>rpc('talk_feed',{lim:40})):rpc('talk_feed',{lim:40}))||[];IATK.lim=120;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
  TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */})(),(async()=>{
  if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}})()]);
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */

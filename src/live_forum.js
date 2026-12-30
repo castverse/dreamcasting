@@ -24,7 +24,7 @@ async function foLoad(force){const k=foKey();if(!k)return;if(!force&&k===FO.rkey
  const f=FO.flt,a=FO.on==='work'?{p_tid:SEL}:f.k==='w'?{p_tid:f.ref}:f.k==='r'?{p_rid:+f.ref}:f.k==='a'?{p_pid:+f.ref}:{p_q:f.ref};
  try{const d=await rpc('forum_feed',{...a,lim:120});if(FO.rkey!==k)return;FO.raw=d||[];FO.err=0;await foNames(FO.raw)}catch(e){if(FO.rkey===k&&!FO.raw)FO.err=1}if(FO.rkey===k)foBuild()}
 async function foNames(L){const nm=[...new Set(L.flatMap(x=>[x.cand,x.person]).filter(n=>n&&!(('p:'+n) in IMG)))];if(nm.length)try{await loadNames(nm)}catch(e){}}
-async function foRe(){FO.rat=0;IATK.at=0;await Promise.all([foLoad(true),(async()=>{try{const d=await rpc('forum_feed',{lim:80});IATK.d=d||[];IATK.lim=80;IATK.at=Date.now()}catch(e){}})()]);foBuild(true)}
+async function foRe(){FO.rat=0;IATK.at=0;await Promise.all([foLoad(true),(async()=>{try{const d=await rpc('forum_feed',{lim:120});IATK.d=d||[];IATK.lim=120;IATK.at=Date.now()}catch(e){}})()]);foBuild(true)}
 /* ---------- 내 최애: 세로 줄은 최애, 줄 안은 그 최애의 소식과 이야기(새 것부터) ---------- */
 function foFavs(){const L=(typeof favAll==='function'?favAll():[]).map(x=>({k:x.k==='a'?'a':'w',ref:String(x.ref),n:x.label,pin:x.pinned}));
  (TK2.fan||[]).forEach(n=>{if(n&&!L.some(x=>x.k==='a'&&x.n===n))L.push({k:'a',ref:'',n})});return L.filter(x=>x.n).slice(0,30)}

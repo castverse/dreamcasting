@@ -1,7 +1,7 @@
 import { opsDeny } from "../_shared/ops_guard.ts";
 // 공식 계정 게시(docs/rules/2026-12-30-sns-auto.md). David이 승인한 글만 sns_claim이 내주고, 이 함수는 그 글을 한 번만 올림
 // 요청: {id} 한 건, {} 남은 승인 글, {check:true} 연결 확인과 토큰 갱신. verify_jwt 끔, 운영용 관문(opsDeny)
-// 비밀값(Supabase에 David이 직접 넣음): THREADS_TOKEN, INSTAGRAM_TOKEN, X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET
+// 비밀값(Supabase에 David이 직접 넣음): THREADS_TOKEN, INSTAGRAM_TOKEN 또는 BUFFER_API_KEY(있으면 인스타그램은 Buffer로), X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
@@ -91,6 +91,56 @@ async function postMetaOnce(ch: string, w: any) {
   return { id: String(p.id), url };
 }
 
+/* 인스타그램을 Buffer로 올림(12/30: David의 Facebook 제한 때문에 Meta 비즈니스 포트폴리오를 만들 수 없음). 키는 BUFFER_API_KEY, 권한은 계정과 글 읽기, 글 쓰기, assets 읽기와 쓰기 */
+const bufKey = () => { const k = env("BUFFER_API_KEY"); if (k) secrets.push(k); return k; };
+async function buf(query: string, variables: Record<string, unknown> = {}, pub = false): Promise<any> {
+  let r: Response, t = "";
+  try { r = await fetch("https://api.buffer.com", { method: "POST", headers: { Authorization: `Bearer ${bufKey()}`, "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) }); t = await r.text(); }
+  catch (e) { throw new PostErr(safe(e), pub); }
+  let d: any = null; try { d = JSON.parse(t); } catch (_) { /* 아래 */ }
+  const er = d?.errors?.[0], code = er?.extensions?.code || "";
+  if (!r.ok || er) throw new PostErr(`Buffer: ${er?.message || `응답 ${r.status}`}`, pub && (r.status >= 500 || code === "UNEXPECTED"), r.status === 401 || code === "UNAUTHORIZED");
+  if (!d?.data) throw new PostErr("Buffer 응답을 읽지 못했어요", pub);
+  return d.data;
+}
+/** 공식 인스타그램 채널. 다른 계정이 연결돼 있거나 끊겨 있으면 올리지 않음 */
+async function bufChannel(): Promise<{ id: string; org: string; name: string }> {
+  const orgs = (await buf("query { account { organizations { id } } }")).account?.organizations || [], other: string[] = [];
+  for (const o of orgs) {
+    const l = (await buf("query($o: OrganizationId!) { channels(input: { organizationId: $o }) { id name service isDisconnected isLocked } }", { o: o.id })).channels || [];
+    for (const c of l) {
+      if (c.service !== "instagram") continue;
+      if (String(c.name).replace(/^@/, "").toLowerCase() !== OFFICIAL.instagram) { other.push(c.name); continue; }
+      if (c.isDisconnected || c.isLocked) throw new PostErr("Buffer와 인스타그램 연결이 끊겼어요. Buffer에서 다시 연결해 주세요", false, true);
+      return { id: c.id, org: o.id, name: OFFICIAL.instagram };
+    }
+  }
+  throw new PostErr(other.length ? `Buffer에 공식 계정(@${OFFICIAL.instagram})이 아닌 계정이 연결돼 있어요` : "Buffer에 인스타그램이 연결되지 않았어요", false, true);
+}
+async function bufAsset(org: string, url: string): Promise<string> {
+  const r = await fetch("https://uploads.buffer.com/uploads/url", { method: "POST", headers: { Authorization: `Bearer ${bufKey()}`, "Content-Type": "application/json", Prefer: "wait=20" }, body: JSON.stringify({ url, metadata: { filename: new URL(url).pathname.split("/").pop() || "card.jpg", organizationId: org } }), signal: AbortSignal.timeout(30000) });
+  const d = await r.json().catch(() => ({})); if (!r.ok || !d.id) throw new PostErr(`그림을 Buffer에 올리지 못했어요 (${d.error || r.status})`);
+  if (d.status === "ready") return d.id;
+  await wait(5000);
+  const a = (await buf("query($o: OrganizationId!, $i: [AssetId!]!) { assets(input: { organizationId: $o, ids: $i }) { edges { node { id status } } } }", { o: org, i: [d.id] })).assets?.edges?.[0]?.node;
+  if (a?.status !== "ready") throw new PostErr("그림을 Buffer에 올리지 못했어요"); return d.id;
+}
+async function postBuffer(w: any) {
+  if (!w.images.length) throw new PostErr("인스타그램은 그림이 있어야 올릴 수 있어요");
+  const c = await bufChannel(), ids = await Promise.all(w.images.slice(0, 10).map((u: string) => bufAsset(c.org, u)));
+  const d = (await buf("mutation($i: CreatePostInput!) { createPost(input: $i) { __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }",
+    { i: { text: w.body, channelId: c.id, schedulingType: "automatic", mode: "shareNow", assets: ids.map((id) => ({ image: { id } })), metadata: { instagram: { type: "post", shouldShareToFeed: true } } } }, true)).createPost;
+  if (!d?.post?.id) throw new PostErr(`Buffer: ${d?.message || "번호를 받지 못했어요"}`, !d?.message || d.__typename === "UnexpectedError");
+  // 여기서부터는 Buffer가 올리는 중. 결과를 끝까지 보고, 모르면 다시 올리지 않고 사람이 확인
+  for (let i = 0; i < 8; i++) {
+    await wait(i < 3 ? 4000 : 8000);
+    let p: any; try { p = (await buf("query($i: PostId!) { post(input: { id: $i }) { status externalLink error { message } } }", { i: d.post.id })).post; } catch (_) { continue; }
+    if (p?.status === "sent") return { id: String(d.post.id), url: p.externalLink || null };
+    if (p?.status === "error") throw new PostErr(`Buffer: ${p.error?.message || "인스타그램이 거절했어요"}`);
+  }
+  throw new PostErr("Buffer가 아직 올리는 중이에요", true);
+}
+
 /* X: OAuth 1.0a 서명 */
 const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 export async function oauth(method: string, url: string, k: { ck: string; cs: string; t: string; ts: string }, nonce = crypto.randomUUID().replace(/-/g, ""), at = Math.floor(Date.now() / 1000), extra: Record<string, string> = {}) {
@@ -133,7 +183,8 @@ async function check() {
         if (!xk()) v.need = true;
         else if (old.x?.ok && Date.now() - Date.parse(old.x.at) < 6 * 864e5) v = old.x; // 확인도 돈이 들 수 있어 일주일에 한 번
         else v.name = (await xcall("GET", "https://api.x.com/2/users/me")).data?.username;
-      } else { const t = await token(ch, true); if (!t) v.need = true; else v.name = (await account(ch, t)).name; }
+      } else if (ch === "instagram" && bufKey()) { v.via = "buffer"; v.name = (await bufChannel()).name; }
+      else { const t = await token(ch, true); if (!t) v.need = true; else v.name = (await account(ch, t)).name; }
       if (v.name) { v.ok = String(v.name).toLowerCase() === OFFICIAL[ch]; if (!v.ok) v.err = `공식 계정(@${OFFICIAL[ch]})이 아니에요`; }
       else if (!v.need) v.err = "계정 이름을 읽지 못했어요";
     } catch (e) { v.err = safe(e); }
@@ -153,7 +204,7 @@ Deno.serve(async (req) => {
     // 인스타그램은 JPEG만 받음. 우리 그림은 같은 이름의 .jpg를 함께 둠
     if (w.channel === "instagram") w.images = w.images.map((u: string) => (u.startsWith("https://castverse.app/brand/sns/") ? u.replace(/\.png$/, ".jpg") : u));
     let done: any;
-    try { const r = w.channel === "x" ? await postX(w) : await postMeta(w.channel, w); done = { p_ok: true, p_url: r.url, p_ext: r.id }; }
+    try { const r = w.channel === "x" ? await postX(w) : w.channel === "instagram" && bufKey() ? await postBuffer(w) : await postMeta(w.channel, w); done = { p_ok: true, p_url: r.url, p_ext: r.id }; }
     catch (e) {
       const x = e as PostErr; done = { p_ok: false, p_err: x.unsure ? `올라갔는지 알 수 없어요. 그 앱에서 먼저 확인해 주세요 (${safe(e)})` : safe(e) };
       if (x.auth) await rpc("sns_conn_put", { p_ch: w.channel, p_v: { ok: false, err: safe(e), at: new Date().toISOString() } }).catch(() => {});

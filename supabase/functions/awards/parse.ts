@@ -147,3 +147,10 @@ export function subPages(src: string, name = ""): string[] {
 }
 /** 이름만 같은 문서가 아닌지: 태어난 해와 배우 분류가 맞아야 함(위키데이터로 이어지지 않은 사람에게만 씀) */
 export const isActor = (src: string, birth: number) => !!birth && new RegExp(`\\[\\[분류:\\s*${birth}년 (출생|태어남)`).test(src) && /\[\[분류:[^\]]*배우/.test(src);
+
+// 뉴욕(1회 1935년)과 LA(1회 1975년) 비평가협회상은 12월에 발표하고 이듬해 1월에 시상해, 위키백과가 이듬해로 적기도 함. 회차로 셈한 발표 연도보다 딱 한 해 늦을 때만 발표 연도로(12/30 전도연)
+// 오래된 줄은 회차가 틀리게 적힌 것이 있어(마더, 제35회) 2024년부터만
+export function announced(a: Aw): Aw {
+  const m = /^제\s*(\d+)회\s*(?:미국\s*)?(뉴욕|로스앤젤레스|LA)\s*영화\s*비평가\s*협회/.exec(a.n); if (!m || a.y < 2024) return a;
+  const y = +m[1] + (m[2] === "뉴욕" ? 1934 : 1974); return a.y === y + 1 ? { ...a, y } : a;
+}

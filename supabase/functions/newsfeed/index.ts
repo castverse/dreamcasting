@@ -24,6 +24,7 @@ const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, 
 const dec = (s: string) => s.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCharCode(parseInt(n, 16))).trim();
 const strip = (s: string) => dec(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const shuffle = <X,>(a: X[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+import { looseArr } from "./sum.ts";
 import { AMBIGUOUS, decide, dropReason, hasWord, parseJudge, type Ctx, type Judge } from "./link.ts";
 
 // 종류 분류(제목 기준). 순서가 우선순위
@@ -136,6 +137,37 @@ ${part.map((x, k) => `${i + k}. ${x.title}${x.text ? " / " + x.text.slice(0, 220
 
 const KINDS = "cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
 
+// 요약: 제목과 짧은 소개글에 있는 내용만으로 2~3줄. 종류도 한 번 더 확인
+// 12/30: 못 받은 항목(답이 깨짐, 제목이 안 맞음)만 모아 두 번까지 더 물음. 이유는 DBG에
+type SumIn = { title: string; source: string | null; media: string; desc?: string | null };
+async function summarize(items: SumIn[]) {
+  const sum: Record<number, { s?: string; k?: string }> = {};
+  if (!GEM && !ANT) return sum;
+  for (let round = 0; round < 3; round++) {
+    const todo = items.map((_, i) => i).filter((i) => !sum[i]?.s), size = round ? 6 : 12, parts: number[][] = [];
+    if (!todo.length || AI_END - Date.now() < 25000) break;
+    for (let i = 0; i < todo.length; i += size) parts.push(todo.slice(i, i + size));
+    await Promise.all(parts.map(async (part) => {
+      const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 짧은 소개글이야. 각 항목마다 한국어 요약 2~3문장을 써 줘.
+규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마.
+화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
+출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
+그리고 종류를 하나 골라: ${KINDS}
+t에는 그 항목 제목의 앞 12글자를 그대로 옮겨 적고(매체 이름은 빼고, 큰따옴표는 빼고), 바로 그 항목의 요약만 s에 써. 다른 항목의 내용을 섞지 마. s 안에서는 큰따옴표 대신 작은따옴표를 써.
+JSON 배열로만 답해: [{"i":번호,"t":"제목 앞 12글자","s":"요약","k":"종류"}]
+${part.map((i, n) => { const x = items[i]; return `${n}. 제목: ${x.title}${x.source ? ` / 매체: ${x.media === "yt" ? "영상 " : ""}${x.source}` : ""}${x.desc ? " / 소개글: " + x.desc.slice(0, 200) : ""}`; }).join("\n")}`;
+      let t = "";
+      try {
+        t = await ai(prompt); const a = looseArr(t); let miss = 0;
+        for (const o of a) { const at = atTitle(part.map((i) => items[i].title), +o.i, o.t); if (at >= 0 && o.s) sum[part[at]] = { s: o.s, k: o.k }; else miss++; }
+        if (!a.length || miss) DBG.push(`sum ${round} n${part.length} got${a.length} miss${miss} ${!a.length ? t.slice(0, 160) : ""}`);
+      } catch (e) { DBG.push(`sum ${round} err ${String(e).slice(0, 140)}`); }
+    }));
+  }
+  return sum;
+}
+const tidy = (s?: string) => (s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null;
+
 // 12/6: 수상 기사에서 "배우 본인이 실제로 받은 상"만 뽑아 award_news에 넣음. honors가 Wikidata 기록과 합쳐 배우 페이지 수상 칸에 보여 줌
 const NOCER = /^(국제 ?영화제|영화제|시상식|연말 시상식)?\s*(영화 ?부문|드라마 ?부문)?\s*([남여]우|[남녀]자|최우수|우수|주연|조연|신인|연기|배우|인기|스타|대상|공로|상|\s)+$/; // 시상식 이름이 없는 상
 type AwIn = { id?: number; url: string; title: string; summary: string | null; names: string[]; pub?: string | null };
@@ -154,7 +186,7 @@ async function awardsFrom(list: AwIn[]) {
 JSON 배열로만 답해: [{"i":번호,"name":"","award":"","work":"","year":2026}]
 ${xs.map((x, i) => `${i}. 배우 목록: ${x.names.join(", ")} / 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
   let a: { i: number; name: string; award: string; work?: string; year?: number }[] = [];
-  try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
+  try { a = looseArr(await ai(prompt)); } catch (_) { return 0; }
   const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name) && !NOCER.test(String(o.award).trim()) && !/작품상|프로그램상|감독상|각본상/.test(String(o.award))).map((o) => {
     const x = xs[+o.i]; const y = +(o.year || 0) || (x.pub ? new Date(x.pub).getFullYear() : new Date().getFullYear());
     return { name: o.name, award: String(o.award).replace(/[—·]/g, ", ").slice(0, 120), work: (o.work || "").replace(/^[《'"‘“]|[》'"’”]$/g, "").slice(0, 80) || null, year: y, url: x.url, news_id: x.id ?? null };
@@ -179,7 +211,7 @@ async function castingFrom(list: CsIn[]) {
 JSON 배열로만 답해: [{"i":번호,"work":"","ch":"","name":"","stage":"rumor"}]
 ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
   let a: { i: number; work: string; ch?: string; name: string; stage: string }[] = [];
-  try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
+  try { a = looseArr(await ai(prompt)); } catch (_) { return 0; }
   const rows = a.filter((o) => xs[+o.i] && o.work && o.name && ["rumor", "confirmed", "declined"].includes(o.stage)).map((o) => {
     const x = xs[+o.i];
     return { news_id: x.id, work: String(o.work).replace(/^[《'"‘“]|[》'"’”]$/g, "").trim(), ch: (o.ch || "").trim(), name: String(o.name).trim(), stage: o.stage, pub: x.pub || null };
@@ -191,8 +223,8 @@ ${xs.map((x, i) => `${i}. 제목: ${x.title} / 요약: ${x.summary || ""}`).join
 
 Deno.serve(async (req) => {
   const deny = await opsDeny(req); if (deny) return deny;
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[]; nohide?: boolean };
-  AI_END = Date.now() + 140000;
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; n?: number; yt?: number; awards?: boolean; casting?: number; relink?: number; ids?: number[]; nohide?: boolean; resum?: number };
+  AI_END = Date.now() + 140000; DBG.length = 0;
   // 12/10 이슈 #35: 이미 모은 기사의 판 연결 다시 검증. { relink: 30 } 최근 30일 보이는 기사, { ids: [..] } 지정 기사(숨긴 것 포함, 회귀 확인), dry면 저장 없이 결과만
   // 지금 소식에 싣지 않을 기사(수집 단계 제외 사유가 있거나 AI keep false)는 숨김(hidden, 지우지 않음). 숨긴 기사를 다시 보이게 하지는 않음
   if (b.relink || b.ids?.length) {
@@ -217,6 +249,15 @@ Deno.serve(async (req) => {
         await rest(`news_item?id=eq.${x.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ tids: r.tids, link_check: { ...(x.link_check || {}), ...r.check, ...(drop ? { drop } : {}), ...(hideWant && !hide ? { hide_suggest: true } : {}) }, ...(hide ? { hidden: true } : {}) }) });
       }
       return j({ n: xs.length, changed, hidden: hid, dry: !!b.dry, res });
+    } catch (e) { return j({ error: String(e) }, 502); }
+  }
+  // 요약이 빈 지난 소식 채우기: { resum: 4 } (최근 4일, 제목만으로). dry면 저장 없이 결과만
+  if (b.resum) {
+    try {
+      const xs = await (await rest(`news_item?select=id,title,source,media&summary=is.null&hidden=not.is.true&created_at=gt.${new Date(Date.now() - Math.min(30, +b.resum) * 864e5).toISOString()}&order=id.desc&limit=60`)).json() as (SumIn & { id: number })[];
+      DBG.length = 0; const sm = await summarize(xs); let k = 0;
+      if (!b.dry) for (let i = 0; i < xs.length; i++) if (sm[i]?.s) { await rest(`news_item?id=eq.${xs[i].id}&summary=is.null`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ summary: tidy(sm[i].s) }) }); k++; }
+      return j({ from: xs.length, saved: k, dbg: DBG, res: xs.map((x, i) => [x.id, x.title.slice(0, 40), sm[i]?.s || null]) });
     } catch (e) { return j({ error: String(e) }, 502); }
   }
   // 지난 캐스팅 기사 다시 읽기: { casting: 30 } (최근 30일)
@@ -291,24 +332,9 @@ Deno.serve(async (req) => {
       });
       items.length = 0; items.push(...keep);
     }
-    // 요약: 제목과 짧은 소개글에 있는 내용만으로 2~3줄. 종류도 한 번 더 확인
-    let sum: Record<number, { s?: string; k?: string }> = {};
-    if (items.length && (GEM || ANT)) {
-      for (let i = 0; i < items.length; i += 20) {
-        const part = items.slice(i, i + 20);
-        const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 짧은 소개글이야. 각 항목마다 한국어 요약 2~3문장을 써 줘.
-규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마.
-화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
-출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
-그리고 종류를 하나 골라: ${KINDS}
-t에는 그 항목 제목의 앞 12글자를 그대로 옮겨 적고, 바로 그 항목의 요약만 s에 써. 다른 항목의 내용을 섞지 마.
-JSON 배열로만 답해: [{"i":번호,"t":"제목 앞 12글자","s":"요약","k":"종류"}]
-${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.source}] ${x.title}${x.desc ? " / " + x.desc.slice(0, 200) : ""}`).join("\n")}`;
-        try { const t = await ai(prompt); const a = JSON.parse(t.replace(/^```json|```$/g, "").trim()); for (const o of a) { const at = atTitle(part.map((x) => x.title), +o.i - i, o.t); if (at >= 0) sum[i + at] = { s: o.s, k: o.k }; } } catch (_) { /* 요약 없이 제목만 */ }
-      }
-    }
+    const sum = await summarize(items);
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);
-    const allRows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
+    const allRows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: tidy(sum[i]?.s), tids: x.tids, names: x.names, link_check: x.lc || null }));
     // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
     await Promise.all(allRows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
     // 상 이름으로 찾은 기사는 우리 배우가 없으면 버림

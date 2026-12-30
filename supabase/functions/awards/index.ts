@@ -1,5 +1,5 @@
 import { opsDeny } from "../_shared/ops_guard.ts";
-import { isActor, parseAwards, subPages } from "./parse.ts";
+import { announced, isActor, parseAwards, subPages } from "./parse.ts";
 // 배우 본인 수상 기록을 한국어 위키백과에서 받아 award_hist(src 'kowiki')에 넣음(12/28 David: 이순재 배우 수상 기록이 비어 있었음)
 // 위키데이터(P166)에는 한국 배우의 상이 거의 없어서(확인한 126명 중 114명이 0건) 두 번째 출처로 씀. 화면은 honors가 합쳐서 돌려줌
 // 문서 찾기: 위키데이터의 TMDB 번호(P4985)로 이어진 문서, 없으면 이름이 같고 태어난 해와 배우 분류가 맞는 문서만
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const doc = new Map<number, string>();
     for (const x of L) for (const t of cand(x)) { const c = src.get(t); if (c && (wd.has(x.id) || isActor(c, by(x)))) { doc.set(x.id, c); title.set(x.id, t); break; } }
     const subs = await pages(L.flatMap((x) => subPages(doc.get(x.id) || "", bare(x)))); if (!subs) return J({ error: "wikipedia sub" }, 502);
-    const res = L.map((x) => { const c = doc.get(x.id); if (!c) return { x, a: null }; let a = parseAwards(c); for (const s of subPages(c, bare(x))) { const d = subs.get(s), z = d ? parseAwards(d, true) : []; if (z.length > a.length) a = z; } return { x, a }; });
+    const res = L.map((x) => { const c = doc.get(x.id); if (!c) return { x, a: null }; let a = parseAwards(c); for (const s of subPages(c, bare(x))) { const d = subs.get(s), z = d ? parseAwards(d, true) : []; if (z.length > a.length) a = z; } return { x, a: a.map(announced) }; });
     const sum = { people: L.length, wikidata: wd.size, doc: doc.size, with: res.filter((r) => r.a?.length).length, awards: res.reduce((s, r) => s + (r.a?.length || 0), 0) };
     if (b.dry) return J({ ...sum, res: res.map((r) => ({ id: r.x.id, name: r.x.name, t: title.get(r.x.id), sec: /\n=+[^=\n]*수상/.test(doc.get(r.x.id) || ""), a: r.a })) });
     // 새 줄을 넣고, 문서에서 사라진 옛 kowiki 줄만 지움. 한 건도 못 읽었으면 예전 기록을 그대로 둠

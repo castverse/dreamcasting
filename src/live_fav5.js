@@ -39,7 +39,7 @@ function f5Collage(L){const n=Math.min(4,L.length);return `<div class="f5-co n${
 const f5Pairs=L=>L.map(m=>`${esc(f5Ch(m))} ${esc(f5Nm(m.name))}`).join(', ');
 const F5_N=['','한','두','세','네','다섯'];
 function f5News(x,d,s){const n=s.nw&&s.nw[s.n%s.nw.length];if(!n)return '';const who=x.k==='w'?((n.names||[]).find(y=>(d.who||[]).includes(y))||d.who[0]):d.label;
- return f5Sec('now',f5Img(x.k==='w'?c2Ph(who):f5Face(x,d,0),'',dnS(who)),esc(n.title),esc([x.k==='w'?f5Nm(who):'',n.source||'',n.pub?tk2Ago(n.pub):''].filter(Boolean).join(', ')),f5Btn('소식 보기','news')+(s.nw.length>1?f5Btn('다른 소식','newsnx'):''))}
+ const g=F6_ON&&f6NwPics(x,s,d,(F6.st[d.key]||{}).L,1)[s.n%s.nw.length];return f5Sec('now',f5Img(g?g.u:x.k==='w'?c2Ph(who):f5Face(x,d,0),'',g&&g.t?`《${g.t}》`:dnS(g&&g.nm||who)),esc(n.title),esc([x.k==='w'?f5Nm(who):'',n.source||'',n.pub?tk2Ago(n.pub):''].filter(Boolean).join(', ')),f5Btn('소식 보기','news')+(s.nw.length>1?f5Btn('다른 소식','newsnx'):''))}
 function f5If(x,d,s){if(d.died)return '';const T=d.today||[],r=T[s.r],done=!r||!Object.keys(r).length;
  const back=s.last?f5Lk('방금 답 바꾸기','redo'):'';
  if(done){const m=(d.mine||[]).length;return f5Sec('if',x.k==='a'?f5Img(f5Face(x,d,1),'',d.label):f5Img(f5Po(d.po),'po',d.label),T.length?'오늘 배역은 <br>모두 골랐어요':'맡길 배역을 <br>찾는 중이에요',T.length?(x.k==='a'?'내일 새 배역이 와요':'배역마다 언제든 다시 고를 수 있어요'):'어울릴 배역을 찾으면 여기에 올려 드려요. 그동안 캐스팅에서 배역을 골라 보세요.',(T.length?'':f5Btn('캐스팅하러 가기','f6go'))+(m?f5Btn(x.k==='a'?'맡긴 배역 보기':`내가 만든 ${d.label} 보기`,'to',{to:'keep'}):'')+back)}

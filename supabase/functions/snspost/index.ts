@@ -24,13 +24,23 @@ const META: Record<string, { env: string; base: string; ver: string; grant: stri
   threads: { env: "THREADS_TOKEN", base: "https://graph.threads.net", ver: "/v1.0", grant: "th_refresh_token" },
   instagram: { env: "INSTAGRAM_TOKEN", base: "https://graph.instagram.com", ver: "", grant: "ig_refresh_token" },
 };
+/* 인스타그램 통합 로그인(Unified login) 토큰은 IG로 시작하지 않음. graph.facebook.com을 쓰고 /me가 계정이 아니라서 연결된 계정 번호를 따로 찾음. 갱신도 하지 않음 */
+const FB = { base: "https://graph.facebook.com", ver: "/v26.0" };
+const unified = (ch: string, tok: string) => ch === "instagram" && !/^IG/.test(tok);
+async function account(ch: string, tok: string): Promise<{ id: string; name: string }> {
+  if (!unified(ch, tok)) return { id: "me", name: (await meta(ch, tok, "/me", { fields: "id,username" })).username || "" };
+  const l: any[] = (await meta(ch, tok, "/me/assigned_instagram_accounts", { fields: "id,username" })).data || [];
+  const a = l.find((x) => String(x.username).toLowerCase() === OFFICIAL[ch]) || l[0];
+  if (!a) throw new PostErr("이 열쇠에 연결된 인스타그램 계정이 없어요");
+  return { id: String(a.id), name: a.username || "" };
+}
 const sha = async (t: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function token(ch: string, refresh = false): Promise<string> {
   const m = META[ch], seed0 = env(m.env); if (!seed0) return "";
   const seed = await sha(seed0); let st: any = null; try { st = JSON.parse((await rpc("sns_tok", { p_ch: ch })) || "null"); } catch (_) { /* 새로 저장 */ }
   if (!st || st.seed !== seed) { st = { seed, tok: seed0, at: Date.now() }; await rpc("sns_tok_put", { p_ch: ch, p_v: JSON.stringify(st) }); }
   secrets.push(seed0, st.tok);
-  if (refresh && Date.now() - st.at > 7 * 864e5) {
+  if (refresh && !unified(ch, st.tok) && Date.now() - st.at > 7 * 864e5) {
     try {
       const r = await fetch(`${m.base}/refresh_access_token?grant_type=${m.grant}&access_token=${encodeURIComponent(st.tok)}`, { signal: AbortSignal.timeout(15000) }), d = await r.json();
       if (r.ok && d.access_token) { st = { seed, tok: d.access_token, at: Date.now() }; secrets.push(st.tok); await rpc("sns_tok_put", { p_ch: ch, p_v: JSON.stringify(st) }); }
@@ -39,7 +49,7 @@ async function token(ch: string, refresh = false): Promise<string> {
   return st.tok;
 }
 async function meta(ch: string, tok: string, path: string, q: Record<string, string> = {}, post = false): Promise<any> {
-  const m = META[ch], pub = path.endsWith("_publish"), p = new URLSearchParams({ ...q, access_token: tok }), u = m.base + m.ver + path;
+  const m = unified(ch, tok) ? FB : META[ch], pub = path.endsWith("_publish"), p = new URLSearchParams({ ...q, access_token: tok }), u = m.base + m.ver + path;
   let r: Response, t = "";
   try { r = post ? await fetch(u, { method: "POST", body: p, signal: AbortSignal.timeout(40000) }) : await fetch(`${u}?${p}`, { signal: AbortSignal.timeout(20000) }); t = await r.text(); }
   catch (e) { throw new PostErr(safe(e), pub); }
@@ -59,7 +69,9 @@ async function ready(ch: string, tok: string, id: string) {
 }
 async function postMeta(ch: string, w: any) {
   const tok = await token(ch); if (!tok) throw new PostErr("열쇠가 없어요", false, true);
-  const th = ch === "threads", path = th ? "/me/threads" : "/me/media", key = th ? "text" : "caption", im: string[] = w.images, base: Record<string, string> = { [key]: w.body };
+  const th = ch === "threads", ac = unified(ch, tok) ? await account(ch, tok) : { id: "me", name: OFFICIAL[ch] };
+  if (ac.name.toLowerCase() !== OFFICIAL[ch]) throw new PostErr(`공식 계정(@${OFFICIAL[ch]})이 아니에요`);
+  const path = `/${ac.id}/${th ? "threads" : "media"}`, key = th ? "text" : "caption", im: string[] = w.images, base: Record<string, string> = { [key]: w.body };
   if (w.reply_to && th) base.reply_to_id = w.reply_to;
   if (!th && !im.length) throw new PostErr("인스타그램은 그림이 있어야 올릴 수 있어요");
   let c: any;
@@ -69,7 +81,7 @@ async function postMeta(ch: string, w: any) {
     c = await meta(ch, tok, path, { ...base, media_type: "CAROUSEL", children: kids.join(",") }, true);
   } else c = await meta(ch, tok, path, { ...base, ...(im.length ? { image_url: im[0] } : {}), ...(th ? { media_type: im.length ? "IMAGE" : "TEXT" } : {}) }, true);
   await ready(ch, tok, c.id);
-  const p = await meta(ch, tok, th ? "/me/threads_publish" : "/me/media_publish", { creation_id: c.id }, true);
+  const p = await meta(ch, tok, path + "_publish", { creation_id: c.id }, true);
   let url: string | null = null; try { url = (await meta(ch, tok, `/${p.id}`, { fields: "permalink" })).permalink || null; } catch (_) { /* 주소만 못 받음 */ }
   return { id: String(p.id), url };
 }
@@ -116,7 +128,7 @@ async function check() {
         if (!xk()) v.need = true;
         else if (old.x?.ok && Date.now() - Date.parse(old.x.at) < 6 * 864e5) v = old.x; // 확인도 돈이 들 수 있어 일주일에 한 번
         else v.name = (await xcall("GET", "https://api.x.com/2/users/me")).data?.username;
-      } else { const t = await token(ch, true); if (!t) v.need = true; else v.name = (await meta(ch, t, "/me", { fields: "id,username" })).username; }
+      } else { const t = await token(ch, true); if (!t) v.need = true; else v.name = (await account(ch, t)).name; }
       if (v.name) { v.ok = String(v.name).toLowerCase() === OFFICIAL[ch]; if (!v.ok) v.err = `공식 계정(@${OFFICIAL[ch]})이 아니에요`; }
       else if (!v.need) v.err = "계정 이름을 읽지 못했어요";
     } catch (e) { v.err = safe(e); }

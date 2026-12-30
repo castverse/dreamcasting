@@ -21,7 +21,7 @@ const ask = async (p: string, max = 4000) => parse((await callAi(p, { feature: "
 
 /** 이 판이 어떤 상상인지. AI가 실제 제작 소식으로 쓰지 않게 정해진 말로 */
 const FRAME: Record<string, string> = {
-  k2: "같은 나라 배우로 지금 다시 만든다면", us2k: "한국 배우로 한국판을 만든다면", k2us: "할리우드 배우로 미국판을 만든다면", k2jp: "일본 배우로 일본판을 만든다면", k2cn: "중국 배우로 중국판을 만든다면",
+  k2: "지금 새로 캐스팅한다면", us2k: "한국 배우로 한국판을 만든다면", k2us: "할리우드 배우로 미국판을 만든다면", k2jp: "일본 배우로 일본판을 만든다면", k2cn: "중국 배우로 중국판을 만든다면",
   wn: "소설을 실사로 만든다면", ip2live: "실사로 만든다면", bio: "이 인물의 이야기를 새로 만든다면", orig: "이 작품을 캐스팅한다면",
 };
 const xLen = (t: string) => [...t].reduce((n, c) => n + (c.codePointAt(0)! > 0x10ff ? 2 : 1), 0);
@@ -45,7 +45,7 @@ async function news(dry: boolean, max: number) {
   const list = cands.map((c) => ({ id: c.id, 작품: c.title, 상상: FRAME[c.cat] || FRAME.orig, 배역: c.roles.slice(0, 6), 소식: c.news.map((n: any) => ({ id: n.id, 종류: n.kind, 날짜: String(n.pub || "").slice(0, 10), 제목: n.title, 요약: n.summary })) }));
   const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
-글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우"처럼 돌려 말하거나 빼기.
+글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
 ${VOICE}
 출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"소식, 질문, 댓글로 한 명씩 적어 달라는 말, 60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"ask":"그림에 크게 넣을 질문, ~다면을 담아 띄어쓰기 포함 14~32자","sub":"소식 한 줄, 14~40자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
@@ -61,14 +61,16 @@ ${VOICE}
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
-      const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래 중 하나라도 해당하면 ok를 false로, 아니면 true로.
+      const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래에 해당하는 구절만 글에서 그대로 옮겨 bad에 적고, 없으면 빈 목록을 내세요. 기사와 맞는 구절은 적지 마세요.
 1) 작품 소식을 말하는 문장에 기사 제목과 요약에 없는 사실이나 틀린 숫자, 날짜가 있음
 2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음
 3) 배우 개인의 근황, 논란, 사생활을 다룸
+4) 배우, 작가, 감독 등 실존 인물의 이름이 있음(배역 이름은 괜찮음)
 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
 기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}(${r.about || ""}), 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
-출력(JSON만): {"ok":true 또는 false,"why":"한 줄"}`).catch(() => ({ ok: false, why: "확인 실패" }));
-      if (ck.ok !== true) { fix.push(`${c.id}: ${ck.why}`); log.push(fix[fix.length - 1]); continue; }
+출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`).catch(() => null);
+      const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];
+      if (hit.length) { fix.push(`${c.id}: ${hit.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       got.push({ c, r, n, p, tags, why: tidy(it.why) });
     }
     if (got.length || !fix.length || turn > 1) break;

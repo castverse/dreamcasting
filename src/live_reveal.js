@@ -15,7 +15,7 @@ function crMine(r){let id=r.mine,p=null;if(!id){p=pend().find(x=>x.rid===r.id);i
 function crBill(t,r){const w=(TOPICS||[]).find(x=>x.id===t.id),R=t.roles.length>1||!w?t.roles:w.roles||[],L=R.filter(x=>x.id!==r.id&&!x._re).map(x=>{const c=crMine(x);return {ch:chS(x.ch),nm:c?c.name:x.orig,my:!!c}}).filter(x=>x.nm);
  return L.sort((a,b)=>b.my-a.my).slice(0,3).map(x=>`<li class="${x.my?'my':''}"><span>${esc(x.ch)}</span><b>${esc(crNm(x.nm))}</b></li>`).join('')}
 /* 나와 같은 선택. 다섯 표가 안 모인 배역은 순위나 비율 없이 */
-function crFan(tot0,mine0){return !tot0?'이 배역의 첫 캐스팅이에요':!mine0?'이 배우를 떠올린 첫 번째 팬이에요':tot0+1<LOWN?`지금까지 <b>${fmt(tot0+1)}명</b>이 이 배역을 캐스팅했어요`:`나와 같은 배우를 고른 팬 <b>${fmt(mine0)}명</b>`}
+function crFan(tot0,mine0){return !tot0?'이 배역의 첫 캐스팅이에요':!mine0?'이 배우를 떠올린 첫 번째 팬이에요':tot0+1<LOWN?'나와 같은 배우를 고른 팬이 있어요':`나와 같은 배우를 고른 팬 <b>${fmt(mine0)}명</b>`}
 {const f=showPeek;showPeek=function(r,me,pk,n,t){const x=f.apply(this,arguments);try{if(CR_ON&&me&&t)crScene(document.getElementById('dkPeek'),r,me,pk,t)}catch(e){console.warn('reveal',e)}return x}}
 function crScene(p,r,me,pk,t){const box=p&&p.querySelector('.pk2'),top=box&&box.querySelector('.pk2-top');if(!top)return;
  const c=(r.cands||[]).find(x=>x.name===me)||{},keep=!!c.keep||me===r.orig,tot0=pk?+pk.total||0:0,mine0=pk?+pk.mine||0:0,few=tot0+1<LOWN;

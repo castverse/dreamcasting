@@ -41,8 +41,8 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   ${gateRotHTML('gtH')}
   <form class="gt-f" autocomplete="off"><input id="gtIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}"><button id="gtGo" type="submit">초대 코드로 계속</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
-  <form class="gt-wl" id="gtWl" autocomplete="on" hidden><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요.</span></label><button class="gt-wlb2" type="submit">대기 명단에 올리기</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
-  <div class="gt-2"><button type="button" class="gt-lnk" data-act="gt-wl" id="gtWlT">초대 코드가 없어요</button><button type="button" class="gt-lnk" data-act="gt-have">이미 계정이 있어요</button></div>
+  <form class="gt-wl" id="gtWl" autocomplete="on" hidden><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요.</span></label><button class="gt-wlb2" type="submit">대기 명단 신청하기</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
+  <div class="gt-2"><button type="button" class="gt-lnk" data-act="gt-wl" id="gtWlT">대기 명단 신청하기</button><button type="button" class="gt-lnk" data-act="gt-have">이미 계정이 있어요</button></div>
   </section>
   <section class="gt-st" id="gtSt2" hidden>
   <button type="button" class="gt-back" data-act="gt-back">‹ 코드 다시 넣기</button>
@@ -63,9 +63,16 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   else{try{localStorage.setItem(GATE.k,sessionStorage.getItem('dc_gate_ok')||'guest');sessionStorage.removeItem('dc_gate_ok')}catch(x){}try{track('gate_guest',{})}catch(x){}gatePass()}});
  gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}
  let ok='';try{ok=sessionStorage.getItem('dc_gate_ok')||''}catch(e){}
- if(ok)gateStage2(sessionStorage.getItem('dc_gate_by')||'');else if(code.length>=4)gateTry(true)}
+ if(ok)gateStage2(sessionStorage.getItem('dc_gate_by')||'');else if(code.length>=4)gateTry(true);else gateWaitChk()}
+/* 12/29 David: 대기 명단은 운영자가 승인하면 초대 코드가 나감(서버 502). 신청한 기기로 다시 오면 메일을 찾지 않아도 바로 통과 */
+const GTW_K='dc_wait';
+async function gateWaitChk(){let on='';try{on=localStorage.getItem(GTW_K)||''}catch(e){}if(!on)return;
+ let r=null;try{r=await rpc('waitlist_mine',{p_sid:localStorage.getItem('dcSid')||''})}catch(e){return}
+ const g=document.getElementById('gate'),i=g&&g.querySelector('#gtIn');if(!r||!i||i.value.trim()||g.querySelector('#gtSt1').hidden)return;
+ if(r.st==='ok'&&r.code){i.value=r.code;track('wait_in',{});gateMsg('신청이 승인됐어요. 바로 들어갈게요',true);gateTry(true)}
+ else gateMsg(r.st==='wait'?'대기 명단에 있어요. 승인되면 바로 열려요':'초대 메일을 보냈어요. 메일의 링크를 눌러 주세요',true)}
 /* 12/25 David: 스크롤 없이 한 화면. 대기 명단은 코드 칸 자리에 바꿔 넣음. on을 주면 그 상태로 */
-function gateWl(on){const g=document.getElementById('gate'),w=g&&g.querySelector('#gtWl'),f=g&&g.querySelector('form.gt-f'),t=g&&g.querySelector('#gtWlT');if(!w||!f||!t)return;const o=on===undefined?w.hidden:on;w.hidden=!o;f.hidden=o;g.querySelector('#gtMsg').hidden=o;t.textContent=o?'초대 코드 넣기':'초대 코드가 없어요'}
+function gateWl(on){const g=document.getElementById('gate'),w=g&&g.querySelector('#gtWl'),f=g&&g.querySelector('form.gt-f'),t=g&&g.querySelector('#gtWlT');if(!w||!f||!t)return;const o=on===undefined?w.hidden:on;w.hidden=!o;f.hidden=o;g.querySelector('#gtMsg').hidden=o;t.textContent=o?'초대 코드 넣기':'대기 명단 신청하기'}
 /* 2단계(로그인). by가 null이면 "이미 계정이 있어요"로 온 사람: 초대 확인 표시와 게스트 줄 없음 */
 function gateStage2(by){const g=document.getElementById('gate');if(!g)return;const s1=g.querySelector('#gtSt1'),s2=g.querySelector('#gtSt2');if(!s2)return;
  s1.hidden=true;s2.hidden=false;const c=g.querySelector('#gtChip'),gu=g.querySelector('#gtGuest'),inv=by!==null;
@@ -128,7 +135,7 @@ async function gateTry(auto){if(GATE.busy)return;const i=document.getElementById
 let GTW=false;async function gateWait(){if(GTW)return;const e=document.getElementById('gtWlE'),a=document.getElementById('gtWlA'),m=document.getElementById('gtWlM'),say=(t,ok)=>{if(m){m.textContent=t;m.className='gt-m'+(ok?' ok':t?' no':'')}};
  const v=(e&&e.value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say('이메일 주소를 확인해 주세요');return}if(!a||!a.checked){say('알림을 받으려면 동의가 필요해요');return}
  GTW=true;try{const r=await rpc('waitlist_join',{email:v,sid:localStorage.getItem('dcSid')||null,src:typeof EXM!=='undefined'&&EXM.wait?'exam':'gate',agree:true});
-  if(r&&r.ok){say('대기 명단에 올렸어요. 문이 열리면 이 주소로 알려 드릴게요',true);track('wait_join',{});const f=document.getElementById('gtWl');if(f)f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
+  if(r&&r.ok){try{localStorage.setItem(GTW_K,'1')}catch(x){}say('신청했어요. 승인되면 메일로 초대 코드가 가요',true);track('wait_join',{});const f=document.getElementById('gtWl');if(f){f.querySelectorAll('input,button').forEach(x=>x.disabled=true);f.classList.add('ok')}}
   else say(r&&r.why==='limit'?'오늘은 더 신청할 수 없어요. 내일 다시 해 주세요':'신청하지 못했어요. 다시 눌러 주세요')}catch(x){say('잠시 연결이 불안정해요. 다시 눌러 주세요')}finally{GTW=false}}
 function gatePass(){const g=document.getElementById('gate');if(g)g.remove();document.documentElement.classList.remove('gt-on');
  /* 12/14 David: 공유 링크(?invite=코드#판, #a/배우 등)로 들어와 통과하면 그 화면을 그대로 보여 줌. DNA 분석 첫 화면은 홈 주소로 들어올 때만 */
@@ -225,7 +232,7 @@ html:not(.nosk) body #gate{background:#0A0A0B!important}
 .gt-b.g .gdot,.oh-acc .lg.g .gdot{width:16px;height:16px}
 .gt-b.kko,.oh-acc .lg.kko{background:#FEE500;color:#191919;border:1px solid #FEE500}.gt-b.kko svg,.oh-acc .lg.kko svg{fill:#191919}
 .oh-acc{width:100%;display:flex;flex-wrap:wrap;gap:10px}.oh-acc small{width:100%;text-align:center;color:rgba(244,241,232,.6);font-size:12px}
-#gate .gt-wlt{margin-top:14px;background:none;border:0;color:rgba(244,241,232,.7);font-size:13px;padding:8px;cursor:pointer}#gate .gt-wlt b{color:var(--info,#F4F1E8);text-decoration:underline;text-underline-offset:3px;font-weight:600}#gate .gt-wl{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}#gate .gt-wl[hidden]{display:none}#gate .gt-wls{margin:0;font-size:13px;color:rgba(244,241,232,.75);text-align:center}#gate .gt-wl input[type=email]{height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(0,0,0,.45);color:#F4F1E8;font-size:16px;padding:0 14px}#gate .gt-wlc{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:rgba(244,241,232,.7);text-align:left}#gate .gt-wlc input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--cta,#FF7A1A)}#gate .gt-wlb{height:52px;border-radius:14px}#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
+#gate .gt-wlt{margin-top:14px;background:none;border:0;color:rgba(244,241,232,.7);font-size:13px;padding:8px;cursor:pointer}#gate .gt-wlt b{color:var(--info,#F4F1E8);text-decoration:underline;text-underline-offset:3px;font-weight:600}#gate .gt-wl{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px}#gate .gt-wl[hidden],#gate .gt-wl.ok .gt-wlc,#gate .gt-wl.ok .gt-wlb2{display:none}#gate .gt-wls{margin:0;font-size:13px;color:rgba(244,241,232,.75);text-align:center}#gate .gt-wl input[type=email]{height:52px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(0,0,0,.45);color:#F4F1E8;font-size:16px;padding:0 14px}#gate .gt-wlc{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5;color:rgba(244,241,232,.7);text-align:left}#gate .gt-wlc input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--cta,#FF7A1A)}#gate .gt-wlb{height:52px;border-radius:14px}#gate .gt-n{margin:10px 0 0;color:rgba(244,241,232,.45);font-size:12px;line-height:1.5}
 #gate .gt-st{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}#gate .gt-st[hidden]{display:none}
 #gate .gt-f .b.big{height:52px;border-radius:14px;width:100%}
 #gate .gt-wlb2{height:50px;border-radius:14px;border:1px solid rgba(244,241,232,.25);background:rgba(20,20,20,.8);color:#F4F1E8;font:600 15px inherit;cursor:pointer}

@@ -34,7 +34,7 @@ function exmHTML(){const s=EXM.st;
   <div class="exm-ft"><p>놀이로 만든 증서입니다.<br>실제 자격과 관계없습니다.</p>${EXM_SEAL()}</div></div>
   <button type="button" class="ds-btn wide" data-exm="share">${r.pass?'합격증':'통지서'} 자랑하기</button>
   <div class="exm-2"><button type="button" class="ds-btn sec" data-exm="note">해설 보기</button><button type="button" class="ds-btn sec" data-exm="again">다시 응시하기</button></div>
-  <button type="button" class="ds-link exm-l" data-exm="${gate?'wait':'close'}">${gate?'대기 명단에 올리기':'진짜 캐스팅하러 가기'}</button>`}
+  <button type="button" class="ds-link exm-l" data-exm="${gate?'wait':'close'}">${gate?'대기 명단 신청하기':'진짜 캐스팅하러 가기'}</button>`}
 function exmPaint(){const o=document.getElementById('exmOv');if(!o)return;o.innerHTML=`<div class="exm-in s-${EXM.st}">${exmHTML()}</div>`;o.scrollTop=0;exmSave();const h=o.querySelector('h1');if(h)try{h.focus({preventScroll:true})}catch(e){}}
 function exmGo(st){EXM.st=st;exmPaint()}
 function exmOpen(from){if(exmOn())return;exmFont();const o=document.createElement('div');o.id='exmOv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','캐스팅 디렉터 자격시험');document.body.appendChild(o);document.documentElement.classList.add('exm-on');if(EXM.st==='grade')EXM.st='res';exmPaint();exmTrack('exam_open',{from})}

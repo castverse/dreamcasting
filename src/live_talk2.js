@@ -45,7 +45,7 @@ function tk2Why(x){if(!x.cand)return '';const w=IA_WHY.find(([,l])=>String(x.bod
 const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐스팅 소식',press:'제작 소식',shoot:'제작 소식',release:'공개 소식',award:'수상 소식',variety:'예능 소식',incident:'사건 사고'};
 /* 12/24 David: 지인 초대 전 채우는 글은 운영팀 이름을 밝히고 팬 이야기라고 부르지 않음(docs/rules/2026-12-24-ops-posts.md) */
 const TK2_OPS='캐스트버스 운영팀',tk2Ops=x=>x.nick===TK2_OPS;
-function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?'운영팀 질문':tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
+function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?(x.hd?'운영팀 캐스팅 예시':'운영팀 질문'):tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
 function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title].filter(Boolean)}
 /* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
 function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}
@@ -135,7 +135,7 @@ function tk2SDel(b){const k=b.dataset.k,ref=b.dataset.ref;favSaveLocal(favLocal(
 async function tk2Data(){
  /* 12/23: 이야기, 소식, 내 표, 내 최애를 한꺼번에 받음(예전에는 차례로) */
  const mine=tk2Mine(),fav=tk2Fav();
- await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{/* 12/28 포럼(483): 배우 팬 토론 글과 내 좋아요까지. 서버가 예전이면 talk_feed */IATK.d=await (typeof FO_ON!=='undefined'&&FO_ON?rpc('forum_feed',{lim:80}).catch(()=>rpc('talk_feed',{lim:40})):rpc('talk_feed',{lim:40}))||[];IATK.lim=80;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
+ await Promise.all([(async()=>{if(!IATK.d||(IATK.lim||20)<40||Date.now()-IATK.at>60e3){try{/* 12/28 포럼(483): 배우 팬 토론 글과 내 좋아요까지. 서버가 예전이면 talk_feed */IATK.d=await (typeof FO_ON!=='undefined'&&FO_ON?rpc('forum_feed',{lim:120}).catch(()=>rpc('talk_feed',{lim:40})):rpc('talk_feed',{lim:40}))||[];IATK.lim=120;IATK.at=Date.now();IATK.err=0}catch(e){IATK.d=IATK.d||[];IATK.err=1}}
  TK2.err=IATK.err?1:0;/* 이야기 탭의 다른 칸(live_ia.js talkMount)이 먼저 받다가 실패해도 빈 목록으로 보이지 않게 */})(),(async()=>{
  if(!NW.d||Date.now()-NW.at>120e3||(TK2_GRP&&!TK2.raw)){try{const raw=await rpc('news_feed',{lim:40})||[];raw.forEach(x=>{x.title=nwDec(x.title);x.summary=x.summary&&nwDec(x.summary)});TK2.raw=raw.slice();NW.d=nwUniq(raw);NW.at=Date.now()}catch(e){NW.d=NW.d||[]}}})()]);
  /* 사진 없는 기사 배우: 모든 기사의 첫 배우를 먼저, 그다음 2~4번째. 이미 물어본 이름은 빼서 loadNames 한 번(38명)에 새 이름만 */

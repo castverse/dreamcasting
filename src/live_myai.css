@@ -1,0 +1,7 @@
+/* @load 20261230-0800 배역 투표의 "내 AI의 추천 보기"(live_myai.js). 보라는 내 AI가 쓴 것에만 */
+#dt .mya-c{position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 11px;border-radius:5px;transform:skewX(-8deg);background:var(--ds-ai);color:#111;font:700 14px/1.5 var(--ds-f-body);letter-spacing:0;white-space:nowrap}
+#dt .mya-c>b{display:block;font-weight:700;transform:skewX(8deg)}
+#dt .mya-w{max-height:100px;overflow:auto;font-weight:700;font-size:17px;line-height:1.45;color:#111;word-break:keep-all;overflow-wrap:anywhere}
+#dt .mya-w:focus-visible{outline:3px solid #111;outline-offset:4px}
+#dt .mya-b{margin:0 0 10px 6px;height:46px}
+#dt .mya-b~.s8-lk{margin-top:10px}

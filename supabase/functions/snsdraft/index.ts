@@ -141,17 +141,16 @@ hook: ${p.hook}
     out = (await ask(base + `\n지난번 답에서 고칠 점: ${fix.join(" | ")}`, 6000)).items || [];
   }
   const ids: unknown[] = [], camp = "news-" + new Date().toISOString().slice(0, 10);
+  const cards = got.map((g) => cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `${dry ? "dry" : camp}-${g.c.id}`).catch((e) => { log.push("그림: " + String(e).slice(0, 120)); return ""; }));
   for (const [i, g] of got.entries()) {
     const link = (s: string) => `https://castverse.app/?s=sns-${s}-{n}&ro=${g.r.id}#${g.c.id}`;
     const one = { campaign: camp, seq: i + 1, title: `${g.c.title}, ${g.r.ch}`, topic_id: g.c.id, src: { news: g.n.id, role: g.r.id, url: g.n.url, title: g.n.title, source: g.n.source, pub: g.n.pub, why: g.why } };
-    const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}` }];
+    // 세 곳 모두 같은 포스터 그림(12/29 David). 그림이 실패하면 Threads와 X는 글만, 인스타그램은 그림이 있어야 해서 뺌
+    const img = await cards[i]; if (!img) log.push(`${g.c.id}: 그림 없음`); const images = img ? [img] : [];
+    const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}`, images }];
     if (i === 0) {
-      rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}` });
-      const body = `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`;
-      try {
-        if (dry) ids.push({ card: await cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `dry-${g.c.id}`) });
-        else rows.push({ ...one, channel: "instagram", body, images: [await cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `${camp}-${g.c.id}`)] });
-      } catch (e) { log.push("인스타그램 그림: " + String(e).slice(0, 120)); }
+      rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}`, images });
+      if (img) rows.push({ ...one, channel: "instagram", body: `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`, images });
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));
   }

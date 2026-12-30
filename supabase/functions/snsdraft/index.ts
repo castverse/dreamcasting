@@ -34,13 +34,14 @@ const VOICE = `말투: 한국어 존댓말(~요). 배우와 작품을 아끼는 
 async function bad(t: string, max: number, tid: string | null, x = false, okNames: string[] = []): Promise<string | null> {
   if (t.length < 15) return "너무 짧음"; const n = x ? xLen(t) : [...t].length;
   if (n > max) return `글자 수 ${n}/${max}`;
+  const w = t.match(/(?<![가-힣])(?!원작|이번|작품|영화|드라마|웹툰|소설|담당|유명|신인|각본|총괄)[가-힣]{2,4} (작가|감독|PD)(?![가-힣]*상)/); if (w) return `실존 인물 이름 "${w[0]}"`;
   const b = t.match(BAD); if (b) return `쓰면 안 되는 말 "${b[0]}"`;
   const nm = ((await rpc("sns_names_in", { p_txt: t, p_tid: tid })) as string[]).filter((q) => !okNames.includes(q));
   return nm.length ? `실존 인물 이름 ${nm.join(", ")}` : null;
 }
 
 /** 예매 수는 "36만 장" 대신 "36만 명"으로(12/29 David) */
-const people = (t: string) => t.replace(/(예매[^.!?\n]{0,16}?\d[\d,.]*\s*[만천]?\s*)장(?=을|이|은|도|의|에|\s|[.,!?)…]|$)/g, "$1명");
+const people = (t: string) => t.replace(/누구가/g, "누가").replace(/(예매[^.!?\n]{0,16}?\d[\d,.]*\s*[만천]?\s*)장(?=을|이|은|도|의|에|\s|[.,!?)…]|$)/g, "$1명");
 const TM = "https://image.tmdb.org/t/p/", ANON = Deno.env.get("SUPABASE_ANON_KEY") || SR;
 const grab = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("포스터 " + r.status); return new Uint8Array(await r.arrayBuffer()); };
 const art = async (x: { p: string; w: number; h: number }, top: number): Promise<Art> => ({ data: dataUrl(await grab(TM + "w1280" + x.p)), w: x.w, h: x.h, top });
@@ -53,12 +54,19 @@ async function poster(tid: string, want = "", top = 0.08): Promise<Art | null> {
   if (want) { const x = P.find((q) => q.p === want); return x ? await art(x, top) : null; }
   const L = P.filter((x) => x.l).sort((a, z) => rk(a.l) - rk(z.l) || (z.v || 0) - (a.v || 0)).slice(0, 10); if (!L.length) return null;
   const im = await Promise.all(L.map(async (x) => dataUrl(await grab(TM + "w185" + x.p)))), sh = dataUrl(await draw(() => sheet(im))).split(",")[1];
-  const a = parse((await callAi(`《${t.title}》 포스터 ${L.length}장에 0부터 번호를 붙였어요. SNS 카드 위쪽에 쓸 공식 포스터 하나를 고르세요.
+  const a = parse((await callAi(`《${t.title}》 포스터 ${L.length}장에 0부터 번호를 붙였어요. SNS 카드 위쪽에 쓸 공식 포스터를 좋은 순서로 최대 3개 고르세요.
 반드시: 배우 얼굴이 크게 보이지 않을 것(풍경, 사물, 뒷모습, 실루엣, 아주 작은 사람, 그림은 괜찮음. 얼굴이 포스터 너비의 8분의 1보다 크면 안 됨). 작품 제목 글자가 있을 것. 팬이 만든 것처럼 보이지 않을 것. 피, 무기로 사람을 겨누는 장면, 노출 없음.
-그중 한국어 제목 > 한눈에 작품이 떠오르는 그림 순. 조건에 맞는 것이 없으면 i를 -1로.
+그중 한국어 제목 > 한눈에 작품이 떠오르는 그림 순. 조건에 맞는 것이 없으면 빈 목록. 억지로 고르지 않기.
 top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 핵심 그림이 함께 보이도록 위에서 얼마나 내려서 시작할지 0~0.4. 사람이 있으면 머리 위로 여백이 남게.
-출력(JSON만): {"i":번호,"top":0.1,"why":"한 줄"}`, { feature: "snsdraft", json: true, temperature: 0.1, timeoutMs: 60000, maxTokens: 2000, image: { mt: "image/jpeg", data: sh } })).text);
-  const x = Number.isInteger(a.i) ? L[a.i] : null; return x ? await art(x, Number(a.top) || 0) : null;
+출력(JSON만): {"pick":[{"i":번호,"top":0.1}]}`, { feature: "snsdraft", json: true, temperature: 0.1, timeoutMs: 60000, maxTokens: 2000, image: { mt: "image/jpeg", data: sh } })).text);
+  // 고른 것을 하나씩 크게 다시 봄. 여러 장을 한 번에 보면 얼굴이 큰 포스터를 통과시키는 일이 있었음(12/29 시험)
+  for (const k of (Array.isArray(a.pick) ? a.pick : []).slice(0, 3)) {
+    const x = Number.isInteger(k.i) ? L[k.i] : null; if (!x) continue;
+    const v = parse((await callAi(`이 포스터를 보고 답하세요. faces: 이목구비를 알아볼 수 있는 사람 얼굴의 수(뒷모습, 실루엣, 점처럼 작은 사람은 빼기). big: 가장 큰 얼굴의 너비가 포스터 너비에서 차지하는 비율 0~1. title: 작품 제목 글자가 보이는지.
+출력(JSON만): {"faces":0,"big":0,"title":true}`, { feature: "snsdraft", json: true, temperature: 0, timeoutMs: 40000, maxTokens: 1000, image: { mt: "image/jpeg", data: dataUrl(await grab(TM + "w500" + x.p)).split(",")[1] } })).text);
+    if (typeof v.faces === "number" && v.title === true && (v.faces === 0 || (typeof v.big === "number" && v.big < 0.08 && v.faces < 3))) return await art(x, Number(k.top) || 0);
+  }
+  return null;
 }
 /** 그림은 따로 부른 실행에서 만듦. 글 쓰기와 한 번에 하면 서버 한도(546)에 걸림 */
 async function cardFar(tid: string, title: string, hook: string, ask: string, name: string): Promise<string> {

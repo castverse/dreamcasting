@@ -2,7 +2,7 @@
    live_share2.js의 slRender(고르기)와 slResult(고른 뒤)만 바꿈. 누르는 곳의 data-act, 기록, 후보 섞기, 나가는 길은 그대로.
    고르기 전: 원작 배우 옆에 후보 한 명이 크게 서고 2.6초마다 바뀜. 주황 띠의 질문이 그 이름으로 완성됨. 나머지 후보는 세로로 긴 창이면 아래 줄, 가로로 긴 창이면 오른쪽에 세 칸.
    고른 뒤: 고른 배우가 넓어지고 주황 면에 결과와 다음 할 일. 규칙 docs/rules/2026-12-30-share-diagonal.md. 끄기 SL4_ON=false, 한 기기 ?sl4=0 */
-var SL4_ON=!/[?&]sl4=0/.test(location.search);
+var SL4_ON=!(SL.q&&SL.q.o4);
 const S4={hot:0,over:false,at:0,n:0,nm:[],W:0,H:0,ro:null,op:null,cr:'',kd:'',t:0};
 const S4_T=.1405;/* tan 8도 */
 const s4Calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -61,7 +61,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#dSheet [d
 const SL={q:null,d:null,done:0,pg:0,off:false};
 const SL_K='dc_sl';/* 새로고침해도 그 배역을 이어 감(입구를 지나기 전, 이 탭에서만) */
 (function(){let q;try{q=new URLSearchParams(location.search)}catch(e){return}const s=q.get('s'),r=q.get('r')||'',ro=+q.get('ro')||0;
- if(s&&(r||ro)){SL.q={s:s.slice(0,12),r:r.slice(0,40),ro,c:+q.get('c')||0,dn:SL_DN.test(q.get('dn')||'')?q.get('dn'):''};
+ if(s&&(r||ro)){SL.q={s:s.slice(0,12),r:r.slice(0,40),ro,c:+q.get('c')||0,dn:SL_DN.test(q.get('dn')||'')?q.get('dn'):'',...(q.get('sl4')==='0'?{o4:1}:{})};
   const keep=new URLSearchParams();if(q.get('invite'))keep.set('invite',q.get('invite'));try{history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:'')+location.hash)}catch(e){}}
  else{try{SL.q=JSON.parse(sessionStorage.getItem(SL_K)||'null')}catch(e){}if(!SL.q)return;SL.q.re=1}
  let n=0;const go=()=>{if(typeof rpc!=='function'||typeof track!=='function'||typeof SID==='undefined'){if(++n<50)setTimeout(go,200);else slOut('fail');return}slStart()};setTimeout(go,300)})();

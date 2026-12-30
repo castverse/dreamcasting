@@ -94,27 +94,31 @@ async function news(dry: boolean, max: number) {
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
 글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
 훅(card.hook): 인스타그램 그림에 가장 크게 들어갈 한마디, 8~20자. 그 작품을 본 사람만 웃을 수 있는 소재(소품, 장소, 유명한 설정)로 캐스팅 현장처럼 능청스럽게. 광고 문구, 뻔한 질문, 말장난 억지, 배우나 배역 놀리기는 금지. 예: 모래 행성 영화면 "모래벌레는 섭외 끝났어요", "지원 자격: 모래 알레르기 없는 분". 이 예를 그대로 쓰지 말고 작품마다 새로 짓기.
-threads와 x도 소식을 그대로 옮기는 말투가 아니라, 그 작품을 아는 사람이 피식 웃을 한마디를 담기(훅을 그대로 베끼지 말고 결만 잇기). 예: "듄 파트 3 개봉, 사전 예매만 36만 명. 모래벌레 섭외는 끝났고 이제 폴만 남았어요. 한국 배우로 만든다면 누구일까요?" 농담은 한 글에 하나, 소식의 사실은 그대로. 먼저 joke를 짓고, threads에는 joke 문장을 글자 그대로 넣기. "마음이 찡하네요", "기대돼요", "다시 생각나요" 같은 감상은 농담이 아님. 좋은 농담은 작품 속 물건이나 규칙을 캐스팅 현장의 일로 바꿔 말함(예: "소품팀이 도깨비 방망이 예산을 아직 못 정했대요"는 지어낸 사실처럼 들려 안 되고, "메밀밭은 준비됐으니 도깨비만 오면 돼요"는 됨).
+threads와 x도 소식을 그대로 옮기는 말투가 아니라, 그 작품을 아는 사람이 피식 웃을 한마디를 담기(훅을 그대로 베끼지 말고 결만 잇기). 예: "듄 파트 3 개봉, 사전 예매만 36만 명. 모래벌레 섭외는 끝났고 이제 폴만 남았어요. 한국 배우로 만든다면 누구일까요?" "1위" 같은 순위 말이 들어간 글은 바로 버려져요. 순위 기사면 "많이들 보고 있어요"처럼 바꾸기. 농담은 한 글에 하나, 소식의 사실은 그대로. 먼저 joke를 짓고, threads에는 joke 문장을 글자 그대로 넣기. "마음이 찡하네요", "기대돼요", "다시 생각나요" 같은 감상은 농담이 아님. 좋은 농담은 작품 속 물건이나 규칙을 캐스팅 현장의 일로 바꿔 말함(예: "소품팀이 도깨비 방망이 예산을 아직 못 정했대요"는 지어낸 사실처럼 들려 안 되고, "메밀밭은 준비됐으니 도깨비만 오면 돼요"는 됨).
 insta는 훅과 이어지는 재치 있는 첫 문장으로 시작하고, 그다음 소식과 질문, 마지막에 댓글로 한 명만 적어 달라는 말. "실제 캐스팅이 아니에요" 같은 안내 문장은 쓰지 않기.
 ${VOICE}
 출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","joke":"농담 한 문장, 12~45자","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"hook":"훅 8~20자","ask":"훅 아래 작게 넣을 질문 한 줄, ~다면을 담아 띄어쓰기 포함 12~24자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
   let out: any[] = (await ask(base, 6000)).items || []; const got: any[] = [], log: string[] = [];
-  for (let turn = 0; turn < 3 && got.length < max; turn++) {
+  for (let turn = 0; turn < 4 && got.length < max; turn++) {
     const fix: string[] = [];
     for (const it of out) {
       const c = cands.find((q) => q.id === it.id), r = c?.roles.find((q: any) => q.id === +it.role), n = c?.news.find((q: any) => q.id === +it.news);
       if (!c || !r || !n || got.length >= max || got.some((g) => g.c.id === c.id)) { if (!c || !r || !n) log.push("번호 틀림"); continue; }
       const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), joke: tidy(it.joke), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
+      let jokeErr = ""; const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || p.joke.length > 60) jokeErr = "joke: 12~45자로"; else if (!flat(p.threads).includes(flat(p.joke))) p.threads = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.threads}`;
       const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.hook + " " + p.ask, 60, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
-      const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || !flat(p.threads).includes(flat(p.joke))) errs.push("threads: joke 문장이 그대로 들어 있지 않음");
+      if (jokeErr) errs.push(jokeErr);
       if (p.hook.length < 5 || p.hook.length > 24) errs.push("card.hook: 8~20자로");
       if (/실제 캐스팅|실제로 캐스팅/.test(p.insta)) errs.push("insta: 실제 캐스팅이 아니라는 안내 문장은 빼기");
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
       const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래에 해당하는 구절만 글에서 그대로 옮겨 bad에 적고, 없으면 빈 목록을 내세요. 기사와 맞는 구절은 적지 마세요.
+아래 joke와 card.hook은 사실 주장이 아니라 농담이라 1)과 2)로 문제 삼지 마세요(오디션, 섭외, 지원 자격 같은 말이 있어도 괜찮음).
+joke: ${p.joke}
+hook: ${p.hook}
 1) 작품 소식을 말하는 문장에 기사 제목과 요약에 없는 사실이나 틀린 숫자, 날짜가 있음
 2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음. 글마다 농담이 한마디씩 들어 있으므로 사물, 장소, 상상 속 존재를 섭외했다는 식의 말은 괜찮음(사람 배우가 정해졌다는 말만 문제)
 3) 배우 개인의 근황, 논란, 사생활을 다룸
@@ -127,7 +131,7 @@ ${VOICE}
       for (const k of Object.keys(p) as (keyof typeof p)[]) p[k] = people(p[k]);
       got.push({ c, r, n, p, tags, why: tidy(it.why) });
     }
-    if (got.length || !fix.length || turn > 1) break;
+    if (got.length || !fix.length || turn > 2) break;
     out = (await ask(base + `\n지난번 답에서 고칠 점: ${fix.join(" | ")}`, 6000)).items || [];
   }
   const ids: unknown[] = [], camp = "news-" + new Date().toISOString().slice(0, 10);

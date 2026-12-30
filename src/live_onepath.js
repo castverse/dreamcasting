@@ -59,7 +59,7 @@ window.addEventListener('click',e=>{if(!opLocked())return;if(e.target.closest(OP
    남으면 최대 DNS_UP배까지 키운 뒤 그래도 남는 높이는 칸 사이에 고르게 나눔. 장이 몇 개든, 장 안에 무엇이 있든 같은 규칙.
    장 안의 한 칸이 스스로 늘어나면(flex:1, 예 성향 지도) 남는 높이가 없으므로 그대로 둠 */
 const DNS_UP=1.25;
-function dnsFit(){const c=document.querySelector('#dna .dns-c.on');if(!c)return;if(!c.classList.contains('fit1'))c.classList.add('fit1');
+function dnsFit(){const c=document.querySelector('#dna:not(.f6h) .dns-c.on');if(!c)return;if(!c.classList.contains('fit1'))c.classList.add('fit1');
  const nav=c.querySelector(':scope>.dns-nav'),kids=[...c.children].filter(x=>!x.matches('.dns-bar,.dns-k,.dns-nav,.dns-mk'));
  kids.forEach(k=>{k.style.zoom='';k.style.marginTop=''});
  /* 배율을 건 칸의 좌표는 브라우저마다 달라서, 배율 없는 빈 표시를 버튼 바로 앞에 두고 그 자리를 잼 */

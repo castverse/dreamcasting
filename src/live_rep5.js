@@ -92,7 +92,7 @@ async function r5Await(t){try{const {data}=await sb.from('candidates').select('p
 /* 방금 고른 판 가운데 아직 안 고른 배역이 남은 판 */
 async function r5Rem(){const c={};(DNA.d.roles||[]).forEach(r=>{c[r.tid]=(c[r.tid]||0)+1});const done=new Set(dn9Log().map(x=>+x.r));
  for(const tid of Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,3)){try{const t=((await rpc('vote_deck',{lim:1,want:tid}))||[])[0];if(!t||t.id!==tid)continue;const L=(t.roles||[]).filter(r=>!r.mine&&!done.has(+r.id)&&(r.cands||[]).length>1);
-   if(L.length){const r=L[0],nm=r.cands.map(x=>x.name).slice(0,6);await loadNames(nm).catch(()=>{});return {tid,rid:+r.id,n:L.length,title:t.title,nm}}}catch(e){}}return null}
+   if(L.length){const r=L[0],nm=r.cands.map(x=>x.name).slice(0,6);await loadNames(nm).catch(()=>{});return {tid,rid:+r.id,n:L.length,title:t.title,nm,ch:chS(r.ch),orig:r.orig||''}}}catch(e){}}return null}
 function r5Pre(){if(!R5.pickP)R5.pickP=r5Suggest().catch(()=>({k:'vs'})).then(async s=>{R5.pick=s;/* 사진이 늦어도 제안은 먼저 씀 */
   try{const P=Object.values(DNA.pick).filter(x=>typeof x==='string');await loadNames([...P,...(DNA.d.roles||[]).flatMap(r=>(r.cands||[]).map(c=>c.name)),...(s.x?[s.x.n]:[])]).catch(()=>{})}catch(e){}return s});return R5.pickP}
 /* 큰 카드 그림: 같은 배역의 두 후보(VS, 촉), 배우 한 명, 별 다섯 자리, 남은 배역의 후보들 */

@@ -72,7 +72,7 @@ async function fstNear(b){if(FST.busy)return;const n=b.dataset.n||'';let t=null;
 async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn9Log().map(x=>+x.r):[]).concat(FST.done);FST.d0=done.length;
  let rows=[];FST.err=false;
  /* 12/21: 서버가 한 번 실패하면 잠깐 뒤 한 번 더(실패를 "맞는 판 없음"으로 읽지 않게) */
- for(let i=0;i<2;i++){try{rows=await rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8})||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}
+ for(let i=0;i<2;i++){try{rows=await (kind==='m'?/* 12/30 작품 두 편 + 배우 두 명(live_f64.js, 497). key는 '작품,작품|배우,배우' */rpc('first_pick4',{p_w:(String(key).split('|')[0]||'').split(',').filter(Boolean),p_a:(String(key).split('|')[1]||'').split(',').filter(Boolean).map(Number),p_done:done,p_lim:8}):rpc('first_deck',{p_kind:kind,p_key:key?String(key):null,p_done:done,p_prof:null,p_lim:8}))||[];FST.err=false;break}catch(e){rows=[];FST.err=true;if(!i)await new Promise(r=>setTimeout(r,700))}}
  FST.na=rows.filter(y=>y.why==='a').length;/* 고른 배우가 후보인 판 수(안내 문구용) */
  if(first&&first.rid)rows=[{tid:first.tid,rid:first.rid,why:'p',cands:first.cands||null}].concat(rows.filter(x=>+x.rid!==+first.rid));
  /* 12/21: 처음에 받아 둔 덱(24판)에 있는 판은 다시 받지 않음(판마다 vote_deck을 한 번씩 더 불러 가장 무거웠음). 10분 넘게 지났으면 새로 */
@@ -89,16 +89,16 @@ async function fstDeck(kind,key,first){const done=(typeof dn9Log==='function'?dn
  try{deck.forEach(t=>{[t.vposter,t.poster].forEach(u=>{const p=pfPath(u);if(p)pfAsk(p)});t.roles.forEach(r=>[r.orig,...(r.cands||[]).map(c=>c.name)].forEach(n=>{if(!n)return;[hcImg(n),IMG['p:'+n]].forEach(u=>{const p=pfPath(u);if(p)pfAsk(p)})}))})}catch(e){}
  return deck}
 /* 12/21: 고른 길을 기기에 남겨(dc_fst) 새로고침해도 같은 길로 이어 감. k는 a 배우, w 작품, r 배역, h 아무거나 */
-function fstSaved(){try{const o=JSON.parse(localStorage.getItem('dc_fst')||'null');return o&&/^[awrh]$/.test(o.k)?o:null}catch(e){return null}}
+function fstSaved(){try{const o=JSON.parse(localStorage.getItem('dc_fst')||'null');return o&&/^[awrhm]$/.test(o.k)?o:null}catch(e){return null}}
 function fstStart(b){const d=b.dataset;return fstGo({k:d.k,key:d.key,n:d.n||'',rid:d.rid,tid:d.tid})}
 async function fstGo(o,again,keep){if(FST.busy)return;FST.busy=true;const k=o.k,key=o.key||'',nm=o.n||'';
  FST.kind=k;FST.key=key;FST.name=nm;/* keep: 서버 오류로 잠깐 화제 판을 보일 때는 원래 고른 길을 지우지 않음 */
  try{if(!keep)localStorage.setItem('dc_fst',JSON.stringify({k,key,n:nm,rid:o.rid,tid:o.tid,near:o.near}))}catch(e){}
  track(again?'fst_resume':k==='h'?'fst_any':'fst_pick',{m:{k,key:String(key).slice(0,20)}});
- const ov=fstEl();ov.innerHTML=`<div class="fs-in fs-c"><div class="fs-load"><p>${k==='h'?'요즘 화제 판':esc(nm)+(k==='a'?'의 자리':k==='w'?'의 빈자리':' 같은 결 배역')}${k==='h'?'을':'를'} 고르는 중이에요</p></div></div>`;
+ const ov=fstEl();ov.innerHTML=`<div class="fs-in fs-c"><div class="fs-load"><p>${k==='m'?'고른 작품과 배우에 맞는 배역':k==='h'?'요즘 화제 판':esc(nm)+(k==='a'?'의 자리':k==='w'?'의 빈자리':' 같은 결 배역')}${/[hm]/.test(k)?'을':'를'} 고르는 중이에요</p></div></div>`;if(typeof f64Load==='function')f64Load();
  try{if(!again&&k==='a'&&typeof favAdd==='function')favAdd('a',+key,nm);if(!again&&!o.near&&k==='w'&&typeof favAdd==='function')favAdd('w',key,nm)}catch(e){}
  const got=k==='r'&&dn9Log().some(x=>+x.r===+o.rid);let deck=[];try{deck=await fstDeck(k,key,k==='r'&&!got&&o.rid?{rid:+o.rid,tid:o.tid,cands:o.cands||((FST.rec.role||[]).find(x=>+x.rid===+o.rid)||{}).cands}:null)}catch(e){deck=[]}FST.busy=false;
- if(!deck.length){if(k!=='h'){toast(FST.err?'연결이 불안정해요. 요즘 화제 판부터 보여 드릴게요':'지금 열린 판에서 딱 맞는 자리를 찾지 못했어요. 화제 판으로 시작할게요');fstGo({k:'h'},true,FST.err);return}
+ if(!deck.length){if(k!=='h'){toast(FST.err?'연결이 불안정해요. 요즘 화제 작품부터 보여 드릴게요':'지금 열린 투표에서 딱 맞는 자리를 찾지 못했어요. 화제 작품으로 시작할게요');fstGo({k:'h'},true,FST.err);return}
   /* 화제 판도 못 받으면 평소 덱으로. 진행 막대와 6표 세기는 그대로 */
   FST.on=true;fstClose();document.body.classList.add('fst-play');fqNow('names');fstHud();fsToDeck();return}
  if(!FS.on)FS.keep={deck:DECK,di:DI,dr:DR};FS.on=true;FS.seed=false;FS.pid=k==='a'?+key:0;FS.name=k==='a'?nm:'';FS.n=deck.length;

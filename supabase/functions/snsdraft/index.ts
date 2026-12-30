@@ -131,7 +131,10 @@ hook: ${p.hook}
 4) 배우, 작가, 감독 등 실존 인물의 이름이 있음(배역 이름은 괜찮음)
 기사 제목에 있는 숫자와 사실도 기사에 있는 것으로 봄. 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
 기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}(${r.about || ""}), 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
+해시태그: ${tags.join(" ")}
 출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`).catch(() => null);
+      // 해시태그에 든 작가나 배우 이름은 그 태그만 뺌
+      for (const q of Array.isArray(ck?.bad) ? ck.bad : []) { const k = tags.indexOf(String(q?.q || "").replace(/^#/, "").trim()); if (k >= 0) tags.splice(k, 1); }
       const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];
       if (hit.length) { fix.push(`${c.id}: ${hit.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       for (const k of Object.keys(p) as (keyof typeof p)[]) p[k] = people(p[k]);

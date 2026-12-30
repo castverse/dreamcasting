@@ -15,7 +15,7 @@ function vfBox(W,H,f,side){const g=f&&f[8]>0&&f[5]>0?f:VF_DEF,ar=(f&&f[0]&&f[1])
  let w=Math.min(Math.max(VF_FW*W/fw,.82*W),1.7*W,(H-nm-H*.02)/(bot-top)*ar);w=Math.max(w,.8*H*ar,.66*W);const h=w/ar;
  let y=Math.min(.38*H-g[7]*h,H-nm-bot*h);y=Math.min(0,Math.max(y,Math.min(0,.8*H-h),H*.02-top*h));
  const x=Math.min(0,Math.max(.23*W-(fl+fw/2)*w,.02*W-fl*w));
- const x1=Math.max(x,Math.min(.8*W-w,.7*W-(fl+fw)*w,.03*W));
+ const x1=Math.max(x,Math.min((typeof u6St==='function'&&u6St()?.97:.8)*W-w,.7*W-(fl+fw)*w,.03*W));
  /* 확정: 칸보다 좁은 사진만 다가가되 눈썹 위부터 턱까지는 칸 안에. 턱이 넘치면 위로 올림 */
  const tp=Math.max(top,g[7]-g[5]*.24),z=Math.max(1,Math.min(W/w,(H-16)/(h*(bot-tp)))),wz=w*z,x2=wz>=W-.5?cl(.5*W-(fl+fw/2)*wz,W-wz,0):(W-wz)/2,s=(v,ww)=>R?W-ww-v:v;
  return{w,h,y,x:s(x,w),x1:s(x1,w),t2:s(x2,wz)-s(x,w)*z,z,u2:Math.min(-y*z,Math.max(H-(y+h)*z,z>1?Math.min(0,Math.max(H-14-(y+bot*h)*z,-(y+tp*h)*z)):0))}}

@@ -9,6 +9,7 @@ const hitDay=t=>{const k=new Date(new Date(t).getTime()+9*3600e3);return `${k.ge
 async function hitOpen(rid){const box=$('#hitView');if(!box)return;HIT.rid=rid;box.innerHTML='<p class="hb-e">불러오는 중</p>';
  try{HIT.d=await rpc('my_hit',{rid})}catch(e){HIT.d=null}if(HIT.rid!==rid||curView()!=='hit')return;hitRender()}
 function hitRender(){const box=$('#hitView');const d=HIT.d;if(!box)return;
+ /* 데스크탑: 아직 발표가 없으면 빈 화면 대신 그 배역 페이지 */if(!d&&typeof dtSize==='function'&&dtSize()&&HIT.rid){toast('아직 발표된 캐스팅이 아니에요');hashGo('role/'+HIT.rid);return}
  if(!d){box.innerHTML='<p class="hb-e">아직 발표된 캐스팅이 아니에요</p>';return}
  const me=d.me,t=esc(d.title),ch=esc(chS(d.ch||'')),nm=esc(dnS(d.name));let top='';
  if(me&&me.hit)top=`<small class="yr-ey">발표 전 적중</small><h2 class="ht-h">《${t}》 ${ch} 역<br><em>${nm}</em>, 맞혔어요</h2>

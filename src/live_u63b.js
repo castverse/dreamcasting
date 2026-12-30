@@ -48,8 +48,10 @@ function u6Need(L){const N=L.filter(n=>n&&!c2Ph(n)&&!U6_LD.has(n));if(!N.length)
 /* ---------- 배역 기둥: 위는 원작 배우 흑백, 아래는 비어 있는 내 자리(주황). 고른 배역은 고른 배우가 기둥을 채움 ----------
    x: {ch, go(고르기 버튼 속성), og:{u,n,p}, me:{n,u,keep,k:'cast'|'win'...}, end} */
 function u6Col(x,l,w,bw){const {W,H,nar}=S6,tw=Math.min(w,W-l)-34,ch=x.ch;let h='';
- if(x.me){const m=x.me,at=x.go||(m.n?u6A(m.n,m.p):'');const mh=nar?Math.round(H*.5):H;if(nar)h+=m6P(l,w,mh+3,H-mh-3,'in');h+=m6P(l,w,0,mh,'kp'+(m.u?'':' g'),m.u,{at,al:x.go?`${ch}, 내가 고른 배우 ${m.nm}. 다시 고르기`:`${m.nm} 배우 페이지`,sh:nar?0:62,fy:.4});
+ if(x.me){const m=x.me,at=x.go||(m.n?u6A(m.n,m.p):'');const mh=nar?Math.round(H*(H>W*1.05?.72:.62)):H;if(nar)h+=m6P(l,w,mh+3,H-mh-3,'in');h+=m6P(l,w,0,mh,'kp'+(m.u?'':' g'),m.u,{at,al:x.go?`${ch}, 내가 고른 배우 ${m.nm}. 다시 고르기`:`${m.nm} 배우 페이지`,sh:nar?0:62,fy:.4});
   return h+(nar?(a,b,...z)=>m6L(a,mh+24,...z):u6Lb)(l,36,18,[m.t?`<span class="nw k0 ${m.tc||'cr'}">${m.t}</span>`:'',`<span class="nw k0">${esc(ch)}</span>`,u6G(4),m.n?u6Ln(m.nm,tw,nar?32:38,u6A(m.n,m.p),m.nm+' 배우 페이지'):u6Tx(m.nm,tw,nar?32:38)])}
+ /* 끝난 판에서 내가 고르지 않은 배역은 원작 배우가 기둥을 채움(빈 아래 칸 없음) */
+ if(!x.go&&x.og&&x.og.u){const o=x.og;return h+m6P(l,w,0,H,'kp m6-bw',o.u,{at:o.n?u6A(o.n,o.p):'',al:`원작 배우 ${o.nm} 페이지`,sh:62,fy:.4})+u6Lb(l,30,18,['<span class="mu nw">투표 끝</span>',u6Tx(ch,tw,nar?32:40),o.nm?`<span class="nw k0">원작 ${esc(o.nm)}</span>`:''],'pe')}
  const sd=w>H*.72,ph=sd?H:Math.round(H*(nar?.42:.52)),w1=sd?Math.round(w/2):w,l2=sd?l+w1:l,y2=sd?0:ph,ow=sd?w-w1:w,o=x.og||{};
  if(o.u)h+=m6P(l,w1-3,0,ph-(sd?0:3),'kp m6-bw',o.u,{at:o.n?u6A(o.n,o.p):'',al:`원작 배우 ${o.nm} 페이지`,fy:.46});else h+=m6P(l,w1-3,0,ph-(sd?0:3),'g','',{in:x.po?`<img class="nc-keep m6-pi" src="${esc(x.po)}" alt="">`:''});
  h+=m6P(l2,ow-3,y2,H-y2,x.go?'o kp m6-go':'in','',x.go?{at:x.go,al:`${ch} 캐스팅하기`}:{});
@@ -73,8 +75,10 @@ function u6Board(){const X=dtWkData(),t=X.t,{W,H,nar}=S6,l=nar?232:360,n=X.R.len
 
 /* ---------- 2. 시즌 ---------- */
 let u6SnA=0;
+/* 로그인 전에 고른 표(이 기기에만 있는 것)도 내 선택으로 */
+function u6Pd(r){const p=pend().find(x=>+x.rid===+r.id);if(!p)return null;for(const t of DECK||[])for(const q of t.roles||[])if(+q.id===+r.id){const m=crMine(q);if(m&&m.name)return {cid:p.cid,name:m.name}}return p.nm?{cid:p.cid,name:p.nm}:null}
 function u6SnS(){const m=/^#season(?:\/(\d+))?$/.exec(location.hash),n=m&&m[1]?+m[1]:0,s=!n||SEASON&&+SEASON.no===n?SEASON:SEASON_PAST[n];if(!s&&Date.now()-u6SnA>4000){u6SnA=Date.now();(n?seasonLoad().then(c=>c&&+c.no===n?c:snPast(n)):seasonLoad()).then(()=>dtTry(dtPaint)).catch(()=>{})}return s}
-function u6Season(){const s=u6SnS(),{W,H,nar}=S6,l=nar?232:360;if(!s)return u6Bg(l)+u6At(28,30,0,`<h1 class="n" ${m6S(40)}>시즌</h1>`);const A=s.topics||[],open=s.phase==='open',me=s.me||{},no=+s.no;
+function u6Season(){const s=u6SnS(),{W,H,nar}=S6,l=nar?232:360;if(!s)return u6Bg(l)+u6At(28,30,0,`<h1 class="n" ${m6S(40)}>시즌</h1>`);const A0=s.topics||[],open=s.phase==='open',A=open?A0.map(x=>({...x,roles:(x.roles||[]).map(r=>r.mine?r:{...r,mine:u6Pd(r)})})):A0,me=s.me||{},no=+s.no;
  let i=A.findIndex(t=>t.id===U6B.sn);if(i<0)i=Math.max(0,open?A.findIndex(t=>(t.roles||[]).some(r=>!r.mine)):0);const t=A[i];if(!t)return u6Bg(l)+u6At(28,30,l,`<h1 class="n" ${m6S(40)}>시즌 ${no}</h1><p class="mu">이 시즌에는 판이 없어요</p>`);
  u6Ro(A.map(x=>x.id));const R0=U6B.ro[t.id]||[],R=t.roles||[],dn=R.filter(r=>r.mine).length;u6Need([...R0.map(r=>r.orig),...R.flatMap(r=>[r.mine&&r.mine.name,r.win&&r.win.name])]);
  const pw=Math.max(96,Math.min(nar?168:200,(H-(nar?560:520))/1.5)),T=u6Nm(t.title,l-(nar?24:56),nar?32:36),y=nar?150:150,P=u6Page('s'+t.id,R.length);

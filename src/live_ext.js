@@ -75,6 +75,8 @@ async function renderActor(){const pid=PAGE.pid;
  let prof=pg.person.profile;const pAt=Date.parse(pg.person.profile_at||'')||0;
  const upP=rpc('person_upcoming',{pid}).catch(()=>[]);
  if(!prof||prof.v!==6||Date.now()-pAt>7*864e5){try{prof=(await meta({person:pid})).profile||prof}catch(e){prof=prof&&prof.v===6?prof:null}}
+ /* 영어로 남은 소개는 화면을 막지 않고 옮겨 받아 바꿔 끼움 */
+ else if(prof.bio&&!/[가-힣]/.test(prof.bio)&&prof.bmiss!==2)meta({person:pid}).then(d=>{const b=d&&d.profile&&d.profile.bio;if(!b||!/[가-힣]/.test(b))return;prof.bio=b;const e=document.querySelector('#cred .cr-bio p');if(e&&PAGE&&+PAGE.pid===+pid)e.textContent=b}).catch(()=>{});
  const upL=(await upP)||[];
  if(PAGE&&PAGE.pid===pid)window.PUP={pid,list:upL};
  if(!PAGE||PAGE.pid!==pid)return;

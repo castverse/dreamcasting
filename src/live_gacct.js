@@ -47,7 +47,7 @@ if(GA_ON){
  if(typeof ckMineHTML==='function'){const cm=ckMineHTML;ckMineHTML=function(){if(gaNoAcct())return `<div class="ck-empty"><b>아직 건 촉이 없어요</b><p class="ck-mute">열린 촉에서 하나 골라 걸면 여기 모여요</p><button class="ck-go" data-act="ckview" data-v="list">열린 촉 보기</button></div>`;return cm.apply(this,arguments)}}
  /* 촉 순위: 저장 전 게스트는 순위 밖 */
  if(typeof ckRankHTML==='function'){const cr=ckRankHTML;ckRankHTML=function(){const R=typeof CK!=='undefined'&&CK.rank;let h=cr.apply(this,arguments);
-  if(R&&R.me&&R.me.saved===false)h=h.replace(/<span>나는 [^<]*<\/span>/,'<span><button class="ga-lk" data-act="ga-acct" data-k="rank">계정을 받으면 순위에 올라가요</button></span>');return h}}
+  if(R&&R.me&&R.me.saved===false)h=h.replace(/<span>나는 [^<]*<\/span>/,'<span><button class="ga-lk" data-act="ga-acct" data-k="rank">계정을 연동하면 순위에 올라가요</button></span>');return h}}
  /* 리그: 로그인하고 시작 대신 바로 내 팀 꾸리기 */
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act="fllogin"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
   b.disabled=true;gaEnsure('league').then(ok=>{b.disabled=false;if(!ok){if(GA.noInv)gaInvGate();else toast('잠시 뒤 다시 해 주세요');return}try{flOpen()}catch(x){}setTimeout(()=>{const m=document.querySelector('[data-act="flmkt"]');if(m)m.click()},900)})},true);

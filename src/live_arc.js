@@ -93,6 +93,7 @@ function arcSave(){try{sessionStorage.setItem('dc_arc',JSON.stringify({y:ARC.yea
 const ARC_RC={};
 async function arcRoleGet(id){if(ARC_RC[id])return ARC_RC[id];const d=await rpc('arc_role',{p_rid:id});if(d){const hp=x=>(x.rp===undefined?x.img:x.rp)?1:0;d.like.sort((a,b)=>hp(b)-hp(a));ARC_RC[id]=d}return d}
 async function arcRolePaint(e,s){const id=ARC.id;ARC.pk=null;if(!ARC_RC[id])e.innerHTML='<p class="arc-e ld">배역을 펼치는 중</p>';let d=null,err=false;try{d=await arcRoleGet(id)}catch(x){err=true}if(s!==ARC.seq)return;
+ if(!d&&!err&&typeof dtSize==='function'&&dtSize()){toast('이 배역은 아직 도감에 없어요');hashGo('types');return}
  if(!d){e.innerHTML=err?arcFail():'<p class="arc-e">이 배역은 아직 도감에 없어요<button type="button" class="ds-btn sec sm" data-act="arc-go" data-h="types">배역 도감으로</button></p>';return}ARC.role=d;
  const o=(d.o||'').trim(),u=rolePic(d,()=>(o&&arcFace(o,d.img))||arcPo(d.po)),sm=!!(d.rp&&d.rp.cw<480),cr=d.rp&&/^https:\/\/www\.tvmaze\.com\//.test(d.rp.c||'')?`<a class="rp-cr" href="${SB_URL}/functions/v1/go?p=tvmaze&k=photo_credit&u=${encodeURIComponent(d.rp.c)}" target="_blank" rel="noopener nofollow">사진 출처 TVmaze</a>`:'',nm=chS(d.ch||''),full=String(d.ch||'').trim(),T=[];
  if(o)T.push({k:'orig',t:'원작 배우',ic:'actor',a:dnS(o),b:d.other.length?`다른 배역 ${d.other.length}개`:'배우 페이지',act:'arc-r'});

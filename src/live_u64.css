@@ -1,0 +1,23 @@
+/* @load 20261230-0500 데스크탑 여섯 유형 전체 검수(live_u64.js) */
+/* 휴대폰용 판 바로가기 알약이 위쪽 메뉴를 가리던 것 */
+html.dt #tisl{display:none}
+/* 키보드로 버튼을 옮겨 다닐 때 화면 전체가 옆으로 밀리지 않게 */
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dtM>.s8{overflow:clip}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button{flex:none;white-space:nowrap}
+@media(max-width:1000px){html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button{padding:0 9px;font-size:15px}}
+/* 걸 포인트 셋은 반쪽 창에서도 한 줄 */
+@media(max-width:1100px){html.u63.dt-wide:not(#_#_#_#_#_) #duel .c3-seg{flex-wrap:nowrap;gap:9px!important}html.u63.dt-wide:not(#_#_#_#_#_) #duel .c3-seg button{width:64px;height:48px;font-size:21px}}
+/* 빈 책장의 추천 작품 */
+html.dt .u64-bk{margin-top:calc(var(--q)*40)}
+html.dt .u64-bk h2{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 14px}
+html.dt .u64-bk>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(calc(100vw - 240px),74vh)}
+html.dt .u64-bk button{display:block;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+html.dt .u64-bk img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
+html.dt .u64-bk b{display:block;margin-top:8px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 배우 페이지의 긴 읽기 화면(수상, 동료 배우): 휴대폰 알약 대신 데스크탑 모양 */
+html.dt-wide:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) .ap2-tabs{gap:9px!important;padding:6px 6px!important}
+html.dt-wide:not(.nopress):not(.nosk):not(#_#_):not(#_#_):not(#_#_) :is(.ap2-tabs button,.ap2-fan2){border-radius:9px!important}
+html.dt-wide:not(.nosk):not(#_#_):not(#_#_) .ap2-sheet :is(.ap2-fmp,.cl-card,#costar img,#trivia .tv-c,.ap2-row,.ap2-rtl){border-radius:3px!important}
+html.dt.u63:not(#_#_) .ap2 .ap2-fm{display:none}
+/* 이야기 탭: 이전, 다음 버튼이 포스터 제목 위에 얹히지 않게 왼쪽 글 칸 아래로 */
+html.dt:not(#_#_) #fo.dk.f2 .fo-pad{right:auto;left:28px;bottom:112px}

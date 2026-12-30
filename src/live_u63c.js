@@ -9,7 +9,7 @@ function u6MyN(d){const D=(DECK||[]).find(x=>x.id===d.tid),q=D&&D.roles.find(x=>
  const w=((ARC.mine&&ARC.mine.shelf)||[]).find(x=>x.tid===d.tid),r=w&&(w.r||[]).find(x=>chS(x.ch||'')===chS(d.ch||''));return r&&r.n||''}
 
 /* ---------- 배역 페이지 ---------- */
-function u6Role(){const d=ARC.role,{W,H,nar}=S6;if(!d||+d.id!==+ARC.id)return '';const nm=chS(d.ch||''),o=(d.o||'').trim(),mn=u6MyN(d),l=nar?410:640,my=d.open?mn:'',n=d.open||d.mates.length?3:2,e=u6Cols(l,n),x0=nar?36:64,aw0=nar?270:330,ah=Math.min(H-(nar?400:380),aw0*1.45),aw=Math.min(aw0,ah/1.2);
+function u6Role(){const d=ARC.role,{W,H,nar}=S6;if(!d||+d.id!==+ARC.id&&d!==ARC_RC[ARC.id])return '';const nm=chS(d.ch||''),o=(d.o||'').trim(),mn=u6MyN(d),l=nar?410:640,my=d.open?mn:'',n=d.open||d.mates.length?3:2,e=u6Cols(l,n),x0=nar?36:64,aw0=nar?270:330,ah=Math.min(H-(nar?400:380),aw0*1.45),aw=Math.min(aw0,ah/1.2);
  u6Need([o,my]);const w=/^(movie|tv):(\d+)$/.exec(d.wkey||''),wa=w?` data-act="wk-open" data-m="${w[1]}" data-id="${w[2]}"`:m6D('u6tp',{t:d.tid}),pw=nar?96:140,T=u6Nm(nm,l-20,nar?50:60),cr=d.rp&&/^https:\/\/www\.tvmaze\.com\//.test(d.rp.c||'')?`<a class="m6-cr" href="${SB_URL}/functions/v1/go?p=tvmaze&k=photo_credit&u=${encodeURIComponent(d.rp.c)}" target="_blank" rel="noopener nofollow">사진 출처 TVmaze</a>`:'';
  let h=u6Ar(d,x0,40,aw,ah)+u6Fm(arcPo(d.po),x0+aw+28,40,pw,wa,`《${d.t}》 작품 정보`);
  h+=u6At(28,40+ah+20,l-10,`<h1 class="n" ${m6S(T.s)}>${T.L.map(esc).join('<br>')}</h1><p class="m6-sm">${esc(d.sum||`《${d.t}》`)}</p>`);
@@ -39,7 +39,7 @@ function u6Roles(){const {W,H,nar}=S6,m=nar?3:5,n=u6RoN(),rw=n/m,c=ARC.L['r'+ARC
 if(U63&&U6C_ON&&U6B_ON){
  S8V.u6rl={key:()=>location.hash,h:()=>u6Sk('rl'),lay:R=>u6Lay(R,u6Role)};S8V.u6ro={key:()=>'types',h:()=>u6Sk('ro'),lay:R=>u6Lay(R,u6Roles)};
  {const f=dtView;dtView=function(){const v=f.apply(this,arguments);if(v!=='col'||!u6cOn()||RT.k||dtTry(()=>wpOn(),false)||!document.body.classList.contains('arc-on'))return v;
-  if(ARC.v==='role')return ARC.role&&+ARC.role.id===+ARC.id?'u6rl':document.querySelector('#arc .arc-e:not(.ld)')?v:'load';return ARC.v==='roles'&&S8R.list==='types'?'u6ro':v}}
+  if(ARC.v==='role')return ARC.role&&(+ARC.role.id===+ARC.id||ARC.role===ARC_RC[ARC.id])?'u6rl':document.querySelector('#arc .arc-e:not(.ld)')?v:'load';return ARC.v==='roles'&&S8R.list==='types'?'u6ro':v}}
  {const f=arcRolePaint;arcRolePaint=function(){const p=f.apply(this,arguments);if(DT.on)Promise.resolve(p).then(()=>dtTry(dtPaint));return p}}
  {const f=arcItems;arcItems=function(){const r=f.apply(this,arguments);if(DT.on&&ARC.v==='roles')setTimeout(()=>dtTry(dtPaint),0);return r}}
 }

@@ -62,11 +62,11 @@ const srFindOn=()=>location.hash==='#find'&&ARC.v==='find'&&!RT.k&&!DT.fav&&!dtT
 const SR_IM=['people','works','roles','vote'];
 /* 크게 보일 하나: 이름이 맞는 배우, 제목이 맞는 작품, 아니면 첫 사진 묶음의 첫 결과 */
 function srTop(d,q){const o=sallOrd(d,q),n=sallN(q),i=d.people.findIndex(x=>!x.cast&&srEq(x.n,q)),w=d.works.findIndex(x=>sallN(x.t)===n),has=k=>(d[k]||[]).length;let k,x=0;
- if(i>=0&&w<0){k='people';x=i}else if(w>=0){k='works';x=w}else if(o.O[0]==='menu'&&has('menu')&&!o.tw)k='menu';else k=o.O.find(k=>SR_IM.includes(k)&&has(k))||o.O.find(has);
+ if(i>=0&&w<0){k='people';x=i}else if(w>=0){k='works';x=w}else if(d.roles.some(y=>sallN(chS(y.ch||''))===n)){/* 배역 이름이 꼭 맞으면 그 배역(저승사자를 찾았는데 《사자》가 나오던 것) */k='roles';x=d.roles.findIndex(y=>sallN(chS(y.ch||''))===n)}else if(o.O[0]==='menu'&&has('menu')&&!o.tw)k='menu';else k=o.O.find(k=>SR_IM.includes(k)&&has(k))||o.O.find(has);
  return {o,k,x:k?x:-1}}
 const srName=(k,o,d)=>k==='people'?(d.people.some(x=>x.cast)?'출연 배우':o.sim?'비슷한 이름':'배우'):k==='vote'?'열린 투표':SALL_CH.find(c=>c[0]===k)[1];
 function srFindH(){const d=ARC.find,q=ARC.q,box=(c,h)=>s8Wrap('srf '+c,h);
- if(!q)return box('hint',`<div class="sr-ms"><h1>무엇을 찾으세요?</h1><p>배우, 작품, 배역 이름을 적어 보세요</p><div class="sr-bt">${SALL_M.map((m,i)=>({i,g:m[3],n:m[0]})).filter(x=>x.g===SALL.ctx).slice(0,4).map(x=>`<button type="button" class="s8-b" data-act="sall-go" data-k="menu" data-i="${x.i}"><span>${esc(x.n)}</span></button>`).join('')}</div></div>`);
+ if(!q)return srHintH(box)||box('hint',`<div class="sr-ms"><h1>무엇을 찾으세요?</h1><p>배우, 작품, 배역 이름을 적어 보세요</p><div class="sr-bt">${SALL_M.map((m,i)=>({i,g:m[3],n:m[0]})).filter(x=>x.g===SALL.ctx).slice(0,4).map(x=>`<button type="button" class="s8-b" data-act="sall-go" data-k="menu" data-i="${x.i}"><span>${esc(x.n)}</span></button>`).join('')}</div></div>`);
  if(!d)return document.querySelector('#arcFr .arc-e')?box('none','<div class="sr-ms"><h1>찾는 중에<br>문제가 생겼어요</h1><div class="sr-bt"><button type="button" class="s8-b" data-act="sall-re"><span>다시 찾기</span></button></div></div>'):SR.last||box('wait','<div class="sr-ms"><h1>찾고 있어요</h1></div>');
  const T=srTop(d,q),K=T.k;if(!K)return box('none',`<div class="sr-ms"><h1>아직 없는 이름이에요</h1><p>철자를 바꾸거나 다른 이름으로 찾아보세요</p><div class="sr-bt"><button type="button" class="s8-b" data-act="arc-go" data-h="props"><span>보고 싶은 작품 제안하기</span></button></div></div>`);
  const has=T.o.O.filter(k=>d[k].length),f=has.includes(SALL.f)?SALL.f:'all',tabs=has.length>1||f!=='all'?`<nav class="sr-tb" aria-label="찾을 종류">${[['all','전체'],...has.map(k=>[k,srName(k,T.o,d)])].map(([k,l])=>`<button type="button" class="${f===k?'on':''}" data-act="sall-f" data-k="${k}" aria-pressed="${f===k}"><span>${l}${k==='all'?'':` ${d[k].length}`}</span></button>`).join('')}</nav>`:'';

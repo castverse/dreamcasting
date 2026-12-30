@@ -57,7 +57,7 @@ function f6NwPics(x,s,d,st,ph){const a=x.k==='a',O=a&&F6.ph[String(x.ref)]||{m:'
   wk=r=>[r.pic&&f6Wide(r.pic)?{u:r.pic,t:r.t,w:''}:null,r.po&&f6Wide(f6U(r.po))?{u:f6U(r.po,'w1280'),t:r.t,w:'포스터'}:null].filter(Boolean);let i=0;
  return (s.nw||[]).map(n=>{const T=f6NwWk(n),M=n.pic||[],own=a&&(!M.length||M.includes(d.label)),W=a?R.filter(r=>T.some(q=>nwMatch(q,r.t)>1)).flatMap(wk):T.some(q=>nwMatch(q,d.label)>1)?(st||[]).map(p=>({u:f6U(p,'w1280'),t:d.label,w:'',land:1})):[],
    Q=M.filter(m=>!a||m!==d.label).map(m=>({u:F6.nm[m]||c2Ph(m),nm:m,t:'',w:''})).filter(y=>y.u),B=a?P:(st||[]).map(p=>({u:f6U(p,'w1280'),t:d.label,w:'',land:1})),
-   C=own||!a?[...W,...(a?P:Q),...B]:[...Q,...W,...P];
+   byT=!a&&f6NwWk({...n,topics:[]}).some(q=>nwMatch(q,d.label)>1),Q2=!a&&!Q.length?(d.roles||[]).filter(r=>r.o&&f5Nm(r.o).length>1&&String(n.title||'').includes(f5Nm(r.o))).map(r=>({u:c2Ph(r.o),nm:r.o,t:'',w:''})).filter(y=>y.u):[],C=!a&&Q2.length&&!byT?[...Q2,...B]:!a?(byT||!Q.length?[...W,...Q,...B]:[...Q,...W,...B]):own?[...W,...(a?P:Q),...B]:[...Q,...W,...P];
   let g=C.find(y=>!used.has(y.u));if(!g&&C.length)g=C[i++%C.length];if(!g&&a)g=f6Lead3(d).flatMap(wk)[0];if(g)used.add(g.u);return g||null})}
 function f6Now(x,s,d,st){const Z=f6NwPics(x,s,d,st),n=Z.length;if(!n)return f6Now0(x,s,d,st);const nx=Z[(s.n+1)%n];if(nx&&nx.u!==F6.pre){F6.pre=nx.u;setTimeout(()=>{const c=document.querySelector('#dt .s8-p.in .s8-im.tp'),k=/\/t\/p\/\w+\//,m=c&&k.exec(c.src||'');new Image().src=m?nx.u.replace(k,m[0]):nx.u},900)}return Z[s.n%n]}
 /* 소식 주인공(다른 배우)의 사진: 지금 쓰는 사진이 작으면 같은 사람의 더 큰 사진으로. 같은 이름의 다른 사람을 막으려고, 지금 사진이 그 사람의 TMDB 목록에 있을 때만 */

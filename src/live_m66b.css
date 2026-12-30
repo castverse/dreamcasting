@@ -34,7 +34,7 @@ html.m66:not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_){
  &.p6me #p6Me{display:block!important;position:fixed;top:0;bottom:62px;left:50%;width:min(100vw,var(--appw));transform:translateX(-50%);z-index:15;margin:0;overflow:hidden;background:#000}
  &.p6me #page .pg.m3pg>:not(#p6Me){visibility:hidden}&.p6me #cvBack{display:none}
  & #p6Me header{position:absolute;left:20px;right:18px;top:26px}
- & #p6Me header>small{display:block;font-size:14px;color:var(--ds-dim,#cfcabf)}& #p6Me h1{margin:2px 0 0;font-family:var(--ds-f-body);font-weight:900;line-height:1.2;letter-spacing:-.055em;color:#fff;max-width:calc(100% - 100px);white-space:nowrap}
+ & #p6Me header>small{display:block;font-size:14px;color:var(--ds-dim,var(--ds-mute))}& #p6Me h1{margin:2px 0 0;font-family:var(--ds-f-body);font-weight:900;line-height:1.2;letter-spacing:-.055em;color:#fff;max-width:calc(100% - 100px);white-space:nowrap}
  & #p6Me header p{display:flex;gap:16px;margin:8px 0 0;font-size:14px;color:var(--ds-ink)}& #p6Me header p b{margin-right:6px;font:400 28px/1 var(--ds-f-num);color:var(--ds-info)}
  & #p6Me .r1{position:absolute;right:0;top:4px}& #p6Me .r2{position:absolute;right:0;bottom:-6px;display:flex;gap:16px}
  & .p6-mb{all:unset;box-sizing:border-box;position:absolute;left:0;right:0;overflow:hidden;cursor:pointer;background:var(--ds-s1);--k:calc(min(100vw,var(--appw))*.1405);clip-path:polygon(0 var(--k),100% 0,100% 100%,0 100%);-webkit-tap-highlight-color:transparent}
@@ -81,6 +81,11 @@ html.m66:not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_){
  &:has(.ck3.mine) :is(body,.wrap,#page,.pg,.ck3){background:#000!important}
  & .s1cta{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;padding-left:0;padding-right:0}& .s1cta .b.buy{border-radius:8px!important}
  & .rtabs .av,& #roles .av{border-radius:50% 50% 0 0/38% 38% 0 0!important}& .c2rh .og{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important}& .c2pk .c2p{border-radius:3px!important}& .adb{border-radius:3px!important}
+ /* ── 최애가 아직 없을 때: 주황 띠가 내 빈자리 */
+ & .f5-s.e{position:relative;height:100%;background:#000!important;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 100px!important;box-sizing:border-box;isolation:isolate}
+ & .f5-s.e::before{content:"";position:absolute;inset:auto 0 0;height:min(420px,68%);z-index:-1;background:var(--ds-cta);clip-path:polygon(0 calc(min(100vw,var(--appw))*.1405),100% 0,100% 100%,0 100%)}
+ & .f5-s.e .f5-t{position:static;padding:0 0 22px!important;transform:none;inset:auto}& .f5-s.e h2{color:#111!important;font:900 36px/1.16 var(--ds-f-body)!important;letter-spacing:-.05em;text-shadow:none}& .f5-s.e p{color:#111!important;font-size:16px;margin-top:12px;text-shadow:none}
+ & .f5-s.e .f5-bs{padding:0 6px!important;margin:0!important}& .f5-s.e .f5-b{height:54px;padding:0 28px;font-size:17px;color:#fff!important}& .f5-s.e .f5-b::before{background:#111!important}
  /* ── 열리는 띠 */
  & .p6-mb.v{cursor:auto}& .p6-mb.v:nth-of-type(odd){background:var(--ds-s2)}& .p6-mb.v.o{background:var(--ds-cta)}
  & .p6-mb .hd{all:unset;box-sizing:border-box;position:absolute;inset:0;z-index:4;cursor:pointer;-webkit-tap-highlight-color:transparent}

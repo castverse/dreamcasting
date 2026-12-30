@@ -149,7 +149,7 @@ async function summarize(items: SumIn[]) {
     for (let i = 0; i < todo.length; i += size) parts.push(todo.slice(i, i + size));
     await Promise.all(parts.map(async (part) => {
       const prompt = `아래는 한국 연예 뉴스와 유튜브 영상의 제목과 짧은 소개글이야. 각 항목마다 한국어 요약 2~3문장을 써 줘.
-규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마.
+규칙: 제목과 소개글에 있는 사실만 쓰고 추측하거나 평가하지 마. 쓸 내용이 적으면 한 문장이면 돼. "제목에 적혀 있어요", "기사에서 다뤘어요"처럼 기사 자체를 설명하는 말과 매체 이름은 쓰지 마.
 화자: 따옴표로 인용된 말은 누가 했는지 제목이나 소개글에 적힌 대로만 밝혀. 화자가 적혀 있지 않으면 특정 사람의 말로 쓰지 말고 "~라는 말이 나왔어요"처럼 써.
 출연자: 제목이나 소개글에 출연, 참석, 합류한다고 적힌 사람만 출연자로 써. 이름만 언급된 사람(비교, 회상, 다른 작품 이야기)을 출연자나 참석자로 쓰지 마. 영상 소개글의 해시태그나 추천 영상 이름도 출연 근거가 아니야. 사건 사고, 논란은 "보도에 따르면"으로 시작하고 혐의는 확정된 사실처럼 쓰지 마. 줄표(\u2014)와 가운뎃점(\u00b7)을 쓰지 마. 존댓말 "~해요"체로.
 그리고 종류를 하나 골라: ${KINDS}
@@ -251,13 +251,16 @@ Deno.serve(async (req) => {
       return j({ n: xs.length, changed, hidden: hid, dry: !!b.dry, res });
     } catch (e) { return j({ error: String(e) }, 502); }
   }
-  // 요약이 빈 지난 소식 채우기: { resum: 4 } (최근 4일, 제목만으로). dry면 저장 없이 결과만
+  // 요약이 빈 지난 소식 채우기: { resum: 4 } (최근 4일). 소개글은 제목으로 다시 찾아 붙이고, 못 찾은 소식은 제목만으로 지어내지 않게 비워 둠. dry면 저장 없이 결과만
   if (b.resum) {
     try {
       const xs = await (await rest(`news_item?select=id,title,source,media&summary=is.null&hidden=not.is.true&created_at=gt.${new Date(Date.now() - Math.min(30, +b.resum) * 864e5).toISOString()}&order=id.desc&limit=60`)).json() as (SumIn & { id: number })[];
+      const nz = (t: string) => t.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 16), all = xs.length; let q = 0;
+      await Promise.all(Array.from({ length: 6 }, async () => { while (q < xs.length && AI_END - Date.now() > 70000) { const x = xs[q++]; if (x.media === "yt") continue; const h = (await rss(x.title, x.title, 14)).find((o) => nz(o.title) === nz(x.title)); if (h && h.desc.length > 40) x.desc = h.desc; } }));
+      for (let i = xs.length - 1; i >= 0; i--) if (!xs[i].desc) xs.splice(i, 1);
       DBG.length = 0; const sm = await summarize(xs); let k = 0;
       if (!b.dry) for (let i = 0; i < xs.length; i++) if (sm[i]?.s) { await rest(`news_item?id=eq.${xs[i].id}&summary=is.null`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ summary: tidy(sm[i].s) }) }); k++; }
-      return j({ from: xs.length, saved: k, dbg: DBG, res: xs.map((x, i) => [x.id, x.title.slice(0, 40), sm[i]?.s || null]) });
+      return j({ from: all, found: xs.length, saved: k, dbg: DBG, res: xs.map((x, i) => [x.id, x.title.slice(0, 40), sm[i]?.s || null, b.dry ? x.desc : undefined]) });
     } catch (e) { return j({ error: String(e) }, 502); }
   }
   // 지난 캐스팅 기사 다시 읽기: { casting: 30 } (최근 30일)

@@ -31,10 +31,14 @@ const VOICE = `말투: 한국어 존댓말(~요). 배우와 작품을 아끼는 
 금지: em dash(—)와 가운뎃점(·), 링크, @, 퍼센트, 순위, 배우와 감독 등 실존 인물의 이름, 두 배우 비교, 사생활(결혼, 이혼, 열애 같은 말), 논란, 사건, 스포일러, 배역의 외모 평가. 흥행 소식도 순위(1위 등)는 빼고 관객 수나 공개 소식으로만.`;
 
 /** 글 하나 검사. 문제가 있으면 이유를 돌려줌 */
+/** "노희경 작가"처럼 이름과 직함이 붙은 말. "함께 작가", "공개됐고 작가"처럼 이름이 아닌 말은 뺌 */
+const CREW = /(?<![가-힣])(?!원작|이번|작품|영화|드라마|웹툰|소설|담당|유명|신인|각본|총괄|함께)[가-힣]{1,3}[가-힣](?<![고께며면된는를을]) (?=(작가|감독|PD)(?![가-힣]*상))/;
+/** 이름을 빼고 직함만 남김. 다시 쓰게 하면 같은 이름을 또 넣어 초안이 하나도 안 나오는 일이 있었음 */
+const noCrew = (t: string) => t.replace(new RegExp(CREW.source, "g"), "");
 async function bad(t: string, max: number, tid: string | null, x = false, okNames: string[] = []): Promise<string | null> {
   if (t.length < 15) return "너무 짧음"; const n = x ? xLen(t) : [...t].length;
   if (n > max) return `글자 수 ${n}/${max}`;
-  const w = t.match(/(?<![가-힣])(?!원작|이번|작품|영화|드라마|웹툰|소설|담당|유명|신인|각본|총괄)[가-힣]{2,4} (작가|감독|PD)(?![가-힣]*상)/); if (w) return `실존 인물 이름 "${w[0]}"`;
+  const w = t.match(CREW); if (w) return `실존 인물 이름 "${w[0]}"`;
   const b = t.match(BAD); if (b) return `쓰면 안 되는 말 "${b[0]}"`;
   const nm = ((await rpc("sns_names_in", { p_txt: t, p_tid: tid })) as string[]).filter((q) => !okNames.includes(q));
   return nm.length ? `실존 인물 이름 ${nm.join(", ")}` : null;
@@ -105,7 +109,7 @@ ${VOICE}
     for (const it of out) {
       const c = cands.find((q) => q.id === it.id), r = c?.roles.find((q: any) => q.id === +it.role), n = c?.news.find((q: any) => q.id === +it.news);
       if (!c || !r || !n || got.length >= max || got.some((g) => g.c.id === c.id)) { if (!c || !r || !n) log.push("번호 틀림"); continue; }
-      const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), joke: tidy(it.joke), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
+      const p = { threads: noCrew(tidy(it.threads)), x: noCrew(tidy(it.x)), insta: noCrew(tidy(it.insta)), joke: tidy(it.joke), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
       let jokeErr = ""; const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || p.joke.length > 60) jokeErr = "joke: 12~45자로"; else if (!flat(p.threads).includes(flat(p.joke))) p.threads = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.threads}`;
       // X는 한글이 두 글자로 세어지므로, 농담을 앞에 붙여도 길이가 남을 때만 붙임
@@ -125,7 +129,7 @@ hook: ${p.hook}
 2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음. 글마다 농담이 한마디씩 들어 있으므로 사물, 장소, 상상 속 존재를 섭외했다는 식의 말은 괜찮음(사람 배우가 정해졌다는 말만 문제)
 3) 배우 개인의 근황, 논란, 사생활을 다룸
 4) 배우, 작가, 감독 등 실존 인물의 이름이 있음(배역 이름은 괜찮음)
-배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
+기사 제목에 있는 숫자와 사실도 기사에 있는 것으로 봄. 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
 기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}(${r.about || ""}), 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
 출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`).catch(() => null);
       const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];

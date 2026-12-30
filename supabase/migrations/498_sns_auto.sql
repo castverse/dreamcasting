@@ -1,5 +1,5 @@
 -- SNS 초안 자동화와 승인 즉시 게시 (12/29 PT David: "모든 초안 준비까지 자동화하고 내가 승인하면 바로 게시")
--- 규칙: docs/rules/2026-12-30-sns-auto.md. 되돌리기: down/496_sns_auto.down.sql
+-- 규칙: docs/rules/2026-12-30-sns-auto.md. 되돌리기: down/498_sns_auto.down.sql
 -- 게시는 승인(approve) 한 곳에서만 시작됨. 초안을 만드는 쪽은 status draft만 넣을 수 있음
 alter table public.sns_post
   add column if not exists kind text not null default 'post' check (kind in ('post','reply')),
@@ -181,7 +181,7 @@ begin
   update app_config set v = v || jsonb_build_object('on', p_on) where k = 'sns_auto';
 end $$;
 
--- p_act: approve(글을 고쳐 넣으면 그 글로 승인, 연결된 채널은 바로 게시), back, hold, skip(넘기기, p_body에 이유), retry(실패한 글 다시 승인 전으로), posted(직접 올린 뒤 기록)
+-- p_act: approve(글을 고쳐 넣으면 그 글로 승인, 연결된 채널은 바로 게시), back(승인 거두기, 보류나 실패한 글 다시 승인 전으로), hold, skip(넘기기, p_body에 이유), posted(직접 올린 뒤 기록)
 create or replace function public.admin_sns_set(p_id bigint, p_act text, p_body text default null, p_url text default null) returns void language plpgsql security definer set search_path to 'public' as $$
 declare u uuid; s sns_post; t text := nullif(btrim(coalesce(p_url, '')), '');
 begin

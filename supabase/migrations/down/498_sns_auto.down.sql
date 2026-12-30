@@ -1,4 +1,4 @@
--- 496 되돌리기. 표에 더한 칸과 글은 지우지 않고, 함수와 예약만 454 때로. 멈추기만 하려면 update app_config set v=v||'{"on":false}' where k='sns_auto'
+-- 498 되돌리기. 표에 더한 칸과 글은 지우지 않고, 함수와 예약만 454 때로. 멈추기만 하려면 update app_config set v=v||'{"on":false}' where k='sns_auto'
 do $do$ declare d text := pg_get_functiondef('public._job_fill(integer)'::regprocedure); begin
   execute regexp_replace(d, '\s*perform _job_try\(''sns''[^\n]*', '');
 end $do$;

@@ -39,6 +39,16 @@ async function bad(t: string, max: number, tid: string | null, x = false, okName
   return nm.length ? `실존 인물 이름 ${nm.join(", ")}` : null;
 }
 
+/** 예매 수는 "36만 장" 대신 "36만 명"으로(12/29 David) */
+const people = (t: string) => t.replace(/(예매[^.!?\n]{0,16}?\d[\d,.]*\s*[만천]?\s*)장(?=을|이|은|도|의|에|\s|[.,!?)…]|$)/g, "$1명");
+/** 카드 그림 한 장을 만들어 저장하고 주소를 돌려줌 */
+async function card(title: string, ask: string, sub: string, name: string) {
+  const im = await render(title, ask, sub), path = `sns/${name}-${Date.now().toString(36)}.jpg`;
+  const u = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/jpeg" }, body: im as any });
+  if (!u.ok) throw new Error("그림 저장 " + u.status);
+  return `${SB}/storage/v1/object/public/share/${path}`;
+}
+
 async function news(dry: boolean, max: number) {
   const cands: any[] = ((await rpc("sns_news_cands")) as any[]).filter((c) => c.roles.length && c.news?.length).slice(0, 12);
   if (!cands.length) return { ok: true, put: 0, why: "이어지는 소식 없음" };
@@ -71,6 +81,7 @@ ${VOICE}
 출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`).catch(() => null);
       const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];
       if (hit.length) { fix.push(`${c.id}: ${hit.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
+      for (const k of Object.keys(p) as (keyof typeof p)[]) p[k] = people(p[k]);
       got.push({ c, r, n, p, tags, why: tidy(it.why) });
     }
     if (got.length || !fix.length || turn > 1) break;
@@ -85,12 +96,8 @@ ${VOICE}
       rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}` });
       const body = `${g.p.insta}\n\n상상으로 하는 캐스팅이에요. 투표는 프로필의 castverse.app에서 할 수 있어요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`;
       try {
-        const im = await render(g.c.title, g.p.ask, g.p.sub), path = `sns/${camp}-${g.c.id}-${Date.now().toString(36)}.jpg`;
-        if (dry) ids.push({ card: im.length }); else {
-          const u = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/jpeg" }, body: im as any });
-          if (!u.ok) throw new Error("그림 저장 " + u.status);
-          rows.push({ ...one, channel: "instagram", body, images: [`${SB}/storage/v1/object/public/share/${path}`] });
-        }
+        if (dry) ids.push({ card: (await render(g.c.title, g.p.ask, g.p.sub)).length });
+        else rows.push({ ...one, channel: "instagram", body, images: [await card(g.c.title, g.p.ask, g.p.sub, `${camp}-${g.c.id}`)] });
       } catch (e) { log.push("인스타그램 그림: " + String(e).slice(0, 120)); }
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));
@@ -142,6 +149,8 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({})), dry = b.dry === true;
   const c = (await fetch(`${SB}/rest/v1/app_config?k=eq.sns_auto&select=v`, { headers: H }).then((r) => r.json()))[0]?.v || {};
   if (!c.on) return j({ ok: false, why: "꺼져 있음" });
+  // 그림만 다시 만들기: {mode:"card", title, ask, sub, name}
+  if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.title || ""), String(b.ask || ""), String(b.sub || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, "")) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(3, c.max_posts || 2))); }
   catch (e) { return j({ ok: false, error: String(e).slice(0, 250) }); }
 });

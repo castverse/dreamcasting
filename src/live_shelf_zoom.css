@@ -1,0 +1,25 @@
+/* @load 20261230-0530 내 도감 데스크탑 책장 줌인(src/live_shelf_zoom.js) */
+#shd .shd-cam{transform-origin:0 0;transition:transform .48s cubic-bezier(.45,.05,.2,1)}
+#shd.shz-on .shd-cam{transition-duration:.6s}
+#shd.shz-on .shd-sc{overflow-y:hidden}
+#shd.shz-on .shw-rm,#shd .shz-ac,#shd.shz-on .shd-ch{display:none}
+#shd.shz-on .shz-ac{display:block}
+#shd .shd-ct{position:relative;cursor:zoom-in}
+#shd.shz-on .shd-ct{cursor:default}
+#shd .shd-ct.shz-big>:not(.shz-ct){visibility:hidden}
+/* 크게 볼 때 내 캐스팅: 화면에 보이는 크기로 적고 거꾸로 줄여 둠 */
+#shd .shd-ct>.shz-ct{position:absolute;left:0;top:0;display:flex;flex-direction:column;box-sizing:border-box;width:calc(100%*var(--z));height:calc(100%*var(--z));padding:20px 16px 18px 26px;transform:scale(calc(1/var(--z)));transform-origin:0 0}
+#shd .shz-ct>*,#shd .shz-bt>*{transform:skewX(8deg);transform-origin:0 50%}
+#shd .shz-ct>.shz-bt{transform:none}
+#shd .shz-k,#shd .shz-m{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+#shd .shz-k span{margin-left:14px;font-weight:400}
+#shd .shz-m{margin-top:8px;font-weight:400}
+#shd .shz-r{margin-top:9px;min-width:0}
+#shd .shz-r small{display:block;font-size:17px;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shd .shz-r em{font-style:normal;font-weight:900}
+#shd .shz-r b{display:block;font-size:30px;line-height:34px;font-weight:900;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shd .shz-bt{margin-top:auto}
+#shd .shz-bt>div{display:flex;gap:20px;margin-top:8px}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shz-bt .s8-b{height:46px;min-height:0;padding:0 18px;font-size:16px;white-space:nowrap}
+html.dt:not(#_#_):not(#_#_):not(#_#_) #dt #shd .shz-bt .s8-l{min-height:34px;padding:0;font-size:16px;color:var(--ds-paper-ink);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#shd .shd-cam{transition:none}}

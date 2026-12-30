@@ -85,7 +85,7 @@ async function slStart(){const q=SL.q;if(!q.re){track('share_land',{r:q.ro||null
  /* 순서는 사람마다 섞되(첫 자리 편향), 보낸 사람이 고른 배우는 첫 네 명 안에 */
  const h=x=>{let v=2166136261;for(const ch of SID+'|'+q.ro+'|'+x)v=Math.imul(v^ch.charCodeAt(0),16777619);v^=v>>>13;return Math.imul(v,1540483477)>>>0};d.cands.sort((a,b)=>h(a.id)-h(b.id));
  const sp=+d.pick||q.c,k=d.cands.findIndex(c=>+c.id===sp);if(k>3){const x=d.cands.splice(k,1)[0];d.cands.splice(h('p')%4,0,x)}
- SL.d=d;try{await Promise.race([duelImgs(d.cands.map(c=>c.name)),new Promise(o=>setTimeout(o,4000))])}catch(e){}
+ SL.d=d;try{await Promise.race([(typeof s4Load==='function'?s4Load(d):duelImgs(d.cands.map(c=>c.name))),new Promise(o=>setTimeout(o,4000))])}catch(e){}
  if(q.ro&&!slHeld()&&document.getElementById('gate'))return;
  /* 이 기기에서 이미 고른 배역이면 결과부터 */
  const mine=!USER&&typeof pend==='function'&&pend().find(x=>+x.rid===+d.rid&&d.cands.some(c=>+c.id===+x.cid));if(mine){SL.done=+mine.cid;slBox();slResult(+mine.cid)}else slRender()}

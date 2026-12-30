@@ -14,11 +14,13 @@ export function wrap(t: string, n: number): string[] {
   for (const w of t.trim().split(/\s+/)) { if (l && (l + " " + w).length > n) { out.push(l); l = w; } else l = l ? l + " " + w : w; }
   if (l) out.push(l); return out;
 }
+/** 마지막 줄에 한두 글자만 남지 않게 두 줄 길이를 고르게 */
+const even = (t: string, n: number) => { const L = wrap(t, n); if (L.length !== 2) return L; for (let k = Math.ceil(t.length / 2); k < n; k++) { const Q = wrap(t, k); if (Q.length === 2) return Q; } return L; };
 export function svg(title: string, ask: string, sub: string, logo: string) {
   let n = 9, sz = 124; let L = wrap(ask, n);
   while ((L.length > 4 || L.some((l) => l.length > n)) && n < 16) { n++; sz = Math.floor(1000 / n * 1.02); L = wrap(ask, n); }
   const lh = Math.round(sz * 1.24), y0 = 640 - Math.round((L.length - 1) * lh / 2);
-  const T = wrap(title, 22).slice(0, 2), S = wrap(sub, 24).slice(0, 2);
+  const T = wrap(title, 22).slice(0, 2), S = even(sub, 24).slice(0, 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="Pretendard" font-weight="800"><rect width="1080" height="1350" fill="#F4EBD0"/>`
     + T.map((l, i) => `<text x="80" y="${150 + i * 62}" font-size="46" fill="#B4500F">${x(l)}</text>`).join("")
     + L.map((l, i) => `<text x="76" y="${y0 + i * lh}" font-size="${sz}" letter-spacing="-3" fill="#111">${x(l)}</text>`).join("")

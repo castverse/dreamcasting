@@ -45,9 +45,9 @@ async function news(dry: boolean, max: number) {
   const list = cands.map((c) => ({ id: c.id, 작품: c.title, 상상: FRAME[c.cat] || FRAME.orig, 배역: c.roles.slice(0, 6), 소식: c.news.map((n: any) => ({ id: n.id, 종류: n.kind, 날짜: String(n.pub || "").slice(0, 10), 제목: n.title, 요약: n.summary })) }));
   const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
-글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우"처럼 돌려 말하거나 빼기.
+글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우"처럼 돌려 말하거나 빼기.
 ${VOICE}
-출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"소식, 질문, 댓글로 한 명씩 적어 달라는 말, 60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"ask":"그림에 크게 넣을 질문, 띄어쓰기 포함 12~30자","sub":"소식 한 줄, 14~40자"}}]}
+출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"소식, 질문, 댓글로 한 명씩 적어 달라는 말, 60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"ask":"그림에 크게 넣을 질문, ~다면을 담아 띄어쓰기 포함 14~32자","sub":"소식 한 줄, 14~40자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
   let out: any[] = (await ask(base, 6000)).items || []; const got: any[] = [], log: string[] = [];
   for (let turn = 0; turn < 2 && got.length < max; turn++) {
@@ -58,7 +58,7 @@ ${VOICE}
       const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), ask: tidy(it.card?.ask), sub: tidy(it.card?.sub) };
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
       const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.ask + " " + p.sub, 90, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
-      if (!/다면|된다면|한다면/.test(p.threads) || !/다면/.test(p.x) || !/다면/.test(p.insta) || !/다면/.test(p.ask)) errs.push("질문에 가정(~다면)이 없음");
+      for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
       const ck = await ask(`기사와 글을 비교하세요. 글이 기사에 없는 사실을 말하거나, 상상 질문을 실제 제작이나 캐스팅 소식처럼 읽히게 하거나, 특정 배우 개인 소식이거나, 논란이나 사생활을 다루면 ok를 false로.

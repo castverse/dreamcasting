@@ -714,8 +714,8 @@ async function tdLoad(){const o=B('tdBox');if(!await signed()){o.innerHTML=NOLOG
  const [a,w,l]=await Promise.all([sb.rpc('ops_today'),sb.rpc('admin_waitlist'),sb.rpc('ops_load_view')]);const d=a.data;let sum=0,h='';
  if(a.error)h=`<div class="card"><div class="i">${esc(errT(a.error))}</div></div>`;
  else{B('tdAt').textContent='기준 '+clock(d.at);
-  const wt=w.data||{},wn=wt.wait==null?(wt.rows||[]).filter(x=>!x.notified&&!x.approved&&!x.hid).length:+wt.wait;sum+=wn;
-  h+=`<div class="card"><h2>대기 명단</h2>${w.error?`<div class="i">${esc(w.error.message)}</div>`:wn?row(['','승인을 기다리는 사람','승인하면 초대 코드를 줘요','invite'],{n:wn}):'<div class="i">기다리는 사람이 없어요</div>'}</div>`;
+  const wt=w.data||{},wn=wt.wait==null?(wt.rows||[]).filter(x=>!x.notified&&!x.approved&&!x.hid).length:+wt.wait;ml=+wt.mail||0;sum+=wn+ml;
+  h+=`<div class="card"><h2>대기 명단</h2>${w.error?`<div class="i">${esc(w.error.message)}</div>`:wn||ml?(wn?row(['','승인을 기다리는 사람','승인하면 초대 코드가 나와요','invite'],{n:wn}):'')+(ml?row(['','메일을 아직 안 보낸 사람','승인했지만 코드를 보내지 않았어요','invite'],{n:ml}):''):'<div class="i">기다리는 사람이 없어요</div>'}</div>`;
   for(const [t,L] of G){const on=L.filter(x=>d[x[0]]&&+d[x[0]].n>0),cf=t==='신고와 오류'?d.cf||[]:[];sum+=on.reduce((s,x)=>s+ +d[x[0]].n,0)+cf.length;
    h+=`<div class="card"><h2>${t}</h2>${on.map(x=>row(x,d[x[0]])).join('')}${cf.map(c=>`<div class="tdr cf"><span>${esc(c.txt)}<small>신고된 광고 문구, 신고 ${N(c.n)}건</small></span><button data-tdcf="${+c.id}" data-h="1">숨기기</button><button data-tdcf="${+c.id}" data-h="">문제없음</button></div>`).join('')}${on.length||cf.length?'':'<div class="i">처리할 것이 없어요</div>'}</div>`}}
  B('tdBadge').textContent=sum?(sum>99?'99+':sum):'';

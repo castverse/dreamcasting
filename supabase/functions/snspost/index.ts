@@ -15,7 +15,7 @@ const wait = (ms: number) => new Promise((o) => setTimeout(o, ms));
 // 다른 계정의 열쇠가 들어오면 올리지 않음
 const OFFICIAL: Record<string, string> = { threads: "castverse.app", instagram: "castverse.app", x: "castverse_app" };
 /** unsure: 올라갔는지 알 수 없는 실패. 다시 시도하지 않고 사람이 확인 */
-class PostErr extends Error { constructor(m: string, public unsure = false, public auth = false) { super(m); } }
+class PostErr extends Error { constructor(m: string, public unsure = false, public auth = false, public sub = 0) { super(m); } }
 const secrets: string[] = [];
 const safe = (e: unknown) => { let t = String((e as Error)?.message || e); for (const s of secrets) if (s.length > 6) t = t.split(s).join("(가림)"); return t.replace(/access_token=[^&\s"]+/g, "access_token=(가림)").slice(0, 250); };
 
@@ -54,7 +54,7 @@ async function meta(ch: string, tok: string, path: string, q: Record<string, str
   try { r = post ? await fetch(u, { method: "POST", body: p, signal: AbortSignal.timeout(40000) }) : await fetch(`${u}?${p}`, { signal: AbortSignal.timeout(20000) }); t = await r.text(); }
   catch (e) { throw new PostErr(safe(e), pub); }
   let d: any = {}; try { d = JSON.parse(t); } catch (_) { /* 아래에서 처리 */ }
-  if (!r.ok || d.error) throw new PostErr(d.error?.error_user_msg || d.error?.message || `응답 ${r.status}`, pub && r.status >= 500, d.error?.code === 190);
+  if (!r.ok || d.error) throw new PostErr(d.error?.error_user_msg || d.error?.message || `응답 ${r.status}`, pub && r.status >= 500, d.error?.code === 190, Number(d.error?.error_subcode) || 0);
   if (pub && !d.id) throw new PostErr("번호를 받지 못했어요", true);
   return d;
 }
@@ -67,7 +67,12 @@ async function ready(ch: string, tok: string, id: string) {
   }
   throw new PostErr("준비 시간이 너무 오래 걸려요");
 }
+/* Threads가 멀쩡한 링크를 가끔 거절함(12/30 첫 게시, 1분 뒤 같은 글은 올라감). 분명히 거절된 경우(올라가지 않음)만 새로 만들어 두 번 더 시도 */
+const badLink = (e: unknown) => e instanceof PostErr && !e.unsure && (e.sub === 4279047 || /invalid link attachment/i.test(e.message));
 async function postMeta(ch: string, w: any) {
+  for (let i = 0; ; i++) try { return await postMetaOnce(ch, w); } catch (e) { if (i > 1 || !badLink(e)) throw e; await wait(i ? 25000 : 10000); }
+}
+async function postMetaOnce(ch: string, w: any) {
   const tok = await token(ch); if (!tok) throw new PostErr("열쇠가 없어요", false, true);
   const th = ch === "threads", ac = unified(ch, tok) ? await account(ch, tok) : { id: "me", name: OFFICIAL[ch] };
   if (ac.name.toLowerCase() !== OFFICIAL[ch]) throw new PostErr(`공식 계정(@${OFFICIAL[ch]})이 아니에요`);

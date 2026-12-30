@@ -150,9 +150,10 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div class="card" style="margin-top:12px"><h2>AI 짝꿍 모델 성적</h2><div class="sm">우리 쪽 AI 짝꿍(house)의 모델별 추천 수, 결과가 나온 추천 중 적중, 유저 승인, 수정, 거절, 평균 응답 시간, 오류, 호출과 사용량(buddy_model_stats, 223). 이 표를 보고 기본 모델을 바꾸거나 유저에게 선택권을 줘요</div><div id="bmBox"><div class="msg">비용 탭을 열면 불러와요</div></div></div>
 </section>
 <section class="pane rv" data-pane="sns"><h1>게시 승인</h1>
-<div class="sub">공식 계정에 올릴 글이에요. 승인하기 전에는 아무 데도 올라가지 않아요. 승인하면 올리기 버튼이 열리고, 마지막 게시 버튼은 그 앱에서 눌러요.</div>
-<div class="bihd"><select id="snsS"><option value="todo">할 일</option><option value="posted">올린 글</option><option value="held">보류</option></select><button data-snsload>새로고침</button></div>
+<div class="sub">매일 저녁 소식을 바탕으로 새 초안이 와요. 승인하기 전에는 아무 데도 올라가지 않고, 연결된 계정은 승인하면 바로 올라가요. 하루가 지난 초안은 버려요.</div>
+<div class="bihd"><select id="snsS"><option value="todo">할 일</option><option value="posted">올린 글</option><option value="held">넘긴 글</option></select><button data-snsload>새로고침</button><button id="snsAll" hidden></button></div>
 <div id="snsList"><div class="msg">탭을 열면 불러와요</div></div>
+<div id="snsConn" style="margin-top:12px"></div>
 </section>
 <section class="pane rv" data-pane="fad"><h1>팬 광고 승인</h1>
 <div class="sub">승인해야 광고가 걸려요. 마감(게재 전날 밤 9시, 한국)까지 승인이 없으면 입찰은 떨어지고 포인트는 돌아가요. 자동 검수 결과가 없어도 승인하거나 반려할 수 있어요.</div>
@@ -435,37 +436,53 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
  const ok=t.closest('[data-fadok]'),no=t.closest('[data-fadno]');if(!ok&&!no)return;let why=null;if(no){why=prompt('반려 사유(유저에게 보여요)','운영 기준에 맞지 않아요');if(why===null)return}
  const {error}=await sb.rpc('admin_ad_decide',{cid:+(ok||no).dataset[ok?'fadok':'fadno'],ok:!!ok,p_why:why});if(error){alert(error.message);return}fadLoad()});
 $('#fadS').addEventListener('change',fadLoad);
-/* 12/23 게시 승인(admin_sns_list, admin_sns_set 454). 서버는 게시하지 않음. 승인한 글만 그 앱의 글쓰기 창으로 넘김. 주소 #sns */
-const SNS_C={threads:{n:'Threads',max:500,go:t=>'https://www.threads.com/intent/post?text='+encodeURIComponent(t)},x:{n:'X',max:280,go:t=>'https://x.com/intent/post?text='+encodeURIComponent(t)},instagram:{n:'인스타그램',max:2200,go:()=>'https://www.instagram.com/'}};
-let SNS=[];
-/* X는 한글 한 자를 2로 셈 */
-const snsLen=(c,t)=>c==='x'?[...t].reduce((n,k)=>n+(k.codePointAt(0)>0x10FF?2:1),0):[...t].length;
-async function snsLoad(){const o=$('#snsList'),{data:{session}}=await sb.auth.getSession();if(!session){o.innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 누르면 글이 보여요</div>';return}
- const {data,error}=await sb.rpc('admin_sns_list');if(error){o.innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}SNS=data||[];snsPaint()}
-function snsPaint(){const n=SNS.filter(s=>s.status==='approved'||s.status==='draft'&&s.ready).length;document.querySelector('.tabs i[data-q="sns"]').textContent=n||'';
- const v=$('#snsS').value,L=SNS.filter(s=>v==='todo'?['draft','approved'].includes(s.status):s.status===v).sort((a,b)=>(b.status==='approved')-(a.status==='approved')||b.ready-a.ready||a.seq-b.seq||a.id-b.id);
- $('#snsList').innerHTML=L.length?L.map(s=>{const c=SNS_C[s.channel],ap=s.status==='approved',im=s.images||[],len=snsLen(s.channel,s.body);
-  const st=ap?'승인함, 올리기만 남음':s.status==='posted'?new Date(s.posted_at).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})+'에 올림':s.status==='held'?'보류':s.ready?'승인 기다리는 중':'시험을 공개한 뒤에 승인할 수 있어요';
-  const bt=s.status==='draft'?`${s.ready?`<button class="ok" data-snsa="approve">승인</button>`:''}<button data-snsa="hold">보류</button>`
-   :ap?`${im.length?'<button data-snsimg>그림 저장</button>':''}<button class="ok" data-snsgo>${esc(c.n)}에 올리기</button><button data-snsa="posted">올렸어요</button><button data-snsa="back">승인 거두기</button>`
+/* 게시 승인(12/23, 12/30 승인하면 바로 게시. docs/rules/2026-12-30-sns-auto.md). 연결된 계정은 승인하는 순간 서버(snspost)가 올리고, 연결 전에는 그 앱의 글쓰기 창으로 넘김. 주소 #sns */
+const SNS_C={threads:{n:'Threads',max:500,go:t=>'https://www.threads.com/intent/post?text='+encodeURIComponent(t)},instagram:{n:'인스타그램',max:2200,go:()=>'https://www.instagram.com/'},x:{n:'X',max:280,go:t=>'https://x.com/intent/post?text='+encodeURIComponent(t)}};
+let SNS=[],SNSN=null,SNST=0,SNSB=false;const SNS_ED={};
+/* X는 한글 한 자를 2로, 링크는 길이와 상관없이 23으로 셈 */
+const snsLen=(c,t)=>c==='x'?[...t.replace(/https?:\/\/\S+/g,'x'.repeat(23))].reduce((n,k)=>n+(k.codePointAt(0)>0x10FF?2:1),0):[...t].length;
+const snsGoing=s=>s.status==='posting'||s.status==='approved'&&s.auto;
+async function snsLoad(){clearTimeout(SNST);const o=$('#snsList'),{data:{session}}=await sb.auth.getSession();if(!session){o.innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 누르면 글이 보여요</div>';return}
+ const [{data,error},cn]=await Promise.all([sb.rpc('admin_sns_list'),sb.rpc('admin_sns_conn',{p_check:false})]);if(error){o.innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
+ SNS=data||[];SNSN=cn.data||null;snsPaint();if(SNS.some(snsGoing))SNST=setTimeout(()=>{if(!document.hidden)snsLoad()},4000)}
+function snsConn(){if(!SNSN)return;const c=SNSN.conn||{},on=SNSN.auto&&SNSN.auto.on;
+ $('#snsConn').innerHTML=`<div class="card"><h2>계정 연결</h2><div class="fadi">${Object.entries(SNS_C).map(([k,v])=>{const q=c[k]||{};return `<b>${v.n}</b> ${q.ok?'연결됨 @'+esc(q.name||''):q.err?'확인 필요: '+esc(q.err):'연결 전'}${k==='x'&&q.ok?`, 이번 달 약 ${Number(SNSN.x_spent||0).toFixed(2)}달러 / ${esc(String(SNSN.auto.x_month_usd))}달러`:''}`}).join('<br>')}<br>${on?'연결된 계정은 승인하면 바로 올라가요. 연결 전에는 직접 올려요.':'지금은 멈춰 있어요. 승인해도 자동으로 올라가지 않아요.'}</div><div class="fadb"><button data-snscheck>연결 확인</button><button data-snssw="${on?'0':'1'}">${on?'자동 게시 멈추기':'자동 게시 켜기'}</button></div></div>`}
+function snsPaint(){const now=SNS.filter(s=>!s.late),wait=now.filter(s=>s.status==='draft'&&s.ready),n=wait.length+now.filter(s=>s.status==='failed'||s.status==='approved'&&!s.auto).length;document.querySelector('.tabs i[data-q="sns"]').textContent=n||'';snsConn();
+ const rank=s=>s.status==='failed'?0:snsGoing(s)?1:s.status==='approved'?2:s.ready?3:4;
+ const v=$('#snsS').value,L=now.filter(s=>v==='todo'?['draft','approved','posting','failed'].includes(s.status):s.status===v).sort((a,b)=>v==='todo'?rank(a)-rank(b)||(b.expires_at?1:0)-(a.expires_at?1:0)||a.seq-b.seq||a.id-b.id:b.id-a.id);
+ const all=wait.filter(s=>s.can&&s.expires_at),bx=$('#snsAll');bx.hidden=v!=='todo'||all.length<2;bx.textContent=`새 초안 ${all.length}개 모두 올리기`;bx.disabled=SNSB;
+ $('#snsList').innerHTML=L.length?L.map(s=>{const c=SNS_C[s.channel],im=s.images||[],q=s.src||{},go=snsGoing(s),ap=s.status==='approved'&&!s.auto,body=s.status==='draft'?SNS_ED[s.id]??s.body:s.body,len=snsLen(s.channel,body);
+  const tm=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const st=go?'올리는 중이에요':ap?'승인함, 직접 올리기만 남음':s.status==='failed'?'올리지 못했어요':s.status==='posted'?tm(s.posted_at)+'에 올림':s.status==='held'?'넘김'+(s.skip_why?', '+s.skip_why:''):s.ready?'승인 기다리는 중'+(s.expires_at?', '+tm(s.expires_at)+'까지':''):'시험을 공개한 뒤에 승인할 수 있어요';
+  const man=`${im.length?'<button data-snsimg>그림 저장</button>':''}<button class="ok" data-snsgo>${esc(c.n)}에 직접 올리기</button><button data-snsa="posted">올렸어요</button>`;
+  const bt=go?'':s.status==='draft'?`${s.ready?`<button class="ok" data-snsa="approve">${s.can?'승인하고 바로 올리기':'승인'}</button>`:''}<button data-snsa="skip">넘기기</button>`
+   :ap?man+'<button data-snsa="back">승인 거두기</button>':s.status==='failed'?'<button class="ok" data-snsa="back">다시 승인하러 가기</button><button data-snsa="posted">이미 올라갔어요</button>'
    :s.status==='held'?'<button data-snsa="back">다시 꺼내기</button>':s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">게시물 보기</a>`:'';
-  return `<div class="card snsc" data-sns="${s.id}"><h2>${esc(c.n)} <span class="sm">${esc(s.title)}</span></h2><div class="fadi"><b>${esc(st)}</b>${s.hint&&s.status!=='posted'?'<br>'+esc(s.hint):''}</div>
-  ${s.status==='draft'?`<textarea data-snst aria-label="${esc(c.n)} 글">${esc(s.body)}</textarea><div class="sm" data-snsn>${len} / ${c.max}자${s.channel==='x'?' (한글은 2자로 셈)':''}</div>`:`<pre>${esc(s.body)}</pre>`}
+  return `<div class="card snsc" data-sns="${s.id}"><h2>${esc(c.n)}${s.kind==='reply'?' 댓글':''} <span class="sm">${esc(s.title)}</span></h2><div class="fadi"><b>${esc(st)}</b>${s.status==='failed'&&s.err?'<br>'+esc(s.err):''}${s.visits?`<br>링크로 온 사람 ${s.visits.land}명, 고른 사람 ${s.visits.vote}명`:''}${s.hint&&s.status!=='posted'?'<br>'+esc(s.hint):''}
+  ${q.url&&/^https:/.test(q.url)?`<br>${s.kind==='reply'?'댓글을 달 글':'근거 기사'}: <a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.title||(q.text||'').slice(0,80)||'열기')}</a>`:''}${q.why?'<br>고른 이유: '+esc(q.why):''}</div>
+  ${s.status==='draft'?`<textarea data-snst aria-label="${esc(c.n)} 글">${esc(body)}</textarea><div class="sm" data-snsn>${len} / ${c.max}자${s.channel==='x'?' (한글은 2자로 셈)':''}</div>`:`<pre>${esc(s.body)}</pre>`}
   ${im.length?`<div class="snsi">${im.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="올릴 그림 ${i+1}"></a>`).join('')}</div>`:''}<div class="fadb">${bt}</div></div>`}).join(''):`<div class="msg">${v==='todo'?'승인하거나 올릴 글이 없어요':'없어요'}</div>`;
  document.querySelectorAll('[data-snst]').forEach(snsGrow)}
 function snsGrow(t){t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}
-async function snsImgs(s){const F=await Promise.all(s.images.map(async(u,i)=>new File([await (await fetch(u)).blob()],`castverse-${i+1}.png`,{type:'image/png'})));
+async function snsImgs(s){const F=await Promise.all(s.images.map(async(u,i)=>{const b=await (await fetch(u)).blob(),jp=b.type==='image/jpeg';return new File([b],`castverse-${i+1}.${jp?'jpg':'png'}`,{type:b.type||'image/png'})}));
  if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:F})){try{await navigator.share({files:F});return}catch(e){if(e.name==='AbortError')return}}
  for(const f of F){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(o=>setTimeout(o,300))}}
-document.addEventListener('input',e=>{const t=e.target.closest('[data-snst]');if(!t)return;snsGrow(t);const s=SNS.find(x=>x.id===+t.closest('[data-sns]').dataset.sns),c=SNS_C[s.channel],n=snsLen(s.channel,t.value),o=t.parentElement.querySelector('[data-snsn]');o.textContent=`${n} / ${c.max}자${s.channel==='x'?' (한글은 2자로 셈)':''}`;o.style.color=n>c.max?'#FF4F7B':''});
+const snsBody=s=>{const c=SNS_C[s.channel],t=(SNS_ED[s.id]??s.body).trim();if(!t)throw new Error('글이 비어 있어요');if(snsLen(s.channel,t)>c.max)throw new Error(c.n+' 글자 수를 넘었어요');return t};
+const snsSet=async(s,a,body,url)=>{const {error}=await sb.rpc('admin_sns_set',{p_id:s.id,p_act:a,p_body:body??null,p_url:url??null});if(error)throw new Error(error.message);delete SNS_ED[s.id]};
+document.addEventListener('input',e=>{const t=e.target.closest('[data-snst]');if(!t)return;snsGrow(t);const s=SNS.find(x=>x.id===+t.closest('[data-sns]').dataset.sns),c=SNS_C[s.channel],n=snsLen(s.channel,t.value),o=t.parentElement.querySelector('[data-snsn]');SNS_ED[s.id]=t.value;o.textContent=`${n} / ${c.max}자${s.channel==='x'?' (한글은 2자로 셈)':''}`;o.style.color=n>c.max?'#FF4F7B':''});
 document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data-tab="sns"]')||t.closest('[data-snsload]')){snsLoad();return}
+ const ck=t.closest('[data-snscheck]'),sw=t.closest('[data-snssw]');
+ if(ck){ck.disabled=true;ck.textContent='확인하는 중';const {error}=await sb.rpc('admin_sns_conn',{p_check:true});if(error)alert(error.message);setTimeout(snsLoad,6000);return}
+ if(sw){sw.disabled=true;const {error}=await sb.rpc('admin_sns_switch',{p_on:sw.dataset.snssw==='1'});if(error)alert(error.message);snsLoad();return}
+ if(t.closest('#snsAll')){if(SNSB)return;const A=SNS.filter(s=>s.status==='draft'&&s.ready&&s.can&&s.expires_at&&!s.late);if(!confirm(`글 ${A.length}개를 공식 계정에 바로 올릴까요?`))return;SNSB=true;const er=[];for(const s of A)try{await snsSet(s,'approve',snsBody(s))}catch(x){er.push(SNS_C[s.channel].n+' '+s.title+': '+x.message)}SNSB=false;if(er.length)alert(er.join('\n'));snsLoad();return}
  const w=t.closest('[data-sns]');if(!w)return;const s=SNS.find(x=>x.id===+w.dataset.sns);if(!s)return;const c=SNS_C[s.channel];
  if(t.closest('[data-snsimg]')){snsImgs(s).catch(()=>alert('그림을 받지 못했어요. 그림을 눌러 직접 저장해 주세요'));return}
  if(t.closest('[data-snsgo]')){if(navigator.clipboard)navigator.clipboard.writeText(s.body).catch(()=>{});window.open(c.go(s.body),'_blank','noopener');return}
  const b=t.closest('[data-snsa]');if(!b||b.disabled)return;const a=b.dataset.snsa;let body=null,url=null;
- if(a==='approve'){body=w.querySelector('[data-snst]').value.trim();if(!body){alert('글이 비어 있어요');return}if(snsLen(s.channel,body)>c.max){alert(c.n+' 글자 수를 넘었어요');return}}
- if(a==='posted'){url=prompt('게시물 주소를 붙여 넣어 주세요. 비워 두어도 돼요','');if(url===null)return}
- b.disabled=true;const {error}=await sb.rpc('admin_sns_set',{p_id:s.id,p_act:a,p_body:body,p_url:url});if(error){alert(error.message);b.disabled=false;return}snsLoad()});
+ try{if(a==='approve')body=snsBody(s);
+  if(a==='skip'){body=prompt('넘기는 이유를 적어 주세요. 비워 두어도 돼요','');if(body===null)return}
+  if(a==='posted'){url=prompt('게시물 주소를 붙여 넣어 주세요. 비워 두어도 돼요','');if(url===null)return}
+  b.disabled=true;await snsSet(s,a,body,url)}catch(x){alert(x.message);b.disabled=false;return}snsLoad()});
 $('#snsS').addEventListener('change',snsPaint);
 /* 12/6 광고 모델 순위(cf_admin_rank) */
 let CFR=[];

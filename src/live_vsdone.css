@@ -1,0 +1,14 @@
+/* @load 20261230-1540 VS 한판 배역 대결을 확정하면 비어 있던 쪽이 주황 면으로 닫힘(12/30 David "반영해줘", 사선 컷 시안) */
+#duel#duel#duel#duel .vsf.vsf .fight .cdone{position:absolute!important;top:0!important;bottom:0!important;left:auto!important;right:-20%!important;width:46%!important;margin:0;padding:0;background:var(--ds-cta);color:#111;transform:skewX(-8deg);animation:cdR .42s cubic-bezier(.2,.8,.2,1) both;z-index:3;display:block;border-radius:0;box-shadow:none;pointer-events:none}
+#duel#duel#duel#duel .vsf.vsf .fight .r .cdone{left:-20%!important;right:auto!important;animation-name:cdL}
+.cdone b{position:absolute;top:50%;left:28%;transform:translate(-50%,-50%);writing-mode:vertical-rl;text-orientation:sideways;white-space:nowrap;font-family:var(--ds-f-body);font-weight:900;font-size:44px;line-height:1;letter-spacing:-.05em}
+.r .cdone b{left:72%}
+@keyframes cdR{from{transform:translateX(100%) skewX(-8deg)}to{transform:skewX(-8deg)}}
+@keyframes cdL{from{transform:translateX(-100%) skewX(-8deg)}to{transform:skewX(-8deg)}}
+/* 데스크탑: 왼쪽 글 칸과 맞닿는 사선 안쪽에 같은 폭으로. 이름은 주황 면을 피해 옆으로 */
+html.dt-wide #duel#duel#duel#duel .vsf.vsf{--cdv:clamp(112px,11.5vw,180px)}
+html.dt-wide #duel#duel#duel#duel .vsf.vsf .fight .cdone{width:calc(20% + var(--cdv))!important}
+html.dt-wide #duel#duel#duel#duel .vsf.vsf .fight .r .cdone{width:calc(20% + 7vh + var(--cdv))!important}
+html.dt-wide .cdone b{font-size:min(64px,5.4vw);left:calc(var(--cdv)/2)}html.dt-wide .r .cdone b{left:calc(100% - var(--cdv)/2)}
+html.dt-wide #duel#duel#duel#duel .vsf.vsf:has(.cdone):has(.r.win) .u6-nm{margin-left:calc(var(--cdv) + 4px)!important}
+@media(prefers-reduced-motion:reduce){#duel#duel#duel#duel .vsf.vsf .fight .cdone{animation:none}}

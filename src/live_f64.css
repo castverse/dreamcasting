@@ -78,3 +78,6 @@ html.dt-cov #fstHud{display:none!important}
 @media(prefers-reduced-motion:reduce){.f6s *{transition:none!important;animation:none!important}}
 .f6s .mnu{display:flex;align-items:center;gap:26px;height:72px;padding:0 28px;font-weight:700}.f6s .mnu .num{font-size:30px;margin-right:6px}.f6s .mnu button{color:#b9b4aa;height:72px}.f6s .mnu button:hover{color:#fff}
 html.dt-cov:has(.f64) :is(#tabbar,#cvBack){display:none!important}
+/* 대표 문장 아래 두 줄(12/30 David: 기능마다 동사 하나, 글은 live_gate.js GATE_C) */
+.gs-say{margin:0;color:#111;letter-spacing:-.03em}.gs-say b,.gs-say span{display:block}.gs-say b{font-weight:900;font-size:1.22em}.gs-say span{font-weight:700}
+.f6s .gs-say{font-size:24px;line-height:1.36;white-space:nowrap}.f6s .gs-say.s{font-size:21px}

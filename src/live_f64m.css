@@ -13,6 +13,7 @@ html:not(#_#_#_) .f6m h1{font:900 46px/1.06 var(--ds-f-body);letter-spacing:-.05
 /* 주황 띠: 아직 비어 있는 내 자리 */
 .f6m .fm6o{position:absolute;z-index:6;left:0;right:0;bottom:0;background:var(--ds-cta);color:#111;clip-path:polygon(0 var(--s),100% 0,100% 100%,0 100%);padding:calc(var(--s) + 10px) 20px calc(env(safe-area-inset-bottom,0px) + 10px)}
 html:not(#_#_#_) .f6m .fm6o h1{margin-bottom:14px}html:not(#_#_#_) .f6m.low .fm6o h1{font-size:34px;margin-bottom:8px}
+.f6m .gs-say{font-size:15px;line-height:1.4;margin:-4px 0 14px}.f6m.low .gs-say{font-size:13px;line-height:1.35;margin:-3px 0 8px}@media(max-height:460px){.f6m .gs-say{display:none}}
 .f6m .k{font-weight:700}.f6m .gm{font-weight:700;font-size:14px;min-height:20px;margin:7px 0}.f6m .gm:not(:empty)::before{content:"! ";font-weight:900}.f6m .gm.ok::before{content:""}
 .f6m form.dn :is(.fm6b,.ck,.in){opacity:.35;pointer-events:none}
 .f6m .fm6o .lk{justify-content:space-between;margin-top:8px}

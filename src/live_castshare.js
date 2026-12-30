@@ -19,7 +19,7 @@ let CS_LG=null;
 /* 굵은 글자(900)는 휴대폰에서 평소 받지 않으므로 이미지를 만들 때 받음. 4초 안에 못 받으면 있는 글꼴로 */
 async function csReady(d){const s=[d.title,d.ver,'너라면누구를캐스팅할래?가상실제이에요아니원작그대로외역',...d.rows.flatMap(r=>[r.ch,r.name])].join('');
  if(!document.getElementById('csFont')){const l=document.createElement('link');l.id='csFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap';l._p=new Promise(r=>{l.onload=l.onerror=r});document.head.appendChild(l)}
- if(!CS_LG){CS_LG=new Image();CS_LG.src='brand/icon-512.png'}
+ if(!CS_LG){CS_LG=new Image();CS_LG.src='brand/icon-512.png?v=2'}
  const w=(async()=>{await document.getElementById('csFont')._p;await Promise.all([900,700].map(k=>document.fonts.load(`${k} 100px 'Noto Sans KR'`,s)).concat(CS_LG.decode().catch(()=>{})))})();
  await Promise.race([w.catch(()=>{}),new Promise(r=>setTimeout(r,4000))])}
 function csDraw(d,story){const W=1080,H=story?1920:1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),K='#0B0B0B';

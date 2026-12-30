@@ -118,8 +118,8 @@ def principles(R):
         if a["r"][2:] != b["r"][2:] and k in ("chem", "ad"):
             bad.append(f"고른 뒤 사진 칸 크기가 바뀜: {key[-60:]} {a['r'][2:]} -> {b['r'][2:]}")
     txt = " ".join(o.get("t", "") for o in R["pick"] or [])
-    if "CAST!" not in txt and "PICK!" not in txt:
-        bad.append("확정 스티커(CAST!/PICK!) 없음")
+    if "캐스팅 완료" not in txt and "CAST!" not in txt and "PICK!" not in txt:
+        bad.append("확정 스티커(캐스팅 완료/PICK!) 없음")
     vert = [o["k"][-50:] for st in ("idle", "pick") for o in R.get(st) or [] if o.get("writingMode", "horizontal-tb") != "horizontal-tb" and o.get("t")]
     if vert:
         bad.append(f"세로 글자: {vert[:3]}")

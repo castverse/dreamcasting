@@ -22,21 +22,23 @@ function gateOk(){try{if(localStorage.getItem(GATE.k))return true;if((localStora
 /* 12/25 David: 입구에서 무엇을 하는 앱인지부터. 주요 기능을 유저가 얻는 것으로 쓴 글이 돌아감. 초대 링크로 오면 바로 2단계라 두 단계에 같이 씀
    [기능 이름, 제목(320px에서 한 줄), 굵은 한 줄, 작은 한 줄] */
 const GATE_C=[
- ['배역 투표','이 배역, 나라면 누구?','《더 글로리》를 할리우드가 다시 찍는다면 박연진은?','오늘의 캐스팅 감독은 나예요. 출연료는 상상으로 지급해요'],
- ['취향 리포트','내 취향, 곧 들켜요','여섯 번만 고르면 내가 끌리는 배역이 보여요','착한 주인공 좋아하는 줄 알았는데 악역 전문일지도 몰라요'],
- ['VS 한판','둘 다 좋은데 어떡해','3초면 끝나는 캐스팅 회의, 둘 중 한 명만 골라요','고르고 나면 다른 팬들의 속마음도 보여요'],
- ['촉','내 그럴 줄 알았지','말로만 하던 그 촉, 결과 나오기 전에 걸어 둬요','맞히면 포인트가 쌓이고, 우길 증거도 남아요'],
- ['리그','나도 이제 기획사 대표','아끼는 배우 다섯 명으로 내 팀을 꾸려요','배우가 사랑받을수록 내 팀 점수도 올라요'],
- ['내 도감','내 안목, 책 한 권으로','내가 고른 캐스팅이 한 장씩 꽂혀요','먼저 알아본 배우가 뜨는 날, 조용히 펼쳐 보여 주세요']];
-const gateRotHTML=id=>`<div class="gt-rot no-xl" data-act="gt-rot"><div class="gt-sls">${GATE_C.map((c,i)=>`<div class="gt-sl${i?'':' on'}"${i?' aria-hidden="true"':''}><small>${c[0]}</small><h1${i||!id?'':` id="${id}"`}>${c[1]}</h1><b>${c[2]}</b><p>${c[3]}</p></div>`).join('')}</div><button type="button" class="gt-dots" aria-label="다음 소개 보기">${GATE_C.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</button></div>`;
+ ['배역 투표','캐스팅한다.','드라마와 영화 속 배역에 내가 원하는 배우를.',''],
+ ['VS 한판','고른다.','한 배역에 배우 둘. 한 명만 고르는 VS 한판.',''],
+ ['촉','맞힌다.','팬 투표와 극장 성적을 결과보다 먼저.',''],
+ ['리그','영입한다.','배우 다섯 명으로 꾸리는 나만의 리그 팀.',''],
+ ['취향 리포트','알아본다.','여섯 번 고르면 보이는 내가 끌리는 배역.',''],
+ ['내 도감','간직한다.','내가 완성한 캐스팅을 한 권의 도감으로.','']];
+/* 사선 입구(live_f64.js, live_f64m.js)의 대표 문장 아래 두 줄. 12/30 David: 기능마다 동사 하나 */
+const gateSay=()=>`<b>${GATE_C[GRI][1]}</b><span>${GATE_C[GRI][2]}</span>`,gateSayHTML=c=>`<p class="gs-say ${c||''}">${gateSay()}</p>`;
+const gateRotHTML=id=>`<div class="gt-rot no-xl" data-act="gt-rot"><div class="gt-sls">${GATE_C.map((c,i)=>`<div class="gt-sl${i?'':' on'}"${i?' aria-hidden="true"':''}><small>${c[0]}</small><h1${i||!id?'':` id="${id}"`}>${c[1]}</h1><b>${c[2]}</b>${c[3]?`<p>${c[3]}</p>`:''}</div>`).join('')}</div><button type="button" class="gt-dots" aria-label="다음 소개 보기">${GATE_C.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</button></div>`;
 let GRI=0,GRT=0;
-function gateRot(n){const g=document.getElementById('gate');if(!g)return;GRI=n%GATE_C.length;g.querySelectorAll('.gt-rot').forEach(w=>{w.querySelectorAll('.gt-sl').forEach((e,i)=>{e.classList.toggle('on',i===GRI);if(i===GRI)e.removeAttribute('aria-hidden');else e.setAttribute('aria-hidden','true')});w.querySelectorAll('.gt-dots i').forEach((e,i)=>e.classList.toggle('on',i===GRI))})}
+function gateRot(n){const g=document.getElementById('gate');if(!g)return;GRI=n%GATE_C.length;g.querySelectorAll('.gs-say').forEach(e=>{e.innerHTML=gateSay()});g.querySelectorAll('.gt-rot').forEach(w=>{w.querySelectorAll('.gt-sl').forEach((e,i)=>{e.classList.toggle('on',i===GRI);if(i===GRI)e.removeAttribute('aria-hidden');else e.setAttribute('aria-hidden','true')});w.querySelectorAll('.gt-dots i').forEach((e,i)=>e.classList.toggle('on',i===GRI))})}
 /* 5초마다. 코드를 넣는 중이거나 다른 앱에 가 있으면 멈춤 */
 function gateRotOn(){clearInterval(GRT);GRT=setInterval(()=>{const g=document.getElementById('gate');if(!g){clearInterval(GRT);return}const a=document.activeElement;if(document.hidden||(a&&a.tagName==='INPUT'&&g.contains(a)))return;gateRot(GRI+1)},5000)}
 function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{try{return localStorage.getItem('dcInvite')||''}catch(e){return ''}})();
  const g=document.createElement('div');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','gtH');
  g.innerHTML=`<div class="oh-wall" aria-hidden="true" id="gtWall"></div><div class="gt-dim" aria-hidden="true"></div><div class="gt-in gt-bk">
-  <button type="button" class="gt-qlogo" data-act="gt-qnew" aria-label="캐스트버스 로고"><img src="brand/icon-192.png" alt="" width="44" height="44"></button>
+  <button type="button" class="gt-qlogo" data-act="gt-qnew" aria-label="캐스트버스 로고"><img src="brand/icon-192.png?v=2" alt="" width="44" height="44"></button>
   <section class="gt-st" id="gtSt1">
   ${gateRotHTML('gtH')}
   <form class="gt-f" autocomplete="off"><input id="gtIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}"><button id="gtGo" type="submit">초대 코드로 계속</button></form>
@@ -153,7 +155,7 @@ function gateBack(){if(document.getElementById('gate'))return;let C=null;try{C=(
   <h1 id="gtH">다시 오셨네요</h1><p class="gt-s">${C?'지난번 캐스팅 DNA 분석 결과가 이 기기에 남아 있어요. 어떻게 이어 갈까요?':'로그인해서 이어 가거나, 게스트로 바로 둘러볼 수 있어요'}</p>${card}
   <div class="gt-acc col"><button class="lg g gt-b" data-act="google" data-nokko="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.9-5.4 3.9-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>구글 계정으로 로그인해 이어가기</button><button class="lg kko gt-b" data-act="kakao" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C6.5 4 2 7.4 2 11.6c0 2.7 1.8 5 4.6 6.4l-.9 3.4c-.1.3.3.6.6.4l4-2.6c.6.1 1.1.1 1.7.1 5.5 0 10-3.4 10-7.7S17.5 4 12 4z"/></svg>카카오 계정으로 로그인해 이어가기</button></div>
   <button class="gt-guest" data-act="gt-guest">게스트로 계속하기<small>${C?'게스트 명함과 기록은 이 기기에만 남아요':'가입 없이 바로, 기록은 이 기기에만'}</small></button>
-  <img class="gt-logo sm gt-foot" src="brand/icon-192.png" alt="캐스트버스 CASTVERSE" width="64" height="64">
+  <img class="gt-logo sm gt-foot" src="brand/icon-192.png?v=2" alt="캐스트버스 CASTVERSE" width="64" height="64">
  </div>`;
  document.body.appendChild(g);document.documentElement.classList.add('gt-on');track('gate_back_view',{m:{dna:!!C}});gateWall();try{kkoCheck().then(on=>{const k=g.querySelector('[data-act="kakao"]');if(on&&k)k.hidden=false})}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('#gate [data-act="gt-guest"]');if(!b)return;e.preventDefault();let C=null;try{C=(JSON.parse(localStorage.getItem('dc_dna')||'{}')).card;sessionStorage.setItem('dc_back_ss','1')}catch(x){}

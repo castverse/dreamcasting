@@ -155,7 +155,7 @@ JSON 배열로만 답해: [{"i":번호,"name":"","award":"","work":"","year":202
 ${xs.map((x, i) => `${i}. 배우 목록: ${x.names.join(", ")} / 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
   let a: { i: number; name: string; award: string; work?: string; year?: number }[] = [];
   try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
-  const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name) && !NOCER.test(String(o.award).trim())).map((o) => {
+  const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name) && !NOCER.test(String(o.award).trim()) && !/작품상|프로그램상|감독상|각본상/.test(String(o.award))).map((o) => {
     const x = xs[+o.i]; const y = +(o.year || 0) || (x.pub ? new Date(x.pub).getFullYear() : new Date().getFullYear());
     return { name: o.name, award: String(o.award).replace(/[—·]/g, ", ").slice(0, 120), work: (o.work || "").replace(/^[《'"‘“]|[》'"’”]$/g, "").slice(0, 80) || null, year: y, url: x.url, news_id: x.id ?? null };
   });

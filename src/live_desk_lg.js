@@ -6,7 +6,8 @@ const DLG_ON=true,DLG_TAN=.1405,DLG_N=30;
 const DLG_SEAT=[[50,3.5],[81,35.5],[67,67.5],[33,67.5],[19,35.5]],DLG_LN=[[50,17],[81,50],[67,82],[33,82],[19,50]],DLG_ORD=['첫 번째','두 번째','세 번째','네 번째','다섯 번째'];
 /* sel 고른 자리, det 설명을 보는 배우, sw 바꿀 배우, L 지금 목록, n 그린 줄 수, d 서버에서 받은 시장 */
 const DLG={sel:-1,det:0,sw:0,L:[],n:0,d:null,sq:0,q:'',seat:[],hv:0,busy:0};
-const dlgOn=()=>DLG_ON&&typeof dt2On==='function'&&dt2On()&&curView()==='league';
+/* 12/30 시안 66번: 휴대폰도 같은 화면(배치도 아래에 영입 시장). 모양은 live_m66.css */
+const dlgOn=()=>DLG_ON&&(typeof dt2On==='function'&&dt2On()||typeof p6On==='function'&&p6On())&&curView()==='league';
 const dlgEl=s=>document.querySelector('#flBox.dlg '+s),dlgP=()=>(USER&&FLG&&FLG.picks)||[],dlgPk=id=>dlgP().find(p=>+p.pid===+id);
 const dlgLeft=()=>100-((USER&&FLG&&+FLG.used)||0),dlgCan=()=>dlgLeft()+(DLG.sw?+(dlgPk(DLG.sw)||{cost:0}).cost:0);
 const DLG_SV='<svg viewBox="0 0 24 24" aria-hidden="true">';

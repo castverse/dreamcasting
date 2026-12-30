@@ -28,7 +28,7 @@ const xLen = (t: string) => [...t].reduce((n, c) => n + (c.codePointAt(0)! > 0x1
 const tidy = (t: unknown) => String(t || "").replace(/\s*[—–]\s*/g, ", ").replace(/\s*[·・]\s*/g, ", ").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 const BAD = /https?:|castverse|@|\d+\s*%|\d+\s*위|단독|충격|논란|열애|결혼|이혼|사망|별세|고소|재판|마약|음주/i;
 const VOICE = `말투: 한국어 존댓말(~요). 배우와 작품을 아끼는 팬이 친구에게 묻듯 짧고 자연스럽게. 광고 말투, 과장, 느낌표 남발, 이모지, "AI" 이야기 금지.
-금지: em dash(—)와 가운뎃점(·), 링크, @, 퍼센트, 순위, 배우와 감독 등 실존 인물의 이름, 두 배우 비교, 사생활, 논란, 사건, 스포일러.`;
+금지: em dash(—)와 가운뎃점(·), 링크, @, 퍼센트, 순위, 배우와 감독 등 실존 인물의 이름, 두 배우 비교, 사생활(결혼, 이혼, 열애 같은 말), 논란, 사건, 스포일러, 배역의 외모 평가. 흥행 소식도 순위(1위 등)는 빼고 관객 수나 공개 소식으로만.`;
 
 /** 글 하나 검사. 문제가 있으면 이유를 돌려줌 */
 async function bad(t: string, max: number, tid: string | null, x = false, okNames: string[] = []): Promise<string | null> {
@@ -50,7 +50,7 @@ ${VOICE}
 출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"소식, 질문, 댓글로 한 명씩 적어 달라는 말, 60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"ask":"그림에 크게 넣을 질문, ~다면을 담아 띄어쓰기 포함 14~32자","sub":"소식 한 줄, 14~40자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
   let out: any[] = (await ask(base, 6000)).items || []; const got: any[] = [], log: string[] = [];
-  for (let turn = 0; turn < 2 && got.length < max; turn++) {
+  for (let turn = 0; turn < 3 && got.length < max; turn++) {
     const fix: string[] = [];
     for (const it of out) {
       const c = cands.find((q) => q.id === it.id), r = c?.roles.find((q: any) => q.id === +it.role), n = c?.news.find((q: any) => q.id === +it.news);
@@ -61,13 +61,17 @@ ${VOICE}
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
-      const ck = await ask(`기사와 글을 비교하세요. 글이 기사에 없는 사실을 말하거나, 상상 질문을 실제 제작이나 캐스팅 소식처럼 읽히게 하거나, 특정 배우 개인 소식이거나, 논란이나 사생활을 다루면 ok를 false로.
-기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}, 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
+      const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래 중 하나라도 해당하면 ok를 false로, 아니면 true로.
+1) 작품 소식을 말하는 문장에 기사 제목과 요약에 없는 사실이나 틀린 숫자, 날짜가 있음
+2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음
+3) 배우 개인의 근황, 논란, 사생활을 다룸
+배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
+기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}(${r.about || ""}), 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
 출력(JSON만): {"ok":true 또는 false,"why":"한 줄"}`).catch(() => ({ ok: false, why: "확인 실패" }));
       if (ck.ok !== true) { fix.push(`${c.id}: ${ck.why}`); log.push(fix[fix.length - 1]); continue; }
       got.push({ c, r, n, p, tags, why: tidy(it.why) });
     }
-    if (got.length || !fix.length || turn) break;
+    if (got.length || !fix.length || turn > 1) break;
     out = (await ask(base + `\n지난번 답에서 고칠 점: ${fix.join(" | ")}`, 6000)).items || [];
   }
   const ids: unknown[] = [], camp = "news-" + new Date().toISOString().slice(0, 10);

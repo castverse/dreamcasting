@@ -1,5 +1,5 @@
 import { callAi } from "./ai.ts";
-import { render } from "./card.ts";
+import { type Art, dataUrl, draw, render, sheet } from "./card.ts";
 import { opsDeny } from "../_shared/ops_guard.ts";
 // 공식 계정에 올릴 글과 댓글의 초안을 만듦(docs/rules/2026-12-30-sns-auto.md). 게시는 하지 않음: sns_auto_put은 승인 전(draft)으로만 넣음
 // {mode:"news", dry?} 어제오늘 소식 중 열린 투표와 이어지는 이야기 하루 2개까지 → Threads, X, 인스타그램 글
@@ -41,9 +41,29 @@ async function bad(t: string, max: number, tid: string | null, x = false, okName
 
 /** 예매 수는 "36만 장" 대신 "36만 명"으로(12/29 David) */
 const people = (t: string) => t.replace(/(예매[^.!?\n]{0,16}?\d[\d,.]*\s*[만천]?\s*)장(?=을|이|은|도|의|에|\s|[.,!?)…]|$)/g, "$1명");
+const TM = "https://image.tmdb.org/t/p/", ANON = Deno.env.get("SUPABASE_ANON_KEY") || SR;
+const grab = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("포스터 " + r.status); return new Uint8Array(await r.arrayBuffer()); };
+const art = async (x: { p: string; w: number; h: number }, top: number): Promise<Art> => ({ data: dataUrl(await grab(TM + "w1280" + x.p)), w: x.w, h: x.h, top });
+/** 작품 공식 포스터 하나 고르기(12/29 David: 글자만 있는 카드는 밋밋함). 배우 얼굴이 크게 보이는 포스터는 쓰지 않음(홍보 글 배우 얼굴 금지). 마땅한 것이 없으면 null */
+async function poster(tid: string, want = "", top = 0.08): Promise<Art | null> {
+  const t = (await fetch(`${SB}/rest/v1/topics?id=eq.${encodeURIComponent(tid)}&select=title,work`, { headers: H }).then((r) => r.json()))[0], w = t?.work || {};
+  const m = String(w.tmdb || "").match(/(movie|tv)\/(\d+)/); if (!m) return null;
+  const d = await fetch(`${SB}/functions/v1/tmdb`, { method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json", Origin: "https://castverse.app" }, body: JSON.stringify({ imgs: `${m[1]}:${m[2]}` }), signal: AbortSignal.timeout(20000) }).then((r) => r.json());
+  const rk = (l: string) => l === "ko" ? 0 : l === "en" ? 1 : 2, P: any[] = (d.posters || []).filter((x: any) => x.w >= 1000 && x.h > x.w);
+  if (want) { const x = P.find((q) => q.p === want); return x ? await art(x, top) : null; }
+  const L = P.filter((x) => x.l).sort((a, z) => rk(a.l) - rk(z.l) || (z.v || 0) - (a.v || 0)).slice(0, 15); if (!L.length) return null;
+  const im = await Promise.all(L.map(async (x) => dataUrl(await grab(TM + "w342" + x.p)))), sh = dataUrl(await draw(() => sheet(im))).split(",")[1];
+  const a = parse((await callAi(`《${t.title}》 포스터 ${L.length}장에 0부터 번호를 붙였어요. SNS 카드 위쪽에 쓸 공식 포스터 하나를 고르세요.
+반드시: 배우 얼굴이 크게 보이지 않을 것(풍경, 사물, 뒷모습, 실루엣, 아주 작은 사람, 그림은 괜찮음. 얼굴이 포스터 너비의 8분의 1보다 크면 안 됨). 작품 제목 글자가 있을 것. 팬이 만든 것처럼 보이지 않을 것. 피, 무기로 사람을 겨누는 장면, 노출 없음.
+그중 한국어 제목 > 한눈에 작품이 떠오르는 그림 순. 조건에 맞는 것이 없으면 i를 -1로.
+top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 핵심 그림이 함께 보이도록 위에서 얼마나 내려서 시작할지 0~0.4.
+출력(JSON만): {"i":번호,"top":0.1,"why":"한 줄"}`, { feature: "snsdraft", json: true, temperature: 0.1, timeoutMs: 60000, maxTokens: 2000, image: { mt: "image/jpeg", data: sh } })).text);
+  const x = Number.isInteger(a.i) ? L[a.i] : null; return x ? await art(x, Number(a.top) || 0) : null;
+}
 /** 카드 그림 한 장을 만들어 저장하고 주소를 돌려줌 */
-async function card(title: string, ask: string, sub: string, name: string) {
-  const im = await render(title, ask, sub), path = `sns/${name}-${Date.now().toString(36)}.jpg`;
+async function card(tid: string, title: string, hook: string, q: string, name: string, want = "", top = 0.08) {
+  const pa = await poster(tid, want, top).catch((e) => { console.log("poster", String(e).slice(0, 150)); return null; });
+  const im = await render(title, hook, q, pa), path = `sns/${name}-${Date.now().toString(36)}.jpg`;
   const u = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/jpeg" }, body: im as any });
   if (!u.ok) throw new Error("그림 저장 " + u.status);
   return `${SB}/storage/v1/object/public/share/${path}`;
@@ -56,8 +76,10 @@ async function news(dry: boolean, max: number) {
   const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
 글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
+훅(card.hook): 인스타그램 그림에 가장 크게 들어갈 한마디, 8~20자. 그 작품을 본 사람만 웃을 수 있는 소재(소품, 장소, 유명한 설정)로 캐스팅 현장처럼 능청스럽게. 광고 문구, 뻔한 질문, 말장난 억지, 배우나 배역 놀리기는 금지. 예: 모래 행성 영화면 "모래벌레는 섭외 끝났어요", "지원 자격: 모래 알레르기 없는 분". 이 예를 그대로 쓰지 말고 작품마다 새로 짓기.
+insta는 훅과 이어지는 재치 있는 첫 문장으로 시작하고, 그다음 소식과 질문, 마지막에 댓글로 한 명만 적어 달라는 말. "실제 캐스팅이 아니에요" 같은 안내 문장은 쓰지 않기.
 ${VOICE}
-출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"소식, 질문, 댓글로 한 명씩 적어 달라는 말, 60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"ask":"그림에 크게 넣을 질문, ~다면을 담아 띄어쓰기 포함 14~32자","sub":"소식 한 줄, 14~40자"}}]}
+출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","threads":"소식 한두 문장 + 질문, 60~220자","x":"소식과 질문, 90자 이하","insta":"60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"hook":"훅 8~20자","ask":"훅 아래 작게 넣을 질문 한 줄, ~다면을 담아 띄어쓰기 포함 12~24자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
   let out: any[] = (await ask(base, 6000)).items || []; const got: any[] = [], log: string[] = [];
   for (let turn = 0; turn < 3 && got.length < max; turn++) {
@@ -65,15 +87,17 @@ ${VOICE}
     for (const it of out) {
       const c = cands.find((q) => q.id === it.id), r = c?.roles.find((q: any) => q.id === +it.role), n = c?.news.find((q: any) => q.id === +it.news);
       if (!c || !r || !n || got.length >= max || got.some((g) => g.c.id === c.id)) { if (!c || !r || !n) log.push("번호 틀림"); continue; }
-      const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), ask: tidy(it.card?.ask), sub: tidy(it.card?.sub) };
+      const p = { threads: tidy(it.threads), x: tidy(it.x), insta: tidy(it.insta), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
-      const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.ask + " " + p.sub, 90, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
+      const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.hook + " " + p.ask, 60, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
+      if (p.hook.length < 5 || p.hook.length > 24) errs.push("card.hook: 8~20자로");
+      if (/실제 캐스팅|실제로 캐스팅/.test(p.insta)) errs.push("insta: 실제 캐스팅이 아니라는 안내 문장은 빼기");
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
       const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래에 해당하는 구절만 글에서 그대로 옮겨 bad에 적고, 없으면 빈 목록을 내세요. 기사와 맞는 구절은 적지 마세요.
 1) 작품 소식을 말하는 문장에 기사 제목과 요약에 없는 사실이나 틀린 숫자, 날짜가 있음
-2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음
+2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음. hook과 insta 첫 문장은 농담이라 사물, 장소, 상상 속 존재를 섭외했다는 식의 말은 괜찮음(사람 배우가 정해졌다는 말만 문제)
 3) 배우 개인의 근황, 논란, 사생활을 다룸
 4) 배우, 작가, 감독 등 실존 인물의 이름이 있음(배역 이름은 괜찮음)
 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
@@ -94,10 +118,10 @@ ${VOICE}
     const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}` }];
     if (i === 0) {
       rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}` });
-      const body = `${g.p.insta}\n\n상상으로 하는 캐스팅이에요. 투표는 프로필의 castverse.app에서 할 수 있어요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`;
+      const body = `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`;
       try {
-        if (dry) ids.push({ card: (await render(g.c.title, g.p.ask, g.p.sub)).length });
-        else rows.push({ ...one, channel: "instagram", body, images: [await card(g.c.title, g.p.ask, g.p.sub, `${camp}-${g.c.id}`)] });
+        if (dry) ids.push({ card: await card(g.c.id, g.c.title, g.p.hook, g.p.ask, `dry-${g.c.id}`) });
+        else rows.push({ ...one, channel: "instagram", body, images: [await card(g.c.id, g.c.title, g.p.hook, g.p.ask, `${camp}-${g.c.id}`)] });
       } catch (e) { log.push("인스타그램 그림: " + String(e).slice(0, 120)); }
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));
@@ -149,8 +173,8 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => ({})), dry = b.dry === true;
   const c = (await fetch(`${SB}/rest/v1/app_config?k=eq.sns_auto&select=v`, { headers: H }).then((r) => r.json()))[0]?.v || {};
   if (!c.on) return j({ ok: false, why: "꺼져 있음" });
-  // 그림만 다시 만들기: {mode:"card", title, ask, sub, name}
-  if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.title || ""), String(b.ask || ""), String(b.sub || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, "")) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
+  // 그림만 다시 만들기: {mode:"card", tid, title, hook, ask, name, poster?: "/포스터.jpg", top?: 0~0.5}
+  if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.tid || ""), String(b.title || ""), String(b.hook || ""), String(b.ask || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, ""), String(b.poster || ""), Number(b.top ?? 0.08)) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(3, c.max_posts || 2))); }
   catch (e) { return j({ ok: false, error: String(e).slice(0, 250) }); }
 });

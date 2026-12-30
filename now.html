@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- 인스타그램 프로필 링크 castverse.app/now: 최근에 올린 글의 투표로 보냄. 못 찾으면 첫 화면. 규칙: docs/rules/2026-12-30-sns-auto.md -->
+<!-- 프로필 링크. 인스타그램 castverse.app/now, Threads castverse.app/now?th : 그 계정에 최근에 올린 글의 투표로 보냄. 못 찾으면 첫 화면. 규칙: docs/rules/2026-12-30-sns-auto.md -->
 <title>이 배역, 누가 어울려? 캐스트버스</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="/brand/icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/brand/icon-180.png">
-<meta name="description" content="인스타그램에서 본 그 배역, 가입 없이 바로 골라 보세요">
-<meta property="og:site_name" content="캐스트버스 CASTVERSE"><meta property="og:title" content="이 배역, 누가 어울려? 캐스트버스"><meta property="og:description" content="인스타그램에서 본 그 배역, 가입 없이 바로 골라 보세요"><meta property="og:image" content="https://castverse.app/og3.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="방금 본 그 배역, 가입 없이 바로 골라 보세요">
+<meta property="og:site_name" content="캐스트버스 CASTVERSE"><meta property="og:title" content="이 배역, 누가 어울려? 캐스트버스"><meta property="og:description" content="방금 본 그 배역, 가입 없이 바로 골라 보세요"><meta property="og:image" content="https://castverse.app/og3.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://dnzcvbidppzaogtmwamc.supabase.co" crossorigin>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A0A0A;color:#fff;font:700 16px/1.5 -apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:center}a{color:#fff}</style>
 </head><body><p role="status">투표를 여는 중이에요<br><a href="/">바로 열리지 않으면 여기를 눌러 주세요</a></p>
-<script>(function(){var done=0;function go(u){if(done)return;done=1;location.replace(u)}
+<script>(function(){var done=0,th=/[?&]th\b/.test(location.search);function go(u){if(done)return;done=1;location.replace(u)}
 setTimeout(function(){go('/')},6000);
-fetch('https://dnzcvbidppzaogtmwamc.supabase.co/rest/v1/rpc/sns_latest',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE','Content-Type':'application/json'},body:'{"p_ch":"instagram"}'}).then(function(r){return r.ok?r.json():null}).then(function(d){
-go(d&&+d.rid&&/^[\w-]+$/.test(d.tid||'')?'/?s=sns-ig-'+(+d.id)+'&ro='+(+d.rid)+'#'+d.tid:'/')}).catch(function(){go('/')})})()</script>
+fetch('https://dnzcvbidppzaogtmwamc.supabase.co/rest/v1/rpc/sns_latest',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE','Content-Type':'application/json'},body:JSON.stringify({p_ch:th?'threads':'instagram'})}).then(function(r){return r.ok?r.json():null}).then(function(d){
+go(d&&+d.rid&&/^[\w-]+$/.test(d.tid||'')?'/?s=sns-'+(th?'th-':'ig-')+(+d.id)+'&ro='+(+d.rid)+'#'+d.tid:'/')}).catch(function(){go('/')})})()</script>
 </body></html>

@@ -125,7 +125,7 @@ async function slResult(cid){const d=SL.d,q=SL.q,me=d.cands.find(c=>+c.id===cid)
  ${pk?`<div class="peek-bars sl-bars"><small>${tot<=1?'이 배역의 첫 캐스팅이에요':few?'모두의 선택, 표가 모이는 중':`모두의 선택, 지금까지 ${fmt(tot)}표`}</small>${rows.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}</span><i style="--p:${pc(x.v)}%"></i><b>${few?'':pc(x.v)+'%'}</b></div>`).join('')}</div>`:''}
  ${g?`<p class="sl-n sl-end">${slSns()?'이 배역은 누구나 고를 수 있게 열어 두었어요':'친구 덕분에 이 배역 하나는 열려 있었어요'}.<br>나머지 캐스팅은 초대받은 분부터 시작해요</p><button class="ds-btn wide" data-act="slcode">초대 코드로 계속 캐스팅하기</button>`:'<button class="ds-btn wide" data-act="slgo">나도 캐스팅하기</button>'}
  <button class="ds-btn wide sec" data-act="slfwd">${slSns()?'친구에게':'다른 친구에게'} 물어보기</button>
- ${g?'<button class="ds-link sl-wl" data-act="slwait">코드가 없어요, 대기 명단에 올리기</button>':''}</div>`;
+ ${g?'<button class="ds-link sl-wl" data-act="slwait">코드가 없어요, 대기 명단 신청하기</button>':''}</div>`;
  try{el.querySelector('.sl-r').focus({preventScroll:true})}catch(e){}track('share_result',{t:d.tid,r:d.rid,c:cid,m:{s:q.s,g:g?1:0}});try{flushUx()}catch(e){}}
 
 /* ===== 12/10 #50 두 번째 묶음: 6번 카드마다 다른 링크 미리보기, 4번 친구 비교 카드, 5번 이달의 내 캐스팅 ===== */

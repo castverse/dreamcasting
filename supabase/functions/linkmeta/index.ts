@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // SNS 링크 미리보기(11/30): 붙인 글의 공개 미리보기 정보(og 태그)에서 글쓴이, 요약 글, 썸네일 주소를 읽어 topic_link에 저장
 // 이미지는 우리 서버에 저장하지 않고 원래 SNS의 이미지 주소만 씀(그 SNS가 내리면 같이 사라짐). 글 요약은 160자까지
 // POST { att } 이야기 포럼에 붙인 링크(forum_att, 491): 올린 본인만. 공개 https 주소만 따라가고, 썸네일은 유튜브만(다른 곳 그림은 가져오지 않음)
@@ -62,6 +63,7 @@ async function attMeta(id: number, uid: string) {
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "linkmeta", h); if (lim) return lim;
   const ur = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: ANON, Authorization: req.headers.get("authorization") || "" } });
   if (!ur.ok) return j({ error: "login" }, 401, h);
   const user = await ur.json();

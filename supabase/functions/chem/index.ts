@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 케미 분석 Edge Function: 배우들끼리 함께 출연한 작품을 TMDB 출연 기록에서 찾아 돌려줌
 // 요청: POST { names: ["배우1", "배우2", ...] }  (2~8명)
 // 응답: { people: { 이름: { id, known } }, pairs: [ { a, b, works: [ { title, year, type, a_role, b_role, rating, votes, revenue } ] } ] }
@@ -63,6 +64,7 @@ async function revenue(id: string, token: string): Promise<number> {
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "chem", h); if (lim) return lim;
   if (req.method !== "POST") return j({ error: "method" }, 405, h);
   const token = Deno.env.get("TMDB_TOKEN") || "";
   if (!token) return j({ error: "no TMDB_TOKEN" }, 503, h);

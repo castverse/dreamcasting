@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 배우 화력 시세판의 외부 뉴스: 배우 이름으로 Google News RSS(최근 14일)를 찾아 fire_event(kind news)에 넣음
 // 요청이 올 때만 동작하고 배우마다 12시간 캐시(fire_news_at). 예약 작업 없음
 // POST { pids: [1217, 94] } 최대 5명
@@ -21,8 +22,9 @@ async function news(q: string) {
 const kst = (d: string) => { const t = new Date(d); if (isNaN(+t)) return null; return new Date(+t + 9 * 3600e3).toISOString().slice(0, 10); };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  const lim = await rateDeny(req, "firenews", cors); if (lim) return lim;
   const b = await req.json().catch(() => ({})) as { pids?: number[] };
-  const pids = [...new Set((b.pids || []).map(Number).filter((x) => x > 0))].slice(0, 5);
+  const pids = [...new Set((Array.isArray(b.pids) ? b.pids : []).map(Number).filter((x) => Number.isInteger(x) && x > 0))].slice(0, 5);
   if (!pids.length) return new Response(JSON.stringify({ error: "pids" }), { status: 400, headers: cors });
   const since = new Date(Date.now() - 12 * 3600e3).toISOString();
   const fresh = await (await rest(`fire_news_at?select=person_id&person_id=in.(${pids.join(",")})&at=gt.${since}`)).json().catch(() => []) as { person_id: number }[];

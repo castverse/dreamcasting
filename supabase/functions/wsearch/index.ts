@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 12/6: 작품 이름 찾기(작품 제안판 미리보기). TMDB 다국어 검색(search/multi, ko-KR)은 한국판 제목, 원제, 다른 나라 제목을 함께 찾음
 // POST { q } -> [{ m, id, title, orig, year, poster, kind, pop }] 최대 5개(인물 제외). 결과는 tmdb_cache에 넣지 않음(가벼운 검색)
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
@@ -11,6 +12,7 @@ async function tm(path: string, q: Record<string, string>) {
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const lim = await rateDeny(req, "wsearch", CORS); if (lim) return lim;
   const b = await req.json().catch(() => ({})) as { q?: string };
   const q = String(b.q || "").trim().slice(0, 60); if (q.length < 2) return j([]);
   try {

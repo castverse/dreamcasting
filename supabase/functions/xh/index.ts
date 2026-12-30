@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 배우 공식 X 계정 찾기 Edge Function (12/5)
 // 요청: POST { names: ["배우 이름", ...] } (최대 4명). Wikidata P2002(X username)를 TMDB 인물 id(P4985) 또는 Wikidata id로 찾음
 // 찾은 결과는 people.xh에 30일 저장. 공개 정보(공식 계정 이름)만 다룸
@@ -18,6 +19,7 @@ const XB = Deno.env.get("X_BEARER") || "";
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "xh", h); if (lim) return lim;
   const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
   let names: string[] = [], quote = false;
   try { const b = await req.json(); quote = !!b.quote; names = [...new Set((Array.isArray(b.names) ? b.names : []).filter((x: unknown) => typeof x === "string" && x.trim() && x.length <= 40).map((x: string) => x.trim()))].slice(0, 4) as string[]; } catch { return j({ error: "json" }, 400); }

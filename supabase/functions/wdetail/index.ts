@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 작품 상세 Edge Function: 필모그래피 카드를 누르면 줄거리, 주요 출연진, 광장 안 연결(투표 주제, 배우 페이지)을 돌려줌
 // 요청: { media: "movie" | "tv", id: TMDB id }. 결과는 tmdb_cache에 7일 캐시
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
@@ -134,6 +135,7 @@ ${miss.map((c, i) => `${i}. ${c.ch}`).join("\n")}`;
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "wdetail", h); if (lim) return lim;
   try {
     const b = await req.json().catch(() => ({}));
     const media = b.media === "tv" ? "tv" : "movie", id = Number(b.id);

@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 12/12 리그 좌석 시트: 배우의 다가오는 일정과 방영 중인 작품(TMDB). POST { name } -> { upcoming: [...], airing: [...], at }
 // people.tmdb_id로 TMDB combined_credits를 읽고, 영화는 개봉일이 오늘 전후 30일 안이거나 앞으로인 것, 드라마는 방영 중이거나 첫 방송이 앞으로인 것만.
 // 토크쇼, 뉴스, 예능, 본인 출연은 뺌. 결과는 tmdb_cache 'sc:<이름>'에 7일 저장(fl_seat가 읽음)
@@ -14,6 +15,7 @@ async function tm(p: string) { const r = await fetch(`https://api.themoviedb.org
 Deno.serve(async (req) => {
   const o = req.headers.get("origin"); const c = cors(o);
   if (req.method === "OPTIONS") return new Response("ok", { headers: c });
+  const lim = await rateDeny(req, "sched", c); if (lim) return lim;
   try {
     const { name } = await req.json();
     const nm = String(name || "").trim().slice(0, 60);

@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 // 배우 필모를 배역 유형 16(4축)으로 나누는 Edge Function (155_film_types)
 // 요청: POST { pid: 배우 id } 한 명, 또는 POST { batch: 5 } 팬이 지정한 배우 중 아직 안 한 배우부터
@@ -66,6 +67,7 @@ async function one(pid: number, force = false, dry = false) {
 Deno.serve(async (req) => {
   const c = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers: c });
+  const lim = await rateDeny(req, "rtype", c); if (lim) return lim;
   if (!GEM_KEY && !ANT_KEY) return j({ error: "no_key" }, c);
   if (!TK) return j({ error: "no_tmdb_token" }, c);
   const b = await req.json().catch(() => ({})) as { pid?: number; pids?: number[]; batch?: number; force?: boolean; dry?: boolean };

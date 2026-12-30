@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 외국 배우 원어 이름과 사진. 요청 { names: string[] (한국어 표기, 최대 60) } -> { 이름: { o: 원어 이름, p: 사진 주소, id: tmdb id } }
 // 한국 배우(원어가 한글)는 o를 비움. 결과는 tmdb_cache(k = 'orig:' + 이름)에 30일 캐시
 // 12/11: 권역, 영문 이름, TMDB 번호가 바뀌면 트리거(284)가 이 캐시를 지움. 일본 배우는 일본어 이름 먼저, 없으면 위키데이터
@@ -133,6 +134,7 @@ async function koOf(en: string): Promise<string | null> {
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const lim = await rateDeny(req, "orig", CORS); if (lim) return lim;
   try {
     const b = await req.json().catch(() => ({}));
     if (Array.isArray(b.ko)) {

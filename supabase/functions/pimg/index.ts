@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 12/11 배우 사진 후보(컬러 사진 고르기, 고화질 바꾸기): POST { ids: [TMDB 인물 id, 최대 20] }
 // -> { "<id>": [{ p: "/path.jpg", w, h, v }] } 세로 사진만, 큰 순과 평점 순. 결과를 저장하지 않음(고르기는 예약 작업이 흑백 판별 후 actor_meta에)
 // 12/11 David: TMDB에 흑백 사진뿐이면 다른 출처에서. POST { commons: [TMDB 인물 id, 최대 10] }
@@ -82,6 +83,7 @@ async function infos(files: Map<string, string>) {
 Deno.serve(async (req) => {
   const H = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: H });
+  const lim = await rateDeny(req, "pimg", H); if (lim) return lim;
   const b = await req.json().catch(() => ({})) as { ids?: unknown; commons?: unknown };
   const nums = (a: unknown, n: number) => [...new Set((Array.isArray(a) ? a : []).map((x) => +String(x)).filter((x) => Number.isInteger(x) && x > 0 && x < 1e9))].slice(0, n);
   const out: Record<string, unknown> = {};

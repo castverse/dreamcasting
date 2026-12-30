@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
 import { ANT_KEY, callAi, GEM_KEY } from "./ai.ts";
 import { soundsOk } from "../koname/match.ts";
@@ -322,6 +323,7 @@ async function topicWork(tid: string, token: string) {
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "meta", h); if (lim) return lim;
   if (req.method !== "POST") return j({ error: "method" }, 405, h);
   const token = Deno.env.get("TMDB_TOKEN") || "";
   if (!token) return j({ error: "no TMDB_TOKEN" }, 503, h);

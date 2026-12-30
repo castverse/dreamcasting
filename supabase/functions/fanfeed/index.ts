@@ -1,6 +1,8 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 리포트용 팬 소식: 최애 배우 신작(TMDB), 팬미팅, 내한 등 행사 기사와 굿즈, 앨범 기사(구글 뉴스 RSS), AV룸 작품 시청처(TMDB, JustWatch 데이터)
 // 요청: { names: string[] (최대 4), works: {media,id,title}[] (최대 12), region?: "KR" }
 // 결과는 tmdb_cache에 캐시(뉴스 6시간, TMDB 24시간). 기사 제목과 링크만 보여주고 일정은 기사 기준이라고 표시
+// 12/29: 우리 목록에 있는 배우 이름만 찾고, 작품 제목은 캐시에 넣지 않음(요청한 사람의 화면에만 돌려줌)
 const SB = Deno.env.get("SUPABASE_URL")!, SR = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" };
 const rest = (p: string, i: RequestInit = {}) => fetch(`${SB}/rest/v1/${p}`, { ...i, headers: { ...H, ...(i.headers || {}) } });
@@ -42,16 +44,19 @@ const GOODS = /굿즈|팝업|블루레이|DVD|OST 발매|OST 음원|화보집|�
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  const lim = await rateDeny(req, "fanfeed", CORS); if (lim) return lim;
   try {
     const b = await req.json().catch(() => ({}));
-    const names: string[] = (Array.isArray(b.names) ? b.names : []).filter((n: unknown) => typeof n === "string" && n.length <= 40).slice(0, 4);
-    const works: { media: string; id: number; title: string }[] = (Array.isArray(b.works) ? b.works : []).filter((w: any) => w && (w.media === "movie" || w.media === "tv") && Number.isFinite(+w.id)).slice(0, 12);
+    const asked: string[] = (Array.isArray(b.names) ? b.names : []).filter((n: unknown) => typeof n === "string" && n.length <= 40).slice(0, 4);
+    const works: { media: string; id: number; title: string }[] = (Array.isArray(b.works) ? b.works : []).filter((w: any) => w && (w.media === "movie" || w.media === "tv") && Number.isInteger(+w.id) && +w.id > 0).slice(0, 12).map((w: any) => ({ media: w.media, id: +w.id, title: String(w.title || "").slice(0, 120) }));
     const region = /^[A-Z]{2}$/.test(b.region || "") ? b.region : "KR";
     const today = new Date().toISOString().slice(0, 10);
 
-    // 사람 tmdb id
-    const ppl = names.length ? await (await rest(`people?select=name,tmdb_id,pop&name=in.(${names.map((n) => `"${n.replace(/"/g, "")}"`).join(",")})&tmdb_id=not.is.null&order=pop.desc.nullslast`)).json() : [];
-    const tid = (n: string) => (ppl as { name: string; tmdb_id: number }[]).find((p) => p.name === n)?.tmdb_id;
+    // 우리 목록에 있는 사람만
+    const ppl = asked.length ? await (await rest(`people?select=name,tmdb_id,pop&name=in.(${encodeURIComponent(asked.map((n) => `"${n.replace(/["\\]/g, "")}"`).join(","))})&order=pop.desc.nullslast`)).json() : [];
+    const P = (Array.isArray(ppl) ? ppl : []) as { name: string; tmdb_id: number | null }[];
+    const names = asked.filter((n) => P.some((p) => p.name === n));
+    const tid = (n: string) => P.find((p) => p.name === n && p.tmdb_id)?.tmdb_id;
 
     const per = await Promise.all(names.map(async (n) => {
       const id = tid(n);
@@ -68,15 +73,18 @@ Deno.serve(async (req) => {
       return { name: n, up, ev: nw.ev, gd: nw.gd };
     }));
 
-    const providers = await Promise.all(works.map((w) => cached(`ff:wp:${w.media}:${w.id}:${region}`, 24, async () => {
-      const d = await tm(`/${w.media}/${w.id}/watch/providers`);
-      const r = d?.results?.[region];
-      const pick = (a: any[] | undefined) => (a || []).slice(0, 4).map((p) => ({ name: p.provider_name, logo: p.logo_path ? IMG + "w92" + p.logo_path : null }));
-      return { media: w.media, id: w.id, title: w.title, link: r?.link || null, flat: pick(r?.flatrate), rent: pick(r?.rent), buy: pick(r?.buy) };
-    })));
+    const providers = await Promise.all(works.map(async (w) => {
+      const v = await cached(`ff:wp2:${w.media}:${w.id}:${region}`, 24, async () => {
+        const d = await tm(`/${w.media}/${w.id}/watch/providers`);
+        const r = d?.results?.[region];
+        const pick = (a: any[] | undefined) => (a || []).slice(0, 4).map((p) => ({ name: p.provider_name, logo: p.logo_path ? IMG + "w92" + p.logo_path : null }));
+        return { link: r?.link || null, flat: pick(r?.flatrate), rent: pick(r?.rent), buy: pick(r?.buy) };
+      });
+      return { media: w.media, id: w.id, title: w.title, ...v };
+    }));
 
     return new Response(JSON.stringify({ at: new Date().toISOString(), region, per, providers }), { headers: { ...CORS, "Content-Type": "application/json" } });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String((e as Error)?.message || e) }), { status: 500, headers: { ...CORS, "Content-Type": "application/json" } });
+  } catch (_) {
+    return new Response(JSON.stringify({ error: "fail" }), { status: 500, headers: { ...CORS, "Content-Type": "application/json" } });
   }
 });

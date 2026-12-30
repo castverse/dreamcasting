@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 12/6 David 요청: 감상 링크(공식 스트리밍, TMDB 예고편)가 없는 판은 제작사, 방송사, OTT가 올린 공식 유튜브 영상을 찾아 사이트 안에서 재생
 // POST { tid } : 그 판의 topics.work.videos가 비었으면 유튜브 검색 1회(100 단위)로 공식 채널 영상만 골라 넣음. 판마다 30일에 한 번만 검색(work.vq_at)
 // 공식 채널 판정: 아래 방송사, OTT, 배급사 이름이 채널명에 있거나, 채널명에 작품명이 들어 있고 "공식/official"이 붙은 채널
@@ -16,6 +17,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s:\u00b7\-\u2013\u2014'".
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "offvid", h); if (lim) return lim;
   const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
   const b = await req.json().catch(() => ({})) as { tid?: string };
   const tid = typeof b.tid === "string" ? b.tid.slice(0, 40) : "";

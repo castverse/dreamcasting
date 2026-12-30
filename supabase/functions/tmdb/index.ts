@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 import { posterPicks, swapPoster } from "../_shared/poster.ts";
 // TMDB 이미지 중계 Edge Function
 // 방문자는 TMDB 키 없이 배우 프로필 사진과 작품 포스터 주소를 받음. 키는 서버 비밀값으로만 보관
@@ -107,6 +108,7 @@ async function tmdb(path: string, q: string, token: string) {
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
+  const lim = await rateDeny(req, "tmdb", h); if (lim) return lim;
   if (req.method !== "POST") return j({ error: "method" }, 405, h);
   const token = Deno.env.get("TMDB_TOKEN") || "";
   if (!token) return j({ error: "no TMDB_TOKEN" }, 503, h);

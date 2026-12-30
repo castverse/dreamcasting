@@ -1,3 +1,4 @@
+import { rateDeny } from "../_shared/rate.ts";
 // 수상 크레딧 Edge Function (Wikidata P166, 수상만, 후보 지명은 넣지 않음)
 // 요청: { person: TMDB 인물 id, works: [["movie", 155], ["tv", 1399], ...] (최대 120) }
 // 응답: { p: [{ n: 상 이름, y: 연도, m, id }] 배우 본인 수상(어느 작품으로 받았는지 TMDB id로),
@@ -95,6 +96,7 @@ async function workHonors(works: [string, number][]) {
 Deno.serve(async (req) => {
   const h = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers: h });
+  const lim = await rateDeny(req, "honors", h); if (lim) return lim;
   const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...h, "Content-Type": "application/json" } });
   let b: { person?: unknown; works?: unknown; name?: unknown };
   try { b = await req.json(); } catch { return out({ error: "bad json" }, 400); }

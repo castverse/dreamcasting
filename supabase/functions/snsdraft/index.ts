@@ -46,12 +46,13 @@ const TM = "https://image.tmdb.org/t/p/", ANON = Deno.env.get("SUPABASE_ANON_KEY
 const grab = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("포스터 " + r.status); return new Uint8Array(await r.arrayBuffer()); };
 const art = async (x: { p: string; w: number; h: number }, top: number): Promise<Art> => ({ data: dataUrl(await grab(TM + "w1280" + x.p)), w: x.w, h: x.h, top });
 /** 작품 공식 포스터 하나 고르기(12/29 David: 글자만 있는 카드는 밋밋함). 배우 얼굴이 크게 보이는 포스터는 쓰지 않음(홍보 글 배우 얼굴 금지). 마땅한 것이 없으면 null */
-async function poster(tid: string, want = "", top = 0.08): Promise<Art | null> {
+type Pick = { p: string; w: number; h: number; top: number };
+async function poster(tid: string, want = "", top = 0.08): Promise<Pick | null> {
   const t = (await fetch(`${SB}/rest/v1/topics?id=eq.${encodeURIComponent(tid)}&select=title,work`, { headers: H }).then((r) => r.json()))[0], w = t?.work || {};
   const m = String(w.tmdb || "").match(/(movie|tv)\/(\d+)/); if (!m) return null;
   const d = await fetch(`${SB}/functions/v1/tmdb`, { method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json", Origin: "https://castverse.app" }, body: JSON.stringify({ imgs: `${m[1]}:${m[2]}` }), signal: AbortSignal.timeout(20000) }).then((r) => r.json());
   const rk = (l: string) => l === "ko" ? 0 : l === "en" ? 1 : 2, P: any[] = (d.posters || []).filter((x: any) => x.w >= 1000 && x.h > x.w);
-  if (want) { const x = P.find((q) => q.p === want); return x ? await art(x, top) : null; }
+  if (want) { const x = P.find((q) => q.p === want); return x ? { p: x.p, w: x.w, h: x.h, top } : null; }
   const L = P.filter((x) => x.l).sort((a, z) => rk(a.l) - rk(z.l) || (z.v || 0) - (a.v || 0)).slice(0, 10); if (!L.length) return null;
   const im = await Promise.all(L.map(async (x) => dataUrl(await grab(TM + "w185" + x.p)))), sh = dataUrl(await draw(() => sheet(im))).split(",")[1];
   const a = parse((await callAi(`《${t.title}》 포스터 ${L.length}장에 0부터 번호를 붙였어요. SNS 카드 위쪽에 쓸 공식 포스터를 좋은 순서로 최대 3개 고르세요.
@@ -64,18 +65,21 @@ top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 
     const x = Number.isInteger(k.i) ? L[k.i] : null; if (!x) continue;
     const v = parse((await callAi(`이 포스터를 보고 답하세요. faces: 이목구비를 알아볼 수 있는 사람 얼굴의 수(뒷모습, 실루엣, 점처럼 작은 사람은 빼기). big: 가장 큰 얼굴의 너비가 포스터 너비에서 차지하는 비율 0~1. title: 작품 제목 글자가 보이는지. head: 사람이 있으면(뒷모습, 작은 사람 포함) 가장 위에 있는 머리 끝의 세로 위치 0(맨 위)~1(맨 아래), 없으면 -1.
 출력(JSON만): {"faces":0,"big":0,"title":true,"head":0.2}`, { feature: "snsdraft", json: true, temperature: 0, timeoutMs: 40000, maxTokens: 1000, image: { mt: "image/jpeg", data: dataUrl(await grab(TM + "w500" + x.p)).split(",")[1] } })).text);
-    if (typeof v.faces === "number" && v.title === true && (v.faces === 0 || (typeof v.big === "number" && v.big < 0.08 && v.faces < 3))) { const h = Number(v.head); return await art(x, Math.max(0, Math.min(Number(k.top) || 0, h >= 0 ? h - 0.05 : 1))); };
+    if (typeof v.faces === "number" && v.title === true && (v.faces === 0 || (typeof v.big === "number" && v.big < 0.08 && v.faces < 3))) { const h = Number(v.head); return { p: x.p, w: x.w, h: x.h, top: Math.max(0, Math.min(Number(k.top) || 0, h >= 0 ? h - 0.05 : 1)) }; }
   }
   return null;
 }
 /** 그림은 따로 부른 실행에서 만듦. 글 쓰기와 한 번에 하면 서버 한도(546)에 걸림 */
 async function cardFar(tid: string, title: string, hook: string, ask: string, name: string): Promise<string> {
-  const d = await fetch(`${SB}/functions/v1/snsdraft`, { method: "POST", headers: H, body: JSON.stringify({ mode: "card", tid, title, hook, ask, name }), signal: AbortSignal.timeout(90000) }).then((r) => r.json());
+  const d = await fetch(`${SB}/functions/v1/snsdraft`, { method: "POST", headers: H, body: JSON.stringify({ mode: "card", tid, title, hook, ask, name }), signal: AbortSignal.timeout(130000) }).then((r) => r.json());
   if (!d.url) throw new Error(d.err || d.message || "그림 없음"); return d.url;
 }
 /** 카드 그림 한 장을 만들어 저장하고 주소를 돌려줌 */
 async function card(tid: string, title: string, hook: string, q: string, name: string, want = "", top = 0.08) {
-  const pa = await poster(tid, want, top).catch((e) => { console.log("poster", String(e).slice(0, 150)); return null; });
+  // 고르기(포스터 열 장 펴 보기)와 그리기를 한 실행에서 하면 서버 한도(546)에 걸려, 고르기는 따로 부름
+  const pk = (want ? await poster(tid, want, top).catch(() => null)
+    : await fetch(`${SB}/functions/v1/snsdraft`, { method: "POST", headers: H, body: JSON.stringify({ mode: "poster", tid }), signal: AbortSignal.timeout(100000) }).then((r) => r.json()).then((d) => { if (!d.ok) console.log("poster", JSON.stringify(d).slice(0, 150)); return d.pick || null; }).catch(() => null)) as Pick | null;
+  const pa = pk ? await art(pk, pk.top).catch(() => null) : null;
   const im = await render(title, hook, q, pa), path = `sns/${name}-${Date.now().toString(36)}.jpg`;
   const u = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/jpeg" }, body: im as any });
   if (!u.ok) throw new Error("그림 저장 " + u.status);
@@ -187,6 +191,7 @@ Deno.serve(async (req) => {
   const c = (await fetch(`${SB}/rest/v1/app_config?k=eq.sns_auto&select=v`, { headers: H }).then((r) => r.json()))[0]?.v || {};
   if (!c.on) return j({ ok: false, why: "꺼져 있음" });
   // 그림만 다시 만들기: {mode:"card", tid, title, hook, ask, name, poster?: "/포스터.jpg", top?: 0~0.5}
+  if (b.mode === "poster") try { return j({ ok: true, pick: await poster(String(b.tid || "")) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.tid || ""), String(b.title || ""), String(b.hook || ""), String(b.ask || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, ""), String(b.poster || ""), Number(b.top ?? 0.08)) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(3, c.max_posts || 2))); }
   catch (e) { return j({ ok: false, error: String(e).slice(0, 250) }); }

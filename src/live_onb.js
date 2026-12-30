@@ -91,9 +91,9 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
  let rows=((pk&&pk.top)||[]).map(x=>({name:x.name,v:+x.v+(x.name===me?1:0)}));if(!rows.some(x=>x.name===me))rows.push({name:me,v:mine});
  rows=rows.sort((a,b)=>b.v-a.v).slice(0,4);const mx=Math.max(1,...rows.map(x=>x.v));
  const ph=nm=>{const u=IMG['p:'+nm];return u?` style="background-image:url('${esc(u)}')"`:` data-i="${esc((nm||'?').slice(0,1))}"`};
- const dn=few?pkDonut(tot/LOWN,`${tot}표`):pkDonut(mine/tot,`${pct(mine)}%`);
- const same=mine0?`나와 같은 선택 <b class="ds-num">${fmt(mine0)}</b>${mine0>=1?'명':''}`:tot0?'이 배우는 내가 첫 표':'';
- const msg=tot0===0?'이 배역의 첫 표예요':few?`${LOWN}표가 모이면 순위가 열려요`:rows[0]&&(rows[0].name===me||rows[0].v===mine)?'지금 1위와 같은 표':`지금 1위 ${esc(dnS?dnS(rows[0].name):rows[0].name)}`;
+ const dn=few?'':pkDonut(mine/tot,`${pct(mine)}%`);
+ const same=mine0?`나와 같은 선택 <b class="ds-num">${fmt(mine0)}</b>${mine0>=1?'명':''}`:tot0?'이 배우를 떠올린 첫 번째 팬':'';
+ const msg=tot0===0?'이 배역의 첫 캐스팅이에요':few?`${LOWN}표가 모이면 순위가 열려요`:rows[0]&&(rows[0].name===me||rows[0].v===mine)?'지금 1위와 같은 표':`지금 1위 ${esc(dnS?dnS(rows[0].name):rows[0].name)}`;
  const tid=t&&t.id;
  const el=document.createElement('div');el.id='dkPeek';el.className='peek';el.setAttribute('role','dialog');el.setAttribute('aria-label',`${r.ch} 역 결과`);
  el.innerHTML=`<div class="peek-in pk2" data-act="pk2" data-noprs>
@@ -101,8 +101,8 @@ function showPeek(r,me,pk,n,t){const gs=gShData(t);const old=$('#dkPeek');if(old
   <p class="ds-sub pk2-ctx">${esc(chS?chS(r.ch):r.ch)} 역</p>
   <div class="pk2-top"><span class="pk2-me"${ph(me)}><em>CAST!</em></span>
    <div class="pk2-sum">${dn}<div><b class="pk2-nm">${dispHTML(me)}</b>${same?`<span class="ds-sub">${same}</span>`:''}<span class="ds-sub">${msg}</span></div></div></div>
-  <ul class="pk2-bars">${rows.map(x=>`<li class="${x.name===me?'me':''}"><span class="pk2-th"${ph(x.name)}></span><span class="pk2-n">${esc(dnS?dnS(x.name):x.name)}</span><i style="--p:${Math.round(x.v/mx*100)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></li>`).join('')}</ul>
-  ${tot0?`<p class="ds-sub pk2-tot">지금까지 ${fmt(tot)}표</p>`:''}
+  <ul class="pk2-bars">${rows.map(x=>`<li class="${x.name===me?'me':''}"><span class="pk2-th"${ph(x.name)}></span><span class="pk2-n">${esc(dnS?dnS(x.name):x.name)}</span><i style="--p:${Math.round(x.v/mx*100)}%"></i><b>${few?'':pct(x.v)+'%'}</b></li>`).join('')}</ul>
+  ${tot0&&!few?`<p class="ds-sub pk2-tot">지금까지 ${fmt(tot)}표</p>`:''}
   <div class="pk2-side"><button class="ds-btn sec sm" data-act="pk2-actor" data-n="${esc(me)}">${esc(dnS?dnS(me):me)} 다른 배역</button><button class="ds-btn sec sm" data-act="pk2-talk" data-t="${esc(tid||'')}">이 작품 이야기</button></div>
   <button class="ds-btn wide" data-act="peek-x">다음 배역 ›</button>
   ${n>=10?`<button class="ds-link pk2-lk" data-act="peek-save">${n}표, 내 캐스팅 명함 받기</button>`:''}${gs?`<button class="ds-link pk2-lk" data-act="peek-share">이 작품 내 캐스팅 공유${gs.rows.length>1?` (${gs.rows.length}배역)`:''}</button>`:''}</div>`;

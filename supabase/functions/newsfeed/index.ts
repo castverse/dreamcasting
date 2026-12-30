@@ -137,6 +137,7 @@ ${part.map((x, k) => `${i + k}. ${x.title}${x.text ? " / " + x.text.slice(0, 220
 const KINDS = "cast(캐스팅 확정, 출연 논의), decline(출연 고사), replace(배우 교체, 하차), press(제작발표회, 간담회), shoot(촬영, 대본 리딩), release(공개, 방송, 개봉, 예고편), award(수상, 후보), variety(예능, 유튜브, 인터뷰에서 작품이나 배역 이야기), incident(사건 사고, 논란), etc(그 밖)";
 
 // 12/6: 수상 기사에서 "배우 본인이 실제로 받은 상"만 뽑아 award_news에 넣음. honors가 Wikidata 기록과 합쳐 배우 페이지 수상 칸에 보여 줌
+const NOCER = /^(국제 ?영화제|영화제|시상식|연말 시상식)?\s*(영화 ?부문|드라마 ?부문)?\s*([남여]우|[남녀]자|최우수|우수|주연|조연|신인|연기|배우|인기|스타|대상|공로|상|\s)+$/; // 시상식 이름이 없는 상
 type AwIn = { id?: number; url: string; title: string; summary: string | null; names: string[]; pub?: string | null };
 async function awardsFrom(list: AwIn[]) {
   const xs = list.filter((x) => x.names?.length);
@@ -147,12 +148,14 @@ async function awardsFrom(list: AwIn[]) {
 - name은 기사에 함께 적은 배우 목록 안의 이름 그대로.
 - award는 시상식과 부문을 한국어로 짧게(예: "LA비평가협회상 여우주연상", "AAA 2026 대상").
 - work는 그 상을 받은 작품명(기사에 없으면 빈 문자열), year는 시상 연도 숫자.
+- 이번에 새로 받은 상만 넣어. 예전에 받은 상을 소개하거나 추모, 전속계약, 인터뷰 기사에 경력으로 적힌 상은 빼.
+- 어느 시상식인지 이름이 적혀 있지 않으면(예: 그냥 "남우주연상", "국제영화제 여우주연상", "2관왕") 넣지 마.
 - 확실하지 않으면 넣지 마.
 JSON 배열로만 답해: [{"i":번호,"name":"","award":"","work":"","year":2026}]
 ${xs.map((x, i) => `${i}. 배우 목록: ${x.names.join(", ")} / 제목: ${x.title} / 요약: ${x.summary || ""}`).join("\n")}`;
   let a: { i: number; name: string; award: string; work?: string; year?: number }[] = [];
   try { a = JSON.parse((await ai(prompt)).replace(/^```json|```$/g, "").trim()); } catch (_) { return 0; }
-  const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name)).map((o) => {
+  const rows = a.filter((o) => xs[+o.i] && o.name && o.award && xs[+o.i].names.includes(o.name) && !NOCER.test(String(o.award).trim())).map((o) => {
     const x = xs[+o.i]; const y = +(o.year || 0) || (x.pub ? new Date(x.pub).getFullYear() : new Date().getFullYear());
     return { name: o.name, award: String(o.award).replace(/[—·]/g, ", ").slice(0, 120), work: (o.work || "").replace(/^[《'"‘“]|[》'"’”]$/g, "").slice(0, 80) || null, year: y, url: x.url, news_id: x.id ?? null };
   });

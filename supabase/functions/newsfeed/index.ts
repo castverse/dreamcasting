@@ -32,12 +32,13 @@ const KIND: [string, RegExp][] = [
   ["replace", /하차|교체|대체 투입|중도 하차|대타|새 얼굴로/],
   ["decline", /고사|거절|불발|출연 무산|고심 끝/],
   ["press", /제작발표회|쇼케이스|기자간담회|간담회|프레스|포토콜/],
-  ["award", /수상|시상식|트로피|노미네이트|후보에 올/],
+  ["award", /수상|시상식|트로피|노미네이트|후보에 올|[남여]우(주연|조연)상|신인(연기)?상|연기상|\d관왕/],
   ["shoot", /촬영 시작|크랭크인|크랭크업|첫 촬영|촬영 현장|대본 리딩|촬영 돌입|촬영 종료/],
   ["release", /첫 방송|첫방|공개 확정|공개일|개봉|방영|공개 예정|티저|예고편|포스터 공개/],
   ["cast", /캐스팅|출연 확정|주연|합류|낙점|물망|출연 검토|출연한다/],
   ["variety", /예능|라디오|유튜브|웹예능|토크|인터뷰|비하인드|언급|밝혔|고백|털어놨/],
 ];
+const AWQ = ["남우주연상 수상", "여우주연상 수상", "조연상 신인상 수상", "비평가협회 주연상"]; // 상 이름으로 찾는 검색어
 const PRIVATE = /열애|결별|이혼|임신|출산|교제|데이트|연인|결혼|약혼|남편|아내|웨딩|파경|불륜/; // 사생활 기사는 모으지 않음
 // 연예 맥락 낱말이 제목이나 소개글에 있어야 함(작품명 "노트북"이 노트북 컴퓨터 기사로 잡히던 문제)
 const ENT = /드라마|영화|배우|캐스팅|출연|감독|방송|넷플릭스|티빙|디즈니|웨이브|쿠팡플레이|OTT|시청률|개봉|리메이크|주연|조연|시즌|예능|작품|연기|제작|원작|웹툰|촬영|팬미팅|시상식|소속사|아이돌|가수|컴백|뮤지컬|연극/;
@@ -242,11 +243,13 @@ Deno.serve(async (req) => {
     const seen = new Set((await (await rest(`news_item?select=url&created_at=gt.${new Date(Date.now() - 20 * 864e5).toISOString()}&limit=5000`)).json() as { url: string }[]).map((x) => x.url));
     const recentT = new Set((await (await rest(`news_item?select=title&created_at=gt.${new Date(Date.now() - 20 * 864e5).toISOString()}&limit=3000`)).json() as { title: string }[]).map((x) => x.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 18)));
     const recentB = (await (await rest(`news_item?select=title&created_at=gt.${new Date(Date.now() - 4 * 864e5).toISOString()}&limit=1000`)).json() as { title: string }[]).map((x) => x.title);
-    const raw: { title: string; url: string; source: string; pub: string; desc: string; thumb?: string | null; media: string; q: string }[] = [];
+    const raw: { title: string; url: string; source: string; pub: string; desc: string; thumb?: string | null; media: string; q: string; aw?: boolean }[] = [];
     const WORK = "(캐스팅 OR 출연 OR 제작발표회 OR 촬영 OR 공개 OR 고사 OR 하차 OR 교체 OR 예능 OR 리메이크 OR 실사화)";
     for (const t of T) for (const it of await rss(`"${t.title}" ${WORK}`, `"${t.title}"`)) raw.push({ ...it, media: "news", q: t.title });
     for (const p of [...P, ...F]) for (const it of await rss(`"${p}" (배우 OR 드라마 OR 영화 OR 예능 OR 캐스팅)`, `${p} 배우`, FS.has(p) ? 30 : 4)) raw.push({ ...it, media: "news", q: p });
     for (const p of shuffle(F.length ? F : P).slice(0, ny)) for (const it of await ytSearch(`${p} 인터뷰 예능 작품`)) raw.push({ ...it, media: "yt", q: p });
+    // 12/30 David(설경구 플로리다영화비평가협회 남우주연상을 놓침): 판 후보나 최애가 아닌 배우의 상도 찾도록 이름 없이 상 이름으로 찾음. 우리 배우 이름이 든 기사만 아래에서 남김
+    for (const q of AWQ) for (const it of await rss(`${q} 배우`, `${q} 배우`)) raw.push({ ...it, media: "news", q, aw: true });
     // 개봉 예정, 막 공개된 화제작: 인기 상위 12편 중 무작위 4편은 기사, 1편은 공식 예고편 영상
     const U = shuffle(await upcoming()).slice(0, 4);
     for (const u of U) for (const it of await rss(`"${u}" (개봉 OR 예고편 OR 공개 OR 시사회 OR 캐스팅 OR 출연 OR 내한)`, `"${u}" 영화`)) raw.push({ ...it, media: "news", q: u });
@@ -259,18 +262,18 @@ Deno.serve(async (req) => {
       if (!it.url || !it.title || seen.has(it.url) || PRIVATE.test(it.title)) continue;
       if (dropReason({ title: it.title, desc: it.desc, q: it.q, qIsTopic: topicT.has(it.q) }, gameT.has(it.q) || [...gameT].some((g) => hasWord(it.title, g)))) continue;
       const key = it.title.replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 18); if (recentT.has(key)) continue;
-      if (!(hasWord(it.title, it.q) || (it.media === "yt" && it.title.includes(it.q)))) continue;
+      if (it.aw ? kindOf(it.title) !== "award" : !(hasWord(it.title, it.q) || (it.media === "yt" && it.title.includes(it.q)))) continue;
       if (it.media !== "yt" && !ENT.test(it.title + " " + it.desc)) continue;
       it.title = it.title.replace(/·+/g, ", ");
       const bg = bi(it.title); if (fb.some((x) => same(x, bg))) continue; fb.push(bg);
       recentT.add(key); seen.add(it.url); fresh.push(it);
     }
     const items = fresh.map((it) => ({
-      url: it.url, title: it.title.slice(0, 200), source: it.source.slice(0, 60), pub: it.pub ? new Date(it.pub).toISOString() : now, media: it.media, thumb: it.thumb || null, desc: it.desc,
+      url: it.url, title: it.title.slice(0, 200), source: it.source.slice(0, 60), pub: it.pub ? new Date(it.pub).toISOString() : now, media: it.media, thumb: it.thumb || null, desc: it.desc, aw: !!it.aw,
       kind: kindOf(it.title + " " + (it.media === "yt" ? "유튜브" : "")),
       tids: topics.filter((t) => t.title.length >= 2 && hasWord(it.title, t.title)).map((t) => t.id).slice(0, 4),
       names: names.filter((p) => hasWord(it.title, p) || (it.media === "yt" && it.title.includes(p))).slice(0, 6),
-    })).filter((x) => x.kind !== "etc" || x.tids.length || x.names.some((n) => FS.has(n))) as { url: string; title: string; source: string; pub: string; media: string; thumb: string | null; desc: string; kind: string; tids: string[]; names: string[]; lc?: unknown }[];
+    })).filter((x) => x.kind !== "etc" || x.tids.length || x.names.some((n) => FS.has(n))) as { url: string; title: string; source: string; pub: string; media: string; thumb: string | null; desc: string; kind: string; tids: string[]; names: string[]; aw?: boolean; lc?: unknown }[];
     // 12/10 이슈 #35: 판 연결 검증(link.ts decide)과 기사 적합성. AI가 싣지 않기로 한 기사는 버림. 판정과 근거는 news_item.link_check에
     {
       const [ctx, amb] = await Promise.all([linkCtx(items.flatMap((x) => x.tids)), ambSet()]);
@@ -302,9 +305,11 @@ ${part.map((x, k) => `${i + k}. [${x.media === "yt" ? "영상 " + x.source : x.s
       }
     }
     const OKK = new Set(["cast", "decline", "replace", "press", "shoot", "release", "award", "variety", "incident", "etc"]);
-    const rows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
+    const allRows = items.map((x, i) => ({ url: x.url, title: x.title, source: x.source, pub: x.pub, media: x.media, thumb: x.thumb, kind: OKK.has(sum[i]?.k || "") ? sum[i].k : x.kind, summary: (sum[i]?.s || "").replace(/[\u2014\u00b7]/g, ", ").slice(0, 400) || null, tids: x.tids, names: x.names, link_check: x.lc || null }));
     // 12/6: 기사에 함께 나온 배우도 모두 잇기(대상 배우만 넣던 것을 보강)
-    await Promise.all(rows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
+    await Promise.all(allRows.map(async (r) => { try { const m = await (await rest("rpc/news_names", { method: "POST", body: JSON.stringify({ p_text: r.title + " " + (r.summary || "") }) })).json(); if (Array.isArray(m)) r.names = [...new Set([...m, ...r.names])].slice(0, 6); } catch (_) { /* 그대로 */ } }));
+    // 상 이름으로 찾은 기사는 우리 배우가 없으면 버림
+    const rows = allRows.filter((r, i) => !items[i].aw || r.names.length);
     let ids: Record<string, number> = {};
     if (!b.dry && rows.length) { const r = await rest("news_item?on_conflict=url&select=id,url", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(rows) }); if (!r.ok) return j({ error: await r.text() }, 502); try { for (const x of await r.json() as { id: number; url: string }[]) ids[x.url] = x.id; } catch (_) { ids = {}; } }
     let aw = 0; if (!b.dry) { try { aw = await awardsFrom(rows.filter((r) => r.kind === "award").map((r) => ({ ...r, id: ids[r.url] })) as AwIn[]); } catch (_) { /* 다음 수집 때 */ } }

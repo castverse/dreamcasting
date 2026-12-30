@@ -60,11 +60,21 @@ async function kowiki(tp: number): Promise<HA[]> {
 }
 const CER: [RegExp, string][] = [[/백상|Baeksang/i, "백상"], [/청룡|Blue Dragon/i, "청룡"], [/대종상|Grand Bell/i, "대종"], [/부일|Buil/i, "부일"], [/춘사|Chunsa/i, "춘사"], [/황금촬영/, "황금촬영"], [/영화평론가|영평/, "영평"], [/(KBS|MBC|SBS).*(연기|Drama)/i, "$방송연기"], [/(KBS|MBC|SBS).*연예/i, "$방송연예"], [/문화훈장|훈장|Order of/i, "훈장"], [/칸|Cannes/i, "칸"], [/베네치아|베니스|Venice/i, "베니스"], [/에미|Emmy/i, "에미"], [/배우 ?조합|Screen Actors/i, "조합"], [/골든 ?글로브|Golden Globe/i, "골든글로브"], [/아카데미|Academy Award/i, "아카데미"], [/아시안? 필름|Asian Film/i, "아시안필름"], [/아시아 태평양|Asia Pacific/i, "아태"]];
 /** 시상식을 한 낱말로. 못 알아보면 이름 첫 낱말(제 N회는 뺌) */
-const cer = (n: string) => { for (const [re, k] of CER) { const m = re.exec(n); if (m) return k[0] === "$" ? m[1].toUpperCase() + k : k; } return n.replace(/^제\s*\d+회\s*/, "").split(/\s+/)[0]; };
+const cer = (n: string) => { for (const [re, k] of CER) { const m = re.exec(n); if (m) return k[0] === "$" ? m[1].toUpperCase() + k : k; }
+  const c = critic(n); if (c) return c;
+  return n.replace(/^(제\s*\d+회|20\d\d)\s*/, "").split(/\s+/)[0]; };
+/** 해외 비평가협회는 띄어쓰기와 LA, 로스앤젤레스 표기가 제각각이라 "지역 + 비평가"로 맞춤 */
+function critic(n: string) { const m = /^(?:제\d+회)?(.+?)(?:영화)?비평가협회/.exec(n.replace(/\s+/g, "")); return m ? m[1].replace(/^LA$/i, "로스앤젤레스") + "비평가" : ""; }
+/** 부문. 같은 시상식, 같은 해, 같은 부문이면 표기만 다른 같은 상 */
+const cat = (n: string) => (/주연|조연|신인|인기|최우수 ?연기|우수 ?연기|공로|대상(?!.*상)/.exec(n) || [n])[0].replace(/ /g, "");
 function mergeKo(ko: HA[], etc: HA[]): HA[] {
+  const one = new Set<string>();
+  etc = etc.filter((x) => { if (x.src !== "news") return true; const k = [x.y, cer(x.n), cat(x.n)].join("|"); if (one.has(k)) return false; one.add(k); return true; });
   if (!ko.length) return etc;
+  // 비평가협회상은 12월에 발표하고 이듬해 1월에 시상해 기사와 위키백과의 연도가 한 해 어긋남
+  const nextY = (x: HA) => !!critic(x.n) && !!x.y && at.has(+x.y + 1 + "|" + cer(x.n));
   const at = new Set(ko.map((x) => x.y + "|" + cer(x.n))), any = new Set(ko.map((x) => cer(x.n)));
-  return [...etc.filter((x) => (x.y ? !at.has(x.y + "|" + cer(x.n)) : !any.has(cer(x.n)))), ...ko].sort((a, b) => (+b.y || 0) - (+a.y || 0));
+  return [...etc.filter((x) => !nextY(x) && (x.y ? !at.has(x.y + "|" + cer(x.n)) : !any.has(cer(x.n)))), ...ko].sort((a, b) => (+b.y || 0) - (+a.y || 0));
 }
 async function workHonors(works: [string, number][]) {
   const res: Record<string, { n: string; y: string }[]> = {}, need: [string, number][] = [];

@@ -51,14 +51,19 @@ async function poster(tid: string, want = "", top = 0.08): Promise<Art | null> {
   const d = await fetch(`${SB}/functions/v1/tmdb`, { method: "POST", headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "application/json", Origin: "https://castverse.app" }, body: JSON.stringify({ imgs: `${m[1]}:${m[2]}` }), signal: AbortSignal.timeout(20000) }).then((r) => r.json());
   const rk = (l: string) => l === "ko" ? 0 : l === "en" ? 1 : 2, P: any[] = (d.posters || []).filter((x: any) => x.w >= 1000 && x.h > x.w);
   if (want) { const x = P.find((q) => q.p === want); return x ? await art(x, top) : null; }
-  const L = P.filter((x) => x.l).sort((a, z) => rk(a.l) - rk(z.l) || (z.v || 0) - (a.v || 0)).slice(0, 15); if (!L.length) return null;
-  const im = await Promise.all(L.map(async (x) => dataUrl(await grab(TM + "w342" + x.p)))), sh = dataUrl(await draw(() => sheet(im))).split(",")[1];
+  const L = P.filter((x) => x.l).sort((a, z) => rk(a.l) - rk(z.l) || (z.v || 0) - (a.v || 0)).slice(0, 10); if (!L.length) return null;
+  const im = await Promise.all(L.map(async (x) => dataUrl(await grab(TM + "w185" + x.p)))), sh = dataUrl(await draw(() => sheet(im))).split(",")[1];
   const a = parse((await callAi(`《${t.title}》 포스터 ${L.length}장에 0부터 번호를 붙였어요. SNS 카드 위쪽에 쓸 공식 포스터 하나를 고르세요.
 반드시: 배우 얼굴이 크게 보이지 않을 것(풍경, 사물, 뒷모습, 실루엣, 아주 작은 사람, 그림은 괜찮음. 얼굴이 포스터 너비의 8분의 1보다 크면 안 됨). 작품 제목 글자가 있을 것. 팬이 만든 것처럼 보이지 않을 것. 피, 무기로 사람을 겨누는 장면, 노출 없음.
 그중 한국어 제목 > 한눈에 작품이 떠오르는 그림 순. 조건에 맞는 것이 없으면 i를 -1로.
-top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 핵심 그림이 함께 보이도록 위에서 얼마나 내려서 시작할지 0~0.4.
+top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 핵심 그림이 함께 보이도록 위에서 얼마나 내려서 시작할지 0~0.4. 사람이 있으면 머리 위로 여백이 남게.
 출력(JSON만): {"i":번호,"top":0.1,"why":"한 줄"}`, { feature: "snsdraft", json: true, temperature: 0.1, timeoutMs: 60000, maxTokens: 2000, image: { mt: "image/jpeg", data: sh } })).text);
   const x = Number.isInteger(a.i) ? L[a.i] : null; return x ? await art(x, Number(a.top) || 0) : null;
+}
+/** 그림은 따로 부른 실행에서 만듦. 글 쓰기와 한 번에 하면 서버 한도(546)에 걸림 */
+async function cardFar(tid: string, title: string, hook: string, ask: string, name: string): Promise<string> {
+  const d = await fetch(`${SB}/functions/v1/snsdraft`, { method: "POST", headers: H, body: JSON.stringify({ mode: "card", tid, title, hook, ask, name }), signal: AbortSignal.timeout(90000) }).then((r) => r.json());
+  if (!d.url) throw new Error(d.err || d.message || "그림 없음"); return d.url;
 }
 /** 카드 그림 한 장을 만들어 저장하고 주소를 돌려줌 */
 async function card(tid: string, title: string, hook: string, q: string, name: string, want = "", top = 0.08) {
@@ -120,8 +125,8 @@ ${VOICE}
       rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}` });
       const body = `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`;
       try {
-        if (dry) ids.push({ card: await card(g.c.id, g.c.title, g.p.hook, g.p.ask, `dry-${g.c.id}`) });
-        else rows.push({ ...one, channel: "instagram", body, images: [await card(g.c.id, g.c.title, g.p.hook, g.p.ask, `${camp}-${g.c.id}`)] });
+        if (dry) ids.push({ card: await cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `dry-${g.c.id}`) });
+        else rows.push({ ...one, channel: "instagram", body, images: [await cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `${camp}-${g.c.id}`)] });
       } catch (e) { log.push("인스타그램 그림: " + String(e).slice(0, 120)); }
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));

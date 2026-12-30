@@ -65,7 +65,7 @@ top: 포스터는 너비에 맞추고 세로의 약 60%만 보여요. 제목과 
     const x = Number.isInteger(k.i) ? L[k.i] : null; if (!x) continue;
     const v = parse((await callAi(`이 포스터를 보고 답하세요. faces: 이목구비를 알아볼 수 있는 사람 얼굴의 수(뒷모습, 실루엣, 점처럼 작은 사람은 빼기). big: 가장 큰 얼굴의 너비가 포스터 너비에서 차지하는 비율 0~1. title: 작품 제목 글자가 보이는지. head: 사람이 있으면(뒷모습, 작은 사람 포함) 가장 위에 있는 머리 끝의 세로 위치 0(맨 위)~1(맨 아래), 없으면 -1.
 출력(JSON만): {"faces":0,"big":0,"title":true,"head":0.2}`, { feature: "snsdraft", json: true, temperature: 0, timeoutMs: 40000, maxTokens: 1000, image: { mt: "image/jpeg", data: dataUrl(await grab(TM + "w500" + x.p)).split(",")[1] } })).text);
-    if (typeof v.faces === "number" && v.title === true && (v.faces === 0 || (typeof v.big === "number" && v.big < 0.08 && v.faces < 3))) { const h = Number(v.head); return { p: x.p, w: x.w, h: x.h, top: Math.max(0, Math.min(Number(k.top) || 0, h >= 0 ? h - 0.1 : 1)) }; }
+    if (typeof v.faces === "number" && v.title === true && (v.faces === 0 || (typeof v.big === "number" && v.big < 0.08 && v.faces < 3))) { const h = Number(v.head); return { p: x.p, w: x.w, h: x.h, top: Math.max(0, Math.min(Number(k.top) || 0, h >= 0 ? 0.06 : 1)) }; }
   }
   return null;
 }

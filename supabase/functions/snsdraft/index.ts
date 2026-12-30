@@ -110,7 +110,9 @@ ${VOICE}
       const c = cands.find((q) => q.id === it.id), r = c?.roles.find((q: any) => q.id === +it.role), n = c?.news.find((q: any) => q.id === +it.news);
       if (!c || !r || !n || got.length >= max || got.some((g) => g.c.id === c.id)) { if (!c || !r || !n) log.push("번호 틀림"); continue; }
       const p = { threads: noCrew(tidy(it.threads)), x: noCrew(tidy(it.x)), insta: noCrew(tidy(it.insta)), joke: tidy(it.joke), ask: tidy(it.card?.ask), hook: tidy(it.card?.hook) };
-      const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter(Boolean))].slice(0, 5) as string[];
+      // 기사에 "노희경 작가"나 노희경 “말”처럼 나온 사람 이름은 해시태그에서 뺌
+      const said = [n.title, n.summary, it.why, it.threads, it.insta].join(" "), inNews = (t: string) => /^[가-힣]{2,4}$/.test(t) && new RegExp(`(?<![가-힣])${t} ?(작가|감독|PD|배우|["“‘'])`).test(said);
+      const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter((t) => t && !inNews(t)))].slice(0, 5) as string[];
       let jokeErr = ""; const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || p.joke.length > 60) jokeErr = "joke: 12~45자로"; else if (!flat(p.threads).includes(flat(p.joke))) p.threads = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.threads}`;
       // X는 한글이 두 글자로 세어지므로, 농담을 앞에 붙여도 길이가 남을 때만 붙임
       if (!jokeErr && !flat(p.x).includes(flat(p.joke))) { const jx = `${p.joke}${/[.!?]$/.test(p.joke) ? "" : "."} ${p.x}`; if ([...jx].reduce((n, ch) => n + (ch > "\u10ff" ? 2 : 1), 0) <= 240) p.x = jx; }

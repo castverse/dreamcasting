@@ -65,10 +65,10 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">배역 ${HOT.ri+1} / ${R.length}</p>
   <p class="hot-sub">《${esc(hotTitle(t))}》 ${esc(chS(r.ch||''))} 역</p>
   <div class="hot-me"><span${hotPh(me.name)}></span><div><small>내 픽</small><b>${dispHTML(me.name)}</b></div></div>
-  <div class="hot-big">${tot<=1?'<b>내 표가 첫 표예요</b>':few?(same?`<b>나와 같은 선택 ${same}명</b>`:'<b>이 배우는 내가 처음 골랐어요</b>'):`<b>나와 같은 선택 ${pct(same+1)}%</b>`}<small>${tot>1?`내 표까지 ${fmt(tot)}표가 모였어요`:'이 배역은 아직 아무도 고르지 않았어요'}</small></div>
-  ${tot?`<div class="hot-bars">${top.map(x=>`<div class="${x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}${x.name===me.name?' <em>내 픽</em>':''}</span><i style="--p:${pct(x.v)}%"></i><b>${few?x.v+'표':pct(x.v)+'%'}</b></div>`).join('')}</div>`:''}
+  <div class="hot-big">${tot<=1?'<b>이 배역의 첫 캐스팅이에요</b>':few?(same?`<b>나와 같은 선택 ${same}명</b>`:'<b>이 배우는 내가 처음 골랐어요</b>'):`<b>나와 같은 선택 ${pct(same+1)}%</b>`}<small>${few?(tot>1?'표가 모이는 중이에요':'다음 팬은 누구를 고를까요?'):`내 표까지 ${fmt(tot)}표가 모였어요`}</small></div>
+  ${tot?`<div class="hot-bars">${top.map(x=>`<div class="${x.name===me.name?'me':''}"><span>${esc(dnS(x.name))}${x.name===me.name?' <em>내 픽</em>':''}</span><i style="--p:${pct(x.v)}%"></i><b>${few?'':pct(x.v)+'%'}</b></div>`).join('')}</div>`:''}
   <div class="fs-sp"></div><button class="b buy big hot-go" data-act="hot-next">${nx?`다음 배역: ${esc(chS(nx.ch||''))} 역 고르기`:'내 캐스팅 보기'}</button></div>`;return}
- if(HOT.step==='recap'){const rows=R.map((x,i)=>{const p=HOT.peek[i]||{},me=HOT.picks[i];if(!me)return '';const top=(p.top||[])[0],tot=+p.total||0,lab=!tot?'첫 표':top&&top.name===me.name?'팬 1위와 같음':'소수 의견';
+ if(HOT.step==='recap'){const rows=R.map((x,i)=>{const p=HOT.peek[i]||{},me=HOT.picks[i];if(!me)return '';const top=(p.top||[])[0],tot=+p.total||0,lab=!tot?'첫 캐스팅':tot<LOWN?'표가 모이는 중':top&&top.name===me.name?'팬 1위와 같음':'소수 의견';
    return `<div class="hot-rc"><span${hotPh(me.name)}></span><div><small>${esc(chS(x.ch||''))} 역</small><b>${esc(dnS(me.name))}</b><em>${lab}</em></div></div>`}).join('');
   const sm=R.map((x,i)=>{const me=HOT.picks[i];if(!me)return '';return `${esc(chS(x.ch||''))} 역 <b>${Math.max(0,(+(HOT.peek[i]||{}).mine||0)-(USER&&PROF?1:0))}명</b>`}).filter(Boolean).join(', ');
   ov.innerHTML=`<div class="fs-in hot-in">${hotTop()}<p class="hot-step">첫 판 완료</p>

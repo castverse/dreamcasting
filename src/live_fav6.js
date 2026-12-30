@@ -98,7 +98,7 @@ async function f6Mine(x,d,force){const s=f5S(x);if(s.f6m&&!force)return s.f6m;re
 function f6Cmp(w){const n=f5Nm(w.nm),ch=f5Ch(w),o=w.top.find(z=>z.name!==w.nm&&+z.v>0),few=w.tot<LOWN,al=w.mine-1;
  const h=`나는 ${esc(ch)} 역에 <br>${esc(n)}`;let p=`《${esc(w.t)}》 `;
  if(w.tot<=1)p+='이 배역의 첫 캐스팅이에요. 다른 팬이 고르면 여기에서 비교해 드려요.';
- else if(few)p+=`다른 팬 ${w.tot-1}명 가운데 ${al>0?`${al}명이 나와 같은 배우를 골랐어요`:'나와 같은 배우를 고른 사람은 아직 없어요'}.`;
+ else if(few)p+=al>0?'나와 같은 배우를 고른 팬이 있어요. 표가 모이는 중이에요.':'이 배우를 떠올린 첫 번째 팬이에요. 표가 모이는 중이에요.';
  else p+=`나와 같은 선택 ${Math.round(w.mine/w.tot*100)}%.${o?+o.v>w.mine?` 다른 팬은 ${esc(jj(f5Nm(o.name),'을','를'))} 가장 많이 골랐어요.`:' 가장 많은 팬이 나와 같은 배우를 골랐어요.':''}`;
  return {h,p}}
 const f6Who=(x,d)=>x.k==='a'?f5Nm(d.label||x.label):`《${d.label||x.label}》`;

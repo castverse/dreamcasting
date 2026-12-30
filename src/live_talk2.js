@@ -45,7 +45,7 @@ function tk2Why(x){if(!x.cand)return '';const w=IA_WHY.find(([,l])=>String(x.bod
 const TK2_KIND={cast:'캐스팅 소식',decline:'캐스팅 소식',replace:'캐스팅 소식',press:'제작 소식',shoot:'제작 소식',release:'공개 소식',award:'수상 소식',variety:'예능 소식',incident:'사건 사고'};
 /* 12/24 David: 지인 초대 전 채우는 글은 운영팀 이름을 밝히고 팬 이야기라고 부르지 않음(docs/rules/2026-12-24-ops-posts.md) */
 const TK2_OPS='캐스트버스 운영팀',tk2Ops=x=>x.nick===TK2_OPS;
-function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?'운영팀 질문':tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
+function tk2Kind(c){const x=c.x;return c.k==='m'?'내 캐스팅':c.k==='t'?(tk2Ops(x)?(x.hd?'운영팀 캐스팅 예시':'운영팀 질문'):tk2Why(x)?'팬 캐스팅':'팬 이야기'):/youtube\.com|youtu\.be/.test(x.url||'')?'영상':TK2_KIND[x.kind]||'연예 소식'}
 function tk2Works(c){const G=c.g||[c.x];return c.k==='n'?[...new Set(G.flatMap(y=>[...(y.topics||[]).map(t=>t&&t.title),...tk2Lw(y)]).filter(Boolean))]:[c.x.title].filter(Boolean)}
 /* AI가 뽑은 작품 이름은 기사 제목이나 요약에 실제로 나올 때만(듄 기사에 《도깨비》가 붙던 것) */
 function tk2Lw(y){const n=t=>String(t||'').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase(),b=n(y.title+' '+(y.summary||''));return ((y.lc&&y.lc.works)||[]).filter(w=>n(w)&&b.includes(n(w)))}

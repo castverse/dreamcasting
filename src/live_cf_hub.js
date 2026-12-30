@@ -26,7 +26,7 @@ function cfhCard(p){const b=CF.b[p.tg]||{},voted=!!b.mine,tot=b.total||0,ops=(b.
    <div class="cfh-tx"><h3>상상 CF 광고판</h3><p class="cfh-q">${q}</p>${lead}
     ${cp?`<blockquote>${cp.product?`<b>「${esc(cp.product)}」</b>`:''}"${esc(cp.txt)}"<small>${esc(cp.nick||'')}</small></blockquote>`:tot<10?`<p class="cfh-e">${tot?`${fmt(tot)}명이 골랐어요. 카피는 아직 없어요`:'첫 광고주가 되어 주세요'}</p>`:''}</div></div>
   ${tot?`<div class="cfh-os cfh-ro">${ops.slice(0,3).map(o=>`<div class="cf-o res${b.mine===o.id?' on':''}"><i style="width:${Math.max(o.pct,2)}%"></i><span class="cf-ol">${esc(o.label)}</span><b class="num">${o.pct}%</b></div>`).join('')}</div>`:''}
-  <footer class="cfh-ft"><small>${tot?`${fmt(tot)}명 참여`:"오늘의 상상 CF"}</small><a href="${esc(typeof cfHref==='function'?cfHref(p.tg,p.name):cfhHref(p))}" data-cf-jump="${esc(p.tg)}">${voted?'카피 쓰러 가기':'캐스팅에서 고르기'} ›</a></footer></section>`}
+  <footer class="cfh-ft"><small>${tot>=LOWN?`${fmt(tot)}명 참여`:"오늘의 상상 CF"}</small><a href="${esc(typeof cfHref==='function'?cfHref(p.tg,p.name):cfhHref(p))}" data-cf-jump="${esc(p.tg)}">${voted?'카피 쓰러 가기':'캐스팅에서 고르기'} ›</a></footer></section>`}
 function cfhPaint(){const box=$('#hub');if(!box||curView()!=='hub')return;box.querySelectorAll(':scope > .hb-cf').forEach(e=>e.remove());if(!CFH.list.length)return;
  const kids=()=>[...box.children].filter(e=>!e.matches('.hbx-bar,.hb-cf,script,style'));
  CFH.list.slice(0,2).forEach((p,i)=>{const ks=kids(),at=(i+1)*5;if(ks.length<at&&i>0)return;const ref=ks[Math.min(at,ks.length)-1];

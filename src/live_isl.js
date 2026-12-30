@@ -95,8 +95,8 @@ function avPick(cid){const d=IV.d,c=d&&d.cands.find(x=>+x.id===cid);if(!c||IV.do
  avDone(w);avStrip();AV.t=setTimeout(avCommit,AV_S*1e3);AV.iv=setInterval(()=>{w.n--;const b=avBox()&&document.querySelector('#dSheet .isv-un b');if(b&&IV.d===d)b.textContent=Math.max(1,w.n)},1e3);
  rpc('role_peek',{rid:w.rid,cid}).then(k=>{w.pk=k;const e=document.querySelector('#dSheet .isv-tot');if(e&&IV.d===d&&IV.done)e.textContent=avTot(w)}).catch(()=>{})}
 /* 득표 한 줄: 아직 서버에 없는 내 한 표를 더함 */
-function avTot(w){const k=w.pk;if(!k)return '';const tot=+k.total+1,v=+k.mine+1;if(tot<=1)return '이 배역의 첫 표예요';
- return `모두의 선택 ${fmt(tot)}표, ${dnS(w.name)} ${tot<(typeof LOWN!=='undefined'?LOWN:5)?v+'표':Math.round(v/tot*100)+'%'}`}
+function avTot(w){const k=w.pk;if(!k)return '';const tot=+k.total+1,v=+k.mine+1;if(tot<=1)return '이 배역의 첫 캐스팅이에요';if(tot<LOWN)return '모두의 선택, 표가 모이는 중';
+ return `모두의 선택 ${fmt(tot)}표, ${dnS(w.name)} ${Math.round(v/tot*100)}%`}
 function avDone(w){const box=avBox();if(!box||IV.d!==w.d)return;const nx=avNext();
  box.querySelector('.isv-q').textContent=`${dnS(w.name)}에게 한 표를 넣었어요`;box.querySelector('.isv-q').setAttribute('role','status');
  box.querySelectorAll('.isv-c').forEach(b=>{const on=+b.dataset.c===w.cid;b.classList.add(on?'on':'off');b.disabled=true});
@@ -138,7 +138,7 @@ async function abkResHTML(d,me,cid,local,why){let pk=null;try{pk=await rpc('role
  if(pk&&local&&me){tot++;const t=top.find(x=>x.name===me.name);if(t)t.v++;else if(me.name)top.push({name:me.name,v:1+(cid>0&&me.cid===cid&&+pk.mine||0)});top=top.sort((a,b)=>b.v-a.v).filter((x,i)=>i<3||x.name===me.name)}
  const low=tot<(typeof LOWN!=='undefined'?LOWN:5),pct=x=>tot?Math.round(x/tot*100):0;
  return `${why?`<p class="isv-n l">${esc(why)}</p>`:''}${me?`<p class="isv-r">내 한 표, <em>${esc(me.label)}</em></p>`:''}
-  ${tot?`<div class="peek-bars isv-bars"><small>모두의 선택, 지금까지 ${fmt(tot)}표</small>${top.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${low?x.v+'표':pct(x.v)+'%'}</b></div>`).join('')}</div>`:pk?'<p class="isv-n">이 배역의 첫 표예요</p>':'<p class="isv-n">득표를 불러오지 못했어요</p>'}
+  ${tot?`<div class="peek-bars isv-bars"><small>모두의 선택, ${low?'표가 모이는 중':`지금까지 ${fmt(tot)}표`}</small>${top.map(x=>`<div class="${me&&x.name===me.name?'me':''}"><span>${dispHTML(x.name)}</span><i style="--p:${pct(x.v)}%"></i><b>${low?'':pct(x.v)+'%'}</b></div>`).join('')}</div>`:pk?'<p class="isv-n">이 배역의 첫 캐스팅이에요</p>':'<p class="isv-n">득표를 불러오지 못했어요</p>'}
   <button class="b buy big" data-act="dshx">${esc(dnS(PAGE&&PAGE.name||''))} 페이지로 돌아가기</button>
   <button class="isv-all" data-act="isv-all">판 전체 보러 가기 ›</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="abkvote"],[data-act="abkres"],[data-act="isv-pick"],[data-act="isv-undo"],[data-act="isv-next"],[data-act="isv-all"]');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.act;

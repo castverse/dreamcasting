@@ -89,9 +89,9 @@ slResult=async function(cid){const d=SL.d,q=SL.q,me=d.cands.find(c=>+c.id===cid)
  await s4Pre(s4Ph(mn,S4.H));if(!document.getElementById('shLand'))return;
  const el=s4Box(()=>s4Og()+s4V('me','me',s4Ph(mn,S4.H))+`<div class="s4-v or" data-e="or"></div><i class="s4-cs" data-e="cs">CAST!</i>
  <div class="s4-p" data-e="p"><p class="s4-k">${k0}</p><h2 tabindex="-1"><span>내 ${esc(jj(chS(d.ch||''),'은','는'))}</span><br><span class="who">${esc(dnS(mn))}</span></h2>
- ${pk?`<div class="s4-b"><small>${tot>1?`모두의 선택, 지금까지 ${fmt(tot)}표`:'이 배역의 첫 표예요'}</small>${tot>1?rows.map(x=>`<div class="${x.name===mn?'me':''}"><span>${esc(dnS(x.name))}</span><i style="--p:${pc(x.v)}%"></i><b>${few?fmt(x.v)+'표':pc(x.v)+'%'}</b></div>`).join(''):''}</div>`:''}
+ ${pk?`<div class="s4-b"><small>${tot<=1?'이 배역의 첫 캐스팅이에요':few?'모두의 선택, 표가 모이는 중':`모두의 선택, 지금까지 ${fmt(tot)}표`}</small>${tot>1?rows.map(x=>`<div class="${x.name===mn?'me':''}"><span>${esc(dnS(x.name))}</span><i style="--p:${pc(x.v)}%"></i><b>${few?'':pc(x.v)+'%'}</b></div>`).join(''):''}</div>`:''}
  <div class="s4-go"><button type="button" class="s4-btn" data-act="${g?'slcode':'slgo'}"><span>${g?'초대 코드로 계속 캐스팅하기':'나도 캐스팅하기'}</span></button></div>
- <div class="s4-ls"><button type="button" class="s4-l" data-act="slfwd">${slSns()?'친구에게':'다른 친구에게'} 물어보기</button>${g?'<button type="button" class="s4-l" data-act="slwait">코드가 없어요, 대기 명단에 올리기</button>':''}</div></div>`,'res');
+ <div class="s4-ls"><button type="button" class="s4-l" data-act="slfwd">${slSns()?'친구에게':'다른 친구에게'} 물어보기</button>${g?'<button type="button" class="s4-l" data-act="slwait">코드가 없어요, 대기 명단 신청하기</button>':''}</div></div>`,'res');
  try{el.querySelector('h2').focus({preventScroll:true})}catch(e){}track('share_result',{t:d.tid,r:d.rid,c:cid,m:{s:q.s,g:g?1:0}});try{flushUx()}catch(e){}};
 /* 큰 자리 돌리기. 손을 대거나 올리면 멈춤. 자리가 막 바뀐 순간의 누름은 엉뚱한 배우가 될 수 있어 표로 치지 않고 멈추기만 */
 const c4=e=>e.target.closest&&e.target.closest('#shLand .s4-w.ask .s4-v.c');

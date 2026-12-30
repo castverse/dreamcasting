@@ -66,7 +66,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ftf"]
  if(a==='ftf'){FT.f=b.dataset.k;if(FT.f!=='all')FT.tp=FT.f}else if(a==='fts')FT.sort=b.dataset.k;else{const id=+b.dataset.id;if(FT.open.has(id))FT.open.delete(id);else FT.open.add(id)}
  ftPaint();if(a==='ftre'){const i=$('#fr'+b.dataset.id);if(i)i.focus()}});
 function bestWorks(name){const F=PAGE.fan||{},B=F.best||[],tot=F.best_total||0;
- return `<section id="bestw"><div class="sh"><h2>팬이 뽑은 ${esc(name)} 대표작</h2><span class="sub">${fmt(tot)}명 참여</span></div>
+ return `<section id="bestw"><div class="sh"><h2>팬이 뽑은 ${esc(name)} 대표작</h2>${tot>=LOWN?`<span class="sub">${fmt(tot)}명 참여</span>`:''}</div>
  ${B.length?`<ol class="bw">${B.map((b,i)=>{const pct=tot?b.n/tot:0,mine=+F.my_best===+b.tmdb_id;return `<li class="${mine?'mine':''}"><button data-act="wk-open" data-m="${esc(b.media)}" data-id="${b.tmdb_id}" class="bw-p">${b.poster?`<img src="${esc(b.poster)}" alt="" loading="lazy">`:''}</button><div><b>${i+1}. ${esc(b.title)}</b>${mine?' <span class="pick">내 픽</span>':''}<div class="vb"><span><i style="width:${(pct*100).toFixed(1)}%"></i></span><b>${(pct*100).toFixed(0)}% ${fmt(b.n)}명</b></div></div></li>`}).join('')}</ol>`:'<p class="empty3">작품 옆 왕관을 눌러 첫 대표작을 골라 주세요</p>'}
  </section>`}
 function refreshFan(){if(!PAGE||PAGE.kind!=='a')return;const name=PAGE.name;

@@ -125,7 +125,8 @@ function noteOutage(feature: string, svc: Svc, e: unknown, to: Svc) {
 // 마감(deadline)까지 15초 넘게 남았을 때만 예비로 넘기고, 예비 호출 시간 제한은 남은 시간 - 5초 안으로 줄임
 export async function callAi(prompt: string, opt0: AiOpt & { primary?: Svc }): Promise<{ text: string; svc: Svc; model: string; ms: number }> {
   const opt = { ...opt0, deadline: opt0.deadline || Date.now() + 140000 };
-  const first: Svc = opt.primary || "gemini", second: Svc = first === "gemini" ? "claude" : "gemini";
+  // 12/29: Gemini 잔액이 없어 부를 때마다 402로 실패한 뒤 Claude로 넘어가던 것을, 처음부터 Claude로. 다시 채우면 환경 변수 GEMINI_FIRST=1
+  const want: Svc = opt.primary || "gemini", first: Svc = want === "gemini" && ANT_KEY && env("GEMINI_FIRST") !== "1" ? "claude" : want, second: Svc = first === "gemini" ? "claude" : "gemini";
   const run = (s: Svc, o: AiOpt) => s === "gemini" ? callGemini(prompt, o) : callClaude(prompt, o);
   const name = (s: Svc) => s === "gemini" ? gemModel(opt.feature, opt.extraModelEnv) : claudeModel(opt.feature);
   let t0 = Date.now();

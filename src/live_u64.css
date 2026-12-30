@@ -8,9 +8,9 @@ html.dt:not(#_#_):not(#_#_):not(#_#_) #dt .sr-tb button{flex:none;white-space:no
 /* 걸 포인트 셋은 반쪽 창에서도 한 줄 */
 @media(max-width:1100px){html.u63.dt-wide:not(#_#_#_#_#_) #duel .c3-seg{flex-wrap:nowrap;gap:9px!important}html.u63.dt-wide:not(#_#_#_#_#_) #duel .c3-seg button{width:64px;height:48px;font-size:21px}}
 /* 빈 책장의 추천 작품 */
-html.dt .u64-bk{margin-top:calc(var(--q)*40)}
-html.dt .u64-bk h2{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 14px}
-html.dt .u64-bk>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(calc(100vw - 240px),74vh)}
+html.dt .u64-bk{margin:34px 0 0 34px}
+html.dt .u64-bk h2{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 14px!important}
+html.dt .u64-bk>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(calc(100vw - 280px),74vh)}
 html.dt .u64-bk button{display:block;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
 html.dt .u64-bk img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover}
 html.dt .u64-bk b{display:block;margin-top:8px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -77,6 +77,7 @@ function p6Vs(){const box=document.getElementById('duel'),v=box&&box.querySelect
  const row=nm.map(([q,n])=>{const w=p6Ko(n),on=(hi||pick)===q;return `<div class="p6-nm ${q}${on?' on':''}"${done&&pick!==q?' hidden':''}>${pct(q)?`<em>${esc(pct(q))}</em>`:''}<a href="#a/${encodeURIComponent(n)}" style="font-size:${p6Fs(w,on?W-60:W*.42,on?34:hi?19:26,14).toFixed(1)}px">${esc(w)}</a></div>`}).join('');
  const h=`<div class="p6-tl">${L}</div>${done?'':u6Ticks().replace('u6-tk','p6-tk')}${row}<div class="p6-ft">${ok?p6B('확정','data-act="vsf2-ok"','m'):!R&&bad?p6L('둘 다 별로','data-p6v="bad"'):done&&sh?p6L('공유','data-p6v="sh"'):'<span></span>'}${nx?p6Nx('data-p6v="nx"','다음 대결'):''}</div>`;
  let w=v.querySelector(':scope>.p6-w');if(!w){w=document.createElement('div');w.className='p6-w no-xl';v.appendChild(w)}if(w._h!==h){w._h=h;w.innerHTML=h}
+ v.querySelectorAll('.chem2 .ch-nm>b').forEach(b=>{const n=p6Ko(b.title||b.textContent),z=p6Fs(n,v.clientWidth*.42,22,13).toFixed(1)+'px';if(b.textContent!==n)b.textContent=n;if(b.style.fontSize!==z)b.style.fontSize=z});
  const f=v.querySelector(':scope>.fight:not(.chem2),:scope>.xk-pair');if(f)p6Cut(f,VSX.s)}
 /* 사선 각도 8도로 */
 function p6Cut(f,s){const W=f.clientWidth,H=f.clientHeight,L=vsxL(f),R=vsxR(f);if(!W||!H||!L||!R)return;const k=H*P6T/W*50,p=x=>x.toFixed(2)+'%';

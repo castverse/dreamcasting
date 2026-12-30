@@ -113,8 +113,10 @@ Deno.serve(async (req) => {
       const a = [...c.values()].sort((m, o) => o.src.size - m.src.size || Number(o.badge) - Number(m.badge));
       const b = a[0], tie = a.length > 1 && a[1].src.size === b.src.size && a[1].badge === b.badge;
       if (!b) { rows.push({ person_id: p.id, net, handle: null, src: [], status: "none", why: clash.has(p.id) ? "identity" : null }); continue; }
-      const ok = !tie && (b.src.size >= 2 || (b.badge && a.length === 1));
-      rows.push({ person_id: p.id, net, handle: b.h, src: [...b.src, ...(b.badge ? ["badge"] : [])], status: ok ? "ok" : "hold", why: ok ? null : a.length > 1 ? "conflict:" + a.slice(1, 4).map((e) => e.h).join(",") : "single" });
+      // X는 오래 쓰지 않다 해킹된 계정이 있어(12/30 이준혁) 더 엄격하게: TMDB나 인증 배지가 함께 받쳐 줄 때만. 위키백과는 위키데이터를 그대로 옮겨 적는 일이 있음
+      const weak = net === "x" && !b.src.has("tmdb") && !b.badge;
+      const ok = !tie && !weak && (b.src.size >= 2 || (b.badge && a.length === 1));
+      rows.push({ person_id: p.id, net, handle: b.h, src: [...b.src, ...(b.badge ? ["badge"] : [])], status: ok ? "ok" : "hold", why: ok ? null : a.length > 1 ? "conflict:" + a.slice(1, 4).map((e) => e.h).join(",") : b.src.size > 1 ? "weak" : "single" });
     }
     const cnt: Record<string, number> = {}; for (const r of rows) { const k = r.net + "_" + r.status; cnt[k] = (cnt[k] || 0) + 1; }
     if (dry) return j({ n: people.length, clash: clash.size, ms, cnt, rows });

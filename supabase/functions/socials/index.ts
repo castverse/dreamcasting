@@ -25,7 +25,7 @@ const clean = (net: Net, v: unknown): string | null => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function get(url: string, init: RequestInit = {}, tries = 3): Promise<any> {
   for (let i = 0; ; i++) {
-    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(45000) }).catch(() => null);
+    const r = await fetch(url, { ...init, signal: AbortSignal.timeout(25000) }).catch(() => null);
     if (r && r.ok) return await r.json();
     if (r && r.status === 404) { await r.body?.cancel(); return null; }
     await r?.body?.cancel();
@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ error: "method" }, 405);
   let n = 100, dry = false, ids: number[] = [];
   try { const b = await req.json(); n = Math.max(1, Math.min(200, Number(b.n) || 100)); dry = !!b.dry; ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter((x: number) => x > 0).slice(0, 200); } catch { /* 기본값 */ }
+  const t0 = Date.now(), ms: Record<string, number> = {}, lap = (k: string) => { ms[k] = Date.now() - t0; };
   try {
     const people: P[] = await get(`${SB}/rest/v1/rpc/people_social_todo`, { method: "POST", headers: H, body: JSON.stringify({ n, p_ids: ids.length ? ids : null }) });
     if (!people.length) return j({ done: true, n: 0 });
@@ -52,10 +53,12 @@ Deno.serve(async (req) => {
       if (d) tm.set(p.id, { ig: clean("ig", d.instagram_id), x: clean("x", d.twitter_id), qid: /^Q\d+$/.test(d.wikidata_id || "") ? d.wikidata_id : null });
     }));
 
+    lap("tmdb");
     // 2) 위키데이터에서 같은 사람 항목 찾기: 우리 qid, TMDB 번호(P4985), TMDB가 적은 위키데이터 번호. 셋이 어긋나면 그 사람은 위키 기록을 쓰지 않음
     const byT = new Map<string, Set<string>>();
     const tids = people.filter((p) => p.tmdb_id).map((p) => `"${p.tmdb_id}"`);
     if (tids.length) for (const b of await sparql(`SELECT ?t ?i WHERE { VALUES ?t { ${tids.join(" ")} } ?i wdt:P4985 ?t . ?i wdt:P31 wd:Q5 . }`)) { const s = byT.get(b.t.value) || new Set(); s.add(b.i.value.split("/").pop()!); byT.set(b.t.value, s); }
+    lap("p4985");
     const q = new Map<number, string>(), clash = new Set<number>();
     for (const p of people) {
       const s = new Set<string>([...(p.tmdb_id ? byT.get(String(p.tmdb_id)) || [] : [])]);
@@ -66,15 +69,23 @@ Deno.serve(async (req) => {
     const qs = [...new Set(q.values())];
     const wd = new Map<string, { net: Net; h: string; badge: boolean }[]>(), site = new Map<string, { w: string; t: string }[]>();
     if (qs.length) {
-      const V = qs.map((x) => `wd:${x}`).join(" ");
-      // 끝난 날짜(P582)가 있거나 낮은 순위(deprecated)인 계정은 뺌
-      for (const b of await sparql(`SELECT ?i ?n ?h ?bg WHERE { VALUES ?i { ${V} } { ?i p:P2003 ?s . ?s ps:P2003 ?h . BIND("ig" AS ?n) } UNION { ?i p:P2002 ?s . ?s ps:P2002 ?h . BIND("x" AS ?n) } ?s wikibase:rank ?r . FILTER(?r != wikibase:DeprecatedRank) FILTER NOT EXISTS { ?s pq:P582 ?e } BIND(EXISTS { ?s pq:P1552 wd:Q28378282 } AS ?bg) }`)) {
-        const k = b.i.value.split("/").pop()!, net = b.n.value as Net, h = clean(net, b.h.value); if (!h) continue;
-        const a = wd.get(k) || []; a.push({ net, h, badge: b.bg?.value === "true" }); wd.set(k, a);
+      // 끝난 날짜(P582)가 있거나 낮은 순위(deprecated)인 계정은 뺌. SPARQL보다 빠른 항목 API로 읽음
+      for (const c of chunk(qs, 40)) {
+        const d = await get("https://www.wikidata.org/w/api.php", { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "wbgetentities", format: "json", ids: c.join("|"), props: "claims|sitelinks", sitefilter: "kowiki|enwiki" }) });
+        for (const k of c) {
+          const e = d?.entities?.[k]; if (!e) continue;
+          for (const [net, pr] of [["ig", "P2003"], ["x", "P2002"]] as [Net, string][]) for (const s of e.claims?.[pr] || []) {
+            if (s.rank === "deprecated" || s.qualifiers?.P582) continue;
+            const h = clean(net, s.mainsnak?.datavalue?.value); if (!h) continue;
+            const badge = (s.qualifiers?.P1552 || []).some((x: any) => x.datavalue?.value?.id === "Q28378282");
+            const a = wd.get(k) || []; a.push({ net, h, badge }); wd.set(k, a);
+          }
+          for (const [sk, w] of [["kowiki", "https://ko.wikipedia.org/"], ["enwiki", "https://en.wikipedia.org/"]]) { const t = e.sitelinks?.[sk]?.title; if (t) { const a = site.get(k) || []; a.push({ w, t }); site.set(k, a); } }
+        }
       }
-      for (const b of await sparql(`SELECT ?i ?w ?t WHERE { VALUES ?i { ${V} } VALUES ?w { <https://ko.wikipedia.org/> <https://en.wikipedia.org/> } ?a schema:about ?i ; schema:isPartOf ?w ; schema:name ?t . }`)) { const k = b.i.value.split("/").pop()!; const a = site.get(k) || []; a.push({ w: b.w.value, t: b.t.value }); site.set(k, a); }
     }
 
+    lap("entity");
     // 3) 위키백과 문서의 바깥 링크 가운데 계정 주소(게시물 주소는 제외)
     const wk = new Map<string, Record<Net, Set<string>>>();
     for (const w of ["https://ko.wikipedia.org/", "https://en.wikipedia.org/"]) {
@@ -89,6 +100,7 @@ Deno.serve(async (req) => {
       }
     }
 
+    lap("wiki");
     // 4) 대조
     const rows: { person_id: number; net: Net; handle: string | null; src: string[]; status: string; why: string | null }[] = [];
     for (const p of people) for (const net of ["ig", "x"] as Net[]) {
@@ -105,8 +117,8 @@ Deno.serve(async (req) => {
       rows.push({ person_id: p.id, net, handle: b.h, src: [...b.src, ...(b.badge ? ["badge"] : [])], status: ok ? "ok" : "hold", why: ok ? null : a.length > 1 ? "conflict:" + a.slice(1, 4).map((e) => e.h).join(",") : "single" });
     }
     const cnt: Record<string, number> = {}; for (const r of rows) { const k = r.net + "_" + r.status; cnt[k] = (cnt[k] || 0) + 1; }
-    if (dry) return j({ n: people.length, clash: clash.size, cnt, rows });
+    if (dry) return j({ n: people.length, clash: clash.size, ms, cnt, rows });
     await get(`${SB}/rest/v1/rpc/people_social_put`, { method: "POST", headers: H, body: JSON.stringify({ rows }) }, 1);
-    return j({ n: people.length, clash: clash.size, cnt });
-  } catch (e) { return j({ error: String((e as Error).message || e).slice(0, 200) }, 502); }
+    return j({ n: people.length, clash: clash.size, ms, cnt });
+  } catch (e) { return j({ error: String((e as Error).message || e).slice(0, 200), ms }, 502); }
 });

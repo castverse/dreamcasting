@@ -161,6 +161,8 @@ function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Da
  <div class="rc-tags">${hot1?`<span class="on">이번 주 최대 상승 ${esc(dnS(hot1.name))} +${Math.min(hot1.up,99)}계단</span>`:''}${newIn?`<span>새로 5위 안에 ${newIn}명</span>`:''}<span>1위 화력 ${fmt(+rows[0].score||0)}</span></div>`}
 /* 12/3 이탈 점검: 작품 페이지에서 이 작품의 촉, 상상 CF, 비슷한 판으로 */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tpMore()}catch(e){}}})();
+/* 12/31: 태그가 상상 캐스팅인 판(실존 인물, 제작된 적 없는 작품)에는 광고 자리와 상상 CF를 두지 않음 */
+function tpImag(t){return !!(t&&(t.tags||[]).includes('상상 캐스팅'))}
 function tpMore(){const t=typeof topic==='function'&&topic();const th=document.querySelector('#topicView .th');if(!t||!th)return;
  const old=document.getElementById('tpMore');if(old)old.remove();
  const pm=((PM&&PM.list)||[]).filter(m=>m.topic_id===t.id&&m.status!=='settled');
@@ -168,7 +170,7 @@ function tpMore(){const t=typeof topic==='function'&&topic();const th=document.q
  const L=[];if(pm.length)L.push(`<a href="#pm" data-act="tpPm" data-id="${+pm[0].id}"><b>촉 ${pm.length}</b><span>이 작품 예측</span></a>`);
  /* 12/6: 상상 CF는 캐스팅 탭의 상상 CF 판으로(예전 #w/판 주소는 없는 주소라 작품 탭 첫 화면이 열렸음) */
  {const w=(typeof WORK!=='undefined'&&WORK[t.id])||t.work||null,m=w&&w.tmdb_id?(w.kind==='영화'?'movie':'tv'):null;
-  L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>어울리는 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>어울리는 광고</span></a>`)}
+  if(!tpImag(t))L.push(m?`<a href="${esc(cfHref('w:'+m+':'+(+w.tmdb_id),w.title||t.title))}"><b>상상 CF</b><span>어울리는 광고</span></a>`:`<a href="#" data-act="tp-cf" data-t="${esc(t.title)}"><b>상상 CF</b><span>어울리는 광고</span></a>`)}
  sim.forEach(x=>L.push(`<a href="#${esc(x.id)}"><b>${esc(String(x.title).slice(0,10))}</b><span>비슷한 판</span></a>`));
  /* 12/9 David: 이 작품을 먼저 다 보고 나서 인접 작품으로. 작품 머리 아래가 아니라 작품 페이지 맨 아래에 */
  const tv=document.getElementById('topicView');tv.insertAdjacentHTML('beforeend',`<section id="tpMore" class="tp-more-w" aria-label="이 작품과 이어진 곳"><h3>이 작품 다음으로</h3><nav class="tp-more">${L.join('')}</nav></section>`)}

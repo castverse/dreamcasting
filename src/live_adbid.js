@@ -106,7 +106,7 @@ const adP6On=()=>!!(AD.p6&&PAGE&&AD.p6._ad&&String(AD.p6._ad[1])===String(PAGE.p
 function adMountP6(){const b=document.querySelector('#p6Act .p6-ad');if(!b||adOff()||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;const s=AD.p6||(AD.p6=adSlotEl('as-p6'));adServe(s,'actor',PAGE.pid);if(adP6On()&&s.parentElement!==b)b.appendChild(s)}
 /* 작품 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;
- let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}
+ let s=document.querySelector('#topicView>.adslot.as-t');if(tpImag(TOPICS.find(t=>t.id===SEL))){if(s)s.remove();return}/* 상상 캐스팅(실존 인물): 광고 없음 */if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}
 /* 결과 화면: "다음엔" 아래 */
 function adMountResult(){if(adOff())return;document.querySelectorAll('.hc .ia-next').forEach(nx=>{const hc=nx.closest('.hc');if(!hc)return;let cat=null;
  try{const t=(typeof curTopic==='function'&&curTopic())||TOPICS.find(x=>x.id===SEL);cat=t&&t.cat}catch(e){}if(!cat)return;

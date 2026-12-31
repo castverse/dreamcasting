@@ -220,6 +220,10 @@ Deno.serve(async (req) => {
       return j({ ok: true, quota: q.data, out });
     } catch (e) { return j({ ok: false, err: safe(e) }); }
   }
+  // 주제 태그가 받아들여지는지 확인. 준비 칸만 만들고 게시는 하지 않음(하루 뒤 저절로 사라짐)
+  if (typeof b.tagtest === "string") {
+    try { const c = await meta("threads", await token("threads"), "/me/threads", { media_type: "TEXT", text: "확인용", topic_tag: b.tagtest.slice(0, 50) }, true); return j({ ok: !!c.id }); } catch (e) { return j({ ok: false, err: safe(e) }); }
+  }
   // 우리 Threads 글(최근 7일)에 달린 답글 읽기. 읽기만 하고 답은 David이 직접. 아직 우리가 답하지 않은 것만
   if (b.replies === true) {
     try {

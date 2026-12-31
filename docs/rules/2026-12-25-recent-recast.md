@@ -16,4 +16,4 @@
 - 자동 초안: autogen은 아직 안 나온 작품만 거르고(올해 작품은 TMDB 공개일 확인), ipgen은 이미 나온 실사판이면 만들고 아직 안 나온 실사판이 있으면 만들지 않고, 넷플릭스 톱10 초안(ott_draft_todo)은 올해 작품까지
 - 되돌리기: supabase/migrations/down/477, 478. 적용 전 백업 backup.topics_20261226_005340, backup.roles_20261226_005340, backup.app_config_20261226_005340
 - 실화 10년으로 바꾼 것(12/30, supabase/migrations/512_bio_10y.sql): 숨겨 두었던 실화 16편 중 2016년까지의 8편은 승인 대기로 옮김(공개는 David 승인). 나머지 8편은 다시 열 수 있는 날짜만 5년 앞당김. 되돌리기 down/512_bio_10y.down.sql
-- 해가 바뀌어 10년 기준을 채운 실화 판은 저절로 승인 대기로 옮겨짐(12/30 PT David "응", 513 bio_release). 매일 20:03 UTC 정리 묶음(dc-m-cleanup)에서 돌고, 공개는 David 승인. 옮긴 판은 auto.unhid_by 'bio_release', auto.unhid에 예전 숨김 기록. 후보가 비어 있을 수 있으니 승인 전에 볼 것(첫 차례는 2027-01-01의 위대한 쇼맨과 지니어스: 아인슈타인, 지니어스는 후보 0명)
+- 해가 바뀌어 10년 기준을 채운 실화 판은 저절로 승인 대기로 옮겨짐(12/30 PT David "응", 513 bio_release). 매일 20:03 UTC 정리 묶음(dc-m-cleanup)에서 돌고, 공개는 David 승인. 옮긴 판은 auto.unhid_by 'bio_release', auto.unhid에 예전 숨김 기록. 후보가 비어 있을 수 있으니 승인 전에 볼 것(첫 차례는 2027-01-01의 위대한 쇼맨과 지니어스: 아인슈타인. 지니어스는 후보가 모두 숨겨져 있어 514에서 배역 셋에 16명을 초안으로 채움)

@@ -26,7 +26,7 @@ const TRIM={fire1:1,rank:1,cf1:1,aiBattle:1,direct:1,fanwall:1,aggr:1,faCta:1};
  if(TRIM.fanwall){css.push('.fa-wall{display:none!important}');}
  /* 7) 데이터 해자: 연간 메타 지수, 매체 매트릭스는 불러오지도 않음 */
  if(TRIM.aggr){try{loadYearIndex=async function(){}}catch(e){}try{loadMatrix=async function(){}}catch(e){}}
- const st=document.createElement('style');st.id='trimCss';st.textContent=css.join('\n');(document.head||document.documentElement).appendChild(st);
+ const st=document.createElement('style');st.id='trimCss';st.textContent=css.join('\n');document.body.appendChild(st);
 })();
 /* 12/12 David: 후보가 누군지 모르는 사람을 위해 VS 한판 사진 아래에 배우 페이지로 가는 작은 줄(고르기 전후 모두) */
 function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a&&d.a.f,d.b&&d.b.m,d.b&&d.b.f].filter(Boolean).map(x=>x.name);
@@ -38,7 +38,7 @@ function vsWhoNames(d){if(!d)return [];if(d.kind==='chem')return [d.a&&d.a.m,d.a
  const ns=[...new Set(vsWhoNames(DUEL))].filter(Boolean);const old=box.querySelector('.vs-who');if(old)old.remove();if(!ns.length)return r;
  const at=box.querySelector('.fight,.xk-pair,.cfd-pair');if(!at)return r;
  at.insertAdjacentHTML('afterend',`<nav class="vs-who" aria-label="후보 배우 알아보기"><small>누군지 궁금하면</small>${ns.map(n=>`<a href="#a/${encodeURIComponent(n)}">${esc(typeof dnS==='function'?dnS(n):n)} ›</a>`).join('')}</nav>`)}catch(e){}return r}})();
-(function(){const st=document.createElement('style');st.textContent='.vs-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:12px}.vs-who small{color:var(--mut,#9a9aab)}.vs-who a{color:#ddd;text-decoration:none;border:1px solid #3a3a46;border-radius:999px;padding:3px 9px;background:#1c1c25}';document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent='.vs-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0 2px;font-size:12px}.vs-who small{color:var(--mut,#9a9aab)}.vs-who a{color:#ddd;text-decoration:none;border:1px solid #3a3a46;border-radius:999px;padding:3px 9px;background:#1c1c25}';document.body.appendChild(st)})();
 /* 12/12 David: 고르기 전과 후 사진 크기가 같게. 결과 한 줄이 생기면 vsBarFit이 사진을 줄였으므로, 고르기 전에도 같은 높이의 빈 자리를 미리 둠 */
 (function(){const f=renderDuel;renderDuel=function(){const r=f.apply(this,arguments);try{const box=document.getElementById('duel'),d=DUEL;if(!box||!d)return r;
  const vsf=box.querySelector('.vsf');if(!vsf)return r;const old=vsf.querySelector('.vs-ph');if(old)old.remove();
@@ -123,7 +123,7 @@ newDuel=async function(first){if(VSPRE&&VSPRE.d!==VSLAST)VSPRE=null;/* 방금 �
 #duel .vsf .fight.vjw>.l.win,#duel .vsf.xk-cf .xk-pair.vjw>.xk-c[data-v="a"].win{animation:vjL .45s cubic-bezier(.7,0,.25,1) both!important}
 #duel .vsf .fight.vjw>.r.win,#duel .vsf.xk-cf .xk-pair.vjw>.xk-c[data-v="b"].win{animation:vjR .45s cubic-bezier(.7,0,.25,1) both!important}
 #duel .vsf .fight.vjw>.lose{animation:vjOut .35s ease-out both!important}
-@media (prefers-reduced-motion:reduce){#duel *,#duel *::before,#duel *::after,#vsUndo{animation:none!important;transition:none!important}}`;document.head.appendChild(st)})();
+@media (prefers-reduced-motion:reduce){#duel *,#duel *::before,#duel *::after,#vsUndo{animation:none!important;transition:none!important}}`;document.body.appendChild(st)})();
 
 /* 12/13 David: VS 한판 와이퍼. 고르기 전(idle) 사선이 자동차 와이퍼처럼 좌우로 쓸며 한 배우를 크게 보여 주고 다른 배우 얼굴은 대부분 가림. 등장 연출 뒤 시작, 첫 탭(고른 쪽 넓힘) 뒤에는 멈춤, 움직임 줄이기 설정이면 끔 */
 (function(){const st=document.createElement('style');st.textContent=`
@@ -139,7 +139,7 @@ newDuel=async function(first){if(VSPRE&&VSPRE.d!==VSLAST)VSPRE=null;/* 방금 �
 .vsf .fight:not(.chem2) .vsb{transition:left .8s cubic-bezier(.65,0,.35,1),opacity .3s}
 .vsf.wp-l .fight:not(.chem2) .vsb{left:82%!important}.vsf.wp-r .fight:not(.chem2) .vsb{left:18%!important}
 .vsf.wp-l .fight:not(.chem2)>.r.idle .nm,.vsf.wp-r .fight:not(.chem2)>.l.idle .nm{opacity:0!important;transition:opacity .3s}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 const VSW={k:'',t:0,i:0};
 setInterval(()=>{try{const v=document.querySelector('#duel .vsf');if(!v||v.classList.contains('vsx'))return;
  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -6,7 +6,7 @@
 /* 12/18 David: 유저 동선을 다시 짜는 동안 "세 개만 골라 주세요"(시작 화면 home, 세 단계, 확인 화면, 끝 화면 "세 개 다시 골라 볼래요")는 모두 숨김.
    시작 화면(fsOpen('home'))을 여는 자리는 덱(캐스팅)으로 보냄. 화제 판 이어 가기의 "좋아하는 배역으로"(배역 하나만, SD.solo)는 그대로. 되돌리기 SEED_ON=true */
 const SEED_ON=false;
-if(!SEED_ON){try{const st=document.createElement('style');st.textContent='[data-act="sd-again"],[data-act="sd-go"]{display:none!important}';document.head.appendChild(st)}catch(e){}}
+if(!SEED_ON){try{const st=document.createElement('style');st.textContent='[data-act="sd-again"],[data-act="sd-go"]{display:none!important}';document.body.appendChild(st)}catch(e){}}
 const SD={full:{},fullBusy:{},pg:{},on:false,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,rec:{},back:false};
 function sdLoad(){try{return JSON.parse(localStorage.getItem('dc_seed')||'null')}catch(e){return null}}
 function sdSave(){try{const o=SD.solo?(sdLoad()||{}):{};/* 배역 하나만 고른 때는 전에 고른 배우, 작품을 지우지 않음 */

@@ -503,7 +503,6 @@ function badgeArt(i,on,prog){const [fr,t,em]=BD_ART[i]||BD_ART[0],[c1,c2,c3]=BD_
   <g transform="translate(17.6 17.6) scale(1.2)" fill="none" stroke="url(#${u}e)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${em}</g>
   <path d="${P}" fill="url(#${u}g)"/></svg>`}
 /* 나 탭 카드형 업적 */
-(function(){const old=document.createElement('style');old.textContent='';document.head.appendChild(old)})();
 function badgeTier(i){return BD_TIER[(BD_ART[i]||BD_ART[0])[1]][3]}
 
 /* ================= X에 물어보기 (11/26) =================

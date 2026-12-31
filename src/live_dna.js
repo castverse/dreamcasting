@@ -256,7 +256,7 @@ html.dn-on,html.dn-on body{overflow:hidden}
 .oh-acc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.oh-acc small{color:rgba(244,241,232,.65);font-size:12px}.oh-acc .lg{padding:8px 14px;font-size:13px;min-height:40px}
 .lg.kko{background:#FEE500;color:#191919;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}.lg.kko svg{width:18px;height:18px;fill:#191919}
 @media (prefers-reduced-motion: reduce){#dna .dn-orb,#dna .dn-load i{animation:none}}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 
 /* 12/13 밤 David 승인(318): 기기의 분석 결과를 새 계정 취향으로. 서버 스위치 dna_taste가 꺼져 있으면 아무것도 안 하고 다음에 다시 시도. 판 표 20개 이상 계정은 서버가 건드리지 않음 */
 function dnaTasteImport(uid){try{const k='dc_dnat_'+uid;if(localStorage.getItem(k))return;rpc('dna_taste_import',{}).then(r=>{if(r&&!r.off)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}}
@@ -530,7 +530,7 @@ html.dn-on #dSheet{z-index:9600}#dSheet .dn-shg{display:grid;grid-template-colum
 #dna .dn-ck .cast2{position:absolute;top:22%;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--cta,#FF7A1A);color:#0A0A0A;font-family:Anton,sans-serif;font-size:34px;padding:2px 14px;animation:ohIn .35s both}
 @keyframes dnckL{from{transform:translateX(-60%)}to{transform:none}}@keyframes dnckR{from{transform:translateX(60%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#dna .dn-ck>button,#dna .dn-ck .ph{transition:none;animation:none}}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 
 /* 12/13: 새 버전 배포 뒤 이미 열려 있던 탭이 옛 코드로 도는 문제. 분석을 시작할 때와 화면으로 돌아올 때 새 버전이 있으면 다시 불러옴(분석 시작이면 다시 불러온 뒤 바로 시작) */
 const APPV=(()=>{const e=document.querySelector('script[src*="assets/app/app."]');return e?(e.getAttribute('src').match(/app\.([a-z0-9]+)\.js/)||[])[1]:''})();

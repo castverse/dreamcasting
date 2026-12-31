@@ -10,6 +10,7 @@ David 신고: 사이트를 열면 과거 디자인이 잠깐 보였다가 새 �
 ## 규칙
 - 옛 본문 위에 새 층을 얹는 화면을 만들면 타이머만 믿지 말고 src/live_noflash.js처럼 본문이 붙는 순간(MutationObserver, 그리는 함수 감싸기) 바로 얹음. 타이머는 늦게 온 내용을 맞추는 일만
 - 덮개는 src/head_boot.html(글자 없는 사선 두 면). 앱 스타일보다 먼저 보이게 index.html의 body 맨 앞에 두고, 글꼴과 앱 스타일 링크는 그 뒤(tools/build.py). 걷는 조건은 bootOk 한 곳. 새 첫 화면을 만들면 bootOk가 그 화면을 알아보는지 확인
+- 코드로 넣는 style은 document.head가 아니라 document.body 끝에 붙임. 앱 스타일이 body에 있어 head에 붙이면 같은 세기의 규칙에서 앱 스타일이 이김(구글 로그인 버튼 글자가 어두워졌던 문제)
 - 타이머 안에서 글자, class, style은 값이 달라졌을 때만 씀. class는 live_noflash.js가 바뀌지 않는 쓰기를 걸러 주지만 textContent, innerHTML, style은 직접 비교
 - 같은 자리를 두 함수가 번갈아 쓰지 않음. 뒤로 칩(#cvBack)의 글자와 보임은 rtCrumb(live_root.js) 한 곳, 이야기 탭의 foTick은 tk2Tick 한 곳
 - HashChangeEvent를 직접 만들 때는 oldURL, newURL을 넣음(빈 값이면 다른 처리에서 Invalid URL)

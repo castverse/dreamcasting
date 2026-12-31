@@ -18,18 +18,18 @@ function nfPage(){const pg=document.querySelector('#page>.pg'),act=typeof PAGE!=
 {const f=topicHero;topicHero=function(){const r=f.apply(this,arguments);if(NF.tid!==SEL&&curView()==='topic'){NF.tid=SEL;const i=document.getElementById('tPoster'),u=tPoster(topic());if(i&&i.dataset.t!==SEL){i.dataset.t=SEL;i.removeAttribute('src');if(u)i.src=u;i.hidden=!u}try{rtTpPaint();nfDt()}catch(e){console.warn('nf',e)}}return r}}
 /* 앱 안에서 #fav로 옮길 때: 다른 처리(모르는 주소로 보고 판 화면을 그림)보다 먼저 받아 캐스팅 위에 내 최애를 바로 엶 */
 addEventListener('hashchange',e=>{if(location.hash!=='#fav'||!F5.on||rtLocked()||opLocked()||document.querySelector('#gate,#onb')||wpOn())return;
- e.stopImmediatePropagation();history.replaceState(history.state,'',location.pathname+location.search+'#cast');closePage();navSpecial('cast');renderTabbar();f5Show('link')},true);
+ e.stopImmediatePropagation();dSheetClose();document.body.classList.remove('ia-talk');history.replaceState(history.state,'',location.pathname+location.search+'#cast');closePage();navSpecial('cast');renderTabbar();f5Show('link')},true);
 /* 처음 여는 동안의 덮개(#bootCv)를 걷어도 되는지: 지금 보여 줄 새 화면이 실제로 그려졌을 때 */
 function bootOk(){
- if(document.querySelector('#gate,#onb,#fstov,#dna,#hotov'))return 'now';
- if(location.hash==='#fav'&&F5.on)return false;/* 곧 내 최애로 바뀜 */
+ if(document.querySelector('#gate,#onb,#fstov,#dna,#hotov,#nickModal.on,#loginModal.on'))return 'now';
+ if(location.hash==='#fav'&&F5.on&&!opLocked())return false;/* 곧 내 최애로 바뀜 */
  if(DT.on&&!['col','load','off'].includes(DT.v))return true;
  if(DT.on&&DT.v==='load')return false;
  if(RT.k){const r=document.getElementById('rtRoot');return !!r&&r.childElementCount>0}
  const v=curView();
  if(v==='page'&&document.querySelector('#page>.pg>p.dl:only-child'))return false;/* 배우 페이지를 여는 중 */
  if(v==='deck'&&deckErr)return true;
- if(BOOT_HOME||v==='deck')return !!document.querySelector('.hc .p6-v,.hc .card.on')&&!!document.querySelector('.hc .p6-v,.hc .hc-bar')||!!document.querySelector('#deck .done4,#deck .d4');
+ if(v==='deck'||BOOT_HOME&&v==='topic')return !!document.querySelector('.hc .p6-v,.hc .card.on')&&!!document.querySelector('.hc .p6-v,.hc .hc-bar')||!!document.querySelector('#deck .done4,#deck .d4,#deck .dk-end');
  /* 주소는 다른 화면인데 기본 판이 잠깐 그려져 있는 동안 */
  if(v==='topic'&&(/^#(vs|pm|league|cast|talk|me|explore|find|actors)$/.test(location.hash)||/^#(a|u|w)\//.test(location.hash)&&!wpOn()))return false;
  if(v==='topic')return !!D||Date.now()-NF.t0>4500;/* 판 내용이 온 뒤 */

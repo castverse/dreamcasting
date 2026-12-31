@@ -246,7 +246,7 @@ html:not(.nosk) body #gate{background:#0A0A0B!important}
 #gate .gt-qlogo{position:absolute;top:14px;left:16px;z-index:3;width:44px;height:44px;padding:0;border:0;background:none;border-radius:12px;cursor:pointer;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}#gate .gt-qlogo img{width:44px;height:44px;border-radius:12px;display:block}#gate .gt-qlogo:active{transform:scale(.92)}
 #gate .gt-f #gtGo{height:52px;border-radius:14px;width:100%;background:#FF7A1A;color:#0A0A0A;border:0;font-weight:700;font-size:16px;cursor:pointer}#gate .gt-f #gtGo:disabled{opacity:.6}
 #gate #gtIn::placeholder{letter-spacing:.04em;font:500 17px/1 -apple-system,system-ui,sans-serif;color:rgba(244,241,232,.4)}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 
 /* 12/16 David: 입구와 "다시 오셨네요" 화면 로고를 2초 안에 5번 누르면 기기 초기화(cvReset, live_body.html). 홈 화면 앱은 주소창이 없어 ?reset=1을 못 쓰기 때문 */
 (function(){let n=0,t0=0;document.addEventListener('click',e=>{if(!e.target.closest('#gate .gt-logo'))return;const now=Date.now();if(now-t0>2000)n=0;if(!n)t0=now;n++;if(n>=5){n=0;try{window.cvReset&&window.cvReset()}catch(x){}}})})();

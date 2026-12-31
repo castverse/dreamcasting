@@ -46,4 +46,4 @@ setInterval(()=>{if(!VSX.raf&&vsxOn()&&document.querySelector('#duel .vsf .fight
 #duel .vsf.vsx.xk-cf .vsxr>.xk-c:not(.win):not(.lose) .xk-ph{filter:none!important}
 #duel .vsf.vsx.xk-cf .vsxr>.xk-c:not(.win):not(.lose) .xk-nm{opacity:var(--vno)!important;transition:opacity .25s!important}
 #duel .vsf.vsx.xk-cf .vsxr:not(:has(.win)) .xk-vs{left:var(--vsbx)!important;transition:none!important}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();

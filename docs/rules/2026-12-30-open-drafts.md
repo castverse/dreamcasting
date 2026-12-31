@@ -5,3 +5,4 @@
 - 다음 초안을 열 때도 이 순서로: 주인공이 빠졌는지, 배역 이름이 맞는지, 후보 성별과 결이 맞는지 보고 연다. 한 번에 10편까지, 마감일은 나눠서
 - 자료: supabase/migrations/504_open_drafts.sql, 운영팀 글은 505_ops_posts.sql
 - 되돌리기: down/504_open_drafts.down.sql(다시 승인 대기로), down/505_ops_posts.down.sql(글 숨김). 고치기 전 자료는 backup.topics_20261230_075429, roles_, candidates_, app_config_ 같은 시각
+- 12/30 PT David 결정으로 감옥학원(aua20807), 두 남자와 1/2(aut2691), 파이터(aubm45317)는 공개했다가 승인 대기로 내림. 두 남자와 1/2은 찰리 하퍼, 파이터는 미키 워드를 넣기 전에는 열지 않음. 예전 상태는 topics.auto.taken_down, 촉은 pm_market.ref.hide_prev에 있음

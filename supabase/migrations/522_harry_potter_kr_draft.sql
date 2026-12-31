@@ -53,3 +53,6 @@ begin
   if n <> 24 then raise exception '후보 수가 다름: %', n; end if;
   if exists(select 1 from roles r left join people p on p.id=r.orig_pid where r.topic_id='hpkr' and p.died is null) then raise exception '원작 배우 연결이 빠짐'; end if;
 end $do$;
+
+-- 공개(12/30 PT 23:29 David 결정 "이대로 열기"). 2주
+update topics set opens_at=now(), closes_at=now()+interval '14 days', auto=auto||jsonb_build_object('status','approved','decided_at',now()) where id='hpkr' and auto->>'status'='pending';

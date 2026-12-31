@@ -51,8 +51,7 @@ function renderTFeed(){const box=$('#tFeed');if(!box||!D)return;const all=D.comm
  <div class="tf-sort"><button class="${TF.sort==='hot'?'on':''}" data-act="tf-s" data-k="hot">공감순</button><button class="${TF.sort==='new'?'on':''}" data-act="tf-s" data-k="new">최신순</button><span>${top.length}개</span></div>
  ${top.map(c=>item(c)+kids(c.id).map(k=>item(k,true)).join('')).join('')||'<p class="empty3">아직 글이 없어요. 첫 의견을 남겨 주세요</p>'}`;
  if(TF.f[0]==='r'||TF.f[0]==='c'){const sel=$('#tfTag');if(sel&&[...sel.options].some(o=>o.value===TF.f))sel.value=TF.f}}
-async function tfPost(parent){if(needLogin())return;const inp=parent?document.querySelector(`#tfr${parent} input`):$('#tfNew');const tx=(inp&&inp.value||'').trim();if(!tx)return toast('내용을 적어 주세요');
- const tag=parent?'':($('#tfTag')||{}).value||'';try{await rpc('post_talk',{tid:SEL,ck:tag[0]==='c'?tag.slice(1):null,rid:tag[0]==='r'?+tag.slice(1):null,cid:null,parent:parent||null,txt:tx});toast('올렸어요');await loadTopic();renderTFeed();try{loadTalk(SEL)}catch(e){}}catch(err){toast(errMsg(err))}}
+async function tfPost(){}/* 본문은 live_s6.js */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="tf-"]');if(!b)return;const a=b.dataset.act;
  if(a==='tf-f'){TF.f=b.dataset.k;renderTFeed();return}
  if(a==='tf-s'){TF.sort=b.dataset.k;renderTFeed();return}

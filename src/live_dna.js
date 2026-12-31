@@ -2,7 +2,7 @@
    로그인 없이 누구나. 배역 투표 3, VS 3, 촉 1, 판타지 캐스팅 미니(예산 50으로 3명) 뒤 분석 리포트, 얼마나 맞았는지 4지선다, 맛보기 카드, 계정 연결(강요 없음).
    말투: 점술 느낌 금지, 데이터와 근거로. 데이터는 RPC onb_set(공개 데이터만). 고른 것은 기기에만(localStorage dc_dna). 프로젝트 문서 dreamcasting/onboarding-analysis-2026-12-13.md */
 const DNA={d:null,p:null,i:0,steps:[],pick:{},team:[],fit:null,busy:false};
-const DNA_BUDGET=50,DNA_TEAM=5;window.__dna=DNA;
+const DNA_TEAM=5;window.__dna=DNA;
 /* 12/13 David: 질문에 어떤 판(한국판, 미국판, 리메이크 등)인지와 원작 배우를 꼭 밝힘. "오펜하이머 로버트 오펜하이머 역"처럼 이미 연기한 배우가 있는 작품을 그냥 물으면 어색함 */
 const DNA_VER={us2k:['한국판','한국 배우로 다시 만든다면'],jp2k:['한국판','한국 배우로 다시 만든다면'],k2us:['미국판','할리우드 배우로 다시 만든다면'],k2jp:['일본판','일본 배우로 다시 만든다면'],k2cn:['중국판','중화권 배우로 다시 만든다면'],k2tw:['대만판','대만 배우로 다시 만든다면'],k2hk:['홍콩판','홍콩 배우로 다시 만든다면'],k2:['리메이크판','지금 배우들로 새로 만든다면'],wn:['실사판','실제 배우가 연기한다면'],ip2live:['실사판','실제 배우가 연기한다면']};
 function dnaAsk(r,end){const v=DNA_VER[r.cat],ch=typeof chS==='function'?chS(r.ch):r.ch;return `《${esc(r.title)}》${v?' '+v[0]:''}, ${esc(ch)} 역${end}`}

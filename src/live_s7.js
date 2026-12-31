@@ -290,21 +290,6 @@ function rtCard(r){const t=r.top&&r.top.name?r.top:null,u=t?ckPhoto(t.name,'h632
  const img=u?`<span class="rr-ph" style="background-image:url('${esc(u)}')"></span>`:(r.poster?`<span class="rr-ph po" style="background-image:url('${esc(String(r.poster).replace('/w342/','/w500/'))}')"></span>`:`<span class="rr-ph ck-ini"><b>${esc((r.ch||'?')[0])}</b></span>`);
  return `<a class="rr" href="#${esc(r.tid)}" ${dk?`data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types"`:''}>${img}${r.closes_at?`<em class="rr-d">${esc(rcLeft(r.closes_at))}</em>`:''}${r.mine?'<em class="rr-m">내 표</em>':''}
  <span class="rr-b"><small>《${esc(r.title)}》</small><b>${esc(chS(r.ch||''))} 역</b><i>${t?`지금 1위 ${esc(dnS(t.name))}`:dk?'첫 캐스팅을 남겨 보세요':'캐스팅 확정'}</i></span></a>`}
-rcRender=function(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,tc=(all&&all.tcounts)||{},sel=RC.tag&&/^[WC][LD][MP][GA]$/.test(RC.tag)?RC.tag:null,f=RTF.f;
- const hit=c=>f.every((v,i)=>!v||c[i]===v);const codes=Object.keys(RT16);
- const axes=RTAX.map(([l,a,al,b,bl],i)=>`<div class="rt-fr"><small>${l}</small><button class="${f[i]===a?'on':''}" data-act="rtf" data-i="${i}" data-v="${a}">${al}</button><button class="${f[i]===b?'on':''}" data-act="rtf" data-i="${i}" data-v="${b}">${bl}</button></div>`).join('');
- const map=codes.map(c=>`<button class="rt-cell${sel===c?' on':''}${hit(c)?'':' z'}" data-act="rctag" data-t="${c}" aria-pressed="${sel===c}">${rtEmb(c,48)}<b>${RT16[c]}</b><small class="num">${tc[c]||0}</small></button>`).join('');
- const shown=codes.filter(hit),list=sel?RC.data[sel]:null;
- let roles='';
- if(sel){const rep=RTREP[sel];roles=`<section class="rt-sel" id="rtSel">${rtEmb(sel,88)}<img src="https://image.tmdb.org/t/p/w342/${rep[2]}.jpg" alt="${esc(rep[0])} 포스터" loading="lazy"><div><span class="num">${sel.split('').join(' ')}</span><b>${RT16[sel]}</b><p>${RTDESC[sel]}</p><small>대표 배역 《${esc(rep[0])}》 ${esc(rep[1])}</small></div></section>
-  <div class="rt-st"><b>${RT16[sel]} 배역 ${tc[sel]||0}개</b><button class="rt-all" data-act="rctag" data-t="">전체 유형</button></div>
-  <div class="rr-grid">${list?((list.roles||[]).map(rtCard).join('')||'<p class="hb-e">이 유형으로 열린 배역이 지금은 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
- else{const L=((all&&all.roles)||[]).filter(r=>r.rtype&&hit(r.rtype));roles=`<div class="rt-st"><b>${f.some(Boolean)?`고른 축에 맞는 배역 ${L.length}개`:'지금 캐스팅 중인 배역'}</b><small>마감 가까운 순</small></div><div class="rr-grid">${all?(L.slice(0,40).map(rtCard).join('')||'<p class="hb-e">맞는 배역이 없어요. 축을 하나 풀어 보세요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`}
- box.innerHTML=`<div class="rt-tab"><div class="ac-hd"><h2>배역</h2><p>16가지 인물 유형으로 지금 캐스팅 중인 배역을 찾아요. 내 판타지에 맞는 유형을 골라 보세요</p></div>
- <section class="rt-box"><div class="rt-st"><b>네 가지 축으로 고르기</b>${f.some(Boolean)?'<button class="rt-all" data-act="rtf" data-i="-1">축 풀기</button>':''}</div>${axes}</section>
- <div class="rt-st"><b>유형 지도</b><small>${shown.length}개 유형, 숫자는 열린 배역 수</small></div><div class="rt-map">${map}</div>${roles}
- <details class="rt-help"><summary>유형은 어떻게 읽어요?</summary><p>원은 다정, 사각은 냉정. 꽉 찬 면은 밝음, 반만 찬 일식 모양은 그늘. 라임 삼각은 머리, 라임 막대는 몸. 라임 조각이 안에 품기면 지킨다, 밖으로 솟으면 차지한다. 배역 유형은 작품 소개와 원작을 보고 운영자가 정했어요</p></details></div>`;
- if(!all)rcLoad(null);if(sel&&!list)rcLoad(sel)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rtf"]');if(!b)return;e.preventDefault();const i=+b.dataset.i;if(i<0)RTF.f=[null,null,null,null];else RTF.f[i]=RTF.f[i]===b.dataset.v?null:b.dataset.v;
  if(RC.tag&&/^[WC]/.test(RC.tag)&&!RTF.f.every((v,k)=>!v||RC.tag[k]===v))RC.tag=null;track&&track('rt_filter',{m:{f:RTF.f.join('')}});rcRender()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"][data-t^="W"],[data-act="rctag"][data-t^="C"]');if(!b||!/^[WC][LD][MP][GA]$/.test(b.dataset.t))return;setTimeout(()=>{const s=$('#rtSel');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)});

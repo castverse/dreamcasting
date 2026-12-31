@@ -5,7 +5,7 @@ let FLG=null,FLGB=null,FLGM=null,FLGQ='',FLP=null;
 const FL_TITLES=[[0,'신인 매니저'],[20,'캐스팅 실장'],[60,'매니지먼트 이사'],[150,'스타 메이커'],[400,'전설의 대표']];
 const flTitle=p=>{let t=FL_TITLES[0];for(const x of FL_TITLES)if(p>=x[0])t=x;const i=FL_TITLES.indexOf(t),nx=FL_TITLES[i+1];return {t:t[1],next:nx?nx[1]:null,need:nx?nx[0]-p:0}};
 let FLT=null;
-async function flLoad(){try{const [m,b,pd,tr]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>null),rpc('fl_trend').catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;FLT=tr;const ns=[...((FLG&&FLG.picks)||[]).map(x=>x.name)];if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FLG}
+async function flLoad(){}/* 본문은 live_keep.js */
 function flDays(iso){const ms=new Date(iso)-Date.now();return ms<=0?0:Math.ceil(ms/864e5)}
 /* 12/22 David: 처음 5명을 채울 때까지는 몇 주차든 자유롭게, 완성한 뒤 교체만 한 주에 한 명(서버 _fl_add_state 385). adds_left가 0이면 이번 주는 더 못 모심(1주차는 null이고 제한 없음) */
 function flWild(){return !!(FLP&&FLP.cards&&FLP.cards.wildcard&&FLP.cards.wildcard.now)}
@@ -119,7 +119,7 @@ function flHist(h,gm){if(!h||!h.length)return '';const mx=Math.max(1,gm||0,...h.
    칩(비용 단계, 권역, 지금 물망 중, 관심)으로 거름. 전체는 비용 단계별로 묶음. 한 줄에 비용, 최근 7일 점수, 영입률, 물망 배역 수.
    fl_market(192)이 sel, adds, races, reg를 돌려줌. 관심 배우는 이 기기에만 저장(localStorage dc_flstar) */
 const FLM={v:'hot',reg:null};
-const FL_REG={kr:'한국',intl:'영미권',cn:'중국',jp:'일본'},FL_TIER={8:'원석'};
+const FL_REG={kr:'한국',intl:'영미권',cn:'중국',jp:'일본'};
 function flStars(){try{return new Set(JSON.parse(localStorage.getItem('dc_flstar')||'[]'))}catch(e){return new Set()}}
 async function flMarket(q){const el=$('#flSheet');if(!el)return;const list=el.querySelector('.fl-mk');list.innerHTML='<li class="me-e">불러오는 중</li>';
  const sq=FLM.sq=(FLM.sq||0)+1;let d=[];try{d=await rpc('fl_market',{q:q||null,lim:500})||[]}catch(e){}if(sq!==FLM.sq)return;FLGM=d;

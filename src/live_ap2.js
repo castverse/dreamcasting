@@ -1,9 +1,8 @@
 /* ===== 12/16 David: 배우 페이지 개편 시험(시안 "배우 페이지 개편 시안") =====
-   지금은 김선호 페이지만(AP2_NAMES). ?ap2=1 이면 이 기기에서 모든 배우, ?ap2=0 이면 끔(localStorage dc_ap2).
+   모든 배우 페이지에 씀. ?ap2=0 이면 끔(localStorage dc_ap2).
    첫 화면: 큰 사진(여러 장이 3초마다 바뀜) + 이름과 팬 되기 + "오늘 새로 온 것" 한 줄 + 네 칸(알아보기(12/16 밤 명예의 전당에서 이름 바꿈), 캐스팅, 응원하기, 팬 라운지). 칸 순서는 고정.
    칸을 누르면 큰 사진 위로 시트가 올라오고, 시트를 끝까지 올리면 사진이 위 가운데 검은 섬(원 안 얼굴 사진이 바뀌며 물결처럼 숨 쉼)으로 줄어듦. 섬을 누르면 다시 큰 사진.
    기존 칸(#cred, #rtAct, #trivia, #costar, #dream, #fz, #dks, .acols 등)은 새로 만들지 않고 네 칸 안으로 옮겨 그대로 씀. 팬 라운지는 팬 전용 */
-const AP2_NAMES=new Set(['김선호']);
 const AP2={pid:null,ph:[],i:0,tm:null,tk:null,tki:0,items:[],tab:'hall',root:null,resume:null};
 /* 12/16: 화면 묶음은 #page 밖 body에 붙임(#page 안에서는 겹침 순서가 낮아 로그인 창과 사이트 바닥 글이 위로 보였음) */
 const ap2R=()=>AP2.root&&AP2.root.isConnected?AP2.root:null;

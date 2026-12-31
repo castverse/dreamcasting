@@ -1,12 +1,6 @@
 /* ===== 탭 개편(11/28): 광장(허브), 작품(투표 카드와 작품 찾기), 배우(팬 페이지), VS 한판(내 픽), 촉(예측), 랭킹, 나 =====
    광장은 다른 탭의 지금 하이라이트를 모아 보여 주고 각 탭으로 이어 줌. 투표 카드는 12/1부터 VS 한판의 '배역 투표'로 옮김(live_s1.js) */
-const HIC={star:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
- chok:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
- film:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>'};
 let WMODE='cast';try{WMODE=localStorage.getItem('wMode')||'cast'}catch(e){}
-navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
- const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','홈',IC.home,v==='hub'||v==='rank'],['#'+(WMODE==='explore'?'explore':'cast'),'작품',HIC.film,v==='deck'||v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#vs','VS 한판',IC.vs,v==='vs'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 (function(){const f=navSpecial;navSpecial=function(h){
  if(!h||h==='home'){VIEWX='hub';showDeck(false);showHome(false);renderTabbar();scrollTo({top:0});hubRender();track('hub_view');return}
  if(h==='cast'){f('home');setW('cast');return}
@@ -21,7 +15,6 @@ function setW(m){WMODE=m;try{localStorage.setItem('wMode',m)}catch(e){}renderTab
  d.parentNode.insertBefore(s,d);const h=document.createElement('section');h.id='hub';h.className='hub';h.setAttribute('aria-label','하이라이트');s.parentNode.insertBefore(h,s);
  const a=document.createElement('section');a.id='acHub';a.className='achub';a.setAttribute('aria-label','배우 페이지');s.parentNode.insertBefore(a,s)})();
 /* VS 한판 탭에는 내 픽만. 촉 탭 머리말 */
-vsTabsHTML=function(){return VSMODE==='pm'?`<div class="chok-hd"><h2>촉</h2><p>모두의 선택과 화제의 결과를 먼저 맞히면 포인트를 받아요</p></div>`:''};
 
 /* ---------- 광장(허브) ---------- */
 const HUB={at:0,pm:null,vs:null,fb:null,busy:false};
@@ -91,21 +84,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  try{const w=await rpc('work_want_toggle',{wk:b.dataset.k});b.classList.toggle('on',w.on);b.textContent=w.on?`요청했어요 (${w.n}명)`:`이 작품 판 열어 주세요${w.n?` (${w.n}명)`:''}`;toast(w.on?'요청을 남겼어요. 요청이 많은 작품부터 판을 열어요':'요청을 취소했어요');track&&track('work_want',{m:{k:b.dataset.k,on:w.on}})}catch(err){toast(errMsg(err))}b.disabled=false});
 
 /* 광장 맨 위: 오늘 놓치면 안 되는 것(마감 임박 순). 누르면 그 콘텐츠로 바로 */
-function hubUrgent(){const now=Date.now(),H=36e5,it=[];
- (HUB.dk||[]).forEach(d=>{if(!d.closes_at)return;const left=new Date(d.closes_at)-now;if(left<=0||left>72*H)return;const rs=d.roles||[],m=rs.filter(r=>r.mine).length;if(rs.length&&m>=rs.length)return;
-  it.push({at:d.closes_at,tag:'투표 마감',href:'#'+d.id,t:`《${d.title}》`,s:m?`배역 ${rs.length-m}개 남았어요. 내 팀을 완성해요`:`배역 ${rs.length}개, 아직 한 표도 안 했어요`,img:d.vposter||d.poster||''})});
- (HUB.pm||[]).forEach(m=>{const left=new Date(m.closes_at)-now;if(left<=0||left>24*H||m.my)return;
-  it.push({at:m.closes_at,tag:'촉 마감',href:'#pm',act:`data-act="hubpm" data-id="${+m.id}"`,t:m.kind==='role'||m.kind==='vs'?`《${m.title}》 ${chS(m.ch||'')} 역`:m.q,s:m.n?`${m.n}명이 예측했어요. 맞히면 포인트`:'맞히면 포인트'})});
- TOPICS.filter(t=>t.closed_at&&now-new Date(t.closed_at)<48*H).forEach(t=>it.push({at:null,res:1,tag:'결과 발표',href:'#'+t.id,t:`《${t.title}》`,s:'모두가 고른 캐스팅이 나왔어요. 내 픽과 비교해요',img:hubPoster(t)}));
- TOPICS.filter(t=>hubOpen(t)&&t.opens_at&&now-new Date(t.opens_at)<24*H).forEach(t=>it.push({at:null,tag:'오늘 열림',href:'#'+t.id,t:`《${t.title}》`,s:'새로 열린 판이에요. 첫 캐스팅을 남겨 보세요',img:hubPoster(t)}));
- it.sort((a,b)=>(a.at?new Date(a.at):9e15)-(b.at?new Date(b.at):9e15)||(b.res||0)-(a.res||0));
- const top=it.slice(0,5),hi=PROF?`<b>${esc(PROF.nickname)}</b>님, 오늘 놓치면 안 돼요`:'오늘 놓치면 안 돼요';
- const cd=x=>x?`<span class="ug-cd" data-cd="${esc(x)}"></span>`:'';
- const first=top[0],rest=top.slice(1);
- return `<section class="hb-ug"><header><h1>${hi}</h1>${PROF?`<a class="ug-pt" href="#u/${encodeURIComponent(PROF.nickname)}"><b class="num">${fmt(PROF.points)}</b>P</a>`:''}</header>
- ${first?`<a class="ug-hero" href="${first.href}" ${first.act||''}${first.img?` style="--bg:url('${esc(first.img)}')"`:''}><span class="ug-tag">${esc(first.tag)}</span>${cd(first.at)}<b>${esc(first.t)}</b><small>${esc(first.s)}</small><em>바로 가기</em></a>`
-  :`<a class="ug-hero" href="#cast"><span class="ug-tag">오늘의 캐스팅</span><b>급한 마감은 없어요</b><small>여유 있게 배역 하나씩 골라 봐요</small><em>투표하러 가기</em></a>`}
- ${rest.length?`<ul class="ug-list">${rest.map(x=>`<li><a href="${x.href}" ${x.act||''}><span class="ug-tag">${esc(x.tag)}</span><span class="ug-tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.at?cd(x.at):'<span class="ug-cd n">NEW</span>'}</a></li>`).join('')}</ul>`:''}</section>`}
+function hubUrgent(){}/* 본문은 live_s7.js */
 let HUB_T=null;
 function hubTick(){clearInterval(HUB_T);const f=()=>{if(curView()!=='hub'){clearInterval(HUB_T);return}document.querySelectorAll('#hub [data-cd]').forEach(el=>{const ms=new Date(el.dataset.cd)-Date.now();if(ms<=0){el.textContent='마감';return}
  const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);el.textContent=h>=24?`D-${Math.ceil(ms/864e5)}`:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;el.classList.toggle('hot',h<6)})};f();HUB_T=setInterval(f,1000)}

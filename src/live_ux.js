@@ -19,7 +19,6 @@ const HX={p:{},w:{},ask:new Set(),t:0};
 const HXT=[[20,'ice','차가움'],[45,'dor','미지근함'],[70,'smk','따뜻함'],[90,'lava','뜨거움'],[1e9,'boom','펄펄 끓음']];
 const HXC={ice:'#9FD8FF',dor:'#FFB067',smk:'#FF8A3D',lava:'#FF4F2B',boom:'#FF4F7B'},HXF={ice:4,dor:9,smk:14,lava:19,boom:20};
 function hxSvg(k){const c=HXC[k],h=HXF[k],top=29-h;return `<rect x="16" y="6" width="8" height="22" rx="4" class="hx-tube"/>${k==='boom'?`<rect x="16" y="8" width="8" height="20" rx="4" fill="${c}"/>`:`<rect x="18" y="${top}" width="4" height="${h}" rx="2" fill="${c}" class="hx-fill"/>`}<circle cx="20" cy="30" r="6" fill="${c}"/>${k==='boom'?`<path class="hx-fl" d="M20 0.5c-2 2-3.5 3.6-3.5 5.6a3.5 3.5 0 0 0 7 0c0-2-1.5-3.6-3.5-5.6z" fill="#FFD43A"/>`:''}`}
-const HXS={};
 function hxTier(i){const v=+i;if(!isFinite(v))return null;return HXT.find(t=>v<t[0])}
 function hxIcon(i,still,sz){const t=hxTier(i);if(!t)return '';return `<span class="hxi hx-${t[1]}${still?' still':''}"${sz?` style="--hs:${sz}px"`:''} role="img" aria-label="화제성 ${t[2]}"><svg viewBox="0 0 40 40" aria-hidden="true">${hxSvg(t[1])}</svg></span>`}
 function hxBadge(n){const h=HX.p[n];if(!h||h.i==null)return '';return `<span class="hx-b">${hxIcon(h.i)}</span>`}

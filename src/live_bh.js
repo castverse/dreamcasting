@@ -36,11 +36,3 @@ if(BH_ON){setInterval(bhTick,150);document.addEventListener('visibilitychange',(
    DNA.bh.skips=bhLoad().filter(x=>x.skip).length}}catch(e){}return dp.apply(this,arguments)}}
 }
 /* 리포트용 요약(결정 리플레이와 리포트 뒤 제안이 씀) */
-function bhSummary(){const B=typeof DNA!=='undefined'&&DNA.bh?DNA.bh:{};const R=(DNA&&DNA.d&&DNA.d.roles)||[];
- const rows=R.map((r,i)=>({i,r,b:B['r'+i]})).filter(x=>x.b&&x.b.ms);if(!rows.length)return null;
- const ms=rows.map(x=>x.b.ms).sort((a,b)=>a-b),med=ms[Math.floor(ms.length/2)];
- const fast=rows.reduce((a,x)=>x.b.ms<a.b.ms?x:a),slow=rows.reduce((a,x)=>x.b.ms>a.b.ms?x:a);
- const firstPick=rows.filter(x=>x.b.pos===0).length,allSeen=rows.filter(x=>x.b.n>1&&x.b.seen>=x.b.n).length,flips=rows.filter(x=>x.b.flip>0).length;
- const orig=rows.filter(x=>x.r.orig),noOrig=rows.filter(x=>!x.r.orig),avg=a=>a.length?a.reduce((s,x)=>s+x.b.ms,0)/a.length:0;
- const tops=rows.filter(x=>x.b.top).map(x=>x.b.top.c),peek=rows.reduce((s,x)=>s+(x.b.peek||0),0)/rows.length,info=rows.reduce((s,x)=>s+(x.b.info||0),0);
- return {rows,med,fast,slow,firstPick,allSeen,flips,origRatio:orig.length&&noOrig.length?avg(orig)/Math.max(1,avg(noOrig)):0,tops,peek,info,skips:B.skips||0,n:rows.length}}

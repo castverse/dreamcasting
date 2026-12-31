@@ -72,12 +72,7 @@ async function svCodeFlow(){if(SV.busy)return;SV.busy=true;track('save_way',{m:{
   const t=/captcha/i.test(m)?'자동 가입 확인에 실패했어요. 잠시 뒤 다시 해 주세요':/rate|limit/i.test(m)?'지금은 계정을 만들 수 없어요. 잠시 뒤 다시 해 주세요':(errMsg?errMsg(e):m)||'계정을 만들지 못했어요';
   const g=document.getElementById('svMsg');if(g)g.textContent=t;else toast(t);
   try{if(USER&&!PROF&&USER.is_anonymous)await sb.auth.signOut()}catch(x){}}}
-function svTicket(c){if(!c||!c.code)return;const code=c.code,url=c.url||('https://castverse.app/#save/'+code);
- svSheet(`<small class="sv-k">게스트 계정</small><h2>이 코드로 로그인해요</h2>
- <div class="sv-tk"><small>CASTVERSE 게스트 코드</small><b id="svCode">${esc(code)}</b><span>${esc(PROF?PROF.nickname:'')}</span></div>
- <div class="sv-acts"><button class="sv-go" data-act="sv-copy" data-v="${esc(code)}">코드 복사</button><button class="sv-b2" data-act="sv-copy" data-v="${esc(url)}">링크 복사</button>${navigator.share?`<button class="sv-b2" data-act="sv-send" data-v="${esc(url)}" data-c="${esc(code)}">나에게 보내기</button>`:''}</div>
- <p class="sv-warn">이 코드가 있으면 누구나 이 계정을 열 수 있어요. 나만 볼 수 있는 곳(메모, 나에게 보내기)에 두고 다른 사람과 나누지 마세요. 캐스트버스는 코드를 다시 보여 줄 수 없어요. 잃어버리면 이 기기 나 탭에서 새 코드를 만들어요.</p>
- <button class="sv-lk" data-act="sv-x">다 적어 뒀어요</button>`,'tk');try{renderTabbar()}catch(e){}}
+function svTicket(){}/* 본문은 live_first.js */
 async function svNewCode(){if(SV.busy)return;SV.busy=true;try{const c=await rpc('save_code_issue',{});SV.busy=false;track('save_recode',{});svTicket(c)}catch(e){SV.busy=false;toast(errMsg?errMsg(e):'코드를 만들지 못했어요')}}
 
 /* ---- 저장 코드로 이어 하기 ---- */

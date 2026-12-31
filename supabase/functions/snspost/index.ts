@@ -201,6 +201,20 @@ Deno.serve(async (req) => {
   const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({}));
   if (b.check === true) return j({ ok: true, conn: await check() });
+  // Threads 글 지우기(12/30 PT David "현재 올린 sns 포스팅과 댓글을 다 삭제"). {del:[]}는 권한만 확인, {del:[sns_post 번호]}는 번호로 준 올린 글만. 인스타그램과 X는 Buffer로 지울 수 없음
+  if (Array.isArray(b.del)) {
+    try {
+      const tok = await token("threads"), ac = await account("threads", tok); if (ac.name.toLowerCase() !== OFFICIAL.threads) throw new PostErr("공식 계정이 아니에요");
+      const q = await meta("threads", tok, `/${ac.id}/threads_publishing_limit`, { fields: "delete_quota_usage,delete_config" }), out: unknown[] = [];
+      for (const i of b.del.filter(Number.isInteger).slice(0, 20)) {
+        const s = (await fetch(`${SB}/rest/v1/sns_post?id=eq.${i}&channel=eq.threads&status=eq.posted&select=ext_id`, { headers: H }).then((r) => r.json()))[0];
+        if (!/^\d+$/.test(s?.ext_id || "")) { out.push({ id: i, err: "올린 글이 아니에요" }); continue; }
+        const r = await fetch(`${META.threads.base}${META.threads.ver}/${s.ext_id}?access_token=${encodeURIComponent(tok)}`, { method: "DELETE", signal: AbortSignal.timeout(20000) }), d = await r.json().catch(() => ({}));
+        out.push(r.ok && d.success !== false ? { id: i, ok: true } : { id: i, err: safe(d.error?.message || r.status) });
+      }
+      return j({ ok: true, quota: q.data, out });
+    } catch (e) { return j({ ok: false, err: safe(e) }); }
+  }
   const id = Number.isInteger(b.id) ? b.id : null, res: unknown[] = [];
   for (let n = 0; n < (id ? 1 : 3); n++) {
     const w = await rpc("sns_claim", { p_id: id }); if (!w) break; if (w.skip) { res.push(w); continue; }

@@ -479,7 +479,9 @@ const SNS_C={threads:{n:'Threads',max:500,go:t=>'https://www.threads.com/intent/
 let SNS=[],SNSN=null,SNST=0,SNSB=false;const SNS_ED={};
 /* X는 한글 한 자를 2로, 링크는 길이와 상관없이 23으로 셈 */
 const snsLen=(c,t)=>c==='x'?[...t.replace(/https?:\/\/\S+/g,'x'.repeat(23))].reduce((n,k)=>n+(k.codePointAt(0)>0x10FF?2:1),0):[...t].length;
-const snsGoing=s=>s.status==='posting'||s.status==='approved'&&s.auto;
+/* 편성한 날에 올라갈 글(post_at)은 승인해도 그때까지 기다림 */
+const snsLater=s=>s.post_at&&Date.parse(s.post_at)>Date.now();
+const snsGoing=s=>s.status==='posting'||s.status==='approved'&&s.auto&&!snsLater(s);
 async function snsLoad(){clearTimeout(SNST);const o=$('#snsList'),{data:{session}}=await sb.auth.getSession();if(!session){o.innerHTML='<div class="msg">위의 "구글로 운영자 로그인"을 누르면 글이 보여요</div>';return}
  const [{data,error},cn]=await Promise.all([sb.rpc('admin_sns_list'),sb.rpc('admin_sns_conn',{p_check:false})]);if(error){o.innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
  SNS=data||[];SNSN=cn.data||null;snsPaint();if(SNS.some(snsGoing))SNST=setTimeout(()=>{if(!document.hidden)snsLoad()},4000)}
@@ -487,14 +489,14 @@ function snsConn(){if(!SNSN)return;const c=SNSN.conn||{},on=SNSN.auto&&SNSN.auto
  $('#snsConn').innerHTML=`<div class="card"><h2>계정 연결</h2><div class="fadi">${Object.entries(SNS_C).map(([k,v])=>{const q=c[k]||{};return `<b>${v.n}</b> ${q.ok?'연결됨 @'+esc(q.name||''):q.err?'확인 필요: '+esc(q.err):'연결 전'}${k==='x'&&q.ok?`, 이번 달 약 ${Number(SNSN.x_spent||0).toFixed(2)}달러 / ${esc(String(SNSN.auto.x_month_usd))}달러`:''}`}).join('<br>')}<br>${on?'연결된 계정은 승인하면 바로 올라가요. 연결 전에는 직접 올려요.':'지금은 멈춰 있어요. 승인해도 자동으로 올라가지 않아요.'}</div><div class="fadb"><button data-snscheck>연결 확인</button><button data-snssw="${on?'0':'1'}">${on?'자동 게시 멈추기':'자동 게시 켜기'}</button></div></div>`}
 function snsPaint(){const now=SNS.filter(s=>!s.late),wait=now.filter(s=>s.status==='draft'&&s.ready),n=wait.length+now.filter(s=>s.status==='failed'||s.status==='approved'&&!s.auto).length;document.querySelector('.tabs i[data-q="sns"]').textContent=n||'';snsConn();
  const rank=s=>s.status==='failed'?0:snsGoing(s)?1:s.status==='approved'?2:s.ready?3:4;
- const v=$('#snsS').value,L=now.filter(s=>v==='todo'?['draft','approved','posting','failed'].includes(s.status):s.status===v).sort((a,b)=>v==='todo'?rank(a)-rank(b)||(b.expires_at?1:0)-(a.expires_at?1:0)||a.seq-b.seq||a.id-b.id:b.id-a.id);
- const all=wait.filter(s=>s.can&&s.expires_at),bx=$('#snsAll');bx.hidden=v!=='todo'||all.length<2;bx.textContent=`새 초안 ${all.length}개 모두 올리기`;bx.disabled=SNSB;
+ const v=$('#snsS').value,L=now.filter(s=>v==='todo'?['draft','approved','posting','failed'].includes(s.status):s.status===v).sort((a,b)=>v==='todo'?rank(a)-rank(b)||(b.expires_at?1:0)-(a.expires_at?1:0)||(Date.parse(a.post_at)||0)-(Date.parse(b.post_at)||0)||a.seq-b.seq||a.id-b.id:b.id-a.id);
+ const all=wait.filter(s=>s.can&&s.expires_at),bx=$('#snsAll');bx.hidden=v!=='todo'||all.length<2;bx.textContent=`${all.every(snsLater)?`${all.length}개 모두 승인하기`:`새 초안 ${all.length}개 모두 올리기`}`;bx.disabled=SNSB;
  $('#snsList').innerHTML=L.length?L.map(s=>{const c=SNS_C[s.channel],im=s.images||[],q=s.src||{},go=snsGoing(s),ap=s.status==='approved'&&!s.auto,body=s.status==='draft'?SNS_ED[s.id]??s.body:s.body,len=snsLen(s.channel,body);
   const tm=t=>new Date(t).toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'});
-  const st=go?'올리는 중이에요':ap?'승인함, 직접 올리기만 남음':s.status==='failed'?'올리지 못했어요':s.status==='posted'?tm(s.posted_at)+'에 올림':s.status==='held'?'넘김'+(s.skip_why?', '+s.skip_why:''):s.ready?'승인 기다리는 중'+(s.expires_at?', '+tm(s.expires_at)+'까지':''):'시험을 공개한 뒤에 승인할 수 있어요';
+  const lt=snsLater(s),st=go?'올리는 중이에요':s.status==='approved'&&s.auto&&lt?'승인함, '+tm(s.post_at)+'에 올라가요':s.status==='draft'&&s.ready&&lt?'승인 기다리는 중, 승인하면 '+tm(s.post_at)+'에 올라가요':ap?'승인함, 직접 올리기만 남음':s.status==='failed'?'올리지 못했어요':s.status==='posted'?tm(s.posted_at)+'에 올림':s.status==='held'?'넘김'+(s.skip_why?', '+s.skip_why:''):s.ready?'승인 기다리는 중'+(s.expires_at?', '+tm(s.expires_at)+'까지':''):'시험을 공개한 뒤에 승인할 수 있어요';
   const man=`${im.length?'<button data-snsimg>그림 저장</button>':''}<button class="ok" data-snsgo>${esc(c.n)}에 직접 올리기</button><button data-snsa="posted">올렸어요</button>`;
-  const bt=go?'':s.status==='draft'?`${s.ready?`<button class="ok" data-snsa="approve">${s.can?'승인하고 바로 올리기':'승인'}</button>`:''}<button data-snsa="skip">넘기기</button>`
-   :ap?man+'<button data-snsa="back">승인 거두기</button>':s.status==='failed'?'<button class="ok" data-snsa="back">다시 승인하러 가기</button><button data-snsa="posted">이미 올라갔어요</button>'
+  const bt=go?'':s.status==='draft'?`${s.ready?`<button class="ok" data-snsa="approve">${s.can&&!lt?'승인하고 바로 올리기':'승인'}</button>`:''}<button data-snsa="skip">넘기기</button>`
+   :ap?man+'<button data-snsa="back">승인 거두기</button>':s.status==='approved'?'<button data-snsa="back">승인 거두기</button>':s.status==='failed'?'<button class="ok" data-snsa="back">다시 승인하러 가기</button><button data-snsa="posted">이미 올라갔어요</button>'
    :s.status==='held'?'<button data-snsa="back">다시 꺼내기</button>':s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">게시물 보기</a>`:'';
   return `<div class="card snsc" data-sns="${s.id}"><h2>${esc(c.n)}${s.kind==='reply'?' 댓글':''} <span class="sm">${esc(s.title)}</span></h2><div class="fadi"><b>${esc(st)}</b>${s.status==='failed'&&s.err?'<br>'+esc(s.err):''}${s.visits?`<br>링크로 온 사람 ${s.visits.land}명, 고른 사람 ${s.visits.vote}명`:''}${s.hint&&s.status!=='posted'?'<br>'+esc(s.hint):''}
   ${q.url&&/^https:/.test(q.url)?`<br>${s.kind==='reply'?'댓글을 달 글':'근거 기사'}: <a href="${esc(q.url)}" target="_blank" rel="noopener noreferrer">${esc(q.title||(q.text||'').slice(0,80)||'열기')}</a>`:''}${q.why?'<br>고른 이유: '+esc(q.why):''}</div>
@@ -512,7 +514,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.closest('[data
  const ck=t.closest('[data-snscheck]'),sw=t.closest('[data-snssw]');
  if(ck){ck.disabled=true;ck.textContent='확인하는 중';const {error}=await sb.rpc('admin_sns_conn',{p_check:true});if(error)alert(error.message);setTimeout(snsLoad,6000);return}
  if(sw){sw.disabled=true;const {error}=await sb.rpc('admin_sns_switch',{p_on:sw.dataset.snssw==='1'});if(error)alert(error.message);snsLoad();return}
- if(t.closest('#snsAll')){if(SNSB)return;const A=SNS.filter(s=>s.status==='draft'&&s.ready&&s.can&&s.expires_at&&!s.late);if(!confirm(`글 ${A.length}개를 공식 계정에 바로 올릴까요?`))return;SNSB=true;const er=[];for(const s of A)try{await snsSet(s,'approve',snsBody(s))}catch(x){er.push(SNS_C[s.channel].n+' '+s.title+': '+x.message)}SNSB=false;if(er.length)alert(er.join('\n'));snsLoad();return}
+ if(t.closest('#snsAll')){if(SNSB)return;const A=SNS.filter(s=>s.status==='draft'&&s.ready&&s.can&&s.expires_at&&!s.late);if(!confirm(`글 ${A.length}개를 승인할까요? ${A.filter(snsLater).length}개는 편성한 날에, ${A.filter(s=>!snsLater(s)).length}개는 바로 올라가요`))return;SNSB=true;const er=[];for(const s of A)try{await snsSet(s,'approve',snsBody(s))}catch(x){er.push(SNS_C[s.channel].n+' '+s.title+': '+x.message)}SNSB=false;if(er.length)alert(er.join('\n'));snsLoad();return}
  const w=t.closest('[data-sns]');if(!w)return;const s=SNS.find(x=>x.id===+w.dataset.sns);if(!s)return;const c=SNS_C[s.channel];
  if(t.closest('[data-snsimg]')){snsImgs(s).catch(()=>alert('그림을 받지 못했어요. 그림을 눌러 직접 저장해 주세요'));return}
  if(t.closest('[data-snsgo]')){if(navigator.clipboard)navigator.clipboard.writeText(s.body).catch(()=>{});window.open(c.go(s.body),'_blank','noopener');return}

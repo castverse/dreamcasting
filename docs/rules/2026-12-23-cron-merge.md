@@ -18,7 +18,7 @@
 | dc-m-blurb | 매시 14, 34, 54분, 할 일이 있을 때만 15명씩 | blurb-daily 7개 |
 | dc-m-fill | 10분마다, 할 일이 있을 때만 | rolecard, roletype, parody, ad-review, rtype-open |
 | dc-m-drafts | 수 04시 | autogen, autogen-bio, ipgen, ipgen-trend, ott10-draft |
-| dc-m-cleanup | 매일 20:03 | purge-daily, waitlist-purge, saved-purge, purge-draft-cands |
+| dc-m-cleanup | 매일 20:03 | purge-daily, waitlist-purge, saved-purge, purge-draft-cands (12/31부터 10년 지난 실화 판을 승인 대기로 옮기는 bio_release도) |
 | dc-m-onair | 매일 20시 | nowtitles, charts-tvmaze, ipsync-buzz |
 | dc-m-netflix | 수목금 03시 | charts-netflix, ott10 |
 | dc-m-signals | 하루 4번(01, 07, 13, 19시) | ingest-signals-hourly, ingest-signals-daily |

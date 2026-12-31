@@ -20,16 +20,20 @@ if cmd == 'find':
         time.sleep(3)
 elif cmd in ('get', 'faces'):   # faces: 이미 받은 사진만 다시 봄(위키미디어에 묻지 않음)
     F, L, t = facts(), call({'todo': 1000}), 0; json.dump(L, open(P('todo.json'), 'w'), ensure_ascii=False)
+    # order.txt(사람 번호)가 있으면 그 순서로. GAP(초)은 사진 사이 간격, MAX(초)는 이번에 도는 시간
+    O = {int(k): i for i, k in enumerate(open(P('order.txt')).read().split())} if os.path.exists(P('order.txt')) else {}; L.sort(key=lambda x: O.get(x['pid'], 9999))
+    gap, end = max(2, float(os.environ.get('GAP', 2))), time.time() + float(os.environ.get('MAX', 86400))
     for i, x in enumerate(L):
         k = x['pid']
         if k in F: continue
         raw = P(f'{k}.raw')
         if not os.path.exists(raw) and cmd == 'faces': continue
         if not os.path.exists(raw):
-            time.sleep(max(0, t + 2 - time.time())); t = time.time()
+            if time.time() > end: break
+            time.sleep(max(0, t + gap - time.time())); t = time.time()
             try: b = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'User-Agent': 'CastverseSharePhoto/1.0 (https://castverse.app/; hello@castverse.app)'}), timeout=40).read()
             except urllib.error.HTTPError as e:
-                if e.code == 429: print('위키미디어 요청 한도(429). 오늘은 멈추고 내일 다시'); break
+                if e.code == 429: print('위키미디어 요청 한도(429). 멈춤. 쉬라는 시간(초):', e.headers.get('Retry-After'), flush=True); break
                 print(k, e.code); continue
             except Exception as e: print(k, str(e)[:60]); continue
             open(raw, 'wb').write(b)

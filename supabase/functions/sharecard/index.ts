@@ -30,7 +30,15 @@ const setup = () => ready ??= (async () => {
 })().catch((e) => { ready = null; throw e; });
 // 구글 글꼴에서 이번 그림에 쓰는 글자만 받음(몇 KB)
 async function font(w: number, t: string) {
-  const c = await (await fetch(`https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@${w}&text=${encodeURIComponent(t)}`, { headers: { "User-Agent": "castverse" }, signal: T(6000) })).text();
+  const f = await load("KR", w, t), no = [...new Set(t)].filter((c) => c > " " && f.charToGlyphIndex(c) === 0).join("");
+  if (!no) return f;
+  // 한국어 글꼴에 없는 글자(중국 사진 작성자 이름)는 중국어 글꼴로 채움. 작성자 표기는 라이선스 조건이라 깨지면 안 됨
+  const g = await load("SC", w, no).catch(() => null), old = f.stringToGlyphs.bind(f);
+  if (g) f.stringToGlyphs = (x: string) => [...x].flatMap((c) => no.includes(c) ? g.stringToGlyphs(c) : old(c));
+  return f;
+}
+async function load(k: string, w: number, t: string) {
+  const c = await (await fetch(`https://fonts.googleapis.com/css2?family=Noto+Sans+${k}:wght@${w}&text=${encodeURIComponent(t)}`, { headers: { "User-Agent": "castverse" }, signal: T(6000) })).text();
   const u = c.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/)?.[1];
   if (!u) throw new Error("font");
   return ot.parse(await (await fetch(u, { signal: T(6000) })).arrayBuffer());

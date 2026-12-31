@@ -4,7 +4,7 @@
   TOKFILE: 새로 만든 48자 표 한 줄. 그 sha256만 ops_secret share_photo_sha에 넣고 끝나면 비움(표를 저장소나 채팅에 적지 않음)
   find 공개 사진 찾기 -> get 사진 받기와 얼굴 검출(위키미디어는 2초에 하나) -> sheet 눈으로 볼 모음 그림 -> put 올리기
   눈으로 보고 못 쓸 사진 번호는 DIR/bad.txt에 적음(다른 사람, 분장, 동상, 표정이 민망한 사진)"""
-import sys, os, json, time, base64, urllib.request, urllib.error
+import sys, os, re, json, time, base64, urllib.request, urllib.error
 import numpy as np, cv2
 U = 'https://dnzcvbidppzaogtmwamc.supabase.co/functions/v1/sharephoto'
 cmd, tokf, model, D = sys.argv[1:5]; os.makedirs(D, exist_ok=True)
@@ -21,7 +21,7 @@ if cmd == 'find':
 elif cmd in ('get', 'faces'):   # faces: 이미 받은 사진만 다시 봄(위키미디어에 묻지 않음)
     F, L, t = facts(), call({'todo': 1000}), 0; json.dump(L, open(P('todo.json'), 'w'), ensure_ascii=False)
     # order.txt(사람 번호)가 있으면 그 순서로. GAP(초)은 사진 사이 간격, MAX(초)는 이번에 도는 시간
-    O = {int(k): i for i, k in enumerate(open(P('order.txt')).read().split())} if os.path.exists(P('order.txt')) else {}; L.sort(key=lambda x: O.get(x['pid'], 9999))
+    O = {int(k): i for i, k in enumerate(open(P('order.txt')).read().split())} if os.path.exists(P('order.txt')) else {}; L.sort(key=lambda x: ('//thumb.' not in x['url'], O.get(x['pid'], 9999)))  # 줄인 그림(thumb) 먼저. 원본 주소는 첫 요청부터 429가 났음(12/31)
     gap, end = max(2, float(os.environ.get('GAP', 2))), time.time() + float(os.environ.get('MAX', 86400))
     for i, x in enumerate(L):
         k = x['pid']
@@ -33,7 +33,7 @@ elif cmd in ('get', 'faces'):   # faces: 이미 받은 사진만 다시 봄(위�
             time.sleep(max(0, t + gap - time.time())); t = time.time()
             try: b = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'User-Agent': 'CastverseSharePhoto/1.0 (https://castverse.app/; hello@castverse.app)'}), timeout=40).read()
             except urllib.error.HTTPError as e:
-                if e.code == 429: print('위키미디어 요청 한도(429). 멈춤. 쉬라는 시간(초):', e.headers.get('Retry-After'), flush=True); break
+                if e.code == 429: print('위키미디어 요청 한도(429). 멈춤. 쉬라는 시간(초):', e.headers.get('Retry-After'), k, x['url'][:60], re.sub(r'(?s)<style.*?</style>|<[^>]+>|\s+', ' ', e.read().decode('utf8', 'ignore')).strip()[-500:], flush=True); break
                 print(k, e.code); continue
             except Exception as e: print(k, str(e)[:60]); continue
             open(raw, 'wb').write(b)

@@ -212,7 +212,7 @@ addEventListener('hashchange',()=>{const el=$('#shSheet');if(el)el.classList.rem
 /* 카드 데이터 만들기 */
 function shSeasonData(s){const me=s.me||{};return {no:+s.no,picked:+me.picked||0,roles:+me.roles||0,hits:s.phase==='result'?(+me.hits||0):null,
  topics:(s.topics||[]).map(t=>{const rs=t.roles||[],m=rs.filter(r=>r.mine).length,h=rs.filter(r=>r.mine&&r.win&&r.mine.cid===r.win.cid).length;return {title:t.title,v:s.phase==='result'?`${h}/${m} 적중`:`${m}/${rs.length}`}})}}
-function shTeamData(t){return {tid:t.id||t.tid||t.topic_id,title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:chS(r.ch||''),name:shNm(r.mine.name)}))}}
+function shTeamData(t){return {tid:t.id||t.tid||t.topic_id,title:t.title,rows:(t.roles||[]).filter(r=>r.mine).map(r=>({ch:chS(r.ch||''),name:shNm(r.mine.name),rid:+r.id,raw:r.mine.name,orig:r.orig}))}}
 let SN_CUR=null;
 (function(){const f=snRender;snRender=async function(n){await f.apply(this,arguments);try{const box=$('#snView');if(!box)return;const cur=SEASON&&(!n||n===SEASON.no)?SEASON:SEASON_PAST[n];if(!cur)return;SN_CUR=cur;
  const hd=box.querySelector('.ac-hd');if(hd&&+((cur.me||{}).picked)>0)hd.insertAdjacentHTML('beforeend',`<button class="b sm buy sh-btn" data-act="shseason">내 시즌 카드 공유</button>`);

@@ -2,15 +2,25 @@
    올리기: 배우 이름을 크게 쓴 글자 이미지(사진, 득표, 원작 배우 이름 없음)를 피드용, 스토리용으로 만들어 Threads, X, 인스타그램, 저장으로.
    친구에게: 내 답은 넣지 않고 질문과 링크만. 휴대폰은 공유 목록, 노트북은 복사하고 버튼 아래 한 줄로 알림(배우 이름을 덮는 토스트를 쓰지 않음).
    규칙은 docs/rules/2026-12-29-cast-share.md. 되돌리기 CS_ON=false */
-var CS_ON=true;const CS={d:null,f:'feed',b:{},u:{},n:0,asked:null,t:0};
+var CS_ON=true;const CS={card:'',d:null,f:'feed',b:{},u:{},n:0,asked:null,t:0};
 const csTouch=()=>matchMedia('(pointer:coarse)').matches;
 /* 판 종류를 풀어 쓴 한 줄. 노트북 작품 화면과 이미지가 같은 말을 씀 */
 function csVer(cat){const v=verLabel(cat)||'';return v==='리메이크판'?'지금 다시 만든다면':v==='실사판'?'실사로 만든다면':/판$/.test(v)?v.replace(/판$/,'')+'에서 다시 만든다면':'지금 다시 캐스팅한다면'}
 /* 공유할 자료를 한 모양으로. 원작 배우를 그대로 둔 배역은 배우 이름 대신 "원작 그대로" */
 function csNorm(d){const t=(DECK||[]).find(x=>x.id===d.tid)||(TOPICS||[]).find(x=>x.id===d.tid)||{},rs=t.roles||[];
- const rows=(d.rows||[]).map(r=>{const o=rs.find(x=>chS(x.ch||'')===r.ch),nm=dnS(r.name||'');return {ch:r.ch,name:r.keep||(o&&o.orig&&shNm(o.orig)===r.name)?'원작 그대로':nm}});
+ /* 12/31: 이미지와 링크 카드에는 우리 자료의 한글 이름(raw)을 같이 씀. raw와 배역 번호로 서버가 링크 카드를 그림 */
+ const rows=(d.rows||[]).map(r=>{const o=rs.find(x=>+r.rid?+x.id===+r.rid:chS(x.ch||'')===r.ch),nm=dnS(r.name||''),og=r.orig||(o&&o.orig),keep=!!(r.keep||(og&&shNm(og)===r.name)),
+  c=o&&[o.mine,...(o.cands||[])].find(x=>x&&x.name&&shNm(x.name)===r.name),raw=r.raw||(c?c.name:r.name||''),ko=raw.replace(/\s*\(.*\)$/,'');
+  return {ch:r.ch,rid:+r.rid||(o?+o.id:0),raw,keep,name:keep?'원작 그대로':/[가-힣]/.test(ko)?ko:nm}});
  return {...d,ver:csVer(d.cat||t.cat),rows}}
 function csLink(tid,kind,d){return shRefUrl(location.origin+location.pathname.replace(/index\.html$/,'')+'#'+tid,kind,d)}
+/* 링크 카드(12/31): 고른 배우가 담긴 미리보기 주소 castverse.app/c/<코드>. 코드는 고른 내용으로 정해져 서버 답을 기다리지 않고 앎. 규칙은 docs/rules/2026-12-31-share-link-card.md, 되돌리기 CS_CARD=false */
+const CS_CARD=true;
+async function csCard(d){CS.card='';if(!CS_CARD||!d.rows.length||d.rows.some(r=>!r.rid)||!window.crypto||!crypto.subtle||location.hostname!=='castverse.app')return;const n=CS.n,url=CS.url;
+ const rows=d.rows.slice(0,20).map(r=>({rid:r.rid,name:r.keep?'':r.raw,keep:r.keep})),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode([d.tid,...rows.map(r=>`${r.rid}:${r.keep?'=':r.name}`)].join('|')));
+ const code=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16),u=new URL(url);u.pathname='/c/'+code;if(n!==CS.n)return;CS.card=u.toString();
+ let ok=false;try{const r=await fetch(`${SB_URL}/functions/v1/sharecard`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({tid:d.tid,rows})});ok=r.ok&&(await r.json()).code===code}catch(e){}
+ if(!ok&&n===CS.n){CS.card='';document.querySelectorAll('#csSh .cs-r[data-k="threads"] small,#csSh .cs-r[data-k="x"] small').forEach(e=>e.textContent='글과 링크가 채워진 창이 열려요')}}
 const csText=d=>`《${d.title}》 ${d.ver}, 내 캐스팅은 이래요. 너라면 누구를 캐스팅할래?`;
 
 /* ---------- 이미지 ---------- */
@@ -45,9 +55,9 @@ const csI=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 const csOpenNow=()=>!!document.querySelector('#csSh.on');
 /* 작품 화면(노트북) 오른쪽을 쓰는 중인지 */
 const csDesk=()=>typeof DT!=='undefined'&&DT.on&&DT.v==='work';
-function csRows(){const T=csTouch(),L=T?[['ig','인스타그램','공유 목록에서 인스타그램을 골라요'],['threads','Threads','글과 링크가 채워진 창이 열려요'],['x','X','글과 링크가 채워진 창이 열려요'],['save','이미지만 저장','고른 크기로 저장해요']]:[['threads','Threads','글과 링크가 채워진 창이 열려요'],['x','X','글과 링크가 채워진 창이 열려요'],['ig','인스타그램','이미지를 저장하고 문구를 복사해요'],['save','이미지만 저장','고른 크기로 내려받아요']];
+function csRows(){const T=csTouch(),L=T?[['ig','사진으로 올리기','인스타그램 등 앱을 골라요'],['threads','Threads','내 캐스팅 카드가 붙어요'],['x','X','내 캐스팅 카드가 붙어요'],['save','이미지만 저장','고른 크기로 저장해요']]:[['threads','Threads','내 캐스팅 카드가 붙어요'],['x','X','내 캐스팅 카드가 붙어요'],['ig','인스타그램','이미지를 저장하고 문구를 복사해요'],['save','이미지만 저장','고른 크기로 내려받아요']];
  return L.map(([k,n,s],i)=>`<button type="button" class="cs-r${i?'':' on'}" data-cs="to" data-k="${k}"><span><b>${n}</b><small>${s}</small></span>${csI('go')}</button>`).join('')}
-async function csOpen(d0){if(!d0||!(d0.rows||[]).length)return;const d=csNorm(d0),desk=csDesk(),n=++CS.n;CS.d=d;CS.b={};Object.values(CS.u).forEach(u=>URL.revokeObjectURL(u));CS.u={};CS.f=csTouch()?'story':'feed';CS.url=csLink(d.tid,'team',d);
+async function csOpen(d0){if(!d0||!(d0.rows||[]).length)return;const d=csNorm(d0),desk=csDesk(),n=++CS.n;CS.d=d;CS.b={};Object.values(CS.u).forEach(u=>URL.revokeObjectURL(u));CS.u={};CS.f='feed';CS.url=csLink(d.tid,'team',d);csCard(d).catch(()=>{CS.card=''});
  let el=document.getElementById('csSh');if(el)el.remove();el=document.createElement('div');el.id='csSh';el.className=(desk?'dk':'s1sh')+' cs on';el.setAttribute('role','dialog');el.setAttribute('aria-label','내 캐스팅 올리기');if(!desk)el.setAttribute('aria-modal','true');
  el.innerHTML=`<div class="${desk?'':'s1sh-in '}cs-in"><header><h2>어디에 올릴까요?</h2><button type="button" class="cs-x" data-cs="x" aria-label="닫기">${csI('x')}</button></header>
  <div class="cs-pv"><div class="cs-im" role="status">이미지를 만들고 있어요</div><div class="cs-sg" role="group" aria-label="이미지 크기"><button type="button" data-cs="f" data-f="feed">피드용</button><button type="button" data-cs="f" data-f="story">스토리용</button></div></div>
@@ -63,13 +73,13 @@ function csDown(){const u=CS.u[CS.f];if(!u)return false;const a=document.createE
 const csFile=()=>{const b=CS.b[CS.f];if(!b)return null;const f=new File([b],`castverse-${CS.f}.png`,{type:'image/png'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null};
 async function csClick(e){const el=document.getElementById('csSh');if(e.target===el&&!el.classList.contains('dk')){csClose();return}const b=e.target.closest('[data-cs]');if(!b)return;const a=b.dataset.cs,d=CS.d;
  if(a==='x'){csClose();return}if(a==='f'){CS.f=b.dataset.f;csSeg();return}if(a!=='to'||!d)return;
- const k=b.dataset.k,txt=csText(d),url=CS.url,T=csTouch();try{track('share_card',{m:{k:'team',via:k}});track('share_done',{t:d.tid,m:{s:'team',via:k,f:CS.f}})}catch(x){}
+ const k=b.dataset.k,txt=csText(d),cd=CS.card,url=cd||CS.url,T=csTouch();try{track('share_card',{m:{k:'team',via:k}});track('share_done',{t:d.tid,m:{s:'team',via:k,f:CS.f}})}catch(x){}
  if(k==='threads'||k==='x'){const s=k==='x'?`${txt}\n#캐스트버스 #가상캐스팅 @castverse_app`:txt,u=k==='x'?`https://x.com/intent/post?text=${encodeURIComponent(s)}&url=${encodeURIComponent(url)}`:`https://www.threads.com/intent/post?text=${encodeURIComponent(s)}&url=${encodeURIComponent(url)}`;
-  /* 글쓰기 창은 글과 링크만 받으므로, 노트북에서는 이미지를 복사해 두고 붙여 넣게 함. 복사는 창이 열려 초점을 잃기 전에 시작 */
-  let cp=null;if(!T&&CS.b[CS.f]&&navigator.clipboard&&window.ClipboardItem)try{cp=navigator.clipboard.write([new ClipboardItem({'image/png':CS.b[CS.f]})])}catch(x){}
+  /* 글쓰기 창은 글과 링크만 받으므로, 링크 카드를 못 만들었을 때 노트북에서는 이미지를 복사해 두고 붙여 넣게 함. 복사는 창이 열려 초점을 잃기 전에 시작 */
+  let cp=null;if(!cd&&!T&&CS.b[CS.f]&&navigator.clipboard&&window.ClipboardItem)try{cp=navigator.clipboard.write([new ClipboardItem({'image/png':CS.b[CS.f]})])}catch(x){}
   let ok=false;if(cp)try{await Promise.race([cp,new Promise((_,r)=>setTimeout(r,900))]);ok=true}catch(x){}
-  window.open(csGo(k==='x'?'xcom':'threads',u),'_blank','noopener');csSay(ok?'이미지도 복사해 뒀어요. 열린 글 창에 붙여 넣으면 함께 올라가요.':'새 창에서 글을 확인하고 올려 주세요.');return}
- if(k==='ig'){const f=T&&csFile();if(f){try{navigator.clipboard.writeText(url).catch(()=>{})}catch(x){}try{await navigator.share({files:[f]});csSay('링크도 복사해 뒀어요. 스토리 링크 스티커에 붙여 넣을 수 있어요.')}catch(x){}return}
+  window.open(csGo(k==='x'?'xcom':'threads',u),'_blank','noopener');csSay(ok?'이미지도 복사해 뒀어요. 열린 글 창에 붙여 넣으면 함께 올라가요.':cd?'내 캐스팅 카드가 붙어 있어요. 새 창에서 글을 확인하고 올려 주세요.':'새 창에서 글을 확인하고 올려 주세요.');return}
+ if(k==='ig'){const f=T&&csFile();if(f){try{navigator.clipboard.writeText(url).catch(()=>{})}catch(x){}try{await navigator.share({files:[f]});csSay('링크도 복사해 뒀어요. 글이나 스토리 링크 스티커에 붙여 넣을 수 있어요.')}catch(x){}return}
   if(!csDown()){csSay('이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.');return}let ok=true;try{await navigator.clipboard.writeText(`${txt}\n${url}\n@${IG_HANDLE} #캐스트버스 #가상캐스팅`)}catch(x){ok=false}
   csSay(ok?'이미지를 저장하고 문구를 복사했어요. ':'이미지를 저장했어요. ',`<a href="${esc(csGo('instagram','https://www.instagram.com/'))}" target="_blank" rel="noopener">인스타그램 열기</a>`);return}
  if(k==='save'){const f=T&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&csFile();if(f){/* 아이폰은 공유 목록의 "이미지 저장"이라야 사진첩에 들어감 */try{await navigator.share({files:[f]})}catch(x){}return}csSay(csDown()?'이미지를 저장했어요.':'이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.')}}
@@ -85,7 +95,7 @@ const csAskMs=t=>CS.asked===t.id?'<p class="cs-am" role="status">카카오톡이
 
 /* ---------- 노트북 작품 화면과 휴대폰 결과 화면 ---------- */
 /* 노트북: X는 live_desk.js dtWkData */
-function csFromWork(X){const R=X.R.filter(x=>x.me&&!x.cast);return R.length?{tid:X.t.id,rid:+R[0].r.id,cid:+R[0].me.id>0?+R[0].me.id:0,title:X.t.title,cat:X.t.cat,rows:R.map(x=>({ch:chS(x.r.ch||''),name:shNm(x.me.name||x.r.orig||''),keep:!!x.me.keep}))}:null}
+function csFromWork(X){const R=X.R.filter(x=>x.me&&!x.cast);return R.length?{tid:X.t.id,rid:+R[0].r.id,cid:+R[0].me.id>0?+R[0].me.id:0,title:X.t.title,cat:X.t.cat,rows:R.map(x=>({ch:chS(x.r.ch||''),name:shNm(x.me.name||x.r.orig||''),keep:!!x.me.keep,rid:+x.r.id,raw:x.me.name||''}))}:null}
 function csWorkBtns(X,done){const t=X.t,up=done&&csFromWork(X);
  return (up?`<button type="button" class="dt-b1${csOpenNow()?' cs-of':''}" data-dt="csup" aria-expanded="${csOpenNow()}">내 캐스팅 올리기</button>`:'')+`<button type="button" class="dt-b2 cs-ab" data-dt="wask">${csAskTx(t)}</button>${csAskMs(t)}`}
 function csPhoneBtns(t){return `<div class="d4-bt cs-bt"><button type="button" class="ds-btn" data-act="hcshare">내 캐스팅 올리기</button><button type="button" class="ds-btn cs-sec" data-act="cs-ask">${csAskTx(t)}</button>${csAskMs(t)}</div>`}

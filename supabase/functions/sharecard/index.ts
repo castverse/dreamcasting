@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     const ch = chars(d), [logo, f7, f9] = await Promise.all([setup(), font(700, ch), font(900, ch)]);
     const png = new Resvg(draw(d, f7, f9, logo)).render().asPng();
     const path = `card/${code}.png`;
-    const up = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/png", "Cache-Control": "31536000", "x-upsert": "true" }, body: png, signal: T(10000) });
+    const up = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/png", "Cache-Control": "max-age=31536000", "x-upsert": "true" }, body: png, signal: T(10000) });
     if (!up.ok) throw new Error("upload " + up.status);
     const ins = await fetch(`${SB}/rest/v1/share_card`, { method: "POST", headers: { ...H, Prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify({ code, tid, rid: s.rows[0].rid, title: `《${d.title}》 내 캐스팅. 너라면 누구?`, descr: d.rows.map((r: { ch: string; name: string }) => `${r.ch} 역 ${r.name}`).join(", ").slice(0, 200), img: `${SB}/storage/v1/object/public/share/${path}` }), signal: T(5000) });
     if (!ins.ok) throw new Error("insert " + ins.status);

@@ -64,7 +64,7 @@ const u6More=(k,P)=>P.c>1?u6I(m6D('u6pg',{k}),'다른 배역 보기',U6_NX):'';
 /* ---------- 1. 판 첫 화면 ---------- */
 function u6Board(){const X=dtWkData(),t=X.t,{W,H,nar}=S6,l=nar?232:360,n=X.R.length,op=X.R.filter(x=>!x.cast),left=X.open?op.filter(x=>!x.me):[],done=X.open&&op.length&&!left.length;
  u6Need(X.R.flatMap(x=>[x.r.orig,x.cast?x.r.actor:x.me&&x.me.name]));
- const pw=Math.max(120,Math.min(nar?204:250,(H-(nar?470:440))/1.5)),w=tlWork(t),wa=w?` data-act="wk-open" data-m="${w.m}" data-id="${w.id}"`:' data-dt="tab" data-k="info"',po=u6Po(t),ver=verLabel(t.cat)||'',P=u6Page(t.id,n),T=u6Nm(t.title,l-(nar?24:56),nar?36:42);
+ const pw=Math.max(120,Math.min(nar?204:250,(H-(nar?470:440))/1.5)),w=tlWork(t),wa=w?` data-act="wk-open" data-m="${w.m}" data-id="${w.id}"`:' data-dt="tab" data-k="info"',po=u6Po(t),ver=tpImag(t)?'팬들의 상상, 본인 참여 없음':verLabel(t.cat)||'',P=u6Page(t.id,n),T=u6Nm(t.title,l-(nar?24:56),nar?36:42);
  let h=u6Bg(l)+u6Fm(po,28,34,pw,wa,`《${t.title}》 작품 정보`);
  h+=u6At(28,34+pw*1.5+20,l+30,`<h1 class="n" ${m6S(T.s)}>${T.L.map(esc).join('<br>')}</h1>${ver?`<span class="mu m6-vr">${esc(ver)}</span>`:''}${X.open?u6Tk(op.length-left.length,op.length):'<span class="mu m6-vr">투표가 끝났어요</span>'}<div class="m6-lk">${w||!X.deck?m6U('작품 정보',wa):''}${m6U('이야기',m6D('u6talk',{t:t.id}))}</div>`);
  const nx=left[0],b=[];if(nx){const s=chS(nx.r.ch),q=`${s}부터 채우기`;b.push(m6B(s8aW(q)*18>l-60?'빈 배역 채우기':q,` data-dt="role" data-r="${nx.r.id}"`,'m'))}else if(done)b.push(CS_ON?m6B(nar?'캐스팅 올리기':'내 캐스팅 올리기',` data-dt="csup" aria-expanded="${csOpenNow()}"`,'m'):'');

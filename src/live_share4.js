@@ -66,7 +66,7 @@ function s4LayRes(R){const {W,H}=S4,T=S4_T,p=s4El(R,'p'),sd=W>H*1.1,og=s4El(R,'o
   if(O){s4Put(og,-H*T,o+H*T,0,ph);s4Name(on,-1e4,o-6,ph,W>=700?40:28)}const a=O?o+3:-H*T;s4Put(s4El(R,'me'),a,W+H*T-a,0,ph-3,1);s4Put(s4El(R,'or'),-H*T,W+2*H*T,ph,H-ph);p.style.top=ph+20+'px';s4Cast(R,W,ph)}}
 const s4Cast=(R,x,y)=>{const c=s4El(R,'cs');c.style.left=Math.min(S4.W-c.offsetWidth-18,x+s4Ln(y-60)-c.offsetWidth-24)+'px';c.style.top=y-c.offsetHeight-20+'px'};
 if(SL4_ON&&typeof slRender==='function'){
-slRender=async function(){const d=SL.d,q=SL.q;if(!d)return;const N=d.cands.length,L=N>4?[0,1,2,3].map(i=>d.cands[(SL.pg*4+i)%N]):d.cands,ch=chS(d.ch||''),ver=verLabel(d.cat)||'';
+slRender=async function(){const d=SL.d,q=SL.q;if(!d)return;const N=d.cands.length,L=N>4?[0,1,2,3].map(i=>d.cands[(SL.pg*4+i)%N]):d.cands,ch=chS(d.ch||''),ver=tpImag({id:d.tid})?IMAG_VER:verLabel(d.cat)||'';
  S4.n=L.length;S4.nm=L.map(c=>dnS(c.name));S4.hot=0;S4.t=Date.now();S4.over=false;
  const pk=d.cands.find(c=>+c.id===(+d.pick||q.c)),nk=slWho(),is=q.r?'은':'는',ty=q.dn&&typeof RT16!=='undefined'&&RT16[q.dn];
  const k0=slSns()?`《${esc(d.title)}》${ver?' '+esc(ver):''}`:ty?`${nk}${q.r?'이':'가'} 끌리는 유형은 ${esc(ty)}. 당신은?`:pk?`《${esc(d.title)}》, ${nk}${is} ${esc(jj(dnS(pk.name),'을','를'))} 골랐어요`:`${nk}${q.r?'이':'가'} 보낸 《${esc(d.title)}》${ver?' '+esc(ver):''}`;

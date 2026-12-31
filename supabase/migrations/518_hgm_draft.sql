@@ -61,3 +61,8 @@ as $function$
     when 'topic' then exists(select 1 from topics t where t.id = key and not ('상상 캐스팅' = any(coalesce(t.tags, '{}'))))
     when 'result' then key in (select distinct cat from topics where cat is not null)
     else false end $function$;
+
+-- 공개(12/30 PT David 결정: 실명으로 바로 공개). 마감 2027-01-15 0시 KST. vq_at 2099는 유튜브 공식 영상 자동 붙이기를 막음
+update topics set opens_at=now(), closes_at='2027-01-14 15:00+00', work=work||'{"vq_at":"2099-01-01T00:00:00Z"}'::jsonb,
+  auto=auto||jsonb_build_object('status','approved','decided_at',now()) where id='hgm' and auto->>'status'='pending';
+update sns_post set expires_at='2027-01-14 15:00+00', hint=null where campaign='hgm' and status='draft';

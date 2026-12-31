@@ -162,7 +162,9 @@ function raceHTML(){const d=RACE;if(!d||!d.rows||!d.rows.length){if(!RACE_AT||Da
 /* 12/3 이탈 점검: 작품 페이지에서 이 작품의 촉, 상상 CF, 비슷한 판으로 */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);try{tpMore()}catch(e){}}})();
 /* 12/31: 태그가 상상 캐스팅인 판(실존 인물, 제작된 적 없는 작품)에는 광고 자리와 상상 CF를 두지 않음 */
-function tpImag(t){return !!(t&&(t.tags||[]).includes('상상 캐스팅'))}
+const TP_IMAG=['hgm'];/* 작품 목록 없이 여는 공유 화면용 판 id */
+function tpImag(t){return !!(t&&((t.tags||[]).includes('상상 캐스팅')||TP_IMAG.includes(t.id)))}
+const IMAG_VER='상상 캐스팅, 본인 참여 없음';
 function tpMore(){const t=typeof topic==='function'&&topic();const th=document.querySelector('#topicView .th');if(!t||!th)return;
  const old=document.getElementById('tpMore');if(old)old.remove();
  const pm=((PM&&PM.list)||[]).filter(m=>m.topic_id===t.id&&m.status!=='settled');

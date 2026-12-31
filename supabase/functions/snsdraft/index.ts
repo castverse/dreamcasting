@@ -71,7 +71,7 @@ const WORN = /급구|충원|구인|(사람|분|자리)(을|를)? ?(구해요|구
 const RUN = /고 있고[, ]|이어가고 있|눈길을 끌|화제를 모|이목을/;
 async function forms(): Promise<{ use: string[]; past: string[] }> {
   const L: any[] = await fetch(`${SB}/rest/v1/sns_post?created_at=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&kind=eq.post&select=campaign,topic_id,body,src,created_at&order=id.desc&limit=60`, { headers: H }).then((r) => r.json()).catch(() => []);
-  const last: string[] = []; for (const p of Array.isArray(L) ? L : []) { const f = p.src?.form; if (f && !last.includes(f) && !(f === "현장" && Date.parse(p.created_at) < Date.now() - 3 * 864e5)) last.push(f); }
+  const last: string[] = []; for (const p of Array.isArray(L) ? L : []) { const f = p.src?.form; if (f && !last.includes(f) && !(f === "현장" && (!String(p.campaign).startsWith("news-") || Date.parse(p.created_at) < Date.now() - 36e5 * 40))) last.push(f); }
   const live = MEMES.some((m) => m.until >= new Date().toISOString().slice(0, 10)), all = Object.keys(FORMS).filter((f) => f !== "유행어" || live);
   const use = all.filter((f) => !last.includes(f)); for (const f of [...last].reverse()) if (use.length < 3 && all.includes(f)) use.push(f);
   const seen = new Set<string>(), past: string[] = []; for (const p of Array.isArray(L) ? L : []) { const k = p.campaign + p.topic_id; if (!seen.has(k)) { seen.add(k); past.push(String(p.body || "").split("\n").slice(0, 3).join(" / ").slice(0, 90)); } }
@@ -146,7 +146,7 @@ async function news(dry: boolean, max: number) {
   const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
 글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
-형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.
+형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.${fm.use.includes("현장") ? " 첫 글은 현장 형식을 먼저 시도하고, 그 작품에 누구나 아는 물건이나 존재가 정말 없을 때만 다른 형식으로." : ""}
 ${fm.use.map((f) => `- ${f}: ${f === "유행어" ? "아래 유행어 하나를 작품에 맞게 바꿔 쓰기. " + MEMES.filter((m) => m.until >= today).map((m) => `"${m.t}" (${m.how})`).join(" ") : FORMS[f]}`).join("\n")}
 "/"는 줄바꿈 자리예요. 예시 문장을 그대로 쓰지 말고 작품마다 새로 짓기. 최근에 올린 글과 비슷한 말도 피하기: ${JSON.stringify(fm.past)}
 joke: 형식대로 지은 농담, 12~110자, 여러 줄이면 \\n으로. 그 작품을 아는 사람만 웃을 수 있는 물건, 장소, 설정, 배역의 처지를 하나 콕 집기. 감상("마음이 찡하네요", "기대돼요")은 농담이 아님. 지어낸 제작 사실처럼 들리는 말("소품팀이 예산을 못 정했대요")과 구인 공고 말투("급구", "우대", "충원")는 금지. 사람 아닌 존재나 물건이 준비를 마쳤다는 농담은 괜찮음. 작품이나 소식에 없는 줄거리를 지어내지 않기.

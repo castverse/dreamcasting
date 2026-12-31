@@ -1,6 +1,8 @@
 // 내 캐스팅 공유 카드(12/30 PT David 결정, 520). 규칙: docs/rules/2026-12-31-share-link-card.md
 // POST { tid, rows:[{rid, name, keep}] } -> { code }. 1200x630 그림을 만들어 공개 버킷 share/card/<code>.png에 두고 share_card에 한 줄
 // 화면이 보낸 글자는 그리지 않음: 작품, 배역, 배우 이름은 share_card_src가 서버 자료에서 찾은 것만
+// 배우 사진은 521 share_photo에서 확인된 공개 라이선스 사진만(찍은 사람을 그림 아래에 적음), 포스터는 회색으로 낮춰 왼쪽에
+// {redo:true}(x-buddy-key): 사진을 내린 배우가 든 카드를 다시 그림
 // code는 고른 내용의 해시라 화면이 먼저 알 수 있고, 같은 캐스팅은 한 번만 그림
 import ot from "npm:opentype.js@1.3.4";
 import { initWasm, Resvg } from "npm:@resvg/resvg-wasm@2.6.2";
@@ -33,6 +35,41 @@ async function font(w: number, t: string) {
   return ot.parse(await (await fetch(u, { signal: T(6000) })).arrayBuffer());
 }
 
+const b64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+// JPEG 머리 정보에서 가로, 세로
+function jsize(b: Uint8Array) { for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xff) return null; const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b[i + 5] << 8 | b[i + 6], w: b[i + 7] << 8 | b[i + 8] }; i += 2 + (b[i + 2] << 8 | b[i + 3]); } return null; }
+async function jpg(u: string, h?: Record<string, string>) {
+  try { const r = await fetch(u, { headers: h, signal: T(5000) }), b = r.ok ? new Uint8Array(await r.arrayBuffer()) : null; if (!b || b[0] !== 0xff || b[1] !== 0xd8 || b.length > 1500000) return null; const z = jsize(b); return z && { ...z, data: "data:image/jpeg;base64," + b64(b) }; } catch { return null; }
+}
+type Src = { tid: string; title: string; cat: string; poster: string | null; rows: { rid: number; ch: string; name: string | null; ph: Record<string, any> | null }[] };
+type Row = { rid: number; name: string; keep: boolean };
+const src = async (tid: string, rows: Row[]): Promise<Src | null> => { const s = await (await fetch(`${SB}/rest/v1/rpc/share_card_src`, { method: "POST", headers: H, body: JSON.stringify({ p_tid: tid, p_rows: rows }), signal: T(5000) })).json(); return s?.tid ? s : null; };
+// 그림을 만들어 올리고 그림에 얼굴이 들어간 사람 번호를 돌려줌
+async function make(code: string, s: Src) {
+  const lk = setup(), pu = String(s.poster || "").replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+\//, "$1w500/");
+  const [poster, ...ph] = await Promise.all([/^https:\/\/(image\.tmdb\.org|images\.igdb\.com|castverse\.app)\//.test(pu) ? jpg(pu) : null, ...s.rows.map((r, i) => r.ph && i < (s.rows.length > 6 ? 5 : 6) ? jpg(`${SB}/storage/v1/object/sharephoto/${+r.ph.pid}.jpg`, { apikey: SR, Authorization: `Bearer ${SR}` }) : null)]);
+  const d = { title: String(s.title).trim(), ver: verOf(s.cat), poster, rows: s.rows.map((r, i) => ({ ch: chS(r.ch), name: r.name ? nmS(r.name) : "원작 그대로", ph: ph[i] ? { ...r.ph, ...ph[i] } : null })) };
+  const ch = chars(d), [logo, f7, f9] = await Promise.all([lk, font(700, ch), font(900, ch)]);
+  const png = new Resvg(draw(d, f7, f9, logo)).render().asPng();
+  await put(code, png);
+  return { d, pids: s.rows.filter((_, i) => ph[i]).map((r) => +r.ph!.pid) };
+}
+async function put(code: string, png: Uint8Array) { const up = await fetch(`${SB}/storage/v1/object/share/card/${code}.png`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/png", "Cache-Control": "max-age=3600", "x-upsert": "true" }, body: png as BodyInit, signal: T(10000) }); if (!up.ok) throw new Error("upload " + up.status); }
+async function redo() {
+  const t0 = Date.now(); let n = 0;
+  while (Date.now() - t0 < 100000) {
+    const L = await (await fetch(`${SB}/rest/v1/share_card?select=code,tid,req&redo=is.true&limit=5`, { headers: H, signal: T(5000) })).json();
+    if (!Array.isArray(L) || !L.length) break;
+    for (const c of L) {
+      const s = c.req && await src(c.tid, c.req); let pids: number[] = [];
+      if (s) pids = (await make(c.code, s)).pids;
+      else { const o = await fetch("https://castverse.app/og4.png", { signal: T(5000) }); if (!o.ok) throw new Error("og"); await put(c.code, new Uint8Array(await o.arrayBuffer())); }
+      const u = await fetch(`${SB}/rest/v1/share_card?code=eq.${c.code}`, { method: "PATCH", headers: { ...H, Prefer: "return=minimal" }, body: JSON.stringify({ redo: false, pids }), signal: T(5000) }); if (!u.ok) throw new Error("patch " + u.status); n++;
+    }
+  }
+  return n;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   const og = req.headers.get("origin"); if (og && !ORIGINS.includes(og)) return j({ error: "origin" }, 403);
@@ -40,21 +77,17 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return j({ error: "method" }, 405);
   try {
     const b = await req.json().catch(() => null) as { tid?: string; rows?: { rid?: number; name?: string; keep?: boolean }[] } | null;
+    if ((b as { redo?: boolean })?.redo) { const k = req.headers.get("x-buddy-key"), ok = k && await (await fetch(`${SB}/rest/v1/rpc/buddy_key_ok`, { method: "POST", headers: H, body: JSON.stringify({ p_k: k }), signal: T(5000) })).json(); return ok === true ? j({ redo: await redo() }) : j({ error: "forbidden" }, 403); }
     const tid = String(b?.tid || "").slice(0, 60), rows = (Array.isArray(b?.rows) ? b!.rows : []).slice(0, 20).map((r) => ({ rid: Math.floor(+(r?.rid || 0)) || 0, name: String(r?.name || "").slice(0, 80), keep: r?.keep === true }));
     if (!/^[\w-]+$/.test(tid) || !rows.length) return j({ error: "bad" }, 400);
     // 화면(live_castshare.js csCode)과 같은 계산
-    const code = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode([tid, ...rows.map((r) => `${r.rid}:${r.keep ? "=" : r.name}`)].join("|")))).slice(0, 16);
+    const code = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(["2", tid, ...rows.map((r) => `${r.rid}:${r.keep ? "=" : r.name}`)].join("|")))).slice(0, 16);
     const old = await (await fetch(`${SB}/rest/v1/share_card?select=code&code=eq.${code}`, { headers: H, signal: T(5000) })).json();
     if (Array.isArray(old) && old.length) return j({ code });
-    const s = await (await fetch(`${SB}/rest/v1/rpc/share_card_src`, { method: "POST", headers: H, body: JSON.stringify({ p_tid: tid, p_rows: rows }), signal: T(5000) })).json();
-    if (!s?.tid) return j({ error: "not_found" }, 404);
-    const d = { title: String(s.title).trim(), ver: verOf(s.cat), rows: s.rows.map((r: { ch: string; name: string | null }) => ({ ch: chS(r.ch), name: r.name ? nmS(r.name) : "원작 그대로" })) };
-    const ch = chars(d), [logo, f7, f9] = await Promise.all([setup(), font(700, ch), font(900, ch)]);
-    const png = new Resvg(draw(d, f7, f9, logo)).render().asPng();
-    const path = `card/${code}.png`;
-    const up = await fetch(`${SB}/storage/v1/object/share/${path}`, { method: "POST", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "image/png", "Cache-Control": "max-age=31536000", "x-upsert": "true" }, body: png, signal: T(10000) });
-    if (!up.ok) throw new Error("upload " + up.status);
-    const ins = await fetch(`${SB}/rest/v1/share_card`, { method: "POST", headers: { ...H, Prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify({ code, tid, rid: s.rows[0].rid, title: `《${d.title}》 내 캐스팅. 너라면 누구?`, descr: d.rows.map((r: { ch: string; name: string }) => `${r.ch} 역 ${r.name}`).join(", ").slice(0, 200), img: `${SB}/storage/v1/object/public/share/${path}` }), signal: T(5000) });
+    const s = await src(tid, rows);
+    if (!s) return j({ error: "not_found" }, 404);
+    const { d, pids } = await make(code, s);
+    const ins = await fetch(`${SB}/rest/v1/share_card`, { method: "POST", headers: { ...H, Prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify({ code, tid, rid: s.rows[0].rid, title: `《${d.title}》 내 캐스팅. 너라면 누구?`, descr: d.rows.map((r: { ch: string; name: string }) => `${r.ch} 역 ${r.name}`).join(", ").slice(0, 200), img: `${SB}/storage/v1/object/public/share/card/${code}.png`, req: rows, pids }), signal: T(5000) });
     if (!ins.ok) throw new Error("insert " + ins.status);
     return j({ code });
   } catch (e) { console.error("sharecard", e); return j({ error: "failed" }, 500); }

@@ -17,7 +17,7 @@ function csLink(tid,kind,d){return shRefUrl(location.origin+location.pathname.re
 /* 링크 카드(12/31): 고른 배우가 담긴 미리보기 주소 castverse.app/c/<코드>. 코드는 고른 내용으로 정해져 서버 답을 기다리지 않고 앎. 규칙은 docs/rules/2026-12-31-share-link-card.md, 되돌리기 CS_CARD=false */
 const CS_CARD=true;
 async function csCard(d){CS.card='';if(!CS_CARD||!d.rows.length||d.rows.some(r=>!r.rid)||!window.crypto||!crypto.subtle||location.hostname!=='castverse.app')return;const n=CS.n,url=CS.url;
- const rows=d.rows.slice(0,20).map(r=>({rid:r.rid,name:r.keep?'':r.raw,keep:r.keep})),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode([d.tid,...rows.map(r=>`${r.rid}:${r.keep?'=':r.name}`)].join('|')));
+ const rows=d.rows.slice(0,20).map(r=>({rid:r.rid,name:r.keep?'':r.raw,keep:r.keep})),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(['2',d.tid,...rows.map(r=>`${r.rid}:${r.keep?'=':r.name}`)].join('|')));
  const code=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16),u=new URL(url);u.pathname='/c/'+code;if(n!==CS.n)return;CS.card=u.toString();
  let ok=false;try{const r=await fetch(`${SB_URL}/functions/v1/sharecard`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({tid:d.tid,rows})});ok=r.ok&&(await r.json()).code===code}catch(e){}
  if(!ok&&n===CS.n){CS.card='';document.querySelectorAll('#csSh .cs-r[data-k="threads"] small,#csSh .cs-r[data-k="x"] small').forEach(e=>e.textContent='글과 링크가 채워진 창이 열려요')}}

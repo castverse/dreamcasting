@@ -21,11 +21,12 @@ async function card(code) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    // 사진을 내려 다시 그린 그림이 한 시간 안에 바뀌도록 한 시간만 기억함(521)
     // 그림도 우리 주소로(저장소 주소는 x-robots-tag: none이 붙어 일부 SNS가 안 받을 수 있음)
     const p = u.pathname.match(/^\/c\/([0-9a-f]{16})\.png$/);
     if (p) {
-      const r = await fetch(`${IMG}${p[1]}.png`, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "400-599": 0 } } });
-      return r.ok ? new Response(r.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=2592000", "X-Content-Type-Options": "nosniff" } }) : Response.redirect(u.origin + "/og4.png", 302);
+      const r = await fetch(`${IMG}${p[1]}.png`, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 3600, "400-599": 0 } } });
+      return r.ok ? new Response(r.body, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" } }) : Response.redirect(u.origin + "/og4.png", 302);
     }
     const m = u.pathname.match(/^\/c\/([0-9a-f]{16})\/?$/);
     if (!m) return u.pathname.startsWith("/c/") ? Response.redirect(u.origin + "/", 302) : env.ASSETS.fetch(req);

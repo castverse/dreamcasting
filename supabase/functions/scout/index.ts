@@ -1,6 +1,7 @@
 import { opsDeny } from "../_shared/ops_guard.ts";
 import { callAi, GEM_KEY, ANT_KEY } from "./ai.ts";
 import { atTitle } from "./attitle.ts";
+import { castBuzz } from "./buzz.ts";
 // 12/8 David: "기존 DB가 아니라 뉴스나 커뮤니티 동향을 지속적으로 모니터링". 판이 없는 작품도 실사화 신호를 먼저 잡음
 // 1) 넓은 검색어로 뉴스를 모음(출연 검토, 물망, 낙점, 드라마화 확정, 판권, 실사화). 빙 뉴스 RSS, 실패하면 구글 뉴스 RSS. NAVER_CLIENT_ID/SECRET 비밀값이 있으면 네이버 뉴스 검색도
 // 2) 커뮤니티: 네이버 검색 키가 있으면 카페와 블로그에서 "드라마화 됐으면", "가상캐스팅" 같은 글을 모아 원작 인기 신호로, 감시 중인 작품의 언급 수도 셈
@@ -114,8 +115,9 @@ ${xs.map((x, i) => `${i}. [${x.kind === "comm" ? "커뮤니티" : "기사"}] ${x
 
 Deno.serve(async (req) => {
   const deny = await opsDeny(req); if (deny) return deny;
-  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number; comm?: boolean; only_comm?: boolean; lineup?: boolean; titles?: string[] };
+  const b = await req.json().catch(() => ({})) as { dry?: boolean; days?: number; comm?: boolean; only_comm?: boolean; lineup?: boolean; titles?: string[]; buzz?: boolean };
   const days = Math.min(60, Math.max(1, Number(b.days) || 3));
+  if (b.buzz) { try { return j(await castBuzz(b, { news, ai, isPrivate, rest })); } catch (e) { return j({ error: String(e) }, 502); } }
   try {
     // 1) 모으기
     const got: It[] = [];

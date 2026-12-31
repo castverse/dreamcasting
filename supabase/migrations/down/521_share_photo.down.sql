@@ -1,7 +1,7 @@
 -- 521 되돌리기: 카드는 다시 이름만. 표 share_photo, 버킷, 새 칸은 남겨 둠(지우는 것은 David 확인 뒤). sharecard와 화면은 앞 커밋으로
 drop trigger if exists share_photo_down on public.share_photo;
 drop trigger if exists share_optout_down on public.likeness_optout;
-do $do$ begin execute regexp_replace(pg_get_functiondef('public._job_fill()'::regprocedure), E'  perform _job_try\\(''cardredo''[^\\n]*\\n', ''); end $do$;
+do $do$ begin execute regexp_replace((select pg_get_functiondef(oid) from pg_proc where proname = '_job_fill' and pronamespace = 'public'::regnamespace), E'  perform _job_try\\(''cardredo''[^\\n]*\\n', ''); end $do$;
 create or replace function public.share_card_src(p_tid text, p_rows jsonb)
  returns jsonb language plpgsql stable security definer set search_path to 'public'
 as $function$

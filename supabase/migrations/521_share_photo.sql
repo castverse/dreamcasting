@@ -92,7 +92,7 @@ grant select, insert, update on public.share_photo to service_role;
 
 -- 다시 그리기가 실패했을 때를 위해 10분 묶음에 한 조각
 do $do$
-declare d text := pg_get_functiondef('public._job_fill()'::regprocedure);
+declare d text := (select pg_get_functiondef(oid) from pg_proc where proname = '_job_fill' and pronamespace = 'public'::regnamespace);
 begin
   if position('''cardredo''' in d) = 0 then
     if position('  perform _job_try(''sns''' in d) = 0 then raise exception '_job_fill 모양이 바뀜'; end if;

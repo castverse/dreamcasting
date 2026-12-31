@@ -367,6 +367,8 @@ const EXK={edit:'배우 연기 편집',fan_cast:'가상 캐스팅',rumor:'실사
 const exComm=x=>x.site==='web'||x.site==='reddit';
 async function exLoad(){const st=$('#exSt').value;const {data,error}=await sb.rpc('ext_admin',{st,lim:80});if(error){$('#exList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
  const c=data.counts||{};$('#exCnt').textContent=`승인 대기 ${c.pending||0}, 붙일 수 없는 글 ${c.comm||0}, 승인 ${c.approved||0}, 거절 ${c.rejected||0}${c.unchecked?`, 자동 검사 전 ${c.unchecked}`:''}`;
+ /* 목록은 열린 투표만이라, 마감된 작품은 제 이름을 맨 앞에 넣음. 빈 채로 두면 브라우저가 첫 작품을 골라 엉뚱한 곳에 붙었음(12/30) */
+ const optOwn=x=>(data.topics||[]).some(t=>t.id===x.tid)?opt(x.tid):(x.tid&&x.topic?`<option value="${esc(x.tid)}" selected>${esc(x.topic)} (투표 마감)</option>`:'<option value="" selected>작품을 골라 주세요</option>')+opt('');
  const opt=(sel)=>(data.topics||[]).map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.t)}</option>`).join('');
  $('#exTT').innerHTML=opt('');$('#exTerms').innerHTML=(data.terms||[]).map(w=>`<div>${esc(w.t||'전체')}: <b>${esc(w.q)}</b> ${w.on?'':'(꺼짐)'} <button data-exoff="${w.id}" data-tid="${esc(w.tid||'')}" data-q="${esc(w.q)}" data-on="${w.on?0:1}">${w.on?'끄기':'켜기'}</button></div>`).join('')||'없어요';
  const fmtN=n=>n==null?'':n>=10000?Math.round(n/1000)/10+'만':String(n);
@@ -376,7 +378,7 @@ async function exLoad(){const st=$('#exSt').value;const {data,error}=await sb.rp
   <div class="i">${esc(x.author)}${x.views!=null?', 조회 '+fmtN(x.views):''}${x.likes?', 좋아요 '+fmtN(x.likes):''}${x.at?', '+kst(x.at):''}, 점수 ${x.score}</div>
   <div class="i">검색어: ${esc(x.q)}</div>
   <div class="i"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 열기</a></div></div></div>
-  ${st!=='approved'?`<div class="row2" style="margin-top:8px"><select data-ext>${opt(x.tid)}</select><label class="chk"><input type="checkbox" data-exai${x.ai?' checked':''}> AI 콘텐츠</label></div>
+  ${st!=='approved'?`<div class="row2" style="margin-top:8px"><div style="min-width:0"><div class="i">링크를 붙일 투표 페이지</div><select data-ext>${optOwn(x)}</select></div><label class="chk"><input type="checkbox" data-exai${x.ai?' checked':''}> AI 콘텐츠</label></div>
   ${exComm(x)?'<div class="i" style="margin-top:8px">이 글은 바로 붙일 수 없어요. 유튜브, X, 인스타그램, 틱톡, Threads에 원래 글이 있을 때만 그 주소를 넣어 주세요.</div><input data-exalt placeholder="원래 글 주소(없으면 비워 두세요)">':''}<input data-exnote placeholder="한마디(선택, 80자)">
   <div class="act wrap"><button class="ok" data-exok${exComm(x)?' disabled':''}>${exComm(x)?'원래 글로 붙이기':st==='rejected'?'되살려서 투표 페이지에 붙이기':'승인해서 투표 페이지에 붙이기'}</button>${st!=='rejected'?'<button data-exno>거절</button>':''}</div>`:`<div class="i">승인됨: ${esc(x.topic||'')}</div>`}</div>`).join(''):'<div class="msg">볼 링크가 없어요.</div>')}
 document.addEventListener('input',e=>{if(!e.target.matches('[data-exalt]'))return;const b=e.target.closest('[data-exid]').querySelector('[data-exok]');if(b)b.disabled=!e.target.value.trim()});
@@ -384,7 +386,7 @@ document.addEventListener('change',e=>{if(e.target.id==='exSt')exLoad()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-exok],[data-exno],[data-exterm],[data-exoff]');if(!b)return;
  if(b.matches('[data-exterm]')){const {error}=await sb.rpc('watch_term_set',{tid:$('#exTT').value,q:$('#exTQ').value,on_:true});if(error){alert(error.message);return}$('#exTQ').value='';exLoad();return}
  if(b.matches('[data-exoff]')){const {error}=await sb.rpc('watch_term_set',{tid:b.dataset.tid,q:b.dataset.q,on_:b.dataset.on==='1'});if(error){alert(error.message);return}exLoad();return}
- const card=b.closest('[data-exid]');const id=+card.dataset.exid;b.disabled=true;
+ const card=b.closest('[data-exid]');const id=+card.dataset.exid;if(b.matches('[data-exok]')&&!card.querySelector('[data-ext]').value){alert('링크를 붙일 작품을 먼저 골라 주세요');return}b.disabled=true;
  const args=b.matches('[data-exok]')?{cid:id,st:'approved',tid:card.querySelector('[data-ext]').value,is_ai:card.querySelector('[data-exai]').checked,note:card.querySelector('[data-exnote]').value,alt:(card.querySelector('[data-exalt]')||{}).value||null}:{cid:id,st:'rejected'};
  const {data,error}=await sb.rpc('ext_admin_pick',args);if(error){alert(error.message);b.disabled=false;return}
  if(data&&data.link&&data.meta){fetch(SB_URL+'/functions/v1/linkmeta',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(await sb.auth.getSession()).data.session.access_token,apikey:ANON},body:JSON.stringify({id:data.link})}).catch(()=>{})}

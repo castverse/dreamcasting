@@ -11,7 +11,6 @@ const f64Calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function f64Size(){const k0=+document.documentElement.dataset.k||1,w=innerWidth*k0,h=innerHeight*k0;FD6.nar=w/h<1.42;let s=Math.min(1,w/(FD6.nar?1000:1200),h/(FD6.nar?900:760));if(s===1)s=Math.max(1,Math.min(w/1900,h/1060));FD6.z=s/k0;FD6.W=w/s;FD6.H0=h/s}
 /* ---------- 그리기 도구 ---------- */
 const f6q=n=>FD6.e&&FD6.e.querySelector(`[data-e="${n}"]`);
-const f6ln=y=>(FD6.H-y)*FD6T;
 /* 글자 크기: 가장 긴 줄이 폭 m에 들어가는 만큼, 최대 mx */
 const f6big=(t,m,mx)=>Math.min(mx,m/Math.max(1,...String(t).split('<br>').map(x=>[...x.replace(/&\w+;/g,'&')].reduce((a,c)=>a+(c.charCodeAt(0)>591?.93:c===' '?.28:.58),0))));
 /* 외국 이름은 두 줄로 */

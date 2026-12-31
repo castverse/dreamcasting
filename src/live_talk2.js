@@ -241,7 +241,7 @@ function tk2Open(){const id=NW.open;if(!id)return;const x=[NW.d,NW.ac,NW.acf,TK2
 /* 12/23 David(탭을 누르면 옛 화면이 잠깐 보임): 예전 이야기 화면은 그리지도, 그 데이터를 받지도 않음. 탭을 누른 그 순간 새 피드를 그리고, 떠날 때도 바로 표시를 지움(docs/rules/2026-12-23-talk-no-old.md) */
 if(TK2_ON){hubRender=function(){if(tk2On())tk2Tick()};talkMount=async function(){if(tk2On())tk2Tick()};newsMount=async function(){};
  const f=applyView;applyView=function(){const r=f.apply(this,arguments);document.documentElement.classList.toggle('tk2on',tk2On());return r}}
-if(TK2_ON){setInterval(tk2Tick,700);addEventListener('resize',()=>tk2On()&&tk2Fit())}
+if(TK2_ON){setInterval(()=>{if(!document.hidden)tk2Tick()},700);addEventListener('resize',()=>tk2On()&&tk2Fit())}
 addEventListener('click',e=>{if(!TK2_ON)return;
  const sg=e.target.closest('#tk2 [data-tk2s]');if(sg){e.preventDefault();e.stopPropagation();tk2SGo(sg);return}
  const sd=e.target.closest('#tk2 [data-act="tk2del"]');if(sd){e.preventDefault();e.stopPropagation();tk2SDel(sd);return}

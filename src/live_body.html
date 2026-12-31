@@ -1,4 +1,3 @@
-<div id="bootCv" aria-hidden="true"><div class="bc-top"><i></i><i></i><i></i><i></i><i></i></div><div class="bc-l w6"></div><div class="bc-l w8 h"></div><div class="bc-card"></div><div class="bc-bar"><i></i><i></i><i></i></div><div class="bc-tab"></div></div>
 <header class="mast">
   <div><a class="logo" href="#" style="text-decoration:none"><b>CASTVERSE</b></a></div><nav class="gnav" id="gnav" aria-label="주 메뉴"></nav><div hidden><p class="tag">소설과 웹소설이 드라마가 된다면, 옛 드라마를 다시 만든다면, 미국판이 나온다면. 내 캐스팅을 제안하고, 토론하고, 투표로 민심을 확인하세요.</p></div>
   <form class="gsearch" id="gs" role="search"><label><span style="position:absolute;left:-9999px">작품, 배우 검색</span><input type="search" id="gq" maxlength="20" placeholder="작품, 배우 검색" autocomplete="off"></label></form>
@@ -241,7 +240,7 @@ function renderShelf(){const list=TOPICS.filter(t=>t.cat===CAT);
 const tStage=()=>{const o=['dream','rumor','cast','airing'];return o[Math.max(0,...D.roles.map(r=>o.indexOf(r.stage)))]};
 const total=r=>(D.cands[r.id]||[]).reduce((a,c)=>a+c.votes,0);
 function renderHead(){const t=topic();$('#tTitle').textContent=t.title;$('#tInfo').innerHTML=`${esc([t.info,catTail(t)].filter(Boolean).join(', '))}${t.src_medium&&t.dst_medium&&t.src_medium!==t.dst_medium?` <span class="chip2">${esc(t.src_medium)} → ${esc(t.dst_medium)}</span>`:''} <button class="b sm" data-act="want">${WANTS.has(t.id)?'보고 싶어요 취소':'이렇게 나오면 보고 싶어요'} ${fmt(t.wants||0)}</button>`;$('#tFact').textContent=t.fact||'';
- const pu=(t.work&&t.work.poster)||IMG['w:'+t.id],pi=$('#tPoster');if(pu){if(pi.src!==pu)pi.src=pu;pi.alt=t.title+' 포스터';pi.hidden=false}else pi.hidden=true;
+ const pu=(t.work&&t.work.poster)||IMG['w:'+t.id],pi=$('#tPoster');if(pu){/* 앞 작품 포스터가 새 제목과 함께 보이지 않게 먼저 비움 */if(pi.dataset.t!==t.id){pi.dataset.t=t.id;pi.removeAttribute('src')}if(pi.src!==pu)pi.src=pu;pi.alt=t.title+' 포스터';pi.hidden=false}else pi.hidden=true;
  const open=isOpen(t);$('#tClockL').textContent=open&&uncLong(t.closes_at)?'투표는':open?(againT(t)?'새로 열린 투표예요, 마감까지':'투표 마감까지'):'투표 상태';$('#tClock').textContent=open?(uncLong(t.closes_at)?'발표 전까지':dleft(t)<=1?'오늘 자정':`D-${dleft(t)}`):'결과 발표';
  const tv=D.roles.reduce((a,r)=>a+(isSync(r)?(D.sync[r.id]?.n||0):total(r)),0);const noMine=isOpen(t)&&!D.roles.some(r=>D.myVote[r.id]||D.mySync[r.id]);$('#tVotes').textContent=noMine&&!tv?' 투표하면 득표 공개':` 총 ${fmt(tv)}표`;
  $('#tFlow').innerHTML=t.cat==='wn'&&D.roles.length?STAGES.map(([k,n],i)=>`${i?'<i>›</i>':''}<span class="${k===tStage()?'on':''}">${n}</span>`).join(''):''}

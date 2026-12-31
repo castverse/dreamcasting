@@ -15,6 +15,7 @@ function ui2Save(){try{sessionStorage.setItem('dc_ui2st',JSON.stringify(UI2.st.s
 try{UI2.st=JSON.parse(sessionStorage.getItem('dc_ui2st')||'[]')||[]}catch(e){UI2.st=[]}
 function ui2Paint(){if(!UI2_ON)return;let b=document.getElementById('cvBack');
  if(!b){document.body.insertAdjacentHTML('beforeend','<button id="cvBack" type="button" data-noprs aria-label="뒤로"><i>‹</i><span></span></button>');b=document.getElementById('cvBack')}
+ if(UI2.rt)return;/* 12/31: 글자와 보임은 live_root.js rtCrumb 한 곳에서만. 둘이 번갈아 쓰면 1초에 여러 번 다시 그림 */
  const h=ui2Hash(),top=UI2.st[UI2.st.length-1],other=document.querySelector('.abk:not([hidden]),.anc-back'),
   block=document.querySelector('#gate,#onb,#fstov,#dna,#fstBr')||document.body.classList.contains('fst-play');
  const on=!!top&&!UI2_ROOT.test(h)&&!other&&!block;

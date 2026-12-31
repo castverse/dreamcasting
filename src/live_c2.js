@@ -16,20 +16,6 @@ function c2Hide(tid,on){if(on)C2CUR.hide.add(tid);else C2CUR.hide.delete(tid);c2
 function c2Day(){return Math.floor((Date.now()+9*3600e3)/864e5)}
 function c2Hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 function c2CurFav(){if(C2CUR.fav||C2CUR.ld||!USER)return;C2CUR.ld=1;rpc('my_fan_actors',{}).then(a=>{C2CUR.fav=new Set((a||[]).map(x=>x.name));if(typeof HOMEV!=='undefined'&&HOMEV)renderShelves()}).catch(()=>{})}
-function c2Curated(open0,soon){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=open0.filter(t=>!H.has(t.id));const hc={},hg={};for(const t of open0)if(H.has(t.id)){hc[t.cat]=(hc[t.cat]||0)+1;for(const g of ((t.work||{}).genres||[]))hg[g]=(hg[g]||0)+1}const used=new Set(soon.map(t=>t.id)),day=c2Day(),pick=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
- const ts=(typeof PROF!=='undefined'&&PROF&&PROF.tastes)||{},cats=new Set(ts.cats||[]),gen=new Set(ts.genres||[]),fav=C2CUR.fav||new Set();
- const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
- const cont=pick(open.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),6);
- const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
- const mine=pick(open.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),8);
- const fresh=open.filter(t=>c2Prog(t)===0);const disc=pick(fresh.slice().sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),1);
- const cl=CATS.filter(c=>open.some(t=>t.cat===c.id&&!used.has(t.id))),tc=cl.length?cl[day%cl.length]:null;
- const today=tc?pick(open.filter(t=>t.cat===tc.id).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),8):[];
- const row=(h,arr,more)=>arr.length?`<div class="c2h"><b>${h}</b>${more||''}</div><div class="c2hot c2cur" data-shelf="${esc(h.replace(/:.*/,''))}">${arr.map(t=>c2Card(t,1)).join('')}</div>`:'';
- return `${row('이어서 고르기',cont)}${row(fav.size||cats.size||gen.size?'나를 위한 판':'지금 많이 고르는 판',mine.length?mine:pick(open.slice().sort((a,b)=>(b.votes||b.n_votes||0)-(a.votes||a.n_votes||0)),8))}
- ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one c2cur" data-shelf="오늘의 발견">${c2Card(disc[0],1)}</div>`:''}
- ${tc?row(`오늘의 원작: ${esc(tc.name)}`,today,`<button class="c2more" data-act="excat" data-c="${esc(tc.id)}">전체 보기</button>`):''}
- <div class="c2allw">${C2CUR.all?`<div class="c2h"><b>열린 판 모두</b></div><div class="c2g">${open.filter(t=>!used.has(t.id)).map(t=>c2Card(t)).join('')}</div>`:`<button class="c2allb" data-act="c2all">열린 판 모두 보기 (${open.length})</button>`}</div>`}
 (function(){let tm=null,fired=0,sx=0,sy=0,pc=null;const end=()=>{clearTimeout(tm);tm=null};
  document.addEventListener('pointerdown',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;pc=c;fired=0;sx=e.clientX;sy=e.clientY;end();tm=setTimeout(()=>{fired=1;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));const t=(TOPICS||[]).find(x=>x.id===tid);if(!t)return;
   dSheet(esc(t.title),`<div class="c2hs"><button class="b buy big" data-act="c2hide" data-t="${esc(tid)}">관심 없어요</button><p>추천 줄에서 빼요. 찾기와 열린 판 모두 보기에는 그대로 있어요</p><button class="lk" data-act="dshx">취소</button></div>`)},550)},{passive:true});
@@ -115,9 +101,6 @@ renderShelves=function(){const box=$('#home');if(!box)return;if(!(DECK&&DECK.len
 /* ---- 지금 화제작(넷플릭스 Top 10, Trakt, TVmaze) ---- */
 var C2BZ=null;
 function c2BzTag(x){return x.kr?`넷플릭스 한국 ${x.kr}위`:x.gl?`넷플릭스 전세계 ${x.gl}위`:x.tt?`Trakt 급상승 ${x.tt}위`:'스트리밍 화제작'}
-function c2Buzz(){if(C2BZ===null){C2BZ=[];sb.rpc('buzz_cards',{n:12}).then(({data})=>{C2BZ=(data||[]);if(HOMEV&&C2BZ.length)renderShelves()}).catch(()=>{})}
- const L=(C2BZ||[]).slice().sort((a,b)=>(b.tid?1:0)-(a.tid?1:0)).slice(0,10);if(!L.length)return'';
- return `<div class="c2h"><b>지금 화제작</b></div><div class="c2bz">${L.map(x=>{const p=x.poster?'https://image.tmdb.org/t/p/w342'+x.poster:'',inner=`<span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(x.title)}</i>`}</span><span class="tg">${esc(c2BzTag(x))}</span><b>${esc(x.title)}</b><small>${x.tid?'판 열림':'판 준비 중'}</small>`;const km=String(x.key||'').split(':');return x.tid?`<a class="bz on" href="#${esc(x.tid)}">${inner}</a>`:km[1]?`<button class="bz" data-act="wk-open" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.title)} 자세히">${inner}</button>`:`<span class="bz">${inner}</span>`}).join('')}</div>`}
 
 /* ---- 작품 상세: 배역 보드 ---- */
 var C2SEL=null;

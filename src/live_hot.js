@@ -38,7 +38,6 @@ async function hotLoad(){const L=await rpc('vote_deck',{lim:60}).catch(()=>null)
 function hotT(){return HOT.L[HOT.i]||null}
 function hotTitle(t){if(t.title)return t.title;try{const x=(TOPICS||[]).find(y=>y.id===t.id);return x?x.title:''}catch(e){return ''}}
 function hotQ(t){const c=t.cat||'',n=`《${esc(hotTitle(t))}》`;return c==='k2'?`${n} 다시 만든다면?`:c==='us2k'?`${n} 한국판으로 만든다면?`:c==='k2us'?`${n} 미국판으로 만든다면?`:c==='k2jp'?`${n} 일본판으로 만든다면?`:c==='k2cn'?`${n} 중국판으로 만든다면?`:c==='jp2k'?`${n} 한국판으로 만든다면?`:c==='bio'?`${n} 실화를 다시 만든다면?`:`${n} 실사로 만든다면?`}
-function hotWhy(t){return t.why==='buzz'||(+t.buzz||0)>=40?'요즘 화제':'이번 주 열린 판'}
 function hotEl(){let ov=document.getElementById('hotov');if(!ov){ov=document.createElement('div');ov.id='hotov';ov.className='fs-ov hot-ov no-xl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','이번 주 화제 판');document.body.appendChild(ov)}return ov}
 function hotClose(){const ov=document.getElementById('hotov');if(ov)ov.remove();document.documentElement.classList.remove('fs-lock')}
 const hotPh=n=>{const u=IMG['p:'+n];return u?` style="background-image:url('${esc(u)}')"`:''};
@@ -82,9 +81,6 @@ function hotPaint(k){const ov=document.getElementById('hotov');if(!ov)return;HOT
   <button class="fs-way hot-w" data-act="hot-fs" data-k="role"><b>좋아하는 배역으로</b><small>끌리는 배역과 닮은 배역부터 골라요</small><em aria-hidden="true">›</em></button>
   <button class="fs-way hot-w" data-act="hot-fs" data-k="work"><b>좋아하는 작품으로</b><small>그 작품의 판을 끝까지 골라요</small><em aria-hidden="true">›</em></button>
   <button class="fs-way hot-w" data-act="hot-x"><b>그냥 이것저것</b><small>요즘 열린 판을 차례로 골라요</small><em aria-hidden="true">›</em></button></div>`;return}}
-function hotNextBoard(){const t0=hotT(),L=(HOT.all||[]).filter(t=>t.id!==(t0&&t0.id));for(const t of L){const R=hotRoles(t);if(R.length)return {t,r:R[0]}}return null}
-function hotNextWhy(){const n=HOT.picks.filter(Boolean).length,top=HOT.picks.filter((m,i)=>{const p=HOT.peek[i]||{},x=(p.top||[])[0];return m&&x&&x.name===m.name}).length;
- return !n?'요즘 많이 고르는 판이에요':top===n?'방금 팬들 마음과 같은 쪽을 고르셨어요. 이 판도 그 눈으로 골라 볼래요?':top===0?'방금 남들과 다른 배우를 고르셨어요. 이 판에서도 나만의 캐스팅이 나올지 궁금해요':'한 배역은 팬들과 같고, 한 배역은 나만의 선택이었어요. 다음 판에서 결을 더 볼게요'}
 async function hotPick(cid){const t=hotT(),r=hotRoles(t)[HOT.ri];if(!t||!r||HOT.busy)return;const C=hotCands(r),c=C.find(x=>String(x.id)===String(cid));if(!c)return;HOT.busy=true;
  const pos=C.indexOf(c),shown=C.map(hotSid),pg=(HOT.co&&HOT.co[r.id])||0,LG=typeof USER!=='undefined'&&USER&&typeof PROF!=='undefined'&&PROF;let id=c.pool?null:c.id;
  try{if(c.pool){

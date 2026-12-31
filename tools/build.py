@@ -2,8 +2,11 @@
 import pathlib,os
 root=pathlib.Path(__file__).resolve().parent.parent
 idx=(root/'index.html').read_text()
-head=idx[:idx.index('<style>')] if '<style>' in idx else idx[:idx.index('<link rel="stylesheet" href="assets/app/')]
 import re as _re
+head=idx[:idx.index('</head>')]
+# 글꼴과 앱 스타일은 <body>의 덮개(src/head_boot.html) 뒤에 넣음(12/31): <head>에 두면 스타일을 다 받을 때까지 흰 화면이 보임. 덮개 뒤의 스크립트는 스타일을 기다리므로 순서는 그대로
+FONTS='<link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Inter:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">'
+head=_re.sub(r'<link href="https://fonts\.googleapis\.com/css2[^>]*rel="stylesheet">\n?|<link rel="stylesheet" href="assets/app/[^>]*>\n?','',head)
 head=_re.sub(r'<script id="cvLoad">.*?</script>\n?','',head,flags=_re.S)  # 아래에서 src/head_load.js로 다시 넣음
 base=(root/'src/live_base.css')
 if not base.exists(): base.write_text(idx[idx.index('<style>')+7:idx.index('/* 확장: 큰 배우 사진')] if '/* 확장: 큰 배우 사진' in idx else '')
@@ -86,5 +89,5 @@ for f in ad.glob('app.*'):
     if f.name not in keep:f.unlink()
 (ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
 body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
-(root/'index.html').write_text(head+'<script id="cvLoad">'+mini((root/'src/head_load.js').read_text(),'js').strip()+'</script>\n'+f'<link rel="stylesheet" href="assets/app/app.{hc}.css">\n</head>\n<body>\n'+'<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+body+'\n</body>\n</html>\n')
+(root/'index.html').write_text(head+'<script id="cvLoad">'+mini((root/'src/head_load.js').read_text(),'js').strip()+'</script>\n'+'</head>\n<body>\n<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+(root/'src/head_boot.html').read_text()+FONTS+f'\n<link rel="stylesheet" href="assets/app/app.{hc}.css">\n'+body+'\n</body>\n</html>\n')
 print('built')

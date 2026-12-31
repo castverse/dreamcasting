@@ -127,7 +127,6 @@ function u6Work(){const d=WK,{W,H,nar}=S6,k=d.media+':'+(+d.id),C=wpCast(d),RE=w
 const u6Src=d=>`<small class="m6-src">${(d.watch||[]).length||(d.buy||[]).length?'TMDB, JustWatch':'TMDB'}</small>`;
 
 /* ---------- 누르기 ---------- */
-const u6Leave=()=>{if(wpOn())hideWork()};
 Object.assign(S8A,{
  u6act:b=>{const n=b.dataset.n;if(!n)return;if(wpOn()){hideWork();hashGo('a/'+n+(b.dataset.p?'~'+b.dataset.p:''))}else rtOpenHash('a/'+n+(b.dataset.p?'~'+b.dataset.p:''))},
  u6talk:b=>hashGo(b.dataset.t+'/talk'),u6tp:b=>rtOpenHash(b.dataset.t),u6wk:()=>hashGo('works'),

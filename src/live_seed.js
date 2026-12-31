@@ -13,7 +13,6 @@ function sdSave(){try{const o=SD.solo?(sdLoad()||{}):{};/* 배역 하나만 고�
  localStorage.setItem('dc_seed',JSON.stringify({pid:SD.pid||o.pid||0,name:SD.name||o.name||'',rt:SD.rt,rid:SD.rid,rch:SD.rch,tid:SD.tid||o.tid||'',title:SD.title||o.title||'',wkey:SD.wkey||o.wkey||'',at:Date.now()}))}catch(e){}}
 function sdRep(c){try{return (typeof RTREP!=='undefined'&&RTREP[c])||null}catch(e){return null}}
 function sdRtName(c){try{return (typeof RT16!=='undefined'&&RT16[c])||''}catch(e){return ''}}
-function sdRtDesc(c){try{return (typeof RTDESC!=='undefined'&&RTDESC[c])||''}catch(e){return ''}}
 const SD_K={'sd-a':['actor','최애 배우 하나','배우, 배역, 작품 이름','지금 뜨는 배우',1],'sd-r':['role','최애 배역 하나','배역, 배우, 작품 이름','지금 뜨거운 배역',2],'sd-w':['work','최애 작품 하나','작품, 배우, 배역 이름','지금 보는 작품',3]};
 const sdRole=n=>String(n||'').trim();
 function sdSteps(n){return `<div class="sd-dots" aria-label="세 개 중 ${n}번째">${[1,2,3].map(i=>`<i class="${i<n?'d':i===n?'on':''}"></i>`).join('')}</div>`}

@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="ttab"
 (function(){const m=/^(.+)\/(talk|feed)$/.exec(decodeURIComponent(location.hash.slice(1)));if(!m)return;const id=m[1],t0=Date.now();history.replaceState(null,'','#'+encodeURIComponent(id));
  (function go(){if(SEL===id&&D&&$('#tTabs')){setTTab('talk');const nav=$('#tTabs');if(nav)nav.scrollIntoView({block:'start'});return}if(Date.now()-t0<15000)setTimeout(go,200)})()})();
 /* location.hash는 앞선 처리(selectTopic)가 이미 #작품으로 바꿔 놓으므로, 눌렀던 주소(e.newURL)로 판단 */
-addEventListener('hashchange',e=>{const h=decodeURIComponent(new URL(e.newURL).hash.slice(1)),m=/^(.+)\/(talk|feed)$/.exec(h);if(!m)return;const id=m[1],t0=Date.now();
+addEventListener('hashchange',e=>{const h=decodeURIComponent(new URL(e.newURL||location.href,location.href).hash.slice(1)),m=/^(.+)\/(talk|feed)$/.exec(h);if(!m)return;const id=m[1],t0=Date.now();
  (function go(){if(SEL===id&&D&&$('#tTabs')){setTTab('talk');const nav=$('#tTabs');if(nav)nav.scrollIntoView({block:'start'});return}if(Date.now()-t0<(SEL===id?15000:3000))setTimeout(go,150)})()});
 
 /* ===== 하나로 합친 토론: 작품 전체 글, 팀 글, 배역 글이 한 목록에 ===== */

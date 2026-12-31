@@ -210,7 +210,7 @@ if(DT_ON&&!dtOff&&!dtTouch){
  /* 내 최애 더하기: ?fav=0으로 끈 기기에서는 여기서 받음 */
  if(!F5.on){let tm=0;document.addEventListener('input',e=>{if(e.target.id!=='f5Q')return;clearTimeout(tm);const v=e.target.value.trim();tm=setTimeout(()=>f5Run(v),350)});
   addEventListener('click',e=>{const p=DT.on&&e.target.closest&&e.target.closest('#dSheet [data-f5p]');if(!p)return;e.preventDefault();e.stopImmediatePropagation();dSheetClose();const y={k:p.dataset.f5p,ref:p.dataset.ref,label:p.dataset.l};f5Add(y);dtFavGo(y)},true)}
- addEventListener('hashchange',()=>{if(DT.on){DT.fav=false;setTimeout(dtPaint,0)}});
+ addEventListener('hashchange',()=>{if(DT.on){DT.fav=false;dtTry(dtPaint);setTimeout(dtPaint,0)}});
  addEventListener('resize',()=>setTimeout(dtFit,0));
  setInterval(()=>{if(document.hidden)return;if(!DT.on){return}
   /* 데스크탑의 고른 뒤 화면은 저절로 넘어가지 않음(한 줄을 적는 동안 바뀌지 않게) */const p=document.querySelector('#dkPeek .fst-tm');if(p&&DT.a){const i=document.querySelector('#dkPeek .peek-in');if(i)i.dispatchEvent(new Event('pointerdown',{bubbles:true}))}

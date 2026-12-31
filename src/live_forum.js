@@ -16,7 +16,6 @@ const FO_SEG=[['all','전체'],['fav','내 최애'],['fan','팬 이야기']],FO_
 function foWant(){if(!FO_ON||document.hidden&&!FO.on)return '';const v=curView();if(v==='hub'&&document.getElementById('hub'))return 'talk';
  if(v==='topic'&&TTAB==='talk'&&RT.tp.panel&&!RT.k&&SEL&&D&&!FO.fan&&String(TF.f||'')[0]!=='c')return 'work';return ''}
 const foFav2=()=>FO.on==='talk'&&!FO.flt&&TK2.f==='fav';
-const foTid=()=>FO.on==='work'?SEL:null;
 /* ---------- 받기 ---------- */
 /* 지금 보는 주제의 글. 전체와 팬 이야기는 tk2Data가 받은 IATK.d를 씀 */
 const foKey=()=>FO.on==='work'?'t:'+SEL:FO.flt?FO.flt.k+':'+FO.flt.ref:'';
@@ -109,7 +108,6 @@ function foFull(r,c){const x=c.x,ln=foLn(c),hd=(t,cls)=>`<h2 class="fo-h${cls||'
 function foHead(r){const nx=foNow(r);return `<button type="button" class="fo-who" data-act="foface">${esc(r.f.k==='a'?dnS(r.f.n):`《${r.f.n}》`)}<i>${foIc('r',20)}</i></button>${r.c.length>1?`<div class="fo-sgm" role="tablist" aria-label="소식">${r.c.map((c,i)=>`<button type="button" role="tab" data-act="foh" data-k="${i}" aria-selected="${i===nx}" class="${i===nx?'on':''}" aria-label="${i+1}번째"></button>`).join('')}</div>`:''}`}
 /* ---------- 그리기 ---------- */
 const foNow=r=>foC(Math.round(r.ht||0),0,r.c.length-1),foCur=()=>{const r=FO.L[foC(Math.round(FO.to),0,FO.L.length-1)];return r?{r,c:r.c[foNow(r)]}:null};
-function foSame(r,o){return o&&r.c.length===o.c.length&&r.c.every((c,i)=>c.k===o.c[i].k&&c.x.id===o.c[i].x.id&&c.ph===o.c[i].ph&&(c.g||[]).length===(o.c[i].g||[]).length)}
 function foBuild(keep){const el=foEl();if(!el||!FO.on)return;if(FO.dg&&FO.dg.on||FO.v)return;
  const f2=foFav2(),wait=foKey()?!FO.raw&&!FO.err:f2?!FO.fnOk||!TK2.rdy:!TK2.rdy;let L=wait?[]:foList();
  const sk=FO.on+foKey()+(FO.flt?'':TK2.f)+(FO.on==='work'?TF.f:'')+foSort(),key=sk+(wait?'~':'')+'|'+L.map(r=>r.key+':'+r.c.map(c=>c.k+c.x.id+(c.ph||'')+(c.im?c.im.length:'')+(c.x.fold||'')+foAk(c.x)).join()).join('|')+TK2.me.length+FO.mb;
@@ -130,11 +128,11 @@ function foBuild(keep){const el=foEl();if(!el||!FO.on)return;if(FO.dg&&FO.dg.on|
  FO.T=[...foQ('.fo-tk').children];foQ('.fo-srt').textContent=f2?'최애':foSort();foQ('.fo-srt').disabled=f2;foQ('.fo-tk').setAttribute('aria-valuemax',L.length);
  const all=L.flatMap(r=>r.c);tk2Probe(all.filter(c=>c.ph));all.forEach(c=>{const p=pfPath(c.ph);if(p)pfAsk(p)});FO.until=Date.now()+6e3;foMini();FO.dirty=1;foLay()}
 FO.typing=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#fo :is(textarea,input)'))};
-function foMini(){FO.L.forEach((r,i)=>{const m=FO.A[i].$.mi,t=foMiniT(r,r.c[foNow(r)]),e=m.children[1];e.children[0].textContent=t.a;e.children[1].textContent=t.b;m.children[2].textContent=t.i})}
+function foMini(){const put=(el,v)=>{v=v==null?'':String(v);if(el.textContent!==v)el.textContent=v};FO.L.forEach((r,i)=>{const m=FO.A[i].$.mi,t=foMiniT(r,r.c[foNow(r)]),e=m.children[1];put(e.children[0],t.a);put(e.children[1],t.b);put(m.children[2],t.i)})}
 function foPaintAll(){foMini();[-1,0,1].forEach(d=>foPaint((FO.ci||0)+d,1));foPad()}
 function foPaint(i,force){const r=FO.L[i],a=FO.A[i];if(!r||!a)return;const j=foNow(r),c=r.c[j],k=j+'|'+(i===FO.ci?foOp(c)?1:0:0);if(!force&&a._k===k)return;a._k=k;
  if(a.$.hd){const h=foHead(r);if(a.$.hd._h!==h){a.$.hd.innerHTML=h;a.$.hd._h=h}}const h=foFull(r,c);if(a.$.fu._h!==h){a.$.fu.innerHTML=h;a.$.fu._h=h;a._fit=0}a.classList.toggle('at',foAuto()&&c.k==='t');foAdPut(i,a,c);
- a.$.pv.textContent=c.k==='t'?foTx(c.x).h:'';foCm(i)}
+ {const v=c.k==='t'?foTx(c.x).h||'':'';if(a.$.pv.textContent!==v)a.$.pv.textContent=v}foCm(i)}
 /* 글이 길면 글자를 줄이고, 그래도 넘치면 광고 자리를 빼고, 마지막에는 글 칸을 스크롤 */
 function foFit(a,av,w){const k=av+'|'+(w||'')+(FO.ad&&FO.ad.parentElement===a.$.tx?FO.ad.hidden:'');if(a._fit===k||!av)return;a._fit=k;const h=a.$.fu.querySelector('.fo-h'),tx=a.$.tx,ad=tx.querySelector('.fo-ad');if(!h)return;h.style.maxHeight='';h.classList.remove('sc');tx.classList.remove('scr','noad');tx.style.height='';
  const at=a.classList.contains('at')||a.$.fu.querySelector('.fo-bd,.fo-card'),fit=L=>{for(const s of L){h.classList.remove('s1','s2','s3');if(s)h.classList.add(s);if(tx.scrollHeight<=av)return 1}};
@@ -312,7 +310,7 @@ if(FO_ON){tk2Paint=function(){foTick()};tk2Idx=tk2Fit=function(){};
  {const f=setTTab;setTTab=function(k){FO.fan=k==='fan';const r=f.apply(this,arguments);setTimeout(foTick,0);return r}}
  {const f=fndGo;fndGo=function(){if(FO.on&&!FO.pass&&!RT.k){foSearch('');return}return f.apply(this,arguments)}}
  {const f=rtTpPaint;rtTpPaint=function(){const r=f.apply(this,arguments);if(!!foWant()!==!!FO.on)foTick();return r}}
- setInterval(()=>{if(!document.hidden)foTick()},700);
+ setInterval(()=>{if(!document.hidden&&!(TK2_ON&&tk2On()))foTick()},700);/* 이야기 탭에서는 live_talk2.js의 tk2Tick이 부르므로 두 번 돌지 않게 */
  addEventListener('resize',()=>{if(FO.on){FO.A.forEach(a=>{a._fit=0;a.querySelectorAll('img').forEach(i=>{i._s=i._s})});foTick();FO.dirty=1}});document.addEventListener('visibilitychange',foRun);
  window.addEventListener('submit',e=>{if(!FO.on||!e.target.classList.contains('dt-sr'))return;e.preventDefault();e.stopImmediatePropagation();const i=document.getElementById('dtS'),q=i.value.trim();i.value='';i.blur();foSearch(q)},true);
  addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#fo');if(!el)return;if(Date.now()-(FO.skip||0)<260){e.preventDefault();e.stopImmediatePropagation();return}

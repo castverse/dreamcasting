@@ -4,13 +4,16 @@ html.m66:not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_):not(#_#_){
  & #tabbar{left:0!important;right:0!important;bottom:0!important;width:min(100%,var(--appw))!important;max-width:none!important;height:62px!important;margin:0 auto!important;padding:0!important;transform:none!important;display:flex!important;gap:0;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  & #tabbar::before,& #tabbar::after,& #tabbar .tb-ind{display:none!important}
  & #tabbar>a{flex:1 1 0;min-width:0;width:auto;height:62px;margin:0;padding:0;display:grid;place-items:center;position:relative;border-radius:0;background:none;box-shadow:none;transform:none!important;color:var(--ds-mute)}
- & #tabbar>a:last-of-type{order:3}& #tabbar>a[href="#explore"]{order:4}& #tabbar>a[href="#talk"]{order:5}& #tabbar>.fnd-b{order:6}
  & #tabbar>a{flex:1 1 auto;padding:0 3px}& #tabbar>a>span{white-space:nowrap}
  & #tabbar>a>svg{display:none}
  & #tabbar>a>span{font:700 clamp(14px,3.9vw,16px)/1.4 var(--ds-f-body);letter-spacing:-.03em;color:inherit;transform:none!important;opacity:1}
  & #tabbar>a.on{color:#fff}
  & #tabbar>:is(a.on)::before,&.p6find #tabbar>.fnd-b::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;width:auto;border-radius:0;background:#fff;opacity:1;transform:none}
- & #tabbar>a.sv-dot::after,& #tabbar .tb-badge{top:15px;right:4px;left:auto}
+ /* 나: 돋보기 바로 왼쪽, 한 글자라 좁아지지 않게 68px. 알림 숫자와 점은 글자 위가 아니라 글자 오른쪽에 나란히 */
+ & #tabbar>a:last-of-type{flex:1 0 68px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px}
+ & #tabbar>a:last-of-type>span{order:1}
+ & #tabbar .tb-badge{position:static;order:2;flex:none;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px}
+ & #tabbar>a.sv-dot::after{position:static;order:2;flex:none}
  & body:not(.op-lock,.fst-play,.r5-open) #tabbar>.fnd-b{position:relative;right:auto;top:auto;margin:0;flex:0 0 54px;width:54px;height:62px;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ds-ink)}
  /* ── 위 칸 메뉴: 화면 끝까지, 상자 없이 */
  & #iaSeg{left:0!important;right:0!important;top:0!important;width:min(100%,var(--appw))!important;max-width:none!important;height:46px!important;margin:0 auto!important;padding:0!important;transform:none!important;gap:0;border:0!important;border-radius:0!important;background:rgba(0,0,0,.82)!important;box-shadow:none!important;backdrop-filter:none!important}

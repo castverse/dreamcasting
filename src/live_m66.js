@@ -115,7 +115,7 @@ if(P6.on&&DLG_ON){
 function p6All(){if(!p6On())return;p6Try(p6Vote);p6Try(p6Vs);for(const f of P6.all||[])p6Try(f)}
 
 /* 12/30 David "현재 모바일 웹에서는 아카이브랑 이야기 탭이 안보여": 휴대폰 아래 메뉴에도 데스크탑 위 메뉴의 다섯 곳을 모두.
-   "나"가 마지막 a라고 믿는 코드(live_save, live_me3, live_c2)가 있어 만드는 순서는 나를 끝에 두고, 보이는 순서는 CSS order로 데스크탑과 맞춤 */
+   "나"가 마지막 a라고 믿는 코드(live_save, live_me3, live_c2)가 있어 나를 끝에 둠(12/30 David: 나 탭은 검색 바로 왼쪽) */
 if(P6.on&&typeof F5!=='undefined'){
  const f=navItems;navItems=function(){const L=f.apply(this,arguments),fd=location.hash==='#find'&&!RT.k;document.documentElement.classList.toggle('p6find',fd);
   if(!p6On()||F5.raw||L.length!==3)return L;let R;const w=F5.raw;F5.raw=1;try{R=f.apply(this,arguments)}finally{F5.raw=w}if(R.length<4)return L;

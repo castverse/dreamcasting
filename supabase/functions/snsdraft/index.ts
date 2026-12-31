@@ -49,6 +49,7 @@ AI 티가 나는 말 금지: "~고 있고, ~했어요"로 소식 나열하기, �
 
 /** 글의 형식. 같은 형식은 7일 안에 다시 쓰지 않음. 남은 것이 모자라면 가장 오래전에 쓴 것부터 */
 const FORMS: Record<string, string> = {
+  현장: '작품의 상징인 사람 아닌 존재, 물건, 장소는 이미 준비가 끝났고 이제 그 배역 한 명만 남았다는 두 문장(12/31 David이 좋다고 한 방식). 첫 문장은 듣자마자 그 작품이 떠오르고 말이 안 되게 태연해야 함. 둘째 문장은 고른 배역으로 바로 이어지기. 예: "모래벌레는 섭외가 끝났어요 / 이제 폴만 뽑으면 됩니다", "5283은 시동 걸어 놨어요 / 기사님만 타시면 됩니다". 예시의 "섭외가 끝났어요"를 또 쓰지 말고 그 물건에 맞는 동사로. 사람 배우가 정해졌다는 말은 금지',
   통화: '짧은 대화 두세 줄. 한 사람이 던지고 다른 사람이 바로 받아침. 지어낸 대화이니 작품 속 실제 대사처럼 쓰지 않기. 예: "소장님 호랑이 나왔대요" / "...호랑이가 왜 나와" / "저도 몰라요 일단 나오세요"',
   일정표: "배역의 하루나 할 일 목록 서너 줄, 마지막 줄에서 어긋나게. 예: 10시 영업팀 회의 / 2시 외근 (묻지 마세요) / 5시 하원 / 제일 빡센 건 5시예요",
   비교: "나와 배역을 한 줄씩. 예: 10년 전으로 돌아가면 / 나: 주식 산다 / 판사 이한영: 재판을 다시 한다",
@@ -66,11 +67,11 @@ const MEMES = [
   { t: "어차피 오늘 울려고 했음", how: "슬픈 결말이나 종영 소식에", until: "2027-01-15" },
 ];
 /** 닳은 틀. 구인 공고 농담이 연달아 네 편 나온 적이 있음(12/31) */
-const WORN = /급구|충원|구인|(사람|분|자리)(을|를)? ?(구해요|구합니다|찾습니다|모십니다)|우대(합니다|해요|$)|지원 자격|채용|섭외 (끝|완료)/;
+const WORN = /급구|충원|구인|(사람|분|자리)(을|를)? ?(구해요|구합니다|찾습니다|모십니다)|우대(합니다|해요|$)|지원 자격|채용/;
 const RUN = /고 있고[, ]|이어가고 있|눈길을 끌|화제를 모|이목을/;
 async function forms(): Promise<{ use: string[]; past: string[] }> {
-  const L: any[] = await fetch(`${SB}/rest/v1/sns_post?created_at=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&kind=eq.post&select=campaign,topic_id,body,src&order=id.desc&limit=60`, { headers: H }).then((r) => r.json()).catch(() => []);
-  const last: string[] = []; for (const p of Array.isArray(L) ? L : []) { const f = p.src?.form; if (f && !last.includes(f)) last.push(f); }
+  const L: any[] = await fetch(`${SB}/rest/v1/sns_post?created_at=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&kind=eq.post&select=campaign,topic_id,body,src,created_at&order=id.desc&limit=60`, { headers: H }).then((r) => r.json()).catch(() => []);
+  const last: string[] = []; for (const p of Array.isArray(L) ? L : []) { const f = p.src?.form; if (f && !last.includes(f) && !(f === "현장" && Date.parse(p.created_at) < Date.now() - 3 * 864e5)) last.push(f); }
   const live = MEMES.some((m) => m.until >= new Date().toISOString().slice(0, 10)), all = Object.keys(FORMS).filter((f) => f !== "유행어" || live);
   const use = all.filter((f) => !last.includes(f)); for (const f of [...last].reverse()) if (use.length < 3 && all.includes(f)) use.push(f);
   const seen = new Set<string>(), past: string[] = []; for (const p of Array.isArray(L) ? L : []) { const k = p.campaign + p.topic_id; if (!seen.has(k)) { seen.add(k); past.push(String(p.body || "").split("\n").slice(0, 3).join(" / ").slice(0, 90)); } }
@@ -148,10 +149,10 @@ async function news(dry: boolean, max: number) {
 형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.
 ${fm.use.map((f) => `- ${f}: ${f === "유행어" ? "아래 유행어 하나를 작품에 맞게 바꿔 쓰기. " + MEMES.filter((m) => m.until >= today).map((m) => `"${m.t}" (${m.how})`).join(" ") : FORMS[f]}`).join("\n")}
 "/"는 줄바꿈 자리예요. 예시 문장을 그대로 쓰지 말고 작품마다 새로 짓기. 최근에 올린 글과 비슷한 말도 피하기: ${JSON.stringify(fm.past)}
-joke: 형식대로 지은 농담, 12~110자, 여러 줄이면 \\n으로. 그 작품을 아는 사람만 웃을 수 있는 물건, 장소, 설정, 배역의 처지를 하나 콕 집기. 감상("마음이 찡하네요", "기대돼요")은 농담이 아님. 지어낸 제작 사실처럼 들리는 말("소품팀이 예산을 못 정했대요")과 구인 공고 말투("급구", "우대", "충원", "섭외 끝")는 금지. 작품이나 소식에 없는 줄거리를 지어내지 않기.
+joke: 형식대로 지은 농담, 12~110자, 여러 줄이면 \\n으로. 그 작품을 아는 사람만 웃을 수 있는 물건, 장소, 설정, 배역의 처지를 하나 콕 집기. 감상("마음이 찡하네요", "기대돼요")은 농담이 아님. 지어낸 제작 사실처럼 들리는 말("소품팀이 예산을 못 정했대요")과 구인 공고 말투("급구", "우대", "충원")는 금지. 사람 아닌 존재나 물건이 준비를 마쳤다는 농담은 괜찮음. 작품이나 소식에 없는 줄거리를 지어내지 않기.
 threads: joke를 글자 그대로 첫머리에 놓고, 빈 줄 다음에 소식 한 줄과 질문. x: joke를 줄인 것과 소식, 질문. insta: joke, 소식, 질문, 마지막에 댓글로 한 명을 적어 달라는 말을 그 작품에 맞게(매번 같은 말 금지). "실제 캐스팅이 아니에요" 같은 안내 문장은 쓰지 않기.
 질문도 매번 다르게: "누가 어울릴까요" 대신 그 배역의 처지를 넣어 묻기. 예: "한국 배우로 만든다면 안경 벗었을 때 제일 무서운 사람은 누구예요?"
-훅(card.hook): 그림에 가장 크게 들어갈 한마디, 8~18자. joke에서 가장 웃긴 한 줄을 줄인 것. 광고 문구, 뻔한 질문, 억지 말장난, 배우 놀리기 금지. 예: "소장님 호랑이 나왔대요", "제일 빡센 일정은 하원입니다".
+훅(card.hook): 그림에 가장 크게 들어갈 한마디, 8~18자. joke에서 가장 웃긴 한 줄을 줄인 것. 광고 문구, 뻔한 질문, 억지 말장난, 배우 놀리기 금지. 본보기: "모래벌레는 섭외 끝났어요"(작품의 상징 하나 + 태연한 거짓말, 설명 없이 바로 웃김). 다른 예: "소장님 호랑이 나왔대요", "제일 빡센 일정은 하원입니다". 본보기를 그대로 베끼지 않기.
 "1위" 같은 순위 말이 들어간 글은 바로 버려져요. 순위 기사면 "많이들 보고 있어요"처럼 바꾸기. 소식의 사실은 그대로.
 ${VOICE}
 출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","form":"형식 이름","joke":"농담, 12~110자","threads":"joke + 소식 한 줄 + 질문, 60~260자","x":"줄인 joke와 소식과 질문, 100자 이하","insta":"60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"hook":"훅 8~20자","ask":"훅 아래 작게 넣을 질문 한 줄, ~다면을 담아 띄어쓰기 포함 12~24자"}}]}

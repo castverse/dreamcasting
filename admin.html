@@ -70,6 +70,7 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 .snsc textarea,.snsc pre{width:100%;box-sizing:border-box;margin:10px 0 4px;padding:12px;border:1px solid #333;border-radius:10px;background:#0d0d0d;color:#fff;font-family:inherit;font-size:16px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;resize:none}.snsc pre{border-color:transparent;padding:0;background:none}.snsi{display:flex;gap:8px;margin-top:8px}.snsi img{width:92px;border-radius:6px;display:block}.snsc .fadb{flex-wrap:wrap}
 .fadb{display:flex;gap:8px;margin-top:12px}.fadb button{min-height:44px}.fadi{font-size:14px;line-height:1.6;color:#ccc}.fadi b{color:#fff}
 .admb{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 16px 0;padding:14px 16px;border:1px solid #333;border-radius:14px;font-size:15px}.admb[hidden]{display:none}.admb small{display:block;margin-top:3px;color:#999;font-size:13px}.admb button{min-height:44px}.admb button.ok{background:#FF7A1A;color:#111;font-weight:800}.admb.ok{padding:4px 16px;color:#aaa;font-size:13px}
+[data-exok]:disabled{opacity:.4;cursor:default}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"></head><body><nav class="tabs" id="tabs"><b>운영</b><button data-tab="today" class="on">오늘 할 일<i id="tdBadge"></i></button><button data-tab="in">유입</button><button data-tab="bi">개요</button><button data-tab="sns">게시 승인<i data-q="sns"></i></button><button data-tab="react">공식 계정<i data-q="react"></i></button><button data-tab="auto">판 승인<i data-q="auto"></i></button><button data-tab="award">시상식<i data-q="award"></i></button><button data-tab="invite">초대제<i data-q="invite"></i></button><button data-tab="fanart">팬 포스터<i data-q="fanart"></i></button><button data-tab="nw">소식 사진<i data-q="nw"></i></button><button data-tab="ext">바깥 링크<i data-q="ext"></i></button><button data-tab="book">화제 소설<i data-q="book"></i></button><button data-tab="event">사건 예측<i data-q="event"></i></button><button data-tab="cast">캐스팅 발표<i data-q="cast"></i></button><button data-tab="cfr">광고 모델</button><button data-tab="fad">팬 광고<i data-q="fad"></i></button><button data-tab="cost">비용</button><button data-tab="bug">신고와 점검</button><button data-tab="mart">데이터 상품</button><button data-tab="coh">코호트</button><button data-tab="attr">라벨 검수<i data-q="attr"></i></button><a href="review.html" target="_blank" rel="noopener">폰 화면 검수</a></nav><div id="admBar" class="admb" hidden></div>
 <div class="w">
@@ -116,8 +117,8 @@ label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#ddd}labe
 <div id="nwList"><div class="msg">불러오는 중</div></div>
 </section>
 <section class="pane rv" data-pane="ext"><h1>바깥 화제 링크</h1>
-<div class="sub">"이 작품을 드라마나 영화로 만든다면 이 배우가 이 배역"이라는 영상과 글, 실사화 캐스팅 소식만 매일 모아요.<br>게임 영상, 배우 이름 없는 AI 실사화, 예고편과 리뷰는 자동으로 거절함에 이유와 함께 들어가고, 거기서 되살릴 수 있어요.<br>원작자 게시물만 승인해 주세요. 승인하면 그 판의 "SNS에서 본 가상 캐스팅"에 붙어요.</div>
-<div class="card"><div class="row2"><select id="exSt"><option value="pending">검수 대기</option><option value="approved">승인함</option><option value="rejected">거절함</option></select><span id="exCnt" class="i"></span></div>
+<div class="sub">"이 작품을 드라마나 영화로 만든다면 이 배우가 이 배역"이라는 영상과 글, 실사화 캐스팅 소식만 매일 모아요.<br>게임 영상, 배우 이름 없는 AI 실사화, 예고편과 리뷰는 자동으로 거절함에 이유와 함께 들어가고, 거기서 되살릴 수 있어요.<br>승인하면 우리 투표 페이지의 "SNS에서 본 가상 캐스팅"에 링크가 붙어요. 댓글을 달거나 글을 올리지는 않아요. 글쓴이가 직접 올린 게시물만 승인해 주세요.</div>
+<div class="card"><div class="row2"><select id="exSt"><option value="pending">승인 대기</option><option value="comm">바로 붙일 수 없는 글</option><option value="approved">승인함</option><option value="rejected">거절함</option></select><span id="exCnt" class="i"></span></div>
  <details style="margin-top:8px"><summary>추가 검색어</summary><div id="exTerms" class="i"></div>
  <div class="row2" style="margin-top:6px"><select id="exTT"></select><input id="exTQ" placeholder="예: GTA 6 Ryan Gosling"><button data-exterm>추가</button></div></details></div>
 <div id="exList"><div class="msg">불러오는 중</div></div>
@@ -363,20 +364,22 @@ document.addEventListener('click',async e=>{
  const f=e.target.closest('[data-fa]');if(f){if(f.dataset.fa==='removed'&&!confirm('이 포스터를 삭제할까요?'))return;const {error}=await sb.rpc('fanart_admin_set',{aid:+f.dataset.id,st:f.dataset.fa});if(error){alert(error.message);return}faAdmLoad()}
 });
 const EXK={edit:'배우 연기 편집',fan_cast:'가상 캐스팅',rumor:'실사화, 캐스팅 소식',synchro:'원작 비교, 싱크로',roundup:'여러 작품 중 이 판 구간'};
+const exComm=x=>x.site==='web'||x.site==='reddit';
 async function exLoad(){const st=$('#exSt').value;const {data,error}=await sb.rpc('ext_admin',{st,lim:80});if(error){$('#exList').innerHTML='<div class="msg">'+esc(error.message)+'</div>';return}
- const c=data.counts||{};$('#exCnt').textContent=`대기 ${c.pending||0}, 승인 ${c.approved||0}, 거절 ${c.rejected||0}${c.unchecked?`, 자동 검사 전 ${c.unchecked}`:''}`;
+ const c=data.counts||{};$('#exCnt').textContent=`승인 대기 ${c.pending||0}, 붙일 수 없는 글 ${c.comm||0}, 승인 ${c.approved||0}, 거절 ${c.rejected||0}${c.unchecked?`, 자동 검사 전 ${c.unchecked}`:''}`;
  const opt=(sel)=>(data.topics||[]).map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.t)}</option>`).join('');
  $('#exTT').innerHTML=opt('');$('#exTerms').innerHTML=(data.terms||[]).map(w=>`<div>${esc(w.t||'전체')}: <b>${esc(w.q)}</b> ${w.on?'':'(꺼짐)'} <button data-exoff="${w.id}" data-tid="${esc(w.tid||'')}" data-q="${esc(w.q)}" data-on="${w.on?0:1}">${w.on?'끄기':'켜기'}</button></div>`).join('')||'없어요';
  const fmtN=n=>n==null?'':n>=10000?Math.round(n/1000)/10+'만':String(n);
- $('#exList').innerHTML=(data.items||[]).length?data.items.map(x=>`<div class="card" data-exid="${x.id}"><div class="bk">${x.thumb?`<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer" style="width:120px;height:auto;border-radius:6px">`:''}<div>
+ $('#exList').innerHTML=(st==='comm'?'<div class="card i">디시인사이드, 네이트판 같은 커뮤니티 글이에요. 링크를 붙일 수 있는 곳은 유튜브, X, 인스타그램, 틱톡, Threads뿐이라 따로 모았어요. 처리하지 않고 두어도 괜찮아요.</div>':'')+((data.items||[]).length?data.items.map(x=>`<div class="card" data-exid="${x.id}"><div class="bk">${x.thumb?`<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer" style="width:120px;height:auto;border-radius:6px">`:''}<div>
   <div><span class="st">${esc(x.src)}</span>${x.kind?`<span class="st open">${esc(EXK[x.kind]||x.kind)}</span>`:''}<b>${esc(x.title)}</b></div>
   ${x.why?`<div class="i">${st==='rejected'?'걸러진 이유':'남긴 이유'}: ${esc(x.why)}</div>`:''}${x.vis?`<div class="i">썸네일 AI 판정: ${[x.vis.real_actor?'실사 배우':'',x.vis.game_cg?'게임 그래픽':'',x.vis.talking?'유튜버 토크':'',x.vis.ai_look?'AI 이미지 같음':''].filter(Boolean).join(', ')||'특이점 없음'}${x.vis.note?', '+esc(x.vis.note):''}</div>`:''}${/[?&]t=\d+/.test(x.url)?`<div class="i">이 판 구간부터 재생: ${Math.floor(+(/[?&]t=(\d+)/.exec(x.url)[1])/60)}분 ${+(/[?&]t=(\d+)/.exec(x.url)[1])%60}초</div>`:''}
   <div class="i">${esc(x.author)}${x.views!=null?', 조회 '+fmtN(x.views):''}${x.likes?', 좋아요 '+fmtN(x.likes):''}${x.at?', '+kst(x.at):''}, 점수 ${x.score}</div>
   <div class="i">검색어: ${esc(x.q)}</div>
   <div class="i"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문 열기</a></div></div></div>
   ${st!=='approved'?`<div class="row2" style="margin-top:8px"><select data-ext>${opt(x.tid)}</select><label class="chk"><input type="checkbox" data-exai${x.ai?' checked':''}> AI 콘텐츠</label></div>
-  ${x.site==='web'?'<input data-exalt placeholder="원 게시물 주소(유튜브, X, 인스타그램, 틱톡, Threads)">':''}<input data-exnote placeholder="한마디(선택, 80자)">
-  <div class="act wrap"><button class="ok" data-exok>${st==='rejected'?'되살려서 판에 붙이기':'승인해서 판에 붙이기'}</button>${st==='pending'?'<button data-exno>거절</button>':''}</div>`:`<div class="i">승인됨: ${esc(x.topic||'')}</div>`}</div>`).join(''):'<div class="msg">검수할 링크가 없어요.</div>'}
+  ${exComm(x)?'<div class="i" style="margin-top:8px">이 글은 바로 붙일 수 없어요. 유튜브, X, 인스타그램, 틱톡, Threads에 원래 글이 있을 때만 그 주소를 넣어 주세요.</div><input data-exalt placeholder="원래 글 주소(없으면 비워 두세요)">':''}<input data-exnote placeholder="한마디(선택, 80자)">
+  <div class="act wrap"><button class="ok" data-exok${exComm(x)?' disabled':''}>${exComm(x)?'원래 글로 붙이기':st==='rejected'?'되살려서 투표 페이지에 붙이기':'승인해서 투표 페이지에 붙이기'}</button>${st!=='rejected'?'<button data-exno>거절</button>':''}</div>`:`<div class="i">승인됨: ${esc(x.topic||'')}</div>`}</div>`).join(''):'<div class="msg">볼 링크가 없어요.</div>')}
+document.addEventListener('input',e=>{if(!e.target.matches('[data-exalt]'))return;const b=e.target.closest('[data-exid]').querySelector('[data-exok]');if(b)b.disabled=!e.target.value.trim()});
 document.addEventListener('change',e=>{if(e.target.id==='exSt')exLoad()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-exok],[data-exno],[data-exterm],[data-exoff]');if(!b)return;
  if(b.matches('[data-exterm]')){const {error}=await sb.rpc('watch_term_set',{tid:$('#exTT').value,q:$('#exTQ').value,on_:true});if(error){alert(error.message);return}$('#exTQ').value='';exLoad();return}

@@ -19,6 +19,10 @@
 .adb-tr.t-신인{background:var(--ds-mute)}
 .adb-bid{margin-left:auto;flex:none;border:0;background:#ffffff1f;color:#fff;font-size:10.5px;border-radius:10px;padding:3px 8px;cursor:pointer}
 .adb-arr{margin-left:auto;font-style:normal;font-size:16px;color:#ffffffaa}
+/* 휴대폰 배우 페이지 응원하기 띠 안: 낮게, 아래 줄(입찰 입구) 없이 */
+.p6-ad{margin-top:12px}.p6-ad .adb{min-height:0;padding:9px 12px;gap:5px;border-radius:0}.p6-ad .adb.has-im{padding-right:70px}.p6-ad .adb-im{width:58px}.p6-ad .adb-f{display:none}.p6-ad .adb-h{font-size:12px}.p6-ad .adb-tag{font-size:11px}
+/* 12/31 운영팀 축하 광고: 누를 수 없는 카드는 눌린 반응도 없음 */
+.adb-house:not([data-act]){cursor:default}.adb-house:not([data-act]):active{scale:1}
 .adb-emp{background:var(--ds-s1);box-shadow:inset 0 0 0 1px #ffffff22;border:1px dashed #ffffff33}
 .adb-emp .adb-t{font-size:14px;color:var(--ds-ink)}
 .adb-im{position:absolute;right:0;top:0;bottom:0;width:88px;overflow:hidden;background:rgba(0,0,0,.25)}

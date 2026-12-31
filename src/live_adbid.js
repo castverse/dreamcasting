@@ -35,16 +35,22 @@ function adCfHTML(d,k,key){const nm=d.name?esc(d.name):'';
  <i class="adb-wv" aria-hidden="true"></i><div class="adb-h"><b class="adb-tag cf">상상 CF</b><span>팬들이 고른 어울리는 광고</span></div>
  <div class="adb-t">${nm?nm+'에게 어울리는 광고, ':''}<span class="adb-cat">${esc(d.cat)}</span></div>
  <div class="adb-f"><span>${d.copy?'“'+esc(d.copy)+'”':`팬 표 ${adN(d.votes)}개`}</span><button class="adb-bid" data-act="adb-bidhere" data-k="${k}" data-key="${esc(key)}">이 자리에 팬 광고 걸기 ›</button></div></div>`}
+/* 12/31 운영팀 축하 광고(서버 ad_house, docs/rules/2026-12-31-award-ads.md): 연말 시상식 수상 축하. 누르면 수상 소식(있을 때만) */
+function adHouseHTML(d,k,key){const n=!!d.news;return `<div class="adb adb-house${d.img?' has-im':''}" style="--adbg:${AD_BG[d.bg||0]}"${n?' data-act="adb-house" role="link"':''}>
+ <i class="adb-wv" aria-hidden="true"></i>${d.img?adImgHTML({img_kind:'poster',img:d.img}):''}
+ <div class="adb-h"><b class="adb-tag cf">캐스트버스 운영팀</b><span>축하 인사, 협찬 아님</span></div>
+ <div class="adb-t"><span class="adb-oc">${esc(d.tag)}</span>${esc(d.txt)}</div>
+ <div class="adb-f">${n?'<span>수상 소식 보기 ›</span>':''}<button class="adb-bid" data-act="adb-bidhere" data-k="${k}" data-key="${esc(key)}">나도 팬 광고 걸기 ›</button></div></div>`}
 function adEmptyHTML(d,k,key){return `<div class="adb adb-emp" data-act="adb-bidhere" data-k="${k}" data-key="${esc(key)}" role="button" aria-label="이 자리에 팬 광고 걸기">
  <div class="adb-h"><b class="adb-tag">팬 광고판</b><span>오디션 중</span></div>
  <div class="adb-f"><span>이 자리에 팬 광고 걸기, 최저 ${adN(d.floor)}P</span><em class="adb-arr">›</em></div></div>`}
 async function adServe(el,k,key){if(adOff()||!key)return;el._ad=[k,key];const pv=AD.pv&&AD.pv.k===k&&String(AD.pv.key)===String(key)?AD.pv:null;
  if(pv&&!pv.run){const id='pv:'+pv.d.id;if(el.dataset.ad!==id){el.dataset.ad=id;el.hidden=false;el.innerHTML=adPvHTML(pv)}return}
- const id=k+':'+key+(pv?':me':'');if(el.dataset.ad===id)return;el.dataset.ad=id;
+ const id=k+':'+key+(pv?':me':'');if(el.dataset.ad===id)return;el.dataset.ad=id;el._t='';
  let d=null;try{d=await rpc('ad_serve',{p_kind:k,p_key:String(key)})}catch(e){d=null}
  if(el.dataset.ad!==id)return;if(!d){el.innerHTML=pv?adPvHTML(pv):'';el.hidden=!pv;return}
- el.hidden=false;el.innerHTML=d.t==='fan'?(pv?(d.run===pv.run?adFanHTML(d)+adPvBar(pv):adPvHTML(pv)):adFanHTML(d)):pv?adPvHTML(pv):d.t==='cf'?adCfHTML(d,k,key):adEmptyHTML(d,k,key);
- adWatch(el,id,k,d)}
+ el._hn=d.news||null;el._t=d.t;el.hidden=false;el.innerHTML=d.t==='fan'?(pv?(d.run===pv.run?adFanHTML(d)+adPvBar(pv):adPvHTML(pv)):adFanHTML(d)):pv?adPvHTML(pv):d.t==='house'?adHouseHTML(d,k,key):d.t==='cf'?adCfHTML(d,k,key):adEmptyHTML(d,k,key);
+ adWatch(el,id,k,d);if(el===AD.p6&&typeof p6Act==='function'){p6Act();adMountP6()}}
 /* 노출은 광고가 실제로 눈에 보일 때만 한 번(12/28 David). 숨은 화면에 붙은 자리, 다른 화면이 덮은 자리는 세지 않음 */
 const AD_IO=typeof IntersectionObserver==='function'?new IntersectionObserver(L=>L.forEach(x=>{const s=x.target;clearInterval(s._vt);s._vt=0;if(x.isIntersecting&&s._vw)s._vt=setInterval(()=>adSeen(s),500)}),{threshold:.5}):null;
 function adWatch(el,id,k,d){el._vw={id,k,t:d.t,run:d.run};if(AD_IO){AD_IO.unobserve(el);AD_IO.observe(el)}}
@@ -95,6 +101,9 @@ function adMountBand(){const f=adBand();if(!f||adOff()||!PAGE||PAGE.kind!=='a'||
  const ov=()=>{s8Slant(f);return f.offsetTop+f.offsetHeight-s8Hh()+12};f._y=f._y||f.dataset.y;f.dataset.y=f._y;f.classList.remove('adc-tg');if(ov()>0){f.classList.add('adc-tg');const o=ov();if(o>0){f.dataset.y=f._y-o*796/s8Hh();s8Slant(f)}}s._f=f;s._k=[f.offsetTop,s.style.width,s.offsetHeight,s.dataset.ad].join()}
 /* 칸은 클래스만 바뀌며 넓어져서 아래 감시(칸 추가)가 모를 수 있으므로 누른 뒤에도 한 번 붙임 */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#dtM [data-s8]'))setTimeout(()=>{try{adMountBand()}catch(e){}},30)});
+/* 휴대폰 배우 페이지(12/31, live_m66b.js): 응원하기 띠가 열리면 버튼 아래. 자리가 좁아 팬 광고와 운영팀 축하만, 빈 자리 안내와 상상 CF는 "소식과 기념일" 화면에만 */
+const adP6On=()=>!!(AD.p6&&PAGE&&AD.p6._ad&&String(AD.p6._ad[1])===String(PAGE.pid)&&/^(fan|house)$/.test(AD.p6._t||''));
+function adMountP6(){const b=document.querySelector('#p6Act .p6-ad');if(!b||adOff()||!PAGE||PAGE.kind!=='a'||!PAGE.pid||PAGE.died)return;const s=AD.p6||(AD.p6=adSlotEl('as-p6'));adServe(s,'actor',PAGE.pid);if(adP6On()&&s.parentElement!==b)b.appendChild(s)}
 /* 작품 페이지: 머리 아래 */
 function adMountTopic(){if(adOff()||!SEL||(typeof PAGE!=='undefined'&&PAGE))return;const th=document.querySelector('#topicView>.th');if(!th)return;
  let s=document.querySelector('#topicView>.adslot.as-t');if(!s){s=adSlotEl('as-t');th.insertAdjacentElement('afterend',s)}tpHeadOrder();adServe(s,'topic',SEL)}
@@ -108,7 +117,7 @@ const adDt=()=>typeof DT!=='undefined'&&DT.on;
 function adMountDesk(){if(!adDt())return;const w=document.querySelector('#dtM.v-work .dt-wt'),t=w&&curView()==='deck'&&curTopic();if(!t||!t.cat)return;
  const on=!adOff()&&(!!w.querySelector('[data-dt="wnext"]')||!!(AD.pv&&AD.pv.k==='result'&&AD.pv.key===t.cat));let s=w.querySelector('.dt-ad');if(!on){if(s)s.remove();return}
  if(!s){s=AD.dts||(AD.dts=adSlotEl('dt-ad'));w.appendChild(s)}adServe(s,'result',t.cat)}
-if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMountDesk();adMountBand();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
+if(AD_ON){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{adMountActor();adMountTopic();adMountResult();adMountDesk();adMountBand();adMountP6();adMeCard()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true})}
 
 /* 띠 누르기, 신고 */
 if(AD_ON)document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="adb-"]');if(!b)return;const a=b.dataset.act;
@@ -119,6 +128,7 @@ if(AD_ON)document.addEventListener('click',async e=>{const b=e.target.closest('[
  if(a==='adb-rep'){try{const r=await rpc('ad_report_put',{p_run:+b.dataset.run,p_sid:SID});dSheetClose();toast(r&&r.reports>=3?'신고해 주셔서 고마워요. 이 광고는 숨겼어요':'신고했어요. 운영진이 살펴볼게요');document.querySelectorAll('.adslot').forEach(s=>{s.dataset.ad=''})}catch(x){toast(errMsg?errMsg(x):'잠시 후 다시 시도해 주세요')}track('ad_report',{});return}
  if(a==='adb-go'){const run=+b.dataset.run;rpc('ad_hit',{p_run:run,p_tap:true}).catch(()=>{});track('ad_tap',{m:{k:b.dataset.lk}});
   const k=b.dataset.lk,r=b.dataset.lr,n=b.dataset.ln;if(k==='actor'&&n)hashGo('#a/'+encodeURIComponent(n));else if(k==='topic'&&r)hashGo('#'+r);else if(k==='cf'&&r)hashGo('#cf/'+r);return}
+ if(a==='adb-house'){const s=b.closest('.adslot'),x=s&&s._hn;if(x){track('ad_tap',{m:{k:'house'}});nwSheet(x)}return}
  if(a==='adb-cf'){track('ad_tap',{m:{k:'cf'}});hashGo('#cf/'+b.dataset.tg+(b.dataset.nm?'/'+encodeURIComponent(b.dataset.nm):''));return}
  if(a==='adb-bidhere'){track('ad_tap',{m:{k:'empty'}});adOpen('bid',{kind:b.dataset.k,key:b.dataset.key})}},true);
 

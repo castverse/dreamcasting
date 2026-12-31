@@ -275,7 +275,9 @@ async function react(dry: boolean) {
 headline: 화면 제목, 무슨 소식인지 10~24자, "~래요"나 "~했어요"처럼 말하듯이. 순위와 숫자 자랑은 빼기. work: 이어지는 작품 제목만(기호 없이, 없으면 빈칸). act: 기본은 comment, 첫 방송이나 개봉이나 예고편처럼 널리 알리면 좋은 작품 소식은 repost.
 출력(JSON만): {"items":[{"news":소식 번호,"i":계정 번호,"work":"작품","headline":"제목","act":"comment|repost"}]}
 목록: ${JSON.stringify(list).slice(0, 26000)}`, 3000)).items || [];
-  const todo = pick.map((k) => ({ k, l: list.find((q) => q.news === +k.news) })).filter((x) => x.l && x.l.계정[x.k.i] && !/\d+\s*위|시청률|예능|연예대상/.test(`${x.l.제목} ${x.k.headline}`)).slice(0, room + 3);
+  // 배우 본인 축하는 요약 첫머리의 주인공에게만. 제목에 함께 나온 다른 배우에게 축하하는 것을 막음
+  const subj = (l: any, i: number) => { const c = l.계정[i], at = String(l.요약 || "").indexOf(c.이름); return c.누구 !== "배우 본인" || (at >= 0 && at <= 6); };
+  const todo = pick.map((k) => ({ k, l: list.find((q) => q.news === +k.news) })).filter((x) => x.l && x.l.계정[x.k.i] && subj(x.l, x.k.i) && !/\d+\s*위|시청률|예능|연예대상/.test(`${x.l.제목} ${x.k.headline}`)).slice(0, room + 3);
   if (!todo.length) return { ok: true, put: 0, why: "고를 소식 없음" };
   // 이름이 보이면 문장에 써 버려서, 쓰는 쪽에는 이름을 가리고 넘김
   const hide = (l: any, t: string) => ((N.find((q) => q.id === +l.news)?.names || []) as string[]).filter((x) => x.length > 1).sort((a, b) => b.length - a.length).reduce((o, x) => o.split(x).join("(배우)"), String(t || ""));

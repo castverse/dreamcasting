@@ -128,4 +128,6 @@ if(P6.on&&typeof F5!=='undefined'){
  const again=()=>{if(p6On())setTimeout(renderTabbar,0)};
  if(typeof arcShow==='function'){const g=arcShow;arcShow=function(){const r=g.apply(this,arguments);again();return r}}
  if(typeof arcHide==='function'){const g=arcHide;arcHide=function(){const o=ARC.v,r=g.apply(this,arguments);if(o)again();return r}}
- if(p6On())setTimeout(renderTabbar,0)}
+ if(p6On())setTimeout(renderTabbar,0);
+ /* 12/31: 열어 둔 창을 줄이거나 늘려 배치가 바뀌는 순간에도 메뉴를 다시 그림(아카이브, 이야기가 빠져 있었음) */
+ let was=p6On();new MutationObserver(()=>{const n=p6On();if(n!==was){was=n;setTimeout(renderTabbar,0)}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}

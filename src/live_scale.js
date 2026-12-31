@@ -37,11 +37,14 @@
   for(const n of ['scrollTo','scroll','scrollBy']){const f=window[n];window[n]=function(a,b){if(a&&typeof a==='object'){const o={...a};if('top' in o)o.top*=pq;if('left' in o)o.left*=pq;return f.call(window,o)}return f.call(window,(+a||0)*pq,(+b||0)*pq)}}
   const dp=get(window,'devicePixelRatio');dp&&dp.get&&Object.defineProperty(window,'devicePixelRatio',{configurable:true,get(){return dp.get.call(window)*k},set(){}})}
  const rect=Element.prototype.getBoundingClientRect,hit=Document.prototype.elementFromPoint;
- /* 데스크탑 화면(live_desk.js, 창 폭 600, 높이 400 이상)은 폭 940, 높이 720 기준으로 그림. 창이 그보다 좁으면 통째로 줄임(12/28 David: 노트북의 좁은 창).
+ /* 데스크탑 화면(live_desk.js, 창 폭 600, 높이 400 이상. 폭 750 아래는 가로로 긴 창만)은 폭 940, 높이 720 기준으로 그림. 창이 그보다 좁으면 통째로 줄임(12/28 David: 노트북의 좁은 창).
     전체를 덮는 화면(dt-cov: 입구, 첫 선택, 리포트)은 세로 화면이라 줄이지 않음 */
  let dt0=false;try{dt0=localStorage.getItem('dc_dt')==='0'&&!/[?&]dt=1/.test(location.search)||/[?&]dt=0/.test(location.search)}catch(e){}
- const kPC=(w,h)=>{const a=kOf(w,h);if(dt0||w<600||h<400||D.classList.contains('dt-cov'))return a;const b=Math.min(a,w/940,h/720);return b>.94&&b<1?1:Math.round(b*1000)/1000};
- function fit(){const n=kPC(RW(),RH());if(n!==k||(on&&n!==1)){k=n;if(k!==1){shim();D.style.zoom=k}else D.style.zoom='';D.dataset.k=k;
+ /* 좁은 창(12/31 David: "너무 작거나 하면 레이아웃이 엉망"): 데스크탑 화면을 .8배보다 더 줄여야 하는 세로 창은 휴대폰 배치를 창 폭에 꽉 차게(html[data-nw], 폭은 --nw).
+    크면 키우고(420x760 기준), 휴대폰 화면(360x640)보다 작으면 겹치기 전에 .8배까지 줄임 */
+ const nw=(w,h)=>!dt0&&w<750&&(w<600||h<400||w/h<.9),kNW=(w,h)=>{const a=Math.min(MAX,w/420,h/760),b=a>=1?a:Math.max(.8,Math.min(1,w/360,h/640));return b>.97&&b<1.03?1:Math.round(b*1000)/1000};
+ const kPC=(w,h)=>{if(nw(w,h))return kNW(w,h);const a=kOf(w,h);if(dt0||w<600||h<400||D.classList.contains('dt-cov'))return a;const b=Math.min(a,w/940,h/720);return b>.94&&b<1?1:Math.round(b*1000)/1000};
+ function fit(){const n=kPC(RW(),RH());if(nw(RW(),RH())){D.dataset.nw=1;D.style.setProperty('--nw',Math.round(Math.min(RW()/n,Math.max(360,RH()/n*.9)))+'px')}else if(D.dataset.nw){delete D.dataset.nw;D.style.removeProperty('--nw')}if(n!==k||(on&&n!==1)){k=n;if(k!==1){shim();D.style.zoom=k}else D.style.zoom='';D.dataset.k=k;
    if(on){const t=document.createElement('div');t.style.cssText='position:fixed;left:100px;top:100px;width:100px;height:100px;z-index:2147483647';D.appendChild(t);q=Math.abs(rect.call(t).width-100*k)<1?k:1;/* 배율이 1.06보다 작아도 가려지게 왼쪽 끝(101)으로 잼 */pq=hit.call(document,190*k,190*k)===t&&hit.call(document,101,190)!==t?k:hit.call(document,150,190)===t?1:k;t.remove()}}
   if(on){const s=D.style,h=RH()/k/100,w=RW()/k/100;for(const u of ['','d','s','l']){s.setProperty('--'+u+'vh',h+'px');s.setProperty('--'+u+'vw',w+'px')}s.setProperty('--vmin',Math.min(w,h)+'px');s.setProperty('--vmax',Math.max(w,h)+'px')}}
  fit();addEventListener('resize',fit,true)

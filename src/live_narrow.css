@@ -1,0 +1,13 @@
+/* @load 20261231-0800 좁은 창(마우스 기기의 세로로 긴 작은 창)은 휴대폰 배치를 창 폭에 꽉 차게. 배율과 켜짐은 live_scale.js의 data-nw */
+html[data-nw]{--appw:var(--nw)!important}
+html[data-nw] #wkModal.wkp>#wkBox{max-width:var(--nw)!important}
+/* 낮은 창의 이야기(live_forum.js): 이전 줄 없이 다음 줄만, 이야기 쓰기는 위 줄로 */
+#fo.mb.sh :is(.fo-st,.fo-rl){bottom:0}
+#fo.mb.sh .fo-wr{display:none}
+#fo.mb.sh .fo-w2{display:inline-flex;flex:none;margin-left:4px;height:40px;padding:0 12px;font-size:13.5px}
+#fo.mb.sh .fo-mi b{font-size:13px}
+#fo.dk.npd .fo-pad{display:none}
+/* 배우 띠: 비스듬한 다음 띠가 한 줄 설명 끝을 가리지 않게 조금 위로 */
+html.m66 #p6Act .p6-mb:not(.f) .tx{bottom:14px!important}
+/* 이야기 쓰기의 고르지 않은 태그: 어두운 버튼 바탕에 어두운 글자라 안 보이던 것 */
+html.m66 #fo.mb .fo-tgs .fok:not(.on){color:var(--ds-ink)!important}

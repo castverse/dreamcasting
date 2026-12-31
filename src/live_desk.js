@@ -13,7 +13,7 @@ const dtTry=(f,d)=>{try{return f()}catch(e){return d}};
 /* 배율(live_scale.js)을 걷어 낸 실제 창 크기 */
 /* 창이 좁거나 낮으면(폭 900, 높이 560 아래) 데스크탑 화면을 통째로 줄여 그림. DT.k = 화면 배율 / 줄인 비율, DT.W와 DT.H는 줄이기 전 크기(항상 900x560 이상) */
 const DT_W0=900,DT_H0=560,DT_MINW=600,DT_MINH=400;
-function dtSize(){const k0=+document.documentElement.dataset.k||1,rw=innerWidth*k0,rh=innerHeight*k0,sc=Math.max(.6,Math.min(1,rw/DT_W0,rh/DT_H0)),k=k0/sc;DT.k=k;DT.W=Math.round(innerWidth*k);DT.H=Math.round(innerHeight*k);return DT_ON&&!dtOff&&!dtTouch&&rw>=DT_MINW&&rh>=DT_MINH}
+function dtSize(){const k0=+document.documentElement.dataset.k||1,rw=innerWidth*k0,rh=innerHeight*k0,sc=Math.max(.6,Math.min(1,rw/DT_W0,rh/DT_H0)),k=k0/sc;DT.k=k;DT.W=Math.round(innerWidth*k);DT.H=Math.round(innerHeight*k);return DT_ON&&!dtOff&&!dtTouch&&rw>=DT_MINW&&rh>=DT_MINH&&!document.documentElement.dataset.nw}
 
 /* ---------- 지금 보여 줄 화면 ---------- */
 const DT_COVER='#gate,#onb,#fstov,#dna,#fstBr,#hotov,.hot-ov,#dn9,.exm-on #exmOv';

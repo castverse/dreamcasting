@@ -1,5 +1,5 @@
 /* @load 20261229-0700 완성한 캐스팅 공유(12/29 David, 시안 54번 A안): "내 캐스팅 올리기"와 "친구에게 물어보기"를 나눔
-   올리기: 배우 이름을 크게 쓴 글자 이미지(사진, 득표, 원작 배우 이름 없음)를 피드용, 스토리용으로 만들어 Threads, X, 인스타그램, 저장으로.
+   올리기: 고른 배우의 공개 라이선스 사진과 회색 포스터(사진이 없으면 이름만, 득표와 원작 배우 이름 없음) 이미지를 피드용, 스토리용으로 만들어 Threads, X, 인스타그램, 저장으로.
    친구에게: 내 답은 넣지 않고 질문과 링크만. 휴대폰은 공유 목록, 노트북은 복사하고 버튼 아래 한 줄로 알림(배우 이름을 덮는 토스트를 쓰지 않음).
    규칙은 docs/rules/2026-12-29-cast-share.md. 되돌리기 CS_ON=false */
 var CS_ON=true;const CS={card:'',d:null,f:'feed',b:{},u:{},n:0,asked:null,t:0};
@@ -26,19 +26,28 @@ const csText=d=>`《${d.title}》 ${d.ver}, 내 캐스팅은 이래요. 너라�
 /* ---------- 이미지 ---------- */
 const CS_F="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif",CS_T=Math.tan(8*Math.PI/180);
 let CS_LG=null;
+/* 이미지에 넣을 배우 사진과 포스터(12/30 PT David "응": 링크 카드와 같은 모양). 써도 되는 사진인지는 서버가 정함. 못 받으면 이름만 */
+async function csPhotos(d){if(!CS_CARD||d.rows.some(r=>!r.rid)||location.hostname!=='castverse.app')return null;
+ const L=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+ try{const r=await fetch(`${SB_URL}/functions/v1/sharecard`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify({photos:true,tid:d.tid,rows:d.rows.slice(0,20).map(r=>({rid:r.rid,name:r.keep?'':r.raw,keep:r.keep}))}),signal:AbortSignal.timeout(7000)});if(!r.ok)return null;const j=await r.json();
+  return {po:j.poster?await L(j.poster.data):null,ph:await Promise.all((j.ph||[]).map(async p=>{const im=p&&await L(p.data);return im?{...p,im}:null}))}}catch(e){return null}}
+/* 회색으로 낮춘 포스터를 x0~x1, 0~y1에 */
+function csPoster(c,im,W,y1){const o=document.createElement('canvas');o.width=W;o.height=y1;const g=o.getContext('2d'),k=Math.max(W/im.width,y1/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(y1-h)*.22,w,h);g.globalCompositeOperation='saturation';g.fillStyle='#000';g.fillRect(0,0,W,y1);g.globalCompositeOperation='source-over';
+ g.fillStyle='rgba(11,11,11,.5)';g.fillRect(0,0,W,y1);const q=g.createLinearGradient(0,0,W,0);q.addColorStop(0,'rgba(11,11,11,.5)');q.addColorStop(.75,'rgba(11,11,11,0)');g.fillStyle=q;g.fillRect(0,0,W,y1);c.drawImage(o,0,0)}
 /* 굵은 글자(900)는 휴대폰에서 평소 받지 않으므로 이미지를 만들 때 받음. 4초 안에 못 받으면 있는 글꼴로 */
-async function csReady(d){const s=[d.title,d.ver,'너라면누구를캐스팅할래?가상실제이에요아니원작그대로외역',...d.rows.flatMap(r=>[r.ch,r.name])].join('');
+async function csReady(d,P){const s=[d.title,d.ver,'너라면누구를캐스팅할래?가상실제이에요아니원작그대로외역사진잘라씀',...((P&&P.ph)||[]).map(p=>p?p.by+p.lic:''),...d.rows.flatMap(r=>[r.ch,r.name])].join('');
  if(!document.getElementById('csFont')){const l=document.createElement('link');l.id='csFont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap';l._p=new Promise(r=>{l.onload=l.onerror=r});document.head.appendChild(l)}
  if(!CS_LG){CS_LG=new Image();CS_LG.src='brand/icon-512.png?v=2'}
  const w=(async()=>{await document.getElementById('csFont')._p;await Promise.all([900,700].map(k=>document.fonts.load(`${k} 100px 'Noto Sans KR'`,s)).concat(CS_LG.decode().catch(()=>{})))})();
  await Promise.race([w.catch(()=>{}),new Promise(r=>setTimeout(r,4000))])}
-function csDraw(d,story){const W=1080,H=story?1920:1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),K='#0B0B0B';
+function csDraw(d,story,P){if(P&&P.ph.some(Boolean))return csDrawPh(d,story,P);const W=1080,H=story?1920:1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),K='#0B0B0B';
  const G=story?{sy:281,ss:48,ty:318,py:560,px:360,ry:574,rh:762,qs:50,q:1405,u:0,ws:26,w:1588,ls:104,lx:56,ly:1440}:{sy:90,ss:46,ty:128,py:390,px:350,ry:402,rh:752,qs:42,q:1210,u:1265,ws:24,w:1310,ls:92,lx:64,ly:1204};
  const xl=y=>G.px-(y-G.py)*CS_T,font=(s,w)=>{c.font=`${w} ${s}px ${CS_F}`;try{c.letterSpacing=(w===900?-.045*s:0)+'px'}catch(e){}},wd=t=>c.measureText(t).width;
  const fit=(t,w,max,wt,min)=>{let s=max;font(s,wt);const m=wd(t);if(m>w)s=Math.max(min||20,Math.floor(s*w/m));font(s,wt);return s},cut=(t,w)=>{if(wd(t)<=w)return t;let a=[...t];while(a.length>1&&wd(a.join('')+'…')>w)a.pop();return a.join('').trim()+'…'};
  /* 두 줄이 더 크게 들어가면 띄어쓰기에서 나눔 */
  const two=(t,w,max1,max2,wt,min)=>{const s1=fit(t,w,max1,wt,min);let b={s:s1,L:[t]};const p=t.split(' ');for(let i=1;i<p.length;i++){const L=[p.slice(0,i).join(' '),p.slice(i).join(' ')],s=Math.min(...L.map(x=>fit(x,w,max2,wt,min)));if(s>b.s*1.08)b={s,L}}font(b.s,wt);return b};
  c.fillStyle=K;c.fillRect(0,0,W,H);c.textBaseline='middle';c.textAlign='left';
+ if(P&&P.po)csPoster(c,P.po,W,G.py);
  c.fillStyle='#F4EBD0';fit(d.ver,W-128,G.ss,700);c.fillText(d.ver,64,G.sy);
  c.fillStyle='#fff';{const b=two(d.title,W-118,190,104,900,56),n=b.L.length,lh=b.s*1.06,mid=G.ty+(n>1?124:112);b.L.forEach((x,i)=>c.fillText(cut(x,W-100),58,mid+(i-(n-1)/2)*lh))}
  c.fillStyle='#FF7A1A';c.beginPath();c.moveTo(G.px,G.py);c.lineTo(W,G.py);c.lineTo(W,H);c.lineTo(xl(H),H);c.closePath();c.fill();
@@ -49,6 +58,28 @@ function csDraw(d,story){const W=1080,H=story?1920:1350,cv=document.createElemen
  const ln=(t,s,wt,y)=>{c.fillStyle=K;font(s,wt);c.fillText(t,xl(y)+40,y)};
  ln('너라면 누구를 캐스팅할래?',G.qs,900,G.q);if(G.u)ln('castverse.app',34,700,G.u);ln('가상 캐스팅이에요. 실제 캐스팅이 아니에요.',G.ws,700,G.w);
  if(CS_LG&&CS_LG.naturalWidth)c.drawImage(CS_LG,G.lx,G.ly,G.ls,G.ls);return cv}
+
+/* 사진이 한 장이라도 있을 때: 위는 회색 포스터와 제목, 가운데 사선 칸에 배우, 아래 질문과 사진 출처(라이선스 조건이라 빼지 말 것). 모양은 supabase/functions/sharecard/draw.js와 맞춤 */
+function csDrawPh(d,story,P){const W=1080,H=story?1920:1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),K='#0B0B0B',O='#FF7A1A',GAP=8;
+ const font=(s,w)=>{c.font=`${w} ${s}px ${CS_F}`;try{c.letterSpacing=(w===900?-.045*s:0)+'px'}catch(e){}},wd=(t,s,w)=>{font(s,w);return c.measureText(t).width},tx=(t,x,y,s,w,f)=>{font(s,w);c.fillStyle=f;c.fillText(t,x,y)},cut=(t,s,w,m)=>{if(wd(t,s,w)<=m)return t;const a=[...t];while(a.length>1&&wd(a.join('')+'…',s,w)>m)a.pop();return a.join('').trim()+'…'};
+ /* 띄어쓰기에서만 나눠 칸에 들어가는 가장 큰 크기 */
+ const block=(t,wt,max,w,h,min)=>{for(let s=max;s>=min;s-=2){const L=[];for(const p of t.split(' ')){const l=L[L.length-1];if(l&&wd(l+' '+p,s,wt)<=w)L[L.length-1]=l+' '+p;else L.push(p)}if(L.length*s*1.06<=h&&L.every(x=>wd(x,s,wt)<=w))return {s,L}}return {s:min,L:[cut(t,min,wt,w)]}};
+ c.textBaseline='alphabetic';c.fillStyle=K;c.fillRect(0,0,W,H);
+ let R=d.rows.map((r,i)=>({...r,ph:P.ph[i]||null}));if(R.length>6)R=[...R.slice(0,5),{ch:'',name:`외 ${R.length-5}역`,ph:null}];
+ const cr=[...new Set(R.filter(r=>r.ph).map(r=>`${r.ph.by} (${r.ph.lic})`))].map((t,i,A)=>(i?'':'사진 ')+t+(i<A.length-1?',':', 잘라 씀')),CL=[];for(const t of cr){const l=CL[CL.length-1];if(l&&wd(l+' '+t,18,700)<=W-112)CL[CL.length-1]=l+' '+t;else CL.push(t)}
+ const by=story?1550:H-62-CL.length*24,y0=story?610:380,y1=by-(story?120:116);
+ if(P.po)csPoster(c,P.po,W,y0);
+ {let s=story?48:44;while(s>24&&wd(d.ver,s,700)>W-128)s--;tx(d.ver,64,story?300:88,s,700,'#F4EBD0');const top=story?326:112,b=block(d.title,900,story?150:140,W-124,y0-top-(story?30:26),44);b.L.forEach((t,i)=>tx(t,58,top+b.s*(.95+i*1.06),b.s,900,'#fff'))}
+ const one=R.length===1,L=one?[{...R[0],ph:null},{ph:R[0].ph,ch:'',name:''}]:R,two=L.length>3,m=L.length===4?2:3,lines=two?[L.slice(0,m),L.slice(m)]:[L],hh=(y1-y0)/lines.length;
+ lines.forEach((cs,li)=>{const a0=y0+li*hh+(li?GAP/2:0),a1=y0+(li+1)*hh-(li<lines.length-1?GAP/2:0),h=a1-a0,n=cs.length,md=(a0+a1)/2,X=(i,y)=>i<=0?0:i>=n?W:W*i/n-(y-md)*CS_T;
+  cs.forEach((r,i)=>{const l=y=>X(i,y)+(i?GAP/2:0),z=y=>X(i+1,y)-(i<n-1?GAP/2:0),x0=l(a1),x1=z(a0),bw=x1-x0;c.save();c.beginPath();c.moveTo(l(a0),a0);c.lineTo(z(a0),a0);c.lineTo(z(a1),a1);c.lineTo(l(a1),a1);c.closePath();c.clip();
+   if(r.ph){const p=r.ph,ty=a0+h*(two?.35:.36),tc=(l(ty)+z(ty))/2,cx=(p.fx+p.fw/2)*p.w,cy=(p.fy+p.fh/2)*p.h,k=Math.max(bw/p.w,h/p.h,Math.min((two?.5:.36)*h/(p.fh*p.h),2.4)),ix=Math.min(x0,Math.max(x1-p.w*k,tc-cx*k)),iy=Math.min(a0,Math.max(a1-p.h*k,ty-cy*k));c.drawImage(p.im,ix,iy,p.w*k,p.h*k);
+    if(r.name){const g=c.createLinearGradient(0,a0,0,a1);g.addColorStop(.45,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.78)');g.addColorStop(1,'rgba(0,0,0,.92)');c.fillStyle=g;c.fillRect(x0,a0,bw,h)}}else{c.fillStyle=O;c.fillRect(x0,a0,bw,h)}c.restore();
+   if(!r.name)return;const f=r.ph?'#fff':K,x=l(a1-110)+(i?26:40),w=z(a1-20)-x-14,s0=one?120:n===2?(two?78:96):two?60:72,b=block(r.name,900,s0,w,s0*2.2,28),yb=a1-(two?20:28),yt=yb-b.L.length*b.s*1.06;
+   b.L.forEach((t,j)=>tx(t,x-2,yt+b.s*(.93+j*1.06),b.s,900,f));if(r.ch){const s=two?28:32;tx(cut(r.ch+' 역',s,700,w),x,yt-8,s,700,f)}})});
+ const q=y1+(by-y1)/2;if(CS_LG&&CS_LG.naturalWidth)c.drawImage(CS_LG,48,q-38,76,76);tx('너라면 누구를 캐스팅할래?',144,q+15,42,900,'#fff');{const t='castverse.app',w=wd(t,28,700);tx(t,W-56-w,q+10,28,700,'#F4EBD0')}
+ c.fillStyle=O;c.fillRect(0,by,W,story?62+CL.length*24:H-by);tx('가상 캐스팅이에요. 실제 캐스팅이 아니에요.',56,by+36,24,700,K);CL.forEach((t,i)=>{let s=18;while(s>11&&wd(t,s,700)>W-112)s--;tx(t,56,by+64+i*24,s,700,K)});
+ return cv}
 
 /* ---------- 올리기 화면 ---------- */
 const csI=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k==='x'?'M6 6l12 12M18 6L6 18':k==='ok'?'M5 13l4.5 4.5L19 7':'M9 5l7 7-7 7'}"/></svg>`;
@@ -64,7 +95,7 @@ async function csOpen(d0){if(!d0||!(d0.rows||[]).length)return;const d=csNorm(d0
  <div class="cs-ls">${csRows()}<p class="cs-ms" role="status"></p><div class="cs-tx"><small>함께 올라가는 글</small><p>${esc(csText(d))}<br>castverse.app</p></div></div></div>`;
  (desk?dtEl():document.body).appendChild(el);el.addEventListener('click',csClick);csSeg();if(desk)dtPaint();el.querySelector('.cs-x').focus({preventScroll:true});
  try{track('share_card_open',{m:{k:'team'}});track('share_view',{t:d.tid,r:+d.rid||null,m:{s:'team'}})}catch(e){}
- try{await csReady(d);for(const f of ['feed','story']){const cv=csDraw(d,f==='story'),b=await new Promise(r=>cv.toBlob(r,'image/png'));if(n!==CS.n)return;CS.b[f]=b;CS.u[f]=URL.createObjectURL(b)}csSeg()}catch(e){console.warn('castshare',e);csSay('이미지를 만들지 못했어요. 글과 링크는 올릴 수 있어요')}}
+ try{const P=await csPhotos(d);if(n!==CS.n)return;await csReady(d,P);for(const f of ['feed','story']){const cv=csDraw(d,f==='story',P),b=await new Promise(r=>cv.toBlob(r,'image/png'));if(n!==CS.n)return;CS.b[f]=b;CS.u[f]=URL.createObjectURL(b)}csSeg()}catch(e){console.warn('castshare',e);csSay('이미지를 만들지 못했어요. 글과 링크는 올릴 수 있어요')}}
 function csClose(){const el=document.getElementById('csSh');if(!el)return;const dk=el.classList.contains('dk');el.remove();CS.n++;CS.d=null;if(dk&&typeof dtPaint==='function'){dtPaint();const b=document.querySelector('#dt [data-dt="csup"]');if(b)b.focus({preventScroll:true})}}
 function csSeg(){const el=document.getElementById('csSh');if(!el)return;el.classList.toggle('cs-9',CS.f==='story');el.querySelectorAll('.cs-sg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===CS.f));const u=CS.u[CS.f];if(u)el.querySelector('.cs-im').innerHTML=`<img class="nc-keep" src="${u}" alt="${esc(`${CS.d.title}, 내 캐스팅 ${CS.d.rows.map(r=>r.ch+' '+r.name).join(', ')}`)}">`}
 const csSay=(t,h)=>{const e=document.querySelector('#csSh .cs-ms');if(e){e.innerHTML=esc(t)+(h||'');e.scrollIntoView({block:'nearest'})}};

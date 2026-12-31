@@ -2,6 +2,7 @@
 // POST { tid, rows:[{rid, name, keep}] } -> { code }. 1200x630 그림을 만들어 공개 버킷 share/card/<code>.png에 두고 share_card에 한 줄
 // 화면이 보낸 글자는 그리지 않음: 작품, 배역, 배우 이름은 share_card_src가 서버 자료에서 찾은 것만
 // 배우 사진은 521 share_photo에서 확인된 공개 라이선스 사진만(찍은 사람을 그림 아래에 적음), 포스터는 회색으로 낮춰 왼쪽에
+// {photos:true, tid, rows}: 화면이 "사진으로 올리기" 이미지를 그릴 배우 사진과 포스터. 카드와 같은 확인을 거친 것만
 // {redo:true}(x-buddy-key): 사진을 내린 배우가 든 카드를 다시 그림
 // code는 고른 내용의 해시라 화면이 먼저 알 수 있고, 같은 캐스팅은 한 번만 그림
 import ot from "npm:opentype.js@1.3.4";
@@ -44,14 +45,18 @@ async function jpg(u: string, h?: Record<string, string>) {
 type Src = { tid: string; title: string; cat: string; poster: string | null; rows: { rid: number; ch: string; name: string | null; ph: Record<string, any> | null }[] };
 type Row = { rid: number; name: string; keep: boolean };
 const src = async (tid: string, rows: Row[]): Promise<Src | null> => { const s = await (await fetch(`${SB}/rest/v1/rpc/share_card_src`, { method: "POST", headers: H, body: JSON.stringify({ p_tid: tid, p_rows: rows }), signal: T(5000) })).json(); return s?.tid ? s : null; };
+async function pics(s: Src, w: number) {
+  const pu = String(s.poster || "").replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+\//, `$1w${w}/`);
+  const [poster, ...ph] = await Promise.all([/^https:\/\/(image\.tmdb\.org|images\.igdb\.com|castverse\.app)\//.test(pu) ? jpg(pu) : null, ...s.rows.map((r, i) => r.ph && i < shown(s) ? jpg(`${SB}/storage/v1/object/sharephoto/${+r.ph.pid}.jpg`, { apikey: SR, Authorization: `Bearer ${SR}` }) : null)]);
+  return { poster, ph: ph.map((p, i) => p ? { ...s.rows[i].ph, by: credit(s.rows[i].ph!.by), ...p } : null) };
+}
 // 그림을 만들어 올리고 그림에 얼굴이 들어간 사람 번호를 돌려줌
 // 플리커 이름에 붙는 사는 곳과 주소 앞부분만 줄임. 이름은 그대로
 const credit = (t: string) => String(t).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "").replace(/ from [A-Z].*$/, "").trim();
 const shown = (s: Src) => s.rows.length > 6 ? 5 : 6;
 async function make(code: string, s: Src) {
-  const lk = setup(), pu = String(s.poster || "").replace(/^(https:\/\/image\.tmdb\.org\/t\/p\/)w\d+\//, "$1w500/");
-  const [poster, ...ph] = await Promise.all([/^https:\/\/(image\.tmdb\.org|images\.igdb\.com|castverse\.app)\//.test(pu) ? jpg(pu) : null, ...s.rows.map((r, i) => r.ph && i < shown(s) ? jpg(`${SB}/storage/v1/object/sharephoto/${+r.ph.pid}.jpg`, { apikey: SR, Authorization: `Bearer ${SR}` }) : null)]);
-  const d = { title: String(s.title).trim(), ver: verOf(s.cat), poster, rows: s.rows.map((r, i) => ({ ch: chS(r.ch), name: r.name ? nmS(r.name) : "원작 그대로", ph: ph[i] ? { ...r.ph, by: credit(r.ph!.by), ...ph[i] } : null })) };
+  const lk = setup(), { poster, ph } = await pics(s, 500);
+  const d = { title: String(s.title).trim(), ver: verOf(s.cat), poster, rows: s.rows.map((r, i) => ({ ch: chS(r.ch), name: r.name ? nmS(r.name) : "원작 그대로", ph: ph[i] })) };
   const ch = chars(d), [logo, f7, f9] = await Promise.all([lk, font(700, ch), font(900, ch)]);
   const png = new Resvg(draw(d, f7, f9, logo)).render().asPng();
   await put(code, png);
@@ -83,6 +88,7 @@ Deno.serve(async (req) => {
     if ((b as { redo?: boolean })?.redo) { const k = req.headers.get("x-buddy-key"), ok = k && await (await fetch(`${SB}/rest/v1/rpc/buddy_key_ok`, { method: "POST", headers: H, body: JSON.stringify({ p_k: k }), signal: T(5000) })).json(); return ok === true ? j({ redo: await redo() }) : j({ error: "forbidden" }, 403); }
     const tid = String(b?.tid || "").slice(0, 60), rows = (Array.isArray(b?.rows) ? b!.rows : []).slice(0, 20).map((r) => ({ rid: Math.floor(+(r?.rid || 0)) || 0, name: String(r?.name || "").slice(0, 80), keep: r?.keep === true }));
     if (!/^[\w-]+$/.test(tid) || !rows.length) return j({ error: "bad" }, 400);
+    if ((b as { photos?: boolean }).photos) { const s = await src(tid, rows); return s ? j(await pics(s, 780)) : j({ error: "not_found" }, 404); }
     // 화면(live_castshare.js csCode)과 같은 계산
     const code = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(["2", tid, ...rows.map((r) => `${r.rid}:${r.keep ? "=" : r.name}`)].join("|")))).slice(0, 16);
     const old = await (await fetch(`${SB}/rest/v1/share_card?select=code,pids,redo&code=eq.${code}`, { headers: H, signal: T(5000) })).json();

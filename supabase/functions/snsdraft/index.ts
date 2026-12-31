@@ -59,13 +59,11 @@ const FORMS: Record<string, string> = {
   사물시점: "작품 속 물건이나 장소가 말하는 것처럼 한두 줄. 사람 배우가 정해졌다는 말은 금지",
   유행어: "",
 };
-/** 유행어는 기한이 지나면 스스로 빠짐. 더할 때는 뜻과 출처를 확인하고 until을 꼭 적음 */
-const MEMES = [
-  { t: "난 여기서? 이런 선택을 해버려", how: '배역의 황당한 선택을 한 줄로. 예: 영어는 어깨너머로 배웠고 본업은 소매치기 / 난 여기서? 통역생이 되어버려', until: "2027-01-15" },
-  { t: "OOO을 좋아하세요...", how: "작품 속 불편하거나 이상한 상황을 넣고 말끝을 흐리기. 예: 부부 동반 여행을 좋아하세요...", until: "2027-01-31" },
-  { t: "역시 난 비주류야 킥킥", how: "모두가 고를 답을 나만 안 고르는 상황에", until: "2027-01-31" },
-  { t: "어차피 오늘 울려고 했음", how: "슬픈 결말이나 종영 소식에", until: "2027-01-15" },
-];
+/** 유행어는 표 sns_meme에서 읽음(12/31, 519). 뜻과 출처를 확인하고 기한(until)과 함께 넣으면 기한 뒤에 저절로 빠짐 */
+let MEMES: { t: string; how: string; until: string }[] = [];
+const memes = async () => { const L = await fetch(`${SB}/rest/v1/sns_meme?off=is.false&until=gte.${new Date().toISOString().slice(0, 10)}&select=t,how,until&order=id.desc&limit=6`, { headers: H }).then((r) => r.json()).catch(() => []); MEMES = Array.isArray(L) ? L : []; };
+/** 편성과 별개로 하나 더 쓸 만한 큰 소식 */
+const BIG = "큰 소식(이번 주 개봉, 첫 방송, OTT 공개, 새 시즌 공개, 작품의 큰 상, 새 작품 제작 확정)";
 /** 닳은 틀. 구인 공고 농담이 연달아 네 편 나온 적이 있음(12/31) */
 const WORN = /급구|충원|구인|(사람|분|자리)(을|를)? ?(구해요|구합니다|찾습니다|모십니다)|우대(합니다|해요|$)|지원 자격|채용/;
 const RUN = /고 있고[, ]|이어가고 있|눈길을 끌|화제를 모|이목을/;
@@ -138,15 +136,19 @@ async function card(tid: string, title: string, hook: string, q: string, name: s
   return `${SB}/storage/v1/object/public/share/${path}`;
 }
 
-async function news(dry: boolean, max: number) {
+async function news(dry: boolean, cap: number, day?: string) {
+  // 편성표를 먼저 봄(519). 편성한 글이 있으면 그 글을 승인 화면으로 꺼내고, 큰 소식이 있을 때만 Threads 글 하나를 더함
+  await memes();
+  const pl = await rpc("sns_plan_today", { p_go: !dry, p_day: dry && day || null }), ready = pl.ready > 0, rest = pl.kind === "rest", max = ready || rest ? 1 : cap;
+  const done = (o: Record<string, unknown>) => ({ ...o, plan: pl });
   const cands: any[] = ((await rpc("sns_news_cands")) as any[]).filter((c) => c.roles.length && c.news?.length).slice(0, 12);
-  if (!cands.length) return { ok: true, put: 0, why: "이어지는 소식 없음" };
+  if (!cands.length) return done({ ok: true, put: 0, why: "이어지는 소식 없음" });
   const fm = await forms(), today = new Date().toISOString().slice(0, 10);
   const list = cands.map((c) => ({ id: c.id, 작품: c.title, 상상: FRAME[c.cat] || FRAME.orig, 배역: c.roles.slice(0, 6), 소식: c.news.map((n: any) => ({ id: n.id, 종류: n.kind, 날짜: String(n.pub || "").slice(0, 10), 제목: n.title, 요약: n.summary })) }));
-  const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.
+  const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.${ready || rest ? ` 오늘은 ${ready ? "이미 준비된 글이 있으니" : "쉬는 날이니"} ${BIG}일 때만 고르고, 아니면 반드시 빈 목록을 내세요.` : max > 1 ? ` 두 번째 글은 ${BIG}일 때만 더하세요.` : ""}
 고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
 글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
-형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.${fm.use.includes("현장") ? " 첫 글은 현장 형식을 먼저 시도하고, 그 작품에 누구나 아는 물건이나 존재가 정말 없을 때만 다른 형식으로." : ""}
+형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.${pl.kind === "trend" && fm.use.includes("유행어") ? " 첫 글은 유행어 형식을 먼저 시도하고, 작품에 자연스럽게 맞는 유행어가 없으면 통화나 일정표 같은 다른 형식으로." : pl.kind === "tagline" && !ready && fm.use.includes("현장") ? " 첫 글은 현장 형식을 먼저 시도하고, 그 작품에 누구나 아는 물건이나 존재가 정말 없을 때만 다른 형식으로." : ""}
 ${fm.use.map((f) => `- ${f}: ${f === "유행어" ? "아래 유행어 하나를 작품에 맞게 바꿔 쓰기. " + MEMES.filter((m) => m.until >= today).map((m) => `"${m.t}" (${m.how})`).join(" ") : FORMS[f]}`).join("\n")}
 "/"는 줄바꿈 자리예요. 예시 문장을 그대로 쓰지 말고 작품마다 새로 짓기. 최근에 올린 글과 비슷한 말도 피하기: ${JSON.stringify(fm.past)}
 joke: 형식대로 지은 농담, 12~110자, 여러 줄이면 \\n으로. 그 작품을 아는 사람만 웃을 수 있는 물건, 장소, 설정, 배역의 처지를 하나 콕 집기. 감상("마음이 찡하네요", "기대돼요")은 농담이 아님. 지어낸 제작 사실처럼 들리는 말("소품팀이 예산을 못 정했대요")과 구인 공고 말투("급구", "우대", "충원")는 금지. 사람 아닌 존재나 물건이 준비를 마쳤다는 농담은 괜찮음. 작품이나 소식에 없는 줄거리를 지어내지 않기.
@@ -205,17 +207,17 @@ hook: ${p.hook}
   const cards = got.map((g) => cardFar(g.c.id, g.c.title, g.p.hook, g.p.ask, `${dry ? "dry" : camp}-${g.c.id}`).catch((e) => { log.push("그림: " + String(e).slice(0, 120)); return ""; }));
   for (const [i, g] of got.entries()) {
     const link = (s: string) => `https://castverse.app/?s=sns-${s}-{n}&ro=${g.r.id}#${g.c.id}`;
-    const one = { campaign: camp, seq: i + 1, title: `${g.c.title}, ${g.r.ch}`, topic_id: g.c.id, src: { news: g.n.id, role: g.r.id, form: g.form, url: g.n.url, title: g.n.title, source: g.n.source, pub: g.n.pub, why: g.why } };
+    const one = { campaign: camp, seq: i + 1, title: `${g.c.title}, ${g.r.ch}`, topic_id: g.c.id, src: { slot: ready || rest || i ? "news" : pl.kind, news: g.n.id, role: g.r.id, form: g.form, url: g.n.url, title: g.n.title, source: g.n.source, pub: g.n.pub, why: g.why } };
     // 세 곳 모두 같은 포스터 그림(12/29 David). 그림이 실패하면 Threads와 X는 글만, 인스타그램은 그림이 있어야 해서 뺌
     const img = await cards[i]; if (!img) log.push(`${g.c.id}: 그림 없음`); const images = img ? [img] : [];
     const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}`, images }];
-    if (i === 0) {
+    if (i === 0 && !ready) {
       rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}`, images });
       if (img) rows.push({ ...one, channel: "instagram", body: `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`, images });
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));
   }
-  return { ok: true, stories: got.length, put: ids, log };
+  return done({ ok: true, stories: got.length, put: ids, log });
 }
 
 /* 댓글: Threads 검색은 앱 심사가 끝나야 공개 글이 나옴 */
@@ -363,6 +365,6 @@ Deno.serve(async (req) => {
   // 그림만 다시 만들기: {mode:"card", tid, title, hook, ask, name, poster?: "/포스터.jpg", top?: 0~0.5}
   if (b.mode === "poster") try { return j({ ok: true, pick: await poster(String(b.tid || "")) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.tid || ""), String(b.title || ""), String(b.hook || ""), String(b.ask || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, ""), String(b.poster || ""), Number(b.top ?? 0.08)) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
-  try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(3, c.max_posts || 2))); }
+  try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(2, c.max_posts || 2), b.day)); }
   catch (e) { return j({ ok: false, error: String(e).slice(0, 250) }); }
 });

@@ -3,8 +3,8 @@
 계기: 지인 테스트에서 막 공개된 《재혼 황후》의 소비에슈를 다시 캐스팅해 보고 싶다는 말이 나옴. 12/9의 "원작 영상이 2년 안에 나온 작품은 열지 않음"(250, 262)과 12/13의 리메이크 15년 기준(308)을 바꿈.
 
 - 2년 안에 나온 작품, 올해 나온 작품도 판을 엶. 한국 작품을 한국 배우로 다시 고르는 판(k2)은 연도 제한이 없음
-- 실화(bio)는 그대로 원작 영상이 15년 안이면 열지 않음(그 실존 인물을 막 연기한 배우가 있어서, 12/13 David)
-- 스위치 app_config recent_origin: block2y(2년 기준), block_k2(리메이크 15년), block_bio(실화 15년). 예전 규칙으로 돌아가려면 `update app_config set v = '{"block2y":true,"block_k2":true,"block_bio":true}' where k = 'recent_origin'`. 판정 함수는 전과 같이 topic_too_recent, topic_remake_recent
+- 실화(bio)는 원작 영상이 나온 지 10년이 지나야 엶(12/30 David: "원작이 10년 이전에 나온거면 판으로 반영", 15년에서 바꿈). 연도로만 셈: 올해에서 10을 뺀 해까지(2026년이면 2016년 작품까지). 이유는 그 실존 인물을 막 연기한 배우가 있어서(12/13 David)
+- 스위치 app_config recent_origin: block2y(2년 기준), block_k2(리메이크 10년), block_bio(실화 10년). 예전 규칙으로 돌아가려면 `update app_config set v = '{"block2y":true,"block_k2":true,"block_bio":true}' where k = 'recent_origin'`. 판정 함수는 전과 같이 topic_too_recent, topic_remake_recent
 - 숨겨 두었던 26개 중 재혼 황후만 바로 열고, 나머지 25개는 승인 대기(auto.unhid에 예전 숨김 기록). 후보를 사람이 본 뒤 승인
 - 예전에 자동으로 열렸다 닫힌 최근작 여섯 편은 round_fill skip에 넣어 저절로 다시 열리지 않게 함. 후보를 본 뒤 skip에서 뺌
 - 이미 공개된 작품의 배역은 stage 'dream', orig에 그 배역을 연기한 배우. actor를 채우거나 stage를 airing, cast로 두면 투표가 되지 않음
@@ -15,3 +15,4 @@
 - 《기프트》(aut314647, 일본 드라마)는 제목이 같은 한국 작품 기사 때문에 료 미야시타 역이 김우빈 확정으로 잘못 마감되어 있던 것을 12/26에 되돌림(보도 65, 685, 799, 863은 rejected, "다른 작품"). 제목이 짧은 판은 승인 전에 배역이 cast로 되어 있지 않은지 볼 것
 - 자동 초안: autogen은 아직 안 나온 작품만 거르고(올해 작품은 TMDB 공개일 확인), ipgen은 이미 나온 실사판이면 만들고 아직 안 나온 실사판이 있으면 만들지 않고, 넷플릭스 톱10 초안(ott_draft_todo)은 올해 작품까지
 - 되돌리기: supabase/migrations/down/477, 478. 적용 전 백업 backup.topics_20261226_005340, backup.roles_20261226_005340, backup.app_config_20261226_005340
+- 실화 10년으로 바꾼 것(12/30, supabase/migrations/512_bio_10y.sql): 숨겨 두었던 실화 17편 중 2016년까지의 8편은 승인 대기로 옮김(공개는 David 승인). 나머지 9편은 다시 열 수 있는 날짜만 5년 앞당김. 그 날짜가 되어도 저절로 승인 대기로 옮겨지지는 않음. 되돌리기 down/512_bio_10y.down.sql

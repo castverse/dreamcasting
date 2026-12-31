@@ -70,7 +70,11 @@ async function ready(ch: string, tok: string, id: string) {
 /* Threads가 멀쩡한 링크를 가끔 거절함(12/30 첫 게시, 1분 뒤 같은 글은 올라감). 분명히 거절된 경우(올라가지 않음)만 새로 만들어 두 번 더 시도 */
 const badLink = (e: unknown) => e instanceof PostErr && !e.unsure && (e.sub === 4279047 || /invalid link attachment/i.test(e.message));
 async function postMeta(ch: string, w: any) {
-  for (let i = 0; ; i++) try { return await postMetaOnce(ch, w); } catch (e) { if (i > 1 || !badLink(e)) throw e; await wait(i ? 25000 : 10000); }
+  for (let i = 0; ; i++) try { return await postMetaOnce(ch, w); } catch (e) {
+    // 주제 태그 때문에 거절되면(올라가지 않음) 태그 없이 다시
+    if (w.tag && e instanceof PostErr && !e.unsure && /topic|tag/i.test(e.message)) { console.log("topic_tag", safe(e)); w.tag = null; continue; }
+    if (i > 1 || !badLink(e)) throw e; await wait(i ? 25000 : 10000);
+  }
 }
 async function postMetaOnce(ch: string, w: any) {
   const tok = await token(ch); if (!tok) throw new PostErr("열쇠가 없어요", false, true);
@@ -78,6 +82,7 @@ async function postMetaOnce(ch: string, w: any) {
   if (ac.name.toLowerCase() !== OFFICIAL[ch]) throw new PostErr(`공식 계정(@${OFFICIAL[ch]})이 아니에요`);
   const path = `/${ac.id}/${th ? "threads" : "media"}`, key = th ? "text" : "caption", im: string[] = w.images, base: Record<string, string> = { [key]: w.body };
   if (w.reply_to && th) base.reply_to_id = w.reply_to;
+  if (th && w.tag && !w.reply_to) base.topic_tag = w.tag; // 주제 태그 하나(12/30 PT David, 525)
   if (!th && !im.length) throw new PostErr("인스타그램은 그림이 있어야 올릴 수 있어요");
   let c: any;
   if (im.length > 1) {
@@ -213,6 +218,18 @@ Deno.serve(async (req) => {
         out.push(r.ok && d.success !== false ? { id: i, ok: true } : { id: i, err: safe(d.error?.message || r.status) });
       }
       return j({ ok: true, quota: q.data, out });
+    } catch (e) { return j({ ok: false, err: safe(e) }); }
+  }
+  // 우리 Threads 글(최근 7일)에 달린 답글 읽기. 읽기만 하고 답은 David이 직접. 아직 우리가 답하지 않은 것만
+  if (b.replies === true) {
+    try {
+      const tok = await token("threads"), out: unknown[] = [];
+      const L: any[] = await fetch(`${SB}/rest/v1/sns_post?channel=eq.threads&status=eq.posted&posted_at=gte.${new Date(Date.now() - 7 * 864e5).toISOString()}&select=id,title,ext_id&order=id.desc&limit=20`, { headers: H }).then((r) => r.json());
+      for (const p of L.filter((q) => /^\d+$/.test(q.ext_id || ""))) {
+        const d: any[] = (await meta("threads", tok, `/${p.ext_id}/conversation`, { fields: "id,text,username,permalink,timestamp,replied_to", limit: "50" })).data || [], mine = new Set(d.filter((x) => x.username === OFFICIAL.threads).map((x) => x.replied_to?.id));
+        for (const x of d) if (x.username !== OFFICIAL.threads && !mine.has(x.id)) out.push({ post: p.id, title: p.title, user: x.username, text: String(x.text || "").slice(0, 300), url: x.permalink, at: x.timestamp });
+      }
+      return j({ ok: true, posts: L.length, out });
     } catch (e) { return j({ ok: false, err: safe(e) }); }
   }
   const id = Number.isInteger(b.id) ? b.id : null, res: unknown[] = [];

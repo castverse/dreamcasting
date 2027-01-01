@@ -236,6 +236,15 @@ Deno.serve(async (req) => {
       return j({ ok: true, posts: L.length, out });
     } catch (e) { return j({ ok: false, err: safe(e) }); }
   }
+  if (b.statprobe === true) {
+    const o: Record<string, unknown> = {}, tr = async (k: string, f: () => Promise<unknown>) => { try { o[k] = await f(); } catch (e) { o[k] = { err: safe(e) }; } };
+    const tok = await token("threads");
+    await tr("th_post", () => meta("threads", tok, "/18087728648722769/insights", { metric: "views,likes,replies,reposts,quotes,shares" }));
+    await tr("th_me", () => meta("threads", tok, "/me/threads_insights", { metric: "views,followers_count" }));
+    const T = (n: string) => buf("query($n: String!) { __type(name: $n) { name kind fields { name type { name kind ofType { name kind ofType { name kind ofType { name } } } } } enumValues { name } } }", { n });
+    for (const n of ["Post", "PostMetric", "PostMetrics", "Channel", "Query"]) await tr("b_" + n, () => T(n));
+    return j({ ok: true, o });
+  }
   const id = Number.isInteger(b.id) ? b.id : null, res: unknown[] = [];
   for (let n = 0; n < (id ? 1 : 3); n++) {
     const w = await rpc("sns_claim", { p_id: id }); if (!w) break; if (w.skip) { res.push(w); continue; }

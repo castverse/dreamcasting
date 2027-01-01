@@ -202,6 +202,29 @@ async function check() {
   return out;
 }
 
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+async function stats(dry: boolean) {
+  const L: any[] = await fetch(`${SB}/rest/v1/sns_post?status=eq.posted&kind=eq.post&posted_at=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&select=id,channel,ext_id&order=id.desc&limit=120`, { headers: H }).then((r) => r.json());
+  const rows: any[] = [], acct: any[] = [], err: unknown[] = [];
+  try {
+    const tok = await token("threads");
+    for (const p of L.filter((q) => q.channel === "threads" && /^\d+$/.test(q.ext_id || ""))) try {
+      const m: Record<string, number | null> = {};
+      for (const x of (await meta("threads", tok, `/${p.ext_id}/insights`, { metric: "views,likes,replies,reposts,quotes,shares" })).data || []) m[x.name] = num(x.values?.[0]?.value ?? x.total_value?.value);
+      rows.push({ id: p.id, m });
+    } catch (e) { err.push({ id: p.id, err: safe(e) }); }
+    for (const x of (await meta("threads", tok, "/me/threads_insights", { metric: "followers_count" })).data || []) if (x.name === "followers_count") acct.push({ ch: "threads", followers: num(x.total_value?.value) });
+  } catch (e) { err.push({ ch: "threads", err: safe(e) }); }
+  // Buffer는 30일 1,000번 한도라 열다섯 글씩 한 번에 물음
+  const B = bufKey() ? L.filter((q) => q.channel !== "threads" && /^[0-9a-f]{24}$/.test(q.ext_id || "")) : [];
+  for (let i = 0; i < B.length; i += 15) try {
+    const d = await buf(`query { ${B.slice(i, i + 15).map((p) => `p${p.id}: post(input: { id: "${p.ext_id}" }) { metrics { type value } metricsUpdatedAt }`).join(" ")} }`);
+    for (const p of B.slice(i, i + 15)) { const q = d[`p${p.id}`]; if (q?.metrics?.length) rows.push({ id: p.id, upd: q.metricsUpdatedAt, m: Object.fromEntries(q.metrics.map((x: any) => [String(x.type), num(x.value)])) }); else err.push({ id: p.id, err: "숫자 없음" }); }
+  } catch (e) { err.push({ ch: "buffer", err: safe(e) }); }
+  if (!dry) await rpc("sns_stat_put", { p_rows: rows, p_acct: acct });
+  return { ok: true, posts: L.length, rows, acct, err };
+}
+
 Deno.serve(async (req) => {
   const deny = await opsDeny(req); if (deny) return deny;
   const b = await req.json().catch(() => ({}));
@@ -236,15 +259,8 @@ Deno.serve(async (req) => {
       return j({ ok: true, posts: L.length, out });
     } catch (e) { return j({ ok: false, err: safe(e) }); }
   }
-  if (b.statprobe === true) {
-    const o: Record<string, unknown> = {}, tr = async (k: string, f: () => Promise<unknown>) => { try { o[k] = await f(); } catch (e) { o[k] = { err: safe(e) }; } };
-    const tok = await token("threads");
-    await tr("th_post", () => meta("threads", tok, "/18087728648722769/insights", { metric: "views,likes,replies,reposts,quotes,shares" }));
-    await tr("th_me", () => meta("threads", tok, "/me/threads_insights", { metric: "views,followers_count" }));
-    const T = (n: string) => buf("query($n: String!) { __type(name: $n) { name kind fields { name type { name kind ofType { name kind ofType { name kind ofType { name } } } } } enumValues { name } } }", { n });
-    for (const n of ["Post", "PostMetric", "PostMetrics", "Channel", "Query"]) await tr("b_" + n, () => T(n));
-    return j({ ok: true, o });
-  }
+  // 글별 성과 기록(526). 최근 30일 글의 숫자만 읽어 sns_stat에 하루 한 줄. 답에는 숫자만 담음(Threads 응답의 paging 주소에는 열쇠가 들어 있어 원문을 돌려주지 않음)
+  if (b.stats === true) return j(await stats(b.dry === true));
   const id = Number.isInteger(b.id) ? b.id : null, res: unknown[] = [];
   for (let n = 0; n < (id ? 1 : 3); n++) {
     const w = await rpc("sns_claim", { p_id: id }); if (!w) break; if (w.skip) { res.push(w); continue; }

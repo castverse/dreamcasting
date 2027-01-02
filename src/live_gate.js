@@ -44,7 +44,7 @@ function gateOpen(){if(document.getElementById('gate'))return;const code=(()=>{t
   <form class="gt-f" autocomplete="off"><input id="gtIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="16" placeholder="초대 코드 8자리" aria-label="초대 코드" value="${esc(code)}"><button id="gtGo" type="submit">초대 코드로 계속</button></form>
   <p class="gt-m" id="gtMsg" aria-live="polite"></p>
   <form class="gt-wl" id="gtWl" autocomplete="on" hidden><input id="gtWlE" type="email" inputmode="email" maxlength="200" placeholder="이메일 주소" aria-label="이메일 주소" autocomplete="email"><label class="gt-wlc"><input type="checkbox" id="gtWlA"><span>(필수) 출시와 초대 소식 알림을 위해 이메일을 받는 데 동의해요. 알림을 보낸 뒤 또는 신청 1년 뒤에 지워요.</span></label><button class="gt-wlb2" type="submit">대기 명단 신청하기</button><p class="gt-m" id="gtWlM" aria-live="polite"></p></form>
-  <div class="gt-2"><button type="button" class="gt-lnk" data-act="gt-wl" id="gtWlT">대기 명단 신청하기</button><button type="button" class="gt-lnk" data-act="gt-have">이미 계정이 있어요</button></div>
+  <div class="gt-2"><button type="button" class="gt-lnk" data-act="gt-wl" id="gtWlT">대기 명단 신청하기</button><button type="button" class="gt-lnk" data-act="gt-have">계정이 있으면 로그인</button></div>
   </section>
   <section class="gt-st" id="gtSt2" hidden>
   <button type="button" class="gt-back" data-act="gt-back">‹ 코드 다시 넣기</button>

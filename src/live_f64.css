@@ -81,3 +81,5 @@ html.dt-cov:has(.f64) :is(#tabbar,#cvBack){display:none!important}
 /* 대표 문장 아래 두 줄(12/30 David: 기능마다 동사 하나, 글은 live_gate.js GATE_C) */
 .gs-say{margin:0;color:#111;letter-spacing:-.03em}.gs-say b,.gs-say span{display:block}.gs-say b{font-weight:900;font-size:1.22em}.gs-say span{font-weight:700}
 .f6s .gs-say{font-size:24px;line-height:1.36;white-space:nowrap}.f6s .gs-say.s{font-size:21px}
+/* 입구의 두 길: 대기 명단, 로그인 (1/1 David) */
+.f6s .gw{margin-top:16px;font-size:18px}.f6s .gw p{font-weight:500;white-space:nowrap}.f6s .gw .ul{font-weight:900;margin-left:8px;padding:4px 0}.f6s form.dn .gw{color:inherit}

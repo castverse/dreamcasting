@@ -30,12 +30,20 @@ elif cmd in ('get', 'faces'):   # faces: 이미 받은 사진만 다시 봄(위�
         if not os.path.exists(raw) and cmd == 'faces': continue
         if not os.path.exists(raw):
             if time.time() > end: break
-            time.sleep(max(0, t + gap - time.time())); t = time.time()
-            try: b = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'User-Agent': 'CastverseSharePhoto/1.0 (https://castverse.app/; hello@castverse.app)'}), timeout=40).read()
-            except urllib.error.HTTPError as e:
-                if e.code == 429: print('위키미디어 요청 한도(429). 멈춤. 쉬라는 시간(초):', e.headers.get('Retry-After'), k, x['url'][:60], re.sub(r'(?s)<style.*?</style>|<[^>]+>|\s+', ' ', e.read().decode('utf8', 'ignore')).strip()[-500:], flush=True); break
-                print(k, e.code); continue
-            except Exception as e: print(k, str(e)[:60]); continue
+            if os.environ.get('THUMB') and '//thumb.' not in x['url']: continue
+            b, stop = None, False
+            # 429: 60초 넘게 쉬라고 하면 멈춤. 그보다 짧으면 1, 2, 3분 쉬고 다시(4번 내리 막히면 멈춤). 이번 사진 묶음만의 예외(David 2027-01-01)
+            for n in range(4):
+                time.sleep(max(0, t + max(gap, 60 * n) - time.time()))
+                try: b = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'User-Agent': 'CastverseSharePhoto/1.0 (https://castverse.app/; hello@castverse.app)'}), timeout=40).read(); t = time.time(); break
+                except Exception as e:
+                    t = time.time()
+                    if getattr(e, 'code', 0) != 429: print(k, str(e)[:60], flush=True); break
+                    r = str(e.headers.get('Retry-After') or ''); r = int(r) if r.isdigit() else 600
+                    print(time.strftime('%H:%M:%S'), '429', k, '쉬라는 시간(초)', r, flush=True)
+                    if r > 60 or n == 3: stop = True; break
+            if stop: print('위키미디어 요청 한도. 멈춤', flush=True); break
+            if b is None: continue
             open(raw, 'wb').write(b)
         m = cv2.imdecode(np.fromfile(raw, np.uint8), cv2.IMREAD_COLOR)
         if m is None: F[k] = {'no': 'decode'}; continue

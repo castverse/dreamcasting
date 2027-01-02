@@ -42,6 +42,8 @@ git add -A
 if ! git diff --cached --quiet; then G commit -q -m "$MSG"; fi
 
 git fetch -q origin main && python3 tools/work.py deploycheck || true
+# 새 함수의 실행 권한을 적지 않았으면 알림(2027-01-02부터 기본이 닫힘. 화면이 부르는 함수면 화면이 막힘)
+python3 tools/grant_check.py FETCH_HEAD || true
 
 for TRY in 1 2 3; do
   # 2. 원격 최신 코드 위로 얹기

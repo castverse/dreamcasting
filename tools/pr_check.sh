@@ -78,5 +78,8 @@ if echo "$GRD" | grep -q '^E '; then echo "$GRD"; FAIL=1; elif [ -n "$GRD" ]; th
 # 7. 디자인 기준(12/19 David): 새 CSS는 src/live_ds.css의 --ds-* 값만. 새 파일은 실패, 옛 파일은 알림
 if python3 tools/ds_check.py "$BASE"; then :; else FAIL=1; fi
 
+# 8. 새 함수의 실행 권한(2027-01-02): 기본이 닫힘이라 grant나 revoke를 적었는지
+if python3 tools/grant_check.py "$MB"; then :; else FAIL=1; fi
+
 [ $FAIL = 0 ] && echo "자동 검사 모두 통과" || echo "자동 검사 실패"
 exit $FAIL

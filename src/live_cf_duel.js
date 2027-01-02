@@ -79,7 +79,6 @@ async function cfdOpen(){if(!CFDU.cur){if(!CFDU.q.length){cfdPaint();await cfdFi
 (function(){const s=$('#vsSeg');if(s&&!s.querySelector('[data-m="cf"]'))s.insertAdjacentHTML('beforeend','<a href="#cf" data-m="cf"><b>CF 캐스팅</b><small>광고 모델 누가 찰떡</small></a>');
  if(s&&!$('#cfDuel')){const b=document.createElement('section');b.id='cfDuel';b.className='cfdu';b.setAttribute('aria-label','CF 캐스팅 대결');s.parentNode.insertBefore(b,s.nextSibling)}})();
 (function(){const f=navSpecial;navSpecial=function(h){if(h==='cf'){VIEWX=null;showDeck(false);showHome(false);VIEWX='cf';renderTabbar();scrollTo({top:0});cfdOpen();track('cf_duel_view');return}return f(h)}})();
-(function(){const f=navItems;navItems=function(){const r=f.apply(this,arguments);if(curView()==='cf'){const v=r.find(x=>x[0]==='#vs');if(v)v[3]=true}return r}})();
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-cfd]');if(!t||!t.closest('#cfDuel'))return;e.preventDefault();const d=CFDU.cur;
  if(t.dataset.cfd==='next'){CFDU.n++;track('cf_duel_next',{m:{voted:!!CFDU.res}});cfdNext();scrollTo({top:0,behavior:'smooth'});return}
  if(t.dataset.cfd==='pick'&&d){if(CFDU.vbusy)return;CFDU.vbusy=true;const pick=+t.dataset.id;

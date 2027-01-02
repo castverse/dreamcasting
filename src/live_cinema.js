@@ -35,8 +35,8 @@ let WK_EXPECT=null;const hnorm=h=>h&&h!=='#'?h:'#';
 function closeWork(){const was=$('#wkModal')&&$('#wkModal').classList.contains('on');hideWork();if(!was||!wkParse(location.hash))return;
  if(WK_NAV!=null){const b=WK_NAV;WK_NAV=null;WK_EXPECT=null;history.replaceState(null,'',location.pathname+location.search+(b==='#'?'':b))}else history.replaceState(null,'',location.pathname+location.search)}
 /* 주소 바뀜을 다른 처리보다 먼저 받아서, 시트 열고 닫기로 뒤 화면이 다시 그려지지 않게 함 */
-addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(new URL(e.oldURL).hash);
- if(nw){e.stopImmediatePropagation();if(!old)WK_NAV=hnorm(new URL(e.oldURL).hash);if(!WK||WK.media!==nw.m||+WK.id!==nw.id)openWork(nw.m,nw.id,null,{fromHash:true});return}
+addEventListener('hashchange',e=>{const nw=wkParse(location.hash),old=wkParse(new URL(e.oldURL||location.href,location.href).hash);
+ if(nw){e.stopImmediatePropagation();if(!old)WK_NAV=hnorm(new URL(e.oldURL||location.href,location.href).hash);if(!WK||WK.media!==nw.m||+WK.id!==nw.id)openWork(nw.m,nw.id,null,{fromHash:true});return}
  if(old){hideWork();const want=WK_EXPECT!=null?WK_EXPECT:WK_NAV;WK_EXPECT=null;WK_NAV=null;
   if(want!=null&&hnorm(location.hash)===want){e.stopImmediatePropagation();try{renderTabbar()}catch(x){}}}},true);
 function workFw(d){const ws=(PAGE&&PAGE.works)||[];if(d.i!=null&&ws[d.i])return {fw:ws[d.i],i:d.i};const i=ws.findIndex(w=>+w.id===+d.id&&((w.type==='영화')===(d.media==='movie')));return i>=0?{fw:ws[i],i}:{fw:null,i:null}}

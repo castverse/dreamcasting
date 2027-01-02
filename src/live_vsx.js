@@ -14,6 +14,7 @@ const vsxIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function vsxProg(t){if(t<=0)return 0;if(t>=1)return 1;return t<.14?.35*vsxBack(t/.14):.35+.65*vsxIO((t-.14)/.86)}
 function vsxLook(w){const c=vsxSm(.56,.7,w),g=1-c,b=w<.5?.55+.35*vsxSm(.18,.5,w):.9+.1*c;return `grayscale(${g.toFixed(3)}) brightness(${b.toFixed(3)})${g>.5?' contrast(1.05)':''}`}
 function vsxApply(f,s){const L=vsxL(f),R=vsxR(f);if(!L||!R)return;
+ /* 멈춰 있는 동안은 같은 값을 장마다 다시 쓰지 않음 */const sg=s+'|'+!!f.querySelector(':scope>.hi');if(f._vx===sg&&L._vx===f&&R._vx===f&&L.style.getPropertyValue('--vf')&&R.style.getPropertyValue('--vf')&&f.style.getPropertyValue('--vsbx'))return;f._vx=sg;L._vx=R._vx=f;
  const k=8-4*Math.min(1,Math.abs(s-50)/28),p=x=>Math.max(-5,Math.min(105,x)).toFixed(2)+'%';
  L.style.setProperty('--vc',`polygon(0 0,${p(s+k-1)} 0,${p(s-k-1)} 100%,0 100%)`);R.style.setProperty('--vc',`polygon(${p(s+k+1)} 0,100% 0,100% 100%,${p(s-k+1)} 100%)`);
  L.style.setProperty('--vf',vsxLook(s/100));R.style.setProperty('--vf',vsxLook(1-s/100));
@@ -45,4 +46,4 @@ setInterval(()=>{if(!VSX.raf&&vsxOn()&&document.querySelector('#duel .vsf .fight
 #duel .vsf.vsx.xk-cf .vsxr>.xk-c:not(.win):not(.lose) .xk-ph{filter:none!important}
 #duel .vsf.vsx.xk-cf .vsxr>.xk-c:not(.win):not(.lose) .xk-nm{opacity:var(--vno)!important;transition:opacity .25s!important}
 #duel .vsf.vsx.xk-cf .vsxr:not(:has(.win)) .xk-vs{left:var(--vsbx)!important;transition:none!important}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();

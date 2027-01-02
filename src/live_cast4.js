@@ -4,7 +4,7 @@
    되돌리기 C4_ON=false(예전 큰 그림과 네 칸) */
 const C4_ON=true,C4_T=10000;
 const C4={i:0,v:0,p:0,at:0,run:false,el:null,left:0,busy:false,vsP:null};
-const C4_N=['배역 투표','VS 한판','촉','리그'],C4_K=['cast','vs','pm','league'];
+const C4_N=['배역 투표','VS 한판','촉','리그'];
 const C4_IC={next:'<path d="M9 5l7 7-7 7"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',rank:'<path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/>'};
 const c4Rnd=(a,ic,l)=>`<button type="button" class="ds-btn round" data-act="c4-${a}" aria-label="${l}">${arcIc(C4_IC[ic],20)}</button>`;
 const c4Chip=(t,c)=>t?`<em class="${c||''}">${esc(t)}</em>`:'';

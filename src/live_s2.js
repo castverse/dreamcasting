@@ -31,7 +31,6 @@ setInterval(()=>{document.querySelectorAll('[data-snleft]').forEach(el=>{el.text
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('section');s.id='snView';s.className='snview';s.setAttribute('aria-label','캐스팅 시즌');d.parentNode.insertBefore(s,d)})();
 (function(){const f=navSpecial;navSpecial=function(h){const m=/^season(?:\/(\d+))?$/.exec(h||'');
  if(m){VIEWX=null;showDeck(false);showHome(false);VIEWX='season';renderTabbar();scrollTo({top:0});snRender(m[1]?+m[1]:null);track('season_view',{m:{no:m[1]||''}});return}f(h)}})();
-(function(){const f=navItems;navItems=function(){const a=f.apply(this,arguments);if(curView()==='season'&&a[0])a[0][3]=true;return a}})();
 async function snPast(n){if(SEASON_PAST[n])return SEASON_PAST[n];const [topics,me,board]=await Promise.all([rpc('season_topics',{n}),rpc('season_me',{n}),rpc('season_board',{n,lim:10})]);
  const names=[];for(const t of topics||[])for(const r of t.roles||[]){if(r.mine)names.push(r.mine.name);if(r.win)names.push(r.win.name)}await loadNames(names).catch(()=>{});
  const s={no:n,phase:'result',topics:topics||[],me:me||{},board:board||[]};SEASON_PAST[n]=s;return s}
@@ -97,7 +96,7 @@ function meApply(){const pg=document.querySelector('.pg.user');if(!pg)return;con
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="metab"]');if(!b)return;e.preventDefault();try{localStorage.setItem('meTab',b.dataset.t)}catch(x){}meApply();track('me_tab',{m:{t:b.dataset.t}})});
 
 /* ===== 2단계: 공유 카드 3종(드림팀, 시즌, 내 배우)과 초대 연결 =====
-   배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 예외: VS 카드는 12/5 결정으로 두 배우 TMDB 사진을 넣음(shVsPhotos). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
+   배우와 작품 사진은 쓰지 않는 글자 카드(공식 SNS 원칙과 같음). 예외: VS 카드는 12/5 결정으로 두 배우 TMDB 사진을 넣음(예전 사진 그리기). 안 쓴 초대 코드를 붙여 보내고, 받은 사람은 그 코드로 가입 */
 let INV_CODE=null;
 async function shInvite(){return ''/* 12/14 David: SNS 공유 카드에는 초대 코드를 싣지 않음. 초대는 나 탭 친구 초대(한 번 쓰면 폐기되는 링크)로만 */;if(INV_CODE!==null)return INV_CODE;try{const d=await rpc('my_invites',{});INV_CODE=((d.codes||[]).find(x=>!x.used)||{}).code||''}catch(e){INV_CODE=''}return INV_CODE}
 const SH_W=1080,SH_H=1350,SH_F="'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif";
@@ -225,7 +224,3 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="shsea
 (function(){const f=meMgrHTML;meMgrHTML=function(x){let h=f.apply(this,arguments);if(!x)return h;return h.replace(/<li><a class="nm" href="#a\/[^"]*~(\d+)">/g,(m,pid)=>m).replace(/<\/li>/g,'</li>').replace(/(<li><a class="nm" href="#a\/[^"]*~(\d+)">[\s\S]*?<\/a>)/g,(m,a,pid)=>`${a}<button class="sh-mini" data-act="shactor" data-pid="${pid}" aria-label="최애 배우 카드 만들기">카드</button>`)}})();
 
 /* 12/5: VS 공유 카드용 배우 사진 불러오기(CORS 허용 TMDB, 얼굴 위치 face_get) */
-async function shVsPhotos(names){const ld=u=>new Promise(ok=>{if(!u)return ok(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=u.replace(/\/t\/p\/[a-z0-9]+\//,'/t/p/w780/')});
- const us=names.map(n=>{try{return c2Ph(n)}catch(e){return ''}}),ps=us.map(u=>{const m=/\/([A-Za-z0-9_-]+\.(?:jpg|png))/.exec(u||'');return m&&m[1]});
- let F={};const need=ps.filter(p=>p&&!(typeof PF!=='undefined'&&PF.f[p]));if(need.length){try{F=await rpc('face_get',{paths:need})||{}}catch(e){}}
- const ims=await Promise.all(us.map(ld));ims.forEach((im,i)=>{if(im&&ps[i])im._f=F[ps[i]]||(typeof PF!=='undefined'&&PF.f[ps[i]])||null});return ims}

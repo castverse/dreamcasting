@@ -3,11 +3,7 @@
    2) 하단 7칸: 홈, 작품, 배우, 배역, VS 한판, 촉, 나. VS 한판 안에 배역 투표(공식 결과)와 1:1 대결
    3) 배역 탭: 캐릭터 유형 16, 서사 10, 세계 10 태그로 지금 열린 배역 둘러보기
    4) 포인트(촉에 거는 화폐), 명성(등급 점수), 안목(촉 적중률) 한 화면 설명 */
-const S1IC={mask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c3 1.3 5.7 1.3 8 0 2.3 1.3 5 1.3 8 0v6c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/><path d="M8.5 10.5h1.5M14 10.5h1.5M9 14.5c1.8 1.4 4.2 1.4 6 0"/></svg>'};
 WMODE='explore';try{localStorage.setItem('wMode','explore')}catch(e){}
-navItems=function(){const v=curView(),me=PROF?'#u/'+encodeURIComponent(PROF.nickname):'#me',myPage=v==='page'&&PAGE&&((PAGE.kind==='u'&&PROF&&PAGE.nick===PROF.nickname)||PAGE.kind==='me');
- const unread=(typeof NOTICES!=='undefined'&&NOTICES?NOTICES.filter(x=>!x.read).length:0),aPage=v==='page'&&PAGE&&PAGE.kind==='a';
- return [['#','홈',IC.home,v==='hub'||v==='rank'],['#explore','작품',HIC.film,v==='explore'||v==='topic'],['#actors','배우',HIC.star,v==='actors'||aPage],['#types','배역',S1IC.mask,v==='types'],['#vs','VS 한판',IC.vs,v==='vs'||v==='deck'],['#pm','촉',HIC.chok,v==='pm'],[me,USER?(PROF?'나':'닉네임'):'로그인',IC.user,myPage,unread]]};
 
 /* VS 한판 안의 두 모드 */
 (function(){const d=$('#deck');if(!d)return;const s=document.createElement('nav');s.id='vsSeg';s.className='vsseg';s.setAttribute('aria-label','VS 한판 모드');
@@ -60,22 +56,7 @@ async function rcLoad(tag){const k=tag||'';if(RC.data[k]||RC.busy)return;RC.busy
  try{const d=await rpc('role_catalog',{tag:tag||null})||{roles:[],counts:{}};RC.data[k]=d;await loadNames((d.roles||[]).map(r=>r.top&&r.top.name).filter(Boolean)).catch(()=>{})}catch(e){RC.data[k]={roles:[],counts:{},err:1}}
  RC.busy=false;if(curView()==='types')rcRender()}
 function rcLeft(t){if(!t)return '';const d=Math.ceil((new Date(t)-Date.now())/864e5);return d<=0?'오늘 마감':`D-${d}`}
-function rcCard(r){const u=r.poster||'',nm=chS(r.ch||''),top=r.top&&r.top.name&&+r.top.v>=LOWN?r.top:null,dk=r.stage==='dream'||r.stage==='rumor';
- return `<article class="rc-c"><a class="rc-p" href="#${esc(r.tid)}"><span class="ph"${u?` style="background-image:url('${esc(u)}')"`:''}>${u?'':esc((r.title||'?')[0])}</span></a>
- <div class="rc-b"><a class="rc-t" href="#${esc(r.tid)}"><small>${esc(r.title)}</small><b>${esc(nm)} 역</b></a>${r.descr?`<p>${esc(r.descr)}</p>`:''}
- ${(r.tags||[]).length?`<div class="rc-tg">${r.tags.map(g=>`<button data-act="rctag" data-t="${esc(g.id)}" class="${RC.tag===g.id?'on':''}">${esc(g.l)}</button>`).join('')}</div>`:''}
- <div class="rc-m">${top?`<span class="rc-top">${vsFace(top.name)}<span><small>지금 1위</small><b>${esc(dnS(top.name))}</b></span></span>`:(dk?`<span class="rc-top z"><span><small>후보 ${fmt(r.cands||0)}명</small><b>${r.top&&r.top.name?'표가 모이는 중':'첫 캐스팅을 남겨 보세요'}</b></span></span>`:`<span class="rc-top z"><span><small>캐스팅 확정</small><b>실제 배우와 얼마나 맞나</b></span></span>`)}
- ${dk?`<button class="b sm buy" data-act="s1go" data-tid="${esc(r.tid)}" data-rid="${+r.id}" data-from="types">${r.mine?'내 표 보기':'이 배역으로 한판'}</button>`:`<a class="b sm" href="#${esc(r.tid)}">싱크로율 매기기</a>`}</div>
- <small class="rc-d">${r.closes_at?rcLeft(r.closes_at):''}${dk?`${r.closes_at?', ':''}후보 ${fmt(r.cands||0)}명`:''}</small></div></article>`}
-function rcRender(){const box=$('#rcHub');if(!box)return;const all=RC.data['']||null,cur=RC.data[RC.tag||'']||null,cnt=(all&&all.counts)||{};
- const chips=['A','B','C'].map(g=>{const [lab,list]=RTAG[g],l=list.filter(([id])=>cnt[id]>0);if(!l.length)return '';
-  return `<div class="rc-row"><b>${lab}</b><div>${l.map(([id,nm])=>`<button data-act="rctag" data-t="${id}" class="${RC.tag===id?'on':''}" aria-pressed="${RC.tag===id}">${nm}<small>${cnt[id]}</small></button>`).join('')}</div></div>`}).join('');
- const lab=RC.tag?(Object.values(RTAG).flatMap(x=>x[1]).find(x=>x[0]===RC.tag)||[])[1]:'';
- box.innerHTML=`<div class="ac-hd"><h2>배역</h2><p>지금 투표가 열린 배역을 유형으로 둘러봐요. 마음에 드는 배역은 <b>이 배역으로 한판</b>에서 바로 고를 수 있어요</p></div>
- <div class="rc-f">${chips||(all?'':'<p class="hb-e">유형을 불러오는 중</p>')}</div>
- ${RC.tag?`<div class="rc-on"><span>${esc(lab||'')} 배역</span><button data-act="rctag" data-t="">전체 보기</button></div>`:''}
- <div class="rc-list">${cur?((cur.roles||[]).map(rcCard).join('')||'<p class="hb-e">이 유형으로 열린 배역이 지금은 없어요</p>'):'<p class="hb-e">배역을 불러오는 중</p>'}</div>`;
- if(!all)rcLoad(null);if(RC.tag&&!cur)rcLoad(RC.tag)}
+function rcRender(){}/* 본문은 live_s7.js */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act="rctag"]');if(!b)return;e.preventDefault();const t=b.dataset.t||null;RC.tag=RC.tag===t?null:t;track('types_tag',{m:{t:RC.tag||''}});
  if(curView()!=='types'){hashGo('types');return}rcRender();const f=$('#rcHub .rc-on')||$('#rcHub .rc-list');if(f&&RC.tag)f.scrollIntoView({behavior:'smooth',block:'start'})});
 

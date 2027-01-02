@@ -22,13 +22,6 @@ async function dn9Check(){if(!DNA9_ON||dn9Seen())return;const L=dn9Log();if(L.le
  if(typeof USER!=='undefined'&&USER&&typeof vcLoad==='function'){try{const t=await vcLoad();if(t&&(+t.votes_n||0)>40){localStorage.setItem('dc_dna9','veteran');if(dn9Lk()){opUnlock('veteran');FST.on=false;fstHud()}return}}catch(e){}}
  if(dn9Busy()){clearTimeout(DN9_T);DN9_T=setTimeout(dn9Check,2000);return}
  track('dna9_auto',{m:{n:L.length}});dn9Run()}
-function dn9Pop(n){if(document.getElementById('dn9'))return;try{localStorage.setItem('dc_dna9',String(Date.now()))}catch(e){}
- const w=document.createElement('div');w.id='dn9';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','캐스팅 DNA 분석 제안');
- w.innerHTML=`<div class="dn9-bg" data-act="dn9-later"></div><div class="dn9-card"><div class="dn9-mk" aria-hidden="true"><svg viewBox="-60 -60 120 120"><path d="${dn9Wave()}" fill="#FF7A1A" stroke="#F4F1E8" stroke-width="4"/><text x="0" y="-2" text-anchor="middle">DNA</text><text class="q" x="26" y="22" text-anchor="middle">?</text></svg></div>
-  <p class="dn9-n"><b class="num">${n}</b>표가 모였어요</p><p class="dn9-h" role="heading" aria-level="2">캐스팅 DNA를 분석할 수 있어요</p><p class="dn9-s">내가 고른 배역과 배우 데이터로, 근거와 함께 보여 드려요</p>
-  <button class="dn9-go" data-act="dn9-go">분석 보기</button><button class="dn9-later" data-act="dn9-later">나중에</button></div>`;
- document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('on'));track('dna9_show',{m:{n}})}
-function dn9Wave(){let d='';for(let q=0;q<72;q++){const th=q/72*Math.PI*2,r=44*(1+.075*Math.sin(12*th));d+=(q?'L':'M')+(Math.cos(th)*r).toFixed(1)+' '+(Math.sin(th)*r).toFixed(1)}return d+'Z'}
 function dn9Close(){const w=document.getElementById('dn9');if(w)w.remove()}
 async function dn9Run(){dn9Close();if(document.getElementById('dna'))return;
  const ov=document.createElement('div');ov.id='dna';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','캐스팅 DNA 분석');ov.innerHTML='<div class="dn-load"><b>내가 고른 표를 모으는 중</b><i></i></div>';document.body.appendChild(ov);document.documentElement.classList.add('dn-on');

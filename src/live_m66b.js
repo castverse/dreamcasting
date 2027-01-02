@@ -10,7 +10,7 @@ function p6Fav(){const el=p6FavEl(),x=F5.cur,sc=el&&el.querySelector('.f5-sc');i
  let o=L.findIndex(e=>e.dataset.s===P6.fk);if(o<0){o=Math.max(0,L.findIndex(e=>e.dataset.s==='if'));P6.fk=L[o].dataset.s}
  L.forEach((e,i)=>{if(!e.querySelector(':scope>.p6-bh'))e.insertAdjacentHTML('afterbegin',`<button type="button" class="p6-bh" data-p6s="${e.dataset.s}">${P6_FN[e.dataset.s]||''}</button>`);e.querySelector(':scope>.p6-bh').setAttribute('aria-expanded',i===o)});
  const W=p6W(),H=p6H(),big=H>640,S=p6Sl(),fold=big?40:36,c=L[o];L.forEach((e,i)=>e.classList.toggle('op',i===o));
- const ct=[...c.children].filter(q=>q.matches('.f5-t,.f5-bs,.f5-rs')).reduce((a,q)=>a+q.offsetHeight,0),oh=Math.round(Math.min(Math.max(big?200:176,ct+(big?22:18)),H*.56)),y0=H-54-(L.length-1)*fold-oh;
+ const ct=[...c.children].filter(q=>q.matches('.f5-t,.f5-bs,.f5-rs')).reduce((a,q)=>a+q.offsetHeight,0),oh=Math.round(Math.min(Math.max(big?200:176,ct+30),H*.56)),y0=H-Math.max(54,S)-(L.length-1)*fold-oh;
  p6Bands(L,o,y0,H,fold,oh);
  /* 위 사진: 열린 띠의 사진을 크게 */
  let hd=el.querySelector(':scope>.p6-fh');if(!hd){hd=document.createElement('div');hd.className='p6-fh';el.insertBefore(hd,sc)}const HH=y0+S+4,src=c.querySelector('.f5-h').innerHTML;hd.style.height=HH+'px';
@@ -49,7 +49,7 @@ if(P6.on&&ME3_ON){
 
 /* 가로 띠 묶음: 접힌 띠는 이름과 한 줄, 누르면 그 자리에서 열림 */
 function p6Stack(B,y0,H,open,oh,at){const n=B.length,S=p6Sl(),W=p6W(),any=open>=0,fold=any?(H-y0-S-oh)/(n-1):(H-y0-S)/n,PW=Math.round(W*(any?.46:.5));let y=y0;return B.map((b,i)=>{const on=i===open,h=on?oh:fold,last=i===n-1,hh=Math.ceil(last?H-y:h+S),t=Math.round(y);y+=h;
- return `<div class="p6-mb v${b.c?' '+b.c:''}${on?' on':any?' f':''}" style="top:${t}px;height:${hh}px;z-index:${i+1}">${b.u&&!on?`<span class="ph" style="width:${PW}px">${p6Im(b.u,PW,hh,b.o||{fh:.74,fy:.5,cx:PW*.56},'')}</span>`:''}${on?`<div class="in" style="height:${Math.round(oh)}px">${b.in}</div>`:`<button type="button" class="hd" ${at(b,i)}><span class="tx" style="height:${Math.round(h)}px"><b>${b.nm}</b>${b.s?`<small>${b.s}</small>`:''}</span></button>`}</div>`}).join('')}
+ return `<div class="p6-mb v${b.c?' '+b.c:''}${on?' on':any?' f':''}" style="top:${t}px;height:${hh}px;z-index:${i+1}">${b.u&&!on?`<span class="ph" style="width:${PW}px">${p6Im(b.u,PW,hh,b.o||{fh:.74,fy:.5,cx:PW*.56},'')}</span>`:''}${on?`<div class="in" style="height:${Math.round(oh)}px">${b.in}</div>`:`<button type="button" class="hd" ${at(b,i)}><span class="tx" style="height:${Math.round(h)}px"><b>${b.nm}</b>${b.s&&(any||h>=66)?`<small>${b.s}</small>`:''}</span></button>`}</div>`}).join('')}
 
 /* ---------- 배우: 큰 사진과 이름, 네 띠. 누르면 그 자리에서 열리고, 자세한 것은 예전 네 칸 시트 ---------- */
 const p6ActOn=()=>p6On()&&typeof s8ActOn==='function'&&s8ActOn();
@@ -62,7 +62,7 @@ function p6ActHTML(){const pg=document.querySelector('.pg.actor'),R=ap2R(),nm=dn
   {nm:'캐스팅',c:'o',s:r?`${esc(ch)} 역 후보예요`:r0?'후보인 배역을 모두 골랐어요':'어울릴 배역 찾아 주기',in:r?`<small>《${esc(r.title)}》</small>`+h2(`${esc(ch)},<br>${esc(nm)}에게 한 표?`)+row(p6B('한 표 주기',at('vote',{rid:+r.role_id,tid:r.topic_id,cid:+r.cid}),'k'),p6L('다른 후보와 비교',at('cmp',{rid:+r.role_id,tid:r.topic_id}))):h2('다음엔 어떤 배역이<br>좋을까요?')+row(p6B('어울릴 배역 찾기',at('sub',{k:'cast'}),'k'))},
   {nm:'응원하기',s:dd!=null?(dd===0?'오늘 생일이에요':`생일까지 ${dd}일`):'오늘의 응원',u:ph[1]||'',in:h2(dd===0?(ad?'생일 축하해요':'오늘은 생일이에요<br>축하를 남겨 볼까요?'):ad?'오늘도 응원할게요':'오늘도<br>응원할게요')+row(p6B(cheered?'응원을 보냈어요':'응원 보내기',at('cheer')),p6L('소식과 기념일',at('sub',{k:'cheer'})))+(big?'<div class="p6-ad"></div>':'')},
   {nm:'팬 라운지',s:fan?(posts?`이야기 ${posts}개`:'첫 이야기를 남겨 주세요'):'팬이 되면 열려요',u:ph[2]||'',in:h2('같은 배우를<br>아끼는 사람들')+row(fan?p6B('라운지 들어가기',at('sub',{k:'lounge'})):p6B('팬이 되고 들어가기',at('fanin')))}];
- const oh=ad&&op===2?272:big?222:200,y0=Math.round(op<0?H*.47:H*(big?.37:.3)),HH=y0+S+4,ns=p6Fs(nm,WW-160,big?46:38,22);
+ const oh=ad&&op===2?272:big?222:200,y0=Math.round(op<0?Math.min(H*.47,Math.max(H*.36,H-S-328)):H*(big?.37:.3)),HH=y0+S+4,ns=p6Fs(nm,WW-160,big?46:38,22);
  return `<div class="p6-fh" data-p6a="shut" style="height:${HH}px">${ph[0]?p6Im(ph[0],WW,HH,{fh:.56,fy:op<0?.42:.52},nm):''}</div><div class="p6-sn">${snsLinks('p6-b q p6-sns')}</div><div class="nm" style="top:${y0-(sub||fn>=LOWN||life?(big?66:54):(big?44:34))}px">${sub?`<small>${esc(sub)}</small>`:''}<h1 style="font-size:${ns.toFixed(1)}px">${esc(nm)}</h1>${life?`<small>${life}</small>`:!sub&&fn>=LOWN?`<small>팬 ${fmt(fn)}명이 응원해요</small>`:''}</div><div class="fb" style="top:${y0-46}px">${p6B(died?(fan?'기억하고 있어요':'기억하기'):fan?'팬이에요':'팬 되기',`${at('fan')} aria-pressed="${fan}"`)}</div>${p6Stack(B,y0,H,op,oh,(b,i)=>died?at('sub',{k:b.k}):at('op',{i}))}`}
 function p6Act(){const on=p6ActOn(),R=typeof ap2R==='function'&&ap2R();if(R)R.classList.toggle('p6a',!!on);if(!on)return;let e=R.querySelector(':scope>#p6Act');if(!e){e=document.createElement('div');e.id='p6Act';R.appendChild(e)}const h=p6ActHTML();if(e._h!==h){e._h=h;e.innerHTML=h}}
 if(P6.on&&typeof S8A!=='undefined'){

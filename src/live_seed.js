@@ -6,14 +6,13 @@
 /* 12/18 David: 유저 동선을 다시 짜는 동안 "세 개만 골라 주세요"(시작 화면 home, 세 단계, 확인 화면, 끝 화면 "세 개 다시 골라 볼래요")는 모두 숨김.
    시작 화면(fsOpen('home'))을 여는 자리는 덱(캐스팅)으로 보냄. 화제 판 이어 가기의 "좋아하는 배역으로"(배역 하나만, SD.solo)는 그대로. 되돌리기 SEED_ON=true */
 const SEED_ON=false;
-if(!SEED_ON){try{const st=document.createElement('style');st.textContent='[data-act="sd-again"],[data-act="sd-go"]{display:none!important}';document.head.appendChild(st)}catch(e){}}
+if(!SEED_ON){try{const st=document.createElement('style');st.textContent='[data-act="sd-again"],[data-act="sd-go"]{display:none!important}';document.body.appendChild(st)}catch(e){}}
 const SD={full:{},fullBusy:{},pg:{},on:false,pid:0,name:'',aimg:'',rid:0,rch:'',rt:'',rtid:'',rtitle:'',rimg:'',tid:'',title:'',wkey:'',wimg:'',rows:null,rec:{},back:false};
 function sdLoad(){try{return JSON.parse(localStorage.getItem('dc_seed')||'null')}catch(e){return null}}
 function sdSave(){try{const o=SD.solo?(sdLoad()||{}):{};/* 배역 하나만 고른 때는 전에 고른 배우, 작품을 지우지 않음 */
  localStorage.setItem('dc_seed',JSON.stringify({pid:SD.pid||o.pid||0,name:SD.name||o.name||'',rt:SD.rt,rid:SD.rid,rch:SD.rch,tid:SD.tid||o.tid||'',title:SD.title||o.title||'',wkey:SD.wkey||o.wkey||'',at:Date.now()}))}catch(e){}}
 function sdRep(c){try{return (typeof RTREP!=='undefined'&&RTREP[c])||null}catch(e){return null}}
 function sdRtName(c){try{return (typeof RT16!=='undefined'&&RT16[c])||''}catch(e){return ''}}
-function sdRtDesc(c){try{return (typeof RTDESC!=='undefined'&&RTDESC[c])||''}catch(e){return ''}}
 const SD_K={'sd-a':['actor','최애 배우 하나','배우, 배역, 작품 이름','지금 뜨는 배우',1],'sd-r':['role','최애 배역 하나','배역, 배우, 작품 이름','지금 뜨거운 배역',2],'sd-w':['work','최애 작품 하나','작품, 배우, 배역 이름','지금 보는 작품',3]};
 const sdRole=n=>String(n||'').trim();
 function sdSteps(n){return `<div class="sd-dots" aria-label="세 개 중 ${n}번째">${[1,2,3].map(i=>`<i class="${i<n?'d':i===n?'on':''}"></i>`).join('')}</div>`}

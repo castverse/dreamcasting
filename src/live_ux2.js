@@ -12,15 +12,6 @@ function voteBurst(x,y){if(window.matchMedia&&matchMedia('(prefers-reduced-motio
 (function(){const f=deckPick;deckPick=async function(rid,cid){voteBurst(UX2.x,UX2.y);return f.apply(this,arguments)}})();
 /* ---- 3) 결과: 원작 배우 vs 내 픽 ---- */
 (function(){const f=renderDoneC;renderDoneC=async function(box,t){const r=await f.apply(this,arguments);/* 12/5: 원작 vs 내 픽 비교 손잡이는 숨김(전달 가치 재검토 중). 다시 켜려면 cmpMount(box,t) 호출을 되살림 */return r}})();
-function cmpMount(box,t){const hc=box.querySelector('.hc');if(!hc||hc.querySelector('.cmp'))return;const S=t.roles.map(hcRoleStat).filter(Boolean).filter(s=>s.r.orig&&s.mine&&s.mine.name);if(!S.length)return;
- const s=S[0],o=String(s.r.orig),m=s.mine.name,io=hcImg(o),im=hcImg(m);
- if(!io||!im){if(typeof loadNames==='function'&&!cmpMount.tried){cmpMount.tried=1;loadNames([o,m]).then(()=>{cmpMount.tried=0;cmpMount(box,t)}).catch(()=>{})}return}
- const at=hc.querySelector('.ia-next')||hc.querySelector('.mp-tt');if(!at)return;
- at.insertAdjacentHTML('beforebegin',`<section class="cmp" style="--p:50"><small>${esc(chS(s.r.ch))} 역, 손잡이를 밀어 비교해 봐요</small>
- <div class="cmp-box"><span class="cmp-b" style="background-image:url('${esc(im)}')"></span><span class="cmp-a" style="background-image:url('${esc(io)}')"></span><span class="cmp-line"></span><span class="cmp-h" aria-hidden="true">‹ ›</span>
- <em class="cmp-la">원작 ${esc(dnS(o))}</em><em class="cmp-lb">내 픽 ${esc(dnS(m))}${s.tot&&s.rank===1?', 전체 1위':''}</em>
- <input type="range" min="0" max="100" value="50" aria-label="원작 배우와 내 픽 비교 손잡이"></div></section>`)}
-document.addEventListener('input',e=>{const r=e.target.closest('.cmp input[type=range]');if(!r)return;r.closest('.cmp').style.setProperty('--p',r.value)});
 /* ---- 4) 이야기 맨 위: 오늘 생일, 다가오는 날, 팬아트 벽 ---- */
 async function fdGet(){if(!USER)return null;if(UX2.fd&&Date.now()-UX2.fdAt<300e3)return UX2.fd;try{UX2.fd=await rpc('fan_days',{days:30});UX2.fdAt=Date.now()}catch(e){}return UX2.fd}
 const FDK={birthday:'생일',memorial:'기일',fan:'팬 된 지',fanyear:'팬 된 지'};
@@ -192,7 +183,6 @@ async function meNewLoad(box){let seen=0;try{seen=+localStorage.getItem('dc_me_s
  try{const D=(typeof DECK!=='undefined'&&DECK)||[],now=Date.now(),sn=(TOPICS||[]).filter(t=>isOpen(t)&&new Date(t.closes_at)>now&&new Date(t.closes_at)-now<864e5&&((D.find(d=>d.id===t.id)||{roles:[]}).roles||[]).some(r=>r.mine)).sort((a,b)=>new Date(a.closes_at)-new Date(b.closes_at));MEN.soon=sn.map(t=>t.id);if(sn.length)chips.push(['soon',sn.length>1?`내가 고른 판 ${sn.length}개 결과가 내일`:`《${sn[0].title}》 결과가 내일`,(D.find(d=>d.id===sn[0].id)||{roles:[]}).roles.some(r=>!r.mine)?'남은 배역 마저 고르기':'판 보기'])}catch(e){}
  const h=chips.length?`<b class="mn-h">지난 방문 뒤 새로 온 것</b><div class="mn-row">${chips.map(([k,t,s])=>`<button class="mn-c" data-act="menew" data-k="${k}"><b>${esc(t)}</b><small>${s} ›</small></button>`).join('')}</div>`:`<p class="mn-e">지난 방문 뒤 새로 온 소식은 없어요</p>`;
  MEN.html=h;if(box.isConnected)box.innerHTML=h}
-function meGoTab(t){try{localStorage.setItem('meTab',t)}catch(e){}if(typeof meApply==='function')meApply()}
 document.addEventListener('click',e=>{/* 톱니 설정 시트는 live_set1.js */
  if(e.target.closest('#dSheet [data-act="nickOpen"],#dSheet [data-act="logout"],#dSheet a[href="#welcome"]'))setTimeout(()=>{try{dSheetClose()}catch(x){}},30);
  const c=e.target.closest('[data-act="menew"]');if(!c)return;e.preventDefault();const k=c.dataset.k;try{track('me_new',{m:{k}})}catch(x){}
@@ -534,9 +524,8 @@ addEventListener('resize',vsBarLater);try{visualViewport.addEventListener('resiz
 /* 12/11 David 로딩 개선: 화면이 조립되는 모습(빈 탭, 늦게 붙는 칸으로 밀리는 레이아웃)을 보이지 않게, 첫 화면이 자리를 잡을 때까지 같은 모양의 빈 틀(#bootCv)을 덮어 두었다가 걷음 */
 (function(){const cv=document.getElementById('bootCv');if(!cv)return;let done=false,ok=0;const t0=Date.now();
  const off=()=>{if(done)return;done=true;clearInterval(iv);cv.classList.add('off');setTimeout(()=>cv.remove(),500)};window.bootDone=off;
- const ready=()=>{if(document.querySelector('#onb'))return 'now';if(BOOT_HOME){const c=document.querySelector('.hc .card.on'),b=document.querySelector('.hc .hc-bar');if(!c||!b)return false;if(!ready.at)ready.at=Date.now();const im=c.querySelector('img');if(im&&!im.complete)return false;/* 늦게 붙는 AI 추천 줄까지 자리 잡은 뒤(최대 1.8초) */return !!document.querySelector('.hc .aih')||Date.now()-ready.at>1800}
-  return TOPICS.length>0&&document.readyState==='complete'&&Date.now()-t0>900};
- const iv=setInterval(()=>{const r=ready();if(r==='now')return off();if(r){ok+=150;if(ok>=600)off()}else ok=0;if(Date.now()-t0>7000)off()},150)})();
+ /* 걷는 때는 live_noflash.js bootOk가 정함(12/31: 옛 덱이 그려지기를 기다려 새 첫 화면이 다 된 뒤에도 7초 동안 덮여 있었음). 0.2초 이어서 준비됐으면 걷음 */
+ const iv=setInterval(()=>{let r=false;try{r=bootOk()}catch(e){}if(r==='now')return off();if(r){ok+=50;if(ok>=200)off()}else ok=0;if(Date.now()-t0>7000)off()},50)})();
 /* 12/11 David: 나 탭(캐스팅 감독)에 촉 핵심만 한 장(적중률, 정산 기다리는 촉, 이번 주 촉 순위). 자세한 건 촉 화면의 내 촉, 촉 순위 탭 */
 const MECK={at:0,d:null};
 function meCkHTML(d){const m=d.m||{},r=d.r||{},me=r.me||null,bets=m.bets||[];const wait=bets.filter(b=>!b.result&&b.status!=='void').length;

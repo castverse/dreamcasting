@@ -46,7 +46,7 @@ html:not(.nosk) body .hc .hc-bar.v2 .hb.rd{border:0!important}
 html:not(.nosk) body .vsres{background:transparent!important;border-color:transparent!important}
 html:not(.nosk) body .hc .hc-bar.v2 .hb.rd{background:var(--sf)!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
 /* 직접 적힌 옛 검정을 바탕색으로 */
-html:not(.nosk) .ap2-hero,html:not(.nosk) .ap2-sub,html:not(.nosk) .ap2-sheet,html:not(.nosk) .ap2-tabs,html:not(.nosk) #gate,html:not(.nosk) #bootCv,html:not(.nosk) .fs-ov,html:not(.nosk) #hotov,html:not(.nosk) #dna,html:not(.nosk) #onb,html:not(.nosk) .dsh-p,html:not(.nosk) .sv-pn,html:not(.nosk) .cfdu{background:var(--sf)!important}
+html:not(.nosk) .ap2-hero,html:not(.nosk) .ap2-sub,html:not(.nosk) .ap2-sheet,html:not(.nosk) .ap2-tabs,html:not(.nosk) #gate,html:not(.nosk) .fs-ov,html:not(.nosk) #hotov,html:not(.nosk) #dna,html:not(.nosk) #onb,html:not(.nosk) .dsh-p,html:not(.nosk) .sv-pn,html:not(.nosk) .cfdu{background:var(--sf)!important}
 html:not(.nosk) .ap2-row{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
 html:not(.nosk) .ap2-sheet{border-top-color:transparent!important}
 /* 옛 카드와 창 */

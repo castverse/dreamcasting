@@ -134,16 +134,7 @@ if(AD_ON)document.addEventListener('click',async e=>{const b=e.target.closest('[
 
 /* ---- 나 탭 카드 ---- */
 async function adLoad(force){if(!USER)return null;if(!force&&AD.me&&Date.now()-AD.meAt<30000)return AD.me;try{AD.me=await rpc('my_ads',{});AD.meAt=Date.now();AD.on=!!(AD.me&&AD.me.on)}catch(e){AD.me=null}return AD.me}
-function adCounts(m){const B=(m&&m.bids)||[],R=(m&&m.runs)||[],td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
- return {live:R.filter(r=>r.day===td&&!r.hidden).length,open:B.filter(b=>b.status==='open').length,lose:B.filter(b=>b.status==='open'&&b.lead===false).length,soon:R.filter(r=>r.day>td).length}}
-async function adMeCard(){if(adOff()||typeof PAGE==='undefined'||!PAGE||PAGE.kind!=='u'||!PROF||PAGE.nick!==PROF.nickname)return;const pg=document.querySelector('#page .pg.user');if(!pg||pg.dataset.adc==='1')return;pg.dataset.adc='1';
- const m=await adLoad();if(!m||!m.on){setTimeout(()=>{pg.dataset.adc=''},60000);return}
- if(pg.querySelector('#meAd'))return;const c=adCounts(m),ch=(n,t,cls)=>`<span class="adc-ch${cls?' '+cls:''}">${t} ${n}</span>`;
- const w=document.createElement('section');w.id='meAd';w.className='adc';
- w.innerHTML=`<div class="adc-h"><b>내 팬 광고판</b><span class="adc-p">${adN(m.points)}P</span></div>
- <p class="adc-s">번 포인트로 하루 자리를 사서 내가 만든 팬 광고를 걸어요</p>
- <div class="adc-chs">${ch(c.live,'게재 중','on')}${ch(c.open,'입찰 중')}${c.lose?ch(c.lose,'밀림','dn'):''}${m.tier?`<span class="adc-ch tr">${esc(m.tier)}</span>`:''}</div>
- <button class="adc-go" data-act="ad-open">광고판 열기 ›</button>`;pg.appendChild(w)}
+async function adMeCard(){}/* 본문은 live_me4.js */
 
 /* ---- 콘솔 ---- */
 /* 큰 화면에서 앱 전체를 키우는 배율(live_scale.js)은 데스크탑 창에는 쓰지 않음 */

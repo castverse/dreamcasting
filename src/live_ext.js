@@ -12,10 +12,7 @@ const META=SB_URL+'/functions/v1/meta';
 async function meta(body){const r=await fetch(META,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify(body)});if(!r.ok)throw new Error('정보를 불러오지 못했어요');return r.json()}
 const NOW_Y=new Date().getFullYear();
 let AGE={};try{AGE=JSON.parse(localStorage.getItem('dcAge1')||'{}')}catch(e){}
-let ageBusy=false;
-async function loadAges(names){const need=[...new Set(names)].filter(n=>n&&!(n in AGE)).slice(0,40);if(!need.length||ageBusy)return;ageBusy=true;
- try{const d=await meta({ages:need});Object.assign(AGE,d.ages||{});try{localStorage.setItem('dcAge1',JSON.stringify(AGE))}catch(e){}render()}catch(e){}ageBusy=false}
-const ageAt=(name,y)=>{const b=AGE[name];if(!b)return null;const by=+b.slice(0,4),bm=+b.slice(5,7)||1;if(!by)return null;if(y&&y<NOW_Y)return y-by;const n=new Date();return n.getFullYear()-by-((n.getMonth()+1)<bm?1:0)};
+async function loadAges(){}/* 본문은 live_c2.js */
 /* 배우 나이는 어떤 형태로도 보여 주지 않음 */
 const ageTxt=()=>'';
 const pickLabel=(r,p)=>{const n=pickName(r,p);return n&&p&&p.w?`${n} (《${p.w}》 속 모습)`:n&&p&&p.y?`${n} (${p.y}년)`:n};
@@ -48,7 +45,7 @@ function renderWork(){const box=$('#tWork');if(!box)return;const t=topic();if(!t
 
 /* ---------- 알림 ---------- */
 let NOTICES=[];
-async function loadNotices(){if(!USER||!PROF){NOTICES=[];return}const {data}=await sb.from('notices').select('*').order('created_at',{ascending:false}).limit(30);NOTICES=data||[]}
+async function loadNotices(){}/* 본문은 live_notice.js */
 function bellHTML(){if(!PROF)return '';const n=NOTICES.filter(x=>!x.read).length;return `<details class="bell"><summary aria-label="알림 ${n}개">알림${n?` <i>${n}</i>`:''}</summary><div class="bellp"><div class="sh"><b>내 소식</b><button class="b sm" data-act="readall">모두 읽음</button></div><ul>${NOTICES.map(x=>`<li class="${x.read?'':'new'}"><a href="${x.link&&/^#[\w/-]+$/.test(x.link)?esc(x.link):'#'+esc(x.topic_id||'')}">${esc(x.body)}</a><small>${new Date(x.created_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></li>`).join('')||'<li class="empty3">취향을 등록하면 맞는 소식을 모아 드려요</li>'}</ul><a class="b sm" data-act="tasteGo" href="#u/${encodeURIComponent(PROF.nickname)}">내 페이지에서 취향 고치기</a></div></details>`}
 
 /* ---------- 페이지(배우, 유저) ---------- */
@@ -138,7 +135,7 @@ const BADGES=[
  ['🚩','판 깔아주는 사람','보고 싶은 작품을 새 주제로 제안',s=>s.topics,1]];
 
 /* 나 페이지: 다이어리 목차(아이콘 탭)로 한 장씩 보기 */
-let UPG=null,UPG_D=null;
+let UPG=null;
 function UPGS(d){const me=d&&d.me,un=me?NOTICES.filter(x=>!x.read).length:0;return [me&&['week','📅','주간 결산'],me&&['report','📊','리포트'],['av','🎞️',me?'내 시네마 서재':'시네마 서재'],['vote','🗳️','투표 기록'],['sheet','🎬','시트, 최애 배우'],['badge','🏅','업적'],me&&['taste','💗','내 취향'],me&&['bell','🔔','알림',un||''],me&&['set','⚙️','설정']].filter(Boolean)}
 function upgCur(d){const ks=UPGS(d).map(x=>x[0]);let k=UPG;try{k=k||sessionStorage.getItem('upg')}catch(e){}return ks.includes(k)?k:ks[0]}
 function showUpg(k){UPG=k;try{sessionStorage.setItem('upg',k)}catch(e){}document.querySelectorAll('.dpg').forEach(x=>x.classList.toggle('on',x.dataset.pg===k));document.querySelectorAll('.dindex button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
@@ -199,7 +196,7 @@ function renderUser(d){const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[
 /* ---------- 배우 화력 랭킹 ---------- */
 let FANB=[];
 async function loadFanBoard(){try{FANB=await rpc('fan_board',{lim:10})||[]}catch(e){FANB=[]}}
-function renderFanBoard(){const b=$('#fanb');if(!b)return;b.innerHTML=`<div class="talkf"><input type="text" id="aSearch" maxlength="20" placeholder="배우 이름으로 찾기"><button class="b sm" data-act="asearch">찾기</button></div>`+(FANB.map((r,i)=>`<div class="rk"><b>${i+1}</b><span>${actorLink(r.name,`<b>${esc(r.name)}</b>`)}<small>팬 ${fmt(r.fans)}, 투표 후보 ${r.races}, 1위 ${r.leads}</small></span><b class="num">${fmt(r.votes)}표</b></div>`).join('')||'<p class="empty3">후보가 올라오면 배우별 화력이 집계돼요.</p>')}
+function renderFanBoard(){}/* 본문은 live_c2.js */
 
 /* ---------- 포스터 업로드와 AI 배경 ---------- */
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});

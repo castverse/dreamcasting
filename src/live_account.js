@@ -28,4 +28,4 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act=
 .acd label{display:block;font-size:13px;margin-bottom:6px}.acd input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid rgba(244,241,232,.2);background:#141414;color:#F4F1E8;padding:0 12px;font-size:16px}
 .acd .acd-go{width:100%;margin-top:12px;background:#FF4F7B;color:#0A0A0A;border:0}.acd .acd-go:disabled,.acd .acd-go.off{opacity:.35}
 .acd small{display:block;margin-top:10px;color:rgba(244,241,232,.5);font-size:12px;text-align:center}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();

@@ -16,20 +16,6 @@ function c2Hide(tid,on){if(on)C2CUR.hide.add(tid);else C2CUR.hide.delete(tid);c2
 function c2Day(){return Math.floor((Date.now()+9*3600e3)/864e5)}
 function c2Hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)}
 function c2CurFav(){if(C2CUR.fav||C2CUR.ld||!USER)return;C2CUR.ld=1;rpc('my_fan_actors',{}).then(a=>{C2CUR.fav=new Set((a||[]).map(x=>x.name));if(typeof HOMEV!=='undefined'&&HOMEV)renderShelves()}).catch(()=>{})}
-function c2Curated(open0,soon){c2CurFav();c2HideLoad();const H=C2CUR.hide,open=open0.filter(t=>!H.has(t.id));const hc={},hg={};for(const t of open0)if(H.has(t.id)){hc[t.cat]=(hc[t.cat]||0)+1;for(const g of ((t.work||{}).genres||[]))hg[g]=(hg[g]||0)+1}const used=new Set(soon.map(t=>t.id)),day=c2Day(),pick=(arr,n)=>{const o=[];for(const t of arr){if(o.length>=n)break;if(used.has(t.id))continue;used.add(t.id);o.push(t)}return o};
- const ts=(typeof PROF!=='undefined'&&PROF&&PROF.tastes)||{},cats=new Set(ts.cats||[]),gen=new Set(ts.genres||[]),fav=C2CUR.fav||new Set();
- const cands=t=>{const d=c2Deck(t.id);return d?d.roles.flatMap(r=>r.cands||[]).map(c=>c.name):[]};
- const cont=pick(open.filter(t=>{const p=c2Prog(t);return p>0&&p<100}).sort((a,b)=>c2Prog(b)-c2Prog(a)),6);
- const sc=t=>{let v=0;for(const n of cands(t))if(fav.has(n))v+=3;if(cats.has(t.cat))v+=1;for(const g of ((t.work||{}).genres||[]))if(gen.has(g))v+=1;v-=.5*(hc[t.cat]||0);for(const g of ((t.work||{}).genres||[]))v-=.3*(hg[g]||0);return v+(c2Hash(t.id+day)%100)/1000};
- const mine=pick(open.filter(t=>sc(t)>=1&&c2Prog(t)<100).sort((a,b)=>sc(b)-sc(a)),8);
- const fresh=open.filter(t=>c2Prog(t)===0);const disc=pick(fresh.slice().sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),1);
- const cl=CATS.filter(c=>open.some(t=>t.cat===c.id&&!used.has(t.id))),tc=cl.length?cl[day%cl.length]:null;
- const today=tc?pick(open.filter(t=>t.cat===tc.id).sort((a,b)=>c2Hash(a.id+day)-c2Hash(b.id+day)),8):[];
- const row=(h,arr,more)=>arr.length?`<div class="c2h"><b>${h}</b>${more||''}</div><div class="c2hot c2cur" data-shelf="${esc(h.replace(/:.*/,''))}">${arr.map(t=>c2Card(t,1)).join('')}</div>`:'';
- return `${row('이어서 고르기',cont)}${row(fav.size||cats.size||gen.size?'나를 위한 판':'지금 많이 고르는 판',mine.length?mine:pick(open.slice().sort((a,b)=>(b.votes||b.n_votes||0)-(a.votes||a.n_votes||0)),8))}
- ${disc.length?`<div class="c2h"><b>오늘의 발견</b></div><div class="c2one c2cur" data-shelf="오늘의 발견">${c2Card(disc[0],1)}</div>`:''}
- ${tc?row(`오늘의 원작: ${esc(tc.name)}`,today,`<button class="c2more" data-act="excat" data-c="${esc(tc.id)}">전체 보기</button>`):''}
- <div class="c2allw">${C2CUR.all?`<div class="c2h"><b>열린 판 모두</b></div><div class="c2g">${open.filter(t=>!used.has(t.id)).map(t=>c2Card(t)).join('')}</div>`:`<button class="c2allb" data-act="c2all">열린 판 모두 보기 (${open.length})</button>`}</div>`}
 (function(){let tm=null,fired=0,sx=0,sy=0,pc=null;const end=()=>{clearTimeout(tm);tm=null};
  document.addEventListener('pointerdown',e=>{const c=e.target.closest('.c2cur .c2c');if(!c)return;pc=c;fired=0;sx=e.clientX;sy=e.clientY;end();tm=setTimeout(()=>{fired=1;try{navigator.vibrate&&navigator.vibrate(10)}catch(x){}const tid=decodeURIComponent((c.getAttribute('href')||'').replace(/^#/,''));const t=(TOPICS||[]).find(x=>x.id===tid);if(!t)return;
   dSheet(esc(t.title),`<div class="c2hs"><button class="b buy big" data-act="c2hide" data-t="${esc(tid)}">관심 없어요</button><p>추천 줄에서 빼요. 찾기와 열린 판 모두 보기에는 그대로 있어요</p><button class="lk" data-act="dshx">취소</button></div>`)},550)},{passive:true});
@@ -115,9 +101,6 @@ renderShelves=function(){const box=$('#home');if(!box)return;if(!(DECK&&DECK.len
 /* ---- 지금 화제작(넷플릭스 Top 10, Trakt, TVmaze) ---- */
 var C2BZ=null;
 function c2BzTag(x){return x.kr?`넷플릭스 한국 ${x.kr}위`:x.gl?`넷플릭스 전세계 ${x.gl}위`:x.tt?`Trakt 급상승 ${x.tt}위`:'스트리밍 화제작'}
-function c2Buzz(){if(C2BZ===null){C2BZ=[];sb.rpc('buzz_cards',{n:12}).then(({data})=>{C2BZ=(data||[]);if(HOMEV&&C2BZ.length)renderShelves()}).catch(()=>{})}
- const L=(C2BZ||[]).slice().sort((a,b)=>(b.tid?1:0)-(a.tid?1:0)).slice(0,10);if(!L.length)return'';
- return `<div class="c2h"><b>지금 화제작</b></div><div class="c2bz">${L.map(x=>{const p=x.poster?'https://image.tmdb.org/t/p/w342'+x.poster:'',inner=`<span class="ph"${p?` style="background-image:url('${esc(p)}')"`:''}>${p?'':`<i>${esc(x.title)}</i>`}</span><span class="tg">${esc(c2BzTag(x))}</span><b>${esc(x.title)}</b><small>${x.tid?'판 열림':'판 준비 중'}</small>`;const km=String(x.key||'').split(':');return x.tid?`<a class="bz on" href="#${esc(x.tid)}">${inner}</a>`:km[1]?`<button class="bz" data-act="wk-open" data-m="${km[0]==='movie'?'movie':'tv'}" data-id="${+km[1]}" aria-label="${esc(x.title)} 자세히">${inner}</button>`:`<span class="bz">${inner}</span>`}).join('')}</div>`}
 
 /* ---- 작품 상세: 배역 보드 ---- */
 var C2SEL=null;
@@ -159,8 +142,6 @@ renderFanBoard=function(){const b=$('#fanb');if(!b)return;const L=FANB.slice().s
  loadOrig(L.map(x=>x.name)).then(ch=>{if(ch)renderFanBoard()});
  b.innerHTML=c2Pod(L,x=>c2Ph(x.name),x=>`${fmt(x.votes)}표`,href)+`<div class="c2rk">${L.slice(3).map((x,i)=>{const u=c2Ph(x.name);return `<a class="c2rr" href="${href(x)}"><span class="n">${i+4}</span><span class="av"${u?` style="background-image:url('${esc(u)}')"`:''}></span><span class="nm"><b>${esc(x._n)}</b><small>팬 ${fmt(x.fans)}, 1위 ${x.leads}</small></span><span class="v">${fmt(x.votes)}<small>표</small></span></a>`}).join('')}</div>
  <div class="c2srch"><input type="text" id="aSearch" maxlength="20" placeholder="배우 찾기" aria-label="배우 이름"><button data-act="asearch" aria-label="찾기"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button></div>`};
-renderRank=function(){const b=$('#rank');if(!b)return;if(!LEAD.length){b.innerHTML='<p class="empty3">아직 순위가 없어요</p>';return}
- b.innerHTML=`<div class="c2rk">${LEAD.slice(0,10).map((r,i)=>`<a class="c2rr${PROF&&r.id===PROF.id?' me':''}" href="#u/${encodeURIComponent(r.nickname)}"><span class="n">${i+1}</span><span class="av ini">${esc(String(r.nickname).slice(0,1))}</span><span class="nm"><b>${esc(r.nickname)}</b><small>${GRADES[grade(fm(r))][1]}</small></span><span class="v">${fmt(fm(r))}<small>명성</small></span></a>`).join('')}</div>`};
 (function(){document.querySelectorAll('.rknav button > span[aria-hidden]').forEach(s=>s.remove());const side=document.querySelector('.side');if(side&&!side.querySelector('.c2rt')){const h=document.createElement('div');h.className='c2rt';h.innerHTML='<small>지금 캐스트버스에서</small><h1>누가 <em>가장 뜨거울</em>까요</h1>';side.insertBefore(h,side.firstChild)}})();
 
 /* ---- 나 (유저 페이지) v2 ---- */
@@ -179,7 +160,6 @@ function c2Bubbles(box){cancelAnimationFrame(C2BUB);if(!box||!box.isConnected)re
    if(o>0){const nx=dx/d,ny=dy/d,ma=a===drag?1e9:a.m,mc=c===drag?1e9:c.m,ta=mc/(ma+mc),tc=ma/(ma+mc);a.x-=nx*o*ta;a.y-=ny*o*ta;c.x+=nx*o*tc;c.y+=ny*o*tc;
     const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const k=-1.6*rv/(1/a.m+1/c.m);if(a!==drag){a.vx-=k/a.m*nx;a.vy-=k/a.m*ny}if(c!==drag){c.vx+=k/c.m*nx;c.vy+=k/c.m*ny}}}}
   for(const b of B)b.el.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px)`;C2BUB=requestAnimationFrame(step)};step()}
-let C2TR=null;
 
 (function(){const f=renderUser;renderUser=function(d){f(d);try{c2User(d)}catch(e){console.error(e)}}})();
 function c2User(d){const pg=document.querySelector('.pg.user');if(!pg)return;pg.dataset.me=d.me?'1':'0';const p=d.profile,s=d.stats,F=fm(p),g=grade(F),nx=GRADES[g+1],prog=nx?clamp((F-GRADES[g][0])/(nx[0]-GRADES[g][0]),0,1):1,rate=s.decided?Math.round(s.hits/s.decided*100):null;
@@ -239,9 +219,6 @@ document.addEventListener('click',e=>{const d=DUEL;if(!d||!d.kind)return;const b
 
 /* ---- P2 15: 배우 페이지, 남의 페이지에서는 들어온 탭을 그대로 켜 둠 ---- */
 var C2TAB='#';
-(function(){const f=navItems;navItems=function(){const L=f(),v=curView(),own=L[4][3];
- if(v==='page'&&PAGE&&!own&&(PAGE.kind==='a'||PAGE.kind==='u')){L.forEach(x=>x[3]=x[0]===C2TAB)}
- else{const on=L.find(x=>x[3]);if(on)C2TAB=on[0]}return L}})();
 
 /* ---- P2 17: 육각 타일 작품명은 단어 단위로 줄여 두 줄까지 ---- */
 function c2HexLab(t){t=String(t||'').replace(/&amp;/g,'&');if(t.length<=6)return t;const w=t.split(/\s+/);let o='';for(const x of w){if((o+' '+x).trim().length>9)break;o=(o+' '+x).trim()}
@@ -300,12 +277,6 @@ function c2GenPoster(t){if(!t)return '';if(C2GP[t.id])return C2GP[t.id];let h=0;
 
 /* ---- 역대 배역 대결(legacy): 같은 배역을 맡은 실사 배우끼리. 결과 뒤에 배역 연표 ---- */
 (function(){const _sides=vsSides;vsSides=function(){const d=DUEL;if(d&&d.kind==='legacy'){const A={key:'a',w:String(d.a.id),n:d.a.name,y:d.a.year,wk:d.a.work},B={key:'b',w:String(d.b.id),n:d.b.name,y:d.b.year,wk:d.b.work};return d.flip?[B,A]:[A,B]}return _sides()}})();
-vsTrySpecial=async function(first){if(first)return false;VS_N++;if(VS_N%3!==0)return false;
- const cyc=['chem'],st=0 /* 원작 배우가 후보로 나오는 원작 대 새 얼굴, 역대 대결은 내 픽에서 뺌 (11/25) */,order=[cyc[st]].concat(cyc.filter((_,i)=>i!==st));
- for(const k of order){const s=k==='legacy'?await rpc('vs_legacy',{skip:VS_SKIP}).catch(()=>null):await rpc('vs_special',{k,prefer:SEL||null,skip:VS_SKIP}).catch(()=>null);
-  if(s&&s.kind){let names;if(s.kind==='legacy'){for(const x of [s.a,s.b])if(x.p&&!IMG['p:'+x.name])IMG['p:'+x.name]='https://image.tmdb.org/t/p/w500'+x.p;names=[s.a.name,s.b.name]}else names=s.kind==='chem'?[s.a.m.name,s.a.f.name,s.b.m.name,s.b.f.name]:[s.orig,s.c.name];
-   await duelImgs(names);DUEL={...s,flip:Math.random()<.5,res:null,t0:performance.now()};track&&track('vs_special',{t:s.tid,r:s.rid||null,m:{k:s.kind}});return true}}
- return false};
 
 /* ===== VS 연속 보상(11/25): 오늘 5, 10, 20판에 포인트 +10, +20, +50. 3판마다 특별 대결(역대 배역, 원작, 케미) ===== */
 const VSM=[5,10,20],VSP={5:10,10:20,20:50};let VS_DONE=new Set();
@@ -337,7 +308,7 @@ function vsResHTML(a,b,pa,n,mine){if(pa==null)return `<div class="vsres wait"><p
    민심 픽 정답은 그 판 마감 때 실제 득표. 정산할 때 내 표는 빼고 셈. 배역 표가 20표 미만이면 돌려받음
    포인트는 충전, 현금, 상품권 교환이 없음 */
 let VSMODE='mine';const PM={want:null,list:null,i:0,side:null,stake:30,done:null,mine:null,busy:false};
-function vsTabsHTML(){return `<div class="vstabs" role="tablist"><button role="tab" aria-selected="${VSMODE==='mine'}" class="${VSMODE==='mine'?'on':''}" data-act="vsmode" data-m="mine"><b>내 픽</b><small>내 취향대로</small></button><button role="tab" aria-selected="${VSMODE==='pm'}" class="${VSMODE==='pm'?'on':''}" data-act="vsmode" data-m="pm"><b>민심 픽</b><small>모두의 선택 맞히기</small></button></div>`}
+function vsTabsHTML(){}/* 본문은 live_s1.js */
 (function(){const f=renderDuel;renderDuel=function(){const box=$('#duel');if(VSMODE==='pm'&&box){pmRender(box);return}const r=f.apply(this,arguments);if(box&&box.firstElementChild&&!box.querySelector('.vstabs'))box.insertAdjacentHTML('afterbegin',vsTabsHTML());return r}})();
 async function pmLoad(force){if(PM.list&&!force&&!PM.err)return;try{PM.list=await rpc('pm_feed',{lim:30})||[];PM.err=0}catch(e){/* 12/23: 받지 못한 것을 '열린 촉이 없음'으로 굳히지 않음 */PM.list=PM.list||[];PM.err=1;toast(errMsg(e))}PM.i=0;if(PM.want){const j=PM.list.findIndex(x=>+x.id===+PM.want);if(j>0)PM.list.unshift(PM.list.splice(j,1)[0]);PM.want=null}
  try{await loadNames(PM.list.slice(0,8).filter(m=>m.kind==='role'||m.kind==='pv'||m.kind==='vs').flatMap(m=>[m.a.name,m.b.name]))}catch(e){}
@@ -347,31 +318,7 @@ function pmEnd(t){const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()
 function pmLeft(t){const ms=new Date(t)-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>0?`D-${d}`:h>0?`${h}시간 남음`:'곧 마감'}
 const PMK={role:{tag:'팬 투표',res:'판이 마감되면 실제 득표로 정산'},nf_kr:{tag:'넷플릭스 한국 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},pv:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 정산'},box:{tag:'극장 관객 수',res:'그날 박스오피스 집계가 나오면 정산'},vs:{tag:'VS 한판',res:'기간 동안 VS 한판 결과로 정산'},pvb:{tag:'위키백과 조회수',res:'7일 조회수가 모이면 지난 7일과 비교해 정산'},ev:{tag:'사건 예측',res:'관련 보도를 확인해 정산, 정산일까지 보도가 없으면 아니오로 정산, 가리지 못하면 돌려줌'},nf_gl:{tag:'넷플릭스 세계 순위',res:'다음 주 넷플릭스 공식 순위가 나오면 정산'},nfin:{tag:'넷플릭스 Top 10',res:'다음 주 넷플릭스 한국 순위가 나오면 정산'},yt:{tag:'유튜브 화제성',res:'일주일 뒤 작품 관련 영상의 30일 조회수로 정산'},hx:{tag:'화제성 지수',res:'7일 뒤 화제성 지수로 정산. 지수는 최근 7일 뉴스 언급 45%, TMDB 인기도 40%, 위키백과 조회수 15%를 비교군 안 백분위(0~100)로 합친 값'}};
 /* 확률 변화 그래프: 예측이 걸릴 때마다 기록한 A쪽 포인트 비율 */
-function pmChart(m){const h=(m.hist||[]).slice();const now=Date.now()/1000,cur=(+m.sa+ +m.sb)?(+m.sa/(+m.sa+ +m.sb)):.5;
- if(!h.length)h.push([now-3600,.5]);h.push([now,cur]);const t0=h[0][0],t1=Math.max(h[h.length-1][0],t0+1),W=300,H=64;
- const pt=h.map(([t,p])=>[((t-t0)/(t1-t0))*W,H-4-(+p)*(H-8)]),path=pt.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
- return `<svg class="pm-ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="mid"/><path d="${path}" class="ln"/><circle cx="${pt[pt.length-1][0]}" cy="${pt[pt.length-1][1]}" r="3.5" class="dot"/></svg>`}
-function pmFace(m,k,W,H){const c=m[k];if(m.kind==='nfin'&&m.a.img&&k==='a'){return `<span class="ph pm-po" style="background-image:url('${esc(m.a.img)}')"></span>`}if(m.kind==='ev'||m.kind==='pvb'||m.kind==='nfin'){const up=k==='a';return `<span class="ph pm-yn ${up?'y':'n'}"><svg viewBox="0 0 24 24" aria-hidden="true">${m.kind==='pvb'?(up?'<path d="M12 19V5M6 11l6-6 6 6"/>':'<path d="M12 5v14M6 13l6 6 6-6"/>'):(up?'<path d="M5 12.5l4.5 4.5L19 7"/>':'<path d="M6 6l12 12M18 6L6 18"/>')}</svg></span>`}if(m.kind==='nf_kr'||m.kind==='nf_gl'||m.kind==='yt'||m.kind==='box'){return c.img?`<span class="ph pm-po" style="background-image:url('${esc(c.img)}')"></span>`:`<span class="ph pm-tx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>`}return vsfPh(c.name,W,H)}
-async function pmRender(box){box.innerHTML=vsTabsHTML()+'<div class="pm pm-load"><p>촉을 불러오는 중</p></div>';await pmLoad();if(VSMODE!=='pm')return;
- const m=PM.done||PM.list[PM.i],W=box.clientWidth||360,H=Math.max(240,Math.min(innerHeight-600,520)),pts=PROF?PROF.points||0:null;
- const st=PM.mine&&PM.mine.done?`<span class="pm-hit">적중 ${PM.mine.hit}/${PM.mine.done}</span>`:'';
- if(!m){box.innerHTML=vsTabsHTML()+`<div class="pm pm-empty"><b>열린 촉을 모두 예측했어요</b><span>결과가 나오면 정산 결과가 포인트로 들어와요</span>${st}</div>`;return}
- if(m.kind==='pv'&&!(IMG['p:'+m.a.name]&&IMG['p:'+m.b.name])){try{await loadNames([m.a.name,m.b.name])}catch(e){}}
- const K=PMK[m.kind]||PMK.role,sa=+m.sa||0,sb=+m.sb||0,tot=sa+sb,pa=tot?Math.round(sa/tot*100):50,done=PM.done===m,sel=done?m.my:PM.side;
- const nmf=k=>esc(dnS(m[k].name)),rk=(m.kind==='nf_kr'||m.kind==='nf_gl')&&m.now?k=>`<span class="pm-rk">이번 주 ${m.now[k==='a'?0:1]}위</span>`:m.kind==='yt'&&m.now?k=>`<span class="pm-rk">지금 ${fmt(Math.round(+m.now[k==='a'?0:1]/10000))}만 회</span>`:()=>'';
- const half=(k)=>`<button class="${k==='a'?'l':'r'} ${sel?(sel===k?'win':'lose'):'idle'}" data-act="pmside" data-k="${k}" aria-pressed="${sel===k}">${pmFace(m,k,W,H)}<span class="hl"></span><span class="nm">${m.kind==='role'||m.kind==='pv'||m.kind==='vs'?vsfNm(m[k].name):`<b>${esc(m[k].name)}</b>`}${rk(k)}</span>${sel===k?`<span class="pm-tag">${done?'예측 완료':'이쪽 예측'}</span>`:''}</button>`;
- const odds=sel&&!done?pmOdds(m,sel,PM.stake):null;
- const hd=m.kind==='role'||m.kind==='vs'?`<a href="#${esc(m.topic_id)}">${esc(m.title)}${verLabel(m.cat)?' '+esc(verLabel(m.cat)):''}</a><b>${esc(chS(m.ch))} 역, ${m.kind==='vs'?'VS 한판에서 누가 더 뽑힐까?':'누가 더 많은 표를 받을까?'}</b>`:`<b>${esc(m.q)}</b>`;
- box.innerHTML=vsTabsHTML()+`<div class="vsf pm"><div class="vsf-hd"><span class="pm-kind">${esc(K.tag)}</span>${hd}</div>
-<div class="fight" style="height:${H}px">${half('a')}${half('b')}<span class="vsb">VS</span><span class="wl"></span></div>
-<div class="pm-mkt"><div class="pm-mh"><b>예측 확률</b><small>건 포인트 비율</small></div>
- <div class="vr-n"><span>${nmf('a')}<b>${pa}%</b></span><span><b>${100-pa}%</b>${nmf('b')}</span></div>${pmChart(m)}
- <p>${m.n?`예측 ${m.n}명`:'아직 아무도 예측하지 않았어요'}, ${pmLeft(m.closes_at)} 예측 마감, ${esc(m.res||K.res)}</p></div>
-${done?`<div class="pm-ok"><b>${nmf(m.my)} 쪽에 ${m.stake}포인트 예측 완료</b><span>${m.res?esc(m.res):esc(K.res)+'돼요'}</span></div>`:
- `<div class="pm-stake"><span>얼마나 확신해요?</span>${[10,30,50].map(v=>`<button class="${PM.stake===v?'on':''}" data-act="pmstake" data-v="${v}"${pts!=null&&pts<v?' disabled':''}>${v}</button>`).join('')}<em>${pts!=null?`내 포인트 ${pts}`:'로그인 후 예측'}</em></div>
- ${odds?`<p class="pm-odds">맞히면 <b>+${Math.round(PM.stake*odds)}</b> 포인트 (${odds.toFixed(1)}배)</p>`:''}`}
-<div class="hc-bar vsf-bar">${done?`<button class="hb main" data-act="pmnext">다음 예측<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`:`<button class="hb" data-act="pmnext">다른 대결</button><button class="hb main" data-act="pmgo"${sel?'':' disabled'}>${sel?`${PM.stake}포인트 예측하기`:'한쪽을 먼저 골라요'}</button>`}</div>
-<p class="pm-rule">${m.kind==='role'?'정산 때 내 표는 빼고 계산해요. 배역 표가 10표 미만이거나 동점이면 포인트를 돌려드려요. ':m.kind==='vs'?`${pmEnd(m.resolve_at)}까지 VS 한판에서 이 대결의 선택으로 정산해요. 내 VS 선택은 빼고, 5표 미만이거나 동점이면 포인트를 돌려드려요. `:m.kind==='ev'?`${pmEnd(m.resolve_at)}까지 관련 보도가 확인되면 예, 없으면 아니오로 정산해요. `:'동점이면 포인트를 돌려드려요. '}포인트는 현금이나 상품으로 바꿀 수 없어요. ${st}</p></div>`}
+async function pmRender(){}/* 본문은 live_s7.js */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^="pm"],[data-act="vsmode"]');if(!b)return;const a=b.dataset.act;
  if(a==='vsmode'){e.preventDefault();const m=b.dataset.m;if(VSMODE===m)return;VSMODE=m;track&&track('vs_mode',{m:{mode:m}});if(m==='pm'){PM.done=null;PM.side=null}renderDuel();return}
  if(VSMODE!=='pm')return;e.preventDefault();const box=$('#duel');
@@ -520,7 +467,6 @@ function badgeArt(i,on,prog){const [fr,t,em]=BD_ART[i]||BD_ART[0],[c1,c2,c3]=BD_
   <g transform="translate(17.6 17.6) scale(1.2)" fill="none" stroke="url(#${u}e)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${em}</g>
   <path d="${P}" fill="url(#${u}g)"/></svg>`}
 /* 나 탭 카드형 업적 */
-(function(){const old=document.createElement('style');old.textContent='';document.head.appendChild(old)})();
 function badgeTier(i){return BD_TIER[(BD_ART[i]||BD_ART[0])[1]][3]}
 
 /* ================= X에 물어보기 (11/26) =================

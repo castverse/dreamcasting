@@ -90,6 +90,8 @@ async function bad(t: string, max: number, tid: string | null, x = false, okName
   return nm.length ? `실존 인물 이름 ${nm.join(", ")}` : null;
 }
 
+/** 작품 이름 해시태그(12/30 PT David: X는 작품 이름 하나, 인스타그램은 맨 앞에). 부제와 괄호는 떼고, 너무 길면 쓰지 않음 */
+const workTag = (t: string) => { const k = (String(t).split(/[:(,]/)[0] || "").replace(/[^0-9A-Za-z가-힣]/g, ""); return k && !/^\d+$/.test(k) && xLen(k) <= 30 ? k : ""; };
 /** 예매 수는 "36만 장" 대신 "36만 명"으로(12/29 David) */
 const people = (t: string) => t.replace(/누구가/g, "누가").replace(/(예매[^.!?\n]{0,16}?\d[\d,.]*\s*[만천]?\s*)장(?=을|이|은|도|의|에|\s|[.,!?)…]|$)/g, "$1명");
 const TM = "https://image.tmdb.org/t/p/", ANON = Deno.env.get("SUPABASE_ANON_KEY") || SR;
@@ -157,7 +159,7 @@ threads: joke를 글자 그대로 첫머리에 놓고, 빈 줄 다음에 소식 
 훅(card.hook): 그림에 가장 크게 들어갈 한마디, 8~18자. joke에서 가장 웃긴 한 줄을 줄인 것. 광고 문구, 뻔한 질문, 억지 말장난, 배우 놀리기 금지. 본보기: "모래벌레는 섭외 끝났어요"(작품의 상징 하나 + 태연한 거짓말, 설명 없이 바로 웃김). 다른 예: "소장님 호랑이 나왔대요", "제일 빡센 일정은 하원입니다". 본보기를 그대로 베끼지 않기.
 "1위" 같은 순위 말이 들어간 글은 바로 버려져요. 순위 기사면 "많이들 보고 있어요"처럼 바꾸기. 소식의 사실은 그대로.
 ${VOICE}
-출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","form":"형식 이름","joke":"농담, 12~110자","threads":"joke + 소식 한 줄 + 질문, 60~260자","x":"줄인 joke와 소식과 질문, 100자 이하","insta":"60~300자, 해시태그 없이","tags":["해시태그 3~5개, # 없이, 작품과 가상캐스팅 관련, 사람 이름 금지"],"card":{"hook":"훅 8~20자","ask":"훅 아래 작게 넣을 질문 한 줄, ~다면을 담아 띄어쓰기 포함 12~24자"}}]}
+출력(JSON만): {"items":[{"id":"작품 id","news":소식 id,"role":배역 id,"why":"고른 이유 한 줄","form":"형식 이름","joke":"농담, 12~110자","threads":"joke + 소식 한 줄 + 질문, 60~260자","x":"줄인 joke와 소식과 질문, 95자 이하, 해시태그 없이","insta":"60~300자, 해시태그 없이, 작품 제목과 배역 이름을 문장 안에 꼭 넣기(검색에 쓰임)","tags":["해시태그 3~5개, # 없이, 작품, 배역, 장르처럼 이 글 내용과 바로 이어지는 것만, 심리테스트 같은 상관없는 인기 태그와 사람 이름 금지"],"card":{"hook":"훅 8~20자","ask":"훅 아래 작게 넣을 질문 한 줄, ~다면을 담아 띄어쓰기 포함 12~24자"}}]}
 목록: ${JSON.stringify(list).slice(0, 24000)}`;
   let out: any[] = (await write(base)).items || []; const got: any[] = [], log: string[] = [];
   for (let turn = 0; turn < 4 && got.length < max; turn++) {
@@ -169,8 +171,9 @@ ${VOICE}
       // 기사에 "노희경 작가"나 노희경 “말”처럼 나온 사람 이름은 해시태그에서 뺌
       const said = [n.title, n.summary, it.why, it.threads, it.insta].join(" "), inNews = (t: string) => /^[가-힣]{2,4}$/.test(t) && new RegExp(`(?<![가-힣])${t} ?(작가|감독|PD|배우|["“‘'])`).test(said);
       const tags = [...new Set((it.tags || []).map((t: string) => String(t).replace(/[^0-9A-Za-z가-힣_]/g, "")).filter((t) => t && !inNews(t)))].slice(0, 5) as string[];
+      const wt = workTag(c.title); if (wt) { const k = tags.indexOf(wt); if (k >= 0) tags.splice(k, 1); tags.unshift(wt); tags.splice(5); }
       let jokeErr = ""; const flat = (t: string) => t.replace(/[^가-힣0-9A-Za-z]/g, ""); if (p.joke.length < 8 || p.joke.length > 130) jokeErr = "joke: 12~110자로"; else if (!flat(p.threads).includes(flat(p.joke))) p.threads = `${p.joke}\n\n${p.threads}`;
-      const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250, c.id, true), bad(p.insta, 900, c.id), bad(p.hook + " " + p.ask, 60, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
+      const errs = (await Promise.all([bad(p.threads, 400, c.id), bad(p.x, 250 - xLen(wt) - 2, c.id, true), bad(p.insta, 900, c.id), bad(p.hook + " " + p.ask, 60, c.id), bad("해시태그 확인 " + tags.join(" "), 200, c.id)])).map((e, i) => e && ["threads", "x", "insta", "card", "tags"][i] + ": " + e).filter(Boolean);
       for (const k of ["threads", "x", "insta", "ask"] as const) if (!/다면|라면/.test(p[k])) errs.push(`${k === "ask" ? "card.ask" : k}: "~만든다면" 같은 가정이 문장에 없음 (${p[k].slice(-50)})`);
       if (jokeErr) errs.push(jokeErr);
       const all = [p.joke, p.threads, p.x, p.insta, p.hook].join("\n"), form = String(it.form || "").trim();
@@ -212,7 +215,7 @@ hook: ${p.hook}
     const img = await cards[i]; if (!img) log.push(`${g.c.id}: 그림 없음`); const images = img ? [img] : [];
     const rows: any[] = [{ ...one, channel: "threads", body: `${g.p.threads}\n\n${link("th")}`, images }];
     if (i === 0 && !ready) {
-      rows.push({ ...one, channel: "x", body: `${g.p.x}\n${link("x")}`, images });
+      rows.push({ ...one, channel: "x", body: `${g.p.x}${workTag(g.c.title) ? `\n\n#${workTag(g.c.title)}` : ""}\n${link("x")}`, images });
       if (img) rows.push({ ...one, channel: "instagram", body: `${g.p.insta}\n\n투표는 프로필 링크에서, 가입 없이 한 표예요.\n\n${g.tags.map((t: string) => "#" + t).join(" ")}`, images });
     }
     for (const r of rows) ids.push(dry ? r : await rpc("sns_auto_put", { p: r }));

@@ -32,7 +32,7 @@ function pglF5(){const el=f5El(),x=F5.cur,d=x&&f5S(x).d;if(!el||!d||opLocked())r
 function pglTp(){const t=topic(),w=t&&tlWork(t),o=w&&pglW(w.m+':'+w.id,t.title);if(o&&!DT.on&&!opLocked())document.querySelectorAll('body.tp-root #topicView .th,body.tp-root #topicView .th h1').forEach(e=>pglSet(e,o,e.tagName==='H1'))}
 /* 주소 #fav로 바로 들어와도 내 최애가 열림 */
 function pglFav(n){if(location.hash!=='#fav')return;if(opLocked()||document.querySelector('#gate,#onb')||typeof f5Show!=='function'){if(n<40)setTimeout(pglFav,500,n+1);return}
- history.replaceState(history.state,'',location.pathname+location.search+'#cast');dispatchEvent(new HashChangeEvent('hashchange'));setTimeout(()=>f5Show('link'),350)}
+ history.replaceState(history.state,'',location.pathname+location.search+'#cast');dispatchEvent(new HashChangeEvent('hashchange',{oldURL:location.href,newURL:location.href}));setTimeout(()=>f5Show('link'),350)}
 if(PGL_ON){
  /* 데스크탑 고르기 창: 바깥을 누르거나 Esc로 닫음 */
  const fbOut=()=>document.documentElement.classList.contains('dt')&&document.getElementById('fbSh');

@@ -128,7 +128,10 @@ function pfOne(el,force){if(el.closest(PF_SKIP)&&!el.classList.contains('tdf-i')
 const pfCov=()=>document.documentElement.classList.contains('gt-on')||!!document.getElementById('fstov');
 function pfScan(root,force){const cov=pfCov();(root||document).querySelectorAll('img[src*="image.tmdb.org"],[style*="image.tmdb.org"],[style*="static.tvmaze.com"],img[src*=".wikimedia.org"],[style*=".wikimedia.org"]').forEach(el=>{if(cov&&el.closest('.wrap'))return;if(el.tagName==='IMG'&&!el.complete){if(!el.dataset.pfl){el.dataset.pfl='1';el.addEventListener('load',()=>pfOne(el,true),{once:true})}return}try{pfOne(el,force)}catch(e){}})}
 PF.ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const t=e.target;const els=t.matches('[data-pf]')?[t]:t.querySelectorAll(':scope > img[data-pf]');els.forEach(x=>pfOne(x,false))}}):null;
-let PF_T=0;new MutationObserver(()=>{if(PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
+/* 12/31: 움직임(VS 사선, 배우 카드)이 style을 장마다 바꾸면 문서 전체를 장마다 다시 훑어 가만히 있어도 CPU를 썼음. 사진 주소와 크기 규칙이 그대로인 style 바뀜은 넘김(칸 크기는 ResizeObserver, 놓친 것은 아래 1.5초 타이머) */
+const PF_SEEN=new WeakMap(),pfSty=e=>{const s=e.getAttribute('style')||'';return s.includes('url(')?(s.match(/url\([^)]*\)/g)||[]).join()+'|'+e.style.backgroundSize:''};
+const pfNews=M=>{let y=false;for(const m of M){if(m.type!=='attributes'||m.attributeName!=='style'){y=true;continue}const e=m.target,k=pfSty(e);if(k!==(PF_SEEN.get(e)||'')){PF_SEEN.set(e,k);y=true}}return y};
+let PF_T=0;new MutationObserver(M=>{if(!pfNews(M)||PF_T)return;PF_T=requestAnimationFrame(()=>{PF_T=0;pfScan(document.body)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','style','class']});
 setTimeout(()=>pfScan(document.body),600);setInterval(()=>{if(!document.hidden)pfScan(document.body)},1500);
 /* 작품 페이지 머리: 가로 배경 사진이 있으면 화면 폭 전체로 깔고 포스터를 왼쪽 아래에 띄움(시안 "작품 페이지") */
 (function(){if(typeof topicHero!=='function')return;const f=topicHero;topicHero=function(){f.apply(this,arguments);const th=document.querySelector('#topicView .th'),t=typeof topic==='function'&&topic();if(!th||!t)return;

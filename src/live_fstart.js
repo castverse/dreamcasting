@@ -67,10 +67,7 @@ function fsEnd(restore){if(!FS.on)return;fqNow('names');FS.on=false;fsHud();cons
   if(!DECK.length)setTimeout(()=>{if(!DECK.length&&!FS.on&&!S1_BUSY)loadDeck()},0)}
  if(typeof HC!=='undefined')HC.key='';try{if(DECKV)renderDeck()}catch(e){}
  const e=!DECK.length&&document.querySelector('#deck .dk-empty');if(e)e.textContent='카드를 고르는 중이에요'}
-function fsDone(box){const nm=dnS(FS.name);try{track('fs_done',{m:{pid:FS.pid,n:FS.n}})}catch(e){}
- box.innerHTML=`<div class="fs-done"><span class="fs-big"${fsPh(FS.name)}></span><small>오늘 분량 끝</small><h2>${esc(fsJo(nm,'이','가'))} 설 자리,<br>${FS.n}곳을 둘러봤어요</h2>
- <p>고른 배역이 실제로 발표되면, 먼저 알아본 팬으로 기록돼요.</p>
- <button class="b buy big" data-act="fs-more">다른 배우로도 해 볼래요</button><button class="fs-browse" data-act="fs-back">오늘의 배역 계속 보기</button></div>`}
+function fsDone(){}/* 본문은 live_anchor.js */
 /* 덱 이음: 배우로 시작한 동안은 판마다 배역 하나만, 다 돌면 끝 화면 */
 (function(){
  const nr=nextRole;nextRole=function(){if(FS.on){if(typeof cardLeave==='function')cardLeave();DI++;DR=0;renderDeck();return}return nr.apply(this,arguments)};

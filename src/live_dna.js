@@ -2,7 +2,7 @@
    로그인 없이 누구나. 배역 투표 3, VS 3, 촉 1, 판타지 캐스팅 미니(예산 50으로 3명) 뒤 분석 리포트, 얼마나 맞았는지 4지선다, 맛보기 카드, 계정 연결(강요 없음).
    말투: 점술 느낌 금지, 데이터와 근거로. 데이터는 RPC onb_set(공개 데이터만). 고른 것은 기기에만(localStorage dc_dna). 프로젝트 문서 dreamcasting/onboarding-analysis-2026-12-13.md */
 const DNA={d:null,p:null,i:0,steps:[],pick:{},team:[],fit:null,busy:false};
-const DNA_BUDGET=50,DNA_TEAM=5;window.__dna=DNA;
+const DNA_TEAM=5;window.__dna=DNA;
 /* 12/13 David: 질문에 어떤 판(한국판, 미국판, 리메이크 등)인지와 원작 배우를 꼭 밝힘. "오펜하이머 로버트 오펜하이머 역"처럼 이미 연기한 배우가 있는 작품을 그냥 물으면 어색함 */
 const DNA_VER={us2k:['한국판','한국 배우로 다시 만든다면'],jp2k:['한국판','한국 배우로 다시 만든다면'],k2us:['미국판','할리우드 배우로 다시 만든다면'],k2jp:['일본판','일본 배우로 다시 만든다면'],k2cn:['중국판','중화권 배우로 다시 만든다면'],k2tw:['대만판','대만 배우로 다시 만든다면'],k2hk:['홍콩판','홍콩 배우로 다시 만든다면'],k2:['리메이크판','지금 배우들로 새로 만든다면'],wn:['실사판','실제 배우가 연기한다면'],ip2live:['실사판','실제 배우가 연기한다면']};
 function dnaAsk(r,end){const v=DNA_VER[r.cat],ch=typeof chS==='function'?chS(r.ch):r.ch;return `《${esc(r.title)}》${v?' '+v[0]:''}, ${esc(ch)} 역${end}`}
@@ -256,7 +256,7 @@ html.dn-on,html.dn-on body{overflow:hidden}
 .oh-acc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.oh-acc small{color:rgba(244,241,232,.65);font-size:12px}.oh-acc .lg{padding:8px 14px;font-size:13px;min-height:40px}
 .lg.kko{background:#FEE500;color:#191919;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}.lg.kko svg{width:18px;height:18px;fill:#191919}
 @media (prefers-reduced-motion: reduce){#dna .dn-orb,#dna .dn-load i{animation:none}}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 
 /* 12/13 밤 David 승인(318): 기기의 분석 결과를 새 계정 취향으로. 서버 스위치 dna_taste가 꺼져 있으면 아무것도 안 하고 다음에 다시 시도. 판 표 20개 이상 계정은 서버가 건드리지 않음 */
 function dnaTasteImport(uid){try{const k='dc_dnat_'+uid;if(localStorage.getItem(k))return;rpc('dna_taste_import',{}).then(r=>{if(r&&!r.off)localStorage.setItem(k,'1')}).catch(()=>{})}catch(e){}}
@@ -530,7 +530,7 @@ html.dn-on #dSheet{z-index:9600}#dSheet .dn-shg{display:grid;grid-template-colum
 #dna .dn-ck .cast2{position:absolute;top:22%;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--cta,#FF7A1A);color:#0A0A0A;font-family:Anton,sans-serif;font-size:34px;padding:2px 14px;animation:ohIn .35s both}
 @keyframes dnckL{from{transform:translateX(-60%)}to{transform:none}}@keyframes dnckR{from{transform:translateX(60%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#dna .dn-ck>button,#dna .dn-ck .ph{transition:none;animation:none}}
-`;document.head.appendChild(st)})();
+`;document.body.appendChild(st)})();
 
 /* 12/13: 새 버전 배포 뒤 이미 열려 있던 탭이 옛 코드로 도는 문제. 분석을 시작할 때와 화면으로 돌아올 때 새 버전이 있으면 다시 불러옴(분석 시작이면 다시 불러온 뒤 바로 시작) */
 const APPV=(()=>{const e=document.querySelector('script[src*="assets/app/app."]');return e?(e.getAttribute('src').match(/app\.([a-z0-9]+)\.js/)||[])[1]:''})();

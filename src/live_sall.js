@@ -6,7 +6,6 @@ const SALL={ctx:(()=>{try{return sessionStorage.getItem('dc_sall')||'exp'}catch(
 const SALL_CH=[['all','전체'],['people','배우'],['works','작품'],['roles','배역'],['vote','투표'],['play','촉과 VS'],['talk','이야기'],['news','소식'],['user','회원'],['menu','메뉴']];
 const SALL_ORD={cast:['vote','play','people','roles','works','talk','news','user','menu'],exp:['people','works','roles','vote','play','talk','news','user','menu'],talk:['talk','news','people','works','roles','vote','play','user','menu'],me:['menu','user','people','works','roles','vote','play','talk','news']};
 const SALL_TW=['works','news','vote','play','roles','people'];/* 작품 제목으로 찾았을 때(12/22 David, 계속 새로 생기는 소식을 위로), 어느 탭이든 같음 */
-const SALL_CTX={cast:'캐스팅에서 찾으면 열린 투표와 촉부터 보여 드려요',exp:'아카이브에서 찾으면 배우, 작품, 배역부터 보여 드려요',talk:'이야기에서 찾으면 팬 이야기와 소식부터 보여 드려요',me:'나 탭에서 찾으면 메뉴와 회원부터 보여 드려요'};
 const SALL_IX=['cast','exp','talk','me'];
 const sallN=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[\s,.'"《》()\-:!?&/~\u00b7]/g,'');
 /* ---------- 메뉴: [이름, 설명, 찾는 말, 탭, 여는 법] ---------- */

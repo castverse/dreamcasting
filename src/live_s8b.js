@@ -57,7 +57,6 @@ S8A.cheer=()=>{if(!s8Clk('.ap2 [data-act="cheer"]'))ap2Open('cheer')};
 S8A.news=b=>{if(!s8Clk(`.ap2-pn [data-act="acnw"][data-id="${CSS.escape(b.dataset.id)}"]`))ap2Open('cheer')};
 
 /* ---------- 나: 명함, 내 캐스팅(주황), 내 최애, 촉과 리그, 내 광고판 ---------- */
-const S8_ME=['cast','fav','game','ad'];
 function s8MeOn(){const p=m3Pg();return ME3_ON&&!!p&&m3Own(p)&&M3.k==='home'&&document.documentElement.classList.contains('me3on')}
 S8V.me={key:()=>'me',op:()=>S8.open.me||0,ws(o){const t=dtTall()?90:0,b=(o?173:259)-t/3,L=[404+t];for(let i=1;i<=3;i++)L.push(i===o?518:b);return L.concat(0)},go(i){S8.open.me=i;if(!ARC.mine)arcMine().then(()=>dtPaint()).catch(()=>{})}};
 const s8Li=L=>L.length?`<ul class="s8-li">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';

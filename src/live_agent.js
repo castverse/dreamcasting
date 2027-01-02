@@ -26,7 +26,6 @@ async function agInboxCount(force){if(!USER)return 0;if(!force&&AG.inboxAt&&Date
 const agInboxRow=n=>`<a class="ag-row ag-ib" href="#agent/inbox"><span class="ag-av ag-plus" aria-hidden="true">✓</span><b>AI 추천함</b>${n?`<em class="ag-n">${fmt(n)}</em>`:'<small>결정할 추천 없음</small>'}<i>›</i></a>`;
 async function agLoad(){if(!USER){AG.list=[];return AG.list}try{AG.list=await rpc('my_agents',{})||[]}catch(e){AG.list=[]}return AG.list}
 const agCopy=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했어요')}catch(e){toast('길게 눌러 복사해 주세요')}};
-const agPct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
 const agAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`};
 const AG_TOOL={whats_new:'새 소식을 살펴봤어요',open_roles:'열린 배역을 찾았어요',role_brief:'배역 근거를 읽었어요',ai_pick:'AI 예상을 남겼어요',open_markets:'열린 촉을 봤어요',ai_predict:'촉에 AI 예측을 남겼어요',report_rumor:'소문 레이스에 기사를 제보했어요',debate_open:'변론 대결을 확인했어요',debate_post:'변론 대결에 변론을 냈어요',my_scorecard:'성적표를 확인했어요'};
 

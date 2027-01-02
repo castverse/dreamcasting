@@ -38,7 +38,7 @@ if(A[0]==='--profile'){const src=fs.readFileSync(A[1],'utf8'),{out}=scan(src),U=
 const [fin,fm,fr]=A,src=fs.readFileSync(fin,'utf8');
 if(src.includes('\u00a7')||/\$cv[A-Z]/.test(src))throw Error('가름 표시나 $cv 이름이 이미 쓰임');
 const want=new Set(fs.readFileSync(LIST,'utf8').split('\n').slice(1).filter(Boolean)),{out,blk}=scan(src);
-let m='',r='',at=0,N=0;for(const {k,n} of out){if(!want.has(k)||KEEP.has(k.split('#')[0])||n.start<at)continue;/* 이미 뺀 함수 안쪽은 건너뜀 */
+let m='',r='',at=0,N=0;for(const {k,n} of out){if(!want.has(k)||KEEP.has(k.split('#')[0])||/^(fl|exm)[A-Z]/.test(k)||n.start<at)continue;/* 이미 뺀 함수 안쪽은 건너뜀 */
  const K=JSON.stringify(k),L=(n.async?'$cvA(':'$cvL(')+K+',',t=src.slice(n.start,n.end);
  m+=src.slice(at,n.start)+(n.type==='FunctionDeclaration'?`function ${n.id.name}(){return ${L}this,arguments)}`:n.type==='FunctionExpression'?`function(){return ${L}this,arguments)}`:`(...a)=>${L}void 0,a)`);
  at=n.end;r+=MK+k+'*/('+(n.type==='FunctionDeclaration'?t.replace(/^(async\s+)?function\s+[^\s(]+/,'$1function'):t)+');\n';N++}

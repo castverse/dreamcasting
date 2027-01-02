@@ -31,7 +31,7 @@ textarea{width:100%;min-height:170px;margin-top:12px;background:#141414;color:#e
 <script>
 {
 const SB_URL='https://dnzcvbidppzaogtmwamc.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRuemN2YmlkcHB6YW9ndG13YW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyODgwNzgsImV4cCI6MjExMDg2NDA3OH0.yiKbCh3iuH8_GFpx-ezzbauZNOkffOe5cuIGKUQGBIE';
-const sb=window.supabase.createClient(SB_URL,ANON);
+const sb=window.supabase.createClient(SB_URL,ANON,localStorage.getItem('cv-admin')?{auth:{storageKey:'cv-admin'}}:undefined);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT={us2k:'한국판',k2us:'할리우드판',k2cn:'중국판',k2jp:'일본판',wn:'소설 실사화',ip2live:'실사화',bio:'실화 캐스팅'};

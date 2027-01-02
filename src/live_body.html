@@ -128,7 +128,7 @@ let IMG={};try{IMG=JSON.parse(localStorage.getItem('tmdbImg2')||'{}');/* 12/29: 
 let tt=0;function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 /* 12/23: 서버가 바쁘거나 연결이 끊겼을 때의 영어 원문(statement timeout 등)을 화면에 내지 않음. 코드(code)는 그대로 둠 */
 const NET_ERR=/statement timeout|lock timeout|upstream|schema cache|failed to fetch|load failed|networkerror|network request|connection|gateway|unexpected token|too many clients/i,NET_KO='지금은 불러오지 못했어요. 잠시 후 다시 해 주세요';
-const errMsg=e=>{const m=e&&(e.message||e.error_description);return !m||NET_ERR.test(m)?NET_KO:String(m).replace(/^.*?ERROR:\s*/,'')};
+const errMsg=e=>{const m=e&&(e.message||e.error_description);return !m||NET_ERR.test(m)?NET_KO:/rate_limited/.test(m)?'오늘 볼 수 있는 만큼 모두 봤어요. 내일 다시 열려요':String(m).replace(/^.*?ERROR:\s*/,'')};
 function needLogin(){if(!USER){$('#loginModal').classList.add('on');track('login_prompt');return true}if(!PROF&&USER.is_anonymous){if(typeof anonEnsure==='function')anonEnsure();return true}if(!PROF){$('#nickModal').classList.add('on');$('#nickIn').focus();return true}return false}
 /* 12/12 경량화: 읽기 함수(my_*, face_get 등)는 같은 인자로 이미 진행 중인 호출이 있으면 그 약속을 함께 씀(첫 화면에서 my_agents 3번, my_following, my_ai_hints, buddy_prefetch 2번씩 겹쳐 불렸음) */
 const RPC_INF=new Map(),RPC_RD=/^(my_|face_get$|can_see$|invite_status$|buddy_prefetch$|vs_ratings$)/;
@@ -188,7 +188,7 @@ async function loadProfile(){if(!USER){PROF=null;PRIV=null;NOTICES=[];window.__p
 async function refresh(all){try{if(all)await loadTopics();
  if(all&&BOOT_HOME){const later=()=>{loadTopic().then(()=>{try{render()}catch(e){}}).catch(()=>{});loadSide().then(()=>{try{render()}catch(e){}}).catch(()=>{});loadFanBoard().catch(()=>{})};setTimeout(()=>fqRun('side',later),2500);await loadProfile()}
  else await Promise.all([loadTopic(),loadSide(),loadProfile(),loadFanBoard()]);render();loadImages();if(HOMEV)loadHome();if(USER&&PROF){onbAfterLogin();if(pend().length)flushPending()}}catch(e){console.error(e);toast(errMsg(e))}}
-async function act(fn,args,okMsg){if(busy)return;busy=true;try{const d=await rpc(fn,args);if(okMsg)toast(okMsg);await refresh(fn.startsWith('propose_topic')||fn.startsWith('admin'));return d}catch(e){toast(errMsg(e))}finally{busy=false}}
+async function act(fn,args,okMsg){if(busy)return;busy=true;try{const d=await rpc(fn,args).catch(async e=>{if(/인증 앱 확인/.test(e.message||'')&&await opsCode())return rpc(fn,args);throw e});if(okMsg)toast(okMsg);await refresh(fn.startsWith('propose_topic')||fn.startsWith('admin'));return d}catch(e){toast(errMsg(e))}finally{busy=false}}
 
 /* ---------- images ---------- */
 let imgBusy=false;const SEEN_T={};

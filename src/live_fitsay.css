@@ -1,0 +1,14 @@
+/* @load 20270102-2100 "얼마나 맞았나요" 답 뒤의 분석과 설명(live_fitsay.js) */
+.fita{text-align:left;word-break:keep-all}.fita:empty{display:none}
+.ft-f{display:flex;height:66px;padding-left:6px}.ft-f>i{position:relative;display:block;flex:0 1 58px;height:66px;margin-left:-6px;overflow:hidden;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);filter:grayscale(1) brightness(.45);transition:filter .35s,translate .35s}
+.ft-f>i.on{filter:none}.ft-f>i.at{translate:0 -4px}.ft-f img{position:absolute;max-width:none;display:block}
+.fita .ft-s{margin:14px 0 0;min-height:24px;font-size:16px;font-weight:700;line-height:1.5}
+.fita .ft-b{display:block;height:6px;margin-top:10px;background:rgba(255,255,255,.14);transform:skewX(-8deg)}.fita .ft-b i{display:block;height:100%;width:0;background:var(--ds-info);transition:width .45s linear}
+.fita .ft-t{display:block;margin-top:14px;font-size:20px;font-weight:900;line-height:1.35;animation:ftIn .45s both}.fita .ft-p{margin:6px 0 0;font-size:16px;font-weight:500;line-height:1.55;animation:ftIn .45s .18s both}
+@keyframes ftIn{from{opacity:0;translate:0 10px}}
+#dna #dnFitA{margin-top:18px}#dna #dnFitA .dn-fnx{margin-top:16px}
+.f6s .fitb.two{grid-template-columns:1fr 1fr;gap:14px 12px}.f6s .fitb.two .b{height:58px}
+.f6s .fita{margin:24px 0 14px;min-height:190px}.f6s .fita:empty{display:block}
+/* 첫 방문 머리의 안내 두 줄 */
+#dt .f6tx{text-align:right;line-height:1.35;word-break:keep-all}#dt .f6tx b{display:block;font-size:17px;font-weight:900;color:#fff}#dt .f6tx small{display:block;font-size:14px;font-weight:500}
+@media(prefers-reduced-motion:reduce){.fita *{animation:none!important;transition:none!important}}

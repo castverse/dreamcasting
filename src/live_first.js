@@ -13,7 +13,7 @@ function fstVotes(){try{return (typeof dn9Log==='function'?dn9Log():[]).length}c
 function fstEl(){let ov=document.getElementById('fstov');if(!ov){ov=document.createElement('div');ov.id='fstov';ov.className='fs-ov fst-ov no-xl';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','누구부터 캐스팅해 볼까요');document.body.appendChild(ov)}document.documentElement.classList.add('fs-lock');return ov}
 function fstClose(){const ov=document.getElementById('fstov');if(ov)ov.remove();document.documentElement.classList.remove('fs-lock')}
 const fstBg=u=>u?` style="background-image:url('${esc(u)}')"`:'';
-function fstBar(n){const v=Math.min(n,FST_N);return `<div class="fst-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${FST_N}" aria-valuenow="${v}" aria-label="리포트까지 ${v} / ${FST_N}"><span><i style="width:${Math.max(4,v/FST_N*100)}%"></i></span><b>리포트까지 ${v} / ${FST_N}</b></div>`}
+function fstBar(n){const v=Math.min(n,FST_N);return `<div class="fst-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${FST_N}" aria-valuenow="${v}" aria-label="내 취향 분석까지 ${v} / ${FST_N}"><span><i style="width:${Math.max(4,v/FST_N*100)}%"></i></span><b>내 취향 분석까지 ${v} / ${FST_N}</b></div>`}
 /* 12/21: 서버가 바빠 빈 값이 오면 두 번 더 받음(예전엔 배우 칸이 빈 채로 굳었음) */
 async function fstRec(kind){if(FST.rec[kind]&&FST.rec[kind].length)return FST.rec[kind];let L=[];
  for(let i=0;i<3;i++){L=await fstRec1(kind);if(L.length)break;if(i<2)await new Promise(r=>setTimeout(r,i?1800:700))}
@@ -173,8 +173,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="fst-
 /* 1) 첫 세션 동안 체험 결과 시트의 "계속 고르기"는 "다음 판 ›" + "리포트까지 N판" 한 줄 */
 new MutationObserver(()=>{const p=document.getElementById('dkPeek');if(!p)return;const b=p.querySelector('[data-act="peek-x"]');if(!b||b.dataset.fst)return;b.dataset.fst=1;
  if(!FST.on){fstAuto(p,b,-1,PEEK_AUTO);return}
- const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'리포트 보기 ›';b.classList.add('fst-next');
- if(!left&&!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent='캐스팅 DNA 리포트가 준비됐어요';b.insertAdjacentElement('beforebegin',s)}
+ const n=fstVotes(),left=Math.max(0,FST_N-n);b.textContent=left?'다음 판 ›':'내 취향 분석 보기 ›';b.classList.add('fst-next');
+ if(!left&&!p.querySelector('.fst-left')){const s=document.createElement('p');s.className='fst-left';s.textContent='내가 끌리는 배우와 배역, 분석이 끝났어요';b.insertAdjacentElement('beforebegin',s)}
  fstAuto(p,b,left,FST_AUTO)}).observe(document.documentElement,{childList:true,subtree:true});
 /* 12/23 David: 첫 여섯 표는 고르면 결과를 잠깐 보여 주고 버튼을 누르지 않아도 다음 판으로(6표째는 리포트로). 버튼 안 막대가 남은 시간.
    버튼이나 시트 바깥을 누르면 바로 넘어가고, 결과 칸을 누르면 멈춰서 천천히 볼 수 있음. 다른 앱에 가 있는 동안은 시간이 가지 않음. 되돌리기 FST_AUTO=0

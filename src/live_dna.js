@@ -186,10 +186,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act^="dna-
  if(a==='dna-fit'){/* 12/22 David: 고른 뒤에도 네 답이 모두 보이고 바꿔 누를 수 있음. 저장은 차례로 보내 마지막 답이 남게. onb_fit은 첫 답, 바꾼 답은 onb_fit_ch */
   const f=b.dataset.k,ch=!!DNA.fit;if(b.classList.contains('on'))return;DNA.fit=f;track(ch?'onb_fit_ch':'onb_fit',{m:{a:f,code:DNA.res&&DNA.res.code}});DNA.fitQ=(DNA.fitQ||Promise.resolve()).then(()=>rpc('dna_fit',{p_sid:SID,p_fit:f})).catch(()=>{});
   b.parentElement.querySelectorAll('.b').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});b.parentElement.classList.add('done');
-  /* 12/13 David: 답을 받으면 AI가 분석을 다시 점검하는 단계를 보여 준 뒤 문장, 읽고 눌러야 다음 단계 */
-  const w=document.getElementById('dnFitA');if(!w)return;const L=['답을 분석에 반영하는 중','고른 배역과 배우 결을 다시 맞춰 보는 중','다음 판 추천을 고치는 중'];let k=0;clearInterval(DNA.fitI);clearTimeout(DNA.fitT);w.innerHTML=`<div class="dn-chk"><i class="dn-orb2"></i><span id="dnChk">${L[0]}</span></div>`;
-  const tm=DNA.fitI=setInterval(()=>{k++;const e=document.getElementById('dnChk');if(e&&k<L.length)e.textContent=L[k]},800);
-  DNA.fitT=setTimeout(()=>{clearInterval(tm);const F=DNA_FIT[DNA.fit]||['',''];w.innerHTML=`<div class="dn-say2"><b>${esc(F[0])}</b><p>${esc(F[1])}</p><button class="b buy big dn-fnx" data-act="dna-next">이 분석, 어떻게 이어 갈지 보기 ›</button></div>`;try{w.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}},ch?700:2500);return}
+  /* 1/1 David: 답 뒤의 분석과 내 선택으로 쓴 설명은 live_fitsay.js */fitRun(f,ch);return}
 });
 /* 로그인 전 첫 화면: 주 버튼을 DNA 분석으로. 로그인과 AI 연결은 초대 코드 입구와 분석 끝에서만 묻고 여기서는 묻지 않음(12/13 David) */
 (function(){if(typeof onbHero!=='function')return;const f=onbHero;onbHero=function(ov){const r=f.apply(this,arguments);try{const m=ov.querySelector('#ohMain');if(m){m.textContent='3분 캐스팅 DNA 분석 시작';m.dataset.act='dna-go';/* 12/13 David: 로그인은 초대 코드 입구에서 이미 물었으므로 여기서는 다시 묻지 않음 */ov.querySelectorAll('.oh-login,.oh-ag,.oh-acc').forEach(x=>x.remove())}const g=ov.querySelector('.oh-guest');if(g)g.textContent='분석 없이 둘러보기';onbHeroFit&&onbHeroFit();dnaLoad().catch(()=>{})}catch(e){}return r}})();

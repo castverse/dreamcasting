@@ -159,7 +159,6 @@ details.rules li{margin:6px 0}
 
 
 .rsv .ev,.fig .ev{fill:var(--red)}
-.rsv .evt,.fig .evt{font:700 12px Inter,sans-serif;fill:#fff}
 
 .srank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:center}
 .srank b.num{font-size:20px}
@@ -214,7 +213,6 @@ details.rules li{margin:6px 0}
 .perk.cur{background:var(--hi);color:#0b0b0b}
 .perk.cur b{color:#0b0b0b}
 .perk small{font-weight:400;font-size:12px}
-.drec{display:grid;gap:2px;padding:10px 6px;font-size:14px;border:2px solid var(--ink);margin-top:10px}
 
 .tposter{width:96px;aspect-ratio:2/3;object-fit:cover;box-shadow:5px 5px 0 var(--hi);flex:none}
 .av{background:#444}

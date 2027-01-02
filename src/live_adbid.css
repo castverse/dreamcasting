@@ -32,15 +32,9 @@
 .adb-emb{position:relative;align-self:flex-start;font-size:11px;color:#fff;background:rgba(0,0,0,.33);border-radius:10px;padding:3px 9px;text-decoration:none}
 .adm p{font-size:13px;line-height:1.6;color:var(--mute);margin:0 0 14px}
 .adm-rp{width:100%;height:48px;border-radius:24px;border:1px solid var(--ds-up);background:none;color:var(--ds-up);font-weight:700;font-size:14px;margin-bottom:6px;cursor:pointer}
-.adm .lk,.adm-x{width:100%}
+.adm .lk{width:100%}
 /* 나 탭 카드 */
 .adc{margin:14px 0;border-radius:20px;background:var(--ds-s2);box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 #ffffff10;padding:14px;display:flex;flex-direction:column;gap:8px;color:var(--ds-ink)}
-.adc-h{display:flex;justify-content:space-between;align-items:center}.adc-h b{font-size:15px}
-.adc-p{font-size:12px;color:var(--ds-info);font-weight:700}
-.adc-s{margin:0;font-size:12px;color:var(--ds-mute)}
-.adc-chs{display:flex;gap:6px;flex-wrap:wrap}
-.adc-ch{padding:3px 8px;border-radius:10px;background:var(--ds-s3);font-size:11px;color:var(--ds-mute)}
-.adc-ch.on{background:var(--ds-cta-soft);color:var(--ds-info)}.adc-ch.dn{background:color-mix(in srgb,var(--ds-up) 14%,var(--ds-s1));color:var(--ds-up)}.adc-ch.tr{background:color-mix(in srgb,var(--ds-tier) 14%,var(--ds-s1));color:var(--ds-tier)}
 .adc-go{align-self:flex-start;height:40px;padding:0 18px;border:0;border-radius:20px;background:var(--ds-cta);color:#111;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--ds-cta-edge);transition:scale .12s}
 .adc-go:active{scale:.96}.adc-go[disabled],.adc-go.off{background:var(--ds-s3);color:var(--ds-mute2);box-shadow:none;cursor:default}
 .adc-go.sm{height:34px;font-size:12px}

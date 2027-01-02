@@ -20,9 +20,9 @@ async function get(url, init = {}) {
 const CHECKS = [
   ["사이트 화면", async (env) => {
     const html = await get(`${env.SITE}/`);
-    const js = html.match(/assets\/app\/app\.[0-9a-f]+\.js/);
+    const js = html.match(/assets\/app\/app\.[0-9a-f]+\.js/g); // 첫 파일과 나중에 받는 파일(1/2) 모두 확인
     if (!js) throw new Error("첫 화면 내용이 비정상");
-    await get(`${env.SITE}/${js[0]}`);
+    for (const f of new Set(js)) await get(`${env.SITE}/${f}`);
   }],
   ["데이터 서버", (env) => get(`${env.API}/rest/v1/rpc/dna_dist`, {
     method: "POST", body: "{}",

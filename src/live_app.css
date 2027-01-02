@@ -367,10 +367,6 @@ body{background:var(--bg);color:var(--ink)}
 .dk2 .dk-btn.next{background:var(--card);color:var(--ink);border-color:var(--line)}
 /* 작품 탭 선반 */
 body[data-view=explore] #tabs,body[data-view=explore] #shelf,body[data-view=explore] .chy{display:none!important}
-.exhero{display:block;position:relative;height:250px;border-radius:20px;overflow:hidden;margin:4px 0 18px;color:#fff;text-decoration:none;background:linear-gradient(180deg,rgba(11,10,16,0) 30%,#0B0A10 100%),var(--bg,linear-gradient(135deg,#1c1c1c,#1c1c1c)) center 25%/cover}
-.eh-in{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:4px}
-.eh-in small{font-size:12px;opacity:.85}.eh-in b{font:400 34px/1.05 'Black Han Sans',sans-serif}
-.eh-cta{align-self:flex-start;margin-top:8px;background:var(--gold);color:#0B0A10;font-weight:900;font-size:14px;padding:10px 16px;border-radius:20px}
 .shrow{margin:0 0 20px}
 .shh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.shh h2{margin:0;font-size:17px;font-weight:900}.shh small{font-size:11px;color:var(--mute)}
 .shh button{margin-left:auto;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;padding:6px 0}
@@ -381,10 +377,6 @@ body[data-view=explore] #tabs,body[data-view=explore] #shelf,body[data-view=expl
 .shc .tg{position:absolute;left:6px;top:6px;font-style:normal;font-size:9px;font-weight:900;padding:2px 6px;border-radius:5px}
 .shc .tg.n,.shc .tg.c{background:var(--pink);color:#141414}.shc .tg.r{background:var(--gold);color:#0B0A10}
 .shc b{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shc small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.exadd{display:flex;flex-direction:column;gap:2px;align-items:center;padding:16px;border:1px dashed var(--line);border-radius:16px;color:var(--ink);text-decoration:none;margin:4px 0 24px}.exadd small{color:var(--mute);font-size:12px}
-.exc{display:flex;gap:10px;align-items:center;margin:4px 0 14px}.exc h2{margin:0;font-size:20px}.exc small{font-size:12px;color:var(--mute)}
-.exc .back{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
-.exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.exg .shc{width:auto}
 body[data-view=topic] #tabs,body[data-view=topic] #shelf,body[data-view=topic] .chy{display:none!important}
 #topicView .th.hero{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;min-height:260px;margin:0 -16px;padding:90px 16px 16px;box-sizing:border-box;color:#fff;background:linear-gradient(180deg,rgba(11,10,16,.15) 0%,rgba(11,10,16,.55) 55%,var(--bg) 100%),var(--hb,linear-gradient(135deg,#1c1c1c,#1c1c1c)) center 25%/cover}
 #topicView .th.hero .tposter{display:none}
@@ -985,11 +977,11 @@ button,.b,a.b,.chip,.wk-chip,.tl,.pick,.tg,.hb,.dk-btn,small,em,label,summary{wo
 .hc.tight .hc-hd{padding-top:6px}.hc.tight .hc-hd h1{font-size:23px}
 .hc.tight .hc-bar{padding-top:8px;padding-bottom:8px;margin-top:6px}
 /* 12/6 작품 제안 입구 하나로: 탐색의 제안 버튼과 폼 숨김, 폼은 제안판 안에서만 */
-.c2add,.exadd{display:none!important}
+.c2add{display:none!important}
 #propBox{display:none}#ppView #propBox{display:block;margin:10px 0 0}
 .pp-direct{margin:26px 0 0;padding-top:16px;border-top:1px solid #222}.pp-dh{margin:0 0 4px;font-size:12px;color:#8A8A8A;line-height:1.5}.pp-dh b{display:block;font-size:14px;color:#fff}
 /* 12/6 배우 찾기 결과 시트 */
-.acs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.acs-note{margin:10px 0 0;font-size:12px;color:#8A8A8A;text-align:center}
+.acs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 /* 12/6 작품 찾기 결과 시트 */
 .wss .gs-in{border:0;padding:0;margin:0;background:none}.wss .gs-x{display:none}
 /* 12/6 최애 배우가 없을 때 오늘의 배우 분석 자리 안내 */

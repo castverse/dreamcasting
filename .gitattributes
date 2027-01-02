@@ -2,3 +2,4 @@
 CLAUDE.md merge=union
 # 번들은 내용끼리 합치지 않음(합치면 충돌 표시가 섞임). 합친 뒤 tools/build.py가 다시 만듦
 assets/app/* -merge
+tools/cold.txt merge=union

@@ -64,15 +64,32 @@ def mini(src,ext):
     except Exception:pass
     return src
 appjs=mini(appjs,'js');appcss=mini(css,'css')
+# 첫 화면에 안 쓰는 함수의 속은 둘째 파일로(1/2 David "속도만 먼저", docs/rules/2027-01-02-split-load.md). 나누지 못하면 예전처럼 한 파일로 만듦. DC_NOSPLIT=1이면 나누지 않음
+def split(src):
+    import tempfile
+    if os.environ.get('DC_NOSPLIT') or not (root/'tools/cold.txt').exists():return src,''
+    try:
+        nm=pathlib.Path(os.environ.get('DC_NM') or pathlib.Path.home()/'.cache/castverse-split/node_modules')
+        if not all((nm/x/'package.json').exists() for x in ('acorn','eslint-scope')):
+            nm.parent.mkdir(parents=True,exist_ok=True)
+            subprocess.run(['npm','i','--silent','--no-audit','--no-fund','--ignore-scripts','--prefix',str(nm.parent),'acorn@8.19.2','eslint-scope@9.1.3'],check=True,capture_output=True,timeout=60)
+        with tempfile.TemporaryDirectory() as t:
+            t=pathlib.Path(t);(t/'a.js').write_text(src)
+            subprocess.run(['node',str(root/'tools/split.js'),str(t/'a.js'),str(t/'m.js'),str(t/'r.js')],check=True,capture_output=True,timeout=120,env={**os.environ,'DC_NM':str(nm)})
+            for f in ('m.js','r.js'):subprocess.run(['node','--check',str(t/f)],check=True,capture_output=True,timeout=60)
+            return (t/'m.js').read_text(),(t/'r.js').read_text()
+    except Exception as e:
+        print('알림: 코드를 나누지 못해 한 파일로 만듦:',(getattr(e,'stderr',b'') or str(e).encode()).decode()[-300:],file=__import__('sys').stderr);return src,''
+appjs,restjs=split(appjs)
 ad=root/'assets/app';ad.mkdir(parents=True,exist_ok=True)
-hj=hashlib.sha1(appjs.encode()).hexdigest()[:10];hc=hashlib.sha1(appcss.encode()).hexdigest()[:10]
+hj=hashlib.sha1(appjs.encode()).hexdigest()[:10];hc=hashlib.sha1(appcss.encode()).hexdigest()[:10];hr=hashlib.sha1(restjs.encode()).hexdigest()[:10]
 # 12/22 직전 배포 파일 남기기: index.html은 브라우저와 CDN에 10분 캐시되므로 옛 파일을 바로 지우면 배포 직후 스타일이 404가 됨.
 # 최근 index.html 버전 KEEP_OLD개가 부르는 파일은 남기고(지워졌으면 git에서 되살림) 그보다 오래된 것만 지움. git 기록을 못 읽으면 예전처럼 동작
 KEEP_OLD=12
 def git_out(*a):
     try:return subprocess.run(['git',*a],cwd=root,capture_output=True,timeout=60,check=True).stdout
     except Exception:return b''
-keep={f'app.{hj}.js',f'app.{hc}.css'}
+keep={f'app.{hj}.js',f'app.{hc}.css'}|({f'app.{hr}.js'} if restjs else set())
 # 원격 main과 합치는 중(커밋 전)에 빌드하면 main 쪽 최근 파일이 HEAD 기록에 없어 지워졌음(12/22). MERGE_HEAD와 origin/main 기록도 함께 봄
 hist=dict.fromkeys(h for r in ('HEAD','MERGE_HEAD','origin/main') if git_out('rev-parse','-q','--verify',r) for h in git_out('log',f'-{KEEP_OLD}','--format=%H',r,'--','index.html').decode().split())
 ok=lambda n,b:hashlib.sha1(b).hexdigest()[:10]==n[4:14]
@@ -87,7 +104,9 @@ for h in hist:
         keep.add(n)
 for f in ad.glob('app.*'):
     if f.name not in keep:f.unlink()
-(ad/f'app.{hj}.js').write_text(appjs);(ad/f'app.{hc}.css').write_text(appcss)
-body=body[:a0]+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
+(ad/f'app.{hj}.js').write_text(appjs)
+if restjs:(ad/f'app.{hr}.js').write_text(restjs)
+(ad/f'app.{hc}.css').write_text(appcss)
+body=body[:a0]+(f'<script>self.cvRest="assets/app/app.{hr}.js"</script>\n' if restjs else '')+f'<script src="assets/app/app.{hj}.js"></script>'+body[a1+len('</script>'):]
 (root/'index.html').write_text(head+'<script id="cvLoad">'+mini((root/'src/head_load.js').read_text(),'js').strip()+'</script>\n'+'</head>\n<body>\n<script>'+mini((root/'src/live_scale.js').read_text(),'js').strip()+'</script>\n'+(root/'src/head_boot.html').read_text()+FONTS+f'\n<link rel="stylesheet" href="assets/app/app.{hc}.css">\n'+body+'\n</body>\n</html>\n')
 print('built')

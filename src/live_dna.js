@@ -531,7 +531,7 @@ html.dn-on #dSheet{z-index:9600}#dSheet .dn-shg{display:grid;grid-template-colum
 
 /* 12/13: 새 버전 배포 뒤 이미 열려 있던 탭이 옛 코드로 도는 문제. 분석을 시작할 때와 화면으로 돌아올 때 새 버전이 있으면 다시 불러옴(분석 시작이면 다시 불러온 뒤 바로 시작) */
 const APPV=(()=>{const e=document.querySelector('script[src*="assets/app/app."]');return e?(e.getAttribute('src').match(/app\.([a-z0-9]+)\.js/)||[])[1]:''})();
-async function appLatest(){try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();return (t.match(/assets\/app\/app\.([a-z0-9]+)\.js/)||[])[1]||''}catch(e){return ''}}
+async function appLatest(){try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();return (t.match(/src="assets\/app\/app\.([a-z0-9]+)\.js/)||[])[1]||''}catch(e){return ''}}
 async function appStale(){if(!APPV)return false;const v=await appLatest();return !!v&&v!==APPV}
 (function(){const f=dnaOpen;dnaOpen=async function(){if(!document.getElementById('dna')&&await appStale()){try{sessionStorage.setItem('dc_dna_go','1')}catch(e){}location.reload();return}return f.apply(this,arguments)}})();
 try{if(sessionStorage.getItem('dc_dna_go')){sessionStorage.removeItem('dc_dna_go');setTimeout(()=>{try{dnaOpen()}catch(e){}},1200)}}catch(e){}

@@ -115,7 +115,7 @@ html.dt-wide:not(#_#_) .ck-empty b{font:900 32px/1.3 var(--ds-f-body);letter-spa
 /* 글 위주 화면: 읽기 좋은 폭 */
 html.dt-wide:not(#_#_) .wrap:has(.pg.m3pg),html.dt-wide:not(#_#_) body[data-view=explore] .wrap{max-width:1240px!important}
 html.dt-wide:not(#_#_) .wrap{padding-top:calc(var(--dth) + 76px)!important}
-html.dt-wide:not(#_#_) #arc:has(#arcQ:focus),html.dt-wide:not(#_#_) #arc .arc-sr{max-width:none}
+html.dt-wide:not(#_#_) #arc:has(#arcQ:focus){max-width:none}
 html.dt-wide:not(#_#_) .ck-empty button{color:#000!important}
 html.dt-wide:not(#_#_) #arc{padding-bottom:20px!important}
 html.dt-wide:not(#_#_) #arc>.arc-hd{padding-left:22px!important;padding-right:22px!important}

@@ -52,7 +52,7 @@ html:not(.nosk) .ap2-sheet{border-top-color:transparent!important}
 /* 옛 카드와 창 */
 html:not(.nosk) .race,html:not(.nosk) .work,html:not(.nosk) .tf-form,html:not(.nosk) .pp-f,html:not(.nosk) .cfdu,html:not(.nosk) .vsh,html:not(.nosk) .ap2-fmp,html:not(.nosk) .role.sel,html:not(.nosk) #tpIsl{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
 html:not(.nosk) .hc-rel .rl,html:not(.nosk) .mck-go,html:not(.nosk) .vsf-bar .hb:not(.main):not(.v2r),html:not(.nosk) #vsUndo{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important}
-html:not(.nosk) #meTaste,html:not(.nosk) .mt-c,html:not(.nosk) [id^=meT]:has(>.mt-hd){border-color:transparent!important}
+html:not(.nosk) #meTaste,html:not(.nosk) [id^=meT]:has(>.mt-hd){border-color:transparent!important}
 html:not(.nosk) .mck-n button{background:var(--sf-in)!important;box-shadow:var(--sf-dn)!important}
 html:not(.nosk) #duel .vsf-bar .v2r{background:var(--sf)!important;border-color:transparent!important;box-shadow:var(--sf-up-s)!important;border-radius:16px!important}
 html:not(.nosk) .fl-star5 .ph:not([style*=url]){background:var(--sf-in)!important;border-color:transparent!important;box-shadow:var(--sf-dn)!important}

@@ -185,7 +185,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
  if(needLogin())return;b.disabled=true;
  try{if(a==='fladd'){FLG=await rpc('fl_add',{pid:+b.dataset.pid});toast('영입했어요');track('fl_add',{});if((FLG.picks||[]).length>=5&&sh)sh.classList.remove('on');else flMarket(FLGQ)}
   else{if(!confirmSoft(b,`${b.dataset.n} 배우의 자리를 비울까요? ${flDropTx()}`,'한 번 더 누르면 자리를 비워요')){b.disabled=false;return}FLG=await rpc('fl_drop',{pid:+b.dataset.pid});toast('자리를 비웠어요');track('fl_drop',{})}
-  try{[FLGB,FLP]=await Promise.all([rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>FLP)])}catch(x){}await loadNames((FLG.picks||[]).map(x=>x.name)).catch(()=>{});flPaint()}
+  try{[FLGB,FLP]=await Promise.all([rpc('fl_board',{lim:10}),(USER?rpc('fl_pod_me'):Promise.resolve({on:true})).catch(()=>FLP)])}catch(x){}await loadNames((FLG.picks||[]).map(x=>x.name)).catch(()=>{});flPaint()}
  catch(x){toast(errMsg?errMsg(x):x.message);b.disabled=false}});
 addEventListener('hashchange',()=>{const el=$('#flSheet');if(el)el.classList.remove('on')});
 

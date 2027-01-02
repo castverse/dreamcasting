@@ -106,7 +106,7 @@ async function koCast(media: string, id: number, title: string, cast: { ch: stri
   if (!need.length) return;
   const key = (c: { ch: string }) => `${read ? "chrd" : "chko"}:${type}:${id}:${c.ch.slice(0, 60)}`;
   const hit: Record<string, string> = {};
-  const r = await rest(`tmdb_cache?select=k,url&k=in.(${[...new Set(need.map(key))].map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`);
+  const r = await rest(`tmdb_cache?select=k,url&k=in.(${encodeURIComponent([...new Set(need.map(key))].map((k) => `"${k.replace(/["\\]/g, "")}"`).join(","))})`);
   for (const x of (r.ok ? await r.json() : []) as { k: string; url: string }[]) hit[x.k] = x.url;
   const miss = need.filter((c) => hit[key(c)] === undefined);
   if (miss.length && (GEM_KEY || ANT_KEY)) {

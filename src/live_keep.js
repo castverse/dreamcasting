@@ -36,5 +36,5 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#kp
 /* ---- 리그 ---- */
 function kpMid(){if(!FLG)return;document.querySelectorAll('#flView .fl-mid,.c4-lg .fl-mid').forEach(x=>{x.outerHTML=flMidHTML(FLG)})}
 function kpTrend(){const s=++KP.seq,u=USER&&USER.id;if(KP.uid!==u){KP.uid=u;FLT=null}rpc('fl_trend').then(t=>{if(s!==KP.seq||!USER||USER.id!==u)return;FLT=t;kpMid()}).catch(()=>{})}
-flLoad=async function(){try{kpTrend();const [m,b,pd]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;
+flLoad=async function(){try{kpTrend();const [m,b,pd]=await Promise.all([rpc('fl_me'),rpc('fl_board',{lim:10}),(USER?rpc('fl_pod_me'):Promise.resolve({on:true})).catch(()=>null)]);FLG=m;FLGB=b||[];FLP=pd;
  const ns=((FLG&&FLG.picks)||[]).map(x=>x.name);if(ns.length)await loadNames(ns).catch(()=>{})}catch(e){}return FLG};

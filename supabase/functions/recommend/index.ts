@@ -127,7 +127,9 @@ async function chooseForRole(o: { role: Record<string, any>; topic: Record<strin
   // 12/6: 배역 나이대. 젊은 배역일수록 좁게(30 미만 6살, 그 위 9살). 생일을 모르는 배우는 나이를 맞출 수 없어 후보에서 뺌(10대 배역에 원로 배우가 들던 문제)
   const tol = target < 30 ? 6 : 9;
   const fit = (p: Pool, t = tol) => { const a = ageNow(p.birth); return a != null && Math.abs(a - target) <= t; };
-  const ch = String(role.ch || "").replace(/\s*\(.*\)$/, "").split(" ")[0];
+  const chRaw = String(role.ch || ""), chHead = chRaw.replace(/\s*\(.*\)$/, "").trim(), chRead = /\(([^)]*[\uac00-\ud7a3][^)]*)\)\s*$/.exec(chRaw);
+  // 배역 이름: 영어 이름 뒤 괄호에 한국어 읽기가 있으면 그것(1/2, 이유 문구에 "Edward가 된다면"이 나가던 문제)
+  const ch = (!/[\uac00-\ud7a3]/.test(chHead) && chRead ? chRead[1].trim() : chHead).split(" ")[0];
   const arch = ARCH.filter(([, re]) => re.test(`${role.ch} ${role.descr || ""}`));
   const genres: string[] = (work.genres || []).filter((g: string) => g !== "드라마");
   const exclude = new Set<string>([role.orig || "", ...o.origs, ...((work.cast || []) as { name: string }[]).map((c) => c.name)]);

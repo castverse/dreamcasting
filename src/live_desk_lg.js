@@ -95,7 +95,7 @@ async function dlgAdd(b){const id=+b.dataset.pid,x=(DLG.d||[]).find(o=>+o.pid===
  if(o&&+FLG.week>=2&&!FLG.free&&!flWild()&&!confirmSoft(b,`${dnS(o.name)} 님 자리에 ${dnS(x.name)} 님을 모실까요? 이번 주 교체 한 번을 써요`,'한 번 더'))return;
  DLG.busy=1;b.disabled=true;const to=dlgTo();
  try{FLG=o?await rpc('fl_swap',{p_out:+o.pid,p_in:id}):await rpc('fl_add',{pid:id});DLG.want=to;DLG.sw=0;DLG.sel=-1;toast(`${dnS(x.name)} 님을 모셨어요`);track('fl_add',{m:{via:'desk',sw:o?1:0}});
-  await loadNames(dlgP().map(p=>p.name)).catch(()=>{});flPaint();try{[FLGB,FLP]=await Promise.all([rpc('fl_board',{lim:10}),rpc('fl_pod_me').catch(()=>FLP)])}catch(e){}}
+  await loadNames(dlgP().map(p=>p.name)).catch(()=>{});flPaint();try{[FLGB,FLP]=await Promise.all([rpc('fl_board',{lim:10}),(USER?rpc('fl_pod_me'):Promise.resolve({on:true})).catch(()=>FLP)])}catch(e){}}
  catch(e){toast(errMsg(e));try{const m=await rpc('fl_me');if(m)FLG=m}catch(y){}}
  finally{DLG.busy=0;flPaint()}}
 

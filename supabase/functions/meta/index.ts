@@ -203,7 +203,7 @@ async function koChars(ws: KW[], read = false) {
   const key = (w: KW) => `${read ? "chrd" : "chko"}:${w.type}:${w.id}:${w.ch.slice(0, 60)}`;
   const keys = [...new Set(need.map(key))], hit: Record<string, string> = {};
   for (let i = 0; i < keys.length; i += 60) {
-    const r = await fetch(`${SB}/rest/v1/tmdb_cache?select=k,url&k=in.(${keys.slice(i, i + 60).map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`, { headers: H });
+    const r = await fetch(`${SB}/rest/v1/tmdb_cache?select=k,url&k=in.(${encodeURIComponent(keys.slice(i, i + 60).map((k) => `"${k.replace(/["\\]/g, "")}"`).join(","))})`, { headers: H });
     for (const x of (r.ok ? await r.json() : []) as { k: string; url: string }[]) hit[x.k] = x.url;
   }
   const miss = need.filter((w) => hit[key(w)] === undefined);

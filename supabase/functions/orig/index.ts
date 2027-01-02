@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
       const res: Record<string, string | null> = {};
       if (!ens.length) return new Response("{}", { headers: { ...CORS, "Content-Type": "application/json" } });
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
-      const c = await (await rest(`tmdb_cache?select=k,url&updated_at=gte.${since}&k=in.(${ens.map((k) => `"ko:${k.replace(/"/g, "")}"`).join(",")})`)).json();
+      const c = await (await rest(`tmdb_cache?select=k,url&updated_at=gte.${since}&k=in.(${encodeURIComponent(ens.map((k) => `"ko:${k.replace(/["\\]/g, "")}"`).join(","))})`)).json();
       for (const x of Array.isArray(c) ? c : []) res[x.k.slice(3)] = x.url || null;
       const need = ens.filter((e) => !(e in res)), rows: { k: string; url: string; updated_at: string }[] = [];
       for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(async (e) => { const k = await (CJK.test(e) ? koRead(e) : koOf(e)); res[e] = k; rows.push({ k: "ko:" + e, url: k || "", updated_at: new Date().toISOString() }); }));
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     if (!names.length) return new Response("{}", { headers: { ...CORS, "Content-Type": "application/json" } });
     const keys = names.map((n) => "orig:" + n);
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const c = await (await rest(`tmdb_cache?select=k,url,updated_at&updated_at=gte.${since}&k=in.(${keys.map((k) => `"${k.replace(/"/g, "")}"`).join(",")})`)).json();
+    const c = await (await rest(`tmdb_cache?select=k,url,updated_at&updated_at=gte.${since}&k=in.(${encodeURIComponent(keys.map((k) => `"${k.replace(/["\\]/g, "")}"`).join(","))})`)).json();
     for (const x of Array.isArray(c) ? c : []) { try { const v = JSON.parse(x.url) as Out; if (v.o || v.id || Date.now() - Date.parse(x.updated_at) < 3 * 864e5) out[x.k.slice(5)] = v; } catch { /* 다시 받기 */ } }
     const need = names.filter((n) => !out[n] || (!out[n].id && !out[n].o && Array.isArray(b.ctx) && b.ctx.length));
     if (need.length) {

@@ -18,7 +18,7 @@ function s8Works(){const O=s8Ords();if(!O)return [];const died=!!PAGE.died,
   ordOf=w=>{const a=O[(w.type==='영화'?'movie:':'tv:')+w.id];return a!=null?+a:w.ord!=null?+w.ord:null},
   /* 묶음: 최근 8년 주연작, 최근 4년 출연작, 예전 주연작, 나머지. 평가가 하나도 없는(아직 공개 전이거나 알려지지 않은) 작품은 뒤로. 평가가 두 개 이하인 작품은 올해와 지난해 것만 앞에 */
   tier=w=>{const o=ordOf(w),ld=o!=null&&o<=1,ago=NOW_Y-(+w.year||0);if(!(+w.votes>0))return 4;if(+w.votes<3&&ago>1)return 3;return died?(ld?0:1):ld&&ago<=8?0:ago<=4&&(o==null||o<=7)?1:ld?2:3};
-  return (PAGE.works||[]).filter(w=>w&&w.title&&w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0))
+  return (PAGE.works||[]).filter(w=>w&&w.title&&w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&wAired(w))
    .map(w=>({w,t:tier(w)})).sort((a,b)=>a.t-b.t||(died||a.t>2?0:(+b.w.year||0)-(+a.w.year||0))||(+b.w.votes||0)-(+a.w.votes||0)).map(x=>x.w)}
 const s8Pw=(u,s)=>String(u||'').replace(/\/t\/p\/w\d+\//,`/t/p/${s}/`);
 function s8Act(){const pg=document.querySelector('.pg.actor'),nm=dnS(PAGE.name),og=ORIG[PAGE.name],died=!!PAGE.died,T=ap2T(),ph=AP2.ph.length?AP2.ph:[PAGE.photo].filter(Boolean),fan=!!pg&&ap2Fan(pg),W=s8Works(),all=(PAGE.works||[]).filter(w=>w&&w.title),y0=Math.min(...all.map(w=>+w.year||9999)),R=ap2R();

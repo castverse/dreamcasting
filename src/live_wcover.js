@@ -73,7 +73,7 @@ function wcDrag(st){let g=null;WC.dg=0;
  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
  st.addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,n=Date.now();if(Math.abs(d)<8||n-(WC.wh||0)<260)return;WC.wh=n;wcTo(WC.i+(d>0?1:-1))},{passive:false})}
 if(WC_ON&&ARC_ON){
- const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];
+ const al=arcList;arcList=function(e){if(ARC.v!=='works'){WC.c=null;return al.apply(this,arguments)}const Y=ARC.meta.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=arcY0(Y);
   e.innerHTML=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',arcFName()],1)+wcShell(WC_SK)+wcDial(ARC.meta.years,ARC.year);arcCenter(false);wcOpen()};
  const ap=arcPaint;arcPaint=async function(){if(ARC.v!=='works'||ARC.meta)return ap.apply(this,arguments);const e=arcEl(),s=++ARC.seq;e.innerHTML=arcSearch()+arcSegHTML('explore')+'<header class="arc-hd"><h1>도감을 펼치는 중</h1></header>'+wcShell(WC_SK);let M=null;try{M=await arcMeta()}catch(x){}if(s!==ARC.seq)return;if(!M){e.querySelector('.wcv').innerHTML=arcFail();return}arcList(e)};
  /* 연도를 고르면 화면을 다시 그리지 않고 같은 줄에서 그 해의 첫 작품으로 */

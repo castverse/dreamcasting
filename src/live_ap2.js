@@ -122,7 +122,7 @@ function ap2Fm(pn){const cr=pn.querySelector('#cred');const W=((PAGE&&PAGE.works
  if(!cr||!W.length){if(fm)fm.remove();return}const M=ap2RtMap(),PF=(typeof PERF!=='undefined'&&PERF[PAGE.pid])||[],sig=W.length+'|'+Object.keys(M).length+'|'+PF.map(x=>x.id+':'+x.n+':'+(x.my==null?'':x.my)).join(',')+'|'+W.map(w=>{const x=typeof WSC!=='undefined'&&WSC[(w.type==='영화'?'movie':'tv')+':'+w.id];return x?x.n+':'+(x.my==null?'':x.my):''}).join(',');
  if(typeof wscLoad==='function'&&AP2.wsc!==PAGE.pid){AP2.wsc=PAGE.pid;wscLoad(W.map(w=>(w.type==='영화'?'movie':'tv')+':'+w.id))}
  if(fm&&fm.dataset.sig===sig){if(cr.nextElementSibling!==fm)cr.after(fm);return}
- const ok=w=>w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0);
+ const ok=w=>w.poster&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&wAired(w);
  const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,5),nR=Object.keys(M).length;
  const h=`<section class="ap2-fm" data-sig="${sig}"><h2>대표 출연작<small>많이 본 순</small></h2>
   <div class="ap2-fmr">${L.map(w=>{const m=w.type==='영화'?'movie':'tv',c=M[m+':'+w.id],pi=PAGE.works.indexOf(w);return `<button class="ap2-fmc" data-act="wk-open" data-m="${m}" data-id="${+w.id}"${pi>=0?` data-i="${pi}"`:''} aria-label="${esc(w.title)} 자세히${c?', 연기 결 '+RT16[c]:''}"><span class="ap2-fmp"><img src="${esc(String(w.poster).replace(/\/t\/p\/w\d+\//,'/t/p/w342/'))}" alt="" loading="lazy">${c?`<i class="ap2-rtb">${rtEmb(c,26)}</i>`:''}</span><b>${esc(w.title)}</b><small>${esc([w.year,crClean(w.ch)?chS(crClean(w.ch))+' 역':''].filter(Boolean).join(', '))}</small>${c?`<small class="ap2-rtn">${RT16[c]}</small>`:''}${ap2PsHTML(w)}</button>`}).join('')}</div>

@@ -85,7 +85,7 @@ function origHTML(L,nm){if(!L||!L.length)return '';if(PAGE&&PAGE.died&&typeof me
    천천히 확대하며 겹쳐 넘기는 슬라이드. 장면은 TMDB에서 배우가 태그된 그 작품 스틸(tmdb tagged, 30일 캐시), 없으면 작품 포스터 */
 const RTS={};
 function rtSlides(sec,name){const hero=sec.querySelector('.rt-hero');if(!hero||hero.dataset.sl)return;const W=(PAGE&&PAGE.works)||[];
- const ok=w=>w&&w.ch&&w.poster&&!/self|narrator|himself|herself|본인|내레이/i.test(w.ch)&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&(w.year?+w.year<=NOW_Y:+w.votes>0);
+ const ok=w=>w&&w.ch&&w.poster&&!/self|narrator|himself|herself|본인|내레이/i.test(w.ch)&&(w.type==='드라마'?(w.ep==null||+w.ep>=3):(w.ord==null||+w.ord<=15))&&wAired(w);
  const L=W.filter(ok).sort((a,b)=>(+b.votes||0)-(+a.votes||0)).slice(0,8);if(L.length<2)return;hero.dataset.sl=1;
  const big=u=>String(u).replace(/\/t\/p\/w\d+\//,'/t/p/w780/');
  hero.insertAdjacentHTML('afterbegin',`<div class="rt-sls" aria-hidden="true">${L.map((w,i)=>`<div class="rt-sl${i?'':' on'}" data-k="${w.type==='드라마'?'tv':'movie'}:${+w.id}" data-cap="${esc(`《${w.title}》 ${crClean(w.ch)} 역`)}" style="background-image:url('${esc(big(w.poster))}')"></div>`).join('')}</div>`);

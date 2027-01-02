@@ -11,6 +11,8 @@ function chS(v){const s=String(v||'').trim(),m=/^(.*?)\s*\(([^()]*)\)$/.exec(s);
 const META=SB_URL+'/functions/v1/meta';
 async function meta(body){const r=await fetch(META,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ANON,apikey:ANON},body:JSON.stringify(body)});if(!r.ok)throw new Error('정보를 불러오지 못했어요');return r.json()}
 const NOW_Y=new Date().getFullYear();
+/* 이미 공개된 작품인가: 올해 것은 아직 공개 전일 수 있어 평가가 하나라도 있을 때만(1/2, 해가 바뀌자 공개 전 작품에 연기 평가 버튼이 붙었음) */
+function wAired(w){return !!w&&(+w.year?+w.year<NOW_Y||+w.year===NOW_Y&&+w.votes>0:+w.votes>0)}
 let AGE={};try{AGE=JSON.parse(localStorage.getItem('dcAge1')||'{}')}catch(e){}
 async function loadAges(){}/* 본문은 live_c2.js */
 /* 배우 나이는 어떤 형태로도 보여 주지 않음 */

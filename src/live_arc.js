@@ -2,6 +2,8 @@
    투표, 마감, 득표, 순위가 없는 찾아보는 곳. 첫 화면(오늘의 도감, live_root.js), 작품(연도와 장르), 배우(이름 첫 글자), 배역(16 유형), 배역 페이지(#role/번호), 내 도감(#mydex), 찾기(#find).
    자료는 arc_* 읽기 함수(380). 열린 판 목록은 캐스팅의 "판 고르기" 시트로 옮김(live_cast4.js). 되돌리기는 이 작업 커밋을 되돌림(첫 화면과 작품 페이지가 함께 바뀌어 스위치만으로는 다 돌아가지 않음) */
 const ARC_ON=true;
+/* 작품 도감이 처음 펼쳐지는 해: 1월부터 3월까지는 올해 작품이 거의 공개 전이라 지난해부터(1/2) */
+const arcY0=Y=>{const y=NOW_Y-(new Date().getMonth()<3?1:0);return Y.includes(y)?y:Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1]};
 const ARC={v:null,k:'',meta:null,mine:null,mineAt:0,today:undefined,year:0,gen:'',reg:'',ini:'ㄱ',sort:'name',type:'WDMG',q:'',find:null,role:null,L:{},pos:{},seq:0};
 const ARC_SEG=[['explore','작품'],['actors','배우'],['types','배역'],['mydex','내 도감']];
 /* 이름순(12/22 David, B안): ㄱ~ㅎ에는 한국 배우만, 외국 배우는 영문 이름으로 A~Z에. 보이는 큰 이름과 자리가 늘 같게 */
@@ -66,7 +68,7 @@ async function arcPaint(){const e=arcEl(),s=++ARC.seq,v=ARC.v;
  arcList(e)}
 const arcFail=()=>'<p class="arc-e">자료를 불러오지 못했어요<button type="button" class="ds-btn sec sm" data-act="arc-re">다시 불러오기</button></p>';
 function arcList(e){const M=ARC.meta,v=ARC.v;let h='';
- if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=Y.includes(NOW_Y)?NOW_Y:Y[Y.length-1];h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',arcFName()],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
+ if(v==='works'){const Y=M.years.map(x=>+x[0]);if(!Y.includes(ARC.year))ARC.year=arcY0(Y);h=arcSearch()+arcSegHTML('explore')+arcHead(`${ARC.year}년 작품`,'',['arc-gen',arcFName()],1)+`<div class="arc-g">${arcSkel(9)}</div>`+arcDial(Y.map(y=>[y,y]),ARC.year,'연도 고르기')}
  else if(v==='people'){const I=ARC_INI.filter(i=>M.inis[i]);if(ARC.sort!=='name')I.unshift('all');if(!I.includes(ARC.ini))ARC.ini=I[0];h=arcSearch()+arcSegHTML('actors')+arcHead(ARC.ini==='all'?'모든 배우':`${ARC.ini}${/[A-LO-Zㄹ]/.test(ARC.ini)?'로':'으로'} 시작하는 배우`,'',['arc-sort',ARC_SORT.find(x=>x[0]===ARC.sort)[1]],1)+`<p class="arc-tl" id="arcNote" hidden>좋아하는 배우를 최애로 담거나 배역을 캐스팅하면, 이 순서가 내 취향에 맞춰져요.</p><div class="arc-g">${arcSkel(9,'a')}</div>`+arcDial(I.map(i=>[i,i==='all'?'전체':i]),ARC.ini,'이름 첫 글자 고르기')}
  else{const T=Object.keys(RT16).filter(c=>M.types[c]);if(!T.includes(ARC.type))ARC.type=T[0];h=arcSearch()+arcSegHTML('types')+arcHead(RT16[ARC.type],'',['arc-map','지도로 보기'],1)+`<p class="arc-tl">${esc(arcTypeLine(ARC.type))}</p><div class="arc-g two">${arcSkel(4,'r')}</div>`+arcDial(T.map(c=>[c,RT16[c]]),ARC.type,'배역 유형 고르기')}
  e.innerHTML=h;arcCenter(false);arcFill()}

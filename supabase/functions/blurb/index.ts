@@ -99,11 +99,13 @@ const archOf = (text: string) => ARCH.filter(([, re]) => re.test(text));
 
 type Reason = { k: string; text: string; src?: { t: string; u: string }; w: number };
 
+// 배역 이름: "Edward Scissorhands (에드워드 시저핸즈)"처럼 괄호에 한국어 읽기가 있으면 그것, 아니면 괄호 앞(1/2)
+const chKo = (s: string) => { const a = s.replace(/\s*\(.*\)$/, "").trim(), m = /\(([^)]*[\uac00-\ud7a3][^)]*)\)\s*$/.exec(s); return !/[\uac00-\ud7a3]/.test(a) && m ? m[1].trim() : a; };
 async function reasonsFor(o: { others: { name: string; ch: string; slot: string | null }[]; slot: string | null; cid: number; name: string; ch: string; descr: string; orig: string | null; title: string; workId: number | null; workYear: number | null; workGenres: string[]; p: P; op: P | null }) {
   const { name, ch, orig, title, p, op, cid } = o;
   const R: Reason[] = [];
   const past = p.credits.filter((c) => cdate(c) && cdate(c) <= today);
-  const ch0 = ch.split(" ")[0];
+  const ch0 = chKo(ch).split(" ")[0];
 
   // 원작 배우의 추천, 극찬 기사
   if (orig) {
@@ -134,7 +136,7 @@ async function reasonsFor(o: { others: { name: string; ch: string; slot: string 
     found.sort((a, b) => Number(b.couple) - Number(a.couple) || (b.both.vote_count || 0) - (a.both.vote_count || 0));
     const f = found[0];
     if (f) {
-      const oc = f.ot.ch.split(" ")[0];
+      const oc = chKo(f.ot.ch).split(" ")[0];
       R.push({ k: "pair", w: f.couple ? 90 : 72, text: f.couple
         ? pick([`${oc} 후보 ${gwawa(f.ot.name)} ${T(ctitle(f.both))}에서 이미 호흡을 맞춘 사이. 둘 다 뽑으면 케미는 검증된 셈이에요.`, `${T(ctitle(f.both))} 이후 ${gwawa(f.ot.name)} 재회하는 그림, 상상만 해도 시청률 그래프가 올라가요.`], cid)
         : pick([`${oc} 후보 ${gwawa(f.ot.name)} ${T(ctitle(f.both))}에서 함께 출연했어요. 촬영장 분위기는 미리 보장.`, `${T(ctitle(f.both))}에서 ${gwawa(f.ot.name)} 만난 적 있는 사이. 같은 판에서 다시 만나면 반가울 듯해요.`], cid) });
@@ -180,7 +182,7 @@ Deno.serve(async (req) => {
       const p = r.pick === "wild" ? null : await person(r.name);
       const op = role?.orig ? await person(role.orig) : null;
       const wy = work.year ? +String(work.year).slice(0, 4) : null;
-      const ch = String(role?.ch || "").replace(/\s*\(.*\)$/, "");
+      const ch = chKo(String(role?.ch || ""));
       let reasons: { k: string; text: string; src?: { t: string; u: string } }[] = [];
       let recent = null, up = null;
       if (p) {

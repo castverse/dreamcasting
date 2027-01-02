@@ -49,7 +49,7 @@ function fmPick(i,q){const L=document.getElementById('fmL'),R=L&&L.closest('.s8'
  const I=R.querySelector('.fm-i'),k=w?FM_KD[w.type]||'tv':'',aw=w&&PAGE.hon&&PAGE.hon.p?PAGE.hon.p.filter(a=>+a.id===+w.id&&a.m===k):[];
  I.querySelector('h2').textContent=x.t;I.querySelector('p').textContent=x.up?`기사 기준이에요, ${x.src}`:[w.year?w.year+'년':x.y===9999?'공개 예정':'',w.type,x.nf||(w.type==='드라마'&&+w.ep>1?w.ep+'회 출연':'')].filter(Boolean).join(', ');
  I.querySelector('.aw').textContent=aw.length?`${aw[0].n}${aw.length>1?` 외 ${aw.length-1}개`:''} 수상`:'';
- const go=document.getElementById('fmGo'),rt=document.getElementById('fmRt'),pi=w&&!x.nf?PAGE.works.indexOf(w):-1;for(const b of [go,rt]){if(!b)continue;b.hidden=!w||(b===rt&&(pi<0||x.y>NOW_Y));if(w){b.dataset.m=k;b.dataset.id=+w.id;if(pi>=0)b.dataset.i=pi;else delete b.dataset.i}}}
+ const go=document.getElementById('fmGo'),rt=document.getElementById('fmRt'),pi=w&&!x.nf?PAGE.works.indexOf(w):-1;for(const b of [go,rt]){if(!b)continue;b.hidden=!w||(b===rt&&(pi<0||!wAired(w)));if(w){b.dataset.m=k;b.dataset.id=+w.id;if(pi>=0)b.dataset.i=pi;else delete b.dataset.i}}}
 function fmOpen(){const R=ap2R();if(!R||!PAGE||PAGE.kind!=='a')return false;const h=R.querySelector('.ap2-hero');if(h&&h.hidden)ap2Home();Object.assign(FM,{pid:+PAGE.pid,k:'all',cur:'',top:0});dtPaint();try{track('film_open',{m:{n:FM.L.length}})}catch(e){}const L=document.getElementById('fmL'),r=L&&L.querySelector('.fm-r.on');if(r)r.focus({preventScroll:true});return true}
 function fmClose(){FM.pid=0;dtPaint();const b=document.querySelector('#dt [data-s8a="film"]');if(b)b.focus({preventScroll:true})}
 if(FM_ON&&typeof S8!=='undefined'&&S8.on&&S8V.act){

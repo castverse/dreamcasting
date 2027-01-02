@@ -9,7 +9,7 @@ const u6Ps=(t,at,on)=>m6B(t,at+` aria-pressed="${!!on}"`);
 /* ---------- 1. 작품 제안판: 공감 수가 칸 높이 ---------- */
 function u6Props(){const {W,H,nar}=S6,l=nar?290:360,L=PROPS||[],m=nar?4:5,P=u6PgN('props',L.length,m),S=L.slice(P.a,P.b),e=u6Cols(l,m),mx=Math.max(1,...L.map(p=>+p.likes||0));
  let h=u6Bg(l)+u6At(28,40,l,`<h1 class="n" ${m6S(nar?42:52)}>보고 싶은<br>작품은?</h1><form id="u6Pf" class="m6-pf"><input id="u6Pt" tabindex="0" maxlength="40" required autocomplete="off" placeholder="작품 이름" aria-label="작품 이름"><div class="m6-pk4" role="group" aria-label="종류">${Object.entries({remake:'리메이크',ip:'웹소설, 웹툰',hot:'화제작',etc:'기타'}).map(([k,v])=>u6Ps(v,m6D('u6pk',{k}),U6D.k===k)).join('')}</div><button type="submit" class="m6-b m"><i>제안하기</i></button></form>`);
- h+=u6Ab(28,30,`<div class="m6-bt">${L.length>1?u6Ps('공감순',m6D('u6po',{k:'hot'}),PROPS_SRT==='hot')+u6Ps('새 제안',m6D('u6po',{k:'new'}),PROPS_SRT==='new'):''}${u6I(m6D('u6pq'),'제안판 규칙',U6_Q)}${u6More('props',P)}</div>`,'m6-ft');
+ h+=u6Ab(28,30,`<div class="m6-bt">${L.length>1?u6Ps('공감순',m6D('u6psr',{k:'hot'}),PROPS_SRT==='hot')+u6Ps('새 제안',m6D('u6psr',{k:'new'}),PROPS_SRT==='new'):''}${u6I(m6D('u6pq'),'제안판 규칙',U6_Q)}${u6More('props',P)}</div>`,'m6-ft');
  for(let i=0;i<m;i++){const p=S[i],w=e[i+1]-e[i]-(i<m-1?3:-3),vw=Math.min(w,W-m6X(e[i],H*.4)-16);
   if(!p){const nx=i===S.length&&P.p===P.c-1;h+=m6P(e[i],w,0,H,nx?'o kp m6-go':'in','',nx?{at:m6D('u6pi'),al:'작품 제안하기'}:{});if(nx)h+=u6Lb(e[i],14,20,['<b class="num" style="font-size:150px;line-height:1.05">?</b>'],'k pe');continue}
   const v=+p.likes||0,pw=Math.min(nar?150:178,vw*.84,(H*.5)/1.5),bh=Math.round(150+(H-pw*1.5-(nar?230:200))*v/Math.max(mx,8)),y=H-bh,k=PPW[p.title],op=p.status==='accepted'&&p.tid,x=Math.min(m6X(e[i],y-pw*.7)+(w-pw)/2,W-pw-14);
@@ -73,7 +73,7 @@ function u6Fav(){const {W,H,nar}=S6,l=nar?300:430,m=nar?3:4,e=u6Cols(l,m),D=U6D.
 
 Object.assign(S8A,{
  u6pk:b=>{U6D.k=b.dataset.k},u6pi:()=>{const i=document.getElementById('u6Pt');if(i)i.focus()},
- u6po:async b=>{PROPS_SRT=b.dataset.k;U6B.pg.props=0;dtPaint();await propsLoad(true)},
+ u6psr:async b=>{PROPS_SRT=b.dataset.k;U6B.pg.props=0;dtPaint();await propsLoad(true)},
  u6pq:()=>dSheet('제안판',`<ol class="u6-ol"><li><b class="num">3</b>하루에 세 작품까지</li><li><b class="num">♥</b>공감이 모이면 투표가 열려요</li><li><b class="num">3</b>신고 세 건이면 숨겨져요</li></ol><p style="margin-top:26px"><button type="button" class="u6-u" data-act="rulesOpen">커뮤니티 규칙</button></p>`),
  u6pl:async b=>{if(needLogin())return;const id=+b.dataset.id;try{const r=await rpc('prop_like',{pid:id});(PROPS||[]).forEach(p=>{if(+p.id===id){p.liked=r.liked;p.likes=r.likes}});track('prop_like',{m:{on:r.liked?1:0}})}catch(x){toast(s6Err(x))}},
  u6uf:async()=>{const b=document.querySelector('#s3Fol [data-act="s3follow"]');if(!b)return;b.click();for(let i=0;i<20&&b.disabled;i++)await new Promise(r=>setTimeout(r,150))},

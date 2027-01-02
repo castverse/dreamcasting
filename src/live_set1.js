@@ -2,7 +2,7 @@
 /* 톱니를 누르면 나오는 시트 하나로 모든 설정을 끝냄. 예전 두 번째 설정 화면(나 탭 set 칸)은 열지 않음.
    줄은 모두 st1Rows 한 곳에서 만듦. 다른 파일에서 이 시트에 버튼을 끼워 넣지 말 것(예전엔 일곱 파일이 따로 끼워 넣어 친구 초대와 저장이 두 번씩 나왔음) */
 const ST1={v:'',inv:null,fb:null,uid:null,busy:false};
-const ST1_I={bell:'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7.5 3.5 10 3.5S12 7 12 7s-.5-3.5 2-3.5S15 7 12 7',bug:'M12 8v5M12 16.5v.01M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z',key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l8-8M16 7l3 3',eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',find:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',ai:'M5 7h14v11H5zM12 3v4M9 12h.01M15 12h.01'};
+const ST1_I={bell:'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7.5 3.5 10 3.5S12 7 12 7s-.5-3.5 2-3.5S15 7 12 7',bug:'M12 8v5M12 16.5v.01M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z',key:'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12l8-8M16 7l3 3',eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5',find:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',wipe:'M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5',ai:'M5 7h14v11H5zM12 3v4M9 12h.01M15 12h.01'};
 const st1Ic=k=>`<i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ST1_I[k]}"/></svg></i>`;
 const st1Row=(k,t,act,s,v)=>`<button class="st1-r" ${act}>${st1Ic(k)}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><em>${v||''} ›</em></button>`;
 const st1Sw=(k,t,s,id,act,on)=>`<div class="st1-r" id="${id}">${st1Ic(k)}<span><b>${t}</b><small>${s}</small></span><button type="button" role="switch" class="st1-sw${on?' on':''}" data-act="${act}" aria-checked="${on}" aria-label="${t}"></button></div>`;
@@ -18,7 +18,7 @@ function st1Main(){const an=st1Anon(),a=an?GA.acct:null,left=((ST1.inv&&ST1.inv.
  const rows=(a&&a.saved?st1Row('key',a.code?'게스트 코드':'계정 잇기','data-act="st1" data-k="code"','기록이 저장돼 있어요'):'')
   +(ST1.inv&&ST1.inv.eligible!==false&&(ST1.inv.codes||[]).length?st1Row('gift','친구 초대','data-act="st1" data-k="inv"','',left?`${left}장 남음`:'다 썼어요'):ST1.inv&&ST1.inv.eligible===false&&ST1.inv.can>0?st1Row('gift','친구 초대','data-act="st1" data-k="save"',`구글이나 카카오 계정으로 이으면 초대 링크 ${+ST1.inv.can}장을 받아요`):'')
   +(!AIMENU_ON&&m3HasAi()?st1Row('ai','연결된 AI 관리','data-act="st1" data-k="ai"'):'')
-  +st1Row('bell','지난 알림','data-act="ntlist"')+st1Row('bug','오류 신고','data-act="bugOpen"');
+  +st1Row('bell','지난 알림','data-act="ntlist"')+st1Row('bug','오류 신고','data-act="bugOpen"')+st1Row('wipe','개인 데이터 지우기','data-act="dwopen"','계정은 두고 내 기록만 지워요');
  return save+me+(vis||fb?`<section class="st1-c">${vis}${fb}</section>`:'')+`<section class="st1-c">${rows}</section>
  <p class="st1-f"><button data-act="rulesOpen">커뮤니티 규칙</button><a href="terms.html" target="_blank" rel="noopener">이용약관</a><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
  ${em?`<p class="st1-m">${esc(em)}로 로그인 중이에요</p>`:''}<p class="st1-f"><button data-act="logout">로그아웃</button><button data-act="acdel">계정 삭제</button></p>`}
@@ -33,7 +33,7 @@ function st1Fb(){const u=USER&&USER.id;rpc('findable_get').then(d=>{if(USER&&USE
 function st1Show(v,t,h){ST1.v=v;dSheet(t,`<div class="st1">${h}</div>`)}
 /* 게스트의 설정(12/29 David): 연동, 로그인, 오류 신고, 규칙과 약관. 로그아웃할 계정이 없으므로 로그아웃은 없음 */
 const st1Guest=()=>`<section class="st1-c st1-save"><b>기록이 이 기기에만 있어요</b><small>구글, 카카오, 게스트 코드 가운데 하나로 연동하면 다른 기기에서도 이어져요</small><button class="ds-btn wide" data-act="st1" data-k="save">계정 연동하기</button></section>
- <section class="st1-c">${st1Row('key','로그인','data-act="st1" data-k="login"','이미 계정이 있을 때')}${st1Row('bug','오류 신고','data-act="bugOpen"')}</section>
+ <section class="st1-c">${st1Row('key','로그인','data-act="st1" data-k="login"','이미 계정이 있을 때')}${st1Row('bug','오류 신고','data-act="bugOpen"')}${st1Row('wipe','개인 데이터 지우기','data-act="dwopen"','이 기기에 남은 내 기록을 지워요')}</section>
  <p class="st1-f"><button data-act="rulesOpen">커뮤니티 규칙</button><a href="terms.html" target="_blank" rel="noopener">이용약관</a><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>`;
 function st1Open(){if(!USER||!PROF){st1Show('guest','설정',st1Guest());track('set_open',{m:{g:1}});return}st1Show('main','설정',st1Main());st1Load();track('set_open',{})}
 function st1ProfSheet(){const p=st1Prof();st1Show('prof','프로필',`${st1Back}<section class="st1-c"><button class="st1-r st1-p" data-act="avPick">${st1Av()}<span><b>아바타</b><small>캐릭터를 고르거나 내 사진 올리기</small></span><em>›</em></button>

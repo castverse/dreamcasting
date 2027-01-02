@@ -13,11 +13,3 @@ html.dt #duel .ck3.ms :is(.c3-s,.c3-sl){transition:clip-path .28s ease-out,filte
 #dt .ms-tk i.on{background:var(--ds-info)}
 /* 내 최애: 닫힌 칸이 떠오를 때 아래로 드러나는 옆면 */
 #dt .s8.fav .s8-p.key.ms-u{filter:brightness(1.14)}
-/* 팬 광고판: 손에 든 광고와 비어 있는 자리 */
-html.dt .adcon .ms-ad{position:absolute;left:0;top:0;z-index:30;height:auto;overflow:visible;background:none;transform-origin:0 0;pointer-events:none;text-align:left}
-html.dt .adcon .ms-ad .adb{margin:0;width:100%;border-radius:0;box-shadow:0 0 0 5px var(--ds-info),0 34px 60px rgba(0,0,0,.6)}
-html.dt .adcon .ms-ad.sk .adb{transform:skewX(-8deg)}html.dt .adcon .ms-ad.sk .adb>*:not(.adb-wv){transform:skewX(8deg)}
-html.dt .adcon.ms-h .adp-c .adb{background:rgba(0,0,0,.55)}
-html.dt .adcon.ms-h .adp-c .adb>*{visibility:hidden}
-html.dt .adcon.ms-s .adp-c:not(.ms-see) .adp-f{opacity:0;visibility:hidden}
-html.dt .adcon.ms-s .adp-c.ms-see .adp-f{opacity:1;visibility:visible}

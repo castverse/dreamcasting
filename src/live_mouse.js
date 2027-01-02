@@ -1,14 +1,14 @@
 /* @load 20261229-0800 데스크탑 마우스 반응 네 가지(12/28 PT David "응": 시안 55번의 1, 2, 3, 7번을 보통 세기로). 마우스가 있는 데스크탑 화면(html.dt)에서만.
-   1 배역 투표, VS 한판, 촉의 사선이 마우스 쪽을 넓혀 줌  2 솟은 버튼이 다가가면 떠오름(내 최애 칸도)  3 배우 페이지 큰 사진을 좌우로 움직여 넘겨 봄  4 팬 광고판에서 광고를 들고 다니다 자리에 붙임
+   1 배역 투표, VS 한판, 촉의 사선이 마우스 쪽을 넓혀 줌  2 솟은 버튼이 다가가면 떠오름(내 최애 칸도)  3 배우 페이지 큰 사진을 좌우로 움직여 넘겨 봄
    다른 화면 파일은 고치지 않고 그려진 자리만 읽어 움직임. 그림은 requestAnimationFrame 하나로, 움직일 것이 없으면 멈춤. 스크롤하는 동안은 쉼.
    움직임 줄이기 설정이면 사진 넘기기만 바로 바뀌고 나머지는 쉼. 규칙은 docs/rules/2026-12-29-mouse.md. 끄기 ?ms=0(기기에 기억), 모두 끄기 MS_ON=false */
 var MS_ON=true;
-const MS={x:-1,y:-1,in:false,raf:0,t:0,sc:0,at:0,B:[],bt:0,V:null,A:null,G:null,on:(()=>{try{const q=/[?&]ms=([01])/.exec(location.search);if(q)localStorage.setItem('dc_ms',q[1]);return MS_ON&&localStorage.getItem('dc_ms')!=='0'}catch(e){return MS_ON}})()};
+const MS={x:-1,y:-1,in:false,raf:0,t:0,sc:0,at:0,B:[],bt:0,V:null,A:null,on:(()=>{try{const q=/[?&]ms=([01])/.exec(location.search);if(q)localStorage.setItem('dc_ms',q[1]);return MS_ON&&localStorage.getItem('dc_ms')!=='0'}catch(e){return MS_ON}})()};
 const msGo=()=>{if(!MS.raf){MS.t=performance.now();MS.raf=requestAnimationFrame(msTick)}};
 const msTo=(v,t,r,dt)=>{const n=v+(t-v)*(1-Math.exp(-dt*r));return Math.abs(t-n)<.02?t:n};
 const msCl=(v,a,b)=>Math.max(a,Math.min(b,v));
 function msTick(now){MS.raf=0;const dt=Math.min(.05,Math.max(.001,(now-MS.t)/1000));MS.t=now;let go=false;const still=now<MS.sc;
- for(const f of [msVote,msCk,msBtn,msAct,msAdv])try{if(f(dt,still,now))go=true}catch(e){if(!MS.er){MS.er=e;console.warn('ms',e)}}
+ for(const f of [msVote,msCk,msBtn,msAct])try{if(f(dt,still,now))go=true}catch(e){if(!MS.er){MS.er=e;console.warn('ms',e)}}
  if((go||still)&&!document.hidden)msGo()}
 
 /* ---------- 1. 배역 투표: 칸 사이의 선이 마우스에서 멀어지는 쪽으로 물러나 마우스 쪽 칸이 넓어짐. 큰 후보를 정하는 일은 live_s8a.js 그대로 ---------- */
@@ -74,32 +74,14 @@ function msAct(dt,still){const p=msActP();if(!p){MS.A=null;return false}let A=MS
   m.style.visibility=q>0?'visible':'';if(q>0&&q<1){const ih=m.offsetHeight,k=S8_T*ih,e=-m.offsetLeft-k+q*(w+k);m.style.clipPath=`polygon(0 0,${(e+k).toFixed(1)}px 0,${e.toFixed(1)}px 100%,0 100%)`}else m.style.clipPath=''});
  const tk=p.querySelector('.ms-tk');if(tk)[...tk.children].forEach((x,j)=>x.classList.toggle('on',j===top));return go}
 
-/* ---------- 4. 팬 광고판: 자리 고르는 화면에서 광고 띠가 마우스를 따라다니고, 자리 단추나 그림 속 자리에 가까워지면 거기 붙음. 정하는 것은 단추를 누를 때 그대로 ---------- */
-function msAdOff(){const g=MS.G;MS.G=null;if(!g)return;g.el.remove();g.o.classList.remove('ms-h','ms-s');g.o.querySelectorAll('.ms-see').forEach(e=>e.classList.remove('ms-see'))}
-function msAdv(dt,still){const o=DT.on&&!s8Calm()?document.getElementById('adCon'):null,st=o&&AD.v==='bid'&&!AD.raise?o.querySelector('.adp-st'):null;let g=MS.G;if(g&&(g.o!==o||!st||!g.el.isConnected)){msAdOff();g=null}if(!st)return false;
- const r=st.getBoundingClientRect(),x=MS.x,y=MS.y,key=!MS.in||MS.kb?document.activeElement:null,kc=key&&key.closest?key.closest('.adp-c'):null,ov=kc||(MS.in&&MS.el&&MS.el.closest?MS.el.closest('.adp-c'):null),on=!!kc||MS.in&&!!(MS.el&&o.contains(MS.el))&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
- if(!g&&!on)return false;const cur=st.querySelector('.adp-c.on');if(!cur)return false;
- /* 손을 올린 자리의 화면을 미리 보여 줌 */
- const seeC=ov&&on&&(kc||!(MS.el.closest&&MS.el.closest('.adp-f')))?ov:cur,src=seeC.querySelector('.adp-m .adb');if(!src)return false;
- const b=src.getBoundingClientRect(),z=parseFloat(st.style.getPropertyValue('--z'))||.5,base=o.getBoundingClientRect();
- /* 기울기로 넓어진 만큼은 뺀 원래 폭 */const w=src.offsetWidth,h=src.offsetHeight,sk=!!src.closest('.l3'),gx=b.left+(b.width-w*z)/2,gy=b.top;
- if(!g){o.insertAdjacentHTML('beforeend','<div class="adp-m ms-ad nc-keep" aria-hidden="true"></div>');g=MS.G={o,el:o.lastElementChild,x:gx,y:gy,h:''}}
- const htm=src.outerHTML;if(g.h!==htm){g.h=htm;g.el.innerHTML=htm}g.el.classList.toggle('sk',sk);g.el.style.width=w+'px';
- if(seeC!==cur){if(!seeC.classList.contains('ms-see')){st.querySelectorAll('.ms-see').forEach(e=>e.classList.remove('ms-see'));seeC.classList.add('ms-see');o.classList.add('ms-s');const k=seeC.dataset.k;if(k==='result')adResPv(adPvKey(k).key)}}else if(o.classList.contains('ms-s')){o.classList.remove('ms-s');st.querySelectorAll('.ms-see').forEach(e=>e.classList.remove('ms-see'))}
- const dx=Math.max(gx-x,0,x-gx-w*z),dy=Math.max(gy-y,0,y-gy-h*z),snap=!on||seeC!==cur||!!(ov&&!(MS.el&&MS.el.closest('.adp-f')))||Math.hypot(dx,dy)<46,f=src.closest('.adp-f').getBoundingClientRect(),tx=snap?gx:msCl(x+14,f.left+8,f.right-w*z-8),ty=snap?gy:msCl(y+12,f.top+8,f.bottom-h*z-8);
- if(!still){g.x=msTo(g.x,tx,snap?13:16,dt);g.y=msTo(g.y,ty,snap?13:16,dt)}const far=Math.hypot(g.x-gx,g.y-gy);o.classList.toggle('ms-h',far>1.5);g.el.style.visibility=far>1.5?'visible':'hidden';
- g.el.style.transform=`translate(${(g.x-base.left).toFixed(1)}px,${(g.y-base.top).toFixed(1)}px) scale(${z})`;
- if(!on&&far<=1.5){msAdOff();return false}return on?g.x!==tx||g.y!==ty||seeC!==cur:true}
-
 if(MS.on){
- const mv=e=>{if(e.pointerType==='touch')return;MS.x=e.clientX;MS.y=e.clientY;MS.el=e.target;MS.in=true;MS.kb=false;if(DT.on&&performance.now()>=MS.sc)msGo()};
+ const mv=e=>{if(e.pointerType==='touch')return;MS.x=e.clientX;MS.y=e.clientY;MS.el=e.target;MS.in=true;if(DT.on&&performance.now()>=MS.sc)msGo()};
  document.addEventListener('pointermove',mv,{passive:true});
  document.addEventListener('pointerdown',e=>{mv(e);if(e.pointerType!=='touch'){MS.dn=true;for(const m of MS.B)if(m.v){const r=m.r;if(MS.x>=r[0]&&MS.x<=r[2]&&MS.y>=r[1]&&MS.y<=r[3])msDrop(m)}}},{passive:true,capture:true});
  for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{MS.dn=false;MS.bt=0;if(DT.on)msGo()},{passive:true});
  const out=()=>{MS.in=false;MS.dn=false;if(DT.on)msGo()};document.documentElement.addEventListener('pointerleave',out);addEventListener('blur',out);
  document.addEventListener('scroll',()=>{MS.sc=performance.now()+140;MS.bt=0;if(DT.on)msGo()},{passive:true,capture:true});
- document.addEventListener('focusin',()=>{if(document.getElementById('adCon')){MS.kb=true;if(DT.on)msGo()}});
- addEventListener('resize',()=>{MS.bt=0;msAdOff();if(DT.on)msGo()});
+ addEventListener('resize',()=>{MS.bt=0;if(DT.on)msGo()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DT.on)msGo()});
  {const f=vsxApply;vsxApply=function(pr,s){try{s=msVsS(pr,s)}catch(e){}return f(pr,s)}}
  {const f=dtPaint;dtPaint=function(){f.apply(this,arguments);if(DT.on&&DT.v==='act')dtTry(msActTk)}}

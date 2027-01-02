@@ -187,7 +187,7 @@ html.dt .adp-st{grid-area:2/1/4/2;margin:4px 0 24px 24px;display:flex;align-item
 html.dt .adp-c{position:static;flex:1 1 0;min-width:0;width:auto;height:60px;margin:0;padding:0 6px;transform:none;opacity:1;border-radius:var(--ds-r-m);background:var(--ds-key);box-shadow:var(--ds-key-up)}
 html.dt .adp-c.on{transform:none;background:var(--ds-key-in);box-shadow:var(--ds-key-dn);color:var(--ds-cta)}
 html.dt .adp-c>b{margin:0;overflow:hidden;text-overflow:ellipsis}
-html.dt .adp-c .adp-f{position:absolute;left:50%;top:calc((100% - 72px - var(--h,300px))/2);width:var(--w,480px);height:var(--h,300px);margin-left:calc(var(--w,480px)/-2);opacity:0;visibility:hidden;transition:opacity .25s;border-radius:var(--ds-r-s);box-shadow:inset 0 0 0 1px var(--ds-line2)}
+html.dt .adp-c .adp-f{position:absolute;left:50%;top:calc((100% - 72px - var(--h,300px))/2);width:var(--w,480px);height:var(--h,300px);margin-left:calc(var(--w,480px)/-2);opacity:0;visibility:hidden;border-radius:var(--ds-r-s);box-shadow:inset 0 0 0 1px var(--ds-line2)}
 html.dt .adp-c.on .adp-f{opacity:1;visibility:visible;box-shadow:none}
 html.dt .adp-lo{grid-area:2/2;min-height:0;display:flex;flex-direction:column;padding:0 12px 0 8px}
 html.dt .adc-in.bid .adc-ft{grid-area:3/2;padding:14px 24px 24px 24px}
@@ -228,7 +228,6 @@ html.dt .adp-m .adb-t{font-size:26px}html.dt .adp-m :is(.adb-h,.adb-f){font-size
 .wm-rl{position:absolute;left:411px;right:0;top:64px;bottom:0;display:flex;gap:8px;background:#000}.wm-rl>div{flex:1;position:relative;background:var(--ds-cta)}
 .wm-rl span{position:absolute;left:0;right:0}.wm-rl span:first-child{top:0;height:462px;clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),0 100%)}.wm-rl span+span{bottom:0;height:410px;clip-path:polygon(0 44px,100% 0,100% 100%,0 100%)}
 .wm-rl b{position:absolute;left:18px;right:8px;bottom:50px;font-size:34px;line-height:1.2;letter-spacing:-.04em;text-shadow:0 2px 12px #000}.wm-rl span+span b{bottom:20px}
-@media (prefers-reduced-motion:reduce){html.dt .adp-c .adp-f{transition:none}}
 /* 데스크탑 배우 페이지의 넓어진 응원하기 칸(12/28 사선 칸): 광고도 8도로 기울이고 글자는 똑바로 */
 #dt .s8-fl>.dt-s8{max-width:none;margin-top:calc(var(--q)*18)}#dt .s8-fl>.dt-s8[hidden]{display:none}
 #dt .dt-s8 .adb{transform:skewX(-8deg)}#dt .dt-s8 .adb>*:not(.adb-wv){transform:skewX(8deg)}#dt .dt-s8 .adb-t{white-space:normal}

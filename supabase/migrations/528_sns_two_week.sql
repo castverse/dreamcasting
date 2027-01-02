@@ -1,7 +1,7 @@
 -- 528: SNS 2주 시험(2027-01-01 PT David "추천안대로 모두 시작"). 규칙 docs/rules/2027-01-02-sns-2week.md
 -- 1) sns_hot: 투표가 없는 화제까지, 작품마다 새로움, 속도, 할 말, 위험을 점수로
 -- 2) sns_hot_seen: 큰 소식을 이미 알렸는지, 무엇을 골랐는지 기록
--- 3) _job_sns: 글감 고르기를 한국 9:30(태평양 16:30)으로 당김. 소식 모으기는 한국 10:13과 15:13을 더함
+-- 3) _job_sns: 글감 고르기를 한국 9:30(태평양 16:30)으로 당김. 소식 모으기는 한국 9:13, 11:13, 13:13, 15:13, 19:13 다섯 번으로
 create schema if not exists backup;
 create table if not exists backup.fndefs_20270102_sns as
   select p.proname, pg_get_functiondef(p.oid) def, now() at from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = '_job_sns';
@@ -64,4 +64,4 @@ begin
   if d ~ 'lh = 17' then raise exception '_job_sns 모양이 예상과 다름'; end if;
   execute d;
 end $do$;
-select cron.alter_job((select jobid from cron.job where jobname = 'dc-newsfeed'), schedule := '13 1,3,6,10,23 * * *');
+select cron.alter_job((select jobid from cron.job where jobname = 'dc-newsfeed'), schedule := '13 0,2,4,6,10 * * *');

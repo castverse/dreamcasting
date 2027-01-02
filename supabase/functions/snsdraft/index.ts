@@ -42,7 +42,7 @@ const BAD = /https?:|castverse|@|\d+\s*%|\d+\s*위|단독|충격|논란|열애|�
 /* 말투(12/31 David "너무 AI 스럽다", docs/rules/2026-12-31-sns-voice.md). 소식을 정리하는 계정이 아니라 영화 보고 나와 떠드는 사람 하나 */
 const VOICE = `말투: 영화 보고 나와서 친구에게 떠드는 사람 하나. 소식 정리보다 반응이 먼저. 짧게 끊고 줄을 바꿈. 쉼표는 한 문장에 하나까지("~요, ~요"처럼 두 문장을 쉼표로 잇지 말고 마침표로 끊기), 느낌표는 글 전체에 하나까지.
 말끝을 섞기: "~거든요", "~잖아요", "~인데요", 명사로 끝내기, 말끝 흐리기("..."). 혼잣말과 대화 속 말은 반말도 됨, 읽는 사람에게는 존댓말. 같은 말끝을 두 번 이어 쓰지 않기.
-그 작품에만 되는 말을 하기. 작품 제목을 다른 제목으로 바꿔도 말이 되는 문장은 버리고 다시 쓰기.
+그 작품의 줄거리와 인물 관계에서 나온 말을 하기. 설명을 들어야 알아듣는 농담은 버리기. 그 작품에만 되는 말을 하기. 작품 제목을 다른 제목으로 바꿔도 말이 되는 문장은 버리고 다시 쓰기.
 농담은 우리 자신(나)이나 배역이 처한 상황에만. 노동, 재난, 역사의 아픔, 병 같은 무거운 소재는 농담거리로 쓰지 않기. 우리는 계정이라 작품을 보거나 울거나 예매한 적이 없음. 본 척, 극장에 간 척, 예매한 척 금지.
 AI 티가 나는 말 금지: "~고 있고, ~했어요"로 소식 나열하기, 앞뒤 길이가 똑같은 대구, "이 정도면", "그 자체", "단순한 ~이 아니라", 요약하며 끝맺기, 광고 말투, 과장, 이모지, "AI" 이야기.
 금지: em dash(—)와 가운뎃점(·), 링크, @, 퍼센트, 순위, 배우와 감독 등 실존 인물의 이름, 두 배우 비교, 사생활(결혼, 이혼, 열애 같은 말), 논란, 사건, 스포일러, 배역의 외모 평가. 흥행 소식도 순위(1위 등)는 빼고 관객 수나 공개 소식으로만.`;
@@ -141,16 +141,18 @@ async function card(tid: string, title: string, hook: string, q: string, name: s
 async function news(dry: boolean, cap: number, day?: string) {
   // 편성표를 먼저 봄(519). 편성한 글이 있으면 그 글을 승인 화면으로 꺼내고, 큰 소식이 있을 때만 Threads 글 하나를 더함
   await memes();
-  const pl = await rpc("sns_plan_today", { p_go: !dry, p_day: dry && day || null }), ready = pl.ready > 0, rest = pl.kind === "rest", max = ready || rest ? 1 : cap;
+  const pl = await rpc("sns_plan_today", { p_go: !dry, p_day: dry && day || null }), ready = pl.ready > 0, rest = pl.kind === "rest", max = cap;
   const done = (o: Record<string, unknown>) => ({ ...o, plan: pl });
+  // 하루 한 편(2027-01-01 David). 편성한 글이 있거나 쉬는 날이면 새로 쓰지 않음
+  if (ready || rest) return done({ ok: true, put: 0, why: ready ? "오늘 글이 이미 있음" : "쉬는 날" });
   const cands: any[] = ((await rpc("sns_news_cands")) as any[]).filter((c) => c.roles.length && c.news?.length).slice(0, 12);
   if (!cands.length) return done({ ok: true, put: 0, why: "이어지는 소식 없음" });
   const fm = await forms(), today = new Date().toISOString().slice(0, 10);
   const list = cands.map((c) => ({ id: c.id, 작품: c.title, 상상: FRAME[c.cat] || FRAME.orig, 배역: c.roles.slice(0, 6), 소식: c.news.map((n: any) => ({ id: n.id, 종류: n.kind, 날짜: String(n.pub || "").slice(0, 10), 제목: n.title, 요약: n.summary })) }));
-  const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.${ready || rest ? ` 오늘은 ${ready ? "이미 준비된 글이 있으니" : "쉬는 날이니"} ${BIG}일 때만 고르고, 아니면 반드시 빈 목록을 내세요.` : max > 1 ? ` 두 번째 글은 ${BIG}일 때만 더하세요.` : ""}
-고르는 기준: 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
+  const base = `당신은 팬이 상상 캐스팅을 하는 서비스 캐스트버스의 공식 계정 담당자예요. 아래 작품과 최근 소식에서 오늘 글로 쓸 만한 이야기를 최대 ${max}개 고르고 글을 쓰세요. 마땅한 소식이 없으면 빈 목록을 내세요.${max > 1 ? ` 두 번째 글은 ${BIG}일 때만 더하세요.` : ""}
+고르는 기준: 하루에 한 편만 올리므로 오늘 가장 시의성 있는 것(오늘이나 내일 공개, 첫 방송, 개봉, 시상식 결과가 먼저). 그 작품 자체의 소식(공개, 제작, 예고편, 시즌, 흥행)일 것. 배우 개인의 근황, 광고, 화보, 다른 작품 소식, 논란은 고르지 않기. 서로 다른 작품으로.
 글의 모양: 소식 한 줄(기사 제목과 요약에 있는 사실만, 숫자나 날짜를 지어내지 않기) 다음에, 상상 질문 한 줄. 질문은 반드시 "상상"에 적힌 가정을 담아 "만든다면"처럼 물어 실제 제작이나 캐스팅 소식으로 읽히지 않게. "다면"이라는 말이 threads, x, insta, card.ask 네 칸에 각각 꼭 들어가야 함(예: "한국 배우로 만든다면 OO 역은 누구?"). 고른 배역 하나만 묻기. 소식에 적힌 배우 이름은 "주연 배우", "작가"처럼 돌려 말하거나 빼기. 맞춤법을 지키기("누가 어울릴까요", "누구가"는 틀림).
-형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.${pl.kind === "trend" && fm.use.includes("유행어") ? " 첫 글은 유행어 형식을 먼저 시도하고, 작품에 자연스럽게 맞는 유행어가 없으면 통화나 일정표 같은 다른 형식으로." : pl.kind === "tagline" && !ready && fm.use.includes("현장") ? " 첫 글은 현장 형식을 먼저 시도하고, 그 작품에 누구나 아는 물건이나 존재가 정말 없을 때만 다른 형식으로." : ""}
+형식(form): 글마다 아래에서 하나를 골라 그 형식으로 농담(joke)을 짓기. 글이 둘이면 서로 다른 형식으로.${pl.kind === "trend" && fm.use.includes("유행어") ? " 첫 글은 유행어 형식을 먼저 시도하고, 작품에 자연스럽게 맞는 유행어가 없으면 통화나 일정표 같은 다른 형식으로." : (pl.kind === "tagline" || pl.kind === "timely") && fm.use.includes("현장") ? " 첫 글은 현장 형식을 먼저 시도하고, 그 작품에 누구나 아는 물건이나 존재가 정말 없을 때만 다른 형식으로." : ""}
 ${fm.use.map((f) => `- ${f}: ${f === "유행어" ? "아래 유행어 하나를 작품에 맞게 바꿔 쓰기. " + MEMES.filter((m) => m.until >= today).map((m) => `"${m.t}" (${m.how})`).join(" ") : FORMS[f]}`).join("\n")}
 "/"는 줄바꿈 자리예요. 예시 문장을 그대로 쓰지 말고 작품마다 새로 짓기. 최근에 올린 글과 비슷한 말도 피하기: ${JSON.stringify(fm.past)}
 joke: 형식대로 지은 농담, 12~110자, 여러 줄이면 \\n으로. 그 작품을 아는 사람만 웃을 수 있는 물건, 장소, 설정, 배역의 처지를 하나 콕 집기. 감상("마음이 찡하네요", "기대돼요")은 농담이 아님. 지어낸 제작 사실처럼 들리는 말("소품팀이 예산을 못 정했대요")과 구인 공고 말투("급구", "우대", "충원")는 금지. 사람 아닌 존재나 물건이 준비를 마쳤다는 농담은 괜찮음. 작품이나 소식에 없는 줄거리를 지어내지 않기.
@@ -368,6 +370,6 @@ Deno.serve(async (req) => {
   // 그림만 다시 만들기: {mode:"card", tid, title, hook, ask, name, poster?: "/포스터.jpg", top?: 0~0.5}
   if (b.mode === "poster") try { return j({ ok: true, pick: await poster(String(b.tid || "")) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
   if (b.mode === "card") try { return j({ ok: true, url: await card(String(b.tid || ""), String(b.title || ""), String(b.hook || ""), String(b.ask || ""), String(b.name || "card").replace(/[^a-z0-9-]/gi, ""), String(b.poster || ""), Number(b.top ?? 0.08)) }); } catch (e) { return j({ ok: false, err: String(e).slice(0, 200) }); }
-  try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(2, c.max_posts || 2), b.day)); }
+  try { return j(b.mode === "reply" ? (c.reply || dry ? await reply(dry, c.max_replies || 5) : { ok: false, why: "댓글 꺼짐" }) : await news(dry, Math.min(2, c.max_posts || 1), b.day)); }
   catch (e) { return j({ ok: false, error: String(e).slice(0, 250) }); }
 });

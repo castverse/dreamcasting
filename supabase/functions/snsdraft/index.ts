@@ -225,7 +225,7 @@ ${VOICE}
       if (/실제 캐스팅|실제로 캐스팅/.test(p.insta)) errs.push("insta: 실제 캐스팅이 아니라는 안내 문장은 빼기");
       if (errs.length) { fix.push(`${c.id}: ${errs.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       // 지어낸 내용이 없는지 따로 한 번 더 확인
-      const ck = await ask(`기사와 글을 비교해 올려도 되는지 확인하세요. 아래에 해당하는 구절만 글에서 그대로 옮겨 bad에 적고, 없으면 빈 목록을 내세요. 기사와 맞는 구절은 적지 마세요.
+      const ckp = `기사와 글을 비교해 올려도 되는지 확인하세요. 아래에 해당하는 구절만 글에서 그대로 옮겨 bad에 적고, 없으면 빈 목록을 내세요. 기사와 맞는 구절은 적지 마세요.
 아래 joke와 card.hook은 사실 주장이 아니라 농담이라 1)과 2)로 문제 삼지 마세요(오디션, 섭외, 지원 자격 같은 말이 있어도 괜찮음).
 joke: ${p.joke}
 hook: ${p.hook}
@@ -233,13 +233,14 @@ hook: ${p.hook}
 2) 새 버전이 실제로 만들어지거나 캐스팅이 정해졌다고 단정함. "만든다면 누가 어울릴까요" 같은 가정 질문은 이 서비스의 원래 모양이라 문제없음. joke에 있는 대화, 일정표, 혼잣말은 지어낸 상황이라 괜찮음. 글마다 농담이 한마디씩 들어 있으므로 사물, 장소, 상상 속 존재를 섭외했다는 식의 말은 괜찮음(사람 배우가 정해졌다는 말만 문제)
 3) 배우 개인의 근황, 논란, 사생활을 다룸
 4) 배우, 작가, 감독 등 실존 인물의 이름이 있음(배역 이름은 괜찮음)
-기사 제목에 있는 숫자와 사실도 기사에 있는 것으로 봄. 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
+기사 제목에 있는 숫자와 사실도 기사에 있는 것으로 봄. 배우 이름을 "주연 배우", "수상자"처럼 돌려 말하거나 사실의 일부만 말한 것은 문제가 아님. 분명히 틀린 것만 적고, 따져 보니 괜찮은 구절은 적지 않기. 배역 설명과 작품의 널리 알려진 설정은 사실로 봐도 됨. 말투나 재미는 따지지 않음.
 기사 제목: ${n.title}\n기사 요약: ${n.summary}\n작품: ${c.title}, 배역: ${r.ch}(${r.about || ""}), 상상: ${FRAME[c.cat] || FRAME.orig}\n글: ${JSON.stringify(p)}
 해시태그: ${tags.join(" ")}
-출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`).catch(() => null);
+출력(JSON만): {"bad":[{"q":"글의 구절","n":1~4,"why":"한 줄"}]}`;
+      const ck = await ask(ckp).catch(() => ask(ckp)).catch(() => null);
       // 해시태그에 든 작가나 배우 이름은 그 태그만 뺌
       for (const q of Array.isArray(ck?.bad) ? ck.bad : []) { const k = tags.indexOf(String(q?.q || "").replace(/^#/, "").trim()); if (k >= 0) tags.splice(k, 1); }
-      const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];
+      const hit = ck && Array.isArray(ck.bad) ? ck.bad.filter((q: any) => q?.q && !/문제(가|는)? ?없|제외가 맞/.test(String(q.why)) && JSON.stringify(p).includes(String(q.q).slice(0, 12))).map((q: any) => `"${q.q}" ${q.why}`) : ["사실 확인을 받지 못함"];
       if (hit.length) { fix.push(`${c.id}: ${hit.join(" / ")}`); log.push(fix[fix.length - 1]); continue; }
       for (const k of Object.keys(p) as (keyof typeof p)[]) p[k] = people(p[k]);
       got.push({ c, r, n, p, tags, form, why: tidy(it.why) });
